@@ -210,6 +210,7 @@ impl Parser {
                 span.end = span.start + inner.len();
             }
         }
+        spans.retain(|span| span.start < span.end);
         spans
     }
 }

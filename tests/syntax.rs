@@ -43,6 +43,15 @@ fn json_names_and_values() -> Result<()> {
     )
 }
 
+#[cfg(feature = "lang-json")]
+#[gtest]
+fn json_empty_quotes_leave_no_span() -> Result<()> {
+    verify_that!(
+        spans("a.json", "{\"title\": \"\"}")?,
+        elements_are![eq(&(SpanKind::Name, Str::from("\"title\"")))]
+    )
+}
+
 #[cfg(feature = "lang-rust")]
 #[gtest]
 fn rust_names_each_name_and_drops_keywords() -> Result<()> {
