@@ -1,6 +1,7 @@
+use crate::domain::ReadingLevel;
 use crate::models::{
-    FileHits, FilePath, GradeRules, Hit, Lint, Num, Problem, ReadingLevel, Sentence, Set, Span,
-    SpanKind, Str, StrBuf, Tally, UseKind,
+    FileHits, FilePath, GradeRules, Hit, Lint, Num, Problem, Sentence, Set, Span, SpanKind, Str,
+    StrBuf, Tally, UseKind,
 };
 
 impl Lint {

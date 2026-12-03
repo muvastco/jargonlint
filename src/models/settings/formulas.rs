@@ -12,6 +12,7 @@ pub struct Formulas {
     pub kincaid_offset: Num,
     pub kincaid_syllables: Num,
     pub kincaid_words: Num,
+    pub min_words: usize,
     pub percent: Num,
     pub polysyllable: usize,
     pub smog_offset: Num,

@@ -1,4 +1,12 @@
-use crate::models::{Formulas, Num, ReadingLevel, Rules, SyllableDictionary, SyllableRules};
+use crate::models::{Formulas, Num, Rules, SyllableDictionary, SyllableRules};
+
+#[derive(Debug)]
+pub struct ReadingLevel {
+    pub letters: Num,
+    pub polysyllables: Num,
+    pub syllables: Num,
+    pub words: Num,
+}
 
 impl ReadingLevel {
     fn automated_readability(&self, rules: &Formulas) -> Num {
@@ -19,7 +27,7 @@ impl ReadingLevel {
     }
 
     pub fn grades(sentence: &str, dictionary: &SyllableDictionary, rules: &Rules) -> Vec<Num> {
-        let level = dictionary.level(sentence, rules, estimate);
+        let level = Self::measure(sentence, dictionary, rules);
         let formulas = &rules.formulas;
         [
             level.flesch_kincaid(formulas),
@@ -37,12 +45,44 @@ impl ReadingLevel {
         &rules.fog_weight * (&rules.percent * (&self.polysyllables / &self.words) + &self.words)
     }
 
+    pub fn measure(sentence: &str, dictionary: &SyllableDictionary, rules: &Rules) -> Self {
+        let count = Num::from;
+        let words: Vec<&str> = sentence
+            .split_whitespace()
+            .filter(|word| word.chars().any(char::is_alphabetic))
+            .collect();
+        let (total, polysyllables) = words
+            .iter()
+            .map(|word| Self::syllables(word, dictionary, &rules.syllables))
+            .fold((usize::MIN, usize::MIN), |(total, many), syllables| {
+                (
+                    total + syllables,
+                    many + usize::from(syllables >= rules.formulas.polysyllable),
+                )
+            });
+        Self {
+            letters: count(
+                words
+                    .iter()
+                    .map(|word| word.chars().filter(|ch| ch.is_alphabetic()).count())
+                    .sum::<usize>(),
+            ),
+            polysyllables: count(polysyllables),
+            syllables: count(total),
+            words: count(words.len().max(rules.formulas.min_words)),
+        }
+    }
+
     fn smog(&self, rules: &Formulas) -> Num {
         &rules.smog_weight * (&self.polysyllables * &rules.smog_sample).sqrt() + &rules.smog_offset
     }
 
     pub fn syllables(word: &str, dictionary: &SyllableDictionary, rules: &SyllableRules) -> usize {
-        dictionary.syllables(word, rules, estimate)
+        let word = word.trim_matches(|ch: char| !ch.is_alphabetic());
+        dictionary.lookup(word).map_or_else(
+            || estimate(word, rules),
+            |count| count.max(rules.min_per_word),
+        )
     }
 }
 

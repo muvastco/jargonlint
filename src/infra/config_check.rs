@@ -34,6 +34,7 @@ impl From<&Config> for ConfigCheck {
             },
             rules: RulesCheck {
                 formulas: FormulasCheck {
+                    min_words: config.rules.formulas.min_words,
                     polysyllable: config.rules.formulas.polysyllable,
                     smog_sample: config.rules.formulas.smog_sample.0,
                 },
@@ -66,6 +67,8 @@ struct FilesCheck {
 
 #[derive(Validate)]
 struct FormulasCheck {
+    #[garde(range(min = 1))]
+    min_words: usize,
     #[garde(range(min = 1))]
     polysyllable: usize,
     #[garde(range(min = 0.0_f64))]

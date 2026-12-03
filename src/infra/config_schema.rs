@@ -137,6 +137,7 @@ struct FormulasSchema {
     kincaid_offset: Num,
     kincaid_syllables: Num,
     kincaid_words: Num,
+    min_words: usize,
     percent: Num,
     polysyllable: usize,
     smog_offset: Num,

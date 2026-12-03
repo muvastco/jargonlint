@@ -1,6 +1,7 @@
+use crate::domain::ReadingLevel;
 use crate::models::{
     AppError, Builtin, Config, FileHits, FilePath, FileWalk, Format, Input, LintResponse, Log,
-    PruneFilter, PruneRequest, ReadingLevel, Report, Source, Tally,
+    PruneFilter, PruneRequest, Report, Source, Tally,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::services::lint_service::{build, walk};

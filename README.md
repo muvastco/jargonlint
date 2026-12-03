@@ -192,6 +192,7 @@ is used in place of the default. A flag is used in place of both. With no
 | `output.cut_quotes_longer_than` | `60` | 1 or more | `--cut-quotes-longer-than` |
 | `rules.rounding_scale` | | 1 or more | |
 | `rules.formulas.smog_sample` | | 0 or more | |
+| `rules.formulas.min_words` | | 1 or more | |
 | `rules.formulas.polysyllable` | | 1 or more | |
 | `rules.syllables.min_per_word` | | 1 or more | |
 | `rules.syllables.vowels` | | not empty | |

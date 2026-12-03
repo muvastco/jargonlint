@@ -6,12 +6,13 @@ mod repos;
 mod services;
 
 pub use controllers::LintController;
+pub use domain::ReadingLevel;
 pub use models::{
     AppError, Builtin, Cause, Command, Config, FileHits, FileList, FilePath, FileRules, FileWalk,
     Files, Format, Formulas, GradeRules, Hit, InitRequest, Input, Lint, LintRequest, LintResponse,
     Log, Num, Output, Overrides, Paragraph, Problem, PruneFilter, PruneRequest, PruneRules,
-    Readability, ReadingLevel, Report, Rules, RunError, Sentence, Set, Source, Span, SpanKind, Str,
-    StrBuf, SyllableDictionary, SyllableRules, Symbols, Syntax, SyntaxParser, SyntaxRules, Tally,
+    Readability, Report, Rules, RunError, Sentence, Set, Source, Span, SpanKind, Str, StrBuf,
+    SyllableDictionary, SyllableRules, Symbols, Syntax, SyntaxParser, SyntaxRules, Tally,
     TextPattern, TextRules, UseKind, Words,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
