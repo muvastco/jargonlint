@@ -1,37 +1,13 @@
-mod file_hits;
-mod file_list;
-mod file_path;
 mod grade_rules;
 mod hit;
-mod lint;
-mod log;
-mod num;
 mod paragraph;
-mod report;
 mod sentence;
-mod set;
 mod source;
 mod span;
-mod str;
-mod str_buf;
-mod tally;
 
-pub use file_hits::FileHits;
-pub use file_list::FileList;
-pub use file_path::FilePath;
 pub use grade_rules::GradeRules;
 pub use hit::Hit;
-pub use lint::Lint;
-pub use log::Log;
-pub use num::Num;
 pub use paragraph::Paragraph;
-pub use report::Report;
 pub use sentence::Sentence;
-pub use set::Set;
 pub use source::Source;
 pub use span::Span;
-pub use str::Str;
-pub use str_buf::StrBuf;
-pub use tally::Tally;
-
-pub use crate::infra::{FileWalk, SyllableDictionary, SyntaxParser, TextPattern};

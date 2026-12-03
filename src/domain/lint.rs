@@ -1,8 +1,22 @@
 use crate::domain::ReadingLevel;
 use crate::models::{
-    FileHits, FilePath, GradeRules, Hit, Lint, Num, Problem, Sentence, Set, Span, SpanKind, Str,
-    StrBuf, Tally, UseKind,
+    FileHits, FilePath, GradeRules, Hit, Num, Problem, Rules, Sentence, Set, Span, SpanKind, Str,
+    StrBuf, SyllableDictionary, Syntax, SyntaxParser, Tally, UseKind,
 };
+
+#[derive(Debug)]
+pub struct Lint {
+    pub dictionary: &'static SyllableDictionary,
+    pub skip_words_shorter_than: usize,
+    pub skip_words_longer_than: usize,
+    pub grade_rules: Option<GradeRules>,
+    pub parsers: SyntaxParser,
+    pub rules: Rules,
+    pub cut_quotes_longer_than: usize,
+    pub symbols: Set<char>,
+    pub syntax: Syntax,
+    pub words: Set<Str>,
+}
 
 impl Lint {
     pub fn check(&self, path: FilePath, text: &str) -> FileHits<'_> {

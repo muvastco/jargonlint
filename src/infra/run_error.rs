@@ -1,0 +1,75 @@
+use core::error::Error;
+use core::fmt::{self, Display, Formatter};
+
+use crate::models::{Cause, FilePath, Str};
+
+#[derive(Debug)]
+pub enum RunError {
+    Builtin { source: Cause },
+    Config { path: FilePath, source: Cause },
+    Exists { path: FilePath },
+    ExitFailed { path: FilePath, code: u8 },
+    Invalid { source: Cause },
+    NoWords { path: FilePath },
+    NotFinite { text: Str },
+    Read { path: FilePath, source: Cause },
+    Walk { source: Cause },
+    Write { path: FilePath, source: Cause },
+}
+
+impl Display for RunError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Builtin { source: _source } => write!(f, "cannot parse the builtin settings"),
+            Self::Config {
+                path,
+                source: _source,
+            } => write!(f, "cannot parse {path}"),
+            Self::Exists { path } => write!(f, "{path} already exists"),
+            Self::ExitFailed { path, code } => write!(
+                f,
+                "{path} sets rules.exit_failed to {code}, which clean or hits use"
+            ),
+            Self::Invalid { source: _source } => write!(f, "settings have invalid values"),
+            Self::NoWords { path } => write!(f, "{path} has no words.allowed list"),
+            Self::NotFinite { text } => write!(f, "{text} is not a finite number"),
+            Self::Read {
+                path,
+                source: _source,
+            } => write!(f, "cannot read {path}"),
+            Self::Walk { source: _source } => write!(f, "cannot list files"),
+            Self::Write {
+                path,
+                source: _source,
+            } => write!(f, "cannot write {path}"),
+        }
+    }
+}
+
+impl Error for RunError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::Builtin { source } | Self::Invalid { source } | Self::Walk { source } => {
+                Some(source)
+            }
+            Self::Config {
+                path: _path,
+                source,
+            }
+            | Self::Read {
+                path: _path,
+                source,
+            }
+            | Self::Write {
+                path: _path,
+                source,
+            } => Some(source),
+            Self::Exists { path: _path } | Self::NoWords { path: _path } => None,
+            Self::ExitFailed {
+                path: _path,
+                code: _code,
+            } => None,
+            Self::NotFinite { text: _text } => None,
+        }
+    }
+}

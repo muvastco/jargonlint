@@ -2,7 +2,10 @@ use core::error::Error as _;
 use core::iter;
 use std::io;
 
-use crate::models::{FilePath, Log, RunError};
+use crate::models::{FilePath, RunError};
+
+#[derive(Debug)]
+pub struct Log;
 
 impl Log {
     pub(crate) fn failed(error: &RunError) {

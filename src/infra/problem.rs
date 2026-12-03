@@ -1,0 +1,71 @@
+use core::fmt::{self, Display, Formatter};
+
+use crate::models::{Num, Str, UseKind};
+
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Problem<'lint> {
+    Big {
+        bytes: usize,
+        limit: usize,
+    },
+    Grade {
+        mean: Num,
+        over: usize,
+        formulas: usize,
+        limit: &'lint Num,
+        sentence: Str,
+    },
+    Long {
+        words: usize,
+        limit: usize,
+        sentence: Str,
+    },
+    NegativeWords {
+        count: usize,
+        limit: usize,
+        sentence: Str,
+    },
+    Symbol(char),
+    UnknownWord {
+        word: Str,
+        kind: UseKind,
+    },
+    Use {
+        word: Str,
+        kind: UseKind,
+    },
+}
+
+impl Display for Problem<'_> {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Big { bytes, limit } => write!(f, "too big ({bytes}/{limit} bytes)"),
+            Self::Grade {
+                mean,
+                over,
+                formulas,
+                limit,
+                sentence,
+            } => write!(
+                f,
+                "grade {mean:.1} ({over}/{formulas} formulas over {limit}): \"{sentence}\""
+            ),
+            Self::Long {
+                words,
+                limit,
+                sentence,
+            } => write!(f, "too long ({words}/{limit} words): \"{sentence}\""),
+            Self::NegativeWords {
+                count,
+                limit,
+                sentence,
+            } => write!(
+                f,
+                "too many negative words ({count}/{limit}): \"{sentence}\""
+            ),
+            Self::Symbol(symbol) => write!(f, "symbol '{symbol}' not allowed"),
+            Self::UnknownWord { word, kind } => write!(f, "unknown word \"{word}\" ({kind})"),
+            Self::Use { word, kind } => write!(f, "use of \"{word}\" ({kind})"),
+        }
+    }
+}

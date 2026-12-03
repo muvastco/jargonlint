@@ -1,7 +1,8 @@
+use crate::domain::Lint;
 use crate::infra::threads;
 use crate::models::{
     AppError, Builtin, Config, FileHits, FileList, FilePath, FileWalk, Format, GradeRules, Input,
-    Lint, LintRequest, LintResponse, Log, Overrides, Report, Str, SyntaxParser,
+    LintRequest, LintResponse, Log, Overrides, Report, Str, SyntaxParser,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo};
 
