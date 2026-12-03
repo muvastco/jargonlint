@@ -1,0 +1,40 @@
+use std::path::PathBuf;
+
+use clap::Args;
+
+use crate::models::{Input, Str};
+
+#[derive(Debug, Args)]
+pub(crate) struct InputCli {
+    #[arg(short, long, value_name = "PATH", help = "Use this config file")]
+    config: Option<PathBuf>,
+    #[arg(
+        long = "ignore-pattern",
+        value_name = "GLOB",
+        help = "Skip files matching this glob, on top of the config exclude list"
+    )]
+    ignore_patterns: Vec<Str>,
+    #[arg(conflicts_with = "stdin", help = "Files and folders to lint")]
+    paths: Vec<PathBuf>,
+    #[arg(long, help = "Lint text read from stdin")]
+    stdin: bool,
+    #[arg(
+        long,
+        value_name = "PATH",
+        requires = "stdin",
+        help = "Path to report for stdin text; readability.include globs match it"
+    )]
+    stdin_filename: Option<PathBuf>,
+}
+
+impl InputCli {
+    pub(crate) fn into_input(self) -> Input {
+        Input {
+            config: self.config,
+            ignore_patterns: self.ignore_patterns,
+            paths: self.paths,
+            stdin: self.stdin,
+            stdin_filename: self.stdin_filename,
+        }
+    }
+}
