@@ -1,4 +1,8 @@
 use core::fmt::Write as _;
+use core::time::Duration;
+use std::fs;
+use std::sync::mpsc::{self, Sender};
+use std::thread;
 
 use googletest::prelude::*;
 use jargonlint::{
@@ -39,6 +43,24 @@ const CHARS: [char; 24] = [
     '\u{4e2d}',
     '\u{1f600}',
 ];
+const STRESS: [&str; 16] = [
+    "\"",
+    "'",
+    "/*",
+    "<!--",
+    "{{",
+    "${",
+    "r#\"",
+    "\"\"\"",
+    "((((((((",
+    "\0",
+    "\r\n",
+    "\u{feff}",
+    "\u{301}",
+    "\u{1f600}",
+    "#!/usr/bin/env python\n",
+    "zork",
+];
 const TOKENS: [&str; 24] = [
     "# ",
     "- ",
@@ -66,6 +88,15 @@ const TOKENS: [&str; 24] = [
     "\u{e9}t\u{e9} ",
 ];
 
+#[derive(Clone, Copy, Debug)]
+enum Edit {
+    Cut(usize),
+    Delete(usize, usize),
+    Insert(usize, &'static str),
+    Repeat(usize, usize, usize),
+    Splice(usize, usize, usize, usize),
+}
+
 type Field = (
     &'static str,
     BoxedStrategy<Value>,
@@ -76,6 +107,12 @@ type Field = (
 type Pick = (&'static str, bool, Value);
 
 type Spoil = (&'static str, Value);
+
+#[derive(Debug)]
+enum Step {
+    Case(Str),
+    Done(Result<Vec<Str>>),
+}
 
 fn chars(list: &[char]) -> Value {
     Value::Array(
@@ -108,6 +145,22 @@ fn config() -> Cases {
         failure_persistence: None,
         ..Cases::default()
     }
+}
+
+fn edits(fixtures: usize) -> BoxedStrategy<Vec<Edit>> {
+    vec(
+        prop_oneof![
+            1_u32 => any::<usize>().prop_map(Edit::Cut),
+            1_u32 => (any::<usize>(), any::<usize>()).prop_map(|(start, end)| Edit::Delete(start, end)),
+            3_u32 => (any::<usize>(), select(STRESS.as_slice())).prop_map(|(at, token)| Edit::Insert(at, token)),
+            2_u32 => (any::<usize>(), any::<usize>(), 2..8_usize)
+                .prop_map(|(start, end, times)| Edit::Repeat(start, end, times)),
+            3_u32 => (any::<usize>(), 0..fixtures, any::<usize>(), any::<usize>())
+                .prop_map(|(at, from, start, end)| Edit::Splice(at, from, start, end)),
+        ],
+        1..5_usize,
+    )
+    .boxed()
 }
 
 fn expected(line: &str, rules: &Rules) -> Vec<(usize, Str)> {
@@ -253,6 +306,59 @@ fn fields() -> Vec<Field> {
     ]
 }
 
+fn fixtures() -> Result<Vec<(Str, Str)>> {
+    let mut found = Vec::new();
+    for entry in fs::read_dir("tests/fixtures/syntax").or_fail()? {
+        let path = entry.or_fail()?.path();
+        let text = Str::from_utf8(fs::read(&path).or_fail()?).or_fail()?;
+        found.push((Str::from(path.to_str().or_fail()?), text));
+    }
+    found.sort();
+    Ok(found)
+}
+
+fn fuzz_fixtures(steps: &Sender<Step>) -> Result<Vec<Str>> {
+    let fixtures = fixtures()?;
+    let rules = SettingsRepo::rules().or_fail()?;
+    let lint = lint(1, Set::new(), Some(grade_rules(&rules)?))?;
+    let each = config()
+        .cases
+        .div_ceil(u32::try_from(fixtures.len()).or_fail()?)
+        .max(2);
+    let mut failed = Vec::new();
+    for (path, original) in &fixtures {
+        let file = FilePath::from(path.as_ref());
+        let run = TestRunner::new(Cases {
+            cases: each,
+            ..config()
+        })
+        .run(&edits(fixtures.len()), |edits| {
+            let text = mutate(original, edits, &fixtures).or_fail()?;
+            let mut case = StrBuf::new();
+            write!(case, "{path}\n{text}").or_fail()?;
+            steps.send(Step::Case(case.take())).or_fail()?;
+            let spans = lint.parsers.spans(&file, &text, &lint.rules.syntax);
+            for span in &spans {
+                verify_that!(span.start < span.end || text.is_empty(), eq(true))?;
+                verify_that!(text.get(span.start..span.end), some(anything()))?;
+            }
+            for pair in spans.windows(2) {
+                if let [before, after] = pair {
+                    verify_that!(before.end, le(after.start))?;
+                }
+            }
+            grades_ok(lint.check(FilePath::from(path.as_ref()), &text).hits)?;
+            Ok(())
+        });
+        if let Err(error) = run {
+            let mut message = StrBuf::new();
+            write!(message, "{path}: {error}").or_fail()?;
+            failed.push(message.take());
+        }
+    }
+    Ok(failed)
+}
+
 fn grade_rules(rules: &Rules) -> Result<GradeRules> {
     Ok(GradeRules {
         include: Traversal::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
@@ -374,6 +480,45 @@ fn multi_line() -> BoxedStrategy<Str> {
     .boxed()
 }
 
+fn mutate(text: &str, edits: Vec<Edit>, fixtures: &[(Str, Str)]) -> Option<Str> {
+    let mut text = Str::from(text);
+    for edit in edits {
+        let mut out = StrBuf::new();
+        match edit {
+            Edit::Cut(at) => out.push_str(text.get(..snap(&text, at))?),
+            Edit::Delete(start, end) => {
+                let (start, end) = range(&text, start, end);
+                out.push_str(text.get(..start)?);
+                out.push_str(text.get(end..)?);
+            }
+            Edit::Insert(at, token) => {
+                let at = snap(&text, at);
+                out.push_str(text.get(..at)?);
+                out.push_str(token);
+                out.push_str(text.get(at..)?);
+            }
+            Edit::Repeat(start, end, times) => {
+                let (start, end) = range(&text, start, end);
+                out.push_str(text.get(..start)?);
+                for _ in 0..times {
+                    out.push_str(text.get(start..end)?);
+                }
+                out.push_str(text.get(end..)?);
+            }
+            Edit::Splice(at, from, start, end) => {
+                let (_, other) = fixtures.get(from)?;
+                let (start, end) = range(other, start, end);
+                let at = snap(&text, at);
+                out.push_str(text.get(..at)?);
+                out.push_str(other.get(start..end)?);
+                out.push_str(text.get(at..)?);
+            }
+        }
+        text = out.take();
+    }
+    Some(text)
+}
+
 fn put(table: &mut Table, path: &str, value: Value) {
     match path.split_once('.') {
         Some((head, rest)) => {
@@ -386,6 +531,15 @@ fn put(table: &mut Table, path: &str, value: Value) {
         }
         None => table.extend([(path.into(), value)]),
     }
+}
+
+fn range(text: &str, start: usize, end: usize) -> (usize, usize) {
+    let (start, end) = (snap(text, start), snap(text, end));
+    (start.min(end), start.max(end))
+}
+
+fn snap(text: &str, at: usize) -> usize {
+    text.floor_char_boundary(at.wrapping_rem(text.len().saturating_add(1)))
 }
 
 fn split_at(before: char, ch: char, next: Option<char>) -> bool {
@@ -919,4 +1073,20 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
             Ok(())
         })
         .or_fail()
+}
+
+#[gtest]
+fn parser_spans_hold_for_mutated_fixtures() -> Result<()> {
+    let (steps, watch) = mpsc::channel();
+    let _worker = thread::spawn(move || {
+        let _sent = steps.send(Step::Done(fuzz_fixtures(&steps)));
+    });
+    let mut last = Str::from("setup");
+    loop {
+        match watch.recv_timeout(Duration::from_secs(30)) {
+            Ok(Step::Case(case)) => last = case,
+            Ok(Step::Done(failed)) => return verify_that!(failed?, is_empty()),
+            Err(error) => return Err((error, last)).or_fail(),
+        }
+    }
 }
