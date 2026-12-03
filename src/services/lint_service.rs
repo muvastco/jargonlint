@@ -1,9 +1,8 @@
 use crate::domain::Lint;
-use crate::infra::threads;
+use crate::infra::Parallelism;
 use crate::models::{
-    AppError, Builtin, Config, ConfigCheck, Deserialization, FileHits, FileList, FilePath,
-    FileWalk, Format, GradeRules, Input, LintRequest, LintResponse, Log, Overrides, Report, Str,
-    SyntaxParser,
+    AppError, Builtin, Config, ConfigCheck, Deserialization, FileHits, FileList, FilePath, Format,
+    GradeRules, Input, LintRequest, LintResponse, Log, Overrides, Parser, Report, Str, Traversal,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo};
 
@@ -91,7 +90,7 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
         None
     } else {
         Some(GradeRules {
-            include: FileWalk::new(&rules.files, &readability.include, &[])?,
+            include: Traversal::new(&rules.files, &readability.include, &[])?,
             max_file_bytes: readability.max_file_bytes,
             max_grade: readability.max_grade,
             max_negative_words: readability.max_negative_words,
@@ -105,7 +104,7 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
         skip_words_shorter_than: config.words.skip_shorter_than,
         skip_words_longer_than: config.words.skip_longer_than,
         grade_rules,
-        parsers: SyntaxParser::default(),
+        parsers: Parser::default(),
         rules,
         cut_quotes_longer_than: config.output.cut_quotes_longer_than,
         symbols: config.symbols.allowed.into_iter().collect(),
@@ -190,7 +189,7 @@ fn run(
     let failed = config.rules.exit_failed;
     let lint = build(config)?;
     lint.parsers.fetch_all(&paths, &lint.rules.syntax);
-    let checked = threads::map(paths, |path| {
+    let checked = Parallelism::map(paths, |path| {
         FileRepo::read(path).map(|source| lint.check(source.path, &source.text))
     });
     let mut broken = false;
@@ -224,7 +223,7 @@ pub(crate) fn walk(input: Input, config: &Config) -> AppError<Vec<FilePath>> {
     } else {
         input.paths.into_iter().map(FilePath).collect()
     };
-    let exclude = FileWalk::new(file_rules, &[], &config.files.exclude)?;
-    let include = FileWalk::new(file_rules, &config.files.include, &[])?;
+    let exclude = Traversal::new(file_rules, &[], &config.files.exclude)?;
+    let include = Traversal::new(file_rules, &config.files.include, &[])?;
     FileRepo::walk(exclude, &include, file_rules, &config.files, &roots)
 }

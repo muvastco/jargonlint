@@ -2,9 +2,9 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Config, ConfigCheck, Deserialization, FilePath, FileWalk, GradeRules, Hit, Lint, Num,
-    Problem, ReadingLevel, Rules, RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf,
-    SyllableRepo, SyntaxParser,
+    AppError, Config, ConfigCheck, Deserialization, FilePath, GradeRules, Hit, Lint, Num, Parser,
+    Problem, ReadingLevel, Rules, RunError, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo,
+    Tokenization, Traversal,
 };
 use proptest::collection::vec;
 use proptest::option::weighted;
@@ -255,7 +255,7 @@ fn fields() -> Vec<Field> {
 
 fn grade_rules(rules: &Rules) -> Result<GradeRules> {
     Ok(GradeRules {
-        include: FileWalk::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
+        include: Traversal::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
         max_file_bytes: usize::MAX,
         max_grade: Num::from(0),
         max_negative_words: usize::MAX,
@@ -336,7 +336,7 @@ fn lint(
         skip_words_shorter_than,
         skip_words_longer_than: 30,
         grade_rules,
-        parsers: SyntaxParser::default(),
+        parsers: Parser::default(),
         rules: SettingsRepo::rules().or_fail()?,
         cut_quotes_longer_than: 60,
         symbols: Set::new(),
@@ -521,7 +521,7 @@ fn words_never_hold_a_split_point() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     TestRunner::new(config())
         .run(&line(), |text| {
-            for (_, piece) in rules.text.words(&text) {
+            for (_, piece) in Tokenization::words(&rules.text, &text) {
                 let chars: Vec<char> = piece.chars().collect();
                 let split = chars.windows(2).enumerate().any(|(at, pair)| {
                     let next = chars.get(at + 2).copied();
@@ -541,7 +541,7 @@ fn words_are_ordered_slices_at_their_columns() -> Result<()> {
     TestRunner::new(config())
         .run(&line(), |text| {
             let mut end = first;
-            for (col, piece) in rules.text.words(&text) {
+            for (col, piece) in Tokenization::words(&rules.text, &text) {
                 let size = piece.chars().count();
                 verify_that!(size, gt(0))?;
                 verify_that!(col, ge(end))?;
@@ -623,7 +623,7 @@ fn check_reports_each_word_as_its_lowercase() -> Result<()> {
         .run(&multi_line(), |text| {
             let mut want: Vec<Str> = text
                 .lines()
-                .flat_map(|row| rules.text.words(row))
+                .flat_map(|row| Tokenization::words(&rules.text, row))
                 .map(|(_, piece)| Str::lowercase(piece))
                 .collect();
             want.sort();
@@ -678,7 +678,7 @@ fn sentences_are_trimmed_and_in_line_order() -> Result<()> {
         .run(&multi_line(), |text| {
             let count = text.split(rules.text.newline).count();
             let mut last = first;
-            for sentence in Sentence::parse(&text, &rules.text) {
+            for sentence in Tokenization::sentences(&text, &rules.text) {
                 verify_that!(sentence.text.as_ref(), eq(sentence.text.trim()))?;
                 verify_that!(sentence.text.chars().any(char::is_alphabetic), eq(true))?;
                 verify_that!(sentence.line, ge(last))?;
@@ -696,7 +696,7 @@ fn sentences_keep_plain_words() -> Result<()> {
     TestRunner::new(config())
         .run(&text_lines(), |lines| {
             let text = joined(&lines, "\n");
-            let sentences = Sentence::parse(&text, &rules.text);
+            let sentences = Tokenization::sentences(&text, &rules.text);
             let found: Vec<&str> = sentences
                 .iter()
                 .flat_map(|sentence| sentence.text.split_whitespace())
@@ -713,8 +713,8 @@ fn sentences_are_the_same_for_crlf_and_lf() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     TestRunner::new(config())
         .run(&markdown(), |lines| {
-            let lf = Sentence::parse(&joined(&lines, "\n"), &rules.text);
-            let crlf = Sentence::parse(&joined(&lines, "\r\n"), &rules.text);
+            let lf = Tokenization::sentences(&joined(&lines, "\n"), &rules.text);
+            let crlf = Tokenization::sentences(&joined(&lines, "\r\n"), &rules.text);
             verify_that!(crlf, eq(&lf))?;
             Ok(())
         })
@@ -897,7 +897,7 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
                 skip_words_shorter_than: merged.words.skip_shorter_than,
                 skip_words_longer_than: merged.words.skip_longer_than,
                 grade_rules: Some(GradeRules {
-                    include: FileWalk::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
+                    include: Traversal::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
                     max_file_bytes: readability.max_file_bytes,
                     max_grade: readability.max_grade,
                     max_negative_words: readability.max_negative_words,
@@ -905,7 +905,7 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
                     skip_sentences_shorter_than: readability.skip_sentences_shorter_than,
                     formulas_over_grade: readability.formulas_over_grade,
                 }),
-                parsers: SyntaxParser::default(),
+                parsers: Parser::default(),
                 rules,
                 cut_quotes_longer_than: merged.output.cut_quotes_longer_than,
                 symbols: Set::new(),

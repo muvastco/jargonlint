@@ -32,7 +32,7 @@ fn main() -> io::Result<()> {
     }
     let words: Vec<&str> = entries.iter().map(|&(word, _)| word).collect();
     let state = phf_generator::generate_hash(&words);
-    write!(file, "SyllableDictionary::new(")?;
+    write!(file, "Dictionary::new(")?;
     separated(&mut file, state.key)?;
     writeln!(file, ", &[")?;
     for &(first, second) in &state.disps {

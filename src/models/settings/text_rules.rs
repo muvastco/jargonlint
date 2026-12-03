@@ -1,4 +1,4 @@
-use crate::models::{Str, TextPattern};
+use crate::models::{Pattern, Str};
 
 #[derive(Debug)]
 pub struct TextRules {
@@ -6,14 +6,14 @@ pub struct TextRules {
     pub escape: char,
     pub first_col: usize,
     pub first_line: usize,
-    pub heading: TextPattern,
-    pub hide: Vec<TextPattern>,
+    pub heading: Pattern,
+    pub hide: Vec<Pattern>,
     pub indent: Str,
     pub joiner: char,
-    pub markup: Vec<TextPattern>,
+    pub markup: Vec<Pattern>,
     pub newline: char,
-    pub negative_words: TextPattern,
+    pub negative_words: Pattern,
     pub sentence_ends: Str,
-    pub starts: TextPattern,
-    pub word: TextPattern,
+    pub starts: Pattern,
+    pub word: Pattern,
 }

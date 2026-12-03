@@ -8,9 +8,9 @@ use ignore::overrides::{Override, OverrideBuilder};
 use crate::models::{AppError, Cause, FilePath, FileRules, Files, RunError, Str, StrBuf};
 
 #[derive(Debug)]
-pub struct FileWalk(pub Override);
+pub struct Traversal(Override);
 
-impl FileWalk {
+impl Traversal {
     pub(crate) fn error(source: ignore::Error) -> RunError {
         RunError::Walk {
             source: Cause(Box::new(source)),

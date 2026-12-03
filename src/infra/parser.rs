@@ -11,17 +11,17 @@ use std::sync::{Arc, Mutex};
 
 use arborium::GrammarStore;
 use arborium::advanced::{CompiledGrammar, ParseContext};
-use arborium::tree_sitter::Parser;
+use arborium::tree_sitter;
 
-use crate::infra::threads;
+use crate::infra::parallelism::Parallelism;
 use crate::models::{FilePath, Span, SpanKind, Str, SyntaxRules};
 
-pub struct SyntaxParser {
+pub struct Parser {
     lock: Mutex<()>,
     store: GrammarStore,
 }
 
-impl SyntaxParser {
+impl Parser {
     fn fetch(&self, language: &str) -> Option<Arc<CompiledGrammar>> {
         let _locked = self.lock.lock().ok()?;
         self.store.get(language)
@@ -33,7 +33,7 @@ impl SyntaxParser {
             .filter_map(|path| language(path, &[], rules))
             .collect();
         let _compiled: Vec<Option<Arc<CompiledGrammar>>> =
-            threads::map(languages.into_iter().collect(), |language| {
+            Parallelism::map(languages.into_iter().collect(), |language| {
                 self.store.get(language)
             });
     }
@@ -101,7 +101,7 @@ impl SyntaxParser {
                 bytes.fill(Some(kind));
             }
         }
-        let mut tree_parser = Parser::new();
+        let mut tree_parser = tree_sitter::Parser::new();
         tree_parser.set_language(parser.language()).ok()?;
         let tree = tree_parser.parse(text, None)?;
         let mut cursor = tree.walk();
@@ -214,14 +214,14 @@ impl SyntaxParser {
     }
 }
 
-impl Debug for SyntaxParser {
+impl Debug for Parser {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         f.debug_struct(any::type_name::<Self>())
             .finish_non_exhaustive()
     }
 }
 
-impl Default for SyntaxParser {
+impl Default for Parser {
     fn default() -> Self {
         Self {
             lock: Mutex::default(),

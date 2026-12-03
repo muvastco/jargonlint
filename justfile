@@ -29,7 +29,7 @@ types:
 commits range="HEAD":
     ./.github/workflows/lint/commits.sh "{{range}}"
 
-# Use outside crates and std only in src/infra
+# Use outside crates and std only in src/infra, each crate in files of one job
 infra:
     ./.github/workflows/lint/infra.sh
 

@@ -1,5 +1,5 @@
 use googletest::prelude::*;
-use jargonlint::{Deserialization, FilePath, SettingsRepo, Source, SpanKind, Str, SyntaxParser};
+use jargonlint::{Deserialization, FilePath, Parser, SettingsRepo, Source, SpanKind, Str};
 
 fn spans(path: &str, text: &str) -> Result<Vec<(SpanKind, Str)>> {
     let (config, _) = Deserialization::layered(
@@ -10,7 +10,7 @@ fn spans(path: &str, text: &str) -> Result<Vec<(SpanKind, Str)>> {
         },
     )
     .or_fail()?;
-    SyntaxParser::default()
+    Parser::default()
         .spans(&FilePath::from(path), text, &config.rules.syntax)
         .into_iter()
         .map(|span| {

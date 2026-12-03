@@ -1,16 +1,16 @@
 use crate::domain::ReadingLevel;
 use crate::models::{
-    FileHits, FilePath, GradeRules, Hit, Num, Problem, Rules, Sentence, Set, Span, SpanKind, Str,
-    StrBuf, SyllableDictionary, Syntax, SyntaxParser, Tally, UseKind,
+    Dictionary, FileHits, FilePath, GradeRules, Hit, Num, Parser, Problem, Rules, Sentence, Set,
+    Span, SpanKind, Str, StrBuf, Syntax, Tally, Tokenization, UseKind,
 };
 
 #[derive(Debug)]
 pub struct Lint {
-    pub dictionary: &'static SyllableDictionary,
+    pub dictionary: &'static Dictionary,
     pub skip_words_shorter_than: usize,
     pub skip_words_longer_than: usize,
     pub grade_rules: Option<GradeRules>,
-    pub parsers: SyntaxParser,
+    pub parsers: Parser,
     pub rules: Rules,
     pub cut_quotes_longer_than: usize,
     pub symbols: Set<char>,
@@ -26,7 +26,7 @@ impl Lint {
         let mut lower = StrBuf::new();
         let (mut word_spans, mut symbol_spans) = (spans.as_slice(), spans.as_slice());
         for (line, number) in text.lines().zip(rules.first_line..) {
-            for (col, piece) in rules.words(line) {
+            for (col, piece) in Tokenization::words(rules, line) {
                 let word = lowered(piece, &mut lower);
                 let length = word.chars().count();
                 if length >= self.skip_words_shorter_than
@@ -75,7 +75,7 @@ impl Lint {
         let mut rest = spans.as_slice();
         let mut lower = StrBuf::new();
         for (line, number) in text.lines().zip(rules.first_line..) {
-            for (col, piece) in rules.words(line) {
+            for (col, piece) in Tokenization::words(rules, line) {
                 if let Some(kind) = self.kind(&mut rest, Str::offset(text, piece)) {
                     apply(number, col, lowered(piece, &mut lower), kind);
                 }
@@ -115,7 +115,7 @@ impl Lint {
                 .get(seen..span.start)
                 .map_or(usize::MIN, |gap| gap.matches(rules.newline).count());
             seen = span.start;
-            for mut sentence in Sentence::parse(body, rules) {
+            for mut sentence in Tokenization::sentences(body, rules) {
                 sentence.line += lines;
                 self.sentence(&sentence, grade_rules, hits);
             }
@@ -207,7 +207,7 @@ impl Lint {
     pub fn tally(&self, text: &str, tally: &mut Tally<'_>) {
         let mut lower = StrBuf::new();
         for line in text.lines() {
-            for (_, piece) in self.rules.text.words(line) {
+            for (_, piece) in Tokenization::words(&self.rules.text, line) {
                 tally.add(lowered(piece, &mut lower));
             }
         }

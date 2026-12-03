@@ -3,9 +3,9 @@ use phf::Map;
 use crate::models::Str;
 
 #[derive(Debug)]
-pub struct SyllableDictionary(pub Map<&'static str, u8>);
+pub struct Dictionary(Map<&'static str, u8>);
 
-impl SyllableDictionary {
+impl Dictionary {
     pub fn lookup(&self, word: &str) -> Option<usize> {
         let found = if word.is_ascii() && !word.bytes().any(|byte| byte.is_ascii_uppercase()) {
             self.0.get(word)

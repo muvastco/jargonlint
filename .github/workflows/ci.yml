@@ -83,7 +83,7 @@ jobs:
       - name: Where to put each type
         run: ./.github/workflows/lint/types.sh
 
-      - name: Crates and std only in src/infra
+      - name: Crates and std only in src/infra, each crate in one job
         run: ./.github/workflows/lint/infra.sh
 
       - name: Which layers can use which layers

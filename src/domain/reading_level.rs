@@ -1,4 +1,4 @@
-use crate::models::{Formulas, Num, Rules, SyllableDictionary, SyllableRules};
+use crate::models::{Dictionary, Formulas, Num, Rules, SyllableRules};
 
 #[derive(Debug)]
 pub struct ReadingLevel {
@@ -26,7 +26,7 @@ impl ReadingLevel {
             - &rules.kincaid_offset
     }
 
-    pub fn grades(sentence: &str, dictionary: &SyllableDictionary, rules: &Rules) -> Vec<Num> {
+    pub fn grades(sentence: &str, dictionary: &Dictionary, rules: &Rules) -> Vec<Num> {
         let level = Self::measure(sentence, dictionary, rules);
         let formulas = &rules.formulas;
         [
@@ -45,7 +45,7 @@ impl ReadingLevel {
         &rules.fog_weight * (&rules.percent * (&self.polysyllables / &self.words) + &self.words)
     }
 
-    pub fn measure(sentence: &str, dictionary: &SyllableDictionary, rules: &Rules) -> Self {
+    pub fn measure(sentence: &str, dictionary: &Dictionary, rules: &Rules) -> Self {
         let count = Num::from;
         let words: Vec<&str> = sentence
             .split_whitespace()
@@ -77,7 +77,7 @@ impl ReadingLevel {
         &rules.smog_weight * (&self.polysyllables * &rules.smog_sample).sqrt() + &rules.smog_offset
     }
 
-    pub fn syllables(word: &str, dictionary: &SyllableDictionary, rules: &SyllableRules) -> usize {
+    pub fn syllables(word: &str, dictionary: &Dictionary, rules: &SyllableRules) -> usize {
         let word = word.trim_matches(|ch: char| !ch.is_alphabetic());
         dictionary.lookup(word).map_or_else(
             || estimate(word, rules),

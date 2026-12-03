@@ -5,13 +5,16 @@ use toml_edit::{Array, DocumentMut, Item, Table, Value};
 
 use crate::models::{AppError, Cause, FilePath, Rules, RunError, Set, Source, Str, StrBuf};
 
-impl Source {
+#[derive(Debug)]
+pub struct Serialization;
+
+impl Serialization {
     pub(crate) fn init(
         path: FilePath,
         rules: &Rules,
         defaults: &str,
         words: &str,
-    ) -> AppError<(Self, usize)> {
+    ) -> AppError<(Source, usize)> {
         let mut defaults = match defaults.parse::<DocumentMut>() {
             Ok(doc) => doc,
             Err(error) => {
@@ -78,12 +81,16 @@ impl Source {
         Ok((output(&doc, path)?, count))
     }
 
-    pub(crate) fn prune(self, rules: &Rules, drop: &Set<&str>) -> AppError<(Self, usize)> {
-        let mut doc = match self.text.parse::<DocumentMut>() {
+    pub(crate) fn prune(
+        source: Source,
+        rules: &Rules,
+        drop: &Set<&str>,
+    ) -> AppError<(Source, usize)> {
+        let mut doc = match source.text.parse::<DocumentMut>() {
             Ok(doc) => doc,
             Err(error) => {
                 return Err(RunError::Config {
-                    path: self.path,
+                    path: source.path,
                     source: Cause(Box::new(error)),
                 });
             }
@@ -94,10 +101,10 @@ impl Source {
             .and_then(|table| table.get_mut(&rules.files.allowed))
             .and_then(|item| item.as_array_mut())
         else {
-            return Err(RunError::NoWords { path: self.path });
+            return Err(RunError::NoWords { path: source.path });
         };
         let removed = retain(words, rules.text.newline, drop);
-        Ok((output(&doc, self.path)?, removed))
+        Ok((output(&doc, source.path)?, removed))
     }
 }
 

@@ -1,12 +1,12 @@
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer};
 
-use crate::models::TextPattern;
+use crate::models::Pattern;
 
-pub(crate) struct PatternSchema(TextPattern);
+pub(crate) struct PatternSchema(Pattern);
 
 impl PatternSchema {
-    pub(crate) fn into_pattern(self) -> TextPattern {
+    pub(crate) fn into_pattern(self) -> Pattern {
         self.0
     }
 }
@@ -17,6 +17,6 @@ impl<'de> Deserialize<'de> for PatternSchema {
         De: Deserializer<'de>,
     {
         let text = Box::<str>::deserialize(deserializer)?;
-        TextPattern::new(&text).map(Self).map_err(De::Error::custom)
+        Pattern::new(&text).map(Self).map_err(De::Error::custom)
     }
 }

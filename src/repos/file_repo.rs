@@ -1,4 +1,4 @@
-use crate::models::{AppError, FilePath, FileRules, FileWalk, Files, Report, Source};
+use crate::models::{AppError, FilePath, FileRules, Files, Report, Source, Traversal};
 
 #[derive(Debug)]
 pub struct FileRepo;
@@ -21,8 +21,8 @@ impl FileRepo {
     }
 
     pub(crate) fn walk(
-        exclude: FileWalk,
-        include: &FileWalk,
+        exclude: Traversal,
+        include: &Traversal,
         files: &FileRules,
         config: &Files,
         paths: &[FilePath],

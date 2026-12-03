@@ -2,8 +2,8 @@ use core::hint::black_box;
 
 use criterion::{Criterion, criterion_group, criterion_main};
 use jargonlint::{
-    FilePath, FileWalk, GradeRules, Lint, Num, ReadingLevel, Sentence, Set, SettingsRepo, SpanKind,
-    Str, SyllableRepo, Syntax, SyntaxParser,
+    FilePath, GradeRules, Lint, Num, Parser, ReadingLevel, Set, SettingsRepo, SpanKind, Str,
+    SyllableRepo, Syntax, Tokenization, Traversal,
 };
 
 const CODE: &str = include_str!("../src/lib.rs");
@@ -18,7 +18,7 @@ fn bench(criterion: &mut Criterion) {
         dictionary,
         skip_words_shorter_than: 4,
         skip_words_longer_than: 30,
-        grade_rules: FileWalk::new(&rules.files, &[Str::from("*.md")], &[])
+        grade_rules: Traversal::new(&rules.files, &[Str::from("*.md")], &[])
             .ok()
             .map(|include| GradeRules {
                 include,
@@ -29,7 +29,7 @@ fn bench(criterion: &mut Criterion) {
                 skip_sentences_shorter_than: 5,
                 formulas_over_grade: 3,
             }),
-        parsers: SyntaxParser::default(),
+        parsers: Parser::default(),
         rules,
         cut_quotes_longer_than: 60,
         symbols: Set::new(),
@@ -47,7 +47,7 @@ fn bench(criterion: &mut Criterion) {
     lint.words = [CODE, README]
         .iter()
         .flat_map(|text| text.lines())
-        .flat_map(|line| lint.rules.text.words(line))
+        .flat_map(|line| Tokenization::words(&lint.rules.text, line))
         .map(|(_, word)| Str::lowercase(word))
         .collect();
     let _: &mut Criterion = criterion
@@ -58,7 +58,7 @@ fn bench(criterion: &mut Criterion) {
             bencher.iter(|| lint.check(FilePath::from("README.md"), black_box(README)));
         })
         .bench_function("sentences", |bencher| {
-            bencher.iter(|| Sentence::parse(black_box(README), &lint.rules.text));
+            bencher.iter(|| Tokenization::sentences(black_box(README), &lint.rules.text));
         })
         .bench_function("grades", |bencher| {
             bencher.iter(|| {

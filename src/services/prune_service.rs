@@ -1,7 +1,7 @@
 use crate::domain::ReadingLevel;
 use crate::models::{
-    AppError, Builtin, Config, Deserialization, FileHits, FilePath, FileWalk, Format, Input,
-    LintResponse, Log, PruneFilter, PruneRequest, Report, Source, Tally,
+    AppError, Builtin, Config, Deserialization, FileHits, FilePath, Format, Input, LintResponse,
+    Log, PruneFilter, PruneRequest, Report, Serialization, Source, Tally, Traversal,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::services::lint_service::{build, walk};
@@ -84,7 +84,7 @@ fn run(
     let only_in = if filter.only_in.is_empty() {
         None
     } else {
-        Some(FileWalk::new(&config.rules.files, &filter.only_in, &[])?)
+        Some(Traversal::new(&config.rules.files, &filter.only_in, &[])?)
     };
     let lint = build(config)?;
     let mut tally = Tally::new(&lint.words);
@@ -119,7 +119,7 @@ fn run(
             },
         )?;
     }
-    let (pruned, removed) = user.prune(&lint.rules, &drop)?;
+    let (pruned, removed) = Serialization::prune(user, &lint.rules, &drop)?;
     if dry_run {
         Log::to_prune(removed, &pruned.path);
         return Ok(());
