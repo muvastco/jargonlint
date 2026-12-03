@@ -1,7 +1,7 @@
 use crate::domain::ReadingLevel;
 use crate::models::{
-    AppError, Config, FilePath, InitRequest, Input, LintResponse, Log, PruneFilter, Rules, Source,
-    Tally,
+    AppError, Deserialization, FilePath, InitRequest, Input, LintResponse, Log, PruneFilter, Rules,
+    Source, Tally,
 };
 use crate::repos::{FileRepo, SettingsRepo, WordRepo};
 use crate::services::lint_service::{build, walk};
@@ -33,7 +33,7 @@ fn run(request: InitRequest, rules: &Rules) -> AppError<()> {
         .config
         .map_or_else(|| FilePath::from(rules.files.config.as_ref()), FilePath);
     let (source, count) = Source::init(target, rules, SettingsRepo::defaults(), WordRepo::base())?;
-    let (config, source) = Config::layered(SettingsRepo::defaults(), source)?;
+    let (config, source) = Deserialization::layered(SettingsRepo::defaults(), source)?;
     let input = Input {
         config: None,
         ignore_patterns: Vec::new(),

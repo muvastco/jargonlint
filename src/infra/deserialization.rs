@@ -1,0 +1,68 @@
+use core::num::NonZeroU8;
+
+use toml::de::Error;
+use toml::{Table, Value};
+
+use crate::infra::builtin_schema::BuiltinSchema;
+use crate::infra::config_schema::ConfigSchema;
+use crate::infra::defaults_schema::DefaultsSchema;
+use crate::infra::rules_schema::RulesSchema;
+use crate::models::{AppError, Builtin, Cause, Config, Rules, RunError, Source};
+
+#[derive(Debug)]
+pub struct Deserialization;
+
+impl Deserialization {
+    pub fn builtin(defaults: &str) -> AppError<Builtin> {
+        toml::from_str::<DefaultsSchema<BuiltinSchema>>(defaults)
+            .map(|defaults| defaults.into_section().into_builtin())
+            .map_err(Self::builtin_error)
+    }
+
+    fn builtin_error(error: Error) -> RunError {
+        RunError::Builtin {
+            source: Cause(Box::new(error)),
+        }
+    }
+
+    pub fn layered(defaults: &str, user: Source) -> AppError<(Config, Source)> {
+        let mut merged: Table = toml::from_str(defaults).map_err(Self::builtin_error)?;
+        let fail = |error: Error, path| RunError::Config {
+            path,
+            source: Cause(Box::new(error)),
+        };
+        match toml::from_str::<Table>(&user.text) {
+            Ok(top) => Self::merge(&mut merged, top),
+            Err(error) => return Err(fail(error, user.path)),
+        }
+        match Value::Table(merged).try_into::<ConfigSchema>() {
+            Ok(schema) => {
+                let config = schema.into_config();
+                if config.rules.exit_failed <= NonZeroU8::MIN.get() {
+                    return Err(RunError::ExitFailed {
+                        path: user.path,
+                        code: config.rules.exit_failed,
+                    });
+                }
+                Ok((config, user))
+            }
+            Err(error) => Err(fail(error, user.path)),
+        }
+    }
+
+    fn merge(base: &mut Table, top: Table) {
+        for (key, value) in top {
+            match (base.get_mut(&key), value) {
+                (Some(Value::Table(below)), Value::Table(above)) => Self::merge(below, above),
+                (Some(slot), value) => *slot = value,
+                (None, value) => base.extend([(key, value)]),
+            }
+        }
+    }
+
+    pub fn rules(defaults: &str) -> AppError<Rules> {
+        toml::from_str::<DefaultsSchema<RulesSchema>>(defaults)
+            .map(|defaults| defaults.into_section().into_rules())
+            .map_err(Self::builtin_error)
+    }
+}

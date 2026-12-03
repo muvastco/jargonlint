@@ -2,8 +2,9 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Config, FilePath, FileWalk, GradeRules, Hit, Lint, Num, Problem, ReadingLevel, Rules,
-    RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo, SyntaxParser,
+    AppError, Config, Deserialization, FilePath, FileWalk, GradeRules, Hit, Lint, Num, Problem,
+    ReadingLevel, Rules, RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo,
+    SyntaxParser,
 };
 use proptest::collection::vec;
 use proptest::option::weighted;
@@ -302,7 +303,7 @@ where
 }
 
 fn layered(text: &str) -> AppError<Config> {
-    let (config, _) = Config::layered(
+    let (config, _) = Deserialization::layered(
         SettingsRepo::defaults(),
         Source {
             path: FilePath::from("jargonlint.toml"),

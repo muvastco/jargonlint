@@ -3,13 +3,13 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    Config, FileHits, FilePath, FileWalk, Format, GradeRules, Hit, Lint, Num, Problem,
-    ReadingLevel, Report, Rules, RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf,
-    SyllableRepo, SyntaxParser, UseKind,
+    Config, Deserialization, FileHits, FilePath, FileWalk, Format, GradeRules, Hit, Lint, Num,
+    Problem, ReadingLevel, Report, Rules, RunError, Sentence, Set, SettingsRepo, Source, Str,
+    StrBuf, SyllableRepo, SyntaxParser, UseKind,
 };
 
 fn config(text: &str) -> jargonlint::AppError<Config> {
-    Config::layered(
+    Deserialization::layered(
         SettingsRepo::defaults(),
         Source {
             path: FilePath::from("jargonlint.toml"),

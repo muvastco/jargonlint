@@ -1,7 +1,7 @@
 use crate::domain::ReadingLevel;
 use crate::models::{
-    AppError, Builtin, Config, FileHits, FilePath, FileWalk, Format, Input, LintResponse, Log,
-    PruneFilter, PruneRequest, Report, Source, Tally,
+    AppError, Builtin, Config, Deserialization, FileHits, FilePath, FileWalk, Format, Input,
+    LintResponse, Log, PruneFilter, PruneRequest, Report, Source, Tally,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::services::lint_service::{build, walk};
@@ -48,7 +48,8 @@ fn config(input: &mut Input, builtin: &Builtin) -> AppError<(Config, Source)> {
         .config
         .take()
         .map_or_else(|| FilePath::from(builtin.files.config.as_ref()), FilePath);
-    let (mut config, user) = Config::layered(SettingsRepo::defaults(), FileRepo::read(path)?)?;
+    let (mut config, user) =
+        Deserialization::layered(SettingsRepo::defaults(), FileRepo::read(path)?)?;
     config.files.exclude.append(&mut input.ignore_patterns);
     Ok((config, user))
 }

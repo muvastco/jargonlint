@@ -71,6 +71,12 @@ impl Display for Str {
     }
 }
 
+impl From<Box<str>> for Str {
+    fn from(text: Box<str>) -> Self {
+        Self(String::from(text))
+    }
+}
+
 impl From<&str> for Str {
     fn from(text: &str) -> Self {
         Self(String::from(text))

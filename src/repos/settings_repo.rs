@@ -1,11 +1,11 @@
-use crate::models::{AppError, Builtin, Rules};
+use crate::models::{AppError, Builtin, Deserialization, Rules};
 
 #[derive(Debug)]
 pub struct SettingsRepo;
 
 impl SettingsRepo {
     pub fn builtin() -> AppError<Builtin> {
-        Builtin::parse(Self::defaults())
+        Deserialization::builtin(Self::defaults())
     }
 
     pub const fn defaults() -> &'static str {
@@ -13,6 +13,6 @@ impl SettingsRepo {
     }
 
     pub fn rules() -> AppError<Rules> {
-        Rules::parse(Self::defaults())
+        Deserialization::rules(Self::defaults())
     }
 }

@@ -2,8 +2,6 @@ use core::num::NonZeroUsize;
 use core::{iter, mem};
 
 use regex::{Captures, Regex};
-use serde::de::Error as _;
-use serde::{Deserialize, Deserializer};
 
 use crate::models::{Paragraph, Sentence, Str, StrBuf, TextRules};
 
@@ -54,6 +52,10 @@ impl TextPattern {
         self.0.is_match(text)
     }
 
+    pub(crate) fn new(text: &str) -> Result<Self, regex::Error> {
+        Regex::new(text).map(Self)
+    }
+
     pub fn strip(&self, text: &str, rules: &TextRules) -> Str {
         let kept = self.0.replace_all(text, |found: &Captures<'_>| -> String {
             let mut out: String = found
@@ -70,16 +72,6 @@ impl TextPattern {
             out
         });
         Str::from(kept.as_ref())
-    }
-}
-
-impl<'de> Deserialize<'de> for TextPattern {
-    fn deserialize<De>(deserializer: De) -> Result<Self, De::Error>
-    where
-        De: Deserializer<'de>,
-    {
-        let text = Str::deserialize(deserializer)?;
-        Regex::new(&text).map(Self).map_err(De::Error::custom)
     }
 }
 

@@ -1,7 +1,17 @@
 use garde::Validate;
 use garde::rules::length::HasSimpleLength;
 
-use crate::models::Config;
+use crate::models::{AppError, Cause, Config, RunError};
+
+impl Config {
+    pub fn check(&self) -> AppError<()> {
+        ConfigCheck::from(self)
+            .validate()
+            .map_err(|report| RunError::Invalid {
+                source: Cause(Box::new(report)),
+            })
+    }
+}
 
 #[derive(Validate)]
 pub(crate) struct ConfigCheck {

@@ -14,6 +14,7 @@ pub use settings::{
 pub use structs::{GradeRules, Hit, Paragraph, Sentence, Source, Span};
 
 pub use crate::infra::{
-    Cause, FileHits, FileList, FilePath, FileWalk, LintResponse, Log, Num, Problem, Report,
-    RunError, Set, Str, StrBuf, SyllableDictionary, SyntaxParser, Tally, TextPattern, UseKind,
+    Cause, Deserialization, FileHits, FileList, FilePath, FileWalk, LintResponse, Log, Num,
+    Problem, Report, RunError, Set, Str, StrBuf, SyllableDictionary, SyntaxParser, Tally,
+    TextPattern, UseKind,
 };

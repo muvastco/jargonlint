@@ -1,8 +1,8 @@
 use googletest::prelude::*;
-use jargonlint::{Config, FilePath, SettingsRepo, Source, SpanKind, Str, SyntaxParser};
+use jargonlint::{Deserialization, FilePath, SettingsRepo, Source, SpanKind, Str, SyntaxParser};
 
 fn spans(path: &str, text: &str) -> Result<Vec<(SpanKind, Str)>> {
-    let (config, _) = Config::layered(
+    let (config, _) = Deserialization::layered(
         SettingsRepo::defaults(),
         Source {
             path: FilePath::from("jargonlint.toml"),
