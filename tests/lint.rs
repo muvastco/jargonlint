@@ -3,9 +3,9 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    Config, Deserialization, FileHits, FilePath, FileWalk, Format, GradeRules, Hit, Lint, Num,
-    Problem, ReadingLevel, Report, Rules, RunError, Sentence, Set, SettingsRepo, Source, Str,
-    StrBuf, SyllableRepo, SyntaxParser, UseKind,
+    Config, ConfigCheck, Deserialization, FileHits, FilePath, FileWalk, Format, GradeRules, Hit,
+    Lint, Num, Problem, ReadingLevel, Report, Rules, RunError, Sentence, Set, SettingsRepo, Source,
+    Str, StrBuf, SyllableRepo, SyntaxParser, UseKind,
 };
 
 fn config(text: &str) -> jargonlint::AppError<Config> {
@@ -507,7 +507,7 @@ fn user_config_sets_text_patterns() -> Result<()> {
 
 #[gtest]
 fn defaults_pass_the_value_checks() -> Result<()> {
-    config("").or_fail()?.check().or_fail()
+    ConfigCheck::run(&config("").or_fail()?).or_fail()
 }
 
 #[gtest]
@@ -546,7 +546,7 @@ fn values_out_of_range_are_invalid() -> Result<()> {
     ];
     for (toml, key) in cases {
         let mut text = StrBuf::new();
-        if let Err(RunError::Invalid { source }) = config(toml).or_fail()?.check() {
+        if let Err(RunError::Invalid { source }) = ConfigCheck::run(&config(toml).or_fail()?) {
             write!(text, "{}", source.0).or_fail()?;
         }
         verify_that!(text.as_str(), starts_with(key))?;

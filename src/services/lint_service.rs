@@ -1,8 +1,9 @@
 use crate::domain::Lint;
 use crate::infra::threads;
 use crate::models::{
-    AppError, Builtin, Config, Deserialization, FileHits, FileList, FilePath, FileWalk, Format,
-    GradeRules, Input, LintRequest, LintResponse, Log, Overrides, Report, Str, SyntaxParser,
+    AppError, Builtin, Config, ConfigCheck, Deserialization, FileHits, FileList, FilePath,
+    FileWalk, Format, GradeRules, Input, LintRequest, LintResponse, Log, Overrides, Report, Str,
+    SyntaxParser,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo};
 
@@ -125,7 +126,7 @@ fn config(input: &mut Input, overrides: Overrides, builtin: &Builtin) -> AppErro
     };
     let (mut config, _) = Deserialization::layered(SettingsRepo::defaults(), user)?;
     apply(&mut config, overrides);
-    config.check()?;
+    ConfigCheck::run(&config)?;
     config.files.exclude.append(&mut input.ignore_patterns);
     Ok(config)
 }

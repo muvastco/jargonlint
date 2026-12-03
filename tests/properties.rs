@@ -2,9 +2,9 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Config, Deserialization, FilePath, FileWalk, GradeRules, Hit, Lint, Num, Problem,
-    ReadingLevel, Rules, RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo,
-    SyntaxParser,
+    AppError, Config, ConfigCheck, Deserialization, FilePath, FileWalk, GradeRules, Hit, Lint, Num,
+    Problem, ReadingLevel, Rules, RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf,
+    SyllableRepo, SyntaxParser,
 };
 use proptest::collection::vec;
 use proptest::option::weighted;
@@ -310,7 +310,7 @@ fn layered(text: &str) -> AppError<Config> {
             text: Str::from(text),
         },
     )?;
-    config.check()?;
+    ConfigCheck::run(&config)?;
     Ok(config)
 }
 
