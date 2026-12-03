@@ -42,7 +42,7 @@ default = ["all-languages"]
 all-languages = [
     "lang-ada", "lang-agda", "lang-asciidoc", "lang-asm", "lang-awk", "lang-bash", "lang-batch",
     "lang-c", "lang-c-sharp", "lang-caddy", "lang-capnp", "lang-cedar", "lang-cedarschema",
-    "lang-clojure", "lang-cmake", "lang-cobol", "lang-commonlisp", "lang-cpp", "lang-css",
+    "lang-clojure", "lang-cmake", "lang-commonlisp", "lang-cpp", "lang-css",
     "lang-d", "lang-dart", "lang-devicetree", "lang-diff", "lang-dockerfile", "lang-dot",
     "lang-elisp", "lang-elixir", "lang-elm", "lang-erlang", "lang-fish", 
     "lang-gitattributes", "lang-gleam", "lang-glsl", "lang-go", "lang-graphql", "lang-groovy",
@@ -74,7 +74,6 @@ lang-cedar = ["arborium/lang-cedar"]
 lang-cedarschema = ["arborium/lang-cedarschema"]
 lang-clojure = ["arborium/lang-clojure"]
 lang-cmake = ["arborium/lang-cmake"]
-lang-cobol = ["arborium/lang-cobol"]
 lang-commonlisp = ["arborium/lang-commonlisp"]
 lang-cpp = ["arborium/lang-cpp"]
 lang-css = ["arborium/lang-css"]

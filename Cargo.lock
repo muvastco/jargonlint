@@ -97,7 +97,6 @@ dependencies = [
  "arborium-cedarschema",
  "arborium-clojure",
  "arborium-cmake",
- "arborium-cobol",
  "arborium-commonlisp",
  "arborium-cpp",
  "arborium-css",
@@ -356,17 +355,6 @@ name = "arborium-cmake"
 version = "2.18.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "428a67eb72ef4bae3d59a588832ef34a6c22d0dc315ded3cbc5a74d01f855021"
-dependencies = [
- "arborium-sysroot",
- "cc",
- "tree-sitter-language",
-]
-
-[[package]]
-name = "arborium-cobol"
-version = "2.18.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f5f4f892443d18dfe484cb58e4365fc6e544e5372a1d48c8d6582f52dfabfc57"
 dependencies = [
  "arborium-sysroot",
  "cc",
