@@ -5,7 +5,7 @@ default:
     @just --list
 
 # Each lint on the whole tree
-lint: uncomment ls-lint inline-tests types infra layers shellcheck exemptions literals plugin-version
+lint: uncomment ls-lint inline-tests types infra layers shellcheck exemptions literals architecture plugin-version
 
 # Fail on comments in code files
 [positional-arguments]
@@ -56,6 +56,10 @@ plugin-validate:
 # Fail on string, number and char literals in src
 literals:
     cargo test --test literals
+
+# One type per src file, named for it, with its impls; no impls in src/models
+architecture:
+    cargo test --test architecture
 
 # Property tests with many cases
 fuzz cases="20000":
