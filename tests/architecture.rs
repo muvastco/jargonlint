@@ -38,6 +38,28 @@ fn impl_target(trees: &[TokenTree]) -> Result<Option<Str>> {
     Ok(target)
 }
 
+fn impls(trees: &[TokenTree], found: &mut Vec<Str>) -> Result<()> {
+    for (at, tree) in trees.iter().enumerate() {
+        let back = at.checked_sub(1).and_then(|before| trees.get(before));
+        match tree {
+            TokenTree::Group(group) if group.delimiter() == Delimiter::Brace => {
+                let inner: Vec<TokenTree> = group.stream().into_iter().collect();
+                impls(&inner, found)?;
+            }
+            TokenTree::Ident(ident) if ident == "impl" && item_level(back) => {
+                if let Some(rest) = trees.get(at + 1..) {
+                    found.extend(impl_target(rest)?);
+                }
+            }
+            TokenTree::Group(_)
+            | TokenTree::Ident(_)
+            | TokenTree::Punct(_)
+            | TokenTree::Literal(_) => {}
+        }
+    }
+    Ok(())
+}
+
 fn item_level(back: Option<&TokenTree>) -> bool {
     match back {
         None => true,
@@ -59,18 +81,10 @@ fn items(source: &str) -> Result<Items> {
         impls: Vec::new(),
         types: Vec::new(),
     };
+    impls(&trees, &mut found.impls)?;
     for (at, tree) in trees.iter().enumerate() {
-        let TokenTree::Ident(ident) = tree else {
-            continue;
-        };
-        let back = at.checked_sub(1).and_then(|before| trees.get(before));
-        if ident == "impl"
-            && item_level(back)
-            && let Some(rest) = trees.get(at + 1..)
-        {
-            found.impls.extend(impl_target(rest)?);
-        }
-        if KINDS.iter().any(|kind| ident == kind)
+        if let TokenTree::Ident(ident) = tree
+            && KINDS.iter().any(|kind| ident == kind)
             && let Some(TokenTree::Ident(name)) = trees.get(at + 1)
         {
             found.types.push(text(name)?);
@@ -80,9 +94,14 @@ fn items(source: &str) -> Result<Items> {
 }
 
 fn snake(name: &str) -> Str {
+    let chars: Vec<char> = name.chars().collect();
     let mut out = StrBuf::new();
-    for ch in name.chars() {
-        if ch.is_uppercase() && !out.is_empty() {
+    for (at, ch) in chars.iter().enumerate() {
+        let back = at.checked_sub(1).and_then(|before| chars.get(before));
+        let next = chars.get(at + 1);
+        let word_start = back.is_some_and(|prev| !prev.is_uppercase())
+            || back.is_some() && next.is_some_and(|after| after.is_lowercase());
+        if ch.is_uppercase() && word_start {
             out.push('_');
         }
         ch.to_lowercase().for_each(|lower| out.push(lower));
@@ -139,9 +158,9 @@ fn type_problems(path: &Path, source: &str) -> Result<Vec<Str>> {
 
 #[gtest]
 fn gate_flags_planted_models_impl() -> Result<()> {
-    let found = items("pub struct Plain; impl Plain {}")?;
+    let found = items("pub struct Plain; impl Plain {} const _: () = { impl Plain {} };")?;
     let impls = found.impls.iter().map(Str::as_ref).collect::<Vec<&str>>();
-    verify_that!(impls, elements_are![eq(&"Plain")])
+    verify_that!(impls, elements_are![eq(&"Plain"), eq(&"Plain")])
 }
 
 #[gtest]
@@ -156,15 +175,19 @@ fn gate_flags_planted_types() -> Result<()> {
         #[derive(Debug)]
         impl<'a> From<&'a str> for crate::models::Away<'a> {}
         unsafe impl Send for Planted {}
+        fn helper() { impl Hidden {} }
+        pub struct HTTPServer;
     ";
     let problems = type_problems(Path::new("src/planted.rs"), source)?;
     let lines = problems.iter().map(Str::as_ref).collect::<Vec<&str>>();
     verify_that!(
         lines,
         elements_are![
-            contains_substring("types [\"Planted\", \"Other\"]"),
+            contains_substring("types [\"Planted\", \"Other\", \"HTTPServer\"]"),
             contains_substring("Other belongs in other.rs"),
+            contains_substring("HTTPServer belongs in http_server.rs"),
             contains_substring("impl Away is not beside Away"),
+            contains_substring("impl Hidden is not beside Hidden"),
         ]
     )
 }

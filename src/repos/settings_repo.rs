@@ -1,4 +1,5 @@
-use crate::models::{AppError, Builtin, Deserialization, Rules};
+use crate::infra::Deserialization;
+use crate::models::{AppError, Builtin, Rules};
 
 #[derive(Debug)]
 pub struct SettingsRepo;

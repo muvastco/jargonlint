@@ -1,7 +1,8 @@
 use core::error::Error;
 use core::fmt::{self, Display, Formatter};
 
-use crate::models::{Cause, FilePath, Str};
+use crate::infra::Cause;
+use crate::models::{FilePath, Str};
 
 #[derive(Debug)]
 pub enum RunError {

@@ -3,7 +3,8 @@ use core::num::NonZeroUsize;
 
 use toml_edit::{Array, DocumentMut, Item, Table, Value};
 
-use crate::models::{AppError, Cause, FilePath, Rules, RunError, Set, Source, Str, StrBuf};
+use crate::infra::Cause;
+use crate::models::{AppError, FilePath, Rules, RunError, Set, Source, Str, StrBuf};
 
 #[derive(Debug)]
 pub struct Serialization;

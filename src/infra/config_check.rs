@@ -1,11 +1,12 @@
 use garde::Validate;
 
+use crate::infra::Cause;
 use crate::infra::files_check::FilesCheck;
 use crate::infra::output_check::OutputCheck;
 use crate::infra::readability_check::ReadabilityCheck;
 use crate::infra::rules_check::RulesCheck;
 use crate::infra::words_check::WordsCheck;
-use crate::models::{AppError, Cause, Config, RunError};
+use crate::models::{AppError, Config, RunError};
 
 #[derive(Debug, Validate)]
 pub struct ConfigCheck {

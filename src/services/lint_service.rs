@@ -1,8 +1,10 @@
 use crate::domain::Lint;
-use crate::infra::Parallelism;
+use crate::infra::{
+    ConfigCheck, Deserialization, FileList, LintResponse, Log, Parallelism, Report,
+};
 use crate::models::{
-    AppError, Builtin, Config, ConfigCheck, Deserialization, FileHits, FileList, FilePath, Format,
-    GradeRules, Input, LintRequest, LintResponse, Log, Overrides, Parser, Report, Str, Traversal,
+    AppError, Builtin, Config, FileHits, FilePath, Format, GradeRules, Input, LintRequest,
+    Overrides, Parser, Str, Traversal,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo};
 

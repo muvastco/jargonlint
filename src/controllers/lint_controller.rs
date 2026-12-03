@@ -1,4 +1,5 @@
-use crate::models::{Command, LintRequest, LintResponse};
+use crate::infra::LintResponse;
+use crate::models::{Command, LintRequest};
 use crate::services::{InitService, LintService, PruneService};
 
 #[derive(Debug)]

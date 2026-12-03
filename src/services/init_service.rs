@@ -1,8 +1,6 @@
 use crate::domain::ReadingLevel;
-use crate::models::{
-    AppError, Deserialization, FilePath, InitRequest, Input, LintResponse, Log, PruneFilter, Rules,
-    Serialization, Tally,
-};
+use crate::infra::{Deserialization, LintResponse, Log, Serialization};
+use crate::models::{AppError, FilePath, InitRequest, Input, PruneFilter, Rules, Tally};
 use crate::repos::{FileRepo, SettingsRepo, WordRepo};
 use crate::services::lint_service::{build, walk};
 

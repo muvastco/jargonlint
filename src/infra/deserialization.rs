@@ -3,11 +3,12 @@ use core::num::NonZeroU8;
 use toml::de::Error;
 use toml::{Table, Value};
 
+use crate::infra::Cause;
 use crate::infra::builtin_schema::BuiltinSchema;
 use crate::infra::config_schema::ConfigSchema;
 use crate::infra::defaults_schema::DefaultsSchema;
 use crate::infra::rules_schema::RulesSchema;
-use crate::models::{AppError, Builtin, Cause, Config, Rules, RunError, Source};
+use crate::models::{AppError, Builtin, Config, Rules, RunError, Source};
 
 #[derive(Debug)]
 pub struct Deserialization;

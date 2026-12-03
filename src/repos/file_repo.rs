@@ -1,4 +1,5 @@
-use crate::models::{AppError, FilePath, FileRules, Files, Report, Source, Traversal};
+use crate::infra::Report;
+use crate::models::{AppError, FilePath, FileRules, Files, Source, Traversal};
 
 #[derive(Debug)]
 pub struct FileRepo;

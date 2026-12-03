@@ -5,7 +5,8 @@ use std::path;
 use ignore::WalkBuilder;
 use ignore::overrides::{Override, OverrideBuilder};
 
-use crate::models::{AppError, Cause, FilePath, FileRules, Files, RunError, Str, StrBuf};
+use crate::infra::Cause;
+use crate::models::{AppError, FilePath, FileRules, Files, RunError, Str, StrBuf};
 
 #[derive(Debug)]
 pub struct Traversal(Override);
