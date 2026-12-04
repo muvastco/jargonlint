@@ -19,6 +19,6 @@ pub use tokens::{
     RonToken, RubyToken, RustToken, ScalaToken, SchemeToken, ScssToken, SolidityToken, SparqlToken,
     SqlToken, SshConfigToken, StarlarkToken, StyxToken, SwiftToken, TextprotoToken, ThriftToken,
     TlaplusToken, TomlToken, TsxToken, TypescriptToken, TypstToken, UiuaToken, VbToken,
-    VerilogToken, VhdlToken, VimToken, WitToken, X86asmToken, XmlToken, YamlToken, YuriToken,
-    ZigToken, ZshToken,
+    VerilogToken, VhdlToken, VimToken, VueToken, WitToken, X86asmToken, XmlToken, YamlToken,
+    YuriToken, ZigToken, ZshToken,
 };

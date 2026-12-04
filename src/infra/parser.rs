@@ -13,8 +13,8 @@ use crate::infra::languages::{
     ScalaParser, SchemeParser, ScssParser, SolidityParser, SparqlParser, SqlParser,
     SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser,
     TlaplusParser, TomlParser, TsxParser, TypescriptParser, TypstParser, UiuaParser, VbParser,
-    VerilogParser, VhdlParser, VimParser, WitParser, X86asmParser, XmlParser, YamlParser,
-    YuriParser, ZigParser, ZshParser,
+    VerilogParser, VhdlParser, VimParser, VueParser, WitParser, X86asmParser, XmlParser,
+    YamlParser, YuriParser, ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -128,6 +128,7 @@ impl Parser {
         || TypstParser::new().map(|parser| Self::Own(parser)),
         || Jinja2Parser::new().map(|parser| Self::Own(parser)),
         || PhpParser::new().map(|parser| Self::Own(parser)),
+        || VueParser::new().map(|parser| Self::Own(parser)),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
