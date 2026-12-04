@@ -9,10 +9,11 @@ use crate::infra::languages::{
     KotlinParser, LeanParser, Lexer, LuaParser, MatlabParser, NginxParser, NinjaParser, ObjcParser,
     OcamlParser, OdinParser, PostscriptParser, PowershellParser, PrologParser, ProtoParser,
     PythonParser, QueryParser, RParser, RegexParser, RegoParser, RescriptParser, RonParser,
-    RubyParser, RustParser, ScalaParser, SchemeParser, SolidityParser, SparqlParser, SqlParser,
-    SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser,
-    TlaplusParser, TomlParser, TsxParser, TypescriptParser, UiuaParser, VbParser, VerilogParser,
-    VhdlParser, VimParser, WitParser, X86asmParser, YamlParser, YuriParser, ZigParser, ZshParser,
+    RubyParser, RustParser, ScalaParser, SchemeParser, ScssParser, SolidityParser, SparqlParser,
+    SqlParser, SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser,
+    ThriftParser, TlaplusParser, TomlParser, TsxParser, TypescriptParser, UiuaParser, VbParser,
+    VerilogParser, VhdlParser, VimParser, WitParser, X86asmParser, YamlParser, YuriParser,
+    ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -91,6 +92,7 @@ pub enum Parser {
     Rust(Box<RustParser>),
     Scala(Box<ScalaParser>),
     Scheme(Box<SchemeParser>),
+    Scss(Box<ScssParser>),
     Solidity(Box<SolidityParser>),
     Sparql(Box<SparqlParser>),
     Sql(Box<SqlParser>),
@@ -214,6 +216,7 @@ impl Parser {
         || VbParser::new().map(Self::Vb),
         || AdaParser::new().map(Self::Ada),
         || CssParser::new().map(Self::Css),
+        || ScssParser::new().map(Self::Scss),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -233,6 +236,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Scss(parser) => Some(parser.lexer()),
             Self::Css(parser) => Some(parser.lexer()),
             Self::Ada(parser) => Some(parser.lexer()),
             Self::Vb(parser) => Some(parser.lexer()),
@@ -341,6 +345,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Scss(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Css(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Ada(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Vb(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -442,6 +447,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Scss(_parser) => ScssParser::TOKENS.len(),
             Self::Css(_parser) => CssParser::TOKENS.len(),
             Self::Ada(_parser) => AdaParser::TOKENS.len(),
             Self::Vb(_parser) => VbParser::TOKENS.len(),

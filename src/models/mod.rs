@@ -14,8 +14,8 @@ pub use enums::{
     JustToken, KconfigToken, KdlToken, KotlinToken, LeanToken, LuaToken, MatlabToken, NginxToken,
     NinjaToken, ObjcToken, OcamlToken, OdinToken, PostscriptToken, PowershellToken, PrologToken,
     ProtoToken, PythonToken, QueryToken, RToken, RegexToken, RegoToken, RescriptToken, RonToken,
-    RubyToken, RustToken, ScalaToken, SchemeToken, SolidityToken, SpanKind, SparqlToken, SqlToken,
-    SshConfigToken, StarlarkToken, StyxToken, SwiftToken, TextprotoToken, ThriftToken,
+    RubyToken, RustToken, ScalaToken, SchemeToken, ScssToken, SolidityToken, SpanKind, SparqlToken,
+    SqlToken, SshConfigToken, StarlarkToken, StyxToken, SwiftToken, TextprotoToken, ThriftToken,
     TlaplusToken, TomlToken, TsxToken, TypescriptToken, UiuaToken, VbToken, VerilogToken,
     VhdlToken, VimToken, WitToken, X86asmToken, YamlToken, YuriToken, ZigToken, ZshToken,
 };
