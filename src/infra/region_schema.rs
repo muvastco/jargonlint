@@ -1,6 +1,7 @@
 use serde::Deserialize;
 
 use crate::infra::pattern_schema::PatternSchema;
+use crate::infra::scope_schema::ScopeSchema;
 use crate::models::{Region, Str};
 
 #[derive(Deserialize)]
@@ -22,6 +23,8 @@ pub(crate) struct RegionSchema {
     #[serde(default)]
     nest: bool,
     open: PatternSchema,
+    #[serde(default)]
+    scope: ScopeSchema,
     token: Option<Box<str>>,
     words: Option<Box<str>>,
 }
@@ -51,6 +54,7 @@ impl RegionSchema {
             line: self.line,
             nest: self.nest,
             open: self.open.into_pattern(),
+            scope: self.scope.into_scope(),
             token: lookup(self.token)?,
             words: lookup(self.words)?,
         })

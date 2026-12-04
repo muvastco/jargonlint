@@ -229,3 +229,15 @@ fn word_bodies_take_the_region_word_token() -> Result<()> {
 fn unknown_token_names_fail_to_load() -> Result<()> {
     verify_that!(Lexer::new(&source("unknown-token")?).is_none(), eq(true))
 }
+
+#[gtest]
+fn inner_scope_regions_open_only_in_word_bodies() -> Result<()> {
+    verify_that!(
+        lexemes("${k ~x} ~y")?,
+        elements_are![
+            eq(&pair("~x", "comment")),
+            eq(&pair("k", "keyword")),
+            eq(&pair("y", "identifier")),
+        ]
+    )
+}

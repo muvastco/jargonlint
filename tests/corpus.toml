@@ -507,3 +507,11 @@ rev = "d4d7b3b50f60f917f9789298da9765c55189de31"
 [[repo]]
 url = "https://github.com/graphql-hive/graphql-eslint"
 rev = "eec7a79064441cbfbf49d7635f51b6011141b491"
+
+[[repo]]
+url = "https://github.com/open-policy-agent/gatekeeper-library"
+rev = "a7ccd3ab6e84df41d281d855b87418b49064b1cc"
+
+[[repo]]
+url = "https://github.com/open-policy-agent/regal"
+rev = "fd3bf89d9b711204403b4768b9fe567c7bdd67ee"

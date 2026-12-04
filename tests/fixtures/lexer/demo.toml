@@ -17,4 +17,5 @@ regions = [
     { open = '%(\w+ \w+)', groups = ["string"], hole = "keyword", holes = '(\w+)\z' },
     { open = '\$\{(\w+) ', groups = ["keyword"], words = "raw" },
     { open = '(?m)^(\w+) := [^\n$]*(\$)', close = "\n", escape = '\', groups = ["identifier"], words = "number" },
+    { open = '~\w+', token = "comment", scope = "inner" },
 ]

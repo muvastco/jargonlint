@@ -2,7 +2,7 @@ use core::mem;
 use core::num::NonZeroUsize;
 
 use crate::infra::languages::{Lexeme, Lexer};
-use crate::models::{Pattern, Region, StrBuf, SyntaxRules};
+use crate::models::{Pattern, Region, Scope, StrBuf, SyntaxRules};
 
 #[derive(Debug)]
 pub(crate) struct Scan<'run> {
@@ -166,6 +166,9 @@ impl<'run> Scan<'run> {
         loop {
             let mut best: Option<(usize, usize)> = None;
             for (index, (slot, region)) in cache.iter_mut().zip(regions).enumerate() {
+                if region.scope == Scope::Inner && self.gap.is_none() {
+                    continue;
+                }
                 let found = match *slot {
                     Some(Some(start)) if start >= at => Some(start),
                     Some(None) => None,

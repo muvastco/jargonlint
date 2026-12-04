@@ -1,0 +1,12 @@
+Identifier	package
+Identifier	zork_pkg
+Comment	# zork comment
+Keyword	default
+Identifier	zork_allow
+Keyword	false
+Identifier	zork_allow
+Identifier	zork_value
+Quoted	\"zork text\"
+Identifier	input
+Identifier	zork_field
+Identifier	zork_value

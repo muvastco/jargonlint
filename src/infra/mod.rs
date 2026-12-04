@@ -46,6 +46,7 @@ mod report;
 mod rules_check;
 mod rules_schema;
 mod run_error;
+mod scope_schema;
 mod serialization;
 mod set;
 mod span_kind_schema;
@@ -76,8 +77,8 @@ pub use languages::{
     ArboriumParser, CapnpParser, CmakeParser, DevicetreeParser, DiffParser, DockerfileParser,
     DotParser, GitattributesParser, GraphqlParser, IniParser, JsonParser, JustParser,
     KconfigParser, KdlParser, Lexeme, Lexer, NginxParser, NinjaParser, ProtoParser, QueryParser,
-    RonParser, SparqlParser, SshConfigParser, TextprotoParser, ThriftParser, TomlParser, WitParser,
-    YamlParser,
+    RegoParser, RonParser, SparqlParser, SshConfigParser, TextprotoParser, ThriftParser,
+    TomlParser, WitParser, YamlParser,
 };
 pub use lint_cli::LintCli;
 pub use lint_response::LintResponse;
