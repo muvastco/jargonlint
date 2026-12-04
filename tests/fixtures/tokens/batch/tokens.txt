@@ -1,0 +1,10 @@
+Keyword	echo
+Keyword	off
+Comment	REM zork comment
+Keyword	set
+Identifier	zork_var
+Keyword	echo
+Quoted	\"zork text\"
+Identifier	zork_label
+Keyword	goto
+Identifier	zork_label

@@ -1,0 +1,11 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+member = ""
+keywords = ["ASSOC", "ATTRIB", "CD", "CHKDSK", "CHOICE", "CLS", "CMD", "COMP", "CONVERT", "COPY", "DATE", "DEL", "DIR", "DISKPART", "DRIVERQUERY", "ECHO", "EXIT", "EXPAND", "FC", "FIND", "FOR", "FORMAT", "GOTO", "HELP", "IF", "IPCONFIG", "LABEL", "MD", "MOVE", "NET", "PATH", "PAUSE", "PING", "PROMPT", "RD", "REN", "SET", "SHUTDOWN", "SORT", "START", "SUBST", "SYSTEMINFO", "Set", "TASKKILL", "TASKLIST", "TIME", "TITLE", "TREE", "TYPE", "VER", "VOL", "XCOPY", "assoc", "attrib", "cd", "chkdsk", "choice", "cls", "cmd", "comp", "convert", "copy", "date", "del", "dir", "diskpart", "driverquery", "echo", "exit", "expand", "fc", "find", "for", "format", "goto", "help", "if", "ipconfig", "label", "md", "move", "net", "path", "pause", "ping", "prompt", "rd", "ren", "set", "shutdown", "sort", "start", "subst", "systeminfo", "taskkill", "tasklist", "time", "title", "tree", "type", "ver", "vol", "xcopy"]
+regions = [
+    { open = '%[A-Za-z_]\w*%', token = "Identifier" },
+    { open = '(?m:^)[ \t]*@?(?:::|REM\b|Rem\b|rem\b).*', token = "Comment" },
+    { open = '"[^"\n]*"', token = "Quoted" },
+    { open = '(?m:^)[ \t]*@?(echo)[ \t]+(off|on)\b', groups = ["Keyword", "Keyword"] },
+]

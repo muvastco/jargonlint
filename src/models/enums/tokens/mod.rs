@@ -1,5 +1,6 @@
 mod awk_token;
 mod bash_token;
+mod batch_token;
 mod c_sharp_token;
 mod c_token;
 mod capnp_token;
@@ -63,6 +64,7 @@ mod zsh_token;
 
 pub use awk_token::AwkToken;
 pub use bash_token::BashToken;
+pub use batch_token::BatchToken;
 pub use c_sharp_token::CSharpToken;
 pub use c_token::CToken;
 pub use capnp_token::CapnpToken;

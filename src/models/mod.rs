@@ -5,9 +5,9 @@ mod settings;
 mod structs;
 
 pub use enums::{
-    AwkToken, BashToken, CSharpToken, CToken, CapnpToken, CedarToken, CedarschemaToken, CmakeToken,
-    Command, CppToken, DToken, DartToken, DevicetreeToken, DiffToken, DockerfileToken, DotToken,
-    FishToken, Format, GitattributesToken, GlslToken, GoToken, GraphqlToken, GroovyToken,
+    AwkToken, BashToken, BatchToken, CSharpToken, CToken, CapnpToken, CedarToken, CedarschemaToken,
+    CmakeToken, Command, CppToken, DToken, DartToken, DevicetreeToken, DiffToken, DockerfileToken,
+    DotToken, FishToken, Format, GitattributesToken, GlslToken, GoToken, GraphqlToken, GroovyToken,
     HlslToken, IniToken, JavaToken, JavascriptToken, JsdocToken, JsonToken, JustToken,
     KconfigToken, KdlToken, KotlinToken, LuaToken, NginxToken, NinjaToken, ObjcToken, OdinToken,
     PowershellToken, ProtoToken, PythonToken, QueryToken, RegexToken, RegoToken, RonToken,

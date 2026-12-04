@@ -1,7 +1,7 @@
 use crate::infra::languages::{
-    ArboriumParser, AwkParser, BashParser, CParser, CSharpParser, CapnpParser, CedarParser,
-    CedarschemaParser, CmakeParser, CppParser, DParser, DartParser, DevicetreeParser, DiffParser,
-    DockerfileParser, DotParser, FishParser, GitattributesParser, GlslParser, GoParser,
+    ArboriumParser, AwkParser, BashParser, BatchParser, CParser, CSharpParser, CapnpParser,
+    CedarParser, CedarschemaParser, CmakeParser, CppParser, DParser, DartParser, DevicetreeParser,
+    DiffParser, DockerfileParser, DotParser, FishParser, GitattributesParser, GlslParser, GoParser,
     GraphqlParser, GroovyParser, HlslParser, IniParser, JavaParser, JavascriptParser, JsdocParser,
     JsonParser, JustParser, KconfigParser, KdlParser, KotlinParser, Lexer, LuaParser, NginxParser,
     NinjaParser, ObjcParser, OdinParser, PowershellParser, ProtoParser, PythonParser, QueryParser,
@@ -18,6 +18,7 @@ pub enum Parser {
     Arborium(ArboriumParser),
     Awk(Box<AwkParser>),
     Bash(Box<BashParser>),
+    Batch(Box<BatchParser>),
     CLang(Box<CParser>),
     CSharp(Box<CSharpParser>),
     Capnp(Box<CapnpParser>),
@@ -144,6 +145,7 @@ impl Parser {
         || FishParser::new().map(Self::Fish),
         || AwkParser::new().map(Self::Awk),
         || PowershellParser::new().map(Self::Powershell),
+        || BatchParser::new().map(Self::Batch),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -163,6 +165,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Batch(parser) => Some(parser.lexer()),
             Self::Powershell(parser) => Some(parser.lexer()),
             Self::Awk(parser) => Some(parser.lexer()),
             Self::Fish(parser) => Some(parser.lexer()),
@@ -238,6 +241,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Batch(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Powershell(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Awk(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Fish(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -306,6 +310,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Batch(_parser) => BatchParser::TOKENS.len(),
             Self::Powershell(_parser) => PowershellParser::TOKENS.len(),
             Self::Awk(_parser) => AwkParser::TOKENS.len(),
             Self::Fish(_parser) => FishParser::TOKENS.len(),
