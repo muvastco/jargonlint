@@ -1,0 +1,16 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+word = '[A-Za-z_$]\w*'
+keywords = ["_Alignas", "_Alignof", "_Atomic", "_Generic", "_Nonnull", "_Noreturn", "__alignof", "__alignof__", "__asm", "__asm__", "__attribute", "__attribute__", "__based", "__cdecl", "__clrcall", "__declspec", "__except", "__extension__", "__fastcall", "__finally", "__forceinline", "__inline", "__inline__", "__leave", "__restrict", "__restrict__", "__sptr", "__stdcall", "__thiscall", "__thread", "__try", "__unaligned", "__uptr", "__vectorcall", "__volatile__", "_alignof", "_unaligned", "alignas", "alignof", "asm", "auto", "break", "case", "const", "constexpr", "continue", "default", "defined", "do", "else", "enum", "extern", "for", "goto", "if", "inline", "noreturn", "offsetof", "register", "restrict", "return", "sizeof", "static", "struct", "switch", "thread_local", "typedef", "union", "volatile", "while"]
+regions = [
+    { open = '//(?:\\(?:.|\r?\n)|[^\\\n])*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "Comment" },
+    { open = '(#[ \t]*define)[ \t]+([A-Za-z_$]\w*)(\([^)\n]*\))?(?:[ \t]|\\\r?\n)*(\S(?:\\\r?\n|[^/\n]|/[^*])*)?', groups = ["Keyword", "Identifier", "Identifier", "Identifier"] },
+    { open = '(#[ \t]*include)[ \t]*(<(?:[^>\n]|\\>)*>)', groups = ["Keyword", "Quoted"] },
+    { open = '#[ \t]*(?:if|ifdef|ifndef|elif|elifdef|elifndef|else|endif|define|include)\b', token = "Keyword" },
+    { open = '(#[ \t]*[a-zA-Z0-9]\w*)(?:(?:[ \t]|\\\r?\n)+(\S(?:\\\r?\n|[^/\n]|/[^*])*))?', groups = ["Keyword", "Identifier"] },
+    { open = '(?:L|u8|u|U)?"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '(?:L|u8|u|U)?\x27(?:\\.|[^\x27\\\n])*\x27' },
+    { open = '\b[0-9][0-9A-Za-z_.\x27]*|\.[0-9][0-9A-Za-z_.]*' },
+]

@@ -8,17 +8,17 @@ mod services;
 pub use controllers::LintController;
 pub use domain::{Lint, ReadingLevel};
 pub use infra::{
-    ArboriumParser, CapnpParser, Cause, CedarParser, CedarschemaParser, CmakeParser, ConfigCheck,
-    Deserialization, DevicetreeParser, DiffParser, DockerfileParser, DotParser, FileList,
-    GitattributesParser, GraphqlParser, IniParser, JsdocParser, JsonParser, JustParser,
+    ArboriumParser, CParser, CapnpParser, Cause, CedarParser, CedarschemaParser, CmakeParser,
+    ConfigCheck, Deserialization, DevicetreeParser, DiffParser, DockerfileParser, DotParser,
+    FileList, GitattributesParser, GraphqlParser, IniParser, JsdocParser, JsonParser, JustParser,
     KconfigParser, KdlParser, Lexeme, Lexer, LintCli, LintResponse, Log, NginxParser, NinjaParser,
     Parser, ProtoParser, QueryParser, RegexParser, RegoParser, Report, RonParser, Serialization,
     SparqlParser, SqlParser, SshConfigParser, StyxParser, TextprotoParser, ThriftParser,
     TomlParser, WitParser, YamlParser, YuriParser,
 };
 pub use models::{
-    AppError, Builtin, CapnpToken, CedarToken, CedarschemaToken, CmakeToken, Command, Config,
-    DevicetreeToken, Dictionary, DiffToken, DockerfileToken, DotToken, FileHits, FilePath,
+    AppError, Builtin, CToken, CapnpToken, CedarToken, CedarschemaToken, CmakeToken, Command,
+    Config, DevicetreeToken, Dictionary, DiffToken, DockerfileToken, DotToken, FileHits, FilePath,
     FileRules, Files, Format, Formulas, GitattributesToken, GradeRules, GraphqlToken, Hit,
     IniToken, InitRequest, Input, JsdocToken, JsonToken, JustToken, KconfigToken, KdlToken,
     LintRequest, NginxToken, NinjaToken, Num, Output, Overrides, Paragraph, Parsers, Pattern,

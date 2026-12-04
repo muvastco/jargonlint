@@ -1,0 +1,15 @@
+Comment	/* zork comment */
+Keyword	struct
+Identifier	ZorkType
+Identifier	int
+Identifier	zork_field
+Identifier	int
+Identifier	zork_fn
+Identifier	int
+Identifier	zork_param
+Keyword	const
+Identifier	char
+Identifier	zork_local
+Quoted	\"zork text\"
+Keyword	return
+Identifier	zork_param

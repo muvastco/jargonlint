@@ -1,10 +1,10 @@
 use crate::infra::languages::{
-    ArboriumParser, CapnpParser, CedarParser, CedarschemaParser, CmakeParser, DevicetreeParser,
-    DiffParser, DockerfileParser, DotParser, GitattributesParser, GraphqlParser, IniParser,
-    JsdocParser, JsonParser, JustParser, KconfigParser, KdlParser, Lexer, NginxParser, NinjaParser,
-    ProtoParser, QueryParser, RegexParser, RegoParser, RonParser, SparqlParser, SqlParser,
-    SshConfigParser, StyxParser, TextprotoParser, ThriftParser, TomlParser, WitParser, YamlParser,
-    YuriParser,
+    ArboriumParser, CParser, CapnpParser, CedarParser, CedarschemaParser, CmakeParser,
+    DevicetreeParser, DiffParser, DockerfileParser, DotParser, GitattributesParser, GraphqlParser,
+    IniParser, JsdocParser, JsonParser, JustParser, KconfigParser, KdlParser, Lexer, NginxParser,
+    NinjaParser, ProtoParser, QueryParser, RegexParser, RegoParser, RonParser, SparqlParser,
+    SqlParser, SshConfigParser, StyxParser, TextprotoParser, ThriftParser, TomlParser, WitParser,
+    YamlParser, YuriParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -12,6 +12,7 @@ use crate::models::{SpanKind, SyntaxRules};
 #[derive(Debug)]
 pub enum Parser {
     Arborium(ArboriumParser),
+    CLang(Box<CParser>),
     Capnp(Box<CapnpParser>),
     Cedar(Box<CedarParser>),
     Cedarschema(Box<CedarschemaParser>),
@@ -82,6 +83,7 @@ impl Parser {
         || SqlParser::new().map(Self::Sql),
         || RegexParser::new().map(Self::Regex),
         || JsdocParser::new().map(Self::Jsdoc),
+        || CParser::new().map(Self::CLang),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -101,6 +103,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::CLang(parser) => Some(parser.lexer()),
             Self::Jsdoc(parser) => Some(parser.lexer()),
             Self::Regex(parser) => Some(parser.lexer()),
             Self::Sql(parser) => Some(parser.lexer()),
@@ -147,6 +150,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::CLang(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Jsdoc(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Regex(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Sql(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -186,6 +190,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::CLang(_parser) => CParser::TOKENS.len(),
             Self::Jsdoc(_parser) => JsdocParser::TOKENS.len(),
             Self::Regex(_parser) => RegexParser::TOKENS.len(),
             Self::Sql(_parser) => SqlParser::TOKENS.len(),

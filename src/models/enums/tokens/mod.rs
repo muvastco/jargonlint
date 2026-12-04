@@ -1,3 +1,4 @@
+mod c_token;
 mod capnp_token;
 mod cedar_token;
 mod cedarschema_token;
@@ -32,6 +33,7 @@ mod wit_token;
 mod yaml_token;
 mod yuri_token;
 
+pub use c_token::CToken;
 pub use capnp_token::CapnpToken;
 pub use cedar_token::CedarToken;
 pub use cedarschema_token::CedarschemaToken;
