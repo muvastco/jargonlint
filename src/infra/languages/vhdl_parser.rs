@@ -1,4 +1,4 @@
-use crate::infra::languages::Lexer;
+use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules, VhdlToken};
 
@@ -24,11 +24,18 @@ impl VhdlParser {
         }
     }
 
-    pub const fn lexer(&self) -> &Lexer {
+    pub fn new() -> Option<Box<Self>> {
+        Lexer::new(include_str!("../../../assets/parsers/vhdl.toml"))
+            .map(|lexer| Box::new(Self { lexer }))
+    }
+}
+
+impl OwnParser for VhdlParser {
+    fn lexer(&self) -> &Lexer {
         &self.lexer
     }
 
-    pub fn marks(
+    fn marks(
         &self,
         parsers: &Parsers,
         text: &str,
@@ -42,8 +49,7 @@ impl VhdlParser {
             })
     }
 
-    pub fn new() -> Option<Box<Self>> {
-        Lexer::new(include_str!("../../../assets/parsers/vhdl.toml"))
-            .map(|lexer| Box::new(Self { lexer }))
+    fn tokens(&self) -> usize {
+        Self::TOKENS.len()
     }
 }
