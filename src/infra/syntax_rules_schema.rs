@@ -28,7 +28,7 @@ impl SyntaxRulesSchema {
             files: self
                 .files
                 .into_iter()
-                .map(|(key, value)| (Str::from(key), Str::from(value)))
+                .map(|(key, value)| (Str::lowercase(&key), Str::from(value)))
                 .collect(),
             ignore: self.ignore.into_iter().map(Str::from).collect(),
             shebang: Str::from(self.shebang),

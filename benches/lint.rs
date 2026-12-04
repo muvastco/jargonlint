@@ -2,7 +2,7 @@ use core::hint::black_box;
 
 use criterion::{Criterion, criterion_group, criterion_main};
 use jargonlint::{
-    FilePath, GradeRules, Lint, Num, Parser, ReadingLevel, Set, SettingsRepo, SpanKind, Str,
+    FilePath, GradeRules, Lint, Num, Parsers, ReadingLevel, Set, SettingsRepo, SpanKind, Str,
     SyllableRepo, Syntax, Tokenization, Traversal,
 };
 
@@ -29,7 +29,7 @@ fn bench(criterion: &mut Criterion) {
                 skip_sentences_shorter_than: 5,
                 formulas_over_grade: 3,
             }),
-        parsers: Parser::default(),
+        parsers: Parsers::default(),
         rules,
         cut_quotes_longer_than: 60,
         symbols: Set::new(),

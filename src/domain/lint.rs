@@ -1,6 +1,6 @@
 use crate::domain::ReadingLevel;
 use crate::models::{
-    Dictionary, FileHits, FilePath, GradeRules, Hit, Num, Parser, Problem, Rules, Sentence, Set,
+    Dictionary, FileHits, FilePath, GradeRules, Hit, Num, Parsers, Problem, Rules, Sentence, Set,
     Span, SpanKind, Str, StrBuf, Syntax, Tally, Tokenization, UseKind,
 };
 
@@ -10,7 +10,7 @@ pub struct Lint {
     pub skip_words_shorter_than: usize,
     pub skip_words_longer_than: usize,
     pub grade_rules: Option<GradeRules>,
-    pub parsers: Parser,
+    pub parsers: Parsers,
     pub rules: Rules,
     pub cut_quotes_longer_than: usize,
     pub symbols: Set<char>,

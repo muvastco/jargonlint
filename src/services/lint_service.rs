@@ -4,7 +4,7 @@ use crate::infra::{
 };
 use crate::models::{
     AppError, Builtin, Config, FileHits, FilePath, Format, GradeRules, Input, LintRequest,
-    Overrides, Parser, Str, Traversal,
+    Overrides, Parsers, Str, Traversal,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo};
 
@@ -106,7 +106,7 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
         skip_words_shorter_than: config.words.skip_shorter_than,
         skip_words_longer_than: config.words.skip_longer_than,
         grade_rules,
-        parsers: Parser::default(),
+        parsers: Parsers::default(),
         rules,
         cut_quotes_longer_than: config.output.cut_quotes_longer_than,
         symbols: config.symbols.allowed.into_iter().collect(),

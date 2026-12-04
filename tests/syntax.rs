@@ -1,5 +1,14 @@
+use std::collections::BTreeSet;
+
 use googletest::prelude::*;
-use jargonlint::{Deserialization, FilePath, Parser, SettingsRepo, Source, SpanKind, Str};
+use jargonlint::{Deserialization, FilePath, Parsers, SettingsRepo, Source, SpanKind, Str, StrBuf};
+
+fn path_for(extension: &str) -> Str {
+    let mut path = StrBuf::new();
+    path.push_str("dir/file.");
+    path.push_str(extension);
+    path.take()
+}
 
 fn spans(path: &str, text: &str) -> Result<Vec<(SpanKind, Str)>> {
     let (config, _) = Deserialization::layered(
@@ -10,7 +19,7 @@ fn spans(path: &str, text: &str) -> Result<Vec<(SpanKind, Str)>> {
         },
     )
     .or_fail()?;
-    Parser::default()
+    Parsers::default()
         .spans(&FilePath::from(path), text, &config.rules.syntax)
         .into_iter()
         .map(|span| {
@@ -98,4 +107,28 @@ fn each_fixture_has_each_zork_in_a_span() -> Result<()> {
         }
     }
     verify_that!(failed, is_empty())
+}
+
+#[gtest]
+fn detection_matches_arborium_in_either_case() -> Result<()> {
+    let rules = SettingsRepo::rules().or_fail()?;
+    let mut known = 0;
+    let mut failed = Vec::new();
+    let keys: BTreeSet<&Str> = rules.syntax.files.keys().collect();
+    for key in keys {
+        let mut upper = StrBuf::new();
+        key.chars()
+            .flat_map(char::to_uppercase)
+            .for_each(|ch| upper.push(ch));
+        for path in [path_for(key), path_for(&upper.take())] {
+            let want = arborium::detect_language(&path);
+            let got = Parsers::language(&FilePath::from(path.as_ref()), &[], &rules.syntax);
+            if want.is_some() && want != got {
+                failed.push(path);
+            }
+        }
+        known += usize::from(arborium::detect_language(&path_for(key)).is_some());
+    }
+    verify_that!(failed, is_empty())?;
+    verify_that!(known, eq(207))
 }

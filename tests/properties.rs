@@ -6,7 +6,7 @@ use std::thread;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Config, ConfigCheck, Deserialization, FilePath, GradeRules, Hit, Lint, Num, Parser,
+    AppError, Config, ConfigCheck, Deserialization, FilePath, GradeRules, Hit, Lint, Num, Parsers,
     Problem, ReadingLevel, Rules, RunError, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo,
     Tokenization, Traversal,
 };
@@ -442,7 +442,7 @@ fn lint(
         skip_words_shorter_than,
         skip_words_longer_than: 30,
         grade_rules,
-        parsers: Parser::default(),
+        parsers: Parsers::default(),
         rules: SettingsRepo::rules().or_fail()?,
         cut_quotes_longer_than: 60,
         symbols: Set::new(),
@@ -1059,7 +1059,7 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
                     skip_sentences_shorter_than: readability.skip_sentences_shorter_than,
                     formulas_over_grade: readability.formulas_over_grade,
                 }),
-                parsers: Parser::default(),
+                parsers: Parsers::default(),
                 rules,
                 cut_quotes_longer_than: merged.output.cut_quotes_longer_than,
                 symbols: Set::new(),

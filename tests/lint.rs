@@ -4,8 +4,8 @@ use core::fmt::Write as _;
 use googletest::prelude::*;
 use jargonlint::{
     Config, ConfigCheck, Deserialization, FileHits, FilePath, Format, GradeRules, Hit, Lint, Num,
-    Parser, Problem, ReadingLevel, Report, Rules, RunError, Set, SettingsRepo, Source, Str, StrBuf,
-    SyllableRepo, Tokenization, Traversal, UseKind,
+    Parsers, Problem, ReadingLevel, Report, Rules, RunError, Set, SettingsRepo, Source, Str,
+    StrBuf, SyllableRepo, Tokenization, Traversal, UseKind,
 };
 
 fn config(text: &str) -> jargonlint::AppError<Config> {
@@ -26,7 +26,7 @@ fn lint(grade_rules: Option<GradeRules>, symbols: Set<char>, words: Set<Str>) ->
         skip_words_shorter_than: 4,
         skip_words_longer_than: 30,
         grade_rules,
-        parsers: Parser::default(),
+        parsers: Parsers::default(),
         rules,
         cut_quotes_longer_than: 60,
         symbols,

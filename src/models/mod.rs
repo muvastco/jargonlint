@@ -14,6 +14,6 @@ pub use settings::{
 pub use structs::{GradeRules, Hit, Paragraph, Sentence, Source, Span};
 
 pub use crate::infra::{
-    Dictionary, FileHits, FilePath, Num, Parser, Pattern, Problem, RunError, Set, Str, StrBuf,
+    Dictionary, FileHits, FilePath, Num, Parsers, Pattern, Problem, RunError, Set, Str, StrBuf,
     Tally, Tokenization, Traversal, UseKind,
 };
