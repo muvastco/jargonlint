@@ -10,7 +10,7 @@ pub use domain::{Lint, ReadingLevel};
 pub use infra::{
     ArboriumParser, CParser, CSharpParser, CapnpParser, Cause, CedarParser, CedarschemaParser,
     CmakeParser, ConfigCheck, CppParser, Deserialization, DevicetreeParser, DiffParser,
-    DockerfileParser, DotParser, FileList, GitattributesParser, GraphqlParser, IniParser,
+    DockerfileParser, DotParser, FileList, GitattributesParser, GoParser, GraphqlParser, IniParser,
     JavaParser, JsdocParser, JsonParser, JustParser, KconfigParser, KdlParser, Lexeme, Lexer,
     LintCli, LintResponse, Log, NginxParser, NinjaParser, ObjcParser, Parser, ProtoParser,
     QueryParser, RegexParser, RegoParser, Report, RonParser, Serialization, SparqlParser,
@@ -20,14 +20,15 @@ pub use infra::{
 pub use models::{
     AppError, Builtin, CSharpToken, CToken, CapnpToken, CedarToken, CedarschemaToken, CmakeToken,
     Command, Config, CppToken, DevicetreeToken, Dictionary, DiffToken, DockerfileToken, DotToken,
-    FileHits, FilePath, FileRules, Files, Format, Formulas, GitattributesToken, GradeRules,
-    GraphqlToken, Hit, IniToken, InitRequest, Input, JavaToken, JsdocToken, JsonToken, JustToken,
-    KconfigToken, KdlToken, LintRequest, NginxToken, NinjaToken, Num, ObjcToken, Output, Overrides,
-    Paragraph, Parsers, Pattern, Problem, ProtoToken, PruneFilter, PruneRequest, PruneRules,
-    QueryToken, Readability, RegexToken, Region, RegoToken, RonToken, Rules, RunError, Sentence,
-    Set, Source, Span, SpanKind, SparqlToken, SqlToken, SshConfigToken, Str, StrBuf, StyxToken,
-    SyllableRules, Symbols, Syntax, SyntaxRules, Tally, TextRules, TextprotoToken, ThriftToken,
-    Tokenization, TomlToken, Traversal, UseKind, WitToken, Words, YamlToken, YuriToken,
+    FileHits, FilePath, FileRules, Files, Format, Formulas, GitattributesToken, GoToken,
+    GradeRules, GraphqlToken, Hit, IniToken, InitRequest, Input, JavaToken, JsdocToken, JsonToken,
+    JustToken, KconfigToken, KdlToken, LintRequest, NginxToken, NinjaToken, Num, ObjcToken, Output,
+    Overrides, Paragraph, Parsers, Pattern, Problem, ProtoToken, PruneFilter, PruneRequest,
+    PruneRules, QueryToken, Readability, RegexToken, Region, RegoToken, RonToken, Rules, RunError,
+    Sentence, Set, Source, Span, SpanKind, SparqlToken, SqlToken, SshConfigToken, Str, StrBuf,
+    StyxToken, SyllableRules, Symbols, Syntax, SyntaxRules, Tally, TextRules, TextprotoToken,
+    ThriftToken, Tokenization, TomlToken, Traversal, UseKind, WitToken, Words, YamlToken,
+    YuriToken,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};

@@ -1,0 +1,17 @@
+Keyword	package
+Identifier	main
+Comment	// zork comment
+Keyword	type
+Identifier	ZorkType
+Keyword	struct
+Identifier	zork_field
+Identifier	int
+Keyword	func
+Identifier	zork_function
+Identifier	zork_param
+Identifier	int
+Identifier	string
+Identifier	zork_local
+Quoted	\"zork string\"
+Keyword	return
+Identifier	zork_local
