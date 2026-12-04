@@ -78,8 +78,8 @@ pub use languages::{
     DotParser, GitattributesParser, GlslParser, GoParser, GraphqlParser, GroovyParser, HlslParser,
     IniParser, JavaParser, JavascriptParser, JsdocParser, JsonParser, JustParser, KconfigParser,
     KdlParser, KotlinParser, Lexeme, Lexer, NginxParser, NinjaParser, ObjcParser, OdinParser,
-    ProtoParser, QueryParser, RegexParser, RegoParser, RonParser, RustParser, ScalaParser,
-    SolidityParser, SparqlParser, SqlParser, SshConfigParser, StyxParser, SwiftParser,
+    ProtoParser, PythonParser, QueryParser, RegexParser, RegoParser, RonParser, RustParser,
+    ScalaParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StyxParser, SwiftParser,
     TextprotoParser, ThriftParser, TomlParser, TsxParser, TypescriptParser, WitParser, YamlParser,
     YuriParser, ZigParser,
 };

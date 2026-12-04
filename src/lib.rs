@@ -14,7 +14,7 @@ pub use infra::{
     GraphqlParser, GroovyParser, HlslParser, IniParser, JavaParser, JavascriptParser, JsdocParser,
     JsonParser, JustParser, KconfigParser, KdlParser, KotlinParser, Lexeme, Lexer, LintCli,
     LintResponse, Log, NginxParser, NinjaParser, ObjcParser, OdinParser, Parser, ProtoParser,
-    QueryParser, RegexParser, RegoParser, Report, RonParser, RustParser, ScalaParser,
+    PythonParser, QueryParser, RegexParser, RegoParser, Report, RonParser, RustParser, ScalaParser,
     Serialization, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StyxParser,
     SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser, TypescriptParser, WitParser,
     YamlParser, YuriParser, ZigParser,
@@ -27,12 +27,12 @@ pub use models::{
     IniToken, InitRequest, Input, JavaToken, JavascriptToken, JsdocToken, JsonToken, JustToken,
     KconfigToken, KdlToken, KotlinToken, LintRequest, NginxToken, NinjaToken, Num, ObjcToken,
     OdinToken, Output, Overrides, Paragraph, Parsers, Pattern, Problem, ProtoToken, PruneFilter,
-    PruneRequest, PruneRules, QueryToken, Readability, RegexToken, Region, RegoToken, RonToken,
-    Rules, RunError, RustToken, ScalaToken, Sentence, Set, SolidityToken, Source, Span, SpanKind,
-    SparqlToken, SqlToken, SshConfigToken, Str, StrBuf, StyxToken, SwiftToken, SyllableRules,
-    Symbols, Syntax, SyntaxRules, Tally, TextRules, TextprotoToken, ThriftToken, Tokenization,
-    TomlToken, Traversal, TsxToken, TypescriptToken, UseKind, WitToken, Words, YamlToken,
-    YuriToken, ZigToken,
+    PruneRequest, PruneRules, PythonToken, QueryToken, Readability, RegexToken, Region, RegoToken,
+    RonToken, Rules, RunError, RustToken, ScalaToken, Sentence, Set, SolidityToken, Source, Span,
+    SpanKind, SparqlToken, SqlToken, SshConfigToken, Str, StrBuf, StyxToken, SwiftToken,
+    SyllableRules, Symbols, Syntax, SyntaxRules, Tally, TextRules, TextprotoToken, ThriftToken,
+    Tokenization, TomlToken, Traversal, TsxToken, TypescriptToken, UseKind, WitToken, Words,
+    YamlToken, YuriToken, ZigToken,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};

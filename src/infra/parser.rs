@@ -4,10 +4,10 @@ use crate::infra::languages::{
     DotParser, GitattributesParser, GlslParser, GoParser, GraphqlParser, GroovyParser, HlslParser,
     IniParser, JavaParser, JavascriptParser, JsdocParser, JsonParser, JustParser, KconfigParser,
     KdlParser, KotlinParser, Lexer, NginxParser, NinjaParser, ObjcParser, OdinParser, ProtoParser,
-    QueryParser, RegexParser, RegoParser, RonParser, RustParser, ScalaParser, SolidityParser,
-    SparqlParser, SqlParser, SshConfigParser, StyxParser, SwiftParser, TextprotoParser,
-    ThriftParser, TomlParser, TsxParser, TypescriptParser, WitParser, YamlParser, YuriParser,
-    ZigParser,
+    PythonParser, QueryParser, RegexParser, RegoParser, RonParser, RustParser, ScalaParser,
+    SolidityParser, SparqlParser, SqlParser, SshConfigParser, StyxParser, SwiftParser,
+    TextprotoParser, ThriftParser, TomlParser, TsxParser, TypescriptParser, WitParser, YamlParser,
+    YuriParser, ZigParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -48,6 +48,7 @@ pub enum Parser {
     Objc(Box<ObjcParser>),
     Odin(Box<OdinParser>),
     Proto(Box<ProtoParser>),
+    Python(Box<PythonParser>),
     Query(Box<QueryParser>),
     Regex(Box<RegexParser>),
     Rego(Box<RegoParser>),
@@ -127,6 +128,7 @@ impl Parser {
         || JavascriptParser::new().map(Self::Javascript),
         || TypescriptParser::new().map(Self::Typescript),
         || TsxParser::new().map(Self::Tsx),
+        || PythonParser::new().map(Self::Python),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -146,6 +148,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Python(parser) => Some(parser.lexer()),
             Self::Tsx(parser) => Some(parser.lexer()),
             Self::Typescript(parser) => Some(parser.lexer()),
             Self::Javascript(parser) => Some(parser.lexer()),
@@ -213,6 +216,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Python(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Tsx(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Typescript(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Javascript(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -273,6 +277,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Python(_parser) => PythonParser::TOKENS.len(),
             Self::Tsx(_parser) => TsxParser::TOKENS.len(),
             Self::Typescript(_parser) => TypescriptParser::TOKENS.len(),
             Self::Javascript(_parser) => JavascriptParser::TOKENS.len(),

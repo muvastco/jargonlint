@@ -9,10 +9,10 @@ pub use enums::{
     DToken, DartToken, DevicetreeToken, DiffToken, DockerfileToken, DotToken, Format,
     GitattributesToken, GlslToken, GoToken, GraphqlToken, GroovyToken, HlslToken, IniToken,
     JavaToken, JavascriptToken, JsdocToken, JsonToken, JustToken, KconfigToken, KdlToken,
-    KotlinToken, NginxToken, NinjaToken, ObjcToken, OdinToken, ProtoToken, QueryToken, RegexToken,
-    RegoToken, RonToken, RustToken, ScalaToken, SolidityToken, SpanKind, SparqlToken, SqlToken,
-    SshConfigToken, StyxToken, SwiftToken, TextprotoToken, ThriftToken, TomlToken, TsxToken,
-    TypescriptToken, WitToken, YamlToken, YuriToken, ZigToken,
+    KotlinToken, NginxToken, NinjaToken, ObjcToken, OdinToken, ProtoToken, PythonToken, QueryToken,
+    RegexToken, RegoToken, RonToken, RustToken, ScalaToken, SolidityToken, SpanKind, SparqlToken,
+    SqlToken, SshConfigToken, StyxToken, SwiftToken, TextprotoToken, ThriftToken, TomlToken,
+    TsxToken, TypescriptToken, WitToken, YamlToken, YuriToken, ZigToken,
 };
 pub use errors::AppError;
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};
