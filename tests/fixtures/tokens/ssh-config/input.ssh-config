@@ -1,0 +1,4 @@
+# zork host
+Host zork
+  HostName "zork.example.com"
+  User zork_user

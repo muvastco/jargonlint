@@ -1,6 +1,6 @@
 use crate::infra::languages::{
     ArboriumParser, GitattributesParser, IniParser, JsonParser, KdlParser, Lexer, RonParser,
-    TextprotoParser, TomlParser, YamlParser,
+    SshConfigParser, TextprotoParser, TomlParser, YamlParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -13,6 +13,7 @@ pub enum Parser {
     Json(Box<JsonParser>),
     Kdl(Box<KdlParser>),
     Ron(Box<RonParser>),
+    SshConfig(Box<SshConfigParser>),
     Textproto(Box<TextprotoParser>),
     Toml(Box<TomlParser>),
     Yaml(Box<YamlParser>),
@@ -28,6 +29,7 @@ impl Parser {
         || KdlParser::new().map(Self::Kdl),
         || TextprotoParser::new().map(Self::Textproto),
         || GitattributesParser::new().map(Self::Gitattributes),
+        || SshConfigParser::new().map(Self::SshConfig),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -47,6 +49,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::SshConfig(parser) => Some(parser.lexer()),
             Self::Gitattributes(parser) => Some(parser.lexer()),
             Self::Textproto(parser) => Some(parser.lexer()),
             Self::Kdl(parser) => Some(parser.lexer()),
@@ -68,6 +71,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::SshConfig(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Gitattributes(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Textproto(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Kdl(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -82,6 +86,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::SshConfig(_parser) => SshConfigParser::TOKENS.len(),
             Self::Gitattributes(_parser) => GitattributesParser::TOKENS.len(),
             Self::Textproto(_parser) => TextprotoParser::TOKENS.len(),
             Self::Kdl(_parser) => KdlParser::TOKENS.len(),

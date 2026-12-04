@@ -407,6 +407,9 @@ rev = "44490dea1d937165b259d1e1981d4719cc03242b"
 url = "https://github.com/openssh/openssh-portable"
 rev = "7eb0ba1cbe23449ea2c52d8117f214a571b3af0c"
 
+[repo.names]
+ssh_config = "ssh-config"
+
 [[repo]]
 url = "https://github.com/jbogard/MediatR"
 rev = "1fad4c7a35c8dd4e733a0f8d43e28eddc1aa5f5b"
@@ -422,3 +425,10 @@ rev = "d9f589cc2c1fe9d55eb5eea00558010afea7a41e"
 [[repo]]
 url = "https://github.com/protocolbuffers/txtpbfmt"
 rev = "f6f26894e7692737e6cdcb6cd08c84c1a10664e1"
+
+[[repo]]
+url = "https://github.com/metio/tree-sitter-ssh-client-config"
+rev = "06677b8faf21b1f5fde2ddfe381516836a9d414a"
+
+[repo.names]
+examples = "ssh-config"
