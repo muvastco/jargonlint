@@ -90,6 +90,11 @@ rev = "061e71f7d78cb057762d88de088055361863deff"
 url = "https://github.com/zmkfirmware/zmk"
 rev = "08a86e6690e06399334f8f52eca558ff12a09fbd"
 
+[repo.names]
+"*.defconfig" = "kconfig"
+"*.defaults" = "kconfig"
+"*.shield" = "kconfig"
+
 [[repo]]
 url = "https://github.com/h5bp/server-configs-nginx"
 rev = "73a91b4b2b74271703f49561e82ce1c08d0b1f5b"
