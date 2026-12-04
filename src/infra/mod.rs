@@ -75,10 +75,10 @@ pub use file_path::FilePath;
 pub use languages::{
     ArboriumParser, CapnpParser, CedarParser, CedarschemaParser, CmakeParser, DevicetreeParser,
     DiffParser, DockerfileParser, DotParser, GitattributesParser, GraphqlParser, IniParser,
-    JsonParser, JustParser, KconfigParser, KdlParser, Lexeme, Lexer, NginxParser, NinjaParser,
-    ProtoParser, QueryParser, RegexParser, RegoParser, RonParser, SparqlParser, SqlParser,
-    SshConfigParser, StyxParser, TextprotoParser, ThriftParser, TomlParser, WitParser, YamlParser,
-    YuriParser,
+    JsdocParser, JsonParser, JustParser, KconfigParser, KdlParser, Lexeme, Lexer, NginxParser,
+    NinjaParser, ProtoParser, QueryParser, RegexParser, RegoParser, RonParser, SparqlParser,
+    SqlParser, SshConfigParser, StyxParser, TextprotoParser, ThriftParser, TomlParser, WitParser,
+    YamlParser, YuriParser,
 };
 pub use lint_cli::LintCli;
 pub use lint_response::LintResponse;

@@ -563,3 +563,31 @@ rev = "7dce2ef33517c29b05cb207daf275cf7016f3ae3"
 [[repo]]
 url = "https://github.com/bearcove/arborium"
 rev = "45fae8adc0d4e62a42d68eda0454f606b3fff6aa"
+
+[[repo]]
+url = "https://github.com/nkronlage/JavaScripture"
+rev = "ffbcda27bf3fb5892df62e721f2a1316e75b98eb"
+
+[[repo]]
+url = "https://github.com/SWI-Prolog/swish"
+rev = "e33f4e2d43b8f9adb00f070c0cb6410b5e05a0a1"
+
+[[repo]]
+url = "https://github.com/WP-API/node-wpapi"
+rev = "2cfe3ecff3b2f492224d67e0b25f5854fd5a81b8"
+
+[[repo]]
+url = "https://github.com/enyojs/enyo"
+rev = "514d966a1465e93aae0c3ba96ce64c570b161e53"
+
+[[repo]]
+url = "https://github.com/tree-sitter/tree-sitter-jsdoc"
+rev = "658d18dcdddb75c760363faa4963427a7c6b52db"
+
+[[repo]]
+url = "https://github.com/jeremyckahn/rekapi"
+rev = "e1f4e50ef93f00d18c244ab6ca159321a84feaed"
+
+[[repo]]
+url = "https://github.com/collective-soundworks/soundworks"
+rev = "62bea64ea9272f918e1bddaf4e40f40c4f547e05"

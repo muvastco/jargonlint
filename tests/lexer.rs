@@ -133,6 +133,17 @@ fn holes_name_words_in_the_body() -> Result<()> {
 }
 
 #[gtest]
+fn holes_take_the_first_group_that_matched() -> Result<()> {
+    verify_that!(
+        lexemes("'x %<name> y'")?,
+        elements_are![
+            eq(&pair("'x %<name> y'", "string")),
+            eq(&pair("name", "identifier")),
+        ]
+    )
+}
+
+#[gtest]
 fn indent_regions_end_at_the_outdent() -> Result<()> {
     verify_that!(
         lexemes("block: one\n  two\nthree")?,

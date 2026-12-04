@@ -44,7 +44,10 @@ impl Pattern {
     ) -> impl Iterator<Item = (usize, usize)> + 'text {
         self.0.captures_iter(text).filter_map(|found| {
             found
-                .get(NonZeroUsize::MIN.get())
+                .iter()
+                .skip(NonZeroUsize::MIN.get())
+                .flatten()
+                .next()
                 .map(|group| (group.start(), group.end()))
         })
     }

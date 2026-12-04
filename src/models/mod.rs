@@ -6,9 +6,9 @@ mod structs;
 
 pub use enums::{
     CapnpToken, CedarToken, CedarschemaToken, CmakeToken, Command, DevicetreeToken, DiffToken,
-    DockerfileToken, DotToken, Format, GitattributesToken, GraphqlToken, IniToken, JsonToken,
-    JustToken, KconfigToken, KdlToken, NginxToken, NinjaToken, ProtoToken, QueryToken, RegexToken,
-    RegoToken, RonToken, SpanKind, SparqlToken, SqlToken, SshConfigToken, StyxToken,
+    DockerfileToken, DotToken, Format, GitattributesToken, GraphqlToken, IniToken, JsdocToken,
+    JsonToken, JustToken, KconfigToken, KdlToken, NginxToken, NinjaToken, ProtoToken, QueryToken,
+    RegexToken, RegoToken, RonToken, SpanKind, SparqlToken, SqlToken, SshConfigToken, StyxToken,
     TextprotoToken, ThriftToken, TomlToken, WitToken, YamlToken, YuriToken,
 };
 pub use errors::AppError;
