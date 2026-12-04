@@ -1,0 +1,17 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+braces = ["{", "}"]
+keywords = ["abstract", "actual", "annotation", "as", "break", "by", "catch", "class", "companion", "const", "continue", "crossinline", "data", "do", "dynamic", "else", "enum", "expect", "external", "false", "file", "final", "finally", "for", "fun", "if", "import", "in", "infix", "inline", "inner", "interface", "internal", "is", "lateinit", "noinline", "null", "object", "open", "operator", "out", "override", "package", "private", "protected", "public", "reified", "return", "sealed", "suspend", "tailrec", "throw", "true", "try", "typealias", "val", "value", "var", "vararg", "when", "where", "while"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "Comment", nest = true },
+    { open = '"""', close = '"""', token = "Quoted", interpolate = '${' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '${' },
+    { open = '\x27(?:\\.|[^\x27\\\n])*\x27' },
+    { open = '`[^`\n]*`', token = "Identifier" },
+    { open = '\b(val|var|annotation|data|inner|sealed|value|lateinit|override|internal|private|protected|public|in|out|external|infix|inline|operator|suspend|tailrec|const|abstract|final|open|crossinline|noinline|vararg|reified|actual|expect|file|by|where|dynamic)\b[ \t]*()(?:[=:.,)?\]]|!!|(?m:$))', groups = ["Identifier", "Identifier"] },
+    { open = '(?:[(,]|\*/)\s*((?:(?:override|private|public|internal|protected|open|final|vararg)\s+)*(?:val|var)\b|vararg\b)', groups = ["Identifier"] },
+    { open = '@(?:file|field|get|set|param|property|receiver|setparam|delegate):', token = "Identifier" },
+    { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*' },
+]
