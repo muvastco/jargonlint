@@ -5,6 +5,7 @@ use crate::models::{Pattern, Region, Str, StrBuf, SyntaxRules};
 
 #[derive(Debug)]
 pub(crate) struct Scan<'run> {
+    cache: Vec<Option<usize>>,
     gap: Option<usize>,
     stop: Option<(Str, Option<&'run str>)>,
     lexer: &'run Lexer,
@@ -166,31 +167,27 @@ impl<'run> Scan<'run> {
 
     fn lex(&mut self, from: usize, stop: bool) -> usize {
         let regions = &self.lexer.regions;
-        let mut cache: Vec<Option<Option<usize>>> = regions.iter().map(|_region| None).collect();
         let mut at = from;
         let mut level = usize::MIN;
         loop {
             let mut best: Option<(usize, usize)> = None;
-            for (index, (slot, region)) in cache.iter_mut().zip(regions).enumerate() {
+            for (index, (slot, region)) in self.cache.iter_mut().zip(regions).enumerate() {
                 if region.scope.is_some_and(|scope| self.gap != Some(scope)) {
                     continue;
                 }
                 let found = match *slot {
-                    Some(Some(start)) if start >= at => Some(start),
-                    Some(None) => None,
-                    Some(Some(_)) | None => {
+                    Some(start) if start >= at => start,
+                    Some(_) | None => {
                         let next = region
                             .open
                             .find_at(self.text, at)
-                            .map(|(start, _end)| start);
+                            .map_or(usize::MAX, |(start, _end)| start);
                         *slot = Some(next);
                         next
                     }
                 };
-                if let Some(start) = found
-                    && best.is_none_or(|(first, _index)| start < first)
-                {
-                    best = Some((start, index));
+                if found != usize::MAX && best.is_none_or(|(first, _index)| found < first) {
+                    best = Some((found, index));
                 }
             }
             let gap = best.map_or(self.text.len(), |(start, _index)| start);
@@ -219,6 +216,7 @@ impl<'run> Scan<'run> {
 
     pub(crate) fn new(lexer: &'run Lexer, text: &'run str, rules: &'run SyntaxRules) -> Self {
         Self {
+            cache: lexer.regions.iter().map(|_region| None).collect(),
             gap: None,
             stop: None,
             lexer,
