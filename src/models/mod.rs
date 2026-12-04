@@ -8,9 +8,9 @@ pub use enums::{
     CToken, CapnpToken, CedarToken, CedarschemaToken, CmakeToken, Command, CppToken,
     DevicetreeToken, DiffToken, DockerfileToken, DotToken, Format, GitattributesToken,
     GraphqlToken, IniToken, JsdocToken, JsonToken, JustToken, KconfigToken, KdlToken, NginxToken,
-    NinjaToken, ProtoToken, QueryToken, RegexToken, RegoToken, RonToken, SpanKind, SparqlToken,
-    SqlToken, SshConfigToken, StyxToken, TextprotoToken, ThriftToken, TomlToken, WitToken,
-    YamlToken, YuriToken,
+    NinjaToken, ObjcToken, ProtoToken, QueryToken, RegexToken, RegoToken, RonToken, SpanKind,
+    SparqlToken, SqlToken, SshConfigToken, StyxToken, TextprotoToken, ThriftToken, TomlToken,
+    WitToken, YamlToken, YuriToken,
 };
 pub use errors::AppError;
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};

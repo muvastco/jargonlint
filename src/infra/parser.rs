@@ -2,9 +2,9 @@ use crate::infra::languages::{
     ArboriumParser, CParser, CapnpParser, CedarParser, CedarschemaParser, CmakeParser, CppParser,
     DevicetreeParser, DiffParser, DockerfileParser, DotParser, GitattributesParser, GraphqlParser,
     IniParser, JsdocParser, JsonParser, JustParser, KconfigParser, KdlParser, Lexer, NginxParser,
-    NinjaParser, ProtoParser, QueryParser, RegexParser, RegoParser, RonParser, SparqlParser,
-    SqlParser, SshConfigParser, StyxParser, TextprotoParser, ThriftParser, TomlParser, WitParser,
-    YamlParser, YuriParser,
+    NinjaParser, ObjcParser, ProtoParser, QueryParser, RegexParser, RegoParser, RonParser,
+    SparqlParser, SqlParser, SshConfigParser, StyxParser, TextprotoParser, ThriftParser,
+    TomlParser, WitParser, YamlParser, YuriParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -32,6 +32,7 @@ pub enum Parser {
     Kdl(Box<KdlParser>),
     Nginx(Box<NginxParser>),
     Ninja(Box<NinjaParser>),
+    Objc(Box<ObjcParser>),
     Proto(Box<ProtoParser>),
     Query(Box<QueryParser>),
     Regex(Box<RegexParser>),
@@ -86,6 +87,7 @@ impl Parser {
         || JsdocParser::new().map(Self::Jsdoc),
         || CParser::new().map(Self::CLang),
         || CppParser::new().map(Self::Cpp),
+        || ObjcParser::new().map(Self::Objc),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -105,6 +107,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Objc(parser) => Some(parser.lexer()),
             Self::Cpp(parser) => Some(parser.lexer()),
             Self::CLang(parser) => Some(parser.lexer()),
             Self::Jsdoc(parser) => Some(parser.lexer()),
@@ -153,6 +156,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Objc(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Cpp(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::CLang(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Jsdoc(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -194,6 +198,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Objc(_parser) => ObjcParser::TOKENS.len(),
             Self::Cpp(_parser) => CppParser::TOKENS.len(),
             Self::CLang(_parser) => CParser::TOKENS.len(),
             Self::Jsdoc(_parser) => JsdocParser::TOKENS.len(),

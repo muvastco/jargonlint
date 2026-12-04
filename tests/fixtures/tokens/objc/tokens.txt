@@ -1,0 +1,28 @@
+Comment	// zork comment
+Keyword	#import
+Quoted	<Foundation/Foundation.h>
+Keyword	@interface
+Identifier	ZorkType
+Identifier	NSObject
+Keyword	@property
+Identifier	nonatomic
+Identifier	int
+Identifier	zork_field
+Identifier	void
+Identifier	zork_method
+Identifier	int
+Identifier	zork_param
+Keyword	@end
+Keyword	@implementation
+Identifier	ZorkType
+Identifier	void
+Identifier	zork_method
+Identifier	int
+Identifier	zork_param
+Identifier	NSString
+Identifier	zork_value
+Quoted	\"zork text\"
+Identifier	NSLog
+Quoted	\"%@\"
+Identifier	zork_value
+Keyword	@end
