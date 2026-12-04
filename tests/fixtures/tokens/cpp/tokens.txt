@@ -1,0 +1,17 @@
+Comment	// zork comment
+Keyword	#include
+Quoted	<string>
+Keyword	struct
+Identifier	ZorkType
+Identifier	int
+Identifier	zork_field
+Identifier	int
+Identifier	zork_fn
+Identifier	int
+Identifier	zork_param
+Identifier	std
+Identifier	string
+Identifier	zork_local
+Quoted	\"zork text\"
+Keyword	return
+Identifier	zork_param

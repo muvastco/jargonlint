@@ -1,0 +1,17 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+word = '[A-Za-z_$]\w*'
+keywords = ["_Alignas", "_Alignof", "_Atomic", "_Generic", "_Nonnull", "_Noreturn", "__alignof", "__alignof__", "__asm", "__asm__", "__attribute", "__attribute__", "__based", "__cdecl", "__clrcall", "__declspec", "__except", "__extension__", "__fastcall", "__finally", "__forceinline", "__inline", "__inline__", "__leave", "__restrict__", "__sptr", "__stdcall", "__thiscall", "__thread", "__try", "__unaligned", "__uptr", "__vectorcall", "__volatile__", "_alignof", "_unaligned", "alignas", "alignof", "and", "and_eq", "asm", "bitand", "bitor", "break", "case", "catch", "class", "co_await", "co_return", "co_yield", "compl", "concept", "const", "consteval", "constexpr", "constinit", "continue", "decltype", "default", "defined", "delete", "do", "else", "enum", "explicit", "extern", "final", "for", "friend", "goto", "if", "inline", "mutable", "namespace", "new", "noexcept", "noreturn", "not", "not_eq", "offsetof", "operator", "or", "or_eq", "override", "private", "protected", "public", "register", "requires", "return", "sizeof", "static", "static_assert", "struct", "switch", "template", "thread_local", "throw", "try", "typedef", "typename", "union", "using", "virtual", "volatile", "while", "xor", "xor_eq"]
+regions = [
+    { open = '//(?:\\(?:.|\r?\n)|[^\\\n])*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "Comment" },
+    { open = '(#[ \t]*define)[ \t]+([A-Za-z_$]\w*)(\([^)\n]*\))?(?:[ \t]|\\\r?\n)*(\S(?:\\\r?\n|[^/\n]|/[^*])*)?', groups = ["Keyword", "Identifier", "Identifier", "Identifier"] },
+    { open = '(#[ \t]*include)[ \t]*(<(?:[^>\n]|\\>)*>)', groups = ["Keyword", "Quoted"] },
+    { open = '#[ \t]*(?:if|ifdef|ifndef|elif|elifdef|elifndef|else|endif|define|include)\b', token = "Keyword" },
+    { open = '(#[ \t]*[a-zA-Z0-9]\w*)(?:(?:[ \t]|\\\r?\n)+(\S(?:\\\r?\n|[^/\n]|/[^*])*))?', groups = ["Keyword", "Identifier"] },
+    { open = '(?:L|u8|u|U)?R"([^(\s]{0,16})\(', close = ')${1}"', token = "Quoted" },
+    { open = '(?:L|u8|u|U)?"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '(?:L|u8|u|U)?\x27(?:\\.|[^\x27\\\n])*\x27' },
+    { open = '\b[0-9][0-9A-Za-z_.\x27]*|\.[0-9][0-9A-Za-z_.]*' },
+]
