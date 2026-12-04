@@ -1,0 +1,6 @@
+Identifier	script
+javascript	\n  // zork comment\n  let zork_value = \"zork text\";\n  function zork_fn(zork_arg) { return 1; }\n
+Identifier	script
+Identifier	p
+javascript	zork_value
+Identifier	p

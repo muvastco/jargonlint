@@ -11,9 +11,9 @@ use crate::infra::languages::{
     PostscriptParser, PowershellParser, PrologParser, ProtoParser, PythonParser, QueryParser,
     RParser, RegexParser, RegoParser, RescriptParser, RonParser, RubyParser, RustParser,
     ScalaParser, SchemeParser, ScssParser, SolidityParser, SparqlParser, SqlParser,
-    SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser,
-    TlaplusParser, TomlParser, TsxParser, TypescriptParser, TypstParser, UiuaParser, VbParser,
-    VerilogParser, VhdlParser, VimParser, VueParser, WitParser, X86asmParser, XmlParser,
+    SshConfigParser, StarlarkParser, StyxParser, SvelteParser, SwiftParser, TextprotoParser,
+    ThriftParser, TlaplusParser, TomlParser, TsxParser, TypescriptParser, TypstParser, UiuaParser,
+    VbParser, VerilogParser, VhdlParser, VimParser, VueParser, WitParser, X86asmParser, XmlParser,
     YamlParser, YuriParser, ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
@@ -129,6 +129,7 @@ impl Parser {
         || Jinja2Parser::new().map(|parser| Self::Own(parser)),
         || PhpParser::new().map(|parser| Self::Own(parser)),
         || VueParser::new().map(|parser| Self::Own(parser)),
+        || SvelteParser::new().map(|parser| Self::Own(parser)),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {

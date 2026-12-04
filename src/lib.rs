@@ -21,9 +21,9 @@ pub use infra::{
     PowershellParser, PrologParser, ProtoParser, PythonParser, QueryParser, RParser, RegexParser,
     RegoParser, Report, RescriptParser, RonParser, RubyParser, RustParser, ScalaParser,
     SchemeParser, ScssParser, Serialization, SolidityParser, SparqlParser, SqlParser,
-    SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser,
-    TlaplusParser, TomlParser, TsxParser, TypescriptParser, TypstParser, UiuaParser, VbParser,
-    VerilogParser, VhdlParser, VimParser, VueParser, WitParser, X86asmParser, XmlParser,
+    SshConfigParser, StarlarkParser, StyxParser, SvelteParser, SwiftParser, TextprotoParser,
+    ThriftParser, TlaplusParser, TomlParser, TsxParser, TypescriptParser, TypstParser, UiuaParser,
+    VbParser, VerilogParser, VhdlParser, VimParser, VueParser, WitParser, X86asmParser, XmlParser,
     YamlParser, YuriParser, ZigParser, ZshParser,
 };
 pub use models::{
@@ -41,11 +41,11 @@ pub use models::{
     PruneRules, PythonToken, QueryToken, RToken, Readability, RegexToken, Region, RegoToken,
     RescriptToken, RonToken, RubyToken, Rules, RunError, RustToken, ScalaToken, SchemeToken,
     ScssToken, Sentence, Set, SolidityToken, Source, Span, SpanKind, SparqlToken, SqlToken,
-    SshConfigToken, StarlarkToken, Str, StrBuf, StyxToken, SwiftToken, SyllableRules, Symbols,
-    Syntax, SyntaxRules, Tally, TextRules, TextprotoToken, ThriftToken, TlaplusToken, Tokenization,
-    TomlToken, Traversal, TsxToken, TypescriptToken, TypstToken, UiuaToken, UseKind, VbToken,
-    VerilogToken, VhdlToken, VimToken, VueToken, WitToken, Words, X86asmToken, XmlToken, YamlToken,
-    YuriToken, ZigToken, ZshToken,
+    SshConfigToken, StarlarkToken, Str, StrBuf, StyxToken, SvelteToken, SwiftToken, SyllableRules,
+    Symbols, Syntax, SyntaxRules, Tally, TextRules, TextprotoToken, ThriftToken, TlaplusToken,
+    Tokenization, TomlToken, Traversal, TsxToken, TypescriptToken, TypstToken, UiuaToken, UseKind,
+    VbToken, VerilogToken, VhdlToken, VimToken, VueToken, WitToken, Words, X86asmToken, XmlToken,
+    YamlToken, YuriToken, ZigToken, ZshToken,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};
