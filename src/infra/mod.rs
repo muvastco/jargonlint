@@ -73,15 +73,16 @@ pub use file_hits::FileHits;
 pub use file_list::FileList;
 pub use file_path::FilePath;
 pub use languages::{
-    ArboriumParser, BashParser, CParser, CSharpParser, CapnpParser, CedarParser, CedarschemaParser,
-    CmakeParser, CppParser, DParser, DartParser, DevicetreeParser, DiffParser, DockerfileParser,
-    DotParser, FishParser, GitattributesParser, GlslParser, GoParser, GraphqlParser, GroovyParser,
-    HlslParser, IniParser, JavaParser, JavascriptParser, JsdocParser, JsonParser, JustParser,
-    KconfigParser, KdlParser, KotlinParser, Lexeme, Lexer, LuaParser, NginxParser, NinjaParser,
-    ObjcParser, OdinParser, ProtoParser, PythonParser, QueryParser, RegexParser, RegoParser,
-    RonParser, RustParser, ScalaParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser,
-    StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser,
-    TypescriptParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
+    ArboriumParser, AwkParser, BashParser, CParser, CSharpParser, CapnpParser, CedarParser,
+    CedarschemaParser, CmakeParser, CppParser, DParser, DartParser, DevicetreeParser, DiffParser,
+    DockerfileParser, DotParser, FishParser, GitattributesParser, GlslParser, GoParser,
+    GraphqlParser, GroovyParser, HlslParser, IniParser, JavaParser, JavascriptParser, JsdocParser,
+    JsonParser, JustParser, KconfigParser, KdlParser, KotlinParser, Lexeme, Lexer, LuaParser,
+    NginxParser, NinjaParser, ObjcParser, OdinParser, ProtoParser, PythonParser, QueryParser,
+    RegexParser, RegoParser, RonParser, RustParser, ScalaParser, SolidityParser, SparqlParser,
+    SqlParser, SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser,
+    ThriftParser, TomlParser, TsxParser, TypescriptParser, WitParser, YamlParser, YuriParser,
+    ZigParser, ZshParser,
 };
 pub use lint_cli::LintCli;
 pub use lint_response::LintResponse;

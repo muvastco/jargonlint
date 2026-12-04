@@ -8,7 +8,7 @@ mod services;
 pub use controllers::LintController;
 pub use domain::{Lint, ReadingLevel};
 pub use infra::{
-    ArboriumParser, BashParser, CParser, CSharpParser, CapnpParser, Cause, CedarParser,
+    ArboriumParser, AwkParser, BashParser, CParser, CSharpParser, CapnpParser, Cause, CedarParser,
     CedarschemaParser, CmakeParser, ConfigCheck, CppParser, DParser, DartParser, Deserialization,
     DevicetreeParser, DiffParser, DockerfileParser, DotParser, FileList, FishParser,
     GitattributesParser, GlslParser, GoParser, GraphqlParser, GroovyParser, HlslParser, IniParser,
@@ -21,18 +21,18 @@ pub use infra::{
     YuriParser, ZigParser, ZshParser,
 };
 pub use models::{
-    AppError, BashToken, Builtin, CSharpToken, CToken, CapnpToken, CedarToken, CedarschemaToken,
-    CmakeToken, Command, Config, CppToken, DToken, DartToken, DevicetreeToken, Dictionary,
-    DiffToken, DockerfileToken, DotToken, FileHits, FilePath, FileRules, Files, FishToken, Format,
-    Formulas, GitattributesToken, GlslToken, GoToken, GradeRules, GraphqlToken, GroovyToken, Hit,
-    HlslToken, IniToken, InitRequest, Input, JavaToken, JavascriptToken, JsdocToken, JsonToken,
-    JustToken, KconfigToken, KdlToken, KotlinToken, LintRequest, LuaToken, NginxToken, NinjaToken,
-    Num, ObjcToken, OdinToken, Output, Overrides, Paragraph, Parsers, Pattern, Problem, ProtoToken,
-    PruneFilter, PruneRequest, PruneRules, PythonToken, QueryToken, Readability, RegexToken,
-    Region, RegoToken, RonToken, Rules, RunError, RustToken, ScalaToken, Sentence, Set,
-    SolidityToken, Source, Span, SpanKind, SparqlToken, SqlToken, SshConfigToken, StarlarkToken,
-    Str, StrBuf, StyxToken, SwiftToken, SyllableRules, Symbols, Syntax, SyntaxRules, Tally,
-    TextRules, TextprotoToken, ThriftToken, Tokenization, TomlToken, Traversal, TsxToken,
+    AppError, AwkToken, BashToken, Builtin, CSharpToken, CToken, CapnpToken, CedarToken,
+    CedarschemaToken, CmakeToken, Command, Config, CppToken, DToken, DartToken, DevicetreeToken,
+    Dictionary, DiffToken, DockerfileToken, DotToken, FileHits, FilePath, FileRules, Files,
+    FishToken, Format, Formulas, GitattributesToken, GlslToken, GoToken, GradeRules, GraphqlToken,
+    GroovyToken, Hit, HlslToken, IniToken, InitRequest, Input, JavaToken, JavascriptToken,
+    JsdocToken, JsonToken, JustToken, KconfigToken, KdlToken, KotlinToken, LintRequest, LuaToken,
+    NginxToken, NinjaToken, Num, ObjcToken, OdinToken, Output, Overrides, Paragraph, Parsers,
+    Pattern, Problem, ProtoToken, PruneFilter, PruneRequest, PruneRules, PythonToken, QueryToken,
+    Readability, RegexToken, Region, RegoToken, RonToken, Rules, RunError, RustToken, ScalaToken,
+    Sentence, Set, SolidityToken, Source, Span, SpanKind, SparqlToken, SqlToken, SshConfigToken,
+    StarlarkToken, Str, StrBuf, StyxToken, SwiftToken, SyllableRules, Symbols, Syntax, SyntaxRules,
+    Tally, TextRules, TextprotoToken, ThriftToken, Tokenization, TomlToken, Traversal, TsxToken,
     TypescriptToken, UseKind, WitToken, Words, YamlToken, YuriToken, ZigToken, ZshToken,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};

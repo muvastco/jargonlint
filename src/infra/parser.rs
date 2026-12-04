@@ -1,13 +1,14 @@
 use crate::infra::languages::{
-    ArboriumParser, BashParser, CParser, CSharpParser, CapnpParser, CedarParser, CedarschemaParser,
-    CmakeParser, CppParser, DParser, DartParser, DevicetreeParser, DiffParser, DockerfileParser,
-    DotParser, FishParser, GitattributesParser, GlslParser, GoParser, GraphqlParser, GroovyParser,
-    HlslParser, IniParser, JavaParser, JavascriptParser, JsdocParser, JsonParser, JustParser,
-    KconfigParser, KdlParser, KotlinParser, Lexer, LuaParser, NginxParser, NinjaParser, ObjcParser,
-    OdinParser, ProtoParser, PythonParser, QueryParser, RegexParser, RegoParser, RonParser,
-    RustParser, ScalaParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser,
-    StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser,
-    TypescriptParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
+    ArboriumParser, AwkParser, BashParser, CParser, CSharpParser, CapnpParser, CedarParser,
+    CedarschemaParser, CmakeParser, CppParser, DParser, DartParser, DevicetreeParser, DiffParser,
+    DockerfileParser, DotParser, FishParser, GitattributesParser, GlslParser, GoParser,
+    GraphqlParser, GroovyParser, HlslParser, IniParser, JavaParser, JavascriptParser, JsdocParser,
+    JsonParser, JustParser, KconfigParser, KdlParser, KotlinParser, Lexer, LuaParser, NginxParser,
+    NinjaParser, ObjcParser, OdinParser, ProtoParser, PythonParser, QueryParser, RegexParser,
+    RegoParser, RonParser, RustParser, ScalaParser, SolidityParser, SparqlParser, SqlParser,
+    SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser,
+    TomlParser, TsxParser, TypescriptParser, WitParser, YamlParser, YuriParser, ZigParser,
+    ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -15,6 +16,7 @@ use crate::models::{SpanKind, SyntaxRules};
 #[derive(Debug)]
 pub enum Parser {
     Arborium(ArboriumParser),
+    Awk(Box<AwkParser>),
     Bash(Box<BashParser>),
     CLang(Box<CParser>),
     CSharp(Box<CSharpParser>),
@@ -139,6 +141,7 @@ impl Parser {
         || BashParser::new().map(Self::Bash),
         || ZshParser::new().map(Self::Zsh),
         || FishParser::new().map(Self::Fish),
+        || AwkParser::new().map(Self::Awk),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -158,6 +161,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Awk(parser) => Some(parser.lexer()),
             Self::Fish(parser) => Some(parser.lexer()),
             Self::Zsh(parser) => Some(parser.lexer()),
             Self::Bash(parser) => Some(parser.lexer()),
@@ -231,6 +235,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Awk(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Fish(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Zsh(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Bash(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -297,6 +302,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Awk(_parser) => AwkParser::TOKENS.len(),
             Self::Fish(_parser) => FishParser::TOKENS.len(),
             Self::Zsh(_parser) => ZshParser::TOKENS.len(),
             Self::Bash(_parser) => BashParser::TOKENS.len(),

@@ -5,15 +5,15 @@ mod settings;
 mod structs;
 
 pub use enums::{
-    BashToken, CSharpToken, CToken, CapnpToken, CedarToken, CedarschemaToken, CmakeToken, Command,
-    CppToken, DToken, DartToken, DevicetreeToken, DiffToken, DockerfileToken, DotToken, FishToken,
-    Format, GitattributesToken, GlslToken, GoToken, GraphqlToken, GroovyToken, HlslToken, IniToken,
-    JavaToken, JavascriptToken, JsdocToken, JsonToken, JustToken, KconfigToken, KdlToken,
-    KotlinToken, LuaToken, NginxToken, NinjaToken, ObjcToken, OdinToken, ProtoToken, PythonToken,
-    QueryToken, RegexToken, RegoToken, RonToken, RustToken, ScalaToken, SolidityToken, SpanKind,
-    SparqlToken, SqlToken, SshConfigToken, StarlarkToken, StyxToken, SwiftToken, TextprotoToken,
-    ThriftToken, TomlToken, TsxToken, TypescriptToken, WitToken, YamlToken, YuriToken, ZigToken,
-    ZshToken,
+    AwkToken, BashToken, CSharpToken, CToken, CapnpToken, CedarToken, CedarschemaToken, CmakeToken,
+    Command, CppToken, DToken, DartToken, DevicetreeToken, DiffToken, DockerfileToken, DotToken,
+    FishToken, Format, GitattributesToken, GlslToken, GoToken, GraphqlToken, GroovyToken,
+    HlslToken, IniToken, JavaToken, JavascriptToken, JsdocToken, JsonToken, JustToken,
+    KconfigToken, KdlToken, KotlinToken, LuaToken, NginxToken, NinjaToken, ObjcToken, OdinToken,
+    ProtoToken, PythonToken, QueryToken, RegexToken, RegoToken, RonToken, RustToken, ScalaToken,
+    SolidityToken, SpanKind, SparqlToken, SqlToken, SshConfigToken, StarlarkToken, StyxToken,
+    SwiftToken, TextprotoToken, ThriftToken, TomlToken, TsxToken, TypescriptToken, WitToken,
+    YamlToken, YuriToken, ZigToken, ZshToken,
 };
 pub use errors::AppError;
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};
