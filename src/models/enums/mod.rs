@@ -7,15 +7,15 @@ pub use command::Command;
 pub use format::Format;
 pub use span_kind::SpanKind;
 pub use tokens::{
-    AwkToken, BashToken, BatchToken, CSharpToken, CToken, CapnpToken, CedarToken, CedarschemaToken,
-    ClojureToken, CmakeToken, CommonlispToken, CppToken, DToken, DartToken, DevicetreeToken,
-    DiffToken, DockerfileToken, DotToken, ElispToken, ElixirToken, ElmToken, ErlangToken,
-    FishToken, GitattributesToken, GleamToken, GlslToken, GoToken, GraphqlToken, GroovyToken,
-    HaskellToken, HlslToken, IdrisToken, IniToken, JavaToken, JavascriptToken, JqToken, JsdocToken,
-    JsonToken, JuliaToken, JustToken, KconfigToken, KdlToken, KotlinToken, LuaToken, MatlabToken,
-    NginxToken, NinjaToken, ObjcToken, OdinToken, PowershellToken, ProtoToken, PythonToken,
-    QueryToken, RToken, RegexToken, RegoToken, RonToken, RubyToken, RustToken, ScalaToken,
-    SchemeToken, SolidityToken, SparqlToken, SqlToken, SshConfigToken, StarlarkToken, StyxToken,
-    SwiftToken, TextprotoToken, ThriftToken, TomlToken, TsxToken, TypescriptToken, VimToken,
-    WitToken, YamlToken, YuriToken, ZigToken, ZshToken,
+    AgdaToken, AwkToken, BashToken, BatchToken, CSharpToken, CToken, CapnpToken, CedarToken,
+    CedarschemaToken, ClojureToken, CmakeToken, CommonlispToken, CppToken, DToken, DartToken,
+    DevicetreeToken, DiffToken, DockerfileToken, DotToken, ElispToken, ElixirToken, ElmToken,
+    ErlangToken, FishToken, GitattributesToken, GleamToken, GlslToken, GoToken, GraphqlToken,
+    GroovyToken, HaskellToken, HlslToken, IdrisToken, IniToken, JavaToken, JavascriptToken,
+    JqToken, JsdocToken, JsonToken, JuliaToken, JustToken, KconfigToken, KdlToken, KotlinToken,
+    LuaToken, MatlabToken, NginxToken, NinjaToken, ObjcToken, OdinToken, PowershellToken,
+    ProtoToken, PythonToken, QueryToken, RToken, RegexToken, RegoToken, RonToken, RubyToken,
+    RustToken, ScalaToken, SchemeToken, SolidityToken, SparqlToken, SqlToken, SshConfigToken,
+    StarlarkToken, StyxToken, SwiftToken, TextprotoToken, ThriftToken, TomlToken, TsxToken,
+    TypescriptToken, VimToken, WitToken, YamlToken, YuriToken, ZigToken, ZshToken,
 };
