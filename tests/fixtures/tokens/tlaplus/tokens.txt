@@ -1,0 +1,14 @@
+Keyword	MODULE
+Identifier	Zork
+Keyword	EXTENDS
+Identifier	Naturals
+Comment	\\* zork comment
+Keyword	VARIABLE
+Identifier	zork_var
+Keyword	ZorkOp
+Identifier	zork_arg
+Identifier	zork_arg
+Keyword	Init
+Identifier	zork_var
+Keyword	Msg
+Quoted	\"zork text\"

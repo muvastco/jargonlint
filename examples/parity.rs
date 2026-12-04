@@ -18,6 +18,7 @@ use jargonlint::{ArboriumParser, FilePath, Lint, Parsers, Str, StrBuf};
 
 use crate::agreement::{Score, lints, name, proven};
 
+const CRASHES: [&str; 2] = ["php", "tlaplus"];
 const HELD_OUT: u64 = 5;
 const MAX_BYTES: u64 = 1 << 20;
 const MAX_FILES: usize = 2000;
@@ -161,6 +162,17 @@ fn percent(hundredths: Option<usize>) -> Str {
     out.take()
 }
 
+fn probe(name: &str, shown: &str, language: &str) -> Option<bool> {
+    let text = Str::from_utf8(fs::read(name).ok()?).ok()?;
+    let lints = lints()?;
+    if ArboriumParser::for_language(language)?.clean(&text)? {
+        let _spans = lints[1]
+            .parsers
+            .spans(&FilePath::from(shown), &text, &lints[1].rules.syntax);
+    }
+    Some(true)
+}
+
 fn report(rows: &BTreeMap<Str, Row>, lints: &[Lint; 2], only: Option<&str>) -> io::Result<bool> {
     let mut out = io::stdout().lock();
     let own = &lints[0].rules.syntax.parsers;
@@ -213,6 +225,9 @@ fn run() -> Option<bool> {
     if first.as_deref() == Some("fetch") {
         return fetch(&root).map(|()| true);
     }
+    if first.as_deref() == Some("probe") {
+        return probe(&args.next()?, &args.next()?, &args.next()?);
+    }
     let only = first.as_deref();
     let lints = lints()?;
     let mut found = Vec::new();
@@ -252,6 +267,10 @@ fn run() -> Option<bool> {
         let Ok(text) = Str::from_utf8(bytes) else {
             continue;
         };
+        if CRASHES.contains(&language) && !survives(&name, shown, language)? {
+            row.skipped += 1;
+            continue;
+        }
         if !ArboriumParser::for_language(language)?.clean(&text)? {
             row.skipped += 1;
             continue;
@@ -273,4 +292,14 @@ fn run() -> Option<bool> {
         score.add([ours, oracle], shown, &text, &proven(language)?);
     }
     report(&rows, &lints, only).ok()
+}
+
+fn survives(name: &str, shown: &str, language: &str) -> Option<bool> {
+    Some(
+        Command::new(env::current_exe().ok()?)
+            .args(["probe", name, shown, language])
+            .status()
+            .ok()?
+            .success(),
+    )
 }

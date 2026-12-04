@@ -21,8 +21,8 @@ pub use infra::{
     RegexParser, RegoParser, Report, RescriptParser, RonParser, RubyParser, RustParser,
     ScalaParser, SchemeParser, Serialization, SolidityParser, SparqlParser, SqlParser,
     SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser,
-    TomlParser, TsxParser, TypescriptParser, VimParser, WitParser, YamlParser, YuriParser,
-    ZigParser, ZshParser,
+    TlaplusParser, TomlParser, TsxParser, TypescriptParser, VimParser, WitParser, YamlParser,
+    YuriParser, ZigParser, ZshParser,
 };
 pub use models::{
     AgdaToken, AppError, AwkToken, BashToken, BatchToken, Builtin, CSharpToken, CToken, CapnpToken,
@@ -39,8 +39,9 @@ pub use models::{
     RonToken, RubyToken, Rules, RunError, RustToken, ScalaToken, SchemeToken, Sentence, Set,
     SolidityToken, Source, Span, SpanKind, SparqlToken, SqlToken, SshConfigToken, StarlarkToken,
     Str, StrBuf, StyxToken, SwiftToken, SyllableRules, Symbols, Syntax, SyntaxRules, Tally,
-    TextRules, TextprotoToken, ThriftToken, Tokenization, TomlToken, Traversal, TsxToken,
-    TypescriptToken, UseKind, VimToken, WitToken, Words, YamlToken, YuriToken, ZigToken, ZshToken,
+    TextRules, TextprotoToken, ThriftToken, TlaplusToken, Tokenization, TomlToken, Traversal,
+    TsxToken, TypescriptToken, UseKind, VimToken, WitToken, Words, YamlToken, YuriToken, ZigToken,
+    ZshToken,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};
