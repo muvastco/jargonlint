@@ -308,6 +308,7 @@ impl<'run> Scan<'run> {
             self.emit(from, hole_start.min(fill_end), region.token);
             from = from.max(hole_end);
         }
+        self.emit_groups(region, &groups);
         if let Some(names) = &region.holes
             && let Some(body) = self.text.get(fill_start..fill_end)
         {
@@ -315,7 +316,6 @@ impl<'run> Scan<'run> {
                 self.emit(fill_start + hole_from, fill_start + hole_to, region.hole);
             }
         }
-        self.emit_groups(region, &groups);
         if let Some(language) = &region.embed {
             self.out.push(Lexeme::Embed {
                 start: open_end,

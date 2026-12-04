@@ -114,6 +114,14 @@ fn groups_win_over_the_fill() -> Result<()> {
 }
 
 #[gtest]
+fn holes_win_over_the_groups() -> Result<()> {
+    verify_that!(
+        lexemes("%a b")?,
+        elements_are![eq(&pair("a b", "string")), eq(&pair("b", "keyword"))]
+    )
+}
+
+#[gtest]
 fn holes_name_words_in_the_body() -> Result<()> {
     verify_that!(
         lexemes("'x %(name) y'")?,
