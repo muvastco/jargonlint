@@ -7,11 +7,11 @@ use crate::infra::languages::{
     HlslParser, IdrisParser, IniParser, JavaParser, JavascriptParser, JqParser, JsdocParser,
     JsonParser, JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser, LeanParser, Lexer,
     LuaParser, MatlabParser, NginxParser, NinjaParser, ObjcParser, OcamlParser, OdinParser,
-    PowershellParser, ProtoParser, PythonParser, QueryParser, RParser, RegexParser, RegoParser,
-    RescriptParser, RonParser, RubyParser, RustParser, ScalaParser, SchemeParser, SolidityParser,
-    SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser, SwiftParser,
-    TextprotoParser, ThriftParser, TlaplusParser, TomlParser, TsxParser, TypescriptParser,
-    VimParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
+    PowershellParser, PrologParser, ProtoParser, PythonParser, QueryParser, RParser, RegexParser,
+    RegoParser, RescriptParser, RonParser, RubyParser, RustParser, ScalaParser, SchemeParser,
+    SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser,
+    SwiftParser, TextprotoParser, ThriftParser, TlaplusParser, TomlParser, TsxParser,
+    TypescriptParser, VimParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -73,6 +73,7 @@ pub enum Parser {
     Ocaml(Box<OcamlParser>),
     Odin(Box<OdinParser>),
     Powershell(Box<PowershellParser>),
+    Prolog(Box<PrologParser>),
     Proto(Box<ProtoParser>),
     Python(Box<PythonParser>),
     Query(Box<QueryParser>),
@@ -193,6 +194,7 @@ impl Parser {
         || RescriptParser::new().map(Self::Rescript),
         || HclParser::new().map(Self::Hcl),
         || TlaplusParser::new().map(Self::Tlaplus),
+        || PrologParser::new().map(Self::Prolog),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -212,6 +214,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Prolog(parser) => Some(parser.lexer()),
             Self::Tlaplus(parser) => Some(parser.lexer()),
             Self::Hcl(parser) => Some(parser.lexer()),
             Self::Rescript(parser) => Some(parser.lexer()),
@@ -310,6 +313,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Prolog(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Tlaplus(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Hcl(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Rescript(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -401,6 +405,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Prolog(_parser) => PrologParser::TOKENS.len(),
             Self::Tlaplus(_parser) => TlaplusParser::TOKENS.len(),
             Self::Hcl(_parser) => HclParser::TOKENS.len(),
             Self::Rescript(_parser) => RescriptParser::TOKENS.len(),

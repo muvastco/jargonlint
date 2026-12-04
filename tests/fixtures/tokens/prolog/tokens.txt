@@ -1,0 +1,9 @@
+Comment	% zork comment
+Identifier	zork_fact
+Identifier	other_atom
+Quoted	\"zork text\"
+Identifier	zork_rule
+Identifier	Zork_Var
+Identifier	zork_fact
+Identifier	Zork_Var
+Identifier	_

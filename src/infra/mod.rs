@@ -81,10 +81,10 @@ pub use languages::{
     HlslParser, IdrisParser, IniParser, JavaParser, JavascriptParser, JqParser, JsdocParser,
     JsonParser, JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser, LeanParser,
     Lexeme, Lexer, LuaParser, MatlabParser, NginxParser, NinjaParser, ObjcParser, OcamlParser,
-    OdinParser, PowershellParser, ProtoParser, PythonParser, QueryParser, RParser, RegexParser,
-    RegoParser, RescriptParser, RonParser, RubyParser, RustParser, ScalaParser, SchemeParser,
-    SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser,
-    SwiftParser, TextprotoParser, ThriftParser, TlaplusParser, TomlParser, TsxParser,
+    OdinParser, PowershellParser, PrologParser, ProtoParser, PythonParser, QueryParser, RParser,
+    RegexParser, RegoParser, RescriptParser, RonParser, RubyParser, RustParser, ScalaParser,
+    SchemeParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser,
+    StyxParser, SwiftParser, TextprotoParser, ThriftParser, TlaplusParser, TomlParser, TsxParser,
     TypescriptParser, VimParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
 pub use lint_cli::LintCli;
