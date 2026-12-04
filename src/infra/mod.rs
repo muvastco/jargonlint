@@ -77,7 +77,7 @@ pub use languages::{
     DiffParser, DockerfileParser, DotParser, GitattributesParser, GraphqlParser, IniParser,
     JsonParser, JustParser, KconfigParser, KdlParser, Lexeme, Lexer, NginxParser, NinjaParser,
     ProtoParser, QueryParser, RegoParser, RonParser, SparqlParser, SshConfigParser, StyxParser,
-    TextprotoParser, ThriftParser, TomlParser, WitParser, YamlParser,
+    TextprotoParser, ThriftParser, TomlParser, WitParser, YamlParser, YuriParser,
 };
 pub use lint_cli::LintCli;
 pub use lint_response::LintResponse;

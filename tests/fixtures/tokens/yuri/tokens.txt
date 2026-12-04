@@ -1,0 +1,4 @@
+Comment	# zork comment
+Identifier	key
+Identifier	plain
+Identifier	text

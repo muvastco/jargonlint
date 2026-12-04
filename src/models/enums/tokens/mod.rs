@@ -27,6 +27,7 @@ mod thrift_token;
 mod toml_token;
 mod wit_token;
 mod yaml_token;
+mod yuri_token;
 
 pub use capnp_token::CapnpToken;
 pub use cedar_token::CedarToken;
@@ -57,3 +58,4 @@ pub use thrift_token::ThriftToken;
 pub use toml_token::TomlToken;
 pub use wit_token::WitToken;
 pub use yaml_token::YamlToken;
+pub use yuri_token::YuriToken;

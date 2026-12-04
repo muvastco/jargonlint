@@ -11,5 +11,5 @@ pub use tokens::{
     DockerfileToken, DotToken, GitattributesToken, GraphqlToken, IniToken, JsonToken, JustToken,
     KconfigToken, KdlToken, NginxToken, NinjaToken, ProtoToken, QueryToken, RegoToken, RonToken,
     SparqlToken, SshConfigToken, StyxToken, TextprotoToken, ThriftToken, TomlToken, WitToken,
-    YamlToken,
+    YamlToken, YuriToken,
 };
