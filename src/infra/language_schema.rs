@@ -16,6 +16,7 @@ pub(crate) struct LanguageSchema {
     member: Option<Box<str>>,
     #[serde(default)]
     regions: Vec<RegionSchema>,
+    require: Option<PatternSchema>,
     tokens: Vec<Box<str>>,
     word: Option<PatternSchema>,
 }
@@ -39,6 +40,7 @@ impl LanguageSchema {
             keywords: Set(self.keywords.into_iter().map(Str::from).collect()),
             member: self.member.map(Str::from),
             regions,
+            require: self.require.map(PatternSchema::into_pattern),
             tokens: self.tokens.into_iter().map(Str::from).collect(),
             word: self.word.map(PatternSchema::into_pattern),
         })

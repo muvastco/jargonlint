@@ -41,8 +41,7 @@ impl JsonParser {
         self.lexer
             .marks(parsers, text, rules, marks, depth, |index| {
                 Self::TOKENS.get(index).copied().and_then(Self::kind)
-            });
-        Some(())
+            })
     }
 
     pub fn new() -> Option<Box<Self>> {

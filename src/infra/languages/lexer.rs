@@ -13,6 +13,7 @@ pub struct Lexer {
     pub keywords: Set<Str>,
     pub member: Option<Str>,
     pub regions: Vec<Region>,
+    pub require: Option<Pattern>,
     pub tokens: Vec<Str>,
     pub word: Option<Pattern>,
 }
@@ -30,9 +31,15 @@ impl Lexer {
         marks: &mut [Option<SpanKind>],
         depth: usize,
         kind: Kind,
-    ) where
+    ) -> Option<()>
+    where
         Kind: Fn(usize) -> Option<SpanKind>,
     {
+        if let Some(require) = &self.require
+            && require.find_at(text, usize::MIN).is_none()
+        {
+            return None;
+        }
         for lexeme in self.lex(text, rules) {
             match lexeme {
                 Lexeme::Token { start, end, index } => {
@@ -57,6 +64,7 @@ impl Lexer {
                 }
             }
         }
+        Some(())
     }
 
     pub fn new(source: &str) -> Option<Self> {

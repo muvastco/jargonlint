@@ -1,0 +1,8 @@
+tokens = ["Comment", "Identifier", "Keyword"]
+identifier = "Identifier"
+keyword = "Keyword"
+regions = [
+    { open = '=[^\n]*', token = "Identifier" },
+    { open = '[;#][^\n]*', token = "Comment" },
+]
+require = '[=\[\];#]'

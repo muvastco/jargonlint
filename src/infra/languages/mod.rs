@@ -1,4 +1,5 @@
 mod arborium_parser;
+mod ini_parser;
 mod json_parser;
 mod lexeme;
 mod lexer;
@@ -6,6 +7,7 @@ mod scan;
 mod toml_parser;
 
 pub use arborium_parser::ArboriumParser;
+pub use ini_parser::IniParser;
 pub use json_parser::JsonParser;
 pub use lexeme::Lexeme;
 pub use lexer::Lexer;

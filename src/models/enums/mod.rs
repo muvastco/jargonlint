@@ -6,4 +6,4 @@ mod tokens;
 pub use command::Command;
 pub use format::Format;
 pub use span_kind::SpanKind;
-pub use tokens::{JsonToken, TomlToken};
+pub use tokens::{IniToken, JsonToken, TomlToken};

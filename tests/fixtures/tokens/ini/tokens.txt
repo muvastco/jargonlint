@@ -1,0 +1,6 @@
+Comment	; zork comment
+Identifier	zork_section
+Identifier	zork_key
+Identifier	= zork_value
+Identifier	zork_text
+Identifier	= \"zork string\"

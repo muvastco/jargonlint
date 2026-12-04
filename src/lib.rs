@@ -8,16 +8,16 @@ mod services;
 pub use controllers::LintController;
 pub use domain::{Lint, ReadingLevel};
 pub use infra::{
-    ArboriumParser, Cause, ConfigCheck, Deserialization, FileList, JsonParser, Lexeme, Lexer,
-    LintCli, LintResponse, Log, Parser, Report, Serialization, TomlParser,
+    ArboriumParser, Cause, ConfigCheck, Deserialization, FileList, IniParser, JsonParser, Lexeme,
+    Lexer, LintCli, LintResponse, Log, Parser, Report, Serialization, TomlParser,
 };
 pub use models::{
     AppError, Builtin, Command, Config, Dictionary, FileHits, FilePath, FileRules, Files, Format,
-    Formulas, GradeRules, Hit, InitRequest, Input, JsonToken, LintRequest, Num, Output, Overrides,
-    Paragraph, Parsers, Pattern, Problem, PruneFilter, PruneRequest, PruneRules, Readability,
-    Region, Rules, RunError, Sentence, Set, Source, Span, SpanKind, Str, StrBuf, SyllableRules,
-    Symbols, Syntax, SyntaxRules, Tally, TextRules, Tokenization, TomlToken, Traversal, UseKind,
-    Words,
+    Formulas, GradeRules, Hit, IniToken, InitRequest, Input, JsonToken, LintRequest, Num, Output,
+    Overrides, Paragraph, Parsers, Pattern, Problem, PruneFilter, PruneRequest, PruneRules,
+    Readability, Region, Rules, RunError, Sentence, Set, Source, Span, SpanKind, Str, StrBuf,
+    SyllableRules, Symbols, Syntax, SyntaxRules, Tally, TextRules, Tokenization, TomlToken,
+    Traversal, UseKind, Words,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};
