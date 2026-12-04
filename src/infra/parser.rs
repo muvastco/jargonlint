@@ -4,11 +4,11 @@ use crate::infra::languages::{
     DiffParser, DockerfileParser, DotParser, FishParser, GitattributesParser, GlslParser, GoParser,
     GraphqlParser, GroovyParser, HlslParser, IniParser, JavaParser, JavascriptParser, JsdocParser,
     JsonParser, JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser, Lexer, LuaParser,
-    NginxParser, NinjaParser, ObjcParser, OdinParser, PowershellParser, ProtoParser, PythonParser,
-    QueryParser, RParser, RegexParser, RegoParser, RonParser, RustParser, ScalaParser,
-    SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser,
-    SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser, TypescriptParser, WitParser,
-    YamlParser, YuriParser, ZigParser, ZshParser,
+    MatlabParser, NginxParser, NinjaParser, ObjcParser, OdinParser, PowershellParser, ProtoParser,
+    PythonParser, QueryParser, RParser, RegexParser, RegoParser, RonParser, RustParser,
+    ScalaParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser,
+    StyxParser, SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser,
+    TypescriptParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -50,6 +50,7 @@ pub enum Parser {
     Kdl(Box<KdlParser>),
     Kotlin(Box<KotlinParser>),
     Lua(Box<LuaParser>),
+    Matlab(Box<MatlabParser>),
     Nginx(Box<NginxParser>),
     Ninja(Box<NinjaParser>),
     Objc(Box<ObjcParser>),
@@ -150,6 +151,7 @@ impl Parser {
         || BatchParser::new().map(Self::Batch),
         || RParser::new().map(Self::RLang),
         || JuliaParser::new().map(Self::Julia),
+        || MatlabParser::new().map(Self::Matlab),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -169,6 +171,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Matlab(parser) => Some(parser.lexer()),
             Self::Julia(parser) => Some(parser.lexer()),
             Self::RLang(parser) => Some(parser.lexer()),
             Self::Batch(parser) => Some(parser.lexer()),
@@ -247,6 +250,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Matlab(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Julia(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::RLang(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Batch(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -318,6 +322,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Matlab(_parser) => MatlabParser::TOKENS.len(),
             Self::Julia(_parser) => JuliaParser::TOKENS.len(),
             Self::RLang(_parser) => RParser::TOKENS.len(),
             Self::Batch(_parser) => BatchParser::TOKENS.len(),

@@ -1,0 +1,16 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+member = ""
+keywords = ["break", "case", "catch", "classdef", "continue", "else", "elseif", "end", "endfunction", "for", "function", "global", "if", "otherwise", "parfor", "persistent", "return", "spmd", "switch", "try", "while"]
+regions = [
+    { open = '(?m:^)[ \t]*(arguments|enumeration|events|methods|properties)\b', groups = ["Keyword"] },
+    { open = '(?m:^)[ \t]*%\{[ \t]*\n', close = "%}", nest = true, token = "Comment" },
+    { open = '%.*', token = "Comment" },
+    { open = '(?m:^)[ \t]*(break|case|catch|classdef|continue|else|elseif|end|endfunction|for|function|global|if|otherwise|parfor|persistent|return|spmd|switch|try|while)\b', groups = ["Keyword"] },
+    { open = '(?m:^)[ \t]*([A-Za-z_]\w*)[ \t]+(\x27(?:[^\x27\n]|\x27\x27)*\x27)', groups = ["Identifier", "Identifier"] },
+    { open = '\.\.\..*' },
+    { open = '"(?:[^"\n]|"")*"', token = "Quoted" },
+    { open = '(?:^|[\s(\[{,;=&|<>+\-*/\\^:@!~])(\x27(?:[^\x27\n]|\x27\x27)*\x27)', groups = ["Quoted"] },
+    { open = '\b[0-9]+(?:\.[0-9]*)?(?:[eE][+-]?[0-9]+)?[ij]?\b|\b0[xX][0-9A-Fa-f]+\b' },
+]
