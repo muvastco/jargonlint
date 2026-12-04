@@ -4,9 +4,9 @@ use crate::infra::languages::{
     DotParser, GitattributesParser, GlslParser, GoParser, GraphqlParser, GroovyParser, HlslParser,
     IniParser, JavaParser, JsdocParser, JsonParser, JustParser, KconfigParser, KdlParser,
     KotlinParser, Lexer, NginxParser, NinjaParser, ObjcParser, OdinParser, ProtoParser,
-    QueryParser, RegexParser, RegoParser, RonParser, ScalaParser, SolidityParser, SparqlParser,
-    SqlParser, SshConfigParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser, TomlParser,
-    WitParser, YamlParser, YuriParser, ZigParser,
+    QueryParser, RegexParser, RegoParser, RonParser, RustParser, ScalaParser, SolidityParser,
+    SparqlParser, SqlParser, SshConfigParser, StyxParser, SwiftParser, TextprotoParser,
+    ThriftParser, TomlParser, WitParser, YamlParser, YuriParser, ZigParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -50,6 +50,7 @@ pub enum Parser {
     Regex(Box<RegexParser>),
     Rego(Box<RegoParser>),
     Ron(Box<RonParser>),
+    Rust(Box<RustParser>),
     Scala(Box<ScalaParser>),
     Solidity(Box<SolidityParser>),
     Sparql(Box<SparqlParser>),
@@ -118,6 +119,7 @@ impl Parser {
         || GroovyParser::new().map(Self::Groovy),
         || ScalaParser::new().map(Self::Scala),
         || SwiftParser::new().map(Self::Swift),
+        || RustParser::new().map(Self::Rust),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -137,6 +139,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Rust(parser) => Some(parser.lexer()),
             Self::Swift(parser) => Some(parser.lexer()),
             Self::Scala(parser) => Some(parser.lexer()),
             Self::Groovy(parser) => Some(parser.lexer()),
@@ -200,6 +203,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Rust(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Swift(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Scala(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Groovy(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -256,6 +260,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Rust(_parser) => RustParser::TOKENS.len(),
             Self::Swift(_parser) => SwiftParser::TOKENS.len(),
             Self::Scala(_parser) => ScalaParser::TOKENS.len(),
             Self::Groovy(_parser) => GroovyParser::TOKENS.len(),
