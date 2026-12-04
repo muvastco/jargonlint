@@ -1,0 +1,11 @@
+Comment	# zork comment
+Keyword	function
+Identifier	Zork-Fn
+Keyword	param
+Identifier	string
+Identifier	$zork_param
+Quoted	\"zork text\"
+Identifier	$zork_value
+Keyword	other
+Identifier	$zork_param
+Identifier	$zork_obj

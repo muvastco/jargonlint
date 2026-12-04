@@ -1,0 +1,36 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+word = '[A-Za-z_][\w-]*'
+member = ""
+braces = ["(", ")"]
+keywords = ["BEGIN", "BREAK", "Begin", "Break", "CATCH", "CLASS", "CONTINUE", "Catch", "Class", "Continue", "DATA", "DO", "DYNAMICPARAM", "Data", "Do", "DynamicParam", "Dynamicparam", "ELSE", "ELSEIF", "END", "ENUM", "EXIT", "Else", "ElseIf", "Elseif", "End", "Enum", "Exit", "FILTER", "FINALLY", "FOR", "FOREACH", "FUNCTION", "Filter", "Finally", "For", "ForEach", "Foreach", "Function", "IF", "IN", "INLINESCRIPT", "If", "In", "InlineScript", "Inlinescript", "PARALLEL", "PARAM", "PROCESS", "Parallel", "Param", "Process", "RETURN", "Return", "SEQUENCE", "SWITCH", "Sequence", "Switch", "THROW", "TRAP", "TRY", "Throw", "Trap", "Try", "UNTIL", "Until", "WHILE", "WORKFLOW", "While", "Workflow", "begin", "break", "catch", "class", "continue", "data", "do", "dynamicparam", "else", "elseif", "end", "enum", "exit", "filter", "finally", "for", "foreach", "function", "if", "in", "inlinescript", "parallel", "param", "process", "return", "sequence", "switch", "throw", "trap", "try", "until", "while", "workflow"]
+regions = [
+    { open = '\b(?i:foreach-object)\b', token = "Keyword" },
+    { open = '\b0[xX][0-9A-Fa-f]+\b', token = "Keyword" },
+    { open = '\[([A-Za-z_][\w.`]*)\]', groups = ["Identifier"] },
+    { open = '(?m:^)[ \t]*("[^"\n]*"|\x27[^\x27\n]*\x27)[ \t]*\{', groups = ["Identifier"] },
+    { open = '<\x23', close = "#>", token = "Comment" },
+    { open = '\x23.*', token = "Comment" },
+    { open = '@"[ \t]*\n', close = "\n\"@", token = "Quoted", hole = "Identifier", holes = '`[\s\S]|(\$\{[^}]*\}|\$(?:\w+:)?\w+)' },
+    { open = "@'[ \t]*\n", close = "\n'@", token = "Quoted" },
+    { open = '"', close = '"', escape = '`', token = "Quoted", hole = "Identifier", holes = '`[\s\S]|(\$\{[^}]*\}|\$(?:\w+:)?\w+)' },
+    { open = "'", close = "'", token = "Quoted" },
+    { open = '(\$\{[^}]*\}|\$[\w:]+)((?:\.\w+)*)(?:\[(?:("[^"\n]*"|\x27[^\x27\n]*\x27)|([^\]\n]*))\])*[ \t]*[-+*/%]?=[ \t]*((?i:if|switch|foreach|for|while|try|do)\b)()', close = "\n", groups = ["Identifier", "Identifier", "Quoted", "Identifier", "Keyword", "Keyword"], words = "Keyword" },
+    { open = '(\$\{[^}]*\}|\$[\w:]+)((?:\.\w+)*)(?:\[(?:("[^"\n]*"|\x27[^\x27\n]*\x27)|([^\]\n]*))\])*[ \t]*[-+*/%]?=[ \t]*(?:\(?[ \t]*((?:[A-Za-z_][\w.]*\\)?[A-Za-z_][\w-]*))?()', close = "\n", groups = ["Identifier", "Identifier", "Quoted", "Identifier", "Identifier", "Keyword"], words = "Keyword" },
+    { open = '\$\{[^}]*\}|\$(?:\w+:)?\w+|\$[_?^$]', token = "Identifier" },
+    { open = '\b(enum)\s+(\w+)\s*\{', close = "}", groups = ["Keyword", "Identifier"], words = "Identifier" },
+    { open = '@\([ \t]*((?:[A-Za-z_][\w.]*\\)?[A-Za-z_][\w-]*-[\w-]+)?()', close = ")", groups = ["Identifier", "Keyword"], words = "Keyword" },
+    { open = '\}[ \t]*\|[ \t]*((?i:foreach-object))', groups = ["Keyword"], scope = "Keyword" },
+    { open = '\}[ \t]*\|[ \t]*([A-Za-z_][\w-]*)((?:[ \t]+-[A-Za-z]\w*)*)', groups = ["Identifier", "Identifier"], scope = "Keyword" },
+    { open = '=[ \t]*((?:[A-Za-z_][\w.]*\\)?[A-Za-z_][\w-]*)', groups = ["Identifier"], scope = "Keyword" },
+    { open = '@\{', close = "}", words = "Keyword", scope = "Keyword" },
+    { open = '(?:^|[\s(|{;=])([A-Za-z][\w-]*)((?:[ \t]+-[A-Za-z]\w*)+)', groups = ["Keyword", "Keyword"], scope = "Keyword" },
+    { open = '(?:^|[\s(|{;=])([A-Za-z][\w-]*)((?:[ \t]+-[A-Za-z]\w*)+)', groups = ["Identifier", "Identifier"] },
+    { open = '(?:^|[\s(])(-(?i:cnotcontains|inotcontains|notcontains|ccontains|cnotmatch|icontains|inotmatch|cnotlike|contains|creplace|inotlike|ireplace|notmatch|notlike|replace|cmatch|csplit|imatch|isplit|clike|ilike|isnot|match|notin|split|join|like|band|bxor|ceq|cge|cgt|cle|clt|cne|ieq|ige|igt|ile|ilt|ine|shl|shr|and|xor|bor|not|as|eq|ge|gt|in|is|le|lt|ne|or|f))\b', groups = ["Keyword"] },
+    { open = '[|{(;][ \t]*((?i:foreach-object)|%)', groups = ["Keyword"], scope = "Keyword" },
+    { open = '[{(;][ \t]*((?:[A-Za-z_][\w.]*\\)?[A-Za-z_][\w-]*-[\w-]+)', groups = ["Identifier"], scope = "Keyword" },
+    { open = '\|[ \t]*((?:[A-Za-z_][\w.]*\\)?[A-Za-z_][\w-]*-[\w-]+)', groups = ["Identifier"], scope = "Keyword" },
+    { open = '\[([A-Za-z_][\w.`]*)', groups = ["Identifier"], scope = "Keyword" },
+    { open = '(?:\.|::)([A-Za-z_]\w*)', groups = ["Identifier"], scope = "Keyword" },
+]

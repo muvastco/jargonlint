@@ -11,8 +11,9 @@ pub use tokens::{
     CppToken, DToken, DartToken, DevicetreeToken, DiffToken, DockerfileToken, DotToken, FishToken,
     GitattributesToken, GlslToken, GoToken, GraphqlToken, GroovyToken, HlslToken, IniToken,
     JavaToken, JavascriptToken, JsdocToken, JsonToken, JustToken, KconfigToken, KdlToken,
-    KotlinToken, LuaToken, NginxToken, NinjaToken, ObjcToken, OdinToken, ProtoToken, PythonToken,
-    QueryToken, RegexToken, RegoToken, RonToken, RustToken, ScalaToken, SolidityToken, SparqlToken,
-    SqlToken, SshConfigToken, StarlarkToken, StyxToken, SwiftToken, TextprotoToken, ThriftToken,
-    TomlToken, TsxToken, TypescriptToken, WitToken, YamlToken, YuriToken, ZigToken, ZshToken,
+    KotlinToken, LuaToken, NginxToken, NinjaToken, ObjcToken, OdinToken, PowershellToken,
+    ProtoToken, PythonToken, QueryToken, RegexToken, RegoToken, RonToken, RustToken, ScalaToken,
+    SolidityToken, SparqlToken, SqlToken, SshConfigToken, StarlarkToken, StyxToken, SwiftToken,
+    TextprotoToken, ThriftToken, TomlToken, TsxToken, TypescriptToken, WitToken, YamlToken,
+    YuriToken, ZigToken, ZshToken,
 };

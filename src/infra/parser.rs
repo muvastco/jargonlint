@@ -4,11 +4,11 @@ use crate::infra::languages::{
     DockerfileParser, DotParser, FishParser, GitattributesParser, GlslParser, GoParser,
     GraphqlParser, GroovyParser, HlslParser, IniParser, JavaParser, JavascriptParser, JsdocParser,
     JsonParser, JustParser, KconfigParser, KdlParser, KotlinParser, Lexer, LuaParser, NginxParser,
-    NinjaParser, ObjcParser, OdinParser, ProtoParser, PythonParser, QueryParser, RegexParser,
-    RegoParser, RonParser, RustParser, ScalaParser, SolidityParser, SparqlParser, SqlParser,
-    SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser,
-    TomlParser, TsxParser, TypescriptParser, WitParser, YamlParser, YuriParser, ZigParser,
-    ZshParser,
+    NinjaParser, ObjcParser, OdinParser, PowershellParser, ProtoParser, PythonParser, QueryParser,
+    RegexParser, RegoParser, RonParser, RustParser, ScalaParser, SolidityParser, SparqlParser,
+    SqlParser, SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser,
+    ThriftParser, TomlParser, TsxParser, TypescriptParser, WitParser, YamlParser, YuriParser,
+    ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -52,6 +52,7 @@ pub enum Parser {
     Ninja(Box<NinjaParser>),
     Objc(Box<ObjcParser>),
     Odin(Box<OdinParser>),
+    Powershell(Box<PowershellParser>),
     Proto(Box<ProtoParser>),
     Python(Box<PythonParser>),
     Query(Box<QueryParser>),
@@ -142,6 +143,7 @@ impl Parser {
         || ZshParser::new().map(Self::Zsh),
         || FishParser::new().map(Self::Fish),
         || AwkParser::new().map(Self::Awk),
+        || PowershellParser::new().map(Self::Powershell),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -161,6 +163,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Powershell(parser) => Some(parser.lexer()),
             Self::Awk(parser) => Some(parser.lexer()),
             Self::Fish(parser) => Some(parser.lexer()),
             Self::Zsh(parser) => Some(parser.lexer()),
@@ -235,6 +238,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Powershell(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Awk(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Fish(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Zsh(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -302,6 +306,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Powershell(_parser) => PowershellParser::TOKENS.len(),
             Self::Awk(_parser) => AwkParser::TOKENS.len(),
             Self::Fish(_parser) => FishParser::TOKENS.len(),
             Self::Zsh(_parser) => ZshParser::TOKENS.len(),
