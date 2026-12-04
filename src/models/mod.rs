@@ -7,11 +7,11 @@ mod structs;
 pub use enums::{
     CSharpToken, CToken, CapnpToken, CedarToken, CedarschemaToken, CmakeToken, Command, CppToken,
     DToken, DartToken, DevicetreeToken, DiffToken, DockerfileToken, DotToken, Format,
-    GitattributesToken, GlslToken, GoToken, GraphqlToken, HlslToken, IniToken, JavaToken,
-    JsdocToken, JsonToken, JustToken, KconfigToken, KdlToken, KotlinToken, NginxToken, NinjaToken,
-    ObjcToken, OdinToken, ProtoToken, QueryToken, RegexToken, RegoToken, RonToken, SolidityToken,
-    SpanKind, SparqlToken, SqlToken, SshConfigToken, StyxToken, TextprotoToken, ThriftToken,
-    TomlToken, WitToken, YamlToken, YuriToken, ZigToken,
+    GitattributesToken, GlslToken, GoToken, GraphqlToken, GroovyToken, HlslToken, IniToken,
+    JavaToken, JsdocToken, JsonToken, JustToken, KconfigToken, KdlToken, KotlinToken, NginxToken,
+    NinjaToken, ObjcToken, OdinToken, ProtoToken, QueryToken, RegexToken, RegoToken, RonToken,
+    SolidityToken, SpanKind, SparqlToken, SqlToken, SshConfigToken, StyxToken, TextprotoToken,
+    ThriftToken, TomlToken, WitToken, YamlToken, YuriToken, ZigToken,
 };
 pub use errors::AppError;
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};
