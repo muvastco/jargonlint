@@ -1,0 +1,11 @@
+Comment	<!-- zork comment -->
+Identifier	class
+Quoted	=\"zork_class\"
+Identifier	id
+Quoted	=\"zork_id\"
+Identifier	div
+Identifier	p
+Identifier	zork
+Identifier	text
+Identifier	p
+Identifier	div
