@@ -5,7 +5,7 @@ use crate::infra::languages::{
     ElispParser, ElixirParser, ElmParser, ErlangParser, FishParser, GitattributesParser,
     GleamParser, GlslParser, GoParser, GraphqlParser, GroovyParser, HaskellParser, HlslParser,
     IdrisParser, IniParser, JavaParser, JavascriptParser, JqParser, JsdocParser, JsonParser,
-    JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser, Lexer, LuaParser,
+    JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser, LeanParser, Lexer, LuaParser,
     MatlabParser, NginxParser, NinjaParser, ObjcParser, OdinParser, PowershellParser, ProtoParser,
     PythonParser, QueryParser, RParser, RegexParser, RegoParser, RonParser, RubyParser, RustParser,
     ScalaParser, SchemeParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser,
@@ -62,6 +62,7 @@ pub enum Parser {
     Kconfig(Box<KconfigParser>),
     Kdl(Box<KdlParser>),
     Kotlin(Box<KotlinParser>),
+    Lean(Box<LeanParser>),
     Lua(Box<LuaParser>),
     Matlab(Box<MatlabParser>),
     Nginx(Box<NginxParser>),
@@ -182,6 +183,7 @@ impl Parser {
         || ElmParser::new().map(Self::Elm),
         || IdrisParser::new().map(Self::Idris),
         || AgdaParser::new().map(Self::Agda),
+        || LeanParser::new().map(Self::Lean),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -201,6 +203,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Lean(parser) => Some(parser.lexer()),
             Self::Agda(parser) => Some(parser.lexer()),
             Self::Idris(parser) => Some(parser.lexer()),
             Self::Elm(parser) => Some(parser.lexer()),
@@ -294,6 +297,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Lean(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Agda(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Idris(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Elm(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -380,6 +384,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Lean(_parser) => LeanParser::TOKENS.len(),
             Self::Agda(_parser) => AgdaParser::TOKENS.len(),
             Self::Idris(_parser) => IdrisParser::TOKENS.len(),
             Self::Elm(_parser) => ElmParser::TOKENS.len(),

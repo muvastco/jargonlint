@@ -11,7 +11,7 @@ pub use enums::{
     ElmToken, ErlangToken, FishToken, Format, GitattributesToken, GleamToken, GlslToken, GoToken,
     GraphqlToken, GroovyToken, HaskellToken, HlslToken, IdrisToken, IniToken, JavaToken,
     JavascriptToken, JqToken, JsdocToken, JsonToken, JuliaToken, JustToken, KconfigToken, KdlToken,
-    KotlinToken, LuaToken, MatlabToken, NginxToken, NinjaToken, ObjcToken, OdinToken,
+    KotlinToken, LeanToken, LuaToken, MatlabToken, NginxToken, NinjaToken, ObjcToken, OdinToken,
     PowershellToken, ProtoToken, PythonToken, QueryToken, RToken, RegexToken, RegoToken, RonToken,
     RubyToken, RustToken, ScalaToken, SchemeToken, SolidityToken, SpanKind, SparqlToken, SqlToken,
     SshConfigToken, StarlarkToken, StyxToken, SwiftToken, TextprotoToken, ThriftToken, TomlToken,
