@@ -1,0 +1,19 @@
+Comment	// zork comment
+Keyword	module
+Identifier	zork_mod
+Keyword	input
+Identifier	zork_in
+Keyword	output
+Identifier	zork_out
+Keyword	wire
+Identifier	zork_wire
+Keyword	assign
+Identifier	zork_wire
+Identifier	zork_in
+Keyword	assign
+Identifier	zork_out
+Identifier	zork_wire
+Keyword	initial
+Identifier	$display
+Quoted	\"zork text\"
+Keyword	endmodule

@@ -16,7 +16,7 @@ pub use enums::{
     RegexToken, RegoToken, RescriptToken, RonToken, RubyToken, RustToken, ScalaToken, SchemeToken,
     SolidityToken, SpanKind, SparqlToken, SqlToken, SshConfigToken, StarlarkToken, StyxToken,
     SwiftToken, TextprotoToken, ThriftToken, TlaplusToken, TomlToken, TsxToken, TypescriptToken,
-    UiuaToken, VimToken, WitToken, YamlToken, YuriToken, ZigToken, ZshToken,
+    UiuaToken, VerilogToken, VimToken, WitToken, YamlToken, YuriToken, ZigToken, ZshToken,
 };
 pub use errors::AppError;
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};
