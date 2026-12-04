@@ -11,7 +11,8 @@ use crate::infra::languages::{
     RegoParser, RescriptParser, RonParser, RubyParser, RustParser, ScalaParser, SchemeParser,
     SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser,
     SwiftParser, TextprotoParser, ThriftParser, TlaplusParser, TomlParser, TsxParser,
-    TypescriptParser, VimParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
+    TypescriptParser, UiuaParser, VimParser, WitParser, YamlParser, YuriParser, ZigParser,
+    ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -99,6 +100,7 @@ pub enum Parser {
     Toml(Box<TomlParser>),
     Tsx(Box<TsxParser>),
     Typescript(Box<TypescriptParser>),
+    Uiua(Box<UiuaParser>),
     Vim(Box<VimParser>),
     Wit(Box<WitParser>),
     Yaml(Box<YamlParser>),
@@ -195,6 +197,7 @@ impl Parser {
         || HclParser::new().map(Self::Hcl),
         || TlaplusParser::new().map(Self::Tlaplus),
         || PrologParser::new().map(Self::Prolog),
+        || UiuaParser::new().map(Self::Uiua),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -214,6 +217,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Uiua(parser) => Some(parser.lexer()),
             Self::Prolog(parser) => Some(parser.lexer()),
             Self::Tlaplus(parser) => Some(parser.lexer()),
             Self::Hcl(parser) => Some(parser.lexer()),
@@ -313,6 +317,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Uiua(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Prolog(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Tlaplus(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Hcl(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -405,6 +410,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Uiua(_parser) => UiuaParser::TOKENS.len(),
             Self::Prolog(_parser) => PrologParser::TOKENS.len(),
             Self::Tlaplus(_parser) => TlaplusParser::TOKENS.len(),
             Self::Hcl(_parser) => HclParser::TOKENS.len(),

@@ -1,0 +1,10 @@
+Comment	# zork comment
+Identifier	Zork
+Keyword	←
+Identifier	+
+Identifier	1
+Identifier	Zorkb
+Keyword	←
+Quoted	\"zork text\"
+Identifier	Zork
+Identifier	5
