@@ -39,6 +39,7 @@ impl LanguageSchema {
             keywords: Set(self.keywords.into_iter().map(Str::from).collect()),
             member: self.member.map(Str::from),
             regions,
+            tokens: self.tokens.into_iter().map(Str::from).collect(),
             word: self.word.map(PatternSchema::into_pattern),
         })
     }

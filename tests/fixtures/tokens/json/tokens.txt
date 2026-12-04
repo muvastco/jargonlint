@@ -1,0 +1,16 @@
+Comment	// line note
+Key	\"name\"
+Quoted	\"zork \\\"quoted\\\" value\"
+Key	\"count\"
+Number	-12.5e3
+Comment	/* block\n     note */
+Key	\"flags\"
+Keyword	true
+Keyword	false
+Keyword	null
+Key	\"nested\"
+Key	\"inner key\"
+Quoted	\"x\\\\y\"
+Key	\"list\"
+Number	1
+Number	2

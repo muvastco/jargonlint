@@ -38,9 +38,7 @@ impl ArboriumParser {
     }
 
     fn is_self(&self, other: &Parser) -> bool {
-        match other {
-            Parser::Arborium(other) => Arc::ptr_eq(&self.parser, &other.parser),
-        }
+        matches!(other, Parser::Arborium(other) if Arc::ptr_eq(&self.parser, &other.parser))
     }
 
     pub fn marks(

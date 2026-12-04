@@ -1,14 +1,15 @@
-use crate::infra::languages::ArboriumParser;
+use crate::infra::languages::{ArboriumParser, JsonParser, Lexer};
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub enum Parser {
     Arborium(ArboriumParser),
+    Json(Box<JsonParser>),
 }
 
 impl Parser {
-    const BUILDERS: &[fn() -> Option<Self>] = &[];
+    const BUILDERS: &[fn() -> Option<Self>] = &[|| JsonParser::new().map(Self::Json)];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
         let own = rules
@@ -23,6 +24,13 @@ impl Parser {
         )
     }
 
+    pub const fn lexer(&self) -> Option<&Lexer> {
+        match self {
+            Self::Arborium(_parser) => None,
+            Self::Json(parser) => Some(parser.lexer()),
+        }
+    }
+
     pub fn marks(
         &self,
         parsers: &Parsers,
@@ -33,6 +41,14 @@ impl Parser {
     ) -> Option<()> {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+        }
+    }
+
+    pub const fn tokens(&self) -> usize {
+        match self {
+            Self::Arborium(_parser) => usize::MIN,
+            Self::Json(_parser) => JsonParser::TOKENS.len(),
         }
     }
 }
