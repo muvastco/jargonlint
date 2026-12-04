@@ -8,13 +8,13 @@ pub use format::Format;
 pub use span_kind::SpanKind;
 pub use tokens::{
     AwkToken, BashToken, BatchToken, CSharpToken, CToken, CapnpToken, CedarToken, CedarschemaToken,
-    CmakeToken, CommonlispToken, CppToken, DToken, DartToken, DevicetreeToken, DiffToken,
-    DockerfileToken, DotToken, ElixirToken, ErlangToken, FishToken, GitattributesToken, GleamToken,
-    GlslToken, GoToken, GraphqlToken, GroovyToken, HlslToken, IniToken, JavaToken, JavascriptToken,
-    JqToken, JsdocToken, JsonToken, JuliaToken, JustToken, KconfigToken, KdlToken, KotlinToken,
-    LuaToken, MatlabToken, NginxToken, NinjaToken, ObjcToken, OdinToken, PowershellToken,
-    ProtoToken, PythonToken, QueryToken, RToken, RegexToken, RegoToken, RonToken, RubyToken,
-    RustToken, ScalaToken, SolidityToken, SparqlToken, SqlToken, SshConfigToken, StarlarkToken,
-    StyxToken, SwiftToken, TextprotoToken, ThriftToken, TomlToken, TsxToken, TypescriptToken,
-    VimToken, WitToken, YamlToken, YuriToken, ZigToken, ZshToken,
+    ClojureToken, CmakeToken, CommonlispToken, CppToken, DToken, DartToken, DevicetreeToken,
+    DiffToken, DockerfileToken, DotToken, ElixirToken, ErlangToken, FishToken, GitattributesToken,
+    GleamToken, GlslToken, GoToken, GraphqlToken, GroovyToken, HlslToken, IniToken, JavaToken,
+    JavascriptToken, JqToken, JsdocToken, JsonToken, JuliaToken, JustToken, KconfigToken, KdlToken,
+    KotlinToken, LuaToken, MatlabToken, NginxToken, NinjaToken, ObjcToken, OdinToken,
+    PowershellToken, ProtoToken, PythonToken, QueryToken, RToken, RegexToken, RegoToken, RonToken,
+    RubyToken, RustToken, ScalaToken, SolidityToken, SparqlToken, SqlToken, SshConfigToken,
+    StarlarkToken, StyxToken, SwiftToken, TextprotoToken, ThriftToken, TomlToken, TsxToken,
+    TypescriptToken, VimToken, WitToken, YamlToken, YuriToken, ZigToken, ZshToken,
 };

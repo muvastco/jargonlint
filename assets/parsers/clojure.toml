@@ -1,0 +1,15 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+word = '[^\s()\[\]{}\x27"`,;~@^\\\x23/]+'
+member = ""
+keywords = ["false", "nil", "true"]
+require = '[;"\\:\x27`~@0-9]|\b(?:nil|true|false)\b'
+regions = [
+    { open = ';.*\n?', token = "Comment" },
+    { open = '\x23(?:_|\?@?)' },
+    { open = '\x23"', close = '"', escape = '\' },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '\\(?:newline|space|tab|formfeed|backspace|return|u[0-9A-Fa-f]{4}|o[0-7]{1,3}|.)', token = "Quoted" },
+    { open = '(?:(?m:^)|[\s(\[{,\x27`~@^\x23])[+-]?[0-9][0-9A-Za-z./]*' },
+]

@@ -1,15 +1,16 @@
 use crate::infra::languages::{
     ArboriumParser, AwkParser, BashParser, BatchParser, CParser, CSharpParser, CapnpParser,
-    CedarParser, CedarschemaParser, CmakeParser, CommonlispParser, CppParser, DParser, DartParser,
-    DevicetreeParser, DiffParser, DockerfileParser, DotParser, ElixirParser, ErlangParser,
-    FishParser, GitattributesParser, GleamParser, GlslParser, GoParser, GraphqlParser,
-    GroovyParser, HlslParser, IniParser, JavaParser, JavascriptParser, JqParser, JsdocParser,
-    JsonParser, JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser, Lexer, LuaParser,
-    MatlabParser, NginxParser, NinjaParser, ObjcParser, OdinParser, PowershellParser, ProtoParser,
-    PythonParser, QueryParser, RParser, RegexParser, RegoParser, RonParser, RubyParser, RustParser,
-    ScalaParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser,
-    StyxParser, SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser,
-    TypescriptParser, VimParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
+    CedarParser, CedarschemaParser, ClojureParser, CmakeParser, CommonlispParser, CppParser,
+    DParser, DartParser, DevicetreeParser, DiffParser, DockerfileParser, DotParser, ElixirParser,
+    ErlangParser, FishParser, GitattributesParser, GleamParser, GlslParser, GoParser,
+    GraphqlParser, GroovyParser, HlslParser, IniParser, JavaParser, JavascriptParser, JqParser,
+    JsdocParser, JsonParser, JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser,
+    Lexer, LuaParser, MatlabParser, NginxParser, NinjaParser, ObjcParser, OdinParser,
+    PowershellParser, ProtoParser, PythonParser, QueryParser, RParser, RegexParser, RegoParser,
+    RonParser, RubyParser, RustParser, ScalaParser, SolidityParser, SparqlParser, SqlParser,
+    SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser,
+    TomlParser, TsxParser, TypescriptParser, VimParser, WitParser, YamlParser, YuriParser,
+    ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -25,6 +26,7 @@ pub enum Parser {
     Capnp(Box<CapnpParser>),
     Cedar(Box<CedarParser>),
     Cedarschema(Box<CedarschemaParser>),
+    Clojure(Box<ClojureParser>),
     Cmake(Box<CmakeParser>),
     Commonlisp(Box<CommonlispParser>),
     Cpp(Box<CppParser>),
@@ -167,6 +169,7 @@ impl Parser {
         || JqParser::new().map(Self::Jq),
         || VimParser::new().map(Self::Vim),
         || CommonlispParser::new().map(Self::Commonlisp),
+        || ClojureParser::new().map(Self::Clojure),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -186,6 +189,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Clojure(parser) => Some(parser.lexer()),
             Self::Commonlisp(parser) => Some(parser.lexer()),
             Self::Vim(parser) => Some(parser.lexer()),
             Self::Jq(parser) => Some(parser.lexer()),
@@ -272,6 +276,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Clojure(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Commonlisp(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Vim(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Jq(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -351,6 +356,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Clojure(_parser) => ClojureParser::TOKENS.len(),
             Self::Commonlisp(_parser) => CommonlispParser::TOKENS.len(),
             Self::Vim(_parser) => VimParser::TOKENS.len(),
             Self::Jq(_parser) => JqParser::TOKENS.len(),
