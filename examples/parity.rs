@@ -20,6 +20,7 @@ use crate::agreement::{Score, lints, name, proven};
 
 const HELD_OUT: u64 = 5;
 const MAX_BYTES: u64 = 1 << 20;
+const MAX_FILES: usize = 2000;
 
 #[derive(Debug, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -30,8 +31,30 @@ struct Corpus {
 #[derive(Debug, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Repo {
+    #[serde(default)]
+    names: BTreeMap<Box<str>, Box<str>>,
     rev: Box<str>,
     url: Box<str>,
+}
+
+impl Repo {
+    fn detect(&self, relative: &Path, name: &str) -> Option<Str> {
+        let extension = relative
+            .components()
+            .find_map(|part| self.names.get(part.as_os_str().to_str()?))?;
+        let mut out = StrBuf::new();
+        let _written = write!(out, "{name}.{extension}");
+        Some(out.take())
+    }
+
+    fn dir(&self) -> Option<Str> {
+        let mut parts = self.url.rsplit('/');
+        let name = parts.next()?;
+        let owner = parts.next()?;
+        let mut out = StrBuf::new();
+        let _written = write!(out, "{owner}-{name}");
+        Some(out.take())
+    }
 }
 
 #[derive(Debug, Default)]
@@ -47,24 +70,35 @@ fn cache() -> Option<PathBuf> {
     Some(PathBuf::from(env::var_os("HOME")?).join(".cache/jargonlint-corpus"))
 }
 
+fn corpus() -> Option<Vec<Repo>> {
+    toml::from_str::<Corpus>(include_str!("../tests/corpus.toml"))
+        .ok()
+        .map(|corpus| corpus.repo)
+}
+
 fn fetch(root: &Path) -> Option<()> {
-    let corpus: Corpus = toml::from_str(include_str!("../tests/corpus.toml")).ok()?;
-    fs::create_dir_all(root).ok()?;
-    for repo in corpus.repo {
-        let name = repo.url.rsplit('/').next()?;
-        let dir = root.join(name);
-        if dir.exists() {
+    for repo in corpus()? {
+        let dir = root.join(repo.dir()?.as_ref());
+        if dir.join(".git").exists() {
             continue;
         }
-        let status = Command::new("git")
-            .args([
-                "clone", "--quiet", "--depth", "1", "--branch", &repo.rev, &repo.url,
-            ])
-            .arg(&dir)
-            .status()
-            .ok()?;
-        if !status.success() {
-            return None;
+        fs::create_dir_all(&dir).ok()?;
+        let steps: [&[&str]; 4] = [
+            &["init", "--quiet"],
+            &["remote", "add", "origin", &repo.url],
+            &["fetch", "--quiet", "--depth", "1", "origin", &repo.rev],
+            &["checkout", "--quiet", "FETCH_HEAD"],
+        ];
+        for step in steps {
+            let status = Command::new("git")
+                .arg("-C")
+                .arg(&dir)
+                .args(step)
+                .status()
+                .ok()?;
+            if !status.success() {
+                return None;
+            }
         }
     }
     Some(())
@@ -89,12 +123,6 @@ fn files(dir: &Path, found: &mut Vec<PathBuf>) {
             }
         }
     }
-}
-
-fn held_out(relative: &Path) -> bool {
-    let mut hasher = DefaultHasher::new();
-    relative.hash(&mut hasher);
-    hasher.finish().is_multiple_of(HELD_OUT)
 }
 
 fn main() -> ExitCode {
@@ -170,41 +198,56 @@ fn run() -> Option<bool> {
     let only = first.as_deref();
     let lints = lints()?;
     let mut found = Vec::new();
-    files(&root, &mut found);
+    for repo in corpus()? {
+        let dir = root.join(repo.dir()?.as_ref());
+        let mut paths = Vec::new();
+        files(&dir, &mut paths);
+        for path in paths {
+            let relative = path.strip_prefix(&dir).ok()?;
+            let name = Str::from(path.to_str()?);
+            let detect = repo.detect(relative, &name);
+            let mut hasher = DefaultHasher::new();
+            relative.hash(&mut hasher);
+            found.push((hasher.finish(), name, detect));
+        }
+    }
     found.sort();
     let mut rows: BTreeMap<Str, Row> = BTreeMap::new();
-    for path in found {
-        let relative = path.strip_prefix(&root).ok()?;
-        let name = path.to_str()?;
-        let Some(language) = Parsers::language(&FilePath::from(name), &[], &lints[0].rules.syntax)
+    for (hash, name, detect) in found {
+        let shown = detect.as_ref().map_or(&name, |path| path);
+        let Some(language) =
+            Parsers::language(&FilePath::from(shown.as_ref()), &[], &lints[0].rules.syntax)
         else {
             continue;
         };
         if only.is_some_and(|wanted| wanted != language) {
             continue;
         }
-        let Ok(bytes) = fs::read(&path) else {
+        let row = rows.entry(Str::from(language)).or_default();
+        if row.files >= MAX_FILES {
+            continue;
+        }
+        let Ok(bytes) = fs::read(name.as_ref()) else {
             continue;
         };
         let Ok(text) = Str::from_utf8(bytes) else {
             continue;
         };
-        let row = rows.entry(Str::from(language)).or_default();
         row.files += 1;
         let [ours, oracle] = &lints;
         for (lint, time) in [(ours, &mut row.ours), (oracle, &mut row.oracle)] {
             let start = Instant::now();
-            let _spans = lint
-                .parsers
-                .spans(&FilePath::from(name), &text, &lint.rules.syntax);
+            let _spans =
+                lint.parsers
+                    .spans(&FilePath::from(shown.as_ref()), &text, &lint.rules.syntax);
             *time += start.elapsed();
         }
-        let score = if held_out(relative) {
+        let score = if hash.is_multiple_of(HELD_OUT) {
             &mut row.held
         } else {
             &mut row.train
         };
-        score.add([ours, oracle], name, &text, &proven(language)?);
+        score.add([ours, oracle], shown, &text, &proven(language)?);
     }
     report(&rows, &lints, only).ok()
 }

@@ -1,1 +1,417 @@
-repo = []
+[[repo]]
+url = "https://github.com/acmeism/RosettaCodeData"
+rev = "1d475861d7141ef2fafff293d9339f56e4b0f5db"
+
+[repo.names]
+"Ada" = "ada"
+"Agda" = "agda"
+"AWK" = "awk"
+"UNIX-Shell" = "sh"
+"Batch-File" = "bat"
+"C" = "c"
+"C++" = "cpp"
+"C-sharp" = "cs"
+"Clojure" = "clj"
+"CMake" = "cmake"
+"Common-Lisp" = "lisp"
+"D" = "d"
+"Dart" = "dart"
+"Emacs-Lisp" = "el"
+"Elixir" = "ex"
+"Elm" = "elm"
+"Erlang" = "erl"
+"Friendly-interactive-shell" = "fish"
+"Fish" = "fish"
+"GLSL" = "glsl"
+"Go" = "go"
+"Groovy" = "groovy"
+"Haskell" = "hs"
+"Idris" = "idr"
+"Java" = "java"
+"JavaScript" = "js"
+"Jinja" = "jinja"
+"Jq" = "jq"
+"Julia" = "jl"
+"Kotlin" = "kt"
+"Lean" = "lean"
+"Lua" = "lua"
+"Make" = "mk"
+"MATLAB" = "matlab"
+"Nix" = "nix"
+"Objective-C" = "objc"
+"OCaml" = "ml"
+"Odin" = "odin"
+"PHP" = "php"
+"PostScript" = "ps"
+"PowerShell" = "ps1"
+"Prolog" = "prolog"
+"Python" = "py"
+"R" = "r"
+"ReScript" = "res"
+"Ruby" = "rb"
+"Rust" = "rs"
+"Scala" = "scala"
+"Scheme" = "ss"
+"Sass-SCSS" = "scss"
+"SQL" = "sql"
+"Swift" = "swift"
+"TypeScript" = "ts"
+"VHDL" = "vhd"
+"Verilog" = "v"
+"Vim-Script" = "vim"
+"Visual-Basic" = "vb"
+"X86-Assembly" = "x86asm"
+"ARM-Assembly" = "asm"
+"Zig" = "zig"
+
+[[repo]]
+url = "https://github.com/BurntSushi/ripgrep"
+rev = "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f"
+
+[[repo]]
+url = "https://github.com/redis/redis"
+rev = "ff28c55fcc15a84016b2e5571713406d09b8fc01"
+
+[[repo]]
+url = "https://github.com/nlohmann/json"
+rev = "322063822f66533bb81ef8e938fd07e5f6394917"
+
+[[repo]]
+url = "https://github.com/ulfalizer/Kconfiglib"
+rev = "061e71f7d78cb057762d88de088055361863deff"
+
+[[repo]]
+url = "https://github.com/zmkfirmware/zmk"
+rev = "08a86e6690e06399334f8f52eca558ff12a09fbd"
+
+[[repo]]
+url = "https://github.com/h5bp/server-configs-nginx"
+rev = "73a91b4b2b74271703f49561e82ce1c08d0b1f5b"
+
+[[repo]]
+url = "https://github.com/caddyserver/caddy"
+rev = "23ef0d17ecbf79da414e48e2918886d4d1356d34"
+
+[[repo]]
+url = "https://github.com/caddyserver/website"
+rev = "fef9d0c271efaaac54f69be5e75a360701150ac0"
+
+[[repo]]
+url = "https://github.com/ninja-build/ninja"
+rev = "2d5f93382a99e061313b91a47b9fb14ceeee81be"
+
+[[repo]]
+url = "https://github.com/mesonbuild/meson"
+rev = "8b8aa6489e4e485af2bb46e116ea2250a66886da"
+
+[[repo]]
+url = "https://github.com/casey/just"
+rev = "62784c2a6e169b8ca5f32bd69d5cfeb1d6b5e1fe"
+
+[[repo]]
+url = "https://github.com/docker-library/python"
+rev = "3a144d79062aa1f59d2e4e99fc96aec3b5871e72"
+
+[[repo]]
+url = "https://github.com/docker-library/php"
+rev = "b818334584b5da533ccae4c0886724d1d6a2417e"
+
+[[repo]]
+url = "https://github.com/graphql/graphql-js"
+rev = "e8b3ffdc4a163378ce6567ebd178d4607820d210"
+
+[[repo]]
+url = "https://github.com/protocolbuffers/protobuf"
+rev = "e5bed28d750c106809c00ab179f56ed5826474b0"
+
+[[repo]]
+url = "https://github.com/apache/thrift"
+rev = "95aa3228a42e7ab301a41c5d90d59d9829f31935"
+
+[[repo]]
+url = "https://github.com/capnproto/capnproto"
+rev = "976ea9c5b7bd2f8bbac822bdfb82d1141cc49275"
+
+[[repo]]
+url = "https://github.com/WebAssembly/wasi-cli"
+rev = "e922fd7bd137cd284a5e6c4815a5a630d32fdd01"
+
+[[repo]]
+url = "https://github.com/bytecodealliance/wit-bindgen"
+rev = "51fa2e7bc502f3b3c1f43b2c9b032b2118036c74"
+
+[[repo]]
+url = "https://github.com/open-policy-agent/opa"
+rev = "9849c20d07523a136137e014cad10fabc39a4c94"
+
+[[repo]]
+url = "https://github.com/cedar-policy/cedar-examples"
+rev = "99280344d5500be00940102033053cfdaee29a86"
+
+[[repo]]
+url = "https://github.com/nvim-treesitter/nvim-treesitter"
+rev = "d3b72927d068ca6d30a7e2abf2eea660a14414a9"
+
+[[repo]]
+url = "https://github.com/kdl-org/kdl"
+rev = "89c1087d5e7f530de328f18b6a0fad54ca8ea227"
+
+[[repo]]
+url = "https://github.com/ron-rs/ron"
+rev = "2588a0e3779e8cbe636086043b58af5cb6d847f4"
+
+[[repo]]
+url = "https://github.com/toml-lang/toml-test"
+rev = "96fd088448ec0f4d9f061c730ed7854399c46faf"
+
+[[repo]]
+url = "https://github.com/yaml/yaml-test-suite"
+rev = "da267a5c4782e7361e82889e76c0dc7df0e1e870"
+
+[[repo]]
+url = "https://github.com/git/git"
+rev = "566b6997dd4710b625c0882cf10a7443bf52d183"
+
+[[repo]]
+url = "https://gitlab.com/graphviz/graphviz"
+rev = "6ce299f9eeeb3a0edf4ea5ae4319a4d3faa26e93"
+
+[[repo]]
+url = "https://github.com/KhronosGroup/glslang"
+rev = "d1af4663be4afac702c852479b233a93272165b9"
+
+[[repo]]
+url = "https://github.com/shader-slang/slang"
+rev = "ac8247a23c2948b185498e9f84fb710f32bc2f16"
+
+[[repo]]
+url = "https://github.com/OpenZeppelin/openzeppelin-contracts"
+rev = "d0e7798d47ff1796d861a8875fd40c016531b1e1"
+
+[[repo]]
+url = "https://github.com/dart-lang/http"
+rev = "a4d1d41a07be04f29799e8f81b8188f8925ab160"
+
+[[repo]]
+url = "https://github.com/square/okhttp"
+rev = "d4cc43bbb1f2182cf350cc11dba27b23c5e17168"
+
+[[repo]]
+url = "https://github.com/apache/groovy"
+rev = "11964d422d69ab4913b3ee378d43cc66dfd7c903"
+
+[[repo]]
+url = "https://github.com/scala/scala3"
+rev = "91ff18d31d09f9c741d92f764b9c61691ed1e141"
+
+[[repo]]
+url = "https://github.com/apple/swift-argument-parser"
+rev = "56a2bc5f22e05cce8d3dfddda6112bd7aca01141"
+
+[[repo]]
+url = "https://github.com/ziglang/zig"
+rev = "738d2be9d6b6ef3ff3559130c05159ef53336224"
+
+[[repo]]
+url = "https://github.com/odin-lang/examples"
+rev = "4f38f96d3f09cb7f0ab73232b3506a6552375916"
+
+[[repo]]
+url = "https://github.com/dlang/phobos"
+rev = "af1f667017bb4f3fffa69a9579d8177d6145ac3d"
+
+[[repo]]
+url = "https://github.com/expressjs/express"
+rev = "43fca52d28a422c8be48fd489cbd4f2d6152bab6"
+
+[[repo]]
+url = "https://github.com/vuejs/core"
+rev = "ad81e5497830228a152df858a5b0516a2e7fc42b"
+
+[[repo]]
+url = "https://github.com/shadcn-ui/ui"
+rev = "4057453399be6b9737a1645da46a78acc415c93a"
+
+[[repo]]
+url = "https://github.com/psf/requests"
+rev = "76dfda3dbbe33933fa68700320ad889a3b97aa6a"
+
+[[repo]]
+url = "https://github.com/bazelbuild/bazel-skylib"
+rev = "a920cdfe02154b916b493b4ffdd08087f0498fc7"
+
+[[repo]]
+url = "https://github.com/neovim/neovim"
+rev = "55fe5f0617ba28d9aedc769aa0313aebe8547ff8"
+
+[[repo]]
+url = "https://github.com/ohmyzsh/ohmyzsh"
+rev = "0714031cf8da9fcb14662af317de5d4feb93319f"
+
+[[repo]]
+url = "https://github.com/fish-shell/fish-shell"
+rev = "fedc4bb3ec9f0bd0b69518ceb2537a3e95df4e55"
+
+[[repo]]
+url = "https://github.com/PowerShell/PowerShell"
+rev = "a9cd0454d4d8e47d158b36b913dd3b73638ed01c"
+
+[[repo]]
+url = "https://github.com/tidyverse/dplyr"
+rev = "819c99f7284b3a413b391c60bea49ae7bfb8bafc"
+
+[[repo]]
+url = "https://github.com/JuliaLang/julia"
+rev = "d1e406a1122e25a9405fdbd0e4a3c442be41ac9d"
+
+[[repo]]
+url = "https://github.com/elixir-lang/elixir"
+rev = "19e5c845ede48bdccf713664fd8ca745363a268a"
+
+[[repo]]
+url = "https://github.com/ninenines/cowboy"
+rev = "dddd3318510cdf3b2977cdc66ef0da13b842a1a6"
+
+[[repo]]
+url = "https://github.com/gleam-lang/stdlib"
+rev = "1767fcf65e219541e065d1eeab098fcaf68ae216"
+
+[[repo]]
+url = "https://github.com/rails/rails"
+rev = "403b5c9172106173de2764e5c0d4d67c494b5c1e"
+
+[[repo]]
+url = "https://github.com/jqlang/jq"
+rev = "2b0e51cfb1cc8b6608c0caf4aab299944317a99f"
+
+[[repo]]
+url = "https://github.com/tpope/vim-fugitive"
+rev = "3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0"
+
+[[repo]]
+url = "https://github.com/sbcl/sbcl"
+rev = "9519f7594ed2a49325077d94781d2c1e872d3ae0"
+
+[[repo]]
+url = "https://github.com/clojure/clojure"
+rev = "3b60e868d66ba510a6bff0b8ee06bdcd8ac0c81f"
+
+[[repo]]
+url = "https://github.com/magit/magit"
+rev = "9829b14d4c138cdf5f804a9fccdc329994cdd37e"
+
+[[repo]]
+url = "https://github.com/haskell/cabal"
+rev = "dbe838806d6f167e0223739a25b1b82e01adb7c5"
+
+[[repo]]
+url = "https://github.com/elm/core"
+rev = "65cea00afa0de03d7dda0487d964a305fc3d58e3"
+
+[[repo]]
+url = "https://github.com/idris-lang/Idris2"
+rev = "c99e4ade741e1568921f205461f0372a412c72f3"
+
+[[repo]]
+url = "https://github.com/agda/agda-stdlib"
+rev = "fdb44f9f060590dbfeb45ca7b521dbfa71655ea9"
+
+[[repo]]
+url = "https://github.com/leanprover-community/batteries"
+rev = "e8e5cbcdeaa844fd93d3b5cab6b64b05f16d633b"
+
+[[repo]]
+url = "https://github.com/ocaml/dune"
+rev = "a3d07d2a3d3fd1b15095ed4635a0730d6431ae3d"
+
+[[repo]]
+url = "https://github.com/rescript-lang/rescript"
+rev = "7968a9655e59fb940a4ab1f0e419888b6eaed7ad"
+
+[[repo]]
+url = "https://github.com/nix-community/home-manager"
+rev = "782454e2b534532bf0dfbd23227cd9c98a7a7f28"
+
+[[repo]]
+url = "https://github.com/terraform-aws-modules/terraform-aws-vpc"
+rev = "de96717ffa9ef9315ea14687055c0d53f85db5c6"
+
+[[repo]]
+url = "https://github.com/tlaplus/Examples"
+rev = "984af672f76467c5d43b699b3f0e3290c300e7a0"
+
+[[repo]]
+url = "https://github.com/SWI-Prolog/swipl-devel"
+rev = "ed022f44ae26cff16d68762c9d59f3886ed0b856"
+
+[[repo]]
+url = "https://github.com/uiua-lang/uiua"
+rev = "41ea4fa3e217944d3ad186be7e6fead1cde01bfb"
+
+[[repo]]
+url = "https://github.com/YosysHQ/picorv32"
+rev = "ef203c2b0a3fb793280f5114941416c425c5b461"
+
+[[repo]]
+url = "https://github.com/ghdl/ghdl"
+rev = "38bbeab58ea2b5069f6fe3cd55faf5cfe876a816"
+
+[[repo]]
+url = "https://github.com/cirosantilli/x86-bare-metal-examples"
+rev = "528ab2becc4992218ca0b7e297f3e1f1674268de"
+
+[[repo]]
+url = "https://github.com/twbs/bootstrap"
+rev = "c9a2cbf109604d0c4e9b293b487d1d255b50ffa6"
+
+[[repo]]
+url = "https://github.com/asciidoctor/asciidoctor"
+rev = "c3473173909bd370aeb77d1c7fa5b05721840eaf"
+
+[[repo]]
+url = "https://github.com/typst/typst"
+rev = "695ff9bbe3b5f24a28e57d147338c1cfc6f967b2"
+
+[[repo]]
+url = "https://github.com/pallets/jinja"
+rev = "5ef70112a1ff19c05324ff889dd30405b1002044"
+
+[[repo]]
+url = "https://github.com/laravel/framework"
+rev = "1b57d01aa866b042a75683bd9ef3517008c632fc"
+
+[[repo]]
+url = "https://github.com/sveltejs/svelte"
+rev = "d7b1b85b1b27e7a26991b60b951a57bdecf089b5"
+
+[[repo]]
+url = "https://github.com/projectfluent/fluent"
+rev = "3dbb402ed5af6b64f5c09faeb067acff127a0f34"
+
+[[repo]]
+url = "https://github.com/mozilla-l10n/firefox-l10n"
+rev = "1b4041c69f880fabdc2b5641a070e618a401161a"
+
+[[repo]]
+url = "https://github.com/w3c/rdf-tests"
+rev = "c68f23406f98e880073304552177a43836735e63"
+
+[[repo]]
+url = "https://github.com/AdaCore/gnatcoll-core"
+rev = "44490dea1d937165b259d1e1981d4719cc03242b"
+
+[[repo]]
+url = "https://github.com/openssh/openssh-portable"
+rev = "7eb0ba1cbe23449ea2c52d8117f214a571b3af0c"
+
+[[repo]]
+url = "https://github.com/jbogard/MediatR"
+rev = "1fad4c7a35c8dd4e733a0f8d43e28eddc1aa5f5b"
+
+[[repo]]
+url = "https://github.com/sqlfluff/sqlfluff"
+rev = "b623d891afe88ca7866fed41c57175db8f027867"
+
+[[repo]]
+url = "https://github.com/AFNetworking/AFNetworking"
+rev = "d9f589cc2c1fe9d55eb5eea00558010afea7a41e"
