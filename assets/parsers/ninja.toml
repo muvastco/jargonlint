@@ -1,0 +1,12 @@
+tokens = ["Comment", "Escape", "Identifier", "Keyword", "Name"]
+identifier = "Identifier"
+keyword = "Keyword"
+regions = [
+    { open = '#[^\n]*', token = "Comment" },
+    { open = '\$[\n$ :]', token = "Escape" },
+    { open = '\$(?:\{([\w.-]+)\}|([\w-]+))', groups = ["Name", "Name"] },
+    { open = '(?m)^(?:rule|pool)[ \t]+([\w.-]+)', groups = ["Name"] },
+    { open = '(?m)^build[ \t]+((?:[^\n:$]|\$[^\n])*):[ \t]*([\w.-]+)', groups = ["Identifier", "Name"], hole = "Name", holes = '\$\{?([\w-]+)' },
+    { open = '(?m)^(?:default|include|subninja)\b', token = "Keyword" },
+    { open = '(?m)^[ \t]*([\w.-]+)[ \t]*=', groups = ["Name"] },
+]

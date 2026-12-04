@@ -1,7 +1,7 @@
 use crate::infra::languages::{
     ArboriumParser, DevicetreeParser, DiffParser, DotParser, GitattributesParser, IniParser,
-    JsonParser, KdlParser, Lexer, NginxParser, RonParser, SshConfigParser, TextprotoParser,
-    TomlParser, YamlParser,
+    JsonParser, KdlParser, Lexer, NginxParser, NinjaParser, RonParser, SshConfigParser,
+    TextprotoParser, TomlParser, YamlParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -17,6 +17,7 @@ pub enum Parser {
     Json(Box<JsonParser>),
     Kdl(Box<KdlParser>),
     Nginx(Box<NginxParser>),
+    Ninja(Box<NinjaParser>),
     Ron(Box<RonParser>),
     SshConfig(Box<SshConfigParser>),
     Textproto(Box<TextprotoParser>),
@@ -39,6 +40,7 @@ impl Parser {
         || DotParser::new().map(Self::Dot),
         || DevicetreeParser::new().map(Self::Devicetree),
         || NginxParser::new().map(Self::Nginx),
+        || NinjaParser::new().map(Self::Ninja),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -58,6 +60,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Ninja(parser) => Some(parser.lexer()),
             Self::Nginx(parser) => Some(parser.lexer()),
             Self::Devicetree(parser) => Some(parser.lexer()),
             Self::Dot(parser) => Some(parser.lexer()),
@@ -84,6 +87,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Ninja(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Nginx(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Devicetree(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Dot(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -103,6 +107,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Ninja(_parser) => NinjaParser::TOKENS.len(),
             Self::Nginx(_parser) => NginxParser::TOKENS.len(),
             Self::Devicetree(_parser) => DevicetreeParser::TOKENS.len(),
             Self::Dot(_parser) => DotParser::TOKENS.len(),

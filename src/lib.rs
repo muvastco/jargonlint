@@ -10,17 +10,17 @@ pub use domain::{Lint, ReadingLevel};
 pub use infra::{
     ArboriumParser, Cause, ConfigCheck, Deserialization, DevicetreeParser, DiffParser, DotParser,
     FileList, GitattributesParser, IniParser, JsonParser, KdlParser, Lexeme, Lexer, LintCli,
-    LintResponse, Log, NginxParser, Parser, Report, RonParser, Serialization, SshConfigParser,
-    TextprotoParser, TomlParser, YamlParser,
+    LintResponse, Log, NginxParser, NinjaParser, Parser, Report, RonParser, Serialization,
+    SshConfigParser, TextprotoParser, TomlParser, YamlParser,
 };
 pub use models::{
     AppError, Builtin, Command, Config, DevicetreeToken, Dictionary, DiffToken, DotToken, FileHits,
     FilePath, FileRules, Files, Format, Formulas, GitattributesToken, GradeRules, Hit, IniToken,
-    InitRequest, Input, JsonToken, KdlToken, LintRequest, NginxToken, Num, Output, Overrides,
-    Paragraph, Parsers, Pattern, Problem, PruneFilter, PruneRequest, PruneRules, Readability,
-    Region, RonToken, Rules, RunError, Sentence, Set, Source, Span, SpanKind, SshConfigToken, Str,
-    StrBuf, SyllableRules, Symbols, Syntax, SyntaxRules, Tally, TextRules, TextprotoToken,
-    Tokenization, TomlToken, Traversal, UseKind, Words, YamlToken,
+    InitRequest, Input, JsonToken, KdlToken, LintRequest, NginxToken, NinjaToken, Num, Output,
+    Overrides, Paragraph, Parsers, Pattern, Problem, PruneFilter, PruneRequest, PruneRules,
+    Readability, Region, RonToken, Rules, RunError, Sentence, Set, Source, Span, SpanKind,
+    SshConfigToken, Str, StrBuf, SyllableRules, Symbols, Syntax, SyntaxRules, Tally, TextRules,
+    TextprotoToken, Tokenization, TomlToken, Traversal, UseKind, Words, YamlToken,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};

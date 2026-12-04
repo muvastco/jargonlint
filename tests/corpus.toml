@@ -110,6 +110,25 @@ rev = "fef9d0c271efaaac54f69be5e75a360701150ac0"
 url = "https://github.com/ninja-build/ninja"
 rev = "2d5f93382a99e061313b91a47b9fb14ceeee81be"
 
+[repo.names]
+"third_party" = "md"
+
+[[repo]]
+url = "https://github.com/galileolajara/cp1"
+rev = "cc09c534915d29e121c93e10b9e8a0c692a128bd"
+
+[[repo]]
+url = "https://github.com/oasislinux/oasis"
+rev = "36394f179a74d92a96481980901569ce35e09d7b"
+
+[[repo]]
+url = "https://github.com/supurloop/ssf"
+rev = "4433405b7196695b6ad0ab31073f8c358578f955"
+
+[[repo]]
+url = "https://github.com/tgtakaoka/libasm"
+rev = "4a591165d21e6487bdecea6c2b158a0bca501b27"
+
 [[repo]]
 url = "https://github.com/mesonbuild/meson"
 rev = "8b8aa6489e4e485af2bb46e116ea2250a66886da"

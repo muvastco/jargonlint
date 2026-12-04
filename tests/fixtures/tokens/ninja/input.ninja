@@ -1,0 +1,5 @@
+# zork comment
+flags = -O2 -Wall
+rule zork_rule
+  command = cc $zork_flags -c $in -o $out
+build zork.o: zork_rule zork.c

@@ -1,0 +1,16 @@
+Comment	# zork comment
+Name	flags
+Identifier	O2
+Identifier	Wall
+Name	zork_rule
+Name	command
+Identifier	cc
+Name	zork_flags
+Identifier	c
+Name	in
+Identifier	o
+Name	out
+Identifier	zork.o
+Name	zork_rule
+Identifier	zork
+Identifier	c

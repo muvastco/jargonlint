@@ -8,5 +8,5 @@ pub use format::Format;
 pub use span_kind::SpanKind;
 pub use tokens::{
     DevicetreeToken, DiffToken, DotToken, GitattributesToken, IniToken, JsonToken, KdlToken,
-    NginxToken, RonToken, SshConfigToken, TextprotoToken, TomlToken, YamlToken,
+    NginxToken, NinjaToken, RonToken, SshConfigToken, TextprotoToken, TomlToken, YamlToken,
 };
