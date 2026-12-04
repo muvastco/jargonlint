@@ -10,7 +10,7 @@ pub use tokens::{
     CSharpToken, CToken, CapnpToken, CedarToken, CedarschemaToken, CmakeToken, CppToken, DToken,
     DevicetreeToken, DiffToken, DockerfileToken, DotToken, GitattributesToken, GoToken,
     GraphqlToken, IniToken, JavaToken, JsdocToken, JsonToken, JustToken, KconfigToken, KdlToken,
-    NginxToken, NinjaToken, ObjcToken, ProtoToken, QueryToken, RegexToken, RegoToken, RonToken,
-    SparqlToken, SqlToken, SshConfigToken, StyxToken, TextprotoToken, ThriftToken, TomlToken,
-    WitToken, YamlToken, YuriToken, ZigToken,
+    NginxToken, NinjaToken, ObjcToken, OdinToken, ProtoToken, QueryToken, RegexToken, RegoToken,
+    RonToken, SparqlToken, SqlToken, SshConfigToken, StyxToken, TextprotoToken, ThriftToken,
+    TomlToken, WitToken, YamlToken, YuriToken, ZigToken,
 };

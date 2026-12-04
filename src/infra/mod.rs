@@ -77,9 +77,9 @@ pub use languages::{
     CmakeParser, CppParser, DParser, DevicetreeParser, DiffParser, DockerfileParser, DotParser,
     GitattributesParser, GoParser, GraphqlParser, IniParser, JavaParser, JsdocParser, JsonParser,
     JustParser, KconfigParser, KdlParser, Lexeme, Lexer, NginxParser, NinjaParser, ObjcParser,
-    ProtoParser, QueryParser, RegexParser, RegoParser, RonParser, SparqlParser, SqlParser,
-    SshConfigParser, StyxParser, TextprotoParser, ThriftParser, TomlParser, WitParser, YamlParser,
-    YuriParser, ZigParser,
+    OdinParser, ProtoParser, QueryParser, RegexParser, RegoParser, RonParser, SparqlParser,
+    SqlParser, SshConfigParser, StyxParser, TextprotoParser, ThriftParser, TomlParser, WitParser,
+    YamlParser, YuriParser, ZigParser,
 };
 pub use lint_cli::LintCli;
 pub use lint_response::LintResponse;
