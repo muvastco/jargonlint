@@ -1,0 +1,11 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+word = '[A-Za-z_]\w*'
+keywords = ["action", "appliesTo", "attributes", "entity", "enum", "false", "in", "namespace", "tags", "true", "type"]
+regions = [
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '\b(action|appliesTo|attributes|entity|enum|in|namespace|tags|type)\??[ \t]*:', groups = ["Identifier"] },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '\b[0-9]+' },
+]

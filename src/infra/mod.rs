@@ -74,11 +74,11 @@ pub use file_hits::FileHits;
 pub use file_list::FileList;
 pub use file_path::FilePath;
 pub use languages::{
-    ArboriumParser, CapnpParser, CedarParser, CmakeParser, DevicetreeParser, DiffParser,
-    DockerfileParser, DotParser, GitattributesParser, GraphqlParser, IniParser, JsonParser,
-    JustParser, KconfigParser, KdlParser, Lexeme, Lexer, NginxParser, NinjaParser, ProtoParser,
-    QueryParser, RegoParser, RonParser, SparqlParser, SshConfigParser, TextprotoParser,
-    ThriftParser, TomlParser, WitParser, YamlParser,
+    ArboriumParser, CapnpParser, CedarParser, CedarschemaParser, CmakeParser, DevicetreeParser,
+    DiffParser, DockerfileParser, DotParser, GitattributesParser, GraphqlParser, IniParser,
+    JsonParser, JustParser, KconfigParser, KdlParser, Lexeme, Lexer, NginxParser, NinjaParser,
+    ProtoParser, QueryParser, RegoParser, RonParser, SparqlParser, SshConfigParser,
+    TextprotoParser, ThriftParser, TomlParser, WitParser, YamlParser,
 };
 pub use lint_cli::LintCli;
 pub use lint_response::LintResponse;

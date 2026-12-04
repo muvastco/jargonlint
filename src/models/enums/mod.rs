@@ -9,8 +9,8 @@ pub use format::Format;
 pub use scope::Scope;
 pub use span_kind::SpanKind;
 pub use tokens::{
-    CapnpToken, CedarToken, CmakeToken, DevicetreeToken, DiffToken, DockerfileToken, DotToken,
-    GitattributesToken, GraphqlToken, IniToken, JsonToken, JustToken, KconfigToken, KdlToken,
-    NginxToken, NinjaToken, ProtoToken, QueryToken, RegoToken, RonToken, SparqlToken,
-    SshConfigToken, TextprotoToken, ThriftToken, TomlToken, WitToken, YamlToken,
+    CapnpToken, CedarToken, CedarschemaToken, CmakeToken, DevicetreeToken, DiffToken,
+    DockerfileToken, DotToken, GitattributesToken, GraphqlToken, IniToken, JsonToken, JustToken,
+    KconfigToken, KdlToken, NginxToken, NinjaToken, ProtoToken, QueryToken, RegoToken, RonToken,
+    SparqlToken, SshConfigToken, TextprotoToken, ThriftToken, TomlToken, WitToken, YamlToken,
 };

@@ -1,7 +1,7 @@
 use crate::infra::languages::{
-    ArboriumParser, CapnpParser, CedarParser, CmakeParser, DevicetreeParser, DiffParser,
-    DockerfileParser, DotParser, GitattributesParser, GraphqlParser, IniParser, JsonParser,
-    JustParser, KconfigParser, KdlParser, Lexer, NginxParser, NinjaParser, ProtoParser,
+    ArboriumParser, CapnpParser, CedarParser, CedarschemaParser, CmakeParser, DevicetreeParser,
+    DiffParser, DockerfileParser, DotParser, GitattributesParser, GraphqlParser, IniParser,
+    JsonParser, JustParser, KconfigParser, KdlParser, Lexer, NginxParser, NinjaParser, ProtoParser,
     QueryParser, RegoParser, RonParser, SparqlParser, SshConfigParser, TextprotoParser,
     ThriftParser, TomlParser, WitParser, YamlParser,
 };
@@ -13,6 +13,7 @@ pub enum Parser {
     Arborium(ArboriumParser),
     Capnp(Box<CapnpParser>),
     Cedar(Box<CedarParser>),
+    Cedarschema(Box<CedarschemaParser>),
     Cmake(Box<CmakeParser>),
     Devicetree(Box<DevicetreeParser>),
     Diff(Box<DiffParser>),
@@ -69,6 +70,7 @@ impl Parser {
         || QueryParser::new().map(Self::Query),
         || RegoParser::new().map(Self::Rego),
         || CedarParser::new().map(Self::Cedar),
+        || CedarschemaParser::new().map(Self::Cedarschema),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -88,6 +90,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Cedarschema(parser) => Some(parser.lexer()),
             Self::Cedar(parser) => Some(parser.lexer()),
             Self::Rego(parser) => Some(parser.lexer()),
             Self::Query(parser) => Some(parser.lexer()),
@@ -128,6 +131,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Cedarschema(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Cedar(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Rego(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Query(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -161,6 +165,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Cedarschema(_parser) => CedarschemaParser::TOKENS.len(),
             Self::Cedar(_parser) => CedarParser::TOKENS.len(),
             Self::Rego(_parser) => RegoParser::TOKENS.len(),
             Self::Query(_parser) => QueryParser::TOKENS.len(),

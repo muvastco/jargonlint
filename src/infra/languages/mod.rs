@@ -1,6 +1,7 @@
 mod arborium_parser;
 mod capnp_parser;
 mod cedar_parser;
+mod cedarschema_parser;
 mod cmake_parser;
 mod devicetree_parser;
 mod diff_parser;
@@ -33,6 +34,7 @@ mod yaml_parser;
 pub use arborium_parser::ArboriumParser;
 pub use capnp_parser::CapnpParser;
 pub use cedar_parser::CedarParser;
+pub use cedarschema_parser::CedarschemaParser;
 pub use cmake_parser::CmakeParser;
 pub use devicetree_parser::DevicetreeParser;
 pub use diff_parser::DiffParser;

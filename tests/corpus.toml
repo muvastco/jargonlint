@@ -183,6 +183,18 @@ url = "https://github.com/cedar-policy/cedar-examples"
 rev = "99280344d5500be00940102033053cfdaee29a86"
 
 [[repo]]
+url = "https://github.com/cedar-policy/cedar"
+rev = "2a060df2e85e60f5bba309f9fa7b7620720b1066"
+
+[[repo]]
+url = "https://github.com/cedar-policy/cedar-integration-tests"
+rev = "aff4b8b99acb71aa5b288fa236295cccbb40d541"
+
+[[repo]]
+url = "https://github.com/cedar-policy/cedar-for-agents"
+rev = "04aba52ee726f487e91784efaf646fb20426393a"
+
+[[repo]]
 url = "https://github.com/nvim-treesitter/nvim-treesitter"
 rev = "d3b72927d068ca6d30a7e2abf2eea660a14414a9"
 

@@ -5,11 +5,11 @@ mod settings;
 mod structs;
 
 pub use enums::{
-    CapnpToken, CedarToken, CmakeToken, Command, DevicetreeToken, DiffToken, DockerfileToken,
-    DotToken, Format, GitattributesToken, GraphqlToken, IniToken, JsonToken, JustToken,
-    KconfigToken, KdlToken, NginxToken, NinjaToken, ProtoToken, QueryToken, RegoToken, RonToken,
-    Scope, SpanKind, SparqlToken, SshConfigToken, TextprotoToken, ThriftToken, TomlToken, WitToken,
-    YamlToken,
+    CapnpToken, CedarToken, CedarschemaToken, CmakeToken, Command, DevicetreeToken, DiffToken,
+    DockerfileToken, DotToken, Format, GitattributesToken, GraphqlToken, IniToken, JsonToken,
+    JustToken, KconfigToken, KdlToken, NginxToken, NinjaToken, ProtoToken, QueryToken, RegoToken,
+    RonToken, Scope, SpanKind, SparqlToken, SshConfigToken, TextprotoToken, ThriftToken, TomlToken,
+    WitToken, YamlToken,
 };
 pub use errors::AppError;
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};

@@ -1,0 +1,12 @@
+Comment	// zork comment
+Keyword	entity
+Identifier	ZorkType
+Identifier	zork_field
+Identifier	String
+Keyword	action
+Identifier	zork_action
+Keyword	appliesTo
+Identifier	principal
+Identifier	ZorkType
+Identifier	resource
+Identifier	ZorkType
