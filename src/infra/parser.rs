@@ -1,5 +1,5 @@
 use crate::infra::languages::{
-    ArboriumParser, IniParser, JsonParser, Lexer, TomlParser, YamlParser,
+    ArboriumParser, IniParser, JsonParser, Lexer, RonParser, TomlParser, YamlParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -9,6 +9,7 @@ pub enum Parser {
     Arborium(ArboriumParser),
     Ini(Box<IniParser>),
     Json(Box<JsonParser>),
+    Ron(Box<RonParser>),
     Toml(Box<TomlParser>),
     Yaml(Box<YamlParser>),
 }
@@ -19,6 +20,7 @@ impl Parser {
         || TomlParser::new().map(Self::Toml),
         || IniParser::new().map(Self::Ini),
         || YamlParser::new().map(Self::Yaml),
+        || RonParser::new().map(Self::Ron),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -38,6 +40,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Ron(parser) => Some(parser.lexer()),
             Self::Yaml(parser) => Some(parser.lexer()),
             Self::Ini(parser) => Some(parser.lexer()),
             Self::Toml(parser) => Some(parser.lexer()),
@@ -55,6 +58,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Ron(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Yaml(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Ini(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Toml(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -65,6 +69,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Ron(_parser) => RonParser::TOKENS.len(),
             Self::Yaml(_parser) => YamlParser::TOKENS.len(),
             Self::Ini(_parser) => IniParser::TOKENS.len(),
             Self::Toml(_parser) => TomlParser::TOKENS.len(),
