@@ -154,7 +154,7 @@ rev = "d3b72927d068ca6d30a7e2abf2eea660a14414a9"
 
 [[repo]]
 url = "https://github.com/kdl-org/kdl"
-rev = "89c1087d5e7f530de328f18b6a0fad54ca8ea227"
+rev = "654ab5deb31e820899a41219526ffcc61ee39353"
 
 [[repo]]
 url = "https://github.com/ron-rs/ron"

@@ -1,0 +1,4 @@
+// zork comment
+zork_node "zork string" zork_prop="zork_value" {
+    zork_child 1
+}

@@ -1,0 +1,13 @@
+tokens = ["Comment", "Identifier", "Keyword", "Number", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+keywords = ["false", "null", "true"]
+word = '[\p{XID_Start}_$#][\p{XID_Continue}$-]*'
+regions = [
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "Comment", nest = true },
+    { open = '/-[^\n]*', token = "Comment" },
+    { open = 'r(#*)"', close = '"$1', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '[+-]?[0-9][\w.+-]*', token = "Number" },
+]

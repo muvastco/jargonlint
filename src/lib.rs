@@ -8,14 +8,14 @@ mod services;
 pub use controllers::LintController;
 pub use domain::{Lint, ReadingLevel};
 pub use infra::{
-    ArboriumParser, Cause, ConfigCheck, Deserialization, FileList, IniParser, JsonParser, Lexeme,
-    Lexer, LintCli, LintResponse, Log, Parser, Report, RonParser, Serialization, TomlParser,
-    YamlParser,
+    ArboriumParser, Cause, ConfigCheck, Deserialization, FileList, IniParser, JsonParser,
+    KdlParser, Lexeme, Lexer, LintCli, LintResponse, Log, Parser, Report, RonParser, Serialization,
+    TomlParser, YamlParser,
 };
 pub use models::{
     AppError, Builtin, Command, Config, Dictionary, FileHits, FilePath, FileRules, Files, Format,
-    Formulas, GradeRules, Hit, IniToken, InitRequest, Input, JsonToken, LintRequest, Num, Output,
-    Overrides, Paragraph, Parsers, Pattern, Problem, PruneFilter, PruneRequest, PruneRules,
+    Formulas, GradeRules, Hit, IniToken, InitRequest, Input, JsonToken, KdlToken, LintRequest, Num,
+    Output, Overrides, Paragraph, Parsers, Pattern, Problem, PruneFilter, PruneRequest, PruneRules,
     Readability, Region, RonToken, Rules, RunError, Sentence, Set, Source, Span, SpanKind, Str,
     StrBuf, SyllableRules, Symbols, Syntax, SyntaxRules, Tally, TextRules, Tokenization, TomlToken,
     Traversal, UseKind, Words, YamlToken,

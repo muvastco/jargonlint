@@ -1,6 +1,7 @@
 mod arborium_parser;
 mod ini_parser;
 mod json_parser;
+mod kdl_parser;
 mod lexeme;
 mod lexer;
 mod ron_parser;
@@ -11,6 +12,7 @@ mod yaml_parser;
 pub use arborium_parser::ArboriumParser;
 pub use ini_parser::IniParser;
 pub use json_parser::JsonParser;
+pub use kdl_parser::KdlParser;
 pub use lexeme::Lexeme;
 pub use lexer::Lexer;
 pub use ron_parser::RonParser;

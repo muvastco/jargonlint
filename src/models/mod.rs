@@ -4,7 +4,9 @@ mod requests;
 mod settings;
 mod structs;
 
-pub use enums::{Command, Format, IniToken, JsonToken, RonToken, SpanKind, TomlToken, YamlToken};
+pub use enums::{
+    Command, Format, IniToken, JsonToken, KdlToken, RonToken, SpanKind, TomlToken, YamlToken,
+};
 pub use errors::AppError;
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};
 pub use settings::{
