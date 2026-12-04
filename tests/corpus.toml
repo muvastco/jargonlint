@@ -94,6 +94,10 @@ rev = "08a86e6690e06399334f8f52eca558ff12a09fbd"
 url = "https://github.com/h5bp/server-configs-nginx"
 rev = "73a91b4b2b74271703f49561e82ce1c08d0b1f5b"
 
+[repo.names]
+"*.conf" = "nginx"
+"mime.types" = "nginx"
+
 [[repo]]
 url = "https://github.com/caddyserver/caddy"
 rev = "23ef0d17ecbf79da414e48e2918886d4d1356d34"

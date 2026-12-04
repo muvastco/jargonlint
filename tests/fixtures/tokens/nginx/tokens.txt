@@ -1,0 +1,14 @@
+Comment	# zork comment
+Directive	http
+Directive	server
+Directive	listen
+Number	80
+Directive	server_name
+Identifier	zork
+Identifier	example
+Identifier	com
+Directive	location
+Identifier	zork
+Directive	return
+Number	200
+Quoted	\"zork text\"

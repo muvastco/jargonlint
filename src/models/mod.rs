@@ -6,7 +6,7 @@ mod structs;
 
 pub use enums::{
     Command, DevicetreeToken, DiffToken, DotToken, Format, GitattributesToken, IniToken, JsonToken,
-    KdlToken, RonToken, SpanKind, SshConfigToken, TextprotoToken, TomlToken, YamlToken,
+    KdlToken, NginxToken, RonToken, SpanKind, SshConfigToken, TextprotoToken, TomlToken, YamlToken,
 };
 pub use errors::AppError;
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};
