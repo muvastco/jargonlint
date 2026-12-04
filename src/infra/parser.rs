@@ -1,11 +1,11 @@
 use crate::infra::languages::{
     ArboriumParser, CParser, CSharpParser, CapnpParser, CedarParser, CedarschemaParser,
     CmakeParser, CppParser, DParser, DevicetreeParser, DiffParser, DockerfileParser, DotParser,
-    GitattributesParser, GoParser, GraphqlParser, IniParser, JavaParser, JsdocParser, JsonParser,
-    JustParser, KconfigParser, KdlParser, Lexer, NginxParser, NinjaParser, ObjcParser, OdinParser,
-    ProtoParser, QueryParser, RegexParser, RegoParser, RonParser, SparqlParser, SqlParser,
-    SshConfigParser, StyxParser, TextprotoParser, ThriftParser, TomlParser, WitParser, YamlParser,
-    YuriParser, ZigParser,
+    GitattributesParser, GlslParser, GoParser, GraphqlParser, IniParser, JavaParser, JsdocParser,
+    JsonParser, JustParser, KconfigParser, KdlParser, Lexer, NginxParser, NinjaParser, ObjcParser,
+    OdinParser, ProtoParser, QueryParser, RegexParser, RegoParser, RonParser, SparqlParser,
+    SqlParser, SshConfigParser, StyxParser, TextprotoParser, ThriftParser, TomlParser, WitParser,
+    YamlParser, YuriParser, ZigParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -26,6 +26,7 @@ pub enum Parser {
     Dockerfile(Box<DockerfileParser>),
     Dot(Box<DotParser>),
     Gitattributes(Box<GitattributesParser>),
+    Glsl(Box<GlslParser>),
     Go(Box<GoParser>),
     Graphql(Box<GraphqlParser>),
     Ini(Box<IniParser>),
@@ -101,6 +102,7 @@ impl Parser {
         || DParser::new().map(Self::DLang),
         || ZigParser::new().map(Self::Zig),
         || OdinParser::new().map(Self::Odin),
+        || GlslParser::new().map(Self::Glsl),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -120,6 +122,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Glsl(parser) => Some(parser.lexer()),
             Self::Odin(parser) => Some(parser.lexer()),
             Self::Zig(parser) => Some(parser.lexer()),
             Self::DLang(parser) => Some(parser.lexer()),
@@ -175,6 +178,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Glsl(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Odin(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Zig(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::DLang(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -223,6 +227,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Glsl(_parser) => GlslParser::TOKENS.len(),
             Self::Odin(_parser) => OdinParser::TOKENS.len(),
             Self::Zig(_parser) => ZigParser::TOKENS.len(),
             Self::DLang(_parser) => DParser::TOKENS.len(),
