@@ -1,6 +1,6 @@
 use crate::infra::languages::{
-    ArboriumParser, IniParser, JsonParser, KdlParser, Lexer, RonParser, TextprotoParser,
-    TomlParser, YamlParser,
+    ArboriumParser, GitattributesParser, IniParser, JsonParser, KdlParser, Lexer, RonParser,
+    TextprotoParser, TomlParser, YamlParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -8,6 +8,7 @@ use crate::models::{SpanKind, SyntaxRules};
 #[derive(Debug)]
 pub enum Parser {
     Arborium(ArboriumParser),
+    Gitattributes(Box<GitattributesParser>),
     Ini(Box<IniParser>),
     Json(Box<JsonParser>),
     Kdl(Box<KdlParser>),
@@ -26,6 +27,7 @@ impl Parser {
         || RonParser::new().map(Self::Ron),
         || KdlParser::new().map(Self::Kdl),
         || TextprotoParser::new().map(Self::Textproto),
+        || GitattributesParser::new().map(Self::Gitattributes),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -45,6 +47,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Gitattributes(parser) => Some(parser.lexer()),
             Self::Textproto(parser) => Some(parser.lexer()),
             Self::Kdl(parser) => Some(parser.lexer()),
             Self::Ron(parser) => Some(parser.lexer()),
@@ -65,6 +68,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Gitattributes(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Textproto(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Kdl(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Ron(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -78,6 +82,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Gitattributes(_parser) => GitattributesParser::TOKENS.len(),
             Self::Textproto(_parser) => TextprotoParser::TOKENS.len(),
             Self::Kdl(_parser) => KdlParser::TOKENS.len(),
             Self::Ron(_parser) => RonParser::TOKENS.len(),

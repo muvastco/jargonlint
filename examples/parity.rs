@@ -25,6 +25,7 @@ const MAX_FILES: usize = 2000;
 #[derive(Debug, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Corpus {
+    names: BTreeMap<Box<str>, Box<str>>,
     repo: Vec<Repo>,
 }
 
@@ -38,10 +39,16 @@ struct Repo {
 }
 
 impl Repo {
-    fn detect(&self, relative: &Path, name: &str) -> Option<Str> {
-        let extension = relative
-            .components()
-            .find_map(|part| self.names.get(part.as_os_str().to_str()?))?;
+    fn detect(
+        &self,
+        relative: &Path,
+        name: &str,
+        names: &BTreeMap<Box<str>, Box<str>>,
+    ) -> Option<Str> {
+        let extension = relative.components().find_map(|part| {
+            let part = part.as_os_str().to_str()?;
+            self.names.get(part).or_else(|| names.get(part))
+        })?;
         let mut out = StrBuf::new();
         let _written = write!(out, "{name}.{extension}");
         Some(out.take())
@@ -70,14 +77,12 @@ fn cache() -> Option<PathBuf> {
     Some(PathBuf::from(env::var_os("HOME")?).join(".cache/jargonlint-corpus"))
 }
 
-fn corpus() -> Option<Vec<Repo>> {
-    toml::from_str::<Corpus>(include_str!("../tests/corpus.toml"))
-        .ok()
-        .map(|corpus| corpus.repo)
+fn corpus() -> Option<Corpus> {
+    toml::from_str::<Corpus>(include_str!("../tests/corpus.toml")).ok()
 }
 
 fn fetch(root: &Path) -> Option<()> {
-    for repo in corpus()? {
+    for repo in corpus()?.repo {
         let dir = root.join(repo.dir()?.as_ref());
         if dir.join(".git").exists() {
             continue;
@@ -200,14 +205,15 @@ fn run() -> Option<bool> {
     let only = first.as_deref();
     let lints = lints()?;
     let mut found = Vec::new();
-    for repo in corpus()? {
+    let corpus = corpus()?;
+    for repo in corpus.repo {
         let dir = root.join(repo.dir()?.as_ref());
         let mut paths = Vec::new();
         files(&dir, &mut paths);
         for path in paths {
             let relative = path.strip_prefix(&dir).ok()?;
             let name = Str::from(path.to_str()?);
-            let detect = repo.detect(relative, &name);
+            let detect = repo.detect(relative, &name, &corpus.names);
             let mut hasher = DefaultHasher::new();
             relative.hash(&mut hasher);
             found.push((hasher.finish(), name, detect));

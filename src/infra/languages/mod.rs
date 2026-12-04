@@ -1,4 +1,5 @@
 mod arborium_parser;
+mod gitattributes_parser;
 mod ini_parser;
 mod json_parser;
 mod kdl_parser;
@@ -11,6 +12,7 @@ mod toml_parser;
 mod yaml_parser;
 
 pub use arborium_parser::ArboriumParser;
+pub use gitattributes_parser::GitattributesParser;
 pub use ini_parser::IniParser;
 pub use json_parser::JsonParser;
 pub use kdl_parser::KdlParser;

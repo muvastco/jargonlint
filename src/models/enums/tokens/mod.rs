@@ -1,3 +1,4 @@
+mod gitattributes_token;
 mod ini_token;
 mod json_token;
 mod kdl_token;
@@ -6,6 +7,7 @@ mod textproto_token;
 mod toml_token;
 mod yaml_token;
 
+pub use gitattributes_token::GitattributesToken;
 pub use ini_token::IniToken;
 pub use json_token::JsonToken;
 pub use kdl_token::KdlToken;

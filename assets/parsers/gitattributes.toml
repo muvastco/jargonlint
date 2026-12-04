@@ -1,0 +1,12 @@
+tokens = ["Comment", "Identifier", "Keyword", "Pattern", "Value"]
+identifier = "Identifier"
+keyword = "Keyword"
+word = '[\p{XID_Start}_][\p{XID_Continue}.-]*'
+regions = [
+    { open = '(?m)^[ \t]*#[^\n]*', token = "Comment" },
+    { open = '(?m)^[ \t]*\[attr\]', token = "Pattern" },
+    { open = '''(?m)^[ \t]*([^\s#*?\[/\\"!][^\s*?\[/\\]*)(?:[ \t]|$)''', groups = ["Identifier"] },
+    { open = '''(?m)^[ \t]*("(?:[^"\\\n]|\\.)*"|[^\s#]\S*)''', groups = ["Pattern"] },
+    { open = '=(true|false)(?:\s|$)', groups = ["Keyword"] },
+    { open = '=(\S*)', groups = ["Value"] },
+]

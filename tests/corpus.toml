@@ -1,3 +1,6 @@
+[names]
+".gitattributes" = "gitattributes"
+
 [[repo]]
 url = "https://github.com/acmeism/RosettaCodeData"
 rev = "1d475861d7141ef2fafff293d9339f56e4b0f5db"
