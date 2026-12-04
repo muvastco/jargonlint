@@ -14,7 +14,7 @@ pub use tokens::{
     JavascriptToken, JqToken, JsdocToken, JsonToken, JuliaToken, JustToken, KconfigToken, KdlToken,
     KotlinToken, LuaToken, MatlabToken, NginxToken, NinjaToken, ObjcToken, OdinToken,
     PowershellToken, ProtoToken, PythonToken, QueryToken, RToken, RegexToken, RegoToken, RonToken,
-    RubyToken, RustToken, ScalaToken, SolidityToken, SparqlToken, SqlToken, SshConfigToken,
-    StarlarkToken, StyxToken, SwiftToken, TextprotoToken, ThriftToken, TomlToken, TsxToken,
-    TypescriptToken, VimToken, WitToken, YamlToken, YuriToken, ZigToken, ZshToken,
+    RubyToken, RustToken, ScalaToken, SchemeToken, SolidityToken, SparqlToken, SqlToken,
+    SshConfigToken, StarlarkToken, StyxToken, SwiftToken, TextprotoToken, ThriftToken, TomlToken,
+    TsxToken, TypescriptToken, VimToken, WitToken, YamlToken, YuriToken, ZigToken, ZshToken,
 };

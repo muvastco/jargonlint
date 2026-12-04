@@ -7,10 +7,10 @@ use crate::infra::languages::{
     JsdocParser, JsonParser, JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser,
     Lexer, LuaParser, MatlabParser, NginxParser, NinjaParser, ObjcParser, OdinParser,
     PowershellParser, ProtoParser, PythonParser, QueryParser, RParser, RegexParser, RegoParser,
-    RonParser, RubyParser, RustParser, ScalaParser, SolidityParser, SparqlParser, SqlParser,
-    SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser,
-    TomlParser, TsxParser, TypescriptParser, VimParser, WitParser, YamlParser, YuriParser,
-    ZigParser, ZshParser,
+    RonParser, RubyParser, RustParser, ScalaParser, SchemeParser, SolidityParser, SparqlParser,
+    SqlParser, SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser,
+    ThriftParser, TomlParser, TsxParser, TypescriptParser, VimParser, WitParser, YamlParser,
+    YuriParser, ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -74,6 +74,7 @@ pub enum Parser {
     Ruby(Box<RubyParser>),
     Rust(Box<RustParser>),
     Scala(Box<ScalaParser>),
+    Scheme(Box<SchemeParser>),
     Solidity(Box<SolidityParser>),
     Sparql(Box<SparqlParser>),
     Sql(Box<SqlParser>),
@@ -170,6 +171,7 @@ impl Parser {
         || VimParser::new().map(Self::Vim),
         || CommonlispParser::new().map(Self::Commonlisp),
         || ClojureParser::new().map(Self::Clojure),
+        || SchemeParser::new().map(Self::Scheme),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -189,6 +191,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Scheme(parser) => Some(parser.lexer()),
             Self::Clojure(parser) => Some(parser.lexer()),
             Self::Commonlisp(parser) => Some(parser.lexer()),
             Self::Vim(parser) => Some(parser.lexer()),
@@ -276,6 +279,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Scheme(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Clojure(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Commonlisp(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Vim(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -356,6 +360,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Scheme(_parser) => SchemeParser::TOKENS.len(),
             Self::Clojure(_parser) => ClojureParser::TOKENS.len(),
             Self::Commonlisp(_parser) => CommonlispParser::TOKENS.len(),
             Self::Vim(_parser) => VimParser::TOKENS.len(),
