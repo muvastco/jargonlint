@@ -1,5 +1,4 @@
 use crate::infra::languages::ArboriumParser;
-
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
 
@@ -9,8 +8,19 @@ pub enum Parser {
 }
 
 impl Parser {
-    pub fn for_language(language: &str) -> Option<Self> {
-        ArboriumParser::for_language(language).map(Self::Arborium)
+    const BUILDERS: &[fn() -> Option<Self>] = &[];
+
+    pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
+        let own = rules
+            .parsers
+            .iter()
+            .position(|name| name.as_ref() == language)
+            .and_then(|index| Self::BUILDERS.get(index))
+            .filter(|_build| !oracle);
+        own.map_or_else(
+            || ArboriumParser::for_language(language).map(Self::Arborium),
+            |build| build(),
+        )
     }
 
     pub fn marks(

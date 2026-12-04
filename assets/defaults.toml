@@ -84,8 +84,12 @@ vowels = ["a", "e", "i", "o", "u", "y"]
 [rules.syntax]
 depth = 3
 ignore = ["constant.builtin"]
+member = "."
+newline = "\n"
+parsers = []
 shebang = "#!"
 split = "."
+word = '[\p{XID_Start}_$][\p{XID_Continue}$]*'
 
 [rules.syntax.captures]
 attribute = "name"

@@ -1,0 +1,307 @@
+use core::num::NonZeroUsize;
+
+use crate::infra::languages::{Lexeme, Lexer};
+use crate::models::{Pattern, Region, StrBuf, SyntaxRules};
+
+#[derive(Debug)]
+pub(crate) struct Scan<'run> {
+    lexer: &'run Lexer,
+    member: &'run str,
+    newline: &'run str,
+    out: Vec<Lexeme<'run>>,
+    text: &'run str,
+    word: &'run Pattern,
+}
+
+impl<'run> Scan<'run> {
+    fn body(
+        &mut self,
+        region: &'run Region,
+        from: usize,
+        limit: usize,
+        closer: Option<&str>,
+        holes: &mut Vec<(usize, usize)>,
+    ) -> Option<(usize, usize)> {
+        let mut at = from;
+        let mut nested = usize::MIN;
+        let mut next_open = None;
+        while at < limit {
+            let rest = self.text.get(at..)?;
+            if let Some(escape) = &region.escape
+                && rest.starts_with(escape.as_ref())
+            {
+                at = self.next_char(at + escape.len());
+                continue;
+            }
+            if let Some(close) = closer
+                && rest.starts_with(close)
+            {
+                match nested.checked_sub(NonZeroUsize::MIN.get()) {
+                    Some(lower) => nested = lower,
+                    None => return Some((at, at + close.len())),
+                }
+                at += close.len();
+                continue;
+            }
+            if let Some(interpolate) = &region.interpolate
+                && let Some((_open, close)) = &self.lexer.braces
+                && rest.starts_with(interpolate.as_ref())
+            {
+                let inner = at + interpolate.len();
+                let used = self.lex(inner, true);
+                holes.push((inner, used));
+                at = (used + close.len()).min(self.text.len());
+                continue;
+            }
+            if region.nest && self.opens_at(region, at, &mut next_open) {
+                nested += NonZeroUsize::MIN.get();
+                at = region
+                    .open
+                    .find_at(self.text, at)
+                    .map_or(limit, |(_start, end)| end);
+                continue;
+            }
+            if region.line && rest.starts_with(self.newline) {
+                return None;
+            }
+            at = self.next_char(at);
+        }
+        match closer {
+            Some(_close) if region.line => None,
+            _ => Some((limit, limit)),
+        }
+    }
+
+    fn brace(&self, from: usize, to: usize, level: &mut usize) -> Option<usize> {
+        let (open, close) = self.lexer.braces.as_ref()?;
+        let mut at = from;
+        while at < to {
+            let rest = self.text.get(at..)?;
+            match (
+                rest.starts_with(close.as_ref()),
+                rest.starts_with(open.as_ref()),
+            ) {
+                (true, _) => match level.checked_sub(NonZeroUsize::MIN.get()) {
+                    Some(lower) => *level = lower,
+                    None => return Some(at),
+                },
+                (false, true) => *level += NonZeroUsize::MIN.get(),
+                (false, false) => {}
+            }
+            at = self.next_char(at);
+        }
+        None
+    }
+
+    fn emit(&mut self, start: usize, end: usize, index: Option<usize>) {
+        if let Some(index) = index
+            && start < end
+        {
+            self.out.push(Lexeme::Token { start, end, index });
+        }
+    }
+
+    fn indent(line: &str) -> usize {
+        line.len() - line.trim_start().len()
+    }
+
+    fn indent_end(&self, start: usize, open_end: usize) -> usize {
+        let text = self.text;
+        let line_start = text
+            .get(..start)
+            .and_then(|before| before.rfind(self.newline))
+            .map_or(usize::MIN, |found| found + self.newline.len());
+        let base = text.get(line_start..).map_or(usize::MIN, Self::indent);
+        let mut at = match text.get(..open_end) {
+            Some(before) if !before.ends_with(self.newline) => text
+                .get(open_end..)
+                .and_then(|rest| rest.find(self.newline))
+                .map_or(text.len(), |found| open_end + found + self.newline.len()),
+            _ => open_end,
+        };
+        for line in text
+            .get(at..)
+            .into_iter()
+            .flat_map(|rest| rest.split_inclusive(self.newline))
+        {
+            if !line.trim().is_empty() && Self::indent(line) <= base {
+                return at;
+            }
+            at += line.len();
+        }
+        text.len()
+    }
+
+    fn lex(&mut self, from: usize, stop: bool) -> usize {
+        let regions = &self.lexer.regions;
+        let mut cache: Vec<Option<Option<usize>>> = regions.iter().map(|_region| None).collect();
+        let mut at = from;
+        let mut level = usize::MIN;
+        loop {
+            let mut best: Option<(usize, usize)> = None;
+            for (index, (slot, region)) in cache.iter_mut().zip(regions).enumerate() {
+                let found = match *slot {
+                    Some(Some(start)) if start >= at => Some(start),
+                    Some(None) => None,
+                    Some(Some(_)) | None => {
+                        let next = region
+                            .open
+                            .find_at(self.text, at)
+                            .map(|(start, _end)| start);
+                        *slot = Some(next);
+                        next
+                    }
+                };
+                if let Some(start) = found
+                    && best.is_none_or(|(first, _index)| start < first)
+                {
+                    best = Some((start, index));
+                }
+            }
+            let gap = best.map_or(self.text.len(), |(start, _index)| start);
+            let limit = if stop {
+                self.brace(at, gap, &mut level)
+            } else {
+                None
+            };
+            self.words(at, limit.map_or(gap, |end| end.min(gap)));
+            if let Some(end) = limit {
+                return end;
+            }
+            let Some((start, index)) = best else {
+                return self.text.len();
+            };
+            let end = regions
+                .get(index)
+                .map_or(self.text.len(), |region| self.region(region, start));
+            at = if end > start {
+                end
+            } else {
+                self.next_char(start)
+            };
+        }
+    }
+
+    pub(crate) fn new(lexer: &'run Lexer, text: &'run str, rules: &'run SyntaxRules) -> Self {
+        Self {
+            lexer,
+            member: lexer
+                .member
+                .as_ref()
+                .map_or(&rules.member, |member| member)
+                .as_ref(),
+            newline: rules.newline.as_ref(),
+            out: Vec::new(),
+            text,
+            word: lexer.word.as_ref().map_or(&rules.word, |word| word),
+        }
+    }
+
+    fn next_char(&self, at: usize) -> usize {
+        at + self
+            .text
+            .get(at..)
+            .and_then(|rest| rest.chars().next())
+            .map_or(NonZeroUsize::MIN.get(), char::len_utf8)
+    }
+
+    fn opens_at(&self, region: &Region, at: usize, next_open: &mut Option<usize>) -> bool {
+        let open = match *next_open {
+            Some(found) if found >= at => found,
+            Some(_) | None => {
+                let found = region
+                    .open
+                    .find_at(self.text, at)
+                    .map_or(usize::MAX, |(start, _end)| start);
+                *next_open = Some(found);
+                found
+            }
+        };
+        open == at
+    }
+
+    fn region(&mut self, region: &'run Region, start: usize) -> usize {
+        let mut closer = StrBuf::new();
+        let Some(groups) = region
+            .open
+            .captures_at(self.text, start, &region.close, &mut closer)
+        else {
+            return self.next_char(start);
+        };
+        let Some(&Some((_start, open_end))) = groups.first() else {
+            return self.next_char(start);
+        };
+        let mut holes = Vec::new();
+        let (body_end, end) = if region.indent {
+            let limit = self.indent_end(start, open_end);
+            match self.body(region, open_end, limit, None, &mut holes) {
+                Some((body_end, _end)) => (body_end, body_end),
+                None => return open_end,
+            }
+        } else if region.close.is_empty() {
+            (open_end, open_end)
+        } else {
+            let limit = self.text.len();
+            match self.body(region, open_end, limit, Some(closer.as_str()), &mut holes) {
+                Some(found) => found,
+                None => return open_end,
+            }
+        };
+        for (&token, group) in region
+            .groups
+            .iter()
+            .zip(groups.iter().skip(NonZeroUsize::MIN.get()))
+        {
+            if let Some((from, to)) = *group {
+                self.emit(from, to, Some(token));
+            }
+        }
+        let (fill_start, fill_end) = match groups.get(NonZeroUsize::MIN.get()) {
+            Some(&Some(group)) if region.close.is_empty() && !region.indent => group,
+            Some(_) | None => (start, end),
+        };
+        let mut from = fill_start;
+        for (hole_start, hole_end) in holes.into_iter().chain([(fill_end, fill_end)]) {
+            self.emit(from, hole_start.min(fill_end), region.token);
+            from = from.max(hole_end);
+        }
+        if let Some(names) = &region.holes
+            && let Some(body) = self.text.get(fill_start..fill_end)
+        {
+            for (hole_from, hole_to) in names.first_groups(body) {
+                self.emit(fill_start + hole_from, fill_start + hole_to, region.hole);
+            }
+        }
+        if let Some(language) = &region.embed {
+            self.out.push(Lexeme::Embed {
+                start: open_end,
+                end: body_end,
+                language,
+            });
+        }
+        end
+    }
+
+    pub(crate) fn run(mut self) -> Vec<Lexeme<'run>> {
+        let _end = self.lex(usize::MIN, false);
+        self.out
+    }
+
+    fn words(&mut self, from: usize, to: usize) {
+        let Some(gap) = self.text.get(from..to) else {
+            return;
+        };
+        for (start, word) in self.word.find_iter(gap) {
+            let member = !self.member.is_empty()
+                && gap
+                    .get(..start)
+                    .is_some_and(|before| before.ends_with(self.member));
+            let index = if !member && self.lexer.keywords.contains(word) {
+                self.lexer.keyword
+            } else {
+                self.lexer.identifier
+            };
+            self.emit(from + start, from + start + word.len(), Some(index));
+        }
+    }
+}

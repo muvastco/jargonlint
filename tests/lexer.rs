@@ -1,0 +1,184 @@
+use std::fs;
+use std::path::Path;
+
+use googletest::prelude::*;
+use jargonlint::{Lexeme, Lexer, SettingsRepo, Str};
+
+const TOKENS: [&str; 6] = [
+    "keyword",
+    "identifier",
+    "comment",
+    "string",
+    "raw",
+    "number",
+];
+
+fn demo() -> Result<Lexer> {
+    Lexer::new(&source("demo")?).or_fail()
+}
+
+fn lexemes(text: &str) -> Result<Vec<(Str, Str)>> {
+    let lexer = demo()?;
+    let rules = SettingsRepo::rules().or_fail()?;
+    lexer
+        .lex(text, &rules.syntax)
+        .into_iter()
+        .map(|lexeme| {
+            let (start, end, label) = match lexeme {
+                Lexeme::Token { start, end, index } => (start, end, *TOKENS.get(index).or_fail()?),
+                Lexeme::Embed {
+                    start,
+                    end,
+                    language,
+                } => (start, end, language),
+            };
+            Ok((Str::from(text.get(start..end).or_fail()?), Str::from(label)))
+        })
+        .collect()
+}
+
+fn pair(text: &str, label: &str) -> (Str, Str) {
+    (Str::from(text), Str::from(label))
+}
+
+fn source(name: &str) -> Result<Str> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/lexer")
+        .join(name)
+        .with_extension("toml");
+    Str::from_utf8(fs::read(path).or_fail()?).or_fail()
+}
+
+#[gtest]
+fn block_comments_nest() -> Result<()> {
+    verify_that!(
+        lexemes("/* a /* b */ c */ d")?,
+        elements_are![
+            eq(&pair("/* a /* b */ c */", "comment")),
+            eq(&pair("d", "identifier")),
+        ]
+    )
+}
+
+#[gtest]
+fn close_templates_use_the_open_groups() -> Result<()> {
+    verify_that!(
+        lexemes("r##\"a \"# b\"## c")?,
+        elements_are![
+            eq(&pair("r##\"a \"# b\"##", "raw")),
+            eq(&pair("c", "identifier")),
+        ]
+    )
+}
+
+#[gtest]
+fn embeds_hand_the_body_on() -> Result<()> {
+    verify_that!(
+        lexemes("<<<{\"k\": 1}>>> x")?,
+        elements_are![
+            eq(&pair("{\"k\": 1}", "json")),
+            eq(&pair("x", "identifier")),
+        ]
+    )
+}
+
+#[gtest]
+fn escapes_skip_the_closer() -> Result<()> {
+    verify_that!(
+        lexemes("\"a \\\" b\" c")?,
+        elements_are![
+            eq(&pair("\"a \\\" b\"", "string")),
+            eq(&pair("c", "identifier")),
+        ]
+    )
+}
+
+#[gtest]
+fn groups_take_their_own_token() -> Result<()> {
+    verify_that!(
+        lexemes("@tag")?,
+        elements_are![eq(&pair("tag", "identifier"))]
+    )
+}
+
+#[gtest]
+fn holes_name_words_in_the_body() -> Result<()> {
+    verify_that!(
+        lexemes("'x %(name) y'")?,
+        elements_are![
+            eq(&pair("'x %(name) y'", "string")),
+            eq(&pair("name", "identifier")),
+        ]
+    )
+}
+
+#[gtest]
+fn indent_regions_end_at_the_outdent() -> Result<()> {
+    verify_that!(
+        lexemes("block: one\n  two\nthree")?,
+        elements_are![
+            eq(&pair("block: one\n  two\n", "string")),
+            eq(&pair("three", "identifier")),
+        ]
+    )
+}
+
+#[gtest]
+fn interpolation_lexes_up_to_the_brace() -> Result<()> {
+    verify_that!(
+        lexemes("\"a ${b {c}} d\" e")?,
+        elements_are![
+            eq(&pair("b", "identifier")),
+            eq(&pair("c", "identifier")),
+            eq(&pair("\"a ${", "string")),
+            eq(&pair("} d\"", "string")),
+            eq(&pair("e", "identifier")),
+        ]
+    )
+}
+
+#[gtest]
+fn keywords_after_a_member_are_names() -> Result<()> {
+    verify_that!(
+        lexemes("let x = y.let")?,
+        elements_are![
+            eq(&pair("let", "keyword")),
+            eq(&pair("x", "identifier")),
+            eq(&pair("y", "identifier")),
+            eq(&pair("let", "identifier")),
+        ]
+    )
+}
+
+#[gtest]
+fn line_comments_end_at_the_newline() -> Result<()> {
+    verify_that!(
+        lexemes("a # note\nb")?,
+        elements_are![
+            eq(&pair("a", "identifier")),
+            eq(&pair("# note", "comment")),
+            eq(&pair("b", "identifier")),
+        ]
+    )
+}
+
+#[gtest]
+fn line_strings_stop_at_the_newline() -> Result<()> {
+    verify_that!(
+        lexemes("\"abc\nd")?,
+        elements_are![eq(&pair("abc", "identifier")), eq(&pair("d", "identifier"))]
+    )
+}
+
+#[gtest]
+fn numbers_are_one_token() -> Result<()> {
+    verify_that!(
+        lexemes("x1 12ab")?,
+        elements_are![eq(&pair("x1", "identifier")), eq(&pair("12ab", "number"))]
+    )
+}
+
+#[gtest]
+fn unknown_token_names_fail_to_load() -> Result<()> {
+    verify_that!(Lexer::new(&source("unknown-token")?).is_none(), eq(true))
+}

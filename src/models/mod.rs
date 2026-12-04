@@ -11,7 +11,7 @@ pub use settings::{
     Builtin, Config, FileRules, Files, Formulas, Output, PruneRules, Readability, Rules,
     SyllableRules, Symbols, Syntax, SyntaxRules, TextRules, Words,
 };
-pub use structs::{GradeRules, Hit, Paragraph, Sentence, Source, Span};
+pub use structs::{GradeRules, Hit, Paragraph, Region, Sentence, Source, Span};
 
 pub use crate::infra::{
     Dictionary, FileHits, FilePath, Num, Parsers, Pattern, Problem, RunError, Set, Str, StrBuf,

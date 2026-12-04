@@ -24,6 +24,18 @@ test = false
 name = "lint"
 harness = false
 
+[[example]]
+name = "parity"
+required-features = ["all-languages"]
+
+[[test]]
+name = "divergences"
+required-features = ["all-languages"]
+
+[[test]]
+name = "parity"
+required-features = ["all-languages"]
+
 [dependencies]
 arborium = { version = "2.18.2", default-features = false }
 clap = { version = "4.6.10", features = ["derive"] }

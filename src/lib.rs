@@ -8,14 +8,14 @@ mod services;
 pub use controllers::LintController;
 pub use domain::{Lint, ReadingLevel};
 pub use infra::{
-    ArboriumParser, Cause, ConfigCheck, Deserialization, FileList, LintCli, LintResponse, Log,
-    Parser, Report, Serialization,
+    ArboriumParser, Cause, ConfigCheck, Deserialization, FileList, Lexeme, Lexer, LintCli,
+    LintResponse, Log, Parser, Report, Serialization,
 };
 pub use models::{
     AppError, Builtin, Command, Config, Dictionary, FileHits, FilePath, FileRules, Files, Format,
     Formulas, GradeRules, Hit, InitRequest, Input, LintRequest, Num, Output, Overrides, Paragraph,
-    Parsers, Pattern, Problem, PruneFilter, PruneRequest, PruneRules, Readability, Rules, RunError,
-    Sentence, Set, Source, Span, SpanKind, Str, StrBuf, SyllableRules, Symbols, Syntax,
+    Parsers, Pattern, Problem, PruneFilter, PruneRequest, PruneRules, Readability, Region, Rules,
+    RunError, Sentence, Set, Source, Span, SpanKind, Str, StrBuf, SyllableRules, Symbols, Syntax,
     SyntaxRules, Tally, TextRules, Tokenization, Traversal, UseKind, Words,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};

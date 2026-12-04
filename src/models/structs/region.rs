@@ -1,0 +1,17 @@
+use crate::models::{Pattern, Str};
+
+#[derive(Debug)]
+pub struct Region {
+    pub close: Str,
+    pub embed: Option<Str>,
+    pub escape: Option<Str>,
+    pub groups: Vec<usize>,
+    pub hole: Option<usize>,
+    pub holes: Option<Pattern>,
+    pub indent: bool,
+    pub interpolate: Option<Str>,
+    pub line: bool,
+    pub nest: bool,
+    pub open: Pattern,
+    pub token: Option<usize>,
+}

@@ -64,3 +64,11 @@ architecture:
 # Property tests with many cases
 fuzz cases="20000":
     PROPTEST_CASES={{cases}} cargo test --locked --release --test properties
+
+# Clone the corpus repos in tests/corpus.toml to ~/.cache/jargonlint-corpus
+corpus:
+    cargo run --release --example parity -- fetch
+
+# Own parsers against the tree-sitter oracle on the corpus, with misses for one language
+parity language="":
+    cargo run --release --example parity -- {{language}}

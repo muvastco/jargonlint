@@ -11,7 +11,7 @@ use arborium::tree_sitter;
 
 use crate::infra::parser::Parser;
 use crate::infra::parsers::Parsers;
-use crate::models::{SpanKind, SyntaxRules};
+use crate::models::{SpanKind, Str, SyntaxRules};
 
 pub struct ArboriumParser {
     parser: Arc<CompiledGrammar>,
@@ -141,6 +141,22 @@ impl ArboriumParser {
             }
         }
         Some(())
+    }
+
+    pub fn nodes(&self, text: &str, words: &[(usize, usize)]) -> Option<Vec<Option<Str>>> {
+        let mut tree_parser = tree_sitter::Parser::new();
+        tree_parser.set_language(self.parser.language()).ok()?;
+        let tree = tree_parser.parse(text, None)?;
+        let root = tree.root_node();
+        Some(
+            words
+                .iter()
+                .map(|&(start, end)| {
+                    root.named_descendant_for_byte_range(start, end)
+                        .map(|node| Str::from(node.kind()))
+                })
+                .collect(),
+        )
     }
 }
 

@@ -2,16 +2,51 @@ use core::num::NonZeroUsize;
 
 use regex::{Captures, Regex};
 
-use crate::models::{Str, TextRules};
+use crate::models::{Str, StrBuf, TextRules};
 
 #[derive(Debug)]
 pub struct Pattern(Regex);
 
 impl Pattern {
+    pub fn captures_at(
+        &self,
+        text: &str,
+        at: usize,
+        template: &str,
+        closer: &mut StrBuf,
+    ) -> Option<Vec<Option<(usize, usize)>>> {
+        let found = self.0.captures_at(text, at)?;
+        let groups = found
+            .iter()
+            .map(|group| group.map(|group| (group.start(), group.end())))
+            .collect();
+        let mut expanded = String::new();
+        found.expand(template, &mut expanded);
+        closer.push_str(&expanded);
+        Some(groups)
+    }
+
+    pub fn find_at(&self, text: &str, at: usize) -> Option<(usize, usize)> {
+        self.0
+            .find_at(text, at)
+            .map(|found| (found.start(), found.end()))
+    }
+
     pub fn find_iter<'text>(&self, text: &'text str) -> impl Iterator<Item = (usize, &'text str)> {
         self.0
             .find_iter(text)
             .map(|found| (found.start(), found.as_str()))
+    }
+
+    pub fn first_groups<'text>(
+        &'text self,
+        text: &'text str,
+    ) -> impl Iterator<Item = (usize, usize)> + 'text {
+        self.0.captures_iter(text).filter_map(|found| {
+            found
+                .get(NonZeroUsize::MIN.get())
+                .map(|group| (group.start(), group.end()))
+        })
     }
 
     pub fn is_match(&self, text: &str) -> bool {

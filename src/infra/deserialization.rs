@@ -7,6 +7,8 @@ use crate::infra::Cause;
 use crate::infra::builtin_schema::BuiltinSchema;
 use crate::infra::config_schema::ConfigSchema;
 use crate::infra::defaults_schema::DefaultsSchema;
+use crate::infra::language_schema::LanguageSchema;
+use crate::infra::languages::Lexer;
 use crate::infra::rules_schema::RulesSchema;
 use crate::models::{AppError, Builtin, Config, Rules, RunError, Source};
 
@@ -49,6 +51,10 @@ impl Deserialization {
             }
             Err(error) => Err(fail(error, user.path)),
         }
+    }
+
+    pub(crate) fn lexer(source: &str) -> Option<Lexer> {
+        toml::from_str::<LanguageSchema>(source).ok()?.into_lexer()
     }
 
     fn merge(base: &mut Table, top: Table) {
