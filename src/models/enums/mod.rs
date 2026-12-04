@@ -9,6 +9,6 @@ pub use span_kind::SpanKind;
 pub use tokens::{
     CapnpToken, CmakeToken, DevicetreeToken, DiffToken, DockerfileToken, DotToken,
     GitattributesToken, GraphqlToken, IniToken, JsonToken, JustToken, KconfigToken, KdlToken,
-    NginxToken, NinjaToken, ProtoToken, RonToken, SparqlToken, SshConfigToken, TextprotoToken,
-    ThriftToken, TomlToken, WitToken, YamlToken,
+    NginxToken, NinjaToken, ProtoToken, QueryToken, RonToken, SparqlToken, SshConfigToken,
+    TextprotoToken, ThriftToken, TomlToken, WitToken, YamlToken,
 };

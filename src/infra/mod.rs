@@ -75,8 +75,8 @@ pub use file_path::FilePath;
 pub use languages::{
     ArboriumParser, CapnpParser, CmakeParser, DevicetreeParser, DiffParser, DockerfileParser,
     DotParser, GitattributesParser, GraphqlParser, IniParser, JsonParser, JustParser,
-    KconfigParser, KdlParser, Lexeme, Lexer, NginxParser, NinjaParser, ProtoParser, RonParser,
-    SparqlParser, SshConfigParser, TextprotoParser, ThriftParser, TomlParser, WitParser,
+    KconfigParser, KdlParser, Lexeme, Lexer, NginxParser, NinjaParser, ProtoParser, QueryParser,
+    RonParser, SparqlParser, SshConfigParser, TextprotoParser, ThriftParser, TomlParser, WitParser,
     YamlParser,
 };
 pub use lint_cli::LintCli;

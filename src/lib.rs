@@ -11,9 +11,9 @@ pub use infra::{
     ArboriumParser, CapnpParser, Cause, CmakeParser, ConfigCheck, Deserialization,
     DevicetreeParser, DiffParser, DockerfileParser, DotParser, FileList, GitattributesParser,
     GraphqlParser, IniParser, JsonParser, JustParser, KconfigParser, KdlParser, Lexeme, Lexer,
-    LintCli, LintResponse, Log, NginxParser, NinjaParser, Parser, ProtoParser, Report, RonParser,
-    Serialization, SparqlParser, SshConfigParser, TextprotoParser, ThriftParser, TomlParser,
-    WitParser, YamlParser,
+    LintCli, LintResponse, Log, NginxParser, NinjaParser, Parser, ProtoParser, QueryParser, Report,
+    RonParser, Serialization, SparqlParser, SshConfigParser, TextprotoParser, ThriftParser,
+    TomlParser, WitParser, YamlParser,
 };
 pub use models::{
     AppError, Builtin, CapnpToken, CmakeToken, Command, Config, DevicetreeToken, Dictionary,
@@ -21,10 +21,10 @@ pub use models::{
     GitattributesToken, GradeRules, GraphqlToken, Hit, IniToken, InitRequest, Input, JsonToken,
     JustToken, KconfigToken, KdlToken, LintRequest, NginxToken, NinjaToken, Num, Output, Overrides,
     Paragraph, Parsers, Pattern, Problem, ProtoToken, PruneFilter, PruneRequest, PruneRules,
-    Readability, Region, RonToken, Rules, RunError, Sentence, Set, Source, Span, SpanKind,
-    SparqlToken, SshConfigToken, Str, StrBuf, SyllableRules, Symbols, Syntax, SyntaxRules, Tally,
-    TextRules, TextprotoToken, ThriftToken, Tokenization, TomlToken, Traversal, UseKind, WitToken,
-    Words, YamlToken,
+    QueryToken, Readability, Region, RonToken, Rules, RunError, Sentence, Set, Source, Span,
+    SpanKind, SparqlToken, SshConfigToken, Str, StrBuf, SyllableRules, Symbols, Syntax,
+    SyntaxRules, Tally, TextRules, TextprotoToken, ThriftToken, Tokenization, TomlToken, Traversal,
+    UseKind, WitToken, Words, YamlToken,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};
