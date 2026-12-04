@@ -38,6 +38,7 @@ mod toml_token;
 mod wit_token;
 mod yaml_token;
 mod yuri_token;
+mod zig_token;
 
 pub use c_sharp_token::CSharpToken;
 pub use c_token::CToken;
@@ -79,3 +80,4 @@ pub use toml_token::TomlToken;
 pub use wit_token::WitToken;
 pub use yaml_token::YamlToken;
 pub use yuri_token::YuriToken;
+pub use zig_token::ZigToken;

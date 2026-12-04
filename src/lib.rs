@@ -15,7 +15,7 @@ pub use infra::{
     LintCli, LintResponse, Log, NginxParser, NinjaParser, ObjcParser, Parser, ProtoParser,
     QueryParser, RegexParser, RegoParser, Report, RonParser, Serialization, SparqlParser,
     SqlParser, SshConfigParser, StyxParser, TextprotoParser, ThriftParser, TomlParser, WitParser,
-    YamlParser, YuriParser,
+    YamlParser, YuriParser, ZigParser,
 };
 pub use models::{
     AppError, Builtin, CSharpToken, CToken, CapnpToken, CedarToken, CedarschemaToken, CmakeToken,
@@ -28,7 +28,7 @@ pub use models::{
     Sentence, Set, Source, Span, SpanKind, SparqlToken, SqlToken, SshConfigToken, Str, StrBuf,
     StyxToken, SyllableRules, Symbols, Syntax, SyntaxRules, Tally, TextRules, TextprotoToken,
     ThriftToken, Tokenization, TomlToken, Traversal, UseKind, WitToken, Words, YamlToken,
-    YuriToken,
+    YuriToken, ZigToken,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};

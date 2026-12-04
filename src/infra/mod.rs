@@ -79,7 +79,7 @@ pub use languages::{
     JustParser, KconfigParser, KdlParser, Lexeme, Lexer, NginxParser, NinjaParser, ObjcParser,
     ProtoParser, QueryParser, RegexParser, RegoParser, RonParser, SparqlParser, SqlParser,
     SshConfigParser, StyxParser, TextprotoParser, ThriftParser, TomlParser, WitParser, YamlParser,
-    YuriParser,
+    YuriParser, ZigParser,
 };
 pub use lint_cli::LintCli;
 pub use lint_response::LintResponse;

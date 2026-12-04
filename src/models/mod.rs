@@ -10,7 +10,7 @@ pub use enums::{
     GoToken, GraphqlToken, IniToken, JavaToken, JsdocToken, JsonToken, JustToken, KconfigToken,
     KdlToken, NginxToken, NinjaToken, ObjcToken, ProtoToken, QueryToken, RegexToken, RegoToken,
     RonToken, SpanKind, SparqlToken, SqlToken, SshConfigToken, StyxToken, TextprotoToken,
-    ThriftToken, TomlToken, WitToken, YamlToken, YuriToken,
+    ThriftToken, TomlToken, WitToken, YamlToken, YuriToken, ZigToken,
 };
 pub use errors::AppError;
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};

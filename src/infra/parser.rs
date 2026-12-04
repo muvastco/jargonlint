@@ -5,6 +5,7 @@ use crate::infra::languages::{
     JustParser, KconfigParser, KdlParser, Lexer, NginxParser, NinjaParser, ObjcParser, ProtoParser,
     QueryParser, RegexParser, RegoParser, RonParser, SparqlParser, SqlParser, SshConfigParser,
     StyxParser, TextprotoParser, ThriftParser, TomlParser, WitParser, YamlParser, YuriParser,
+    ZigParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -52,6 +53,7 @@ pub enum Parser {
     Wit(Box<WitParser>),
     Yaml(Box<YamlParser>),
     Yuri(Box<YuriParser>),
+    Zig(Box<ZigParser>),
 }
 
 impl Parser {
@@ -96,6 +98,7 @@ impl Parser {
         || JavaParser::new().map(Self::Java),
         || GoParser::new().map(Self::Go),
         || DParser::new().map(Self::DLang),
+        || ZigParser::new().map(Self::Zig),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -115,6 +118,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Zig(parser) => Some(parser.lexer()),
             Self::DLang(parser) => Some(parser.lexer()),
             Self::Go(parser) => Some(parser.lexer()),
             Self::Java(parser) => Some(parser.lexer()),
@@ -168,6 +172,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Zig(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::DLang(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Go(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Java(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -214,6 +219,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Zig(_parser) => ZigParser::TOKENS.len(),
             Self::DLang(_parser) => DParser::TOKENS.len(),
             Self::Go(_parser) => GoParser::TOKENS.len(),
             Self::Java(_parser) => JavaParser::TOKENS.len(),

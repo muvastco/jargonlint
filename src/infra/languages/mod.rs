@@ -42,6 +42,7 @@ mod toml_parser;
 mod wit_parser;
 mod yaml_parser;
 mod yuri_parser;
+mod zig_parser;
 
 pub use arborium_parser::ArboriumParser;
 pub use c_parser::CParser;
@@ -87,3 +88,4 @@ pub use toml_parser::TomlParser;
 pub use wit_parser::WitParser;
 pub use yaml_parser::YamlParser;
 pub use yuri_parser::YuriParser;
+pub use zig_parser::ZigParser;

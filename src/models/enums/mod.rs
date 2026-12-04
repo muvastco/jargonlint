@@ -12,5 +12,5 @@ pub use tokens::{
     GraphqlToken, IniToken, JavaToken, JsdocToken, JsonToken, JustToken, KconfigToken, KdlToken,
     NginxToken, NinjaToken, ObjcToken, ProtoToken, QueryToken, RegexToken, RegoToken, RonToken,
     SparqlToken, SqlToken, SshConfigToken, StyxToken, TextprotoToken, ThriftToken, TomlToken,
-    WitToken, YamlToken, YuriToken,
+    WitToken, YamlToken, YuriToken, ZigToken,
 };
