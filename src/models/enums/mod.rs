@@ -18,5 +18,5 @@ pub use tokens::{
     RegexToken, RegoToken, RescriptToken, RonToken, RubyToken, RustToken, ScalaToken, SchemeToken,
     SolidityToken, SparqlToken, SqlToken, SshConfigToken, StarlarkToken, StyxToken, SwiftToken,
     TextprotoToken, ThriftToken, TlaplusToken, TomlToken, TsxToken, TypescriptToken, UiuaToken,
-    VerilogToken, VimToken, WitToken, YamlToken, YuriToken, ZigToken, ZshToken,
+    VerilogToken, VhdlToken, VimToken, WitToken, YamlToken, YuriToken, ZigToken, ZshToken,
 };

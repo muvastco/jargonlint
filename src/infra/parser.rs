@@ -11,8 +11,8 @@ use crate::infra::languages::{
     RegoParser, RescriptParser, RonParser, RubyParser, RustParser, ScalaParser, SchemeParser,
     SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser,
     SwiftParser, TextprotoParser, ThriftParser, TlaplusParser, TomlParser, TsxParser,
-    TypescriptParser, UiuaParser, VerilogParser, VimParser, WitParser, YamlParser, YuriParser,
-    ZigParser, ZshParser,
+    TypescriptParser, UiuaParser, VerilogParser, VhdlParser, VimParser, WitParser, YamlParser,
+    YuriParser, ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -102,6 +102,7 @@ pub enum Parser {
     Typescript(Box<TypescriptParser>),
     Uiua(Box<UiuaParser>),
     Verilog(Box<VerilogParser>),
+    Vhdl(Box<VhdlParser>),
     Vim(Box<VimParser>),
     Wit(Box<WitParser>),
     Yaml(Box<YamlParser>),
@@ -200,6 +201,7 @@ impl Parser {
         || PrologParser::new().map(Self::Prolog),
         || UiuaParser::new().map(Self::Uiua),
         || VerilogParser::new().map(Self::Verilog),
+        || VhdlParser::new().map(Self::Vhdl),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -219,6 +221,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Vhdl(parser) => Some(parser.lexer()),
             Self::Verilog(parser) => Some(parser.lexer()),
             Self::Uiua(parser) => Some(parser.lexer()),
             Self::Prolog(parser) => Some(parser.lexer()),
@@ -320,6 +323,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Vhdl(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Verilog(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Uiua(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Prolog(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -414,6 +418,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Vhdl(_parser) => VhdlParser::TOKENS.len(),
             Self::Verilog(_parser) => VerilogParser::TOKENS.len(),
             Self::Uiua(_parser) => UiuaParser::TOKENS.len(),
             Self::Prolog(_parser) => PrologParser::TOKENS.len(),

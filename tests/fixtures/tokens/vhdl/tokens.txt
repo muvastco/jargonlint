@@ -1,0 +1,14 @@
+Comment	-- zork comment
+Identifier	zork_ent
+Identifier	zork_in
+Identifier	bit
+Identifier	zork_out
+Identifier	bit
+Identifier	zork_arch
+Identifier	zork_ent
+Identifier	zork_sig
+Identifier	bit
+Identifier	zork_out
+Identifier	zork_in
+Identifier	false
+Quoted	\"zork text\"
