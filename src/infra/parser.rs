@@ -1,6 +1,7 @@
 use crate::infra::languages::{
-    ArboriumParser, DiffParser, DotParser, GitattributesParser, IniParser, JsonParser, KdlParser,
-    Lexer, RonParser, SshConfigParser, TextprotoParser, TomlParser, YamlParser,
+    ArboriumParser, DevicetreeParser, DiffParser, DotParser, GitattributesParser, IniParser,
+    JsonParser, KdlParser, Lexer, RonParser, SshConfigParser, TextprotoParser, TomlParser,
+    YamlParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -8,6 +9,7 @@ use crate::models::{SpanKind, SyntaxRules};
 #[derive(Debug)]
 pub enum Parser {
     Arborium(ArboriumParser),
+    Devicetree(Box<DevicetreeParser>),
     Diff(Box<DiffParser>),
     Dot(Box<DotParser>),
     Gitattributes(Box<GitattributesParser>),
@@ -34,6 +36,7 @@ impl Parser {
         || SshConfigParser::new().map(Self::SshConfig),
         || DiffParser::new().map(Self::Diff),
         || DotParser::new().map(Self::Dot),
+        || DevicetreeParser::new().map(Self::Devicetree),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -53,6 +56,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Devicetree(parser) => Some(parser.lexer()),
             Self::Dot(parser) => Some(parser.lexer()),
             Self::Diff(parser) => Some(parser.lexer()),
             Self::SshConfig(parser) => Some(parser.lexer()),
@@ -77,6 +81,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Devicetree(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Dot(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Diff(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::SshConfig(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -94,6 +99,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Devicetree(_parser) => DevicetreeParser::TOKENS.len(),
             Self::Dot(_parser) => DotParser::TOKENS.len(),
             Self::Diff(_parser) => DiffParser::TOKENS.len(),
             Self::SshConfig(_parser) => SshConfigParser::TOKENS.len(),

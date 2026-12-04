@@ -1,3 +1,4 @@
+mod devicetree_token;
 mod diff_token;
 mod dot_token;
 mod gitattributes_token;
@@ -10,6 +11,7 @@ mod textproto_token;
 mod toml_token;
 mod yaml_token;
 
+pub use devicetree_token::DevicetreeToken;
 pub use diff_token::DiffToken;
 pub use dot_token::DotToken;
 pub use gitattributes_token::GitattributesToken;

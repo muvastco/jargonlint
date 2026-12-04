@@ -45,10 +45,19 @@ impl Repo {
         name: &str,
         names: &BTreeMap<Box<str>, Box<str>>,
     ) -> Option<Str> {
-        let extension = relative.components().find_map(|part| {
-            let part = part.as_os_str().to_str()?;
-            self.names.get(part).or_else(|| names.get(part))
-        })?;
+        let mut glob = StrBuf::new();
+        if let Some(extension) = relative
+            .extension()
+            .and_then(|extension| extension.to_str())
+        {
+            let _written = write!(glob, "*.{extension}");
+        }
+        let glob = glob.take();
+        let extension = relative
+            .components()
+            .filter_map(|part| part.as_os_str().to_str())
+            .chain([glob.as_ref()])
+            .find_map(|part| self.names.get(part).or_else(|| names.get(part)))?;
         let mut out = StrBuf::new();
         let _written = write!(out, "{name}.{extension}");
         Some(out.take())

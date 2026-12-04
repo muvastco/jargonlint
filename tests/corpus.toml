@@ -1,4 +1,7 @@
 [names]
+"*.dts" = "devicetree"
+"*.dtsi" = "devicetree"
+"*.overlay" = "devicetree"
 ".gitattributes" = "gitattributes"
 
 [[repo]]

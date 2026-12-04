@@ -1,4 +1,5 @@
 mod arborium_parser;
+mod devicetree_parser;
 mod diff_parser;
 mod dot_parser;
 mod gitattributes_parser;
@@ -15,6 +16,7 @@ mod toml_parser;
 mod yaml_parser;
 
 pub use arborium_parser::ArboriumParser;
+pub use devicetree_parser::DevicetreeParser;
 pub use diff_parser::DiffParser;
 pub use dot_parser::DotParser;
 pub use gitattributes_parser::GitattributesParser;

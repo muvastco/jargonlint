@@ -1,0 +1,7 @@
+/dts-v1/;
+// zork comment
+/ {
+	zork_node: zork@0 {
+		zork-prop = "zork text";
+	};
+};
