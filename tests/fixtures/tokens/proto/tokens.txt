@@ -1,0 +1,20 @@
+Keyword	syntax
+Quoted	\"proto3\"
+Comment	// zork comment
+Keyword	package
+Identifier	zork_pkg
+Keyword	message
+Identifier	ZorkType
+Identifier	string
+Identifier	zork_field
+Identifier	string
+Identifier	zork_other
+Identifier	json_name
+Quoted	\"zork text\"
+Keyword	service
+Identifier	ZorkService
+Keyword	rpc
+Identifier	ZorkFn
+Identifier	ZorkType
+Keyword	returns
+Identifier	ZorkType

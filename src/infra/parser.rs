@@ -1,8 +1,8 @@
 use crate::infra::languages::{
     ArboriumParser, CmakeParser, DevicetreeParser, DiffParser, DockerfileParser, DotParser,
     GitattributesParser, GraphqlParser, IniParser, JsonParser, JustParser, KconfigParser,
-    KdlParser, Lexer, NginxParser, NinjaParser, RonParser, SshConfigParser, TextprotoParser,
-    TomlParser, YamlParser,
+    KdlParser, Lexer, NginxParser, NinjaParser, ProtoParser, RonParser, SshConfigParser,
+    TextprotoParser, TomlParser, YamlParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -24,6 +24,7 @@ pub enum Parser {
     Kdl(Box<KdlParser>),
     Nginx(Box<NginxParser>),
     Ninja(Box<NinjaParser>),
+    Proto(Box<ProtoParser>),
     Ron(Box<RonParser>),
     SshConfig(Box<SshConfigParser>),
     Textproto(Box<TextprotoParser>),
@@ -52,6 +53,7 @@ impl Parser {
         || JustParser::new().map(Self::Just),
         || DockerfileParser::new().map(Self::Dockerfile),
         || GraphqlParser::new().map(Self::Graphql),
+        || ProtoParser::new().map(Self::Proto),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -71,6 +73,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Proto(parser) => Some(parser.lexer()),
             Self::Graphql(parser) => Some(parser.lexer()),
             Self::Dockerfile(parser) => Some(parser.lexer()),
             Self::Just(parser) => Some(parser.lexer()),
@@ -103,6 +106,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Proto(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Graphql(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Dockerfile(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Just(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -128,6 +132,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Proto(_parser) => ProtoParser::TOKENS.len(),
             Self::Graphql(_parser) => GraphqlParser::TOKENS.len(),
             Self::Dockerfile(_parser) => DockerfileParser::TOKENS.len(),
             Self::Just(_parser) => JustParser::TOKENS.len(),

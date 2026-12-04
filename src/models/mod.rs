@@ -7,8 +7,8 @@ mod structs;
 pub use enums::{
     CmakeToken, Command, DevicetreeToken, DiffToken, DockerfileToken, DotToken, Format,
     GitattributesToken, GraphqlToken, IniToken, JsonToken, JustToken, KconfigToken, KdlToken,
-    NginxToken, NinjaToken, RonToken, SpanKind, SshConfigToken, TextprotoToken, TomlToken,
-    YamlToken,
+    NginxToken, NinjaToken, ProtoToken, RonToken, SpanKind, SshConfigToken, TextprotoToken,
+    TomlToken, YamlToken,
 };
 pub use errors::AppError;
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};
