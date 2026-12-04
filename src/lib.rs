@@ -14,9 +14,9 @@ pub use infra::{
     GraphqlParser, GroovyParser, HlslParser, IniParser, JavaParser, JsdocParser, JsonParser,
     JustParser, KconfigParser, KdlParser, KotlinParser, Lexeme, Lexer, LintCli, LintResponse, Log,
     NginxParser, NinjaParser, ObjcParser, OdinParser, Parser, ProtoParser, QueryParser,
-    RegexParser, RegoParser, Report, RonParser, Serialization, SolidityParser, SparqlParser,
-    SqlParser, SshConfigParser, StyxParser, TextprotoParser, ThriftParser, TomlParser, WitParser,
-    YamlParser, YuriParser, ZigParser,
+    RegexParser, RegoParser, Report, RonParser, ScalaParser, Serialization, SolidityParser,
+    SparqlParser, SqlParser, SshConfigParser, StyxParser, TextprotoParser, ThriftParser,
+    TomlParser, WitParser, YamlParser, YuriParser, ZigParser,
 };
 pub use models::{
     AppError, Builtin, CSharpToken, CToken, CapnpToken, CedarToken, CedarschemaToken, CmakeToken,
@@ -27,10 +27,10 @@ pub use models::{
     KdlToken, KotlinToken, LintRequest, NginxToken, NinjaToken, Num, ObjcToken, OdinToken, Output,
     Overrides, Paragraph, Parsers, Pattern, Problem, ProtoToken, PruneFilter, PruneRequest,
     PruneRules, QueryToken, Readability, RegexToken, Region, RegoToken, RonToken, Rules, RunError,
-    Sentence, Set, SolidityToken, Source, Span, SpanKind, SparqlToken, SqlToken, SshConfigToken,
-    Str, StrBuf, StyxToken, SyllableRules, Symbols, Syntax, SyntaxRules, Tally, TextRules,
-    TextprotoToken, ThriftToken, Tokenization, TomlToken, Traversal, UseKind, WitToken, Words,
-    YamlToken, YuriToken, ZigToken,
+    ScalaToken, Sentence, Set, SolidityToken, Source, Span, SpanKind, SparqlToken, SqlToken,
+    SshConfigToken, Str, StrBuf, StyxToken, SyllableRules, Symbols, Syntax, SyntaxRules, Tally,
+    TextRules, TextprotoToken, ThriftToken, Tokenization, TomlToken, Traversal, UseKind, WitToken,
+    Words, YamlToken, YuriToken, ZigToken,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};

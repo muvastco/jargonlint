@@ -10,8 +10,8 @@ pub use enums::{
     GitattributesToken, GlslToken, GoToken, GraphqlToken, GroovyToken, HlslToken, IniToken,
     JavaToken, JsdocToken, JsonToken, JustToken, KconfigToken, KdlToken, KotlinToken, NginxToken,
     NinjaToken, ObjcToken, OdinToken, ProtoToken, QueryToken, RegexToken, RegoToken, RonToken,
-    SolidityToken, SpanKind, SparqlToken, SqlToken, SshConfigToken, StyxToken, TextprotoToken,
-    ThriftToken, TomlToken, WitToken, YamlToken, YuriToken, ZigToken,
+    ScalaToken, SolidityToken, SpanKind, SparqlToken, SqlToken, SshConfigToken, StyxToken,
+    TextprotoToken, ThriftToken, TomlToken, WitToken, YamlToken, YuriToken, ZigToken,
 };
 pub use errors::AppError;
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};
