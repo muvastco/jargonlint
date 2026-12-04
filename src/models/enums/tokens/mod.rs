@@ -19,6 +19,7 @@ mod ssh_config_token;
 mod textproto_token;
 mod thrift_token;
 mod toml_token;
+mod wit_token;
 mod yaml_token;
 
 pub use capnp_token::CapnpToken;
@@ -42,4 +43,5 @@ pub use ssh_config_token::SshConfigToken;
 pub use textproto_token::TextprotoToken;
 pub use thrift_token::ThriftToken;
 pub use toml_token::TomlToken;
+pub use wit_token::WitToken;
 pub use yaml_token::YamlToken;

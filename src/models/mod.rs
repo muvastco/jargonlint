@@ -8,7 +8,7 @@ pub use enums::{
     CapnpToken, CmakeToken, Command, DevicetreeToken, DiffToken, DockerfileToken, DotToken, Format,
     GitattributesToken, GraphqlToken, IniToken, JsonToken, JustToken, KconfigToken, KdlToken,
     NginxToken, NinjaToken, ProtoToken, RonToken, SpanKind, SshConfigToken, TextprotoToken,
-    ThriftToken, TomlToken, YamlToken,
+    ThriftToken, TomlToken, WitToken, YamlToken,
 };
 pub use errors::AppError;
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};

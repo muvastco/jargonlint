@@ -2,7 +2,7 @@ use crate::infra::languages::{
     ArboriumParser, CapnpParser, CmakeParser, DevicetreeParser, DiffParser, DockerfileParser,
     DotParser, GitattributesParser, GraphqlParser, IniParser, JsonParser, JustParser,
     KconfigParser, KdlParser, Lexer, NginxParser, NinjaParser, ProtoParser, RonParser,
-    SshConfigParser, TextprotoParser, ThriftParser, TomlParser, YamlParser,
+    SshConfigParser, TextprotoParser, ThriftParser, TomlParser, WitParser, YamlParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -31,6 +31,7 @@ pub enum Parser {
     Textproto(Box<TextprotoParser>),
     Thrift(Box<ThriftParser>),
     Toml(Box<TomlParser>),
+    Wit(Box<WitParser>),
     Yaml(Box<YamlParser>),
 }
 
@@ -58,6 +59,7 @@ impl Parser {
         || ProtoParser::new().map(Self::Proto),
         || ThriftParser::new().map(Self::Thrift),
         || CapnpParser::new().map(Self::Capnp),
+        || WitParser::new().map(Self::Wit),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -77,6 +79,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Wit(parser) => Some(parser.lexer()),
             Self::Capnp(parser) => Some(parser.lexer()),
             Self::Thrift(parser) => Some(parser.lexer()),
             Self::Proto(parser) => Some(parser.lexer()),
@@ -112,6 +115,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Wit(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Capnp(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Thrift(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Proto(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -140,6 +144,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Wit(_parser) => WitParser::TOKENS.len(),
             Self::Capnp(_parser) => CapnpParser::TOKENS.len(),
             Self::Thrift(_parser) => ThriftParser::TOKENS.len(),
             Self::Proto(_parser) => ProtoParser::TOKENS.len(),

@@ -10,5 +10,5 @@ pub use tokens::{
     CapnpToken, CmakeToken, DevicetreeToken, DiffToken, DockerfileToken, DotToken,
     GitattributesToken, GraphqlToken, IniToken, JsonToken, JustToken, KconfigToken, KdlToken,
     NginxToken, NinjaToken, ProtoToken, RonToken, SshConfigToken, TextprotoToken, ThriftToken,
-    TomlToken, YamlToken,
+    TomlToken, WitToken, YamlToken,
 };

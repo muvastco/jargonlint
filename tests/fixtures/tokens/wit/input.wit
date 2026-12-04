@@ -1,0 +1,9 @@
+// zork comment
+package example:zork;
+
+interface zork-iface {
+  record zork-type {
+    zork-field: string,
+  }
+  zork-func: func(zork-param: string) -> zork-type;
+}
