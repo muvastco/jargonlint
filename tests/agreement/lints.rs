@@ -2,8 +2,8 @@ use core::cmp::Ordering;
 use core::fmt::Write as _;
 
 use jargonlint::{
-    FilePath, Hit, Lint, Parsers, Set, SettingsRepo, SpanKind, Str, StrBuf, SyllableRepo, Syntax,
-    Tokenization,
+    FilePath, Hit, Lint, Parsers, Set, SettingsRepo, Span, SpanKind, Str, StrBuf, SyllableRepo,
+    Syntax, Tokenization,
 };
 
 use super::{Divergence, Divergences, Miss};
@@ -83,21 +83,12 @@ pub fn shared(mine: &[Hit<'_>], theirs: &[Hit<'_>]) -> usize {
     same
 }
 
-pub fn where_is(path: &str, line: usize) -> Str {
-    let mut out = StrBuf::new();
-    let _written = write!(out, "{path}:{line}");
-    out.take()
-}
-
-pub fn word_kinds<'text>(
+pub fn span_words<'text>(
     lint: &'text Lint,
-    path: &str,
     text: &'text str,
+    spans: &[Span],
 ) -> Vec<(usize, &'text str, Option<SpanKind>)> {
-    let spans = lint
-        .parsers
-        .spans(&FilePath::from(path), text, &lint.rules.syntax);
-    let mut rest = spans.as_slice();
+    let mut rest = spans;
     let mut found = Vec::new();
     for (line, number) in text.lines().zip(lint.rules.text.first_line..) {
         for (_col, piece) in Tokenization::words(&lint.rules.text, line) {
@@ -115,4 +106,21 @@ pub fn word_kinds<'text>(
         }
     }
     found
+}
+
+pub fn where_is(path: &str, line: usize) -> Str {
+    let mut out = StrBuf::new();
+    let _written = write!(out, "{path}:{line}");
+    out.take()
+}
+
+pub fn word_kinds<'text>(
+    lint: &'text Lint,
+    path: &str,
+    text: &'text str,
+) -> Vec<(usize, &'text str, Option<SpanKind>)> {
+    let spans = lint
+        .parsers
+        .spans(&FilePath::from(path), text, &lint.rules.syntax);
+    span_words(lint, text, &spans)
 }

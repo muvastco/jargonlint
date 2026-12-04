@@ -16,9 +16,10 @@ use std::time::Instant;
 
 use jargonlint::{ArboriumParser, FilePath, Lint, Parsers, Str, StrBuf};
 
-use crate::agreement::{Score, lints, name, proven};
+use crate::agreement::{Score, fluent_spans, lints, name, proven};
 
 const CRASHES: [&str; 2] = ["php", "tlaplus"];
+const FLUENT: &str = "fluent";
 const HELD_OUT: u64 = 5;
 const MAX_BYTES: u64 = 1 << 20;
 const MAX_FILES: usize = 2000;
@@ -271,25 +272,34 @@ fn run() -> Option<bool> {
             row.skipped += 1;
             continue;
         }
-        if !ArboriumParser::for_language(language)?.clean(&text)? {
+        let ast = language == FLUENT;
+        if !ast && !ArboriumParser::for_language(language)?.clean(&text)? {
             row.skipped += 1;
             continue;
         }
         row.files += 1;
         let [ours, oracle] = &lints;
-        for (lint, time) in [(ours, &mut row.ours), (oracle, &mut row.oracle)] {
-            let start = Instant::now();
-            let _spans =
-                lint.parsers
-                    .spans(&FilePath::from(shown.as_ref()), &text, &lint.rules.syntax);
-            *time += start.elapsed();
-        }
+        let path = FilePath::from(shown.as_ref());
+        let ours_start = Instant::now();
+        let _spans = ours.parsers.spans(&path, &text, &ours.rules.syntax);
+        row.ours += ours_start.elapsed();
+        let start = Instant::now();
+        let theirs = if ast {
+            fluent_spans(&text)
+        } else {
+            oracle.parsers.spans(&path, &text, &oracle.rules.syntax)
+        };
+        row.oracle += start.elapsed();
         let score = if hash.is_multiple_of(HELD_OUT) {
             &mut row.held
         } else {
             &mut row.train
         };
-        score.add([ours, oracle], shown, &text, &proven(language)?);
+        if ast {
+            score.add_spans(ours, shown, &text, &theirs);
+        } else {
+            score.add([ours, oracle], shown, &text, &proven(language)?);
+        }
     }
     report(&rows, &lints, only).ok()
 }

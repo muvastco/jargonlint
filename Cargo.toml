@@ -182,6 +182,7 @@ lang-zsh = ["arborium/lang-zsh"]
 
 [dev-dependencies]
 criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
+fluent-syntax = "0.12.0"
 googletest = { version = "0.14.4", features = ["proptest"] }
 proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
 proptest = { version = "1.12.0", default-features = false, features = ["std"] }

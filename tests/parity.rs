@@ -6,7 +6,7 @@ use std::path::Path;
 use googletest::prelude::*;
 use jargonlint::{FilePath, Parsers, Str};
 
-use crate::agreement::{Score, lints, proven};
+use crate::agreement::{Score, fluent_spans, lints, proven};
 
 #[gtest]
 fn each_fixture_agrees_with_the_oracle() -> Result<()> {
@@ -20,7 +20,11 @@ fn each_fixture_agrees_with_the_oracle() -> Result<()> {
         let language = Parsers::language(&FilePath::from(name), &[], &ours.rules.syntax);
         let proven = proven(language.map_or("", |found| found)).or_fail()?;
         let mut score = Score::default();
-        score.add([ours, oracle], name, &text, &proven);
+        if language == Some("fluent") {
+            score.add_spans(ours, name, &text, &fluent_spans(&text));
+        } else {
+            score.add([ours, oracle], name, &text, &proven);
+        }
         if !score.passes() {
             failed.push(Str::from(Path::new(name).as_os_str().to_str().or_fail()?));
         }

@@ -1,0 +1,15 @@
+Comment	# zork comment
+Identifier	zork-message
+Identifier	zork_variable
+Quoted	= zork text {
+Quoted	}\n
+Identifier	zork-attribute
+Quoted	= zork attribute\n
+Identifier	zork-term
+Identifier	zork_count
+Quoted	[one] zork one\n
+Identifier	one
+Quoted	*[other] zork other\n
+Identifier	other
+Quoted	= {
+Quoted	}\n

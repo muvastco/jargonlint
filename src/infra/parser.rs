@@ -3,10 +3,10 @@ use crate::infra::languages::{
     CSharpParser, CapnpParser, CedarParser, CedarschemaParser, ClojureParser, CmakeParser,
     CommonlispParser, CppParser, CssParser, DParser, DartParser, DevicetreeParser, DiffParser,
     DockerfileParser, DotParser, ElispParser, ElixirParser, ElmParser, ErlangParser, FishParser,
-    GitattributesParser, GleamParser, GlslParser, GoParser, GraphqlParser, GroovyParser,
-    HaskellParser, HclParser, HlslParser, HtmlParser, IdrisParser, IniParser, JavaParser,
-    JavascriptParser, Jinja2Parser, JqParser, JsdocParser, JsonParser, JuliaParser, JustParser,
-    KconfigParser, KdlParser, KotlinParser, LeanParser, Lexer, LuaParser, MatlabParser,
+    FluentParser, GitattributesParser, GleamParser, GlslParser, GoParser, GraphqlParser,
+    GroovyParser, HaskellParser, HclParser, HlslParser, HtmlParser, IdrisParser, IniParser,
+    JavaParser, JavascriptParser, Jinja2Parser, JqParser, JsdocParser, JsonParser, JuliaParser,
+    JustParser, KconfigParser, KdlParser, KotlinParser, LeanParser, Lexer, LuaParser, MatlabParser,
     NginxParser, NinjaParser, ObjcParser, OcamlParser, OdinParser, OwnParser, PhpParser,
     PostscriptParser, PowershellParser, PrologParser, ProtoParser, PythonParser, QueryParser,
     RParser, RegexParser, RegoParser, RescriptParser, RonParser, RubyParser, RustParser,
@@ -130,6 +130,7 @@ impl Parser {
         || PhpParser::new().map(|parser| Self::Own(parser)),
         || VueParser::new().map(|parser| Self::Own(parser)),
         || SvelteParser::new().map(|parser| Self::Own(parser)),
+        || FluentParser::new().map(|parser| Self::Own(parser)),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {

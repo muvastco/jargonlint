@@ -1,8 +1,8 @@
 use std::collections::BTreeMap;
 
-use jargonlint::{FilePath, Lint, Set, SpanKind, Str};
+use jargonlint::{FilePath, Lint, Set, Span, SpanKind, Str};
 
-use super::{shared, where_is, word_kinds};
+use super::{shared, span_words, where_is, word_kinds};
 
 pub type Miss = (Str, Option<SpanKind>, Option<SpanKind>);
 
@@ -18,6 +18,40 @@ pub struct Score {
 impl Score {
     pub fn add(&mut self, lints: [&Lint; 2], path: &str, text: &str, proven: &Set<Miss>) {
         let [ours, oracle] = lints.map(|lint| word_kinds(lint, path, text));
+        self.compare(path, ours, oracle, proven);
+        let [mut mine, mut theirs] = lints.map(|lint| lint.check(FilePath::from(path), text).hits);
+        mine.sort();
+        theirs.sort();
+        let same = shared(&mine, &theirs);
+        self.same_hits += same;
+        self.hits += mine.len() + theirs.len() - same;
+    }
+
+    pub fn add_spans(&mut self, lint: &Lint, path: &str, text: &str, spans: &[Span]) {
+        let ours = word_kinds(lint, path, text);
+        let oracle = span_words(lint, text, spans);
+        let checked = |kind: Option<SpanKind>| kind.filter(|kind| lint.syntax.check.contains(kind));
+        for ((_line, _word, mine), (_at, _same, theirs)) in ours.iter().zip(&oracle) {
+            match (checked(*mine), checked(*theirs)) {
+                (Some(one), Some(two)) if one == two => {
+                    self.same_hits += 1;
+                    self.hits += 1;
+                }
+                (Some(_one), Some(_two)) => self.hits += 2,
+                (Some(_one), None) | (None, Some(_one)) => self.hits += 1,
+                (None, None) => {}
+            }
+        }
+        self.compare(path, ours, oracle, &Set::new());
+    }
+
+    fn compare(
+        &mut self,
+        path: &str,
+        ours: Vec<(usize, &str, Option<SpanKind>)>,
+        oracle: Vec<(usize, &str, Option<SpanKind>)>,
+        proven: &Set<Miss>,
+    ) {
         for ((line, word, mine), (_line, _word, theirs)) in ours.into_iter().zip(oracle) {
             self.words += 1;
             let key = (Str::lowercase(word), mine, theirs);
@@ -31,12 +65,6 @@ impl Score {
                 .or_insert_with(|| (0, where_is(path, line)));
             entry.0 += 1;
         }
-        let [mut mine, mut theirs] = lints.map(|lint| lint.check(FilePath::from(path), text).hits);
-        mine.sort();
-        theirs.sort();
-        let same = shared(&mine, &theirs);
-        self.same_hits += same;
-        self.hits += mine.len() + theirs.len() - same;
     }
 
     pub const fn hit_hundredths(&self) -> Option<usize> {
