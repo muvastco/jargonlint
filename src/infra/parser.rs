@@ -1,10 +1,10 @@
 use crate::infra::languages::{
-    ArboriumParser, CParser, CapnpParser, CedarParser, CedarschemaParser, CmakeParser, CppParser,
-    DevicetreeParser, DiffParser, DockerfileParser, DotParser, GitattributesParser, GraphqlParser,
-    IniParser, JsdocParser, JsonParser, JustParser, KconfigParser, KdlParser, Lexer, NginxParser,
-    NinjaParser, ObjcParser, ProtoParser, QueryParser, RegexParser, RegoParser, RonParser,
-    SparqlParser, SqlParser, SshConfigParser, StyxParser, TextprotoParser, ThriftParser,
-    TomlParser, WitParser, YamlParser, YuriParser,
+    ArboriumParser, CParser, CSharpParser, CapnpParser, CedarParser, CedarschemaParser,
+    CmakeParser, CppParser, DevicetreeParser, DiffParser, DockerfileParser, DotParser,
+    GitattributesParser, GraphqlParser, IniParser, JsdocParser, JsonParser, JustParser,
+    KconfigParser, KdlParser, Lexer, NginxParser, NinjaParser, ObjcParser, ProtoParser,
+    QueryParser, RegexParser, RegoParser, RonParser, SparqlParser, SqlParser, SshConfigParser,
+    StyxParser, TextprotoParser, ThriftParser, TomlParser, WitParser, YamlParser, YuriParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -13,6 +13,7 @@ use crate::models::{SpanKind, SyntaxRules};
 pub enum Parser {
     Arborium(ArboriumParser),
     CLang(Box<CParser>),
+    CSharp(Box<CSharpParser>),
     Capnp(Box<CapnpParser>),
     Cedar(Box<CedarParser>),
     Cedarschema(Box<CedarschemaParser>),
@@ -88,6 +89,7 @@ impl Parser {
         || CParser::new().map(Self::CLang),
         || CppParser::new().map(Self::Cpp),
         || ObjcParser::new().map(Self::Objc),
+        || CSharpParser::new().map(Self::CSharp),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -107,6 +109,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::CSharp(parser) => Some(parser.lexer()),
             Self::Objc(parser) => Some(parser.lexer()),
             Self::Cpp(parser) => Some(parser.lexer()),
             Self::CLang(parser) => Some(parser.lexer()),
@@ -156,6 +159,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::CSharp(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Objc(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Cpp(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::CLang(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -198,6 +202,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::CSharp(_parser) => CSharpParser::TOKENS.len(),
             Self::Objc(_parser) => ObjcParser::TOKENS.len(),
             Self::Cpp(_parser) => CppParser::TOKENS.len(),
             Self::CLang(_parser) => CParser::TOKENS.len(),

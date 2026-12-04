@@ -1,5 +1,6 @@
 mod arborium_parser;
 mod c_parser;
+mod c_sharp_parser;
 mod capnp_parser;
 mod cedar_parser;
 mod cedarschema_parser;
@@ -41,6 +42,7 @@ mod yuri_parser;
 
 pub use arborium_parser::ArboriumParser;
 pub use c_parser::CParser;
+pub use c_sharp_parser::CSharpParser;
 pub use capnp_parser::CapnpParser;
 pub use cedar_parser::CedarParser;
 pub use cedarschema_parser::CedarschemaParser;
