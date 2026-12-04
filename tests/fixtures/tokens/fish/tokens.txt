@@ -1,0 +1,9 @@
+Comment	# zork comment
+Keyword	function
+Identifier	zork_function
+Identifier	set
+Identifier	zork_local
+Quoted	\"zork string\"
+Identifier	echo
+Identifier	$argv
+Keyword	end

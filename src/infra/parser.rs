@@ -1,12 +1,12 @@
 use crate::infra::languages::{
     ArboriumParser, BashParser, CParser, CSharpParser, CapnpParser, CedarParser, CedarschemaParser,
     CmakeParser, CppParser, DParser, DartParser, DevicetreeParser, DiffParser, DockerfileParser,
-    DotParser, GitattributesParser, GlslParser, GoParser, GraphqlParser, GroovyParser, HlslParser,
-    IniParser, JavaParser, JavascriptParser, JsdocParser, JsonParser, JustParser, KconfigParser,
-    KdlParser, KotlinParser, Lexer, LuaParser, NginxParser, NinjaParser, ObjcParser, OdinParser,
-    ProtoParser, PythonParser, QueryParser, RegexParser, RegoParser, RonParser, RustParser,
-    ScalaParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser,
-    StyxParser, SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser,
+    DotParser, FishParser, GitattributesParser, GlslParser, GoParser, GraphqlParser, GroovyParser,
+    HlslParser, IniParser, JavaParser, JavascriptParser, JsdocParser, JsonParser, JustParser,
+    KconfigParser, KdlParser, KotlinParser, Lexer, LuaParser, NginxParser, NinjaParser, ObjcParser,
+    OdinParser, ProtoParser, PythonParser, QueryParser, RegexParser, RegoParser, RonParser,
+    RustParser, ScalaParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser,
+    StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser,
     TypescriptParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
@@ -29,6 +29,7 @@ pub enum Parser {
     Diff(Box<DiffParser>),
     Dockerfile(Box<DockerfileParser>),
     Dot(Box<DotParser>),
+    Fish(Box<FishParser>),
     Gitattributes(Box<GitattributesParser>),
     Glsl(Box<GlslParser>),
     Go(Box<GoParser>),
@@ -137,6 +138,7 @@ impl Parser {
         || LuaParser::new().map(Self::Lua),
         || BashParser::new().map(Self::Bash),
         || ZshParser::new().map(Self::Zsh),
+        || FishParser::new().map(Self::Fish),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -156,6 +158,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Fish(parser) => Some(parser.lexer()),
             Self::Zsh(parser) => Some(parser.lexer()),
             Self::Bash(parser) => Some(parser.lexer()),
             Self::Lua(parser) => Some(parser.lexer()),
@@ -228,6 +231,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Fish(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Zsh(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Bash(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Lua(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -293,6 +297,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Fish(_parser) => FishParser::TOKENS.len(),
             Self::Zsh(_parser) => ZshParser::TOKENS.len(),
             Self::Bash(_parser) => BashParser::TOKENS.len(),
             Self::Lua(_parser) => LuaParser::TOKENS.len(),
