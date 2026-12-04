@@ -11,7 +11,7 @@ pub use enums::{
     JavaToken, JsdocToken, JsonToken, JustToken, KconfigToken, KdlToken, KotlinToken, NginxToken,
     NinjaToken, ObjcToken, OdinToken, ProtoToken, QueryToken, RegexToken, RegoToken, RonToken,
     ScalaToken, SolidityToken, SpanKind, SparqlToken, SqlToken, SshConfigToken, StyxToken,
-    TextprotoToken, ThriftToken, TomlToken, WitToken, YamlToken, YuriToken, ZigToken,
+    SwiftToken, TextprotoToken, ThriftToken, TomlToken, WitToken, YamlToken, YuriToken, ZigToken,
 };
 pub use errors::AppError;
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};

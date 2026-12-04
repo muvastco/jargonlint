@@ -30,6 +30,16 @@ impl<'run> Scan<'run> {
         let mut next_open = None;
         while at < limit {
             let rest = self.text.get(at..)?;
+            if let Some(interpolate) = &region.interpolate
+                && let Some((_open, close)) = &self.lexer.braces
+                && rest.starts_with(interpolate.as_ref())
+            {
+                let inner = at + interpolate.len();
+                let used = self.lex(inner, true);
+                holes.push((inner, used));
+                at = (used + close.len()).min(self.text.len());
+                continue;
+            }
             if let Some(escape) = &region.escape
                 && rest.starts_with(escape.as_ref())
             {
@@ -44,16 +54,6 @@ impl<'run> Scan<'run> {
                     None => return Some((at, at + close.len())),
                 }
                 at += close.len();
-                continue;
-            }
-            if let Some(interpolate) = &region.interpolate
-                && let Some((_open, close)) = &self.lexer.braces
-                && rest.starts_with(interpolate.as_ref())
-            {
-                let inner = at + interpolate.len();
-                let used = self.lex(inner, true);
-                holes.push((inner, used));
-                at = (used + close.len()).min(self.text.len());
                 continue;
             }
             if region.nest && self.opens_at(region, at, &mut next_open) {

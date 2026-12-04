@@ -1,0 +1,20 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+braces = ["(", ")"]
+keywords = ["actor", "any", "as", "associatedtype", "async", "await", "borrowing", "break", "case", "catch", "class", "consuming", "continue", "convenience", "default", "deinit", "didSet", "distributed", "do", "dynamic", "each", "else", "enum", "extension", "fallthrough", "false", "fileprivate", "final", "for", "func", "get", "guard", "if", "import", "in", "indirect", "infix", "inout", "internal", "is", "let", "macro", "mutating", "nil", "nonisolated", "nonmutating", "open", "operator", "optional", "override", "package", "postfix", "precedencegroup", "prefix", "private", "protocol", "public", "repeat", "required", "rethrows", "return", "set", "some", "static", "struct", "subscript", "switch", "throw", "throws", "true", "try", "typealias", "unowned", "var", "weak", "where", "while", "willSet", "yield"]
+regions = [
+    { open = '\A\x23!.*' },
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "Comment", nest = true },
+    { open = '(\x23+)"""', close = '"""${1}', token = "Quoted" },
+    { open = '(\x23+)"', close = '"${1}', token = "Quoted" },
+    { open = '"""', close = '"""', escape = '\', token = "Quoted", interpolate = '\(' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '\(' },
+    { open = '\x23(?:if|elseif|else|endif|sourceLocation|warning|error)\b' },
+    { open = '\x23(\w+)', groups = ["Identifier"] },
+    { open = '[(,][ \t]*(actor|any|as|associatedtype|async|await|borrowing|break|catch|class|consuming|continue|convenience|deinit|didSet|distributed|do|dynamic|each|else|enum|extension|fallthrough|fileprivate|final|for|func|get|guard|if|import|in|indirect|infix|inout|internal|is|let|macro|mutating|nonisolated|nonmutating|open|operator|optional|override|package|postfix|precedencegroup|prefix|private|protocol|public|repeat|required|rethrows|return|set|some|static|struct|subscript|switch|throw|throws|try|typealias|unowned|var|weak|where|while|willSet|yield)[ \t]+()[A-Za-z_]\w*[ \t]*:', groups = ["Identifier", "Identifier"] },
+    { open = '\b(actor|any|as|associatedtype|async|await|borrowing|break|catch|class|consuming|continue|convenience|deinit|didSet|distributed|do|dynamic|each|else|enum|extension|fallthrough|fileprivate|final|for|func|get|guard|if|import|in|indirect|infix|inout|internal|is|let|macro|mutating|nonisolated|nonmutating|open|operator|optional|override|package|postfix|precedencegroup|prefix|private|protocol|public|repeat|required|rethrows|return|set|some|static|struct|subscript|switch|throw|throws|try|typealias|unowned|var|weak|where|while|willSet|yield)[ \t]*():', groups = ["Identifier", "Identifier"] },
+    { open = '`[^`\n]*`', token = "Identifier" },
+    { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*' },
+]
