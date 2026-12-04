@@ -1,10 +1,10 @@
 use crate::infra::languages::{
     ArboriumParser, AwkParser, BashParser, BatchParser, CParser, CSharpParser, CapnpParser,
-    CedarParser, CedarschemaParser, CmakeParser, CppParser, DParser, DartParser, DevicetreeParser,
-    DiffParser, DockerfileParser, DotParser, ElixirParser, ErlangParser, FishParser,
-    GitattributesParser, GleamParser, GlslParser, GoParser, GraphqlParser, GroovyParser,
-    HlslParser, IniParser, JavaParser, JavascriptParser, JqParser, JsdocParser, JsonParser,
-    JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser, Lexer, LuaParser,
+    CedarParser, CedarschemaParser, CmakeParser, CommonlispParser, CppParser, DParser, DartParser,
+    DevicetreeParser, DiffParser, DockerfileParser, DotParser, ElixirParser, ErlangParser,
+    FishParser, GitattributesParser, GleamParser, GlslParser, GoParser, GraphqlParser,
+    GroovyParser, HlslParser, IniParser, JavaParser, JavascriptParser, JqParser, JsdocParser,
+    JsonParser, JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser, Lexer, LuaParser,
     MatlabParser, NginxParser, NinjaParser, ObjcParser, OdinParser, PowershellParser, ProtoParser,
     PythonParser, QueryParser, RParser, RegexParser, RegoParser, RonParser, RubyParser, RustParser,
     ScalaParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser,
@@ -26,6 +26,7 @@ pub enum Parser {
     Cedar(Box<CedarParser>),
     Cedarschema(Box<CedarschemaParser>),
     Cmake(Box<CmakeParser>),
+    Commonlisp(Box<CommonlispParser>),
     Cpp(Box<CppParser>),
     DLang(Box<DParser>),
     Dart(Box<DartParser>),
@@ -165,6 +166,7 @@ impl Parser {
         || RubyParser::new().map(Self::Ruby),
         || JqParser::new().map(Self::Jq),
         || VimParser::new().map(Self::Vim),
+        || CommonlispParser::new().map(Self::Commonlisp),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -184,6 +186,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Commonlisp(parser) => Some(parser.lexer()),
             Self::Vim(parser) => Some(parser.lexer()),
             Self::Jq(parser) => Some(parser.lexer()),
             Self::Ruby(parser) => Some(parser.lexer()),
@@ -269,6 +272,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Commonlisp(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Vim(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Jq(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Ruby(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -347,6 +351,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Commonlisp(_parser) => CommonlispParser::TOKENS.len(),
             Self::Vim(_parser) => VimParser::TOKENS.len(),
             Self::Jq(_parser) => JqParser::TOKENS.len(),
             Self::Ruby(_parser) => RubyParser::TOKENS.len(),
