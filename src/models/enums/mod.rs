@@ -13,5 +13,6 @@ pub use tokens::{
     JsdocToken, JsonToken, JustToken, KconfigToken, KdlToken, KotlinToken, NginxToken, NinjaToken,
     ObjcToken, OdinToken, ProtoToken, QueryToken, RegexToken, RegoToken, RonToken, RustToken,
     ScalaToken, SolidityToken, SparqlToken, SqlToken, SshConfigToken, StyxToken, SwiftToken,
-    TextprotoToken, ThriftToken, TomlToken, WitToken, YamlToken, YuriToken, ZigToken,
+    TextprotoToken, ThriftToken, TomlToken, TypescriptToken, WitToken, YamlToken, YuriToken,
+    ZigToken,
 };
