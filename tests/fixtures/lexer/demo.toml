@@ -13,4 +13,7 @@ regions = [
     { open = '(?m)^block:', indent = true, token = "string" },
     { open = '\b[0-9][0-9a-z_.]*', token = "number" },
     { open = '@(\w+)', groups = ["identifier"] },
+    { open = '\[(\w+)', close = ']', groups = ["keyword"], token = "string" },
+    { open = '\$\{(\w+) ', groups = ["keyword"], words = "raw" },
+    { open = '(?m)^(\w+) := [^\n$]*(\$)', close = "\n", escape = '\', groups = ["identifier"], words = "number" },
 ]

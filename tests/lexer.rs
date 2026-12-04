@@ -102,6 +102,18 @@ fn groups_take_their_own_token() -> Result<()> {
 }
 
 #[gtest]
+fn groups_win_over_the_fill() -> Result<()> {
+    verify_that!(
+        lexemes("[k v] x")?,
+        elements_are![
+            eq(&pair("[k v]", "string")),
+            eq(&pair("k", "keyword")),
+            eq(&pair("x", "identifier")),
+        ]
+    )
+}
+
+#[gtest]
 fn holes_name_words_in_the_body() -> Result<()> {
     verify_that!(
         lexemes("'x %(name) y'")?,
@@ -151,6 +163,19 @@ fn keywords_after_a_member_are_names() -> Result<()> {
 }
 
 #[gtest]
+fn line_bodies_lex_their_words_from_the_spare_group() -> Result<()> {
+    verify_that!(
+        lexemes("v := x $y \\\n z\nw")?,
+        elements_are![
+            eq(&pair("$y", "number")),
+            eq(&pair("z", "number")),
+            eq(&pair("v", "identifier")),
+            eq(&pair("w", "identifier")),
+        ]
+    )
+}
+
+#[gtest]
 fn line_comments_end_at_the_newline() -> Result<()> {
     verify_that!(
         lexemes("a # note\nb")?,
@@ -175,6 +200,20 @@ fn numbers_are_one_token() -> Result<()> {
     verify_that!(
         lexemes("x1 12ab")?,
         elements_are![eq(&pair("x1", "identifier")), eq(&pair("12ab", "number"))]
+    )
+}
+
+#[gtest]
+fn word_bodies_take_the_region_word_token() -> Result<()> {
+    verify_that!(
+        lexemes("${f a {b} c} d")?,
+        elements_are![
+            eq(&pair("a", "raw")),
+            eq(&pair("b", "raw")),
+            eq(&pair("c", "raw")),
+            eq(&pair("f", "keyword")),
+            eq(&pair("d", "identifier")),
+        ]
     )
 }
 

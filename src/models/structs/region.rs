@@ -14,4 +14,5 @@ pub struct Region {
     pub nest: bool,
     pub open: Pattern,
     pub token: Option<usize>,
+    pub words: Option<usize>,
 }

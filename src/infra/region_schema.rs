@@ -23,6 +23,7 @@ pub(crate) struct RegionSchema {
     nest: bool,
     open: PatternSchema,
     token: Option<Box<str>>,
+    words: Option<Box<str>>,
 }
 
 impl RegionSchema {
@@ -51,6 +52,7 @@ impl RegionSchema {
             nest: self.nest,
             open: self.open.into_pattern(),
             token: lookup(self.token)?,
+            words: lookup(self.words)?,
         })
     }
 }

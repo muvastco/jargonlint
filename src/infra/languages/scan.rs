@@ -1,3 +1,4 @@
+use core::mem;
 use core::num::NonZeroUsize;
 
 use crate::infra::languages::{Lexeme, Lexer};
@@ -5,6 +6,8 @@ use crate::models::{Pattern, Region, StrBuf, SyntaxRules};
 
 #[derive(Debug)]
 pub(crate) struct Scan<'run> {
+    gap: Option<usize>,
+    stop: Option<(&'run str, Option<&'run str>)>,
     lexer: &'run Lexer,
     member: &'run str,
     newline: &'run str,
@@ -77,6 +80,17 @@ impl<'run> Scan<'run> {
         let mut at = from;
         while at < to {
             let rest = self.text.get(at..)?;
+            if let Some((until, escape)) = self.stop {
+                if let Some(escape) = escape
+                    && rest.starts_with(escape)
+                {
+                    at = self.next_char(at + escape.len());
+                    continue;
+                }
+                if rest.starts_with(until) {
+                    return Some(at);
+                }
+            }
             match (
                 rest.starts_with(close.as_ref()),
                 rest.starts_with(open.as_ref()),
@@ -98,6 +112,18 @@ impl<'run> Scan<'run> {
             && start < end
         {
             self.out.push(Lexeme::Token { start, end, index });
+        }
+    }
+
+    fn emit_groups(&mut self, region: &Region, groups: &[Option<(usize, usize)>]) {
+        for (&token, group) in region
+            .groups
+            .iter()
+            .zip(groups.iter().skip(NonZeroUsize::MIN.get()))
+        {
+            if let Some((from, to)) = *group {
+                self.emit(from, to, Some(token));
+            }
         }
     }
 
@@ -184,6 +210,8 @@ impl<'run> Scan<'run> {
 
     pub(crate) fn new(lexer: &'run Lexer, text: &'run str, rules: &'run SyntaxRules) -> Self {
         Self {
+            gap: None,
+            stop: None,
             lexer,
             member: lexer
                 .member
@@ -231,6 +259,23 @@ impl<'run> Scan<'run> {
         let Some(&Some((_start, open_end))) = groups.first() else {
             return self.next_char(start);
         };
+        if let Some(words) = region.words
+            && let Some((_open, close)) = &self.lexer.braces
+        {
+            let until = (!region.close.is_empty())
+                .then(|| (region.close.as_ref(), region.escape.as_deref()));
+            let outer = (self.gap.replace(words), mem::replace(&mut self.stop, until));
+            let from = groups
+                .get(region.groups.len() + NonZeroUsize::MIN.get())
+                .copied()
+                .flatten()
+                .map_or(open_end, |(from, _to)| from);
+            let used = self.lex(from, true);
+            (self.gap, self.stop) = outer;
+            self.emit_groups(region, &groups);
+            let skip = until.map_or(close.len(), |(until, _escape)| until.len());
+            return (used + skip).min(self.text.len());
+        }
         let mut holes = Vec::new();
         let (body_end, end) = if region.indent {
             let limit = self.indent_end(start, open_end);
@@ -254,15 +299,6 @@ impl<'run> Scan<'run> {
                 None => return open_end,
             }
         };
-        for (&token, group) in region
-            .groups
-            .iter()
-            .zip(groups.iter().skip(NonZeroUsize::MIN.get()))
-        {
-            if let Some((from, to)) = *group {
-                self.emit(from, to, Some(token));
-            }
-        }
         let (fill_start, fill_end) = match groups.get(NonZeroUsize::MIN.get()) {
             Some(&Some(group)) if region.close.is_empty() && !region.indent => group,
             Some(_) | None => (start, end),
@@ -279,6 +315,7 @@ impl<'run> Scan<'run> {
                 self.emit(fill_start + hole_from, fill_start + hole_to, region.hole);
             }
         }
+        self.emit_groups(region, &groups);
         if let Some(language) = &region.embed {
             self.out.push(Lexeme::Embed {
                 start: open_end,
@@ -303,10 +340,10 @@ impl<'run> Scan<'run> {
                 && gap
                     .get(..start)
                     .is_some_and(|before| before.ends_with(self.member));
-            let index = if !member && self.lexer.keywords.contains(word) {
-                self.lexer.keyword
-            } else {
-                self.lexer.identifier
+            let index = match self.gap {
+                _ if !member && self.lexer.keywords.contains(word) => self.lexer.keyword,
+                Some(token) => token,
+                None => self.lexer.identifier,
             };
             self.emit(from + start, from + start + word.len(), Some(index));
         }
