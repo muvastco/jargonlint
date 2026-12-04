@@ -12,7 +12,7 @@ pub use tokens::{
     GlslToken, GoToken, GraphqlToken, GroovyToken, HlslToken, IniToken, JavaToken, JavascriptToken,
     JsdocToken, JsonToken, JustToken, KconfigToken, KdlToken, KotlinToken, NginxToken, NinjaToken,
     ObjcToken, OdinToken, ProtoToken, PythonToken, QueryToken, RegexToken, RegoToken, RonToken,
-    RustToken, ScalaToken, SolidityToken, SparqlToken, SqlToken, SshConfigToken, StyxToken,
-    SwiftToken, TextprotoToken, ThriftToken, TomlToken, TsxToken, TypescriptToken, WitToken,
-    YamlToken, YuriToken, ZigToken,
+    RustToken, ScalaToken, SolidityToken, SparqlToken, SqlToken, SshConfigToken, StarlarkToken,
+    StyxToken, SwiftToken, TextprotoToken, ThriftToken, TomlToken, TsxToken, TypescriptToken,
+    WitToken, YamlToken, YuriToken, ZigToken,
 };

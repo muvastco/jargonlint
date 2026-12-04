@@ -79,9 +79,9 @@ pub use languages::{
     IniParser, JavaParser, JavascriptParser, JsdocParser, JsonParser, JustParser, KconfigParser,
     KdlParser, KotlinParser, Lexeme, Lexer, NginxParser, NinjaParser, ObjcParser, OdinParser,
     ProtoParser, PythonParser, QueryParser, RegexParser, RegoParser, RonParser, RustParser,
-    ScalaParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StyxParser, SwiftParser,
-    TextprotoParser, ThriftParser, TomlParser, TsxParser, TypescriptParser, WitParser, YamlParser,
-    YuriParser, ZigParser,
+    ScalaParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser,
+    StyxParser, SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser,
+    TypescriptParser, WitParser, YamlParser, YuriParser, ZigParser,
 };
 pub use lint_cli::LintCli;
 pub use lint_response::LintResponse;

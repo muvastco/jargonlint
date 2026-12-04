@@ -5,9 +5,9 @@ use crate::infra::languages::{
     IniParser, JavaParser, JavascriptParser, JsdocParser, JsonParser, JustParser, KconfigParser,
     KdlParser, KotlinParser, Lexer, NginxParser, NinjaParser, ObjcParser, OdinParser, ProtoParser,
     PythonParser, QueryParser, RegexParser, RegoParser, RonParser, RustParser, ScalaParser,
-    SolidityParser, SparqlParser, SqlParser, SshConfigParser, StyxParser, SwiftParser,
-    TextprotoParser, ThriftParser, TomlParser, TsxParser, TypescriptParser, WitParser, YamlParser,
-    YuriParser, ZigParser,
+    SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser,
+    SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser, TypescriptParser, WitParser,
+    YamlParser, YuriParser, ZigParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -59,6 +59,7 @@ pub enum Parser {
     Sparql(Box<SparqlParser>),
     Sql(Box<SqlParser>),
     SshConfig(Box<SshConfigParser>),
+    Starlark(Box<StarlarkParser>),
     Styx(Box<StyxParser>),
     Swift(Box<SwiftParser>),
     Textproto(Box<TextprotoParser>),
@@ -129,6 +130,7 @@ impl Parser {
         || TypescriptParser::new().map(Self::Typescript),
         || TsxParser::new().map(Self::Tsx),
         || PythonParser::new().map(Self::Python),
+        || StarlarkParser::new().map(Self::Starlark),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -148,6 +150,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Starlark(parser) => Some(parser.lexer()),
             Self::Python(parser) => Some(parser.lexer()),
             Self::Tsx(parser) => Some(parser.lexer()),
             Self::Typescript(parser) => Some(parser.lexer()),
@@ -216,6 +219,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Starlark(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Python(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Tsx(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Typescript(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -277,6 +281,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Starlark(_parser) => StarlarkParser::TOKENS.len(),
             Self::Python(_parser) => PythonParser::TOKENS.len(),
             Self::Tsx(_parser) => TsxParser::TOKENS.len(),
             Self::Typescript(_parser) => TypescriptParser::TOKENS.len(),
