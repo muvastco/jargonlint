@@ -10,7 +10,7 @@ pub use enums::{
     DotToken, FishToken, Format, GitattributesToken, GlslToken, GoToken, GraphqlToken, GroovyToken,
     HlslToken, IniToken, JavaToken, JavascriptToken, JsdocToken, JsonToken, JustToken,
     KconfigToken, KdlToken, KotlinToken, LuaToken, NginxToken, NinjaToken, ObjcToken, OdinToken,
-    PowershellToken, ProtoToken, PythonToken, QueryToken, RegexToken, RegoToken, RonToken,
+    PowershellToken, ProtoToken, PythonToken, QueryToken, RToken, RegexToken, RegoToken, RonToken,
     RustToken, ScalaToken, SolidityToken, SpanKind, SparqlToken, SqlToken, SshConfigToken,
     StarlarkToken, StyxToken, SwiftToken, TextprotoToken, ThriftToken, TomlToken, TsxToken,
     TypescriptToken, WitToken, YamlToken, YuriToken, ZigToken, ZshToken,
