@@ -1,0 +1,5 @@
+# zork comment
+project('zork_proj', 'c')
+zork_value = 'zork text'
+zork_exe = executable('zork_exe', 'main.c', dependencies : [])
+message(zork_value)

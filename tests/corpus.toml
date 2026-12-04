@@ -3,6 +3,9 @@
 "*.dtsi" = "devicetree"
 "*.overlay" = "devicetree"
 ".gitattributes" = "gitattributes"
+"meson.build" = "meson"
+"meson.options" = "meson"
+"meson_options.txt" = "meson"
 
 [[repo]]
 url = "https://github.com/acmeism/RosettaCodeData"

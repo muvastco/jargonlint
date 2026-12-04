@@ -1,0 +1,9 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+keywords = ["and", "break", "continue", "elif", "else", "endforeach", "endif", "false", "foreach", "if", "in", "not", "or", "true"]
+regions = [
+    { open = '#[^\n]*', token = "Comment" },
+    { open = "f?'''", close = "'''", token = "Quoted" },
+    { open = "f?'", close = "'", escape = '\', token = "Quoted" },
+]

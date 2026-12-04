@@ -1,0 +1,13 @@
+Comment	# zork comment
+Identifier	project
+Quoted	\'zork_proj\'
+Quoted	\'c\'
+Identifier	zork_value
+Quoted	\'zork text\'
+Identifier	zork_exe
+Identifier	executable
+Quoted	\'zork_exe\'
+Quoted	\'main.c\'
+Identifier	dependencies
+Identifier	message
+Identifier	zork_value
