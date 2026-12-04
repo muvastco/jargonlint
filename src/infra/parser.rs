@@ -3,12 +3,12 @@ use crate::infra::languages::{
     CedarParser, CedarschemaParser, CmakeParser, CppParser, DParser, DartParser, DevicetreeParser,
     DiffParser, DockerfileParser, DotParser, FishParser, GitattributesParser, GlslParser, GoParser,
     GraphqlParser, GroovyParser, HlslParser, IniParser, JavaParser, JavascriptParser, JsdocParser,
-    JsonParser, JustParser, KconfigParser, KdlParser, KotlinParser, Lexer, LuaParser, NginxParser,
-    NinjaParser, ObjcParser, OdinParser, PowershellParser, ProtoParser, PythonParser, QueryParser,
-    RParser, RegexParser, RegoParser, RonParser, RustParser, ScalaParser, SolidityParser,
-    SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser, SwiftParser,
-    TextprotoParser, ThriftParser, TomlParser, TsxParser, TypescriptParser, WitParser, YamlParser,
-    YuriParser, ZigParser, ZshParser,
+    JsonParser, JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser, Lexer, LuaParser,
+    NginxParser, NinjaParser, ObjcParser, OdinParser, PowershellParser, ProtoParser, PythonParser,
+    QueryParser, RParser, RegexParser, RegoParser, RonParser, RustParser, ScalaParser,
+    SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser,
+    SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser, TypescriptParser, WitParser,
+    YamlParser, YuriParser, ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -44,6 +44,7 @@ pub enum Parser {
     Javascript(Box<JavascriptParser>),
     Jsdoc(Box<JsdocParser>),
     Json(Box<JsonParser>),
+    Julia(Box<JuliaParser>),
     Just(Box<JustParser>),
     Kconfig(Box<KconfigParser>),
     Kdl(Box<KdlParser>),
@@ -148,6 +149,7 @@ impl Parser {
         || PowershellParser::new().map(Self::Powershell),
         || BatchParser::new().map(Self::Batch),
         || RParser::new().map(Self::RLang),
+        || JuliaParser::new().map(Self::Julia),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -167,6 +169,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Julia(parser) => Some(parser.lexer()),
             Self::RLang(parser) => Some(parser.lexer()),
             Self::Batch(parser) => Some(parser.lexer()),
             Self::Powershell(parser) => Some(parser.lexer()),
@@ -244,6 +247,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Julia(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::RLang(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Batch(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Powershell(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -314,6 +318,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Julia(_parser) => JuliaParser::TOKENS.len(),
             Self::RLang(_parser) => RParser::TOKENS.len(),
             Self::Batch(_parser) => BatchParser::TOKENS.len(),
             Self::Powershell(_parser) => PowershellParser::TOKENS.len(),

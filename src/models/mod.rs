@@ -8,7 +8,7 @@ pub use enums::{
     AwkToken, BashToken, BatchToken, CSharpToken, CToken, CapnpToken, CedarToken, CedarschemaToken,
     CmakeToken, Command, CppToken, DToken, DartToken, DevicetreeToken, DiffToken, DockerfileToken,
     DotToken, FishToken, Format, GitattributesToken, GlslToken, GoToken, GraphqlToken, GroovyToken,
-    HlslToken, IniToken, JavaToken, JavascriptToken, JsdocToken, JsonToken, JustToken,
+    HlslToken, IniToken, JavaToken, JavascriptToken, JsdocToken, JsonToken, JuliaToken, JustToken,
     KconfigToken, KdlToken, KotlinToken, LuaToken, NginxToken, NinjaToken, ObjcToken, OdinToken,
     PowershellToken, ProtoToken, PythonToken, QueryToken, RToken, RegexToken, RegoToken, RonToken,
     RustToken, ScalaToken, SolidityToken, SpanKind, SparqlToken, SqlToken, SshConfigToken,
