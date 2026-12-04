@@ -1,0 +1,16 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+keywords = ["and", "break", "do", "else", "elseif", "end", "false", "for", "function", "goto", "if", "in", "local", "nil", "not", "or", "repeat", "return", "then", "true", "until", "while"]
+regions = [
+    { open = '::[A-Za-z_]\w*::', token = "Identifier" },
+    { open = '\A\x23!.*' },
+    { open = '\b(cdef)[ \t]*\(?[ \t]*\[(=*)\[', close = ']${2}]', groups = ["Identifier"], token = "Quoted", embed = "c" },
+    { open = '\b(cdef)[ \t]*\(?[ \t]*"', close = '"', groups = ["Identifier"], escape = '\', token = "Quoted", embed = "c" },
+    { open = '--\[(=*)\[', close = ']${1}]', token = "Comment" },
+    { open = '--.*', token = "Comment" },
+    { open = '\[(=*)\[', close = ']${1}]', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*|\.[0-9][0-9A-Za-z_]*' },
+]
