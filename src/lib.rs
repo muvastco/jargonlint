@@ -19,7 +19,7 @@ pub use infra::{
     RParser, RegexParser, RegoParser, Report, RonParser, RubyParser, RustParser, ScalaParser,
     Serialization, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser,
     StyxParser, SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser,
-    TypescriptParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
+    TypescriptParser, VimParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
 pub use models::{
     AppError, AwkToken, BashToken, BatchToken, Builtin, CSharpToken, CToken, CapnpToken,
@@ -35,8 +35,8 @@ pub use models::{
     RubyToken, Rules, RunError, RustToken, ScalaToken, Sentence, Set, SolidityToken, Source, Span,
     SpanKind, SparqlToken, SqlToken, SshConfigToken, StarlarkToken, Str, StrBuf, StyxToken,
     SwiftToken, SyllableRules, Symbols, Syntax, SyntaxRules, Tally, TextRules, TextprotoToken,
-    ThriftToken, Tokenization, TomlToken, Traversal, TsxToken, TypescriptToken, UseKind, WitToken,
-    Words, YamlToken, YuriToken, ZigToken, ZshToken,
+    ThriftToken, Tokenization, TomlToken, Traversal, TsxToken, TypescriptToken, UseKind, VimToken,
+    WitToken, Words, YamlToken, YuriToken, ZigToken, ZshToken,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};

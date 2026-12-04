@@ -1,0 +1,14 @@
+Comment	\" zork comment
+Keyword	function
+Identifier	ZorkFunc
+Identifier	zork_arg
+Keyword	let
+Identifier	l:zork_local
+Quoted	\"zork text\"
+Keyword	return
+Identifier	l:zork_local
+Identifier	a:zork_arg
+Keyword	endfunction
+Keyword	let
+Identifier	g:zork_var
+Quoted	\'zork text\'
