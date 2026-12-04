@@ -1,0 +1,14 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+word = '[^\s()\[\]"\x27;`,\x23?][^\s()\[\]"\x27;`,]*'
+member = ""
+keywords = ["defmacro", "defsubst", "defun", "nil", "t"]
+regions = [
+    { open = ';.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '\?(?:\\(?:[CMSHsA]-)*(?:\\.|.)|.)' },
+    { open = '\x23s\([^\s()]*' },
+    { open = '\((?:and|catch|cond|condition-case|defconst|defmacro|defsubst|defun|defvar|function|if|interactive|lambda|let\*?|or|prog1|prog2|progn|quote|save-current-buffer|save-excursion|save-restriction|setq|setq-default|unwind-protect|while)()(?:[\s)]|\z)', groups = ["Keyword"] },
+    { open = '(?:(?m:^)|[\s(\[\x27`,])(?:\x23[xXbBoO][0-9A-Fa-f]+|[+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:e[+-]?[0-9]+|e\+INF|e\+NaN)?)()(?:[\s()\[\]]|\z)', groups = ["Keyword"] },
+]

@@ -1,8 +1,8 @@
 use crate::infra::languages::{
     ArboriumParser, AwkParser, BashParser, BatchParser, CParser, CSharpParser, CapnpParser,
     CedarParser, CedarschemaParser, ClojureParser, CmakeParser, CommonlispParser, CppParser,
-    DParser, DartParser, DevicetreeParser, DiffParser, DockerfileParser, DotParser, ElixirParser,
-    ErlangParser, FishParser, GitattributesParser, GleamParser, GlslParser, GoParser,
+    DParser, DartParser, DevicetreeParser, DiffParser, DockerfileParser, DotParser, ElispParser,
+    ElixirParser, ErlangParser, FishParser, GitattributesParser, GleamParser, GlslParser, GoParser,
     GraphqlParser, GroovyParser, HlslParser, IniParser, JavaParser, JavascriptParser, JqParser,
     JsdocParser, JsonParser, JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser,
     Lexer, LuaParser, MatlabParser, NginxParser, NinjaParser, ObjcParser, OdinParser,
@@ -36,6 +36,7 @@ pub enum Parser {
     Diff(Box<DiffParser>),
     Dockerfile(Box<DockerfileParser>),
     Dot(Box<DotParser>),
+    Elisp(Box<ElispParser>),
     Elixir(Box<ElixirParser>),
     Erlang(Box<ErlangParser>),
     Fish(Box<FishParser>),
@@ -172,6 +173,7 @@ impl Parser {
         || CommonlispParser::new().map(Self::Commonlisp),
         || ClojureParser::new().map(Self::Clojure),
         || SchemeParser::new().map(Self::Scheme),
+        || ElispParser::new().map(Self::Elisp),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -191,6 +193,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Elisp(parser) => Some(parser.lexer()),
             Self::Scheme(parser) => Some(parser.lexer()),
             Self::Clojure(parser) => Some(parser.lexer()),
             Self::Commonlisp(parser) => Some(parser.lexer()),
@@ -279,6 +282,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Elisp(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Scheme(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Clojure(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Commonlisp(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -360,6 +364,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Elisp(_parser) => ElispParser::TOKENS.len(),
             Self::Scheme(_parser) => SchemeParser::TOKENS.len(),
             Self::Clojure(_parser) => ClojureParser::TOKENS.len(),
             Self::Commonlisp(_parser) => CommonlispParser::TOKENS.len(),

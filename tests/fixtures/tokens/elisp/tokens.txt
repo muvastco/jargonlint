@@ -1,0 +1,9 @@
+Comment	;; zork comment
+Identifier	zork-fn
+Identifier	zork-param
+Quoted	\"zork text\"
+Identifier	zork-local
+Identifier	+
+Identifier	zork-local
+Identifier	zork-param
+Identifier	zork-var
