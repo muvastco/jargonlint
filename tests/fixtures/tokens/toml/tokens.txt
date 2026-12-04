@@ -1,0 +1,6 @@
+Comment	# zork comment
+Identifier	zork_key
+Quoted	\"zork text\"
+Identifier	zork_table
+Identifier	zork_field
+Number	1

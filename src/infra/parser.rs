@@ -1,4 +1,4 @@
-use crate::infra::languages::{ArboriumParser, JsonParser, Lexer};
+use crate::infra::languages::{ArboriumParser, JsonParser, Lexer, TomlParser};
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
 
@@ -6,10 +6,14 @@ use crate::models::{SpanKind, SyntaxRules};
 pub enum Parser {
     Arborium(ArboriumParser),
     Json(Box<JsonParser>),
+    Toml(Box<TomlParser>),
 }
 
 impl Parser {
-    const BUILDERS: &[fn() -> Option<Self>] = &[|| JsonParser::new().map(Self::Json)];
+    const BUILDERS: &[fn() -> Option<Self>] = &[
+        || JsonParser::new().map(Self::Json),
+        || TomlParser::new().map(Self::Toml),
+    ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
         let own = rules
@@ -28,6 +32,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Toml(parser) => Some(parser.lexer()),
         }
     }
 
@@ -42,6 +47,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Toml(parser) => parser.marks(parsers, text, rules, marks, depth),
         }
     }
 
@@ -49,6 +55,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Toml(_parser) => TomlParser::TOKENS.len(),
         }
     }
 }

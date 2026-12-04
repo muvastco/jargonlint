@@ -174,15 +174,17 @@ fn report(rows: &BTreeMap<Str, Row>, lints: &[Lint; 2], only: Option<&str>) -> i
     if let Some(language) = only
         && let Some(row) = rows.get(language)
     {
-        let mut misses: Vec<_> = row.train.misses().iter().collect();
-        misses.sort_by_key(|entry| Reverse(entry.1.0));
-        for ((word, mine, theirs), (count, at)) in misses.into_iter().take(40) {
-            writeln!(
-                out,
-                "{count}\t{word}\tours {}\toracle {}\t{at}",
-                name(*mine),
-                name(*theirs)
-            )?;
+        for (label, score) in [("held", &row.held), ("train", &row.train)] {
+            let mut misses: Vec<_> = score.misses().iter().collect();
+            misses.sort_by_key(|entry| Reverse(entry.1.0));
+            for ((word, mine, theirs), (count, at)) in misses.into_iter().take(30) {
+                writeln!(
+                    out,
+                    "{label}\t{count}\t{word}\tours {}\toracle {}\t{at}",
+                    name(*mine),
+                    name(*theirs)
+                )?;
+            }
         }
     }
     Ok(clean)
