@@ -1,0 +1,11 @@
+Identifier	version
+Keyword	\"1.0\"
+Comment	<!-- zork comment -->
+Identifier	attr
+Quoted	=\"zork text\"
+Identifier	root
+Identifier	child
+Text	zork
+Text	text
+Identifier	child
+Identifier	root
