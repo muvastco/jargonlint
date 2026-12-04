@@ -8,7 +8,7 @@ mod services;
 pub use controllers::LintController;
 pub use domain::{Lint, ReadingLevel};
 pub use infra::{
-    ArboriumParser, CapnpParser, Cause, CmakeParser, ConfigCheck, Deserialization,
+    ArboriumParser, CapnpParser, Cause, CedarParser, CmakeParser, ConfigCheck, Deserialization,
     DevicetreeParser, DiffParser, DockerfileParser, DotParser, FileList, GitattributesParser,
     GraphqlParser, IniParser, JsonParser, JustParser, KconfigParser, KdlParser, Lexeme, Lexer,
     LintCli, LintResponse, Log, NginxParser, NinjaParser, Parser, ProtoParser, QueryParser,
@@ -16,15 +16,15 @@ pub use infra::{
     ThriftParser, TomlParser, WitParser, YamlParser,
 };
 pub use models::{
-    AppError, Builtin, CapnpToken, CmakeToken, Command, Config, DevicetreeToken, Dictionary,
-    DiffToken, DockerfileToken, DotToken, FileHits, FilePath, FileRules, Files, Format, Formulas,
-    GitattributesToken, GradeRules, GraphqlToken, Hit, IniToken, InitRequest, Input, JsonToken,
-    JustToken, KconfigToken, KdlToken, LintRequest, NginxToken, NinjaToken, Num, Output, Overrides,
-    Paragraph, Parsers, Pattern, Problem, ProtoToken, PruneFilter, PruneRequest, PruneRules,
-    QueryToken, Readability, Region, RegoToken, RonToken, Rules, RunError, Scope, Sentence, Set,
-    Source, Span, SpanKind, SparqlToken, SshConfigToken, Str, StrBuf, SyllableRules, Symbols,
-    Syntax, SyntaxRules, Tally, TextRules, TextprotoToken, ThriftToken, Tokenization, TomlToken,
-    Traversal, UseKind, WitToken, Words, YamlToken,
+    AppError, Builtin, CapnpToken, CedarToken, CmakeToken, Command, Config, DevicetreeToken,
+    Dictionary, DiffToken, DockerfileToken, DotToken, FileHits, FilePath, FileRules, Files, Format,
+    Formulas, GitattributesToken, GradeRules, GraphqlToken, Hit, IniToken, InitRequest, Input,
+    JsonToken, JustToken, KconfigToken, KdlToken, LintRequest, NginxToken, NinjaToken, Num, Output,
+    Overrides, Paragraph, Parsers, Pattern, Problem, ProtoToken, PruneFilter, PruneRequest,
+    PruneRules, QueryToken, Readability, Region, RegoToken, RonToken, Rules, RunError, Scope,
+    Sentence, Set, Source, Span, SpanKind, SparqlToken, SshConfigToken, Str, StrBuf, SyllableRules,
+    Symbols, Syntax, SyntaxRules, Tally, TextRules, TextprotoToken, ThriftToken, Tokenization,
+    TomlToken, Traversal, UseKind, WitToken, Words, YamlToken,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};

@@ -1,0 +1,13 @@
+Comment	// zork comment
+Keyword	permit
+Identifier	principal
+Identifier	User
+Quoted	\"zork text\"
+Identifier	action
+Identifier	Action
+Quoted	\"zork_action\"
+Identifier	resource
+Keyword	when
+Identifier	principal
+Identifier	zork_attr
+Quoted	\"zork\"
