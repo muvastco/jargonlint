@@ -7,7 +7,8 @@ pub use command::Command;
 pub use format::Format;
 pub use span_kind::SpanKind;
 pub use tokens::{
-    CmakeToken, DevicetreeToken, DiffToken, DockerfileToken, DotToken, GitattributesToken,
-    GraphqlToken, IniToken, JsonToken, JustToken, KconfigToken, KdlToken, NginxToken, NinjaToken,
-    ProtoToken, RonToken, SshConfigToken, TextprotoToken, ThriftToken, TomlToken, YamlToken,
+    CapnpToken, CmakeToken, DevicetreeToken, DiffToken, DockerfileToken, DotToken,
+    GitattributesToken, GraphqlToken, IniToken, JsonToken, JustToken, KconfigToken, KdlToken,
+    NginxToken, NinjaToken, ProtoToken, RonToken, SshConfigToken, TextprotoToken, ThriftToken,
+    TomlToken, YamlToken,
 };

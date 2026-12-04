@@ -1,3 +1,4 @@
+mod capnp_token;
 mod cmake_token;
 mod devicetree_token;
 mod diff_token;
@@ -20,6 +21,7 @@ mod thrift_token;
 mod toml_token;
 mod yaml_token;
 
+pub use capnp_token::CapnpToken;
 pub use cmake_token::CmakeToken;
 pub use devicetree_token::DevicetreeToken;
 pub use diff_token::DiffToken;

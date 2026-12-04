@@ -1,8 +1,8 @@
 use crate::infra::languages::{
-    ArboriumParser, CmakeParser, DevicetreeParser, DiffParser, DockerfileParser, DotParser,
-    GitattributesParser, GraphqlParser, IniParser, JsonParser, JustParser, KconfigParser,
-    KdlParser, Lexer, NginxParser, NinjaParser, ProtoParser, RonParser, SshConfigParser,
-    TextprotoParser, ThriftParser, TomlParser, YamlParser,
+    ArboriumParser, CapnpParser, CmakeParser, DevicetreeParser, DiffParser, DockerfileParser,
+    DotParser, GitattributesParser, GraphqlParser, IniParser, JsonParser, JustParser,
+    KconfigParser, KdlParser, Lexer, NginxParser, NinjaParser, ProtoParser, RonParser,
+    SshConfigParser, TextprotoParser, ThriftParser, TomlParser, YamlParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -10,6 +10,7 @@ use crate::models::{SpanKind, SyntaxRules};
 #[derive(Debug)]
 pub enum Parser {
     Arborium(ArboriumParser),
+    Capnp(Box<CapnpParser>),
     Cmake(Box<CmakeParser>),
     Devicetree(Box<DevicetreeParser>),
     Diff(Box<DiffParser>),
@@ -56,6 +57,7 @@ impl Parser {
         || GraphqlParser::new().map(Self::Graphql),
         || ProtoParser::new().map(Self::Proto),
         || ThriftParser::new().map(Self::Thrift),
+        || CapnpParser::new().map(Self::Capnp),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -75,6 +77,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Capnp(parser) => Some(parser.lexer()),
             Self::Thrift(parser) => Some(parser.lexer()),
             Self::Proto(parser) => Some(parser.lexer()),
             Self::Graphql(parser) => Some(parser.lexer()),
@@ -109,6 +112,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Capnp(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Thrift(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Proto(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Graphql(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -136,6 +140,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Capnp(_parser) => CapnpParser::TOKENS.len(),
             Self::Thrift(_parser) => ThriftParser::TOKENS.len(),
             Self::Proto(_parser) => ProtoParser::TOKENS.len(),
             Self::Graphql(_parser) => GraphqlParser::TOKENS.len(),

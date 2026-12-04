@@ -8,15 +8,15 @@ mod services;
 pub use controllers::LintController;
 pub use domain::{Lint, ReadingLevel};
 pub use infra::{
-    ArboriumParser, Cause, CmakeParser, ConfigCheck, Deserialization, DevicetreeParser, DiffParser,
-    DockerfileParser, DotParser, FileList, GitattributesParser, GraphqlParser, IniParser,
-    JsonParser, JustParser, KconfigParser, KdlParser, Lexeme, Lexer, LintCli, LintResponse, Log,
-    NginxParser, NinjaParser, Parser, ProtoParser, Report, RonParser, Serialization,
-    SshConfigParser, TextprotoParser, ThriftParser, TomlParser, YamlParser,
+    ArboriumParser, CapnpParser, Cause, CmakeParser, ConfigCheck, Deserialization,
+    DevicetreeParser, DiffParser, DockerfileParser, DotParser, FileList, GitattributesParser,
+    GraphqlParser, IniParser, JsonParser, JustParser, KconfigParser, KdlParser, Lexeme, Lexer,
+    LintCli, LintResponse, Log, NginxParser, NinjaParser, Parser, ProtoParser, Report, RonParser,
+    Serialization, SshConfigParser, TextprotoParser, ThriftParser, TomlParser, YamlParser,
 };
 pub use models::{
-    AppError, Builtin, CmakeToken, Command, Config, DevicetreeToken, Dictionary, DiffToken,
-    DockerfileToken, DotToken, FileHits, FilePath, FileRules, Files, Format, Formulas,
+    AppError, Builtin, CapnpToken, CmakeToken, Command, Config, DevicetreeToken, Dictionary,
+    DiffToken, DockerfileToken, DotToken, FileHits, FilePath, FileRules, Files, Format, Formulas,
     GitattributesToken, GradeRules, GraphqlToken, Hit, IniToken, InitRequest, Input, JsonToken,
     JustToken, KconfigToken, KdlToken, LintRequest, NginxToken, NinjaToken, Num, Output, Overrides,
     Paragraph, Parsers, Pattern, Problem, ProtoToken, PruneFilter, PruneRequest, PruneRules,

@@ -1,0 +1,16 @@
+Comment	# zork comment
+Keyword	struct
+Identifier	ZorkType
+Identifier	zorkField
+Identifier	Text
+Keyword	interface
+Identifier	ZorkIface
+Identifier	zorkFn
+Identifier	zorkParam
+Identifier	Text
+Identifier	zorkOut
+Identifier	Text
+Identifier	const
+Identifier	zorkConst
+Identifier	Text
+Quoted	\"zork text\"

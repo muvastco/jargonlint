@@ -5,7 +5,7 @@ mod settings;
 mod structs;
 
 pub use enums::{
-    CmakeToken, Command, DevicetreeToken, DiffToken, DockerfileToken, DotToken, Format,
+    CapnpToken, CmakeToken, Command, DevicetreeToken, DiffToken, DockerfileToken, DotToken, Format,
     GitattributesToken, GraphqlToken, IniToken, JsonToken, JustToken, KconfigToken, KdlToken,
     NginxToken, NinjaToken, ProtoToken, RonToken, SpanKind, SshConfigToken, TextprotoToken,
     ThriftToken, TomlToken, YamlToken,

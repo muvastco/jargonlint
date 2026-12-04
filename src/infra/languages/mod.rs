@@ -1,4 +1,5 @@
 mod arborium_parser;
+mod capnp_parser;
 mod cmake_parser;
 mod devicetree_parser;
 mod diff_parser;
@@ -25,6 +26,7 @@ mod toml_parser;
 mod yaml_parser;
 
 pub use arborium_parser::ArboriumParser;
+pub use capnp_parser::CapnpParser;
 pub use cmake_parser::CmakeParser;
 pub use devicetree_parser::DevicetreeParser;
 pub use diff_parser::DiffParser;

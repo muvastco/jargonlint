@@ -1,0 +1,13 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+word = '[A-Za-z_]\w*'
+keywords = ["annotation", "embed", "enum", "extends", "false", "group", "inf", "import", "interface", "namespace", "nan", "struct", "true", "union", "using", "void"]
+regions = [
+    { open = '\x23[^\n]*', token = "Comment" },
+    { open = '`(?:[^\n]*\n[ \t]*`)*[^\n]*\n?[ \t]*', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '(?m)^\$[\w.]+' },
+    { open = '\b([A-Za-z_]\w*)\s*@[0-9]', groups = ["Identifier"] },
+    { open = '[-+]?\b[0-9][0-9A-Za-z_.]*' },
+]
