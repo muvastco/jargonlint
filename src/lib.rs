@@ -18,10 +18,10 @@ pub use infra::{
     KconfigParser, KdlParser, KotlinParser, LeanParser, Lexeme, Lexer, LintCli, LintResponse, Log,
     LuaParser, MatlabParser, NginxParser, NinjaParser, ObjcParser, OcamlParser, OdinParser, Parser,
     PowershellParser, ProtoParser, PythonParser, QueryParser, RParser, RegexParser, RegoParser,
-    Report, RonParser, RubyParser, RustParser, ScalaParser, SchemeParser, Serialization,
-    SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser,
-    SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser, TypescriptParser, VimParser,
-    WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
+    Report, RescriptParser, RonParser, RubyParser, RustParser, ScalaParser, SchemeParser,
+    Serialization, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser,
+    StyxParser, SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser,
+    TypescriptParser, VimParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
 pub use models::{
     AgdaToken, AppError, AwkToken, BashToken, BatchToken, Builtin, CSharpToken, CToken, CapnpToken,
@@ -34,12 +34,12 @@ pub use models::{
     KconfigToken, KdlToken, KotlinToken, LeanToken, LintRequest, LuaToken, MatlabToken, NginxToken,
     NinjaToken, Num, ObjcToken, OcamlToken, OdinToken, Output, Overrides, Paragraph, Parsers,
     Pattern, PowershellToken, Problem, ProtoToken, PruneFilter, PruneRequest, PruneRules,
-    PythonToken, QueryToken, RToken, Readability, RegexToken, Region, RegoToken, RonToken,
-    RubyToken, Rules, RunError, RustToken, ScalaToken, SchemeToken, Sentence, Set, SolidityToken,
-    Source, Span, SpanKind, SparqlToken, SqlToken, SshConfigToken, StarlarkToken, Str, StrBuf,
-    StyxToken, SwiftToken, SyllableRules, Symbols, Syntax, SyntaxRules, Tally, TextRules,
-    TextprotoToken, ThriftToken, Tokenization, TomlToken, Traversal, TsxToken, TypescriptToken,
-    UseKind, VimToken, WitToken, Words, YamlToken, YuriToken, ZigToken, ZshToken,
+    PythonToken, QueryToken, RToken, Readability, RegexToken, Region, RegoToken, RescriptToken,
+    RonToken, RubyToken, Rules, RunError, RustToken, ScalaToken, SchemeToken, Sentence, Set,
+    SolidityToken, Source, Span, SpanKind, SparqlToken, SqlToken, SshConfigToken, StarlarkToken,
+    Str, StrBuf, StyxToken, SwiftToken, SyllableRules, Symbols, Syntax, SyntaxRules, Tally,
+    TextRules, TextprotoToken, ThriftToken, Tokenization, TomlToken, Traversal, TsxToken,
+    TypescriptToken, UseKind, VimToken, WitToken, Words, YamlToken, YuriToken, ZigToken, ZshToken,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};

@@ -13,10 +13,10 @@ pub use enums::{
     JavascriptToken, JqToken, JsdocToken, JsonToken, JuliaToken, JustToken, KconfigToken, KdlToken,
     KotlinToken, LeanToken, LuaToken, MatlabToken, NginxToken, NinjaToken, ObjcToken, OcamlToken,
     OdinToken, PowershellToken, ProtoToken, PythonToken, QueryToken, RToken, RegexToken, RegoToken,
-    RonToken, RubyToken, RustToken, ScalaToken, SchemeToken, SolidityToken, SpanKind, SparqlToken,
-    SqlToken, SshConfigToken, StarlarkToken, StyxToken, SwiftToken, TextprotoToken, ThriftToken,
-    TomlToken, TsxToken, TypescriptToken, VimToken, WitToken, YamlToken, YuriToken, ZigToken,
-    ZshToken,
+    RescriptToken, RonToken, RubyToken, RustToken, ScalaToken, SchemeToken, SolidityToken,
+    SpanKind, SparqlToken, SqlToken, SshConfigToken, StarlarkToken, StyxToken, SwiftToken,
+    TextprotoToken, ThriftToken, TomlToken, TsxToken, TypescriptToken, VimToken, WitToken,
+    YamlToken, YuriToken, ZigToken, ZshToken,
 };
 pub use errors::AppError;
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};
