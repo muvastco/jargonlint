@@ -57,7 +57,14 @@ impl Lexer {
                         && let Some(part) = text.get(start..end)
                         && let Some(bytes) = marks.get_mut(start..end)
                     {
-                        let _unused: Option<()> = inner.marks(parsers, part, rules, bytes, next);
+                        let mut found = vec![None; bytes.len()];
+                        let _unused: Option<()> =
+                            inner.marks(parsers, part, rules, &mut found, next);
+                        for (mark, inner_mark) in bytes.iter_mut().zip(found) {
+                            if inner_mark.is_some() {
+                                *mark = inner_mark;
+                            }
+                        }
                     }
                 }
             }

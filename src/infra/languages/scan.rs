@@ -329,9 +329,14 @@ impl<'run> Scan<'run> {
             }
         }
         if let Some(language) = &region.embed {
+            let (embed_start, embed_end) = if region.close.is_empty() && !region.indent {
+                (fill_start, fill_end)
+            } else {
+                (open_end, body_end)
+            };
             self.out.push(Lexeme::Embed {
-                start: open_end,
-                end: body_end,
+                start: embed_start,
+                end: embed_end,
                 language,
             });
         }
