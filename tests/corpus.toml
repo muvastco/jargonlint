@@ -499,3 +499,11 @@ rev = "b8f85293cc5f0b7f15ad7bb56843fa15dc563934"
 [[repo]]
 url = "https://github.com/indygreg/apple-platform-rs"
 rev = "0ebbd2ef3b96d5adccc30b1cad4deea38cd735c4"
+
+[[repo]]
+url = "https://github.com/dotansimha/graphql-code-generator"
+rev = "d4d7b3b50f60f917f9789298da9765c55189de31"
+
+[[repo]]
+url = "https://github.com/graphql-hive/graphql-eslint"
+rev = "eec7a79064441cbfbf49d7635f51b6011141b491"
