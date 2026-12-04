@@ -1,0 +1,13 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted", "Text"]
+identifier = "Keyword"
+keyword = "Keyword"
+braces = ["(", ")"]
+keywords = ["and", "autoescape", "block", "call", "debug", "do", "elif", "else", "endautoescape", "endblock", "endcall", "endfilter", "endfor", "endif", "endmacro", "endraw", "endset", "endtrans", "endwith", "extends", "filter", "for", "from", "if", "import", "in", "include", "is", "macro", "or", "pluralize", "raw", "set", "trans", "with"]
+regions = [
+    { open = '\A[^{]*\z', token = "Text" },
+    { open = '\{\x23', close = "#}", token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", scope = "Identifier" },
+    { open = "'", close = "'", escape = '\', token = "Quoted", scope = "Identifier" },
+    { open = '\{\{-?', close = "}}", words = "Identifier" },
+    { open = '\{%', close = "%}", token = "Identifier", hole = "Quoted", holes = '["\x27]([^"\x27]*)["\x27]' },
+]

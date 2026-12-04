@@ -5,13 +5,13 @@ use crate::infra::languages::{
     DockerfileParser, DotParser, ElispParser, ElixirParser, ElmParser, ErlangParser, FishParser,
     GitattributesParser, GleamParser, GlslParser, GoParser, GraphqlParser, GroovyParser,
     HaskellParser, HclParser, HlslParser, HtmlParser, IdrisParser, IniParser, JavaParser,
-    JavascriptParser, JqParser, JsdocParser, JsonParser, JuliaParser, JustParser, KconfigParser,
-    KdlParser, KotlinParser, LeanParser, Lexer, LuaParser, MatlabParser, NginxParser, NinjaParser,
-    ObjcParser, OcamlParser, OdinParser, OwnParser, PostscriptParser, PowershellParser,
-    PrologParser, ProtoParser, PythonParser, QueryParser, RParser, RegexParser, RegoParser,
-    RescriptParser, RonParser, RubyParser, RustParser, ScalaParser, SchemeParser, ScssParser,
-    SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser,
-    SwiftParser, TextprotoParser, ThriftParser, TlaplusParser, TomlParser, TsxParser,
+    JavascriptParser, Jinja2Parser, JqParser, JsdocParser, JsonParser, JuliaParser, JustParser,
+    KconfigParser, KdlParser, KotlinParser, LeanParser, Lexer, LuaParser, MatlabParser,
+    NginxParser, NinjaParser, ObjcParser, OcamlParser, OdinParser, OwnParser, PostscriptParser,
+    PowershellParser, PrologParser, ProtoParser, PythonParser, QueryParser, RParser, RegexParser,
+    RegoParser, RescriptParser, RonParser, RubyParser, RustParser, ScalaParser, SchemeParser,
+    ScssParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser,
+    StyxParser, SwiftParser, TextprotoParser, ThriftParser, TlaplusParser, TomlParser, TsxParser,
     TypescriptParser, TypstParser, UiuaParser, VbParser, VerilogParser, VhdlParser, VimParser,
     WitParser, X86asmParser, XmlParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
@@ -125,6 +125,7 @@ impl Parser {
         || HtmlParser::new().map(|parser| Self::Own(parser)),
         || XmlParser::new().map(|parser| Self::Own(parser)),
         || TypstParser::new().map(|parser| Self::Own(parser)),
+        || Jinja2Parser::new().map(|parser| Self::Own(parser)),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
