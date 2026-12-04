@@ -1,0 +1,4 @@
+Comment	%!PS
+Comment	% zork comment
+Identifier	/zork_value
+Quoted	(zork text)

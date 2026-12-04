@@ -81,12 +81,13 @@ pub use languages::{
     HaskellParser, HclParser, HlslParser, IdrisParser, IniParser, JavaParser, JavascriptParser,
     JqParser, JsdocParser, JsonParser, JuliaParser, JustParser, KconfigParser, KdlParser,
     KotlinParser, LeanParser, Lexeme, Lexer, LuaParser, MatlabParser, NginxParser, NinjaParser,
-    ObjcParser, OcamlParser, OdinParser, PowershellParser, PrologParser, ProtoParser, PythonParser,
-    QueryParser, RParser, RegexParser, RegoParser, RescriptParser, RonParser, RubyParser,
-    RustParser, ScalaParser, SchemeParser, SolidityParser, SparqlParser, SqlParser,
-    SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser,
-    TlaplusParser, TomlParser, TsxParser, TypescriptParser, UiuaParser, VerilogParser, VhdlParser,
-    VimParser, WitParser, X86asmParser, YamlParser, YuriParser, ZigParser, ZshParser,
+    ObjcParser, OcamlParser, OdinParser, PostscriptParser, PowershellParser, PrologParser,
+    ProtoParser, PythonParser, QueryParser, RParser, RegexParser, RegoParser, RescriptParser,
+    RonParser, RubyParser, RustParser, ScalaParser, SchemeParser, SolidityParser, SparqlParser,
+    SqlParser, SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser,
+    ThriftParser, TlaplusParser, TomlParser, TsxParser, TypescriptParser, UiuaParser,
+    VerilogParser, VhdlParser, VimParser, WitParser, X86asmParser, YamlParser, YuriParser,
+    ZigParser, ZshParser,
 };
 pub use lint_cli::LintCli;
 pub use lint_response::LintResponse;

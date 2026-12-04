@@ -7,9 +7,9 @@ use crate::infra::languages::{
     HaskellParser, HclParser, HlslParser, IdrisParser, IniParser, JavaParser, JavascriptParser,
     JqParser, JsdocParser, JsonParser, JuliaParser, JustParser, KconfigParser, KdlParser,
     KotlinParser, LeanParser, Lexer, LuaParser, MatlabParser, NginxParser, NinjaParser, ObjcParser,
-    OcamlParser, OdinParser, PowershellParser, PrologParser, ProtoParser, PythonParser,
-    QueryParser, RParser, RegexParser, RegoParser, RescriptParser, RonParser, RubyParser,
-    RustParser, ScalaParser, SchemeParser, SolidityParser, SparqlParser, SqlParser,
+    OcamlParser, OdinParser, PostscriptParser, PowershellParser, PrologParser, ProtoParser,
+    PythonParser, QueryParser, RParser, RegexParser, RegoParser, RescriptParser, RonParser,
+    RubyParser, RustParser, ScalaParser, SchemeParser, SolidityParser, SparqlParser, SqlParser,
     SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser,
     TlaplusParser, TomlParser, TsxParser, TypescriptParser, UiuaParser, VerilogParser, VhdlParser,
     VimParser, WitParser, X86asmParser, YamlParser, YuriParser, ZigParser, ZshParser,
@@ -74,6 +74,7 @@ pub enum Parser {
     Objc(Box<ObjcParser>),
     Ocaml(Box<OcamlParser>),
     Odin(Box<OdinParser>),
+    Postscript(Box<PostscriptParser>),
     Powershell(Box<PowershellParser>),
     Prolog(Box<PrologParser>),
     Proto(Box<ProtoParser>),
@@ -206,6 +207,7 @@ impl Parser {
         || VhdlParser::new().map(Self::Vhdl),
         || AsmParser::new().map(Self::Asm),
         || X86asmParser::new().map(Self::X86asm),
+        || PostscriptParser::new().map(Self::Postscript),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -225,6 +227,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Postscript(parser) => Some(parser.lexer()),
             Self::X86asm(parser) => Some(parser.lexer()),
             Self::Asm(parser) => Some(parser.lexer()),
             Self::Vhdl(parser) => Some(parser.lexer()),
@@ -329,6 +332,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Postscript(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::X86asm(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Asm(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Vhdl(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -426,6 +430,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Postscript(_parser) => PostscriptParser::TOKENS.len(),
             Self::X86asm(_parser) => X86asmParser::TOKENS.len(),
             Self::Asm(_parser) => AsmParser::TOKENS.len(),
             Self::Vhdl(_parser) => VhdlParser::TOKENS.len(),

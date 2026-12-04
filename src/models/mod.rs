@@ -12,12 +12,12 @@ pub use enums::{
     GlslToken, GoToken, GraphqlToken, GroovyToken, HaskellToken, HclToken, HlslToken, IdrisToken,
     IniToken, JavaToken, JavascriptToken, JqToken, JsdocToken, JsonToken, JuliaToken, JustToken,
     KconfigToken, KdlToken, KotlinToken, LeanToken, LuaToken, MatlabToken, NginxToken, NinjaToken,
-    ObjcToken, OcamlToken, OdinToken, PowershellToken, PrologToken, ProtoToken, PythonToken,
-    QueryToken, RToken, RegexToken, RegoToken, RescriptToken, RonToken, RubyToken, RustToken,
-    ScalaToken, SchemeToken, SolidityToken, SpanKind, SparqlToken, SqlToken, SshConfigToken,
-    StarlarkToken, StyxToken, SwiftToken, TextprotoToken, ThriftToken, TlaplusToken, TomlToken,
-    TsxToken, TypescriptToken, UiuaToken, VerilogToken, VhdlToken, VimToken, WitToken, X86asmToken,
-    YamlToken, YuriToken, ZigToken, ZshToken,
+    ObjcToken, OcamlToken, OdinToken, PostscriptToken, PowershellToken, PrologToken, ProtoToken,
+    PythonToken, QueryToken, RToken, RegexToken, RegoToken, RescriptToken, RonToken, RubyToken,
+    RustToken, ScalaToken, SchemeToken, SolidityToken, SpanKind, SparqlToken, SqlToken,
+    SshConfigToken, StarlarkToken, StyxToken, SwiftToken, TextprotoToken, ThriftToken,
+    TlaplusToken, TomlToken, TsxToken, TypescriptToken, UiuaToken, VerilogToken, VhdlToken,
+    VimToken, WitToken, X86asmToken, YamlToken, YuriToken, ZigToken, ZshToken,
 };
 pub use errors::AppError;
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};
