@@ -9,7 +9,7 @@ pub use enums::{
     CedarschemaToken, ClojureToken, CmakeToken, Command, CommonlispToken, CppToken, DToken,
     DartToken, DevicetreeToken, DiffToken, DockerfileToken, DotToken, ElispToken, ElixirToken,
     ElmToken, ErlangToken, FishToken, Format, GitattributesToken, GleamToken, GlslToken, GoToken,
-    GraphqlToken, GroovyToken, HaskellToken, HlslToken, IdrisToken, IniToken, JavaToken,
+    GraphqlToken, GroovyToken, HaskellToken, HclToken, HlslToken, IdrisToken, IniToken, JavaToken,
     JavascriptToken, JqToken, JsdocToken, JsonToken, JuliaToken, JustToken, KconfigToken, KdlToken,
     KotlinToken, LeanToken, LuaToken, MatlabToken, NginxToken, NinjaToken, ObjcToken, OcamlToken,
     OdinToken, PowershellToken, ProtoToken, PythonToken, QueryToken, RToken, RegexToken, RegoToken,

@@ -3,15 +3,15 @@ use crate::infra::languages::{
     CapnpParser, CedarParser, CedarschemaParser, ClojureParser, CmakeParser, CommonlispParser,
     CppParser, DParser, DartParser, DevicetreeParser, DiffParser, DockerfileParser, DotParser,
     ElispParser, ElixirParser, ElmParser, ErlangParser, FishParser, GitattributesParser,
-    GleamParser, GlslParser, GoParser, GraphqlParser, GroovyParser, HaskellParser, HlslParser,
-    IdrisParser, IniParser, JavaParser, JavascriptParser, JqParser, JsdocParser, JsonParser,
-    JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser, LeanParser, Lexer, LuaParser,
-    MatlabParser, NginxParser, NinjaParser, ObjcParser, OcamlParser, OdinParser, PowershellParser,
-    ProtoParser, PythonParser, QueryParser, RParser, RegexParser, RegoParser, RescriptParser,
-    RonParser, RubyParser, RustParser, ScalaParser, SchemeParser, SolidityParser, SparqlParser,
-    SqlParser, SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser,
-    ThriftParser, TomlParser, TsxParser, TypescriptParser, VimParser, WitParser, YamlParser,
-    YuriParser, ZigParser, ZshParser,
+    GleamParser, GlslParser, GoParser, GraphqlParser, GroovyParser, HaskellParser, HclParser,
+    HlslParser, IdrisParser, IniParser, JavaParser, JavascriptParser, JqParser, JsdocParser,
+    JsonParser, JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser, LeanParser, Lexer,
+    LuaParser, MatlabParser, NginxParser, NinjaParser, ObjcParser, OcamlParser, OdinParser,
+    PowershellParser, ProtoParser, PythonParser, QueryParser, RParser, RegexParser, RegoParser,
+    RescriptParser, RonParser, RubyParser, RustParser, ScalaParser, SchemeParser, SolidityParser,
+    SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser, SwiftParser,
+    TextprotoParser, ThriftParser, TomlParser, TsxParser, TypescriptParser, VimParser, WitParser,
+    YamlParser, YuriParser, ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -50,6 +50,7 @@ pub enum Parser {
     Graphql(Box<GraphqlParser>),
     Groovy(Box<GroovyParser>),
     Haskell(Box<HaskellParser>),
+    Hcl(Box<HclParser>),
     Hlsl(Box<HlslParser>),
     Idris(Box<IdrisParser>),
     Ini(Box<IniParser>),
@@ -189,6 +190,7 @@ impl Parser {
         || LeanParser::new().map(Self::Lean),
         || OcamlParser::new().map(Self::Ocaml),
         || RescriptParser::new().map(Self::Rescript),
+        || HclParser::new().map(Self::Hcl),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -208,6 +210,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Hcl(parser) => Some(parser.lexer()),
             Self::Rescript(parser) => Some(parser.lexer()),
             Self::Ocaml(parser) => Some(parser.lexer()),
             Self::Lean(parser) => Some(parser.lexer()),
@@ -304,6 +307,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Hcl(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Rescript(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Ocaml(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Lean(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -393,6 +397,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Hcl(_parser) => HclParser::TOKENS.len(),
             Self::Rescript(_parser) => RescriptParser::TOKENS.len(),
             Self::Ocaml(_parser) => OcamlParser::TOKENS.len(),
             Self::Lean(_parser) => LeanParser::TOKENS.len(),

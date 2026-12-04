@@ -1,0 +1,11 @@
+Comment	# zork comment
+Identifier	variable
+Quoted	\"zork_var\"
+Identifier	default
+Quoted	\"zork string\"
+Identifier	resource
+Quoted	\"zork_type\"
+Quoted	\"zork_name\"
+Identifier	zork_field
+Identifier	var
+Identifier	zork_var
