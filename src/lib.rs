@@ -12,8 +12,8 @@ pub use infra::{
     DevicetreeParser, DiffParser, DockerfileParser, DotParser, FileList, GitattributesParser,
     GraphqlParser, IniParser, JsonParser, JustParser, KconfigParser, KdlParser, Lexeme, Lexer,
     LintCli, LintResponse, Log, NginxParser, NinjaParser, Parser, ProtoParser, Report, RonParser,
-    Serialization, SshConfigParser, TextprotoParser, ThriftParser, TomlParser, WitParser,
-    YamlParser,
+    Serialization, SparqlParser, SshConfigParser, TextprotoParser, ThriftParser, TomlParser,
+    WitParser, YamlParser,
 };
 pub use models::{
     AppError, Builtin, CapnpToken, CmakeToken, Command, Config, DevicetreeToken, Dictionary,
@@ -22,9 +22,9 @@ pub use models::{
     JustToken, KconfigToken, KdlToken, LintRequest, NginxToken, NinjaToken, Num, Output, Overrides,
     Paragraph, Parsers, Pattern, Problem, ProtoToken, PruneFilter, PruneRequest, PruneRules,
     Readability, Region, RonToken, Rules, RunError, Sentence, Set, Source, Span, SpanKind,
-    SshConfigToken, Str, StrBuf, SyllableRules, Symbols, Syntax, SyntaxRules, Tally, TextRules,
-    TextprotoToken, ThriftToken, Tokenization, TomlToken, Traversal, UseKind, WitToken, Words,
-    YamlToken,
+    SparqlToken, SshConfigToken, Str, StrBuf, SyllableRules, Symbols, Syntax, SyntaxRules, Tally,
+    TextRules, TextprotoToken, ThriftToken, Tokenization, TomlToken, Traversal, UseKind, WitToken,
+    Words, YamlToken,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};

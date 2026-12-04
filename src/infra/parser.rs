@@ -2,7 +2,8 @@ use crate::infra::languages::{
     ArboriumParser, CapnpParser, CmakeParser, DevicetreeParser, DiffParser, DockerfileParser,
     DotParser, GitattributesParser, GraphqlParser, IniParser, JsonParser, JustParser,
     KconfigParser, KdlParser, Lexer, NginxParser, NinjaParser, ProtoParser, RonParser,
-    SshConfigParser, TextprotoParser, ThriftParser, TomlParser, WitParser, YamlParser,
+    SparqlParser, SshConfigParser, TextprotoParser, ThriftParser, TomlParser, WitParser,
+    YamlParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -27,6 +28,7 @@ pub enum Parser {
     Ninja(Box<NinjaParser>),
     Proto(Box<ProtoParser>),
     Ron(Box<RonParser>),
+    Sparql(Box<SparqlParser>),
     SshConfig(Box<SshConfigParser>),
     Textproto(Box<TextprotoParser>),
     Thrift(Box<ThriftParser>),
@@ -60,6 +62,7 @@ impl Parser {
         || ThriftParser::new().map(Self::Thrift),
         || CapnpParser::new().map(Self::Capnp),
         || WitParser::new().map(Self::Wit),
+        || SparqlParser::new().map(Self::Sparql),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -79,6 +82,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Sparql(parser) => Some(parser.lexer()),
             Self::Wit(parser) => Some(parser.lexer()),
             Self::Capnp(parser) => Some(parser.lexer()),
             Self::Thrift(parser) => Some(parser.lexer()),
@@ -115,6 +119,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Sparql(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Wit(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Capnp(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Thrift(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -144,6 +149,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Sparql(_parser) => SparqlParser::TOKENS.len(),
             Self::Wit(_parser) => WitParser::TOKENS.len(),
             Self::Capnp(_parser) => CapnpParser::TOKENS.len(),
             Self::Thrift(_parser) => ThriftParser::TOKENS.len(),

@@ -1,0 +1,8 @@
+Comment	# zork query
+Identifier	ex
+Quoted	<http://example.org/>
+Identifier	?zork
+Identifier	?zork
+Identifier	ex
+Identifier	zork_name
+Quoted	\"zork text\"
