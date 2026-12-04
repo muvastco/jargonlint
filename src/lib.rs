@@ -13,7 +13,7 @@ pub use infra::{
     GitattributesParser, GraphqlParser, IniParser, JsonParser, JustParser, KconfigParser,
     KdlParser, Lexeme, Lexer, LintCli, LintResponse, Log, NginxParser, NinjaParser, Parser,
     ProtoParser, QueryParser, RegoParser, Report, RonParser, Serialization, SparqlParser,
-    SshConfigParser, TextprotoParser, ThriftParser, TomlParser, WitParser, YamlParser,
+    SshConfigParser, StyxParser, TextprotoParser, ThriftParser, TomlParser, WitParser, YamlParser,
 };
 pub use models::{
     AppError, Builtin, CapnpToken, CedarToken, CedarschemaToken, CmakeToken, Command, Config,
@@ -22,8 +22,8 @@ pub use models::{
     IniToken, InitRequest, Input, JsonToken, JustToken, KconfigToken, KdlToken, LintRequest,
     NginxToken, NinjaToken, Num, Output, Overrides, Paragraph, Parsers, Pattern, Problem,
     ProtoToken, PruneFilter, PruneRequest, PruneRules, QueryToken, Readability, Region, RegoToken,
-    RonToken, Rules, RunError, Scope, Sentence, Set, Source, Span, SpanKind, SparqlToken,
-    SshConfigToken, Str, StrBuf, SyllableRules, Symbols, Syntax, SyntaxRules, Tally, TextRules,
+    RonToken, Rules, RunError, Sentence, Set, Source, Span, SpanKind, SparqlToken, SshConfigToken,
+    Str, StrBuf, StyxToken, SyllableRules, Symbols, Syntax, SyntaxRules, Tally, TextRules,
     TextprotoToken, ThriftToken, Tokenization, TomlToken, Traversal, UseKind, WitToken, Words,
     YamlToken,
 };

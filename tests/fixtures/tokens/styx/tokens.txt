@@ -1,0 +1,5 @@
+Comment	// zork comment
+Identifier	zork_key
+Quoted	\"zork text\"
+Identifier	zork_obj
+Identifier	zork_field

@@ -527,3 +527,11 @@ rev = "a7ccd3ab6e84df41d281d855b87418b49064b1cc"
 [[repo]]
 url = "https://github.com/open-policy-agent/regal"
 rev = "fd3bf89d9b711204403b4768b9fe567c7bdd67ee"
+
+[[repo]]
+url = "https://github.com/bearcove/styx"
+rev = "5a8e4669562e560937c27308e2ece70de63e0ba8"
+
+[[repo]]
+url = "https://github.com/bbqsrc/box"
+rev = "f1d1bae55c81ed667c8316daf319130563de0d3d"

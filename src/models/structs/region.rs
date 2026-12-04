@@ -1,4 +1,4 @@
-use crate::models::{Pattern, Scope, Str};
+use crate::models::{Pattern, Str};
 
 #[derive(Debug)]
 pub struct Region {
@@ -13,7 +13,7 @@ pub struct Region {
     pub line: bool,
     pub nest: bool,
     pub open: Pattern,
-    pub scope: Scope,
+    pub scope: Option<usize>,
     pub token: Option<usize>,
     pub words: Option<usize>,
 }

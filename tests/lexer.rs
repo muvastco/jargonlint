@@ -231,7 +231,7 @@ fn unknown_token_names_fail_to_load() -> Result<()> {
 }
 
 #[gtest]
-fn inner_scope_regions_open_only_in_word_bodies() -> Result<()> {
+fn scoped_regions_open_only_in_their_word_bodies() -> Result<()> {
     verify_that!(
         lexemes("${k ~x} ~y")?,
         elements_are![
