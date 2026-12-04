@@ -1,3 +1,4 @@
+mod ada_token;
 mod agda_token;
 mod asm_token;
 mod awk_token;
@@ -92,6 +93,7 @@ mod yuri_token;
 mod zig_token;
 mod zsh_token;
 
+pub use ada_token::AdaToken;
 pub use agda_token::AgdaToken;
 pub use asm_token::AsmToken;
 pub use awk_token::AwkToken;

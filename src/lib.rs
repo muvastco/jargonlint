@@ -8,7 +8,7 @@ mod services;
 pub use controllers::LintController;
 pub use domain::{Lint, ReadingLevel};
 pub use infra::{
-    AgdaParser, ArboriumParser, AsmParser, AwkParser, BashParser, BatchParser, CParser,
+    AdaParser, AgdaParser, ArboriumParser, AsmParser, AwkParser, BashParser, BatchParser, CParser,
     CSharpParser, CapnpParser, Cause, CedarParser, CedarschemaParser, ClojureParser, CmakeParser,
     CommonlispParser, ConfigCheck, CppParser, DParser, DartParser, Deserialization,
     DevicetreeParser, DiffParser, DockerfileParser, DotParser, ElispParser, ElixirParser,
@@ -26,24 +26,24 @@ pub use infra::{
     ZigParser, ZshParser,
 };
 pub use models::{
-    AgdaToken, AppError, AsmToken, AwkToken, BashToken, BatchToken, Builtin, CSharpToken, CToken,
-    CapnpToken, CedarToken, CedarschemaToken, ClojureToken, CmakeToken, Command, CommonlispToken,
-    Config, CppToken, DToken, DartToken, DevicetreeToken, Dictionary, DiffToken, DockerfileToken,
-    DotToken, ElispToken, ElixirToken, ElmToken, ErlangToken, FileHits, FilePath, FileRules, Files,
-    FishToken, Format, Formulas, GitattributesToken, GleamToken, GlslToken, GoToken, GradeRules,
-    GraphqlToken, GroovyToken, HaskellToken, HclToken, Hit, HlslToken, IdrisToken, IniToken,
-    InitRequest, Input, JavaToken, JavascriptToken, JqToken, JsdocToken, JsonToken, JuliaToken,
-    JustToken, KconfigToken, KdlToken, KotlinToken, LeanToken, LintRequest, LuaToken, MatlabToken,
-    NginxToken, NinjaToken, Num, ObjcToken, OcamlToken, OdinToken, Output, Overrides, Paragraph,
-    Parsers, Pattern, PostscriptToken, PowershellToken, Problem, PrologToken, ProtoToken,
-    PruneFilter, PruneRequest, PruneRules, PythonToken, QueryToken, RToken, Readability,
-    RegexToken, Region, RegoToken, RescriptToken, RonToken, RubyToken, Rules, RunError, RustToken,
-    ScalaToken, SchemeToken, Sentence, Set, SolidityToken, Source, Span, SpanKind, SparqlToken,
-    SqlToken, SshConfigToken, StarlarkToken, Str, StrBuf, StyxToken, SwiftToken, SyllableRules,
-    Symbols, Syntax, SyntaxRules, Tally, TextRules, TextprotoToken, ThriftToken, TlaplusToken,
-    Tokenization, TomlToken, Traversal, TsxToken, TypescriptToken, UiuaToken, UseKind, VbToken,
-    VerilogToken, VhdlToken, VimToken, WitToken, Words, X86asmToken, YamlToken, YuriToken,
-    ZigToken, ZshToken,
+    AdaToken, AgdaToken, AppError, AsmToken, AwkToken, BashToken, BatchToken, Builtin, CSharpToken,
+    CToken, CapnpToken, CedarToken, CedarschemaToken, ClojureToken, CmakeToken, Command,
+    CommonlispToken, Config, CppToken, DToken, DartToken, DevicetreeToken, Dictionary, DiffToken,
+    DockerfileToken, DotToken, ElispToken, ElixirToken, ElmToken, ErlangToken, FileHits, FilePath,
+    FileRules, Files, FishToken, Format, Formulas, GitattributesToken, GleamToken, GlslToken,
+    GoToken, GradeRules, GraphqlToken, GroovyToken, HaskellToken, HclToken, Hit, HlslToken,
+    IdrisToken, IniToken, InitRequest, Input, JavaToken, JavascriptToken, JqToken, JsdocToken,
+    JsonToken, JuliaToken, JustToken, KconfigToken, KdlToken, KotlinToken, LeanToken, LintRequest,
+    LuaToken, MatlabToken, NginxToken, NinjaToken, Num, ObjcToken, OcamlToken, OdinToken, Output,
+    Overrides, Paragraph, Parsers, Pattern, PostscriptToken, PowershellToken, Problem, PrologToken,
+    ProtoToken, PruneFilter, PruneRequest, PruneRules, PythonToken, QueryToken, RToken,
+    Readability, RegexToken, Region, RegoToken, RescriptToken, RonToken, RubyToken, Rules,
+    RunError, RustToken, ScalaToken, SchemeToken, Sentence, Set, SolidityToken, Source, Span,
+    SpanKind, SparqlToken, SqlToken, SshConfigToken, StarlarkToken, Str, StrBuf, StyxToken,
+    SwiftToken, SyllableRules, Symbols, Syntax, SyntaxRules, Tally, TextRules, TextprotoToken,
+    ThriftToken, TlaplusToken, Tokenization, TomlToken, Traversal, TsxToken, TypescriptToken,
+    UiuaToken, UseKind, VbToken, VerilogToken, VhdlToken, VimToken, WitToken, Words, X86asmToken,
+    YamlToken, YuriToken, ZigToken, ZshToken,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};

@@ -1,0 +1,11 @@
+Comment	-- zork comment
+Identifier	Zork_Proc
+Identifier	Zork_Param
+Identifier	Integer
+Identifier	Zork_Type
+Identifier	Zork_Field
+Identifier	Integer
+Identifier	Zork_Local
+Identifier	String
+Quoted	\"zork text\"
+Identifier	Zork_Proc

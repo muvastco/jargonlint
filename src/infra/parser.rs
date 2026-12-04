@@ -1,5 +1,5 @@
 use crate::infra::languages::{
-    AgdaParser, ArboriumParser, AsmParser, AwkParser, BashParser, BatchParser, CParser,
+    AdaParser, AgdaParser, ArboriumParser, AsmParser, AwkParser, BashParser, BatchParser, CParser,
     CSharpParser, CapnpParser, CedarParser, CedarschemaParser, ClojureParser, CmakeParser,
     CommonlispParser, CppParser, DParser, DartParser, DevicetreeParser, DiffParser,
     DockerfileParser, DotParser, ElispParser, ElixirParser, ElmParser, ErlangParser, FishParser,
@@ -19,6 +19,7 @@ use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub enum Parser {
+    Ada(Box<AdaParser>),
     Agda(Box<AgdaParser>),
     Arborium(ArboriumParser),
     Asm(Box<AsmParser>),
@@ -210,6 +211,7 @@ impl Parser {
         || X86asmParser::new().map(Self::X86asm),
         || PostscriptParser::new().map(Self::Postscript),
         || VbParser::new().map(Self::Vb),
+        || AdaParser::new().map(Self::Ada),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -229,6 +231,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Ada(parser) => Some(parser.lexer()),
             Self::Vb(parser) => Some(parser.lexer()),
             Self::Postscript(parser) => Some(parser.lexer()),
             Self::X86asm(parser) => Some(parser.lexer()),
@@ -335,6 +338,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Ada(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Vb(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Postscript(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::X86asm(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -434,6 +438,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Ada(_parser) => AdaParser::TOKENS.len(),
             Self::Vb(_parser) => VbParser::TOKENS.len(),
             Self::Postscript(_parser) => PostscriptParser::TOKENS.len(),
             Self::X86asm(_parser) => X86asmParser::TOKENS.len(),

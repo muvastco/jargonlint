@@ -73,7 +73,7 @@ pub use file_hits::FileHits;
 pub use file_list::FileList;
 pub use file_path::FilePath;
 pub use languages::{
-    AgdaParser, ArboriumParser, AsmParser, AwkParser, BashParser, BatchParser, CParser,
+    AdaParser, AgdaParser, ArboriumParser, AsmParser, AwkParser, BashParser, BatchParser, CParser,
     CSharpParser, CapnpParser, CedarParser, CedarschemaParser, ClojureParser, CmakeParser,
     CommonlispParser, CppParser, DParser, DartParser, DevicetreeParser, DiffParser,
     DockerfileParser, DotParser, ElispParser, ElixirParser, ElmParser, ErlangParser, FishParser,
