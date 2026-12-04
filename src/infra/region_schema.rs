@@ -11,6 +11,9 @@ pub(crate) struct RegionSchema {
     embed: Option<Box<str>>,
     escape: Option<Box<str>>,
     #[serde(default)]
+    escapes: Vec<Box<str>>,
+    follow: Option<PatternSchema>,
+    #[serde(default)]
     groups: Vec<Box<str>>,
     hole: Option<Box<str>>,
     holes: Option<PatternSchema>,
@@ -40,6 +43,8 @@ impl RegionSchema {
             close: Str::from(self.close),
             embed: self.embed.map(Str::from),
             escape: self.escape.map(Str::from),
+            escapes: self.escapes.into_iter().map(Str::from).collect(),
+            follow: self.follow.map(PatternSchema::into_pattern),
             groups: self
                 .groups
                 .iter()

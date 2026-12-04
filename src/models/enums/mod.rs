@@ -14,7 +14,7 @@ pub use tokens::{
     GlslToken, GoToken, GraphqlToken, GroovyToken, HaskellToken, HclToken, HlslToken, HtmlToken,
     IdrisToken, IniToken, JavaToken, JavascriptToken, Jinja2Token, JqToken, JsdocToken, JsonToken,
     JuliaToken, JustToken, KconfigToken, KdlToken, KotlinToken, LeanToken, LuaToken, MatlabToken,
-    MesonToken, NginxToken, NinjaToken, ObjcToken, OcamlToken, OdinToken, PhpToken,
+    MesonToken, NginxToken, NinjaToken, NixToken, ObjcToken, OcamlToken, OdinToken, PhpToken,
     PostscriptToken, PowershellToken, PrologToken, ProtoToken, PythonToken, QueryToken, RToken,
     RegexToken, RegoToken, RescriptToken, RonToken, RubyToken, RustToken, ScalaToken, SchemeToken,
     ScssToken, SolidityToken, SparqlToken, SqlToken, SshConfigToken, StarlarkToken, StyxToken,

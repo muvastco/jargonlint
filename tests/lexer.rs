@@ -29,6 +29,7 @@ fn lexemes(text: &str) -> Result<Vec<(Str, Str)>> {
                 Lexeme::Embed {
                     start,
                     end,
+                    holes: _holes,
                     language,
                 } => (start, end, language),
             };

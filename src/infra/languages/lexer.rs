@@ -50,18 +50,29 @@ impl Lexer {
                 Lexeme::Embed {
                     start,
                     end,
+                    holes,
                     language,
                 } => {
+                    let mut part = String::new();
+                    let mut places = Vec::new();
+                    let mut from = start;
+                    for (hole_start, hole_end) in holes.into_iter().chain([(end, end)]) {
+                        if let Some(piece) = text.get(from..hole_start) {
+                            part.push_str(piece);
+                            places.extend(from..hole_start);
+                        }
+                        from = from.max(hole_end);
+                    }
                     if let Some(next) = depth.checked_sub(NonZeroUsize::MIN.get())
                         && let Some(inner) = parsers.fetch(language, rules)
-                        && let Some(part) = text.get(start..end)
-                        && let Some(bytes) = marks.get_mut(start..end)
                     {
-                        let mut found = vec![None; bytes.len()];
+                        let mut found = vec![None; part.len()];
                         let _unused: Option<()> =
-                            inner.marks(parsers, part, rules, &mut found, next);
-                        for (mark, inner_mark) in bytes.iter_mut().zip(found) {
-                            if inner_mark.is_some() {
+                            inner.marks(parsers, &part, rules, &mut found, next);
+                        for (place, inner_mark) in places.into_iter().zip(found) {
+                            if let Some(mark) = marks.get_mut(place)
+                                && inner_mark.is_some()
+                            {
                                 *mark = inner_mark;
                             }
                         }

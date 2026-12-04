@@ -40,8 +40,11 @@ impl<'run> Scan<'run> {
                 at = (used + close.len()).min(self.text.len());
                 continue;
             }
-            if let Some(escape) = &region.escape
-                && rest.starts_with(escape.as_ref())
+            if let Some(escape) = region
+                .escape
+                .iter()
+                .chain(&region.escapes)
+                .find(|escape| rest.starts_with(escape.as_ref()))
             {
                 at = self.next_char(at + escape.len());
                 continue;
@@ -104,6 +107,14 @@ impl<'run> Scan<'run> {
             }
             at = self.next_char(at);
         }
+        if *level == usize::MIN
+            && self
+                .text
+                .get(to..)
+                .is_some_and(|rest| rest.starts_with(close.as_ref()))
+        {
+            return Some(to);
+        }
         self.stop
             .as_ref()
             .filter(|(until, _escape)| {
@@ -112,6 +123,33 @@ impl<'run> Scan<'run> {
                     .is_some_and(|rest| rest.starts_with(until.as_ref()))
             })
             .map(|_stop| to)
+    }
+
+    fn embed(
+        &mut self,
+        region: &Region,
+        language: &'run str,
+        (start, end): (usize, usize),
+        holes: &[(usize, usize)],
+    ) {
+        let skip = region
+            .interpolate
+            .as_ref()
+            .map_or(usize::MIN, |open| open.len());
+        let close = self
+            .lexer
+            .braces
+            .as_ref()
+            .map_or(usize::MIN, |(_open, close)| close.len());
+        self.out.push(Lexeme::Embed {
+            start,
+            end,
+            holes: holes
+                .iter()
+                .map(|&(hole_start, hole_end)| (hole_start - skip, (hole_end + close).min(end)))
+                .collect(),
+            language,
+        });
     }
 
     fn emit(&mut self, start: usize, end: usize, index: Option<usize>) {
@@ -328,29 +366,31 @@ impl<'run> Scan<'run> {
             Some(_) | None => (start, end),
         };
         let mut from = fill_start;
-        for (hole_start, hole_end) in holes.into_iter().chain([(fill_end, fill_end)]) {
+        for (hole_start, hole_end) in holes.iter().copied().chain([(fill_end, fill_end)]) {
             self.emit(from, hole_start.min(fill_end), region.token);
             from = from.max(hole_end);
         }
         self.emit_groups(region, &groups);
+        if let Some(language) = &region.embed
+            && region.follow.as_ref().is_none_or(|follow| {
+                follow
+                    .find_at(self.text, end)
+                    .is_some_and(|(found, _end)| found == end)
+            })
+        {
+            let span = if region.close.is_empty() && !region.indent {
+                (fill_start, fill_end)
+            } else {
+                (open_end, body_end)
+            };
+            self.embed(region, language, span, &holes);
+        }
         if let Some(names) = &region.holes
             && let Some(body) = self.text.get(fill_start..fill_end)
         {
             for (hole_from, hole_to) in names.first_groups(body) {
                 self.emit(fill_start + hole_from, fill_start + hole_to, region.hole);
             }
-        }
-        if let Some(language) = &region.embed {
-            let (embed_start, embed_end) = if region.close.is_empty() && !region.indent {
-                (fill_start, fill_end)
-            } else {
-                (open_end, body_end)
-            };
-            self.out.push(Lexeme::Embed {
-                start: embed_start,
-                end: embed_end,
-                language,
-            });
         }
         end
     }

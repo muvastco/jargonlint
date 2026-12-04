@@ -31,6 +31,7 @@ fn render(language: &str) -> Result<(StrBuf, Str)> {
             Lexeme::Embed {
                 start,
                 end,
+                holes: _holes,
                 language: inner,
             } => (start, end, inner),
         };

@@ -5,6 +5,8 @@ pub struct Region {
     pub close: Str,
     pub embed: Option<Str>,
     pub escape: Option<Str>,
+    pub escapes: Vec<Str>,
+    pub follow: Option<Pattern>,
     pub groups: Vec<usize>,
     pub hole: Option<usize>,
     pub holes: Option<Pattern>,
