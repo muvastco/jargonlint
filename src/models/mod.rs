@@ -9,12 +9,12 @@ pub use enums::{
     CmakeToken, Command, CppToken, DToken, DartToken, DevicetreeToken, DiffToken, DockerfileToken,
     DotToken, ElixirToken, ErlangToken, FishToken, Format, GitattributesToken, GleamToken,
     GlslToken, GoToken, GraphqlToken, GroovyToken, HlslToken, IniToken, JavaToken, JavascriptToken,
-    JsdocToken, JsonToken, JuliaToken, JustToken, KconfigToken, KdlToken, KotlinToken, LuaToken,
-    MatlabToken, NginxToken, NinjaToken, ObjcToken, OdinToken, PowershellToken, ProtoToken,
-    PythonToken, QueryToken, RToken, RegexToken, RegoToken, RonToken, RubyToken, RustToken,
-    ScalaToken, SolidityToken, SpanKind, SparqlToken, SqlToken, SshConfigToken, StarlarkToken,
-    StyxToken, SwiftToken, TextprotoToken, ThriftToken, TomlToken, TsxToken, TypescriptToken,
-    WitToken, YamlToken, YuriToken, ZigToken, ZshToken,
+    JqToken, JsdocToken, JsonToken, JuliaToken, JustToken, KconfigToken, KdlToken, KotlinToken,
+    LuaToken, MatlabToken, NginxToken, NinjaToken, ObjcToken, OdinToken, PowershellToken,
+    ProtoToken, PythonToken, QueryToken, RToken, RegexToken, RegoToken, RonToken, RubyToken,
+    RustToken, ScalaToken, SolidityToken, SpanKind, SparqlToken, SqlToken, SshConfigToken,
+    StarlarkToken, StyxToken, SwiftToken, TextprotoToken, ThriftToken, TomlToken, TsxToken,
+    TypescriptToken, WitToken, YamlToken, YuriToken, ZigToken, ZshToken,
 };
 pub use errors::AppError;
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};

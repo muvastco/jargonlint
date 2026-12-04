@@ -3,13 +3,13 @@ use crate::infra::languages::{
     CedarParser, CedarschemaParser, CmakeParser, CppParser, DParser, DartParser, DevicetreeParser,
     DiffParser, DockerfileParser, DotParser, ElixirParser, ErlangParser, FishParser,
     GitattributesParser, GleamParser, GlslParser, GoParser, GraphqlParser, GroovyParser,
-    HlslParser, IniParser, JavaParser, JavascriptParser, JsdocParser, JsonParser, JuliaParser,
-    JustParser, KconfigParser, KdlParser, KotlinParser, Lexer, LuaParser, MatlabParser,
-    NginxParser, NinjaParser, ObjcParser, OdinParser, PowershellParser, ProtoParser, PythonParser,
-    QueryParser, RParser, RegexParser, RegoParser, RonParser, RubyParser, RustParser, ScalaParser,
-    SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser,
-    SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser, TypescriptParser, WitParser,
-    YamlParser, YuriParser, ZigParser, ZshParser,
+    HlslParser, IniParser, JavaParser, JavascriptParser, JqParser, JsdocParser, JsonParser,
+    JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser, Lexer, LuaParser,
+    MatlabParser, NginxParser, NinjaParser, ObjcParser, OdinParser, PowershellParser, ProtoParser,
+    PythonParser, QueryParser, RParser, RegexParser, RegoParser, RonParser, RubyParser, RustParser,
+    ScalaParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser,
+    StyxParser, SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser,
+    TypescriptParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -46,6 +46,7 @@ pub enum Parser {
     Ini(Box<IniParser>),
     Java(Box<JavaParser>),
     Javascript(Box<JavascriptParser>),
+    Jq(Box<JqParser>),
     Jsdoc(Box<JsdocParser>),
     Json(Box<JsonParser>),
     Julia(Box<JuliaParser>),
@@ -161,6 +162,7 @@ impl Parser {
         || ErlangParser::new().map(Self::Erlang),
         || GleamParser::new().map(Self::Gleam),
         || RubyParser::new().map(Self::Ruby),
+        || JqParser::new().map(Self::Jq),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -180,6 +182,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Jq(parser) => Some(parser.lexer()),
             Self::Ruby(parser) => Some(parser.lexer()),
             Self::Gleam(parser) => Some(parser.lexer()),
             Self::Erlang(parser) => Some(parser.lexer()),
@@ -263,6 +266,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Jq(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Ruby(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Gleam(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Erlang(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -339,6 +343,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Jq(_parser) => JqParser::TOKENS.len(),
             Self::Ruby(_parser) => RubyParser::TOKENS.len(),
             Self::Gleam(_parser) => GleamParser::TOKENS.len(),
             Self::Erlang(_parser) => ErlangParser::TOKENS.len(),
