@@ -8,15 +8,16 @@ mod services;
 pub use controllers::LintController;
 pub use domain::{Lint, ReadingLevel};
 pub use infra::{
-    ArboriumParser, Cause, ConfigCheck, Deserialization, DiffParser, FileList, GitattributesParser,
-    IniParser, JsonParser, KdlParser, Lexeme, Lexer, LintCli, LintResponse, Log, Parser, Report,
-    RonParser, Serialization, SshConfigParser, TextprotoParser, TomlParser, YamlParser,
+    ArboriumParser, Cause, ConfigCheck, Deserialization, DiffParser, DotParser, FileList,
+    GitattributesParser, IniParser, JsonParser, KdlParser, Lexeme, Lexer, LintCli, LintResponse,
+    Log, Parser, Report, RonParser, Serialization, SshConfigParser, TextprotoParser, TomlParser,
+    YamlParser,
 };
 pub use models::{
-    AppError, Builtin, Command, Config, Dictionary, DiffToken, FileHits, FilePath, FileRules,
-    Files, Format, Formulas, GitattributesToken, GradeRules, Hit, IniToken, InitRequest, Input,
-    JsonToken, KdlToken, LintRequest, Num, Output, Overrides, Paragraph, Parsers, Pattern, Problem,
-    PruneFilter, PruneRequest, PruneRules, Readability, Region, RonToken, Rules, RunError,
+    AppError, Builtin, Command, Config, Dictionary, DiffToken, DotToken, FileHits, FilePath,
+    FileRules, Files, Format, Formulas, GitattributesToken, GradeRules, Hit, IniToken, InitRequest,
+    Input, JsonToken, KdlToken, LintRequest, Num, Output, Overrides, Paragraph, Parsers, Pattern,
+    Problem, PruneFilter, PruneRequest, PruneRules, Readability, Region, RonToken, Rules, RunError,
     Sentence, Set, Source, Span, SpanKind, SshConfigToken, Str, StrBuf, SyllableRules, Symbols,
     Syntax, SyntaxRules, Tally, TextRules, TextprotoToken, Tokenization, TomlToken, Traversal,
     UseKind, Words, YamlToken,

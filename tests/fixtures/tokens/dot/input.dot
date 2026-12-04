@@ -1,0 +1,5 @@
+// zork comment
+digraph zork_graph {
+  zork_a [label="zork text"];
+  zork_a -> zork_b;
+}
