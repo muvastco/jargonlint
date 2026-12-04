@@ -539,3 +539,27 @@ rev = "f1d1bae55c81ed667c8316daf319130563de0d3d"
 [[repo]]
 url = "https://git.gay/yuri/yuri"
 rev = "d75749932c397165fc44b997cd87a8afd723b0d5"
+
+[[repo]]
+url = "https://github.com/opencog/link-grammar"
+rev = "d937b69500839e94a55d1093875f8d4d1eb2fd96"
+
+[[repo]]
+url = "https://github.com/deadbits/vigil-llm"
+rev = "f2b4c134d060bae81d29fad07003f3c657e63fc8"
+
+[[repo]]
+url = "https://github.com/nickboucher/trojan-source"
+rev = "e3dc153fcf465f4a84424ea874ff39be29adb1f7"
+
+[[repo]]
+url = "https://github.com/tree-sitter/tree-sitter-regex"
+rev = "b2ac15e27fce703d2f37a79ccd94a5c0cbe9720b"
+
+[[repo]]
+url = "https://github.com/tweag/nix-hour"
+rev = "7dce2ef33517c29b05cb207daf275cf7016f3ae3"
+
+[[repo]]
+url = "https://github.com/bearcove/arborium"
+rev = "45fae8adc0d4e62a42d68eda0454f606b3fff6aa"

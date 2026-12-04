@@ -1,0 +1,14 @@
+tokens = ["Identifier", "Keyword", "Name"]
+identifier = "Identifier"
+keyword = "Keyword"
+word = '[A-Za-z_]\w*'
+keywords = []
+regions = [
+    { open = '\\k<(\w+)>', groups = ["Name"] },
+    { open = '\\(?:[pP]\{[^}]*\}|[xu]\{[0-9A-Fa-f]*\}|u[0-9A-Fa-f]{4}|x[0-9A-Fa-f]{2}|c[A-Za-z]|.)', token = "Keyword" },
+    { open = '\[\^?\]?(?:\\.|\[:\w+:\]|[^\]\\])*\]', token = "Name", hole = "Keyword", holes = '(\\(?:[pP]\{[^}]*\}|[xu]\{[0-9A-Fa-f]*\}|u[0-9A-Fa-f]{4}|x[0-9A-Fa-f]{2}|c[A-Za-z]|.))' },
+    { open = '\(\?(?:P?<|\x27)(\w+)[>\x27]', groups = ["Name"] },
+    { open = '\(\?P=(\w+)\)', groups = ["Name"] },
+    { open = '\(\?[A-Za-z-]*[:)]', token = "Keyword" },
+    { open = '\{[0-9,]*\}', token = "Keyword" },
+]
