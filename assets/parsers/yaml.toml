@@ -1,0 +1,15 @@
+tokens = ["Comment", "Identifier", "Key", "Keyword", "Label", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+keywords = ["FALSE", "False", "NULL", "Null", "TRUE", "True", "false", "null", "true"]
+regions = [
+    { open = '(?m)(?:^|[ \t])#[^\n]*', token = "Comment" },
+    { open = '''(?m)^[ \t]*(?:-[ \t]+)*("(?:[^"\\\n]|\\.)*"|'(?:[^'\n]|'')*'|[^\s#'"\[\]{},&*!|>%@`-][^\n#]*?)[ \t]*:(?:[ \t]|$)''', groups = ["Key"] },
+    { open = '''[{,][ \t]*("(?:[^"\\\n]|\\.)*"|'(?:[^'\n]|'')*'|[^\s#'"\[\]{},&*!|>%@`:-][^\n#,\[\]{}]*?)[ \t]*:(?:[ \t]|$)''', groups = ["Key"] },
+    { open = '(?m)(?:^|[ \t])[|>][-+1-9]*[ \t]*$', token = "Quoted", indent = true },
+    { open = '(?m)(?:^|[\s\[{,])"', close = '"', escape = '\', token = "Quoted" },
+    { open = "(?m)(?:^|[\\s\\[{,])'", close = "'", token = "Quoted" },
+    { open = '[&*][^\s,\[\]{}]+', token = "Label" },
+    { open = '!\S*', token = "Label" },
+    { open = '(?m)^%[^\n]*', token = "Label" },
+]

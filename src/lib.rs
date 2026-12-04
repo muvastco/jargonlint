@@ -9,7 +9,7 @@ pub use controllers::LintController;
 pub use domain::{Lint, ReadingLevel};
 pub use infra::{
     ArboriumParser, Cause, ConfigCheck, Deserialization, FileList, IniParser, JsonParser, Lexeme,
-    Lexer, LintCli, LintResponse, Log, Parser, Report, Serialization, TomlParser,
+    Lexer, LintCli, LintResponse, Log, Parser, Report, Serialization, TomlParser, YamlParser,
 };
 pub use models::{
     AppError, Builtin, Command, Config, Dictionary, FileHits, FilePath, FileRules, Files, Format,
@@ -17,7 +17,7 @@ pub use models::{
     Overrides, Paragraph, Parsers, Pattern, Problem, PruneFilter, PruneRequest, PruneRules,
     Readability, Region, Rules, RunError, Sentence, Set, Source, Span, SpanKind, Str, StrBuf,
     SyllableRules, Symbols, Syntax, SyntaxRules, Tally, TextRules, Tokenization, TomlToken,
-    Traversal, UseKind, Words,
+    Traversal, UseKind, Words, YamlToken,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};

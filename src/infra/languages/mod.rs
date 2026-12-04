@@ -5,6 +5,7 @@ mod lexeme;
 mod lexer;
 mod scan;
 mod toml_parser;
+mod yaml_parser;
 
 pub use arborium_parser::ArboriumParser;
 pub use ini_parser::IniParser;
@@ -13,3 +14,4 @@ pub use lexeme::Lexeme;
 pub use lexer::Lexer;
 pub(crate) use scan::Scan;
 pub use toml_parser::TomlParser;
+pub use yaml_parser::YamlParser;

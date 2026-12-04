@@ -72,7 +72,7 @@ pub use dictionary::Dictionary;
 pub use file_hits::FileHits;
 pub use file_list::FileList;
 pub use file_path::FilePath;
-pub use languages::{ArboriumParser, IniParser, JsonParser, Lexeme, Lexer, TomlParser};
+pub use languages::{ArboriumParser, IniParser, JsonParser, Lexeme, Lexer, TomlParser, YamlParser};
 pub use lint_cli::LintCli;
 pub use lint_response::LintResponse;
 pub use log::Log;

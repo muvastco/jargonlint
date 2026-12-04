@@ -239,7 +239,14 @@ impl<'run> Scan<'run> {
                 None => return open_end,
             }
         } else if region.close.is_empty() {
-            (open_end, open_end)
+            let last = groups
+                .iter()
+                .skip(NonZeroUsize::MIN.get())
+                .flatten()
+                .map(|&(_from, to)| to)
+                .max()
+                .map_or(open_end, |to| to.max(start));
+            (last, last)
         } else {
             let limit = self.text.len();
             match self.body(region, open_end, limit, Some(closer.as_str()), &mut holes) {
