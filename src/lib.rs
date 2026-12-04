@@ -22,7 +22,7 @@ pub use infra::{
     ScalaParser, SchemeParser, Serialization, SolidityParser, SparqlParser, SqlParser,
     SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser,
     TlaplusParser, TomlParser, TsxParser, TypescriptParser, UiuaParser, VerilogParser, VhdlParser,
-    VimParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
+    VimParser, WitParser, X86asmParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
 pub use models::{
     AgdaToken, AppError, AsmToken, AwkToken, BashToken, BatchToken, Builtin, CSharpToken, CToken,
@@ -41,7 +41,7 @@ pub use models::{
     StarlarkToken, Str, StrBuf, StyxToken, SwiftToken, SyllableRules, Symbols, Syntax, SyntaxRules,
     Tally, TextRules, TextprotoToken, ThriftToken, TlaplusToken, Tokenization, TomlToken,
     Traversal, TsxToken, TypescriptToken, UiuaToken, UseKind, VerilogToken, VhdlToken, VimToken,
-    WitToken, Words, YamlToken, YuriToken, ZigToken, ZshToken,
+    WitToken, Words, X86asmToken, YamlToken, YuriToken, ZigToken, ZshToken,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};

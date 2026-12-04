@@ -12,7 +12,7 @@ use crate::infra::languages::{
     RustParser, ScalaParser, SchemeParser, SolidityParser, SparqlParser, SqlParser,
     SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser,
     TlaplusParser, TomlParser, TsxParser, TypescriptParser, UiuaParser, VerilogParser, VhdlParser,
-    VimParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
+    VimParser, WitParser, X86asmParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -106,6 +106,7 @@ pub enum Parser {
     Vhdl(Box<VhdlParser>),
     Vim(Box<VimParser>),
     Wit(Box<WitParser>),
+    X86asm(Box<X86asmParser>),
     Yaml(Box<YamlParser>),
     Yuri(Box<YuriParser>),
     Zig(Box<ZigParser>),
@@ -204,6 +205,7 @@ impl Parser {
         || VerilogParser::new().map(Self::Verilog),
         || VhdlParser::new().map(Self::Vhdl),
         || AsmParser::new().map(Self::Asm),
+        || X86asmParser::new().map(Self::X86asm),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -223,6 +225,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::X86asm(parser) => Some(parser.lexer()),
             Self::Asm(parser) => Some(parser.lexer()),
             Self::Vhdl(parser) => Some(parser.lexer()),
             Self::Verilog(parser) => Some(parser.lexer()),
@@ -326,6 +329,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::X86asm(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Asm(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Vhdl(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Verilog(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -422,6 +426,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::X86asm(_parser) => X86asmParser::TOKENS.len(),
             Self::Asm(_parser) => AsmParser::TOKENS.len(),
             Self::Vhdl(_parser) => VhdlParser::TOKENS.len(),
             Self::Verilog(_parser) => VerilogParser::TOKENS.len(),
