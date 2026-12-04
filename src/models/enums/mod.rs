@@ -7,6 +7,6 @@ pub use command::Command;
 pub use format::Format;
 pub use span_kind::SpanKind;
 pub use tokens::{
-    GitattributesToken, IniToken, JsonToken, KdlToken, RonToken, SshConfigToken, TextprotoToken,
-    TomlToken, YamlToken,
+    DiffToken, GitattributesToken, IniToken, JsonToken, KdlToken, RonToken, SshConfigToken,
+    TextprotoToken, TomlToken, YamlToken,
 };

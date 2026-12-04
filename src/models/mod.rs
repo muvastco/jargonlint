@@ -5,8 +5,8 @@ mod settings;
 mod structs;
 
 pub use enums::{
-    Command, Format, GitattributesToken, IniToken, JsonToken, KdlToken, RonToken, SpanKind,
-    SshConfigToken, TextprotoToken, TomlToken, YamlToken,
+    Command, DiffToken, Format, GitattributesToken, IniToken, JsonToken, KdlToken, RonToken,
+    SpanKind, SshConfigToken, TextprotoToken, TomlToken, YamlToken,
 };
 pub use errors::AppError;
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};
