@@ -1,4 +1,3 @@
-use core::mem;
 use core::num::NonZeroUsize;
 
 use crate::infra::languages::{Lexeme, Lexer};
@@ -274,19 +273,34 @@ impl<'run> Scan<'run> {
         {
             let until =
                 (!region.close.is_empty()).then(|| (closer.take(), region.escape.as_deref()));
-            let skip = until
-                .as_ref()
-                .map_or(close.len(), |(until, _escape)| until.len());
-            let outer = (self.gap.replace(words), mem::replace(&mut self.stop, until));
+            let skip = until.as_ref().map(|(until, _escape)| until.len());
+            let outer_gap = self.gap.replace(words);
+            let outer_stop = until.map(|until| self.stop.replace(until));
             let from = groups
                 .get(region.groups.len() + NonZeroUsize::MIN.get())
                 .copied()
                 .flatten()
                 .map_or(open_end, |(from, _to)| from);
             let used = self.lex(from, true);
-            (self.gap, self.stop) = outer;
+            self.gap = outer_gap;
+            if let Some(stop) = outer_stop {
+                self.stop = stop;
+            }
+            let skip = match skip {
+                Some(skip) => skip,
+                None if self
+                    .text
+                    .get(used..)
+                    .is_some_and(|rest| rest.starts_with(close.as_ref())) =>
+                {
+                    close.len()
+                }
+                None => usize::MIN,
+            };
+            let end = (used + skip).min(self.text.len());
+            self.emit(used, end, region.token);
             self.emit_groups(region, &groups);
-            return (used + skip).min(self.text.len());
+            return end;
         }
         let mut holes = Vec::new();
         let (body_end, end) = if region.indent {

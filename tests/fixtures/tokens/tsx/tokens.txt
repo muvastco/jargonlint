@@ -1,0 +1,18 @@
+Comment	// zork comment
+Keyword	interface
+Identifier	ZorkType
+Identifier	zorkField
+Identifier	string
+Keyword	function
+Identifier	zorkFunc
+Identifier	zorkParam
+Identifier	ZorkType
+Keyword	const
+Identifier	zorkLocal
+Quoted	\"zork text\"
+Attribute	title
+Identifier	zorkLocal
+Identifier	zorkParam
+Identifier	zorkField
+Identifier	</div>
+Identifier	div

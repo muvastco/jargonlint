@@ -16,7 +16,7 @@ pub use infra::{
     LintResponse, Log, NginxParser, NinjaParser, ObjcParser, OdinParser, Parser, ProtoParser,
     QueryParser, RegexParser, RegoParser, Report, RonParser, RustParser, ScalaParser,
     Serialization, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StyxParser,
-    SwiftParser, TextprotoParser, ThriftParser, TomlParser, TypescriptParser, WitParser,
+    SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser, TypescriptParser, WitParser,
     YamlParser, YuriParser, ZigParser,
 };
 pub use models::{
@@ -31,8 +31,8 @@ pub use models::{
     Rules, RunError, RustToken, ScalaToken, Sentence, Set, SolidityToken, Source, Span, SpanKind,
     SparqlToken, SqlToken, SshConfigToken, Str, StrBuf, StyxToken, SwiftToken, SyllableRules,
     Symbols, Syntax, SyntaxRules, Tally, TextRules, TextprotoToken, ThriftToken, Tokenization,
-    TomlToken, Traversal, TypescriptToken, UseKind, WitToken, Words, YamlToken, YuriToken,
-    ZigToken,
+    TomlToken, Traversal, TsxToken, TypescriptToken, UseKind, WitToken, Words, YamlToken,
+    YuriToken, ZigToken,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};
