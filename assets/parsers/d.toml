@@ -1,0 +1,17 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+keywords = ["new", "System", "Windows", "__FILE_FULL_PATH__", "__FILE__", "__FUNCTION__", "__LINE__", "__LOCAL_SIZE", "__MODULE__", "__PRETTY_FUNCTION__", "__gshared", "__parameters", "__traits", "__vector", "abstract", "alias", "align", "asm", "assert", "auto", "body", "break", "case", "cast", "catch", "cdouble", "cent", "cfloat", "class", "const", "continue", "creal", "debug", "default", "delegate", "delete", "deprecated", "disable", "do", "else", "enum", "export", "extern", "false", "final", "finally", "for", "foreach", "foreach_reverse", "function", "goto", "idouble", "if", "ifloat", "immutable", "import", "in", "inout", "interface", "invariant", "ireal", "is", "lazy", "live", "macro", "mixin", "module", "nogc", "nothrow", "null", "out", "override", "package", "pragma", "private", "property", "protected", "public", "pure", "ref", "return", "safe", "scope", "shared", "static", "struct", "super", "switch", "synchronized", "system", "template", "throw", "true", "trusted", "try", "typeid", "typeof", "ucent", "union", "unittest", "version", "while", "with"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "Comment" },
+    { open = '/\+', close = '+/', token = "Comment", nest = true },
+    { open = '(__traits)[ \t]*\([ \t]*([A-Za-z]\w*)', groups = ["Keyword", "Keyword"] },
+    { open = '(scope)[ \t]*\([ \t]*(exit|failure|success)\b', groups = ["Keyword", "Keyword"] },
+    { open = '\basm\b(?:[ \t]+(?:pure|nothrow|@\w+))*\s*\{([^}]*)\}', holes = '\b(?:(?i:[re]?[abcd]x|[abcd][lh]|[re]?[sd]il?|[re]?[sb]pl?|r[0-9]+[bwd]?|[xy]mm[0-9]+|st|cr[0-9]|dr[0-9]|[cdefgs]s)|ptr|byte|word|dword|qword|offsetof|near|far|seg)\b|@?([A-Za-z_]\w*)', hole = "Identifier" },
+    { open = 'q\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}', token = "Quoted", holes = '^q|"(?:\\.|[^"\\])*"|\b(?:__PRETTY_FUNCTION__|__FILE_FULL_PATH__|foreach_reverse|__FUNCTION__|__LOCAL_SIZE|__parameters|synchronized|__MODULE__|deprecated|__gshared|immutable|interface|invariant|protected|__FILE__|__LINE__|__traits|__vector|abstract|continue|delegate|function|override|property|template|unittest|Windows|cdouble|default|disable|finally|foreach|idouble|nothrow|package|private|trusted|version|System|assert|cfloat|delete|export|extern|ifloat|import|module|pragma|public|return|shared|static|struct|switch|system|typeid|typeof|alias|align|break|catch|class|const|creal|debug|false|final|inout|ireal|macro|mixin|scope|super|throw|ucent|union|while|auto|body|case|cast|cent|else|enum|goto|lazy|live|nogc|null|pure|safe|true|with|asm|for|out|ref|try|do|if|in|is)\b|@?([A-Za-z_]\w*)', hole = "Identifier" },
+    { open = 'r"[^"]*"[cwd]?|`[^`]*`[cwd]?|x"[^"]*"', token = "Quoted" },
+    { open = '"(?:\\(?:.|\n)|[^"\\])*"[cwd]?', token = "Quoted" },
+    { open = '\x27(?:\\.|[^\x27\\\n])*\x27' },
+    { open = '\b[0-9][0-9A-Za-z_.]*|\.[0-9][0-9A-Za-z_]*' },
+]

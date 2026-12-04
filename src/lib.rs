@@ -9,7 +9,7 @@ pub use controllers::LintController;
 pub use domain::{Lint, ReadingLevel};
 pub use infra::{
     ArboriumParser, CParser, CSharpParser, CapnpParser, Cause, CedarParser, CedarschemaParser,
-    CmakeParser, ConfigCheck, CppParser, Deserialization, DevicetreeParser, DiffParser,
+    CmakeParser, ConfigCheck, CppParser, DParser, Deserialization, DevicetreeParser, DiffParser,
     DockerfileParser, DotParser, FileList, GitattributesParser, GoParser, GraphqlParser, IniParser,
     JavaParser, JsdocParser, JsonParser, JustParser, KconfigParser, KdlParser, Lexeme, Lexer,
     LintCli, LintResponse, Log, NginxParser, NinjaParser, ObjcParser, Parser, ProtoParser,
@@ -19,8 +19,8 @@ pub use infra::{
 };
 pub use models::{
     AppError, Builtin, CSharpToken, CToken, CapnpToken, CedarToken, CedarschemaToken, CmakeToken,
-    Command, Config, CppToken, DevicetreeToken, Dictionary, DiffToken, DockerfileToken, DotToken,
-    FileHits, FilePath, FileRules, Files, Format, Formulas, GitattributesToken, GoToken,
+    Command, Config, CppToken, DToken, DevicetreeToken, Dictionary, DiffToken, DockerfileToken,
+    DotToken, FileHits, FilePath, FileRules, Files, Format, Formulas, GitattributesToken, GoToken,
     GradeRules, GraphqlToken, Hit, IniToken, InitRequest, Input, JavaToken, JsdocToken, JsonToken,
     JustToken, KconfigToken, KdlToken, LintRequest, NginxToken, NinjaToken, Num, ObjcToken, Output,
     Overrides, Paragraph, Parsers, Pattern, Problem, ProtoToken, PruneFilter, PruneRequest,

@@ -1,6 +1,6 @@
 use crate::infra::languages::{
     ArboriumParser, CParser, CSharpParser, CapnpParser, CedarParser, CedarschemaParser,
-    CmakeParser, CppParser, DevicetreeParser, DiffParser, DockerfileParser, DotParser,
+    CmakeParser, CppParser, DParser, DevicetreeParser, DiffParser, DockerfileParser, DotParser,
     GitattributesParser, GoParser, GraphqlParser, IniParser, JavaParser, JsdocParser, JsonParser,
     JustParser, KconfigParser, KdlParser, Lexer, NginxParser, NinjaParser, ObjcParser, ProtoParser,
     QueryParser, RegexParser, RegoParser, RonParser, SparqlParser, SqlParser, SshConfigParser,
@@ -19,6 +19,7 @@ pub enum Parser {
     Cedarschema(Box<CedarschemaParser>),
     Cmake(Box<CmakeParser>),
     Cpp(Box<CppParser>),
+    DLang(Box<DParser>),
     Devicetree(Box<DevicetreeParser>),
     Diff(Box<DiffParser>),
     Dockerfile(Box<DockerfileParser>),
@@ -94,6 +95,7 @@ impl Parser {
         || CSharpParser::new().map(Self::CSharp),
         || JavaParser::new().map(Self::Java),
         || GoParser::new().map(Self::Go),
+        || DParser::new().map(Self::DLang),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -113,6 +115,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::DLang(parser) => Some(parser.lexer()),
             Self::Go(parser) => Some(parser.lexer()),
             Self::Java(parser) => Some(parser.lexer()),
             Self::CSharp(parser) => Some(parser.lexer()),
@@ -165,6 +168,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::DLang(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Go(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Java(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::CSharp(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -210,6 +214,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::DLang(_parser) => DParser::TOKENS.len(),
             Self::Go(_parser) => GoParser::TOKENS.len(),
             Self::Java(_parser) => JavaParser::TOKENS.len(),
             Self::CSharp(_parser) => CSharpParser::TOKENS.len(),

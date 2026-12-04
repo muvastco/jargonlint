@@ -74,7 +74,7 @@ pub use file_list::FileList;
 pub use file_path::FilePath;
 pub use languages::{
     ArboriumParser, CParser, CSharpParser, CapnpParser, CedarParser, CedarschemaParser,
-    CmakeParser, CppParser, DevicetreeParser, DiffParser, DockerfileParser, DotParser,
+    CmakeParser, CppParser, DParser, DevicetreeParser, DiffParser, DockerfileParser, DotParser,
     GitattributesParser, GoParser, GraphqlParser, IniParser, JavaParser, JsdocParser, JsonParser,
     JustParser, KconfigParser, KdlParser, Lexeme, Lexer, NginxParser, NinjaParser, ObjcParser,
     ProtoParser, QueryParser, RegexParser, RegoParser, RonParser, SparqlParser, SqlParser,
