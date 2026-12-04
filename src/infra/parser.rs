@@ -1,11 +1,11 @@
 use crate::infra::languages::{
     ArboriumParser, CParser, CSharpParser, CapnpParser, CedarParser, CedarschemaParser,
-    CmakeParser, CppParser, DParser, DevicetreeParser, DiffParser, DockerfileParser, DotParser,
-    GitattributesParser, GlslParser, GoParser, GraphqlParser, HlslParser, IniParser, JavaParser,
-    JsdocParser, JsonParser, JustParser, KconfigParser, KdlParser, Lexer, NginxParser, NinjaParser,
-    ObjcParser, OdinParser, ProtoParser, QueryParser, RegexParser, RegoParser, RonParser,
-    SolidityParser, SparqlParser, SqlParser, SshConfigParser, StyxParser, TextprotoParser,
-    ThriftParser, TomlParser, WitParser, YamlParser, YuriParser, ZigParser,
+    CmakeParser, CppParser, DParser, DartParser, DevicetreeParser, DiffParser, DockerfileParser,
+    DotParser, GitattributesParser, GlslParser, GoParser, GraphqlParser, HlslParser, IniParser,
+    JavaParser, JsdocParser, JsonParser, JustParser, KconfigParser, KdlParser, Lexer, NginxParser,
+    NinjaParser, ObjcParser, OdinParser, ProtoParser, QueryParser, RegexParser, RegoParser,
+    RonParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StyxParser,
+    TextprotoParser, ThriftParser, TomlParser, WitParser, YamlParser, YuriParser, ZigParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -21,6 +21,7 @@ pub enum Parser {
     Cmake(Box<CmakeParser>),
     Cpp(Box<CppParser>),
     DLang(Box<DParser>),
+    Dart(Box<DartParser>),
     Devicetree(Box<DevicetreeParser>),
     Diff(Box<DiffParser>),
     Dockerfile(Box<DockerfileParser>),
@@ -107,6 +108,7 @@ impl Parser {
         || GlslParser::new().map(Self::Glsl),
         || HlslParser::new().map(Self::Hlsl),
         || SolidityParser::new().map(Self::Solidity),
+        || DartParser::new().map(Self::Dart),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -126,6 +128,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Dart(parser) => Some(parser.lexer()),
             Self::Solidity(parser) => Some(parser.lexer()),
             Self::Hlsl(parser) => Some(parser.lexer()),
             Self::Glsl(parser) => Some(parser.lexer()),
@@ -184,6 +187,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Dart(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Solidity(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Hlsl(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Glsl(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -235,6 +239,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Dart(_parser) => DartParser::TOKENS.len(),
             Self::Solidity(_parser) => SolidityParser::TOKENS.len(),
             Self::Hlsl(_parser) => HlslParser::TOKENS.len(),
             Self::Glsl(_parser) => GlslParser::TOKENS.len(),

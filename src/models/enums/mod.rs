@@ -8,9 +8,10 @@ pub use format::Format;
 pub use span_kind::SpanKind;
 pub use tokens::{
     CSharpToken, CToken, CapnpToken, CedarToken, CedarschemaToken, CmakeToken, CppToken, DToken,
-    DevicetreeToken, DiffToken, DockerfileToken, DotToken, GitattributesToken, GlslToken, GoToken,
-    GraphqlToken, HlslToken, IniToken, JavaToken, JsdocToken, JsonToken, JustToken, KconfigToken,
-    KdlToken, NginxToken, NinjaToken, ObjcToken, OdinToken, ProtoToken, QueryToken, RegexToken,
-    RegoToken, RonToken, SolidityToken, SparqlToken, SqlToken, SshConfigToken, StyxToken,
-    TextprotoToken, ThriftToken, TomlToken, WitToken, YamlToken, YuriToken, ZigToken,
+    DartToken, DevicetreeToken, DiffToken, DockerfileToken, DotToken, GitattributesToken,
+    GlslToken, GoToken, GraphqlToken, HlslToken, IniToken, JavaToken, JsdocToken, JsonToken,
+    JustToken, KconfigToken, KdlToken, NginxToken, NinjaToken, ObjcToken, OdinToken, ProtoToken,
+    QueryToken, RegexToken, RegoToken, RonToken, SolidityToken, SparqlToken, SqlToken,
+    SshConfigToken, StyxToken, TextprotoToken, ThriftToken, TomlToken, WitToken, YamlToken,
+    YuriToken, ZigToken,
 };
