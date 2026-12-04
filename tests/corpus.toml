@@ -463,3 +463,39 @@ rev = "06677b8faf21b1f5fde2ddfe381516836a9d414a"
 
 [repo.names]
 examples = "ssh-config"
+
+[[repo]]
+url = "https://github.com/actix/actix-net"
+rev = "3ffd207a783f73478c4f4b6a91ceb6b9957ad9f5"
+
+[[repo]]
+url = "https://github.com/ki-editor/ki-editor"
+rev = "ce91c778a84b1b5d64109a1fa6dbd133cd3e7b82"
+
+[[repo]]
+url = "https://github.com/robertknight/rten"
+rev = "d3b167b3d057399d4156fe3f5dc67ff7c596125f"
+
+[[repo]]
+url = "https://github.com/extendr/extendr"
+rev = "e68beef2b38e4737b757ff2a3c3cc291cc197adc"
+
+[[repo]]
+url = "https://github.com/georust/geozero"
+rev = "0e386300aeb8c0fe94979d16ab78deab2e20585e"
+
+[[repo]]
+url = "https://github.com/pop-os/cosmic-player"
+rev = "bbcb2c36cecb71a511e7478c7cfb0ec6b92ddd74"
+
+[[repo]]
+url = "https://github.com/Mic92/vmsh"
+rev = "dd39175f1ad8a2e3254705575d20d6c84dd98be2"
+
+[[repo]]
+url = "https://github.com/cardano-scaling/hydra"
+rev = "b8f85293cc5f0b7f15ad7bb56843fa15dc563934"
+
+[[repo]]
+url = "https://github.com/indygreg/apple-platform-rs"
+rev = "0ebbd2ef3b96d5adccc30b1cad4deea38cd735c4"

@@ -1,7 +1,7 @@
 use crate::infra::languages::{
     ArboriumParser, CmakeParser, DevicetreeParser, DiffParser, DotParser, GitattributesParser,
-    IniParser, JsonParser, KconfigParser, KdlParser, Lexer, NginxParser, NinjaParser, RonParser,
-    SshConfigParser, TextprotoParser, TomlParser, YamlParser,
+    IniParser, JsonParser, JustParser, KconfigParser, KdlParser, Lexer, NginxParser, NinjaParser,
+    RonParser, SshConfigParser, TextprotoParser, TomlParser, YamlParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -16,6 +16,7 @@ pub enum Parser {
     Gitattributes(Box<GitattributesParser>),
     Ini(Box<IniParser>),
     Json(Box<JsonParser>),
+    Just(Box<JustParser>),
     Kconfig(Box<KconfigParser>),
     Kdl(Box<KdlParser>),
     Nginx(Box<NginxParser>),
@@ -45,6 +46,7 @@ impl Parser {
         || NinjaParser::new().map(Self::Ninja),
         || KconfigParser::new().map(Self::Kconfig),
         || CmakeParser::new().map(Self::Cmake),
+        || JustParser::new().map(Self::Just),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -64,6 +66,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Just(parser) => Some(parser.lexer()),
             Self::Cmake(parser) => Some(parser.lexer()),
             Self::Kconfig(parser) => Some(parser.lexer()),
             Self::Ninja(parser) => Some(parser.lexer()),
@@ -93,6 +96,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Just(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Cmake(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Kconfig(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Ninja(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -115,6 +119,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Just(_parser) => JustParser::TOKENS.len(),
             Self::Cmake(_parser) => CmakeParser::TOKENS.len(),
             Self::Kconfig(_parser) => KconfigParser::TOKENS.len(),
             Self::Ninja(_parser) => NinjaParser::TOKENS.len(),

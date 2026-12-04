@@ -74,8 +74,8 @@ pub use file_list::FileList;
 pub use file_path::FilePath;
 pub use languages::{
     ArboriumParser, CmakeParser, DevicetreeParser, DiffParser, DotParser, GitattributesParser,
-    IniParser, JsonParser, KconfigParser, KdlParser, Lexeme, Lexer, NginxParser, NinjaParser,
-    RonParser, SshConfigParser, TextprotoParser, TomlParser, YamlParser,
+    IniParser, JsonParser, JustParser, KconfigParser, KdlParser, Lexeme, Lexer, NginxParser,
+    NinjaParser, RonParser, SshConfigParser, TextprotoParser, TomlParser, YamlParser,
 };
 pub use lint_cli::LintCli;
 pub use lint_response::LintResponse;
