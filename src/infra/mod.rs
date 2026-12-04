@@ -80,7 +80,7 @@ pub use languages::{
     HlslParser, IniParser, JavaParser, JavascriptParser, JsdocParser, JsonParser, JuliaParser,
     JustParser, KconfigParser, KdlParser, KotlinParser, Lexeme, Lexer, LuaParser, MatlabParser,
     NginxParser, NinjaParser, ObjcParser, OdinParser, PowershellParser, ProtoParser, PythonParser,
-    QueryParser, RParser, RegexParser, RegoParser, RonParser, RustParser, ScalaParser,
+    QueryParser, RParser, RegexParser, RegoParser, RonParser, RubyParser, RustParser, ScalaParser,
     SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser,
     SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser, TypescriptParser, WitParser,
     YamlParser, YuriParser, ZigParser, ZshParser,

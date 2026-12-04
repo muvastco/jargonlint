@@ -6,7 +6,7 @@ use crate::infra::languages::{
     HlslParser, IniParser, JavaParser, JavascriptParser, JsdocParser, JsonParser, JuliaParser,
     JustParser, KconfigParser, KdlParser, KotlinParser, Lexer, LuaParser, MatlabParser,
     NginxParser, NinjaParser, ObjcParser, OdinParser, PowershellParser, ProtoParser, PythonParser,
-    QueryParser, RParser, RegexParser, RegoParser, RonParser, RustParser, ScalaParser,
+    QueryParser, RParser, RegexParser, RegoParser, RonParser, RubyParser, RustParser, ScalaParser,
     SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser,
     SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser, TypescriptParser, WitParser,
     YamlParser, YuriParser, ZigParser, ZshParser,
@@ -67,6 +67,7 @@ pub enum Parser {
     Regex(Box<RegexParser>),
     Rego(Box<RegoParser>),
     Ron(Box<RonParser>),
+    Ruby(Box<RubyParser>),
     Rust(Box<RustParser>),
     Scala(Box<ScalaParser>),
     Solidity(Box<SolidityParser>),
@@ -159,6 +160,7 @@ impl Parser {
         || ElixirParser::new().map(Self::Elixir),
         || ErlangParser::new().map(Self::Erlang),
         || GleamParser::new().map(Self::Gleam),
+        || RubyParser::new().map(Self::Ruby),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -178,6 +180,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Ruby(parser) => Some(parser.lexer()),
             Self::Gleam(parser) => Some(parser.lexer()),
             Self::Erlang(parser) => Some(parser.lexer()),
             Self::Elixir(parser) => Some(parser.lexer()),
@@ -260,6 +263,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Ruby(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Gleam(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Erlang(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Elixir(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -335,6 +339,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Ruby(_parser) => RubyParser::TOKENS.len(),
             Self::Gleam(_parser) => GleamParser::TOKENS.len(),
             Self::Erlang(_parser) => ErlangParser::TOKENS.len(),
             Self::Elixir(_parser) => ElixirParser::TOKENS.len(),
