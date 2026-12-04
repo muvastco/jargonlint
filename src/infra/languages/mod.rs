@@ -1,5 +1,6 @@
 mod agda_parser;
 mod arborium_parser;
+mod asm_parser;
 mod awk_parser;
 mod bash_parser;
 mod batch_parser;
@@ -94,6 +95,7 @@ mod zsh_parser;
 
 pub use agda_parser::AgdaParser;
 pub use arborium_parser::ArboriumParser;
+pub use asm_parser::AsmParser;
 pub use awk_parser::AwkParser;
 pub use bash_parser::BashParser;
 pub use batch_parser::BatchParser;

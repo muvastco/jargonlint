@@ -1,4 +1,5 @@
 mod agda_token;
+mod asm_token;
 mod awk_token;
 mod bash_token;
 mod batch_token;
@@ -89,6 +90,7 @@ mod zig_token;
 mod zsh_token;
 
 pub use agda_token::AgdaToken;
+pub use asm_token::AsmToken;
 pub use awk_token::AwkToken;
 pub use bash_token::BashToken;
 pub use batch_token::BatchToken;

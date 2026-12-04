@@ -73,20 +73,20 @@ pub use file_hits::FileHits;
 pub use file_list::FileList;
 pub use file_path::FilePath;
 pub use languages::{
-    AgdaParser, ArboriumParser, AwkParser, BashParser, BatchParser, CParser, CSharpParser,
-    CapnpParser, CedarParser, CedarschemaParser, ClojureParser, CmakeParser, CommonlispParser,
-    CppParser, DParser, DartParser, DevicetreeParser, DiffParser, DockerfileParser, DotParser,
-    ElispParser, ElixirParser, ElmParser, ErlangParser, FishParser, GitattributesParser,
-    GleamParser, GlslParser, GoParser, GraphqlParser, GroovyParser, HaskellParser, HclParser,
-    HlslParser, IdrisParser, IniParser, JavaParser, JavascriptParser, JqParser, JsdocParser,
-    JsonParser, JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser, LeanParser,
-    Lexeme, Lexer, LuaParser, MatlabParser, NginxParser, NinjaParser, ObjcParser, OcamlParser,
-    OdinParser, PowershellParser, PrologParser, ProtoParser, PythonParser, QueryParser, RParser,
-    RegexParser, RegoParser, RescriptParser, RonParser, RubyParser, RustParser, ScalaParser,
-    SchemeParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser,
-    StyxParser, SwiftParser, TextprotoParser, ThriftParser, TlaplusParser, TomlParser, TsxParser,
-    TypescriptParser, UiuaParser, VerilogParser, VhdlParser, VimParser, WitParser, YamlParser,
-    YuriParser, ZigParser, ZshParser,
+    AgdaParser, ArboriumParser, AsmParser, AwkParser, BashParser, BatchParser, CParser,
+    CSharpParser, CapnpParser, CedarParser, CedarschemaParser, ClojureParser, CmakeParser,
+    CommonlispParser, CppParser, DParser, DartParser, DevicetreeParser, DiffParser,
+    DockerfileParser, DotParser, ElispParser, ElixirParser, ElmParser, ErlangParser, FishParser,
+    GitattributesParser, GleamParser, GlslParser, GoParser, GraphqlParser, GroovyParser,
+    HaskellParser, HclParser, HlslParser, IdrisParser, IniParser, JavaParser, JavascriptParser,
+    JqParser, JsdocParser, JsonParser, JuliaParser, JustParser, KconfigParser, KdlParser,
+    KotlinParser, LeanParser, Lexeme, Lexer, LuaParser, MatlabParser, NginxParser, NinjaParser,
+    ObjcParser, OcamlParser, OdinParser, PowershellParser, PrologParser, ProtoParser, PythonParser,
+    QueryParser, RParser, RegexParser, RegoParser, RescriptParser, RonParser, RubyParser,
+    RustParser, ScalaParser, SchemeParser, SolidityParser, SparqlParser, SqlParser,
+    SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser,
+    TlaplusParser, TomlParser, TsxParser, TypescriptParser, UiuaParser, VerilogParser, VhdlParser,
+    VimParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
 pub use lint_cli::LintCli;
 pub use lint_response::LintResponse;

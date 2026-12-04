@@ -5,19 +5,19 @@ mod settings;
 mod structs;
 
 pub use enums::{
-    AgdaToken, AwkToken, BashToken, BatchToken, CSharpToken, CToken, CapnpToken, CedarToken,
-    CedarschemaToken, ClojureToken, CmakeToken, Command, CommonlispToken, CppToken, DToken,
-    DartToken, DevicetreeToken, DiffToken, DockerfileToken, DotToken, ElispToken, ElixirToken,
-    ElmToken, ErlangToken, FishToken, Format, GitattributesToken, GleamToken, GlslToken, GoToken,
-    GraphqlToken, GroovyToken, HaskellToken, HclToken, HlslToken, IdrisToken, IniToken, JavaToken,
-    JavascriptToken, JqToken, JsdocToken, JsonToken, JuliaToken, JustToken, KconfigToken, KdlToken,
-    KotlinToken, LeanToken, LuaToken, MatlabToken, NginxToken, NinjaToken, ObjcToken, OcamlToken,
-    OdinToken, PowershellToken, PrologToken, ProtoToken, PythonToken, QueryToken, RToken,
-    RegexToken, RegoToken, RescriptToken, RonToken, RubyToken, RustToken, ScalaToken, SchemeToken,
-    SolidityToken, SpanKind, SparqlToken, SqlToken, SshConfigToken, StarlarkToken, StyxToken,
-    SwiftToken, TextprotoToken, ThriftToken, TlaplusToken, TomlToken, TsxToken, TypescriptToken,
-    UiuaToken, VerilogToken, VhdlToken, VimToken, WitToken, YamlToken, YuriToken, ZigToken,
-    ZshToken,
+    AgdaToken, AsmToken, AwkToken, BashToken, BatchToken, CSharpToken, CToken, CapnpToken,
+    CedarToken, CedarschemaToken, ClojureToken, CmakeToken, Command, CommonlispToken, CppToken,
+    DToken, DartToken, DevicetreeToken, DiffToken, DockerfileToken, DotToken, ElispToken,
+    ElixirToken, ElmToken, ErlangToken, FishToken, Format, GitattributesToken, GleamToken,
+    GlslToken, GoToken, GraphqlToken, GroovyToken, HaskellToken, HclToken, HlslToken, IdrisToken,
+    IniToken, JavaToken, JavascriptToken, JqToken, JsdocToken, JsonToken, JuliaToken, JustToken,
+    KconfigToken, KdlToken, KotlinToken, LeanToken, LuaToken, MatlabToken, NginxToken, NinjaToken,
+    ObjcToken, OcamlToken, OdinToken, PowershellToken, PrologToken, ProtoToken, PythonToken,
+    QueryToken, RToken, RegexToken, RegoToken, RescriptToken, RonToken, RubyToken, RustToken,
+    ScalaToken, SchemeToken, SolidityToken, SpanKind, SparqlToken, SqlToken, SshConfigToken,
+    StarlarkToken, StyxToken, SwiftToken, TextprotoToken, ThriftToken, TlaplusToken, TomlToken,
+    TsxToken, TypescriptToken, UiuaToken, VerilogToken, VhdlToken, VimToken, WitToken, YamlToken,
+    YuriToken, ZigToken, ZshToken,
 };
 pub use errors::AppError;
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};

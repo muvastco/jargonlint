@@ -1,0 +1,11 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+word = '[\w.]+'
+keywords = ["byte", "const", "dword", "label", "ptr", "qword", "rel", "word"]
+regions = [
+    { open = '/\*', close = "*/", token = "Comment" },
+    { open = '(?://|;).*|\x23(?:[^-0-9$].*|$)', token = "Comment" },
+    { open = '"[^"]*"|\x27[^\x27]*\x27', token = "Quoted" },
+    { open = '\x23?-?(?:0x|\$)[0-9A-Fa-f][0-9A-Fa-f_]*\b|\x23?-?0b[01][01_]*\b|\x23?-?[0-9][0-9_]*(?:\.[0-9_]*)?\b' },
+]

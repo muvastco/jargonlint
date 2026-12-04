@@ -1,18 +1,18 @@
 use crate::infra::languages::{
-    AgdaParser, ArboriumParser, AwkParser, BashParser, BatchParser, CParser, CSharpParser,
-    CapnpParser, CedarParser, CedarschemaParser, ClojureParser, CmakeParser, CommonlispParser,
-    CppParser, DParser, DartParser, DevicetreeParser, DiffParser, DockerfileParser, DotParser,
-    ElispParser, ElixirParser, ElmParser, ErlangParser, FishParser, GitattributesParser,
-    GleamParser, GlslParser, GoParser, GraphqlParser, GroovyParser, HaskellParser, HclParser,
-    HlslParser, IdrisParser, IniParser, JavaParser, JavascriptParser, JqParser, JsdocParser,
-    JsonParser, JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser, LeanParser, Lexer,
-    LuaParser, MatlabParser, NginxParser, NinjaParser, ObjcParser, OcamlParser, OdinParser,
-    PowershellParser, PrologParser, ProtoParser, PythonParser, QueryParser, RParser, RegexParser,
-    RegoParser, RescriptParser, RonParser, RubyParser, RustParser, ScalaParser, SchemeParser,
-    SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser,
-    SwiftParser, TextprotoParser, ThriftParser, TlaplusParser, TomlParser, TsxParser,
-    TypescriptParser, UiuaParser, VerilogParser, VhdlParser, VimParser, WitParser, YamlParser,
-    YuriParser, ZigParser, ZshParser,
+    AgdaParser, ArboriumParser, AsmParser, AwkParser, BashParser, BatchParser, CParser,
+    CSharpParser, CapnpParser, CedarParser, CedarschemaParser, ClojureParser, CmakeParser,
+    CommonlispParser, CppParser, DParser, DartParser, DevicetreeParser, DiffParser,
+    DockerfileParser, DotParser, ElispParser, ElixirParser, ElmParser, ErlangParser, FishParser,
+    GitattributesParser, GleamParser, GlslParser, GoParser, GraphqlParser, GroovyParser,
+    HaskellParser, HclParser, HlslParser, IdrisParser, IniParser, JavaParser, JavascriptParser,
+    JqParser, JsdocParser, JsonParser, JuliaParser, JustParser, KconfigParser, KdlParser,
+    KotlinParser, LeanParser, Lexer, LuaParser, MatlabParser, NginxParser, NinjaParser, ObjcParser,
+    OcamlParser, OdinParser, PowershellParser, PrologParser, ProtoParser, PythonParser,
+    QueryParser, RParser, RegexParser, RegoParser, RescriptParser, RonParser, RubyParser,
+    RustParser, ScalaParser, SchemeParser, SolidityParser, SparqlParser, SqlParser,
+    SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser,
+    TlaplusParser, TomlParser, TsxParser, TypescriptParser, UiuaParser, VerilogParser, VhdlParser,
+    VimParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -21,6 +21,7 @@ use crate::models::{SpanKind, SyntaxRules};
 pub enum Parser {
     Agda(Box<AgdaParser>),
     Arborium(ArboriumParser),
+    Asm(Box<AsmParser>),
     Awk(Box<AwkParser>),
     Bash(Box<BashParser>),
     Batch(Box<BatchParser>),
@@ -202,6 +203,7 @@ impl Parser {
         || UiuaParser::new().map(Self::Uiua),
         || VerilogParser::new().map(Self::Verilog),
         || VhdlParser::new().map(Self::Vhdl),
+        || AsmParser::new().map(Self::Asm),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -221,6 +223,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Asm(parser) => Some(parser.lexer()),
             Self::Vhdl(parser) => Some(parser.lexer()),
             Self::Verilog(parser) => Some(parser.lexer()),
             Self::Uiua(parser) => Some(parser.lexer()),
@@ -323,6 +326,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Asm(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Vhdl(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Verilog(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Uiua(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -418,6 +422,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Asm(_parser) => AsmParser::TOKENS.len(),
             Self::Vhdl(_parser) => VhdlParser::TOKENS.len(),
             Self::Verilog(_parser) => VerilogParser::TOKENS.len(),
             Self::Uiua(_parser) => UiuaParser::TOKENS.len(),

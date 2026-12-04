@@ -7,11 +7,11 @@ pub use command::Command;
 pub use format::Format;
 pub use span_kind::SpanKind;
 pub use tokens::{
-    AgdaToken, AwkToken, BashToken, BatchToken, CSharpToken, CToken, CapnpToken, CedarToken,
-    CedarschemaToken, ClojureToken, CmakeToken, CommonlispToken, CppToken, DToken, DartToken,
-    DevicetreeToken, DiffToken, DockerfileToken, DotToken, ElispToken, ElixirToken, ElmToken,
-    ErlangToken, FishToken, GitattributesToken, GleamToken, GlslToken, GoToken, GraphqlToken,
-    GroovyToken, HaskellToken, HclToken, HlslToken, IdrisToken, IniToken, JavaToken,
+    AgdaToken, AsmToken, AwkToken, BashToken, BatchToken, CSharpToken, CToken, CapnpToken,
+    CedarToken, CedarschemaToken, ClojureToken, CmakeToken, CommonlispToken, CppToken, DToken,
+    DartToken, DevicetreeToken, DiffToken, DockerfileToken, DotToken, ElispToken, ElixirToken,
+    ElmToken, ErlangToken, FishToken, GitattributesToken, GleamToken, GlslToken, GoToken,
+    GraphqlToken, GroovyToken, HaskellToken, HclToken, HlslToken, IdrisToken, IniToken, JavaToken,
     JavascriptToken, JqToken, JsdocToken, JsonToken, JuliaToken, JustToken, KconfigToken, KdlToken,
     KotlinToken, LeanToken, LuaToken, MatlabToken, NginxToken, NinjaToken, ObjcToken, OcamlToken,
     OdinToken, PowershellToken, PrologToken, ProtoToken, PythonToken, QueryToken, RToken,
