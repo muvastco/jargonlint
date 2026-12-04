@@ -56,6 +56,7 @@ mod wit_token;
 mod yaml_token;
 mod yuri_token;
 mod zig_token;
+mod zsh_token;
 
 pub use bash_token::BashToken;
 pub use c_sharp_token::CSharpToken;
@@ -115,3 +116,4 @@ pub use wit_token::WitToken;
 pub use yaml_token::YamlToken;
 pub use yuri_token::YuriToken;
 pub use zig_token::ZigToken;
+pub use zsh_token::ZshToken;

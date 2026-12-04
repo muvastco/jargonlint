@@ -60,6 +60,7 @@ mod wit_parser;
 mod yaml_parser;
 mod yuri_parser;
 mod zig_parser;
+mod zsh_parser;
 
 pub use arborium_parser::ArboriumParser;
 pub use bash_parser::BashParser;
@@ -123,3 +124,4 @@ pub use wit_parser::WitParser;
 pub use yaml_parser::YamlParser;
 pub use yuri_parser::YuriParser;
 pub use zig_parser::ZigParser;
+pub use zsh_parser::ZshParser;

@@ -1,0 +1,12 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+identifier = "Quoted"
+keyword = "Keyword"
+member = ""
+keywords = []
+regions = [
+    { open = '(?:\A|[\s;&|()])(\x23.*)', groups = ["Comment"] },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = "Identifier", holes = '(\$\{[^}]*\})' },
+    { open = "'", close = "'", token = "Quoted" },
+    { open = '\$(?:\{[^}]*\}|[A-Za-z_]\w*|[0-9@*\x23?$!-])', token = "Identifier" },
+    { open = '\b[0-9]+\b', token = "Identifier" },
+]

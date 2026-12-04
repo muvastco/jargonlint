@@ -7,7 +7,7 @@ use crate::infra::languages::{
     ProtoParser, PythonParser, QueryParser, RegexParser, RegoParser, RonParser, RustParser,
     ScalaParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser,
     StyxParser, SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser,
-    TypescriptParser, WitParser, YamlParser, YuriParser, ZigParser,
+    TypescriptParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -73,6 +73,7 @@ pub enum Parser {
     Yaml(Box<YamlParser>),
     Yuri(Box<YuriParser>),
     Zig(Box<ZigParser>),
+    Zsh(Box<ZshParser>),
 }
 
 impl Parser {
@@ -135,6 +136,7 @@ impl Parser {
         || StarlarkParser::new().map(Self::Starlark),
         || LuaParser::new().map(Self::Lua),
         || BashParser::new().map(Self::Bash),
+        || ZshParser::new().map(Self::Zsh),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -154,6 +156,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Zsh(parser) => Some(parser.lexer()),
             Self::Bash(parser) => Some(parser.lexer()),
             Self::Lua(parser) => Some(parser.lexer()),
             Self::Starlark(parser) => Some(parser.lexer()),
@@ -225,6 +228,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Zsh(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Bash(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Lua(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Starlark(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -289,6 +293,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Zsh(_parser) => ZshParser::TOKENS.len(),
             Self::Bash(_parser) => BashParser::TOKENS.len(),
             Self::Lua(_parser) => LuaParser::TOKENS.len(),
             Self::Starlark(_parser) => StarlarkParser::TOKENS.len(),
