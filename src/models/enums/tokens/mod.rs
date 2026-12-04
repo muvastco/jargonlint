@@ -1,3 +1,4 @@
+mod bash_token;
 mod c_sharp_token;
 mod c_token;
 mod capnp_token;
@@ -56,6 +57,7 @@ mod yaml_token;
 mod yuri_token;
 mod zig_token;
 
+pub use bash_token::BashToken;
 pub use c_sharp_token::CSharpToken;
 pub use c_token::CToken;
 pub use capnp_token::CapnpToken;

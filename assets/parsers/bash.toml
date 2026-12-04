@@ -1,0 +1,23 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+braces = ["(", ")"]
+word = '[A-Za-z_][\w]*'
+member = ""
+keywords = ["case", "declare", "do", "done", "elif", "else", "esac", "export", "fi", "for", "function", "if", "in", "local", "readonly", "select", "then", "typeset", "unset", "unsetenv", "until", "while"]
+regions = [
+    { open = '(?:\A|[\s;&|()])(\x23.*)', groups = ["Comment"] },
+    { open = '\\[\s\S]', token = "Identifier" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = "Identifier", holes = '\$\{?([A-Za-z_]\w*)|\$\([ \t]*([\w./-]+)|`[ \t]*([\w./-]+)' },
+    { open = "\\$?'", close = "'", token = "Quoted" },
+    { open = '<<-[ \t]*(?:\x27([A-Za-z_]\w*)\x27|"([A-Za-z_]\w*)"|\\([A-Za-z_]\w*))', close = "${1}${2}${3}\n", token = "Quoted", hole = "Identifier", holes = '\n[ \t]*([A-Za-z_]\w*)\n?\z' },
+    { open = '<<[ \t]*(?:\x27([A-Za-z_]\w*)\x27|"([A-Za-z_]\w*)"|\\([A-Za-z_]\w*))', close = "\n${1}${2}${3}", token = "Quoted", hole = "Identifier", holes = '\n[ \t]*([A-Za-z_]\w*)\n?\z' },
+    { open = '<<-[ \t]*([A-Za-z_]\w*)', close = "${1}\n", token = "Quoted", hole = "Identifier", holes = '\$\{?([A-Za-z_]\w*)|\$\([ \t]*([\w./-]+)|\n[ \t]*([A-Za-z_]\w*)\n?\z' },
+    { open = '<<[ \t]*([A-Za-z_]\w*)', close = "\n${1}", token = "Quoted", hole = "Identifier", holes = '\$\{?([A-Za-z_]\w*)|\$\([ \t]*([\w./-]+)|\n[ \t]*([A-Za-z_]\w*)\n?\z' },
+    { open = '\$\(\(', close = '))', words = "Identifier" },
+    { open = '\$\([ \t]*([\w./-]+)', groups = ["Identifier"], words = "Keyword" },
+    { open = '[|;&\n][ \t]*([A-Za-z_][\w./-]*)', groups = ["Identifier"], scope = "Keyword" },
+    { open = '\s(-[\w-]*)', groups = ["Identifier"], scope = "Keyword" },
+    { open = '`[ \t]*([\w./-]+)', close = '`', groups = ["Identifier"] },
+    { open = '\$\{[\x23!]?([A-Za-z_]\w*|[@*\x23?$!0-9-])', close = '}', groups = ["Identifier"] },
+]

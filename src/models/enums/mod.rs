@@ -7,8 +7,8 @@ pub use command::Command;
 pub use format::Format;
 pub use span_kind::SpanKind;
 pub use tokens::{
-    CSharpToken, CToken, CapnpToken, CedarToken, CedarschemaToken, CmakeToken, CppToken, DToken,
-    DartToken, DevicetreeToken, DiffToken, DockerfileToken, DotToken, GitattributesToken,
+    BashToken, CSharpToken, CToken, CapnpToken, CedarToken, CedarschemaToken, CmakeToken, CppToken,
+    DToken, DartToken, DevicetreeToken, DiffToken, DockerfileToken, DotToken, GitattributesToken,
     GlslToken, GoToken, GraphqlToken, GroovyToken, HlslToken, IniToken, JavaToken, JavascriptToken,
     JsdocToken, JsonToken, JustToken, KconfigToken, KdlToken, KotlinToken, LuaToken, NginxToken,
     NinjaToken, ObjcToken, OdinToken, ProtoToken, PythonToken, QueryToken, RegexToken, RegoToken,

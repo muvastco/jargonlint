@@ -1,4 +1,5 @@
 mod arborium_parser;
+mod bash_parser;
 mod c_parser;
 mod c_sharp_parser;
 mod capnp_parser;
@@ -61,6 +62,7 @@ mod yuri_parser;
 mod zig_parser;
 
 pub use arborium_parser::ArboriumParser;
+pub use bash_parser::BashParser;
 pub use c_parser::CParser;
 pub use c_sharp_parser::CSharpParser;
 pub use capnp_parser::CapnpParser;

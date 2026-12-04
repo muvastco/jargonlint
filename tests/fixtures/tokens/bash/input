@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# zork comment
+zork_var="zork string"
+zork_fn() { local zork_local=1; }

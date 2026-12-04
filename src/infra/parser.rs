@@ -1,5 +1,5 @@
 use crate::infra::languages::{
-    ArboriumParser, CParser, CSharpParser, CapnpParser, CedarParser, CedarschemaParser,
+    ArboriumParser, BashParser, CParser, CSharpParser, CapnpParser, CedarParser, CedarschemaParser,
     CmakeParser, CppParser, DParser, DartParser, DevicetreeParser, DiffParser, DockerfileParser,
     DotParser, GitattributesParser, GlslParser, GoParser, GraphqlParser, GroovyParser, HlslParser,
     IniParser, JavaParser, JavascriptParser, JsdocParser, JsonParser, JustParser, KconfigParser,
@@ -15,6 +15,7 @@ use crate::models::{SpanKind, SyntaxRules};
 #[derive(Debug)]
 pub enum Parser {
     Arborium(ArboriumParser),
+    Bash(Box<BashParser>),
     CLang(Box<CParser>),
     CSharp(Box<CSharpParser>),
     Capnp(Box<CapnpParser>),
@@ -133,6 +134,7 @@ impl Parser {
         || PythonParser::new().map(Self::Python),
         || StarlarkParser::new().map(Self::Starlark),
         || LuaParser::new().map(Self::Lua),
+        || BashParser::new().map(Self::Bash),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -152,6 +154,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Bash(parser) => Some(parser.lexer()),
             Self::Lua(parser) => Some(parser.lexer()),
             Self::Starlark(parser) => Some(parser.lexer()),
             Self::Python(parser) => Some(parser.lexer()),
@@ -222,6 +225,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Bash(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Lua(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Starlark(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Python(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -285,6 +289,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Bash(_parser) => BashParser::TOKENS.len(),
             Self::Lua(_parser) => LuaParser::TOKENS.len(),
             Self::Starlark(_parser) => StarlarkParser::TOKENS.len(),
             Self::Python(_parser) => PythonParser::TOKENS.len(),

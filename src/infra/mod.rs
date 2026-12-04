@@ -73,7 +73,7 @@ pub use file_hits::FileHits;
 pub use file_list::FileList;
 pub use file_path::FilePath;
 pub use languages::{
-    ArboriumParser, CParser, CSharpParser, CapnpParser, CedarParser, CedarschemaParser,
+    ArboriumParser, BashParser, CParser, CSharpParser, CapnpParser, CedarParser, CedarschemaParser,
     CmakeParser, CppParser, DParser, DartParser, DevicetreeParser, DiffParser, DockerfileParser,
     DotParser, GitattributesParser, GlslParser, GoParser, GraphqlParser, GroovyParser, HlslParser,
     IniParser, JavaParser, JavascriptParser, JsdocParser, JsonParser, JustParser, KconfigParser,
