@@ -86,8 +86,8 @@ pub use languages::{
     RegoParser, RescriptParser, RonParser, RubyParser, RustParser, ScalaParser, SchemeParser,
     ScssParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser,
     StyxParser, SwiftParser, TextprotoParser, ThriftParser, TlaplusParser, TomlParser, TsxParser,
-    TypescriptParser, UiuaParser, VbParser, VerilogParser, VhdlParser, VimParser, WitParser,
-    X86asmParser, XmlParser, YamlParser, YuriParser, ZigParser, ZshParser,
+    TypescriptParser, TypstParser, UiuaParser, VbParser, VerilogParser, VhdlParser, VimParser,
+    WitParser, X86asmParser, XmlParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
 pub use lint_cli::LintCli;
 pub use lint_response::LintResponse;

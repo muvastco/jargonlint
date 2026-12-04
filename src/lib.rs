@@ -22,8 +22,8 @@ pub use infra::{
     RescriptParser, RonParser, RubyParser, RustParser, ScalaParser, SchemeParser, ScssParser,
     Serialization, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser,
     StyxParser, SwiftParser, TextprotoParser, ThriftParser, TlaplusParser, TomlParser, TsxParser,
-    TypescriptParser, UiuaParser, VbParser, VerilogParser, VhdlParser, VimParser, WitParser,
-    X86asmParser, XmlParser, YamlParser, YuriParser, ZigParser, ZshParser,
+    TypescriptParser, TypstParser, UiuaParser, VbParser, VerilogParser, VhdlParser, VimParser,
+    WitParser, X86asmParser, XmlParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
 pub use models::{
     AdaToken, AgdaToken, AppError, AsmToken, AwkToken, BashToken, BatchToken, Builtin, CSharpToken,
@@ -42,8 +42,9 @@ pub use models::{
     Set, SolidityToken, Source, Span, SpanKind, SparqlToken, SqlToken, SshConfigToken,
     StarlarkToken, Str, StrBuf, StyxToken, SwiftToken, SyllableRules, Symbols, Syntax, SyntaxRules,
     Tally, TextRules, TextprotoToken, ThriftToken, TlaplusToken, Tokenization, TomlToken,
-    Traversal, TsxToken, TypescriptToken, UiuaToken, UseKind, VbToken, VerilogToken, VhdlToken,
-    VimToken, WitToken, Words, X86asmToken, XmlToken, YamlToken, YuriToken, ZigToken, ZshToken,
+    Traversal, TsxToken, TypescriptToken, TypstToken, UiuaToken, UseKind, VbToken, VerilogToken,
+    VhdlToken, VimToken, WitToken, Words, X86asmToken, XmlToken, YamlToken, YuriToken, ZigToken,
+    ZshToken,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};
