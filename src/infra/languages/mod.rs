@@ -20,6 +20,7 @@ mod ron_parser;
 mod scan;
 mod ssh_config_parser;
 mod textproto_parser;
+mod thrift_parser;
 mod toml_parser;
 mod yaml_parser;
 
@@ -45,5 +46,6 @@ pub use ron_parser::RonParser;
 pub(crate) use scan::Scan;
 pub use ssh_config_parser::SshConfigParser;
 pub use textproto_parser::TextprotoParser;
+pub use thrift_parser::ThriftParser;
 pub use toml_parser::TomlParser;
 pub use yaml_parser::YamlParser;

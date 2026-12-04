@@ -2,7 +2,7 @@ use crate::infra::languages::{
     ArboriumParser, CmakeParser, DevicetreeParser, DiffParser, DockerfileParser, DotParser,
     GitattributesParser, GraphqlParser, IniParser, JsonParser, JustParser, KconfigParser,
     KdlParser, Lexer, NginxParser, NinjaParser, ProtoParser, RonParser, SshConfigParser,
-    TextprotoParser, TomlParser, YamlParser,
+    TextprotoParser, ThriftParser, TomlParser, YamlParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -28,6 +28,7 @@ pub enum Parser {
     Ron(Box<RonParser>),
     SshConfig(Box<SshConfigParser>),
     Textproto(Box<TextprotoParser>),
+    Thrift(Box<ThriftParser>),
     Toml(Box<TomlParser>),
     Yaml(Box<YamlParser>),
 }
@@ -54,6 +55,7 @@ impl Parser {
         || DockerfileParser::new().map(Self::Dockerfile),
         || GraphqlParser::new().map(Self::Graphql),
         || ProtoParser::new().map(Self::Proto),
+        || ThriftParser::new().map(Self::Thrift),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -73,6 +75,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Thrift(parser) => Some(parser.lexer()),
             Self::Proto(parser) => Some(parser.lexer()),
             Self::Graphql(parser) => Some(parser.lexer()),
             Self::Dockerfile(parser) => Some(parser.lexer()),
@@ -106,6 +109,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Thrift(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Proto(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Graphql(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Dockerfile(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -132,6 +136,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Thrift(_parser) => ThriftParser::TOKENS.len(),
             Self::Proto(_parser) => ProtoParser::TOKENS.len(),
             Self::Graphql(_parser) => GraphqlParser::TOKENS.len(),
             Self::Dockerfile(_parser) => DockerfileParser::TOKENS.len(),
