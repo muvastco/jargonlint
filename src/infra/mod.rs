@@ -81,13 +81,14 @@ pub use languages::{
     HaskellParser, HclParser, HlslParser, HtmlParser, IdrisParser, IniParser, JavaParser,
     JavascriptParser, Jinja2Parser, JqParser, JsdocParser, JsonParser, JuliaParser, JustParser,
     KconfigParser, KdlParser, KotlinParser, LeanParser, Lexeme, Lexer, LuaParser, MatlabParser,
-    NginxParser, NinjaParser, ObjcParser, OcamlParser, OdinParser, OwnParser, PostscriptParser,
-    PowershellParser, PrologParser, ProtoParser, PythonParser, QueryParser, RParser, RegexParser,
-    RegoParser, RescriptParser, RonParser, RubyParser, RustParser, ScalaParser, SchemeParser,
-    ScssParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser,
-    StyxParser, SwiftParser, TextprotoParser, ThriftParser, TlaplusParser, TomlParser, TsxParser,
-    TypescriptParser, TypstParser, UiuaParser, VbParser, VerilogParser, VhdlParser, VimParser,
-    WitParser, X86asmParser, XmlParser, YamlParser, YuriParser, ZigParser, ZshParser,
+    NginxParser, NinjaParser, ObjcParser, OcamlParser, OdinParser, OwnParser, PhpParser,
+    PostscriptParser, PowershellParser, PrologParser, ProtoParser, PythonParser, QueryParser,
+    RParser, RegexParser, RegoParser, RescriptParser, RonParser, RubyParser, RustParser,
+    ScalaParser, SchemeParser, ScssParser, SolidityParser, SparqlParser, SqlParser,
+    SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser,
+    TlaplusParser, TomlParser, TsxParser, TypescriptParser, TypstParser, UiuaParser, VbParser,
+    VerilogParser, VhdlParser, VimParser, WitParser, X86asmParser, XmlParser, YamlParser,
+    YuriParser, ZigParser, ZshParser,
 };
 pub use lint_cli::LintCli;
 pub use lint_response::LintResponse;

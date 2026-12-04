@@ -7,13 +7,14 @@ use crate::infra::languages::{
     HaskellParser, HclParser, HlslParser, HtmlParser, IdrisParser, IniParser, JavaParser,
     JavascriptParser, Jinja2Parser, JqParser, JsdocParser, JsonParser, JuliaParser, JustParser,
     KconfigParser, KdlParser, KotlinParser, LeanParser, Lexer, LuaParser, MatlabParser,
-    NginxParser, NinjaParser, ObjcParser, OcamlParser, OdinParser, OwnParser, PostscriptParser,
-    PowershellParser, PrologParser, ProtoParser, PythonParser, QueryParser, RParser, RegexParser,
-    RegoParser, RescriptParser, RonParser, RubyParser, RustParser, ScalaParser, SchemeParser,
-    ScssParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser,
-    StyxParser, SwiftParser, TextprotoParser, ThriftParser, TlaplusParser, TomlParser, TsxParser,
-    TypescriptParser, TypstParser, UiuaParser, VbParser, VerilogParser, VhdlParser, VimParser,
-    WitParser, X86asmParser, XmlParser, YamlParser, YuriParser, ZigParser, ZshParser,
+    NginxParser, NinjaParser, ObjcParser, OcamlParser, OdinParser, OwnParser, PhpParser,
+    PostscriptParser, PowershellParser, PrologParser, ProtoParser, PythonParser, QueryParser,
+    RParser, RegexParser, RegoParser, RescriptParser, RonParser, RubyParser, RustParser,
+    ScalaParser, SchemeParser, ScssParser, SolidityParser, SparqlParser, SqlParser,
+    SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser,
+    TlaplusParser, TomlParser, TsxParser, TypescriptParser, TypstParser, UiuaParser, VbParser,
+    VerilogParser, VhdlParser, VimParser, WitParser, X86asmParser, XmlParser, YamlParser,
+    YuriParser, ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -126,6 +127,7 @@ impl Parser {
         || XmlParser::new().map(|parser| Self::Own(parser)),
         || TypstParser::new().map(|parser| Self::Own(parser)),
         || Jinja2Parser::new().map(|parser| Self::Own(parser)),
+        || PhpParser::new().map(|parser| Self::Own(parser)),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
