@@ -6,11 +6,12 @@ use crate::infra::languages::{
     GleamParser, GlslParser, GoParser, GraphqlParser, GroovyParser, HaskellParser, HlslParser,
     IdrisParser, IniParser, JavaParser, JavascriptParser, JqParser, JsdocParser, JsonParser,
     JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser, LeanParser, Lexer, LuaParser,
-    MatlabParser, NginxParser, NinjaParser, ObjcParser, OdinParser, PowershellParser, ProtoParser,
-    PythonParser, QueryParser, RParser, RegexParser, RegoParser, RonParser, RubyParser, RustParser,
-    ScalaParser, SchemeParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser,
-    StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser,
-    TypescriptParser, VimParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
+    MatlabParser, NginxParser, NinjaParser, ObjcParser, OcamlParser, OdinParser, PowershellParser,
+    ProtoParser, PythonParser, QueryParser, RParser, RegexParser, RegoParser, RonParser,
+    RubyParser, RustParser, ScalaParser, SchemeParser, SolidityParser, SparqlParser, SqlParser,
+    SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser,
+    TomlParser, TsxParser, TypescriptParser, VimParser, WitParser, YamlParser, YuriParser,
+    ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -68,6 +69,7 @@ pub enum Parser {
     Nginx(Box<NginxParser>),
     Ninja(Box<NinjaParser>),
     Objc(Box<ObjcParser>),
+    Ocaml(Box<OcamlParser>),
     Odin(Box<OdinParser>),
     Powershell(Box<PowershellParser>),
     Proto(Box<ProtoParser>),
@@ -184,6 +186,7 @@ impl Parser {
         || IdrisParser::new().map(Self::Idris),
         || AgdaParser::new().map(Self::Agda),
         || LeanParser::new().map(Self::Lean),
+        || OcamlParser::new().map(Self::Ocaml),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -203,6 +206,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Ocaml(parser) => Some(parser.lexer()),
             Self::Lean(parser) => Some(parser.lexer()),
             Self::Agda(parser) => Some(parser.lexer()),
             Self::Idris(parser) => Some(parser.lexer()),
@@ -297,6 +301,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Ocaml(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Lean(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Agda(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Idris(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -384,6 +389,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Ocaml(_parser) => OcamlParser::TOKENS.len(),
             Self::Lean(_parser) => LeanParser::TOKENS.len(),
             Self::Agda(_parser) => AgdaParser::TOKENS.len(),
             Self::Idris(_parser) => IdrisParser::TOKENS.len(),

@@ -1,0 +1,18 @@
+Comment	(* zork comment *)
+Keyword	type
+Identifier	zork_type
+Identifier	zork_field
+Identifier	int
+Identifier	other
+Identifier	string
+Keyword	let
+Identifier	zork_fn
+Identifier	zork_param
+Keyword	let
+Identifier	zork_value
+Quoted	\"zork text\"
+Keyword	in
+Identifier	zork_field
+Identifier	zork_param
+Identifier	other
+Identifier	zork_value

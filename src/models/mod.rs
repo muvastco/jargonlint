@@ -11,11 +11,12 @@ pub use enums::{
     ElmToken, ErlangToken, FishToken, Format, GitattributesToken, GleamToken, GlslToken, GoToken,
     GraphqlToken, GroovyToken, HaskellToken, HlslToken, IdrisToken, IniToken, JavaToken,
     JavascriptToken, JqToken, JsdocToken, JsonToken, JuliaToken, JustToken, KconfigToken, KdlToken,
-    KotlinToken, LeanToken, LuaToken, MatlabToken, NginxToken, NinjaToken, ObjcToken, OdinToken,
-    PowershellToken, ProtoToken, PythonToken, QueryToken, RToken, RegexToken, RegoToken, RonToken,
-    RubyToken, RustToken, ScalaToken, SchemeToken, SolidityToken, SpanKind, SparqlToken, SqlToken,
-    SshConfigToken, StarlarkToken, StyxToken, SwiftToken, TextprotoToken, ThriftToken, TomlToken,
-    TsxToken, TypescriptToken, VimToken, WitToken, YamlToken, YuriToken, ZigToken, ZshToken,
+    KotlinToken, LeanToken, LuaToken, MatlabToken, NginxToken, NinjaToken, ObjcToken, OcamlToken,
+    OdinToken, PowershellToken, ProtoToken, PythonToken, QueryToken, RToken, RegexToken, RegoToken,
+    RonToken, RubyToken, RustToken, ScalaToken, SchemeToken, SolidityToken, SpanKind, SparqlToken,
+    SqlToken, SshConfigToken, StarlarkToken, StyxToken, SwiftToken, TextprotoToken, ThriftToken,
+    TomlToken, TsxToken, TypescriptToken, VimToken, WitToken, YamlToken, YuriToken, ZigToken,
+    ZshToken,
 };
 pub use errors::AppError;
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};
