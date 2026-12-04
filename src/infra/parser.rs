@@ -1,5 +1,6 @@
 use crate::infra::languages::{
-    ArboriumParser, IniParser, JsonParser, KdlParser, Lexer, RonParser, TomlParser, YamlParser,
+    ArboriumParser, IniParser, JsonParser, KdlParser, Lexer, RonParser, TextprotoParser,
+    TomlParser, YamlParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -11,6 +12,7 @@ pub enum Parser {
     Json(Box<JsonParser>),
     Kdl(Box<KdlParser>),
     Ron(Box<RonParser>),
+    Textproto(Box<TextprotoParser>),
     Toml(Box<TomlParser>),
     Yaml(Box<YamlParser>),
 }
@@ -23,6 +25,7 @@ impl Parser {
         || YamlParser::new().map(Self::Yaml),
         || RonParser::new().map(Self::Ron),
         || KdlParser::new().map(Self::Kdl),
+        || TextprotoParser::new().map(Self::Textproto),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -42,6 +45,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Textproto(parser) => Some(parser.lexer()),
             Self::Kdl(parser) => Some(parser.lexer()),
             Self::Ron(parser) => Some(parser.lexer()),
             Self::Yaml(parser) => Some(parser.lexer()),
@@ -61,6 +65,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Textproto(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Kdl(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Ron(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Yaml(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -73,6 +78,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Textproto(_parser) => TextprotoParser::TOKENS.len(),
             Self::Kdl(_parser) => KdlParser::TOKENS.len(),
             Self::Ron(_parser) => RonParser::TOKENS.len(),
             Self::Yaml(_parser) => YamlParser::TOKENS.len(),

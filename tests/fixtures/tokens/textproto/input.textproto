@@ -1,0 +1,5 @@
+# zork comment
+zork_field: "zork text"
+zork_msg {
+  zork_inner: 1
+}

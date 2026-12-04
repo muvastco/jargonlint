@@ -415,3 +415,7 @@ rev = "b623d891afe88ca7866fed41c57175db8f027867"
 [[repo]]
 url = "https://github.com/AFNetworking/AFNetworking"
 rev = "d9f589cc2c1fe9d55eb5eea00558010afea7a41e"
+
+[[repo]]
+url = "https://github.com/protocolbuffers/txtpbfmt"
+rev = "f6f26894e7692737e6cdcb6cd08c84c1a10664e1"

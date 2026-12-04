@@ -6,6 +6,7 @@ mod lexeme;
 mod lexer;
 mod ron_parser;
 mod scan;
+mod textproto_parser;
 mod toml_parser;
 mod yaml_parser;
 
@@ -17,5 +18,6 @@ pub use lexeme::Lexeme;
 pub use lexer::Lexer;
 pub use ron_parser::RonParser;
 pub(crate) use scan::Scan;
+pub use textproto_parser::TextprotoParser;
 pub use toml_parser::TomlParser;
 pub use yaml_parser::YamlParser;

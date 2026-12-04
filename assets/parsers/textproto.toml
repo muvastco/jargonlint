@@ -1,0 +1,10 @@
+tokens = ["Comment", "Field", "Identifier", "Keyword", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+regions = [
+    { open = '#[^\n]*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '([A-Za-z_]\w*)\s*[:{<]', groups = ["Field"] },
+    { open = '\[[^\]\n]*\]', token = "Field" },
+]
