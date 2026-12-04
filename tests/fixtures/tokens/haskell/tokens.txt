@@ -1,0 +1,18 @@
+Identifier	Main
+Keyword	where
+Comment	-- zork comment
+Keyword	data
+Identifier	ZorkType
+Identifier	ZorkType
+Identifier	zork_field
+Identifier	Int
+Identifier	zork_function
+Identifier	Int
+Identifier	String
+Identifier	zork_function
+Identifier	zork_param
+Keyword	let
+Identifier	zork_local
+Quoted	\"zork string\"
+Keyword	in
+Identifier	zork_local
