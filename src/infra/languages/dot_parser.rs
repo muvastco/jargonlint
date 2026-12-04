@@ -14,7 +14,6 @@ impl DotParser {
         DotToken::Identifier,
         DotToken::Keyword,
         DotToken::Quoted,
-        DotToken::Tag,
     ];
 
     const fn kind(token: DotToken) -> Option<SpanKind> {
@@ -22,7 +21,7 @@ impl DotParser {
             DotToken::Comment => Some(SpanKind::Comment),
             DotToken::Html | DotToken::Identifier => Some(SpanKind::Name),
             DotToken::Quoted => Some(SpanKind::Quoted),
-            DotToken::Keyword | DotToken::Tag => None,
+            DotToken::Keyword => None,
         }
     }
 

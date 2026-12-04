@@ -5,5 +5,4 @@ pub enum DotToken {
     Identifier,
     Keyword,
     Quoted,
-    Tag,
 }

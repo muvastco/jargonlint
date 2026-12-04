@@ -1,4 +1,4 @@
-tokens = ["Comment", "Html", "Identifier", "Keyword", "Quoted", "Tag"]
+tokens = ["Comment", "Html", "Identifier", "Keyword", "Quoted"]
 identifier = "Identifier"
 keyword = "Keyword"
 keywords = ["DIGRAPH", "Digraph", "EDGE", "Edge", "GRAPH", "Graph", "NODE", "Node", "STRICT", "SUBGRAPH", "Strict", "Subgraph", "digraph", "edge", "graph", "node", "strict", "subgraph"]
@@ -7,5 +7,5 @@ regions = [
     { open = '/\*', close = '*/', token = "Comment" },
     { open = '(?m)^[ \t]*#[^\n]*', token = "Comment" },
     { open = '"', close = '"', escape = '\', token = "Quoted" },
-    { open = '<', close = '>', token = "Html", nest = true, hole = "Tag", holes = '(<[^<>]*>)' },
+    { open = '<', close = '>', token = "Html", nest = true },
 ]

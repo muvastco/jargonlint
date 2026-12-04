@@ -43,10 +43,8 @@ impl Lexer {
         for lexeme in self.lex(text, rules) {
             match lexeme {
                 Lexeme::Token { start, end, index } => {
-                    if let Some(found) = kind(index)
-                        && let Some(bytes) = marks.get_mut(start..end)
-                    {
-                        bytes.fill(Some(found));
+                    if let Some(bytes) = marks.get_mut(start..end) {
+                        bytes.fill(kind(index));
                     }
                 }
                 Lexeme::Embed {
