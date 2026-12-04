@@ -9,19 +9,20 @@ pub use controllers::LintController;
 pub use domain::{Lint, ReadingLevel};
 pub use infra::{
     ArboriumParser, Cause, CmakeParser, ConfigCheck, Deserialization, DevicetreeParser, DiffParser,
-    DotParser, FileList, GitattributesParser, IniParser, JsonParser, JustParser, KconfigParser,
-    KdlParser, Lexeme, Lexer, LintCli, LintResponse, Log, NginxParser, NinjaParser, Parser, Report,
-    RonParser, Serialization, SshConfigParser, TextprotoParser, TomlParser, YamlParser,
+    DockerfileParser, DotParser, FileList, GitattributesParser, IniParser, JsonParser, JustParser,
+    KconfigParser, KdlParser, Lexeme, Lexer, LintCli, LintResponse, Log, NginxParser, NinjaParser,
+    Parser, Report, RonParser, Serialization, SshConfigParser, TextprotoParser, TomlParser,
+    YamlParser,
 };
 pub use models::{
     AppError, Builtin, CmakeToken, Command, Config, DevicetreeToken, Dictionary, DiffToken,
-    DotToken, FileHits, FilePath, FileRules, Files, Format, Formulas, GitattributesToken,
-    GradeRules, Hit, IniToken, InitRequest, Input, JsonToken, JustToken, KconfigToken, KdlToken,
-    LintRequest, NginxToken, NinjaToken, Num, Output, Overrides, Paragraph, Parsers, Pattern,
-    Problem, PruneFilter, PruneRequest, PruneRules, Readability, Region, RonToken, Rules, RunError,
-    Sentence, Set, Source, Span, SpanKind, SshConfigToken, Str, StrBuf, SyllableRules, Symbols,
-    Syntax, SyntaxRules, Tally, TextRules, TextprotoToken, Tokenization, TomlToken, Traversal,
-    UseKind, Words, YamlToken,
+    DockerfileToken, DotToken, FileHits, FilePath, FileRules, Files, Format, Formulas,
+    GitattributesToken, GradeRules, Hit, IniToken, InitRequest, Input, JsonToken, JustToken,
+    KconfigToken, KdlToken, LintRequest, NginxToken, NinjaToken, Num, Output, Overrides, Paragraph,
+    Parsers, Pattern, Problem, PruneFilter, PruneRequest, PruneRules, Readability, Region,
+    RonToken, Rules, RunError, Sentence, Set, Source, Span, SpanKind, SshConfigToken, Str, StrBuf,
+    SyllableRules, Symbols, Syntax, SyntaxRules, Tally, TextRules, TextprotoToken, Tokenization,
+    TomlToken, Traversal, UseKind, Words, YamlToken,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};

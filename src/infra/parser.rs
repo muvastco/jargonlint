@@ -1,7 +1,7 @@
 use crate::infra::languages::{
-    ArboriumParser, CmakeParser, DevicetreeParser, DiffParser, DotParser, GitattributesParser,
-    IniParser, JsonParser, JustParser, KconfigParser, KdlParser, Lexer, NginxParser, NinjaParser,
-    RonParser, SshConfigParser, TextprotoParser, TomlParser, YamlParser,
+    ArboriumParser, CmakeParser, DevicetreeParser, DiffParser, DockerfileParser, DotParser,
+    GitattributesParser, IniParser, JsonParser, JustParser, KconfigParser, KdlParser, Lexer,
+    NginxParser, NinjaParser, RonParser, SshConfigParser, TextprotoParser, TomlParser, YamlParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -12,6 +12,7 @@ pub enum Parser {
     Cmake(Box<CmakeParser>),
     Devicetree(Box<DevicetreeParser>),
     Diff(Box<DiffParser>),
+    Dockerfile(Box<DockerfileParser>),
     Dot(Box<DotParser>),
     Gitattributes(Box<GitattributesParser>),
     Ini(Box<IniParser>),
@@ -47,6 +48,7 @@ impl Parser {
         || KconfigParser::new().map(Self::Kconfig),
         || CmakeParser::new().map(Self::Cmake),
         || JustParser::new().map(Self::Just),
+        || DockerfileParser::new().map(Self::Dockerfile),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -66,6 +68,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Dockerfile(parser) => Some(parser.lexer()),
             Self::Just(parser) => Some(parser.lexer()),
             Self::Cmake(parser) => Some(parser.lexer()),
             Self::Kconfig(parser) => Some(parser.lexer()),
@@ -96,6 +99,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Dockerfile(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Just(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Cmake(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Kconfig(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -119,6 +123,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Dockerfile(_parser) => DockerfileParser::TOKENS.len(),
             Self::Just(_parser) => JustParser::TOKENS.len(),
             Self::Cmake(_parser) => CmakeParser::TOKENS.len(),
             Self::Kconfig(_parser) => KconfigParser::TOKENS.len(),

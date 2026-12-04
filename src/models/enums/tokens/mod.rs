@@ -1,6 +1,7 @@
 mod cmake_token;
 mod devicetree_token;
 mod diff_token;
+mod dockerfile_token;
 mod dot_token;
 mod gitattributes_token;
 mod ini_token;
@@ -19,6 +20,7 @@ mod yaml_token;
 pub use cmake_token::CmakeToken;
 pub use devicetree_token::DevicetreeToken;
 pub use diff_token::DiffToken;
+pub use dockerfile_token::DockerfileToken;
 pub use dot_token::DotToken;
 pub use gitattributes_token::GitattributesToken;
 pub use ini_token::IniToken;

@@ -1,0 +1,19 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+word = '[^\s"\x27=\\\[\],${}]+'
+keywords = ["ADD", "ARG", "AS", "CMD", "COPY", "CROSS_BUILD", "ENTRYPOINT", "ENV", "EXPOSE", "FROM", "HEALTHCHECK", "LABEL", "MAINTAINER", "ONBUILD", "RUN", "SHELL", "STOPSIGNAL", "USER", "VOLUME", "WORKDIR", "as"]
+regions = [
+    { open = '(?m)^[ \t]*#[^\n]*', token = "Comment" },
+    { open = '\\\n' },
+    { open = '<<-?["\x27]?(\w+)["\x27]?[^\n]*\n', close = '$1', groups = ["Keyword"], token = "Quoted", hole = "Keyword", holes = '(\w+)\z' },
+    { open = '(?im)^[ \t]*(?:RUN|CMD|ENTRYPOINT)[ \t]+(?:--\S+[ \t]+)*([^\s\[<\\](?:[^\n\\]|\\[^\n]|\\\r?\n(?:[ \t]*(?:#[^\n]*)?\n)*)*)', token = "Identifier", hole = "Comment", holes = '(?m)^[ \t]*(#[^\n]*)' },
+    { open = '(?im)^[ \t]*(FROM)[ \t]+(?:--\S+[ \t]+)*([^\s:@]+)((?::[\w.-]+)?(?:@\S+)?)', groups = ["Keyword", "Identifier", "Keyword"] },
+    { open = '(?im)^[ \t]*ENV[ \t]+(([^\s=]+)[ \t]+\\\r?\n[\s\S]*)', groups = ["Keyword", "Identifier"], hole = "Comment", holes = '(?m)^[ \t]*(#[^\n]*)' },
+    { open = '(?im)^[ \t]*ENV[ \t]+(([^\s=]+(?:[ \t]+[^\s\\]+){2,})[ \t]*(?:\n[\s\S]*)?)', groups = ["Keyword", "Identifier"], hole = "Comment", holes = '(?m)^[ \t]*(#[^\n]*)' },
+    { open = '(?im)^[ \t]*ENV[ \t]+([^\s=]+[ \t]+[^\s\\]+)[ \t]*$', groups = ["Identifier"] },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = "Identifier", holes = '\$\{?(?:([A-Z][A-Z_0-9]*)\b|\w+)\}?' },
+    { open = "'", close = "'", token = "Quoted" },
+    { open = '--[\w-]+=\S*' },
+    { open = '\$\{?\w*[a-z]\w*\}?' },
+]

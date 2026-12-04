@@ -1,0 +1,16 @@
+Comment	# zork comment
+Keyword	FROM
+Identifier	alpine
+Keyword	:3.19
+Keyword	AS
+Identifier	zork_stage
+Keyword	ARG
+Identifier	ZORK_ARG
+Identifier	1
+Keyword	ENV
+Identifier	ZORK_ENV
+Quoted	\"zork text\"
+Keyword	LABEL
+Identifier	zork_label
+Quoted	\"zork\"
+Identifier	echo \"zork text\"
