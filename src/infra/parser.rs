@@ -3,14 +3,14 @@ use crate::infra::languages::{
     CedarParser, CedarschemaParser, ClojureParser, CmakeParser, CommonlispParser, CppParser,
     DParser, DartParser, DevicetreeParser, DiffParser, DockerfileParser, DotParser, ElispParser,
     ElixirParser, ElmParser, ErlangParser, FishParser, GitattributesParser, GleamParser,
-    GlslParser, GoParser, GraphqlParser, GroovyParser, HaskellParser, HlslParser, IniParser,
-    JavaParser, JavascriptParser, JqParser, JsdocParser, JsonParser, JuliaParser, JustParser,
-    KconfigParser, KdlParser, KotlinParser, Lexer, LuaParser, MatlabParser, NginxParser,
-    NinjaParser, ObjcParser, OdinParser, PowershellParser, ProtoParser, PythonParser, QueryParser,
-    RParser, RegexParser, RegoParser, RonParser, RubyParser, RustParser, ScalaParser, SchemeParser,
-    SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser,
-    SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser, TypescriptParser, VimParser,
-    WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
+    GlslParser, GoParser, GraphqlParser, GroovyParser, HaskellParser, HlslParser, IdrisParser,
+    IniParser, JavaParser, JavascriptParser, JqParser, JsdocParser, JsonParser, JuliaParser,
+    JustParser, KconfigParser, KdlParser, KotlinParser, Lexer, LuaParser, MatlabParser,
+    NginxParser, NinjaParser, ObjcParser, OdinParser, PowershellParser, ProtoParser, PythonParser,
+    QueryParser, RParser, RegexParser, RegoParser, RonParser, RubyParser, RustParser, ScalaParser,
+    SchemeParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser,
+    StyxParser, SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser,
+    TypescriptParser, VimParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -49,6 +49,7 @@ pub enum Parser {
     Groovy(Box<GroovyParser>),
     Haskell(Box<HaskellParser>),
     Hlsl(Box<HlslParser>),
+    Idris(Box<IdrisParser>),
     Ini(Box<IniParser>),
     Java(Box<JavaParser>),
     Javascript(Box<JavascriptParser>),
@@ -178,6 +179,7 @@ impl Parser {
         || ElispParser::new().map(Self::Elisp),
         || HaskellParser::new().map(Self::Haskell),
         || ElmParser::new().map(Self::Elm),
+        || IdrisParser::new().map(Self::Idris),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -197,6 +199,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Idris(parser) => Some(parser.lexer()),
             Self::Elm(parser) => Some(parser.lexer()),
             Self::Haskell(parser) => Some(parser.lexer()),
             Self::Elisp(parser) => Some(parser.lexer()),
@@ -288,6 +291,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Idris(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Elm(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Haskell(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Elisp(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -372,6 +376,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Idris(_parser) => IdrisParser::TOKENS.len(),
             Self::Elm(_parser) => ElmParser::TOKENS.len(),
             Self::Haskell(_parser) => HaskellParser::TOKENS.len(),
             Self::Elisp(_parser) => ElispParser::TOKENS.len(),

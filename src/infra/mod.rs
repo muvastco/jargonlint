@@ -77,14 +77,14 @@ pub use languages::{
     CedarParser, CedarschemaParser, ClojureParser, CmakeParser, CommonlispParser, CppParser,
     DParser, DartParser, DevicetreeParser, DiffParser, DockerfileParser, DotParser, ElispParser,
     ElixirParser, ElmParser, ErlangParser, FishParser, GitattributesParser, GleamParser,
-    GlslParser, GoParser, GraphqlParser, GroovyParser, HaskellParser, HlslParser, IniParser,
-    JavaParser, JavascriptParser, JqParser, JsdocParser, JsonParser, JuliaParser, JustParser,
-    KconfigParser, KdlParser, KotlinParser, Lexeme, Lexer, LuaParser, MatlabParser, NginxParser,
-    NinjaParser, ObjcParser, OdinParser, PowershellParser, ProtoParser, PythonParser, QueryParser,
-    RParser, RegexParser, RegoParser, RonParser, RubyParser, RustParser, ScalaParser, SchemeParser,
-    SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser,
-    SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser, TypescriptParser, VimParser,
-    WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
+    GlslParser, GoParser, GraphqlParser, GroovyParser, HaskellParser, HlslParser, IdrisParser,
+    IniParser, JavaParser, JavascriptParser, JqParser, JsdocParser, JsonParser, JuliaParser,
+    JustParser, KconfigParser, KdlParser, KotlinParser, Lexeme, Lexer, LuaParser, MatlabParser,
+    NginxParser, NinjaParser, ObjcParser, OdinParser, PowershellParser, ProtoParser, PythonParser,
+    QueryParser, RParser, RegexParser, RegoParser, RonParser, RubyParser, RustParser, ScalaParser,
+    SchemeParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser,
+    StyxParser, SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser,
+    TypescriptParser, VimParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
 pub use lint_cli::LintCli;
 pub use lint_response::LintResponse;
