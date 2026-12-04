@@ -11,8 +11,8 @@ use crate::infra::languages::{
     PythonParser, QueryParser, RParser, RegexParser, RegoParser, RescriptParser, RonParser,
     RubyParser, RustParser, ScalaParser, SchemeParser, SolidityParser, SparqlParser, SqlParser,
     SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser,
-    TlaplusParser, TomlParser, TsxParser, TypescriptParser, UiuaParser, VerilogParser, VhdlParser,
-    VimParser, WitParser, X86asmParser, YamlParser, YuriParser, ZigParser, ZshParser,
+    TlaplusParser, TomlParser, TsxParser, TypescriptParser, UiuaParser, VbParser, VerilogParser,
+    VhdlParser, VimParser, WitParser, X86asmParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -103,6 +103,7 @@ pub enum Parser {
     Tsx(Box<TsxParser>),
     Typescript(Box<TypescriptParser>),
     Uiua(Box<UiuaParser>),
+    Vb(Box<VbParser>),
     Verilog(Box<VerilogParser>),
     Vhdl(Box<VhdlParser>),
     Vim(Box<VimParser>),
@@ -208,6 +209,7 @@ impl Parser {
         || AsmParser::new().map(Self::Asm),
         || X86asmParser::new().map(Self::X86asm),
         || PostscriptParser::new().map(Self::Postscript),
+        || VbParser::new().map(Self::Vb),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -227,6 +229,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Vb(parser) => Some(parser.lexer()),
             Self::Postscript(parser) => Some(parser.lexer()),
             Self::X86asm(parser) => Some(parser.lexer()),
             Self::Asm(parser) => Some(parser.lexer()),
@@ -332,6 +335,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Vb(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Postscript(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::X86asm(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Asm(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -430,6 +434,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Vb(_parser) => VbParser::TOKENS.len(),
             Self::Postscript(_parser) => PostscriptParser::TOKENS.len(),
             Self::X86asm(_parser) => X86asmParser::TOKENS.len(),
             Self::Asm(_parser) => AsmParser::TOKENS.len(),

@@ -85,7 +85,7 @@ pub use languages::{
     ProtoParser, PythonParser, QueryParser, RParser, RegexParser, RegoParser, RescriptParser,
     RonParser, RubyParser, RustParser, ScalaParser, SchemeParser, SolidityParser, SparqlParser,
     SqlParser, SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser,
-    ThriftParser, TlaplusParser, TomlParser, TsxParser, TypescriptParser, UiuaParser,
+    ThriftParser, TlaplusParser, TomlParser, TsxParser, TypescriptParser, UiuaParser, VbParser,
     VerilogParser, VhdlParser, VimParser, WitParser, X86asmParser, YamlParser, YuriParser,
     ZigParser, ZshParser,
 };

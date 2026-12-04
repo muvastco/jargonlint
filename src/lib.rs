@@ -21,7 +21,7 @@ pub use infra::{
     PythonParser, QueryParser, RParser, RegexParser, RegoParser, Report, RescriptParser, RonParser,
     RubyParser, RustParser, ScalaParser, SchemeParser, Serialization, SolidityParser, SparqlParser,
     SqlParser, SshConfigParser, StarlarkParser, StyxParser, SwiftParser, TextprotoParser,
-    ThriftParser, TlaplusParser, TomlParser, TsxParser, TypescriptParser, UiuaParser,
+    ThriftParser, TlaplusParser, TomlParser, TsxParser, TypescriptParser, UiuaParser, VbParser,
     VerilogParser, VhdlParser, VimParser, WitParser, X86asmParser, YamlParser, YuriParser,
     ZigParser, ZshParser,
 };
@@ -41,7 +41,7 @@ pub use models::{
     ScalaToken, SchemeToken, Sentence, Set, SolidityToken, Source, Span, SpanKind, SparqlToken,
     SqlToken, SshConfigToken, StarlarkToken, Str, StrBuf, StyxToken, SwiftToken, SyllableRules,
     Symbols, Syntax, SyntaxRules, Tally, TextRules, TextprotoToken, ThriftToken, TlaplusToken,
-    Tokenization, TomlToken, Traversal, TsxToken, TypescriptToken, UiuaToken, UseKind,
+    Tokenization, TomlToken, Traversal, TsxToken, TypescriptToken, UiuaToken, UseKind, VbToken,
     VerilogToken, VhdlToken, VimToken, WitToken, Words, X86asmToken, YamlToken, YuriToken,
     ZigToken, ZshToken,
 };
