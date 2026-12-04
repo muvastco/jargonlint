@@ -1,7 +1,7 @@
 use crate::infra::languages::{
     AdaParser, AgdaParser, ArboriumParser, AsmParser, AwkParser, BashParser, BatchParser, CParser,
     CSharpParser, CapnpParser, CedarParser, CedarschemaParser, ClojureParser, CmakeParser,
-    CommonlispParser, CppParser, DParser, DartParser, DevicetreeParser, DiffParser,
+    CommonlispParser, CppParser, CssParser, DParser, DartParser, DevicetreeParser, DiffParser,
     DockerfileParser, DotParser, ElispParser, ElixirParser, ElmParser, ErlangParser, FishParser,
     GitattributesParser, GleamParser, GlslParser, GoParser, GraphqlParser, GroovyParser,
     HaskellParser, HclParser, HlslParser, IdrisParser, IniParser, JavaParser, JavascriptParser,
@@ -35,6 +35,7 @@ pub enum Parser {
     Cmake(Box<CmakeParser>),
     Commonlisp(Box<CommonlispParser>),
     Cpp(Box<CppParser>),
+    Css(Box<CssParser>),
     DLang(Box<DParser>),
     Dart(Box<DartParser>),
     Devicetree(Box<DevicetreeParser>),
@@ -212,6 +213,7 @@ impl Parser {
         || PostscriptParser::new().map(Self::Postscript),
         || VbParser::new().map(Self::Vb),
         || AdaParser::new().map(Self::Ada),
+        || CssParser::new().map(Self::Css),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -231,6 +233,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Css(parser) => Some(parser.lexer()),
             Self::Ada(parser) => Some(parser.lexer()),
             Self::Vb(parser) => Some(parser.lexer()),
             Self::Postscript(parser) => Some(parser.lexer()),
@@ -338,6 +341,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Css(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Ada(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Vb(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Postscript(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -438,6 +442,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Css(_parser) => CssParser::TOKENS.len(),
             Self::Ada(_parser) => AdaParser::TOKENS.len(),
             Self::Vb(_parser) => VbParser::TOKENS.len(),
             Self::Postscript(_parser) => PostscriptParser::TOKENS.len(),

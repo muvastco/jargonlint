@@ -1,0 +1,8 @@
+Comment	/* zork comment */
+Identifier	zork-class
+Identifier	content
+Quoted	\"zork text\"
+Identifier	--zork-var
+Identifier	px
+Identifier	zork-id
+Identifier	margin
