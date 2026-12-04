@@ -1,0 +1,28 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+identifier = "Identifier"
+keyword = "Keyword"
+word = '[\p{L}_][\p{L}\p{N}_]*[?!]?'
+braces = ["{", "}"]
+keywords = ["after", "and", "catch", "do", "else", "end", "fn", "in", "not", "or", "rescue", "when"]
+regions = [
+    { open = '\x23.*', token = "Comment" },
+    { open = '"""', close = '"""', escape = '\', interpolate = "#{", token = "Quoted" },
+    { open = "'''", close = "'''", escape = '\', interpolate = "#{", token = "Quoted" },
+    { open = '"', close = '"', escape = '\', interpolate = "#{", token = "Quoted" },
+    { open = "'", close = "'", escape = '\', interpolate = "#{", token = "Quoted" },
+    { open = '~[A-Za-z]+"""', close = '"""', escape = '\', interpolate = "#{", token = "Quoted" },
+    { open = "~[A-Za-z]+'''", close = "'''", escape = '\', interpolate = "#{", token = "Quoted" },
+    { open = '~[A-Za-z]+\((?:\\[\s\S]|[^)\\])*\)[A-Za-z]*', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
+    { open = '~[A-Za-z]+\[(?:\\[\s\S]|[^\]\\])*\][A-Za-z]*', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
+    { open = '~[A-Za-z]+\{(?:\\[\s\S]|[^}\\])*\}[A-Za-z]*', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
+    { open = '~[A-Za-z]+<(?:\\[\s\S]|[^>\\])*>[A-Za-z]*', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
+    { open = '~[A-Za-z]+/(?:\\[\s\S]|[^/\\])*/[A-Za-z]*', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
+    { open = '~[A-Za-z]+\|(?:\\[\s\S]|[^|\\])*\|[A-Za-z]*', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
+    { open = '~[A-Za-z]+"(?:\\[\s\S]|[^"\\])*"[A-Za-z]*', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
+    { open = '~[A-Za-z]+\x27(?:\\[\s\S]|[^\x27\\])*\x27[A-Za-z]*', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
+    { open = '::' },
+    { open = '(:[\p{L}_][\p{L}\p{N}_]*[?!]?)(?:[^.\p{L}\p{N}_?!]|$)', groups = ["Quoted"] },
+    { open = '\b([\p{L}_][\p{L}\p{N}_]*[?!]?:)\s', groups = ["Quoted"] },
+    { open = '\B\?(?:\\.|.)', token = "Identifier" },
+    { open = '\b0[xob][0-9A-Fa-f_]+|\b[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9]+)?' },
+]

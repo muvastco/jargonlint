@@ -1,13 +1,13 @@
 use crate::infra::languages::{
     ArboriumParser, AwkParser, BashParser, BatchParser, CParser, CSharpParser, CapnpParser,
     CedarParser, CedarschemaParser, CmakeParser, CppParser, DParser, DartParser, DevicetreeParser,
-    DiffParser, DockerfileParser, DotParser, FishParser, GitattributesParser, GlslParser, GoParser,
-    GraphqlParser, GroovyParser, HlslParser, IniParser, JavaParser, JavascriptParser, JsdocParser,
-    JsonParser, JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser, Lexer, LuaParser,
-    MatlabParser, NginxParser, NinjaParser, ObjcParser, OdinParser, PowershellParser, ProtoParser,
-    PythonParser, QueryParser, RParser, RegexParser, RegoParser, RonParser, RustParser,
-    ScalaParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser,
-    StyxParser, SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser,
+    DiffParser, DockerfileParser, DotParser, ElixirParser, FishParser, GitattributesParser,
+    GlslParser, GoParser, GraphqlParser, GroovyParser, HlslParser, IniParser, JavaParser,
+    JavascriptParser, JsdocParser, JsonParser, JuliaParser, JustParser, KconfigParser, KdlParser,
+    KotlinParser, Lexer, LuaParser, MatlabParser, NginxParser, NinjaParser, ObjcParser, OdinParser,
+    PowershellParser, ProtoParser, PythonParser, QueryParser, RParser, RegexParser, RegoParser,
+    RonParser, RustParser, ScalaParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser,
+    StarlarkParser, StyxParser, SwiftParser, TextprotoParser, ThriftParser, TomlParser, TsxParser,
     TypescriptParser, WitParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
@@ -32,6 +32,7 @@ pub enum Parser {
     Diff(Box<DiffParser>),
     Dockerfile(Box<DockerfileParser>),
     Dot(Box<DotParser>),
+    Elixir(Box<ElixirParser>),
     Fish(Box<FishParser>),
     Gitattributes(Box<GitattributesParser>),
     Glsl(Box<GlslParser>),
@@ -152,6 +153,7 @@ impl Parser {
         || RParser::new().map(Self::RLang),
         || JuliaParser::new().map(Self::Julia),
         || MatlabParser::new().map(Self::Matlab),
+        || ElixirParser::new().map(Self::Elixir),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
@@ -171,6 +173,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => None,
             Self::Json(parser) => Some(parser.lexer()),
+            Self::Elixir(parser) => Some(parser.lexer()),
             Self::Matlab(parser) => Some(parser.lexer()),
             Self::Julia(parser) => Some(parser.lexer()),
             Self::RLang(parser) => Some(parser.lexer()),
@@ -250,6 +253,7 @@ impl Parser {
         match self {
             Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Json(parser) => parser.marks(parsers, text, rules, marks, depth),
+            Self::Elixir(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Matlab(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Julia(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::RLang(parser) => parser.marks(parsers, text, rules, marks, depth),
@@ -322,6 +326,7 @@ impl Parser {
         match self {
             Self::Arborium(_parser) => usize::MIN,
             Self::Json(_parser) => JsonParser::TOKENS.len(),
+            Self::Elixir(_parser) => ElixirParser::TOKENS.len(),
             Self::Matlab(_parser) => MatlabParser::TOKENS.len(),
             Self::Julia(_parser) => JuliaParser::TOKENS.len(),
             Self::RLang(_parser) => RParser::TOKENS.len(),
