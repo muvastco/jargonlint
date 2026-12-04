@@ -31,6 +31,12 @@ impl ArboriumParser {
         }
     }
 
+    pub fn clean(&self, text: &str) -> Option<bool> {
+        let mut tree_parser = tree_sitter::Parser::new();
+        tree_parser.set_language(self.parser.language()).ok()?;
+        Some(!tree_parser.parse(text, None)?.root_node().has_error())
+    }
+
     pub fn for_language(language: &str) -> Option<Self> {
         GrammarStore::new()
             .get(language)

@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 use std::time::Instant;
 
-use jargonlint::{FilePath, Lint, Parsers, Str, StrBuf};
+use jargonlint::{ArboriumParser, FilePath, Lint, Parsers, Str, StrBuf};
 
 use crate::agreement::{Score, lints, name, proven};
 
@@ -79,6 +79,7 @@ struct Row {
     held: Score,
     oracle: Duration,
     ours: Duration,
+    skipped: usize,
     train: Score,
 }
 
@@ -166,7 +167,7 @@ fn report(rows: &BTreeMap<Str, Row>, lints: &[Lint; 2], only: Option<&str>) -> i
     let mut clean = true;
     writeln!(
         out,
-        "language\town\tfiles\theld words\theld hits\ttrain words\tours ms\toracle ms"
+        "language\town\tfiles\tskipped\theld words\theld hits\ttrain words\tours ms\toracle ms"
     )?;
     for (language, row) in rows {
         let mine = own.iter().any(|name| name == language);
@@ -175,9 +176,10 @@ fn report(rows: &BTreeMap<Str, Row>, lints: &[Lint; 2], only: Option<&str>) -> i
         }
         writeln!(
             out,
-            "{language}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            "{language}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
             if mine { "yes" } else { "no" },
             row.files,
+            row.skipped,
             percent(row.held.word_hundredths()),
             percent(row.held.hit_hundredths()),
             percent(row.train.word_hundredths()),
@@ -250,6 +252,10 @@ fn run() -> Option<bool> {
         let Ok(text) = Str::from_utf8(bytes) else {
             continue;
         };
+        if !ArboriumParser::for_language(language)?.clean(&text)? {
+            row.skipped += 1;
+            continue;
+        }
         row.files += 1;
         let [ours, oracle] = &lints;
         for (lint, time) in [(ours, &mut row.ours), (oracle, &mut row.oracle)] {
