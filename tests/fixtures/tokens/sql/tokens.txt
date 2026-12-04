@@ -1,0 +1,10 @@
+Comment	-- zork table
+Identifier	zork_table
+Identifier	zork_id
+Identifier	INT
+Identifier	zork_name
+Identifier	TEXT
+Identifier	zork_id
+Identifier	zork_table
+Identifier	zork_name
+Quoted	\'zork text\'

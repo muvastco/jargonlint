@@ -10,6 +10,6 @@ pub use tokens::{
     CapnpToken, CedarToken, CedarschemaToken, CmakeToken, DevicetreeToken, DiffToken,
     DockerfileToken, DotToken, GitattributesToken, GraphqlToken, IniToken, JsonToken, JustToken,
     KconfigToken, KdlToken, NginxToken, NinjaToken, ProtoToken, QueryToken, RegoToken, RonToken,
-    SparqlToken, SshConfigToken, StyxToken, TextprotoToken, ThriftToken, TomlToken, WitToken,
-    YamlToken, YuriToken,
+    SparqlToken, SqlToken, SshConfigToken, StyxToken, TextprotoToken, ThriftToken, TomlToken,
+    WitToken, YamlToken, YuriToken,
 };

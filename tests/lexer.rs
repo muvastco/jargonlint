@@ -226,6 +226,18 @@ fn word_bodies_take_the_region_word_token() -> Result<()> {
 }
 
 #[gtest]
+fn word_bodies_stop_at_the_expanded_close() -> Result<()> {
+    verify_that!(
+        lexemes("$q$ a $q$ b")?,
+        elements_are![
+            eq(&pair("a", "raw")),
+            eq(&pair("q", "keyword")),
+            eq(&pair("b", "identifier")),
+        ]
+    )
+}
+
+#[gtest]
 fn unknown_token_names_fail_to_load() -> Result<()> {
     verify_that!(Lexer::new(&source("unknown-token")?).is_none(), eq(true))
 }

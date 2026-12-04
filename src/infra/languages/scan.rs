@@ -2,12 +2,12 @@ use core::mem;
 use core::num::NonZeroUsize;
 
 use crate::infra::languages::{Lexeme, Lexer};
-use crate::models::{Pattern, Region, StrBuf, SyntaxRules};
+use crate::models::{Pattern, Region, Str, StrBuf, SyntaxRules};
 
 #[derive(Debug)]
 pub(crate) struct Scan<'run> {
     gap: Option<usize>,
-    stop: Option<(&'run str, Option<&'run str>)>,
+    stop: Option<(Str, Option<&'run str>)>,
     lexer: &'run Lexer,
     member: &'run str,
     newline: &'run str,
@@ -80,14 +80,14 @@ impl<'run> Scan<'run> {
         let mut at = from;
         while at < to {
             let rest = self.text.get(at..)?;
-            if let Some((until, escape)) = self.stop {
-                if let Some(escape) = escape
+            if let Some((until, escape)) = &self.stop {
+                if let Some(escape) = *escape
                     && rest.starts_with(escape)
                 {
                     at = self.next_char(at + escape.len());
                     continue;
                 }
-                if rest.starts_with(until) {
+                if rest.starts_with(until.as_ref()) {
                     return Some(at);
                 }
             }
@@ -104,7 +104,14 @@ impl<'run> Scan<'run> {
             }
             at = self.next_char(at);
         }
-        None
+        self.stop
+            .as_ref()
+            .filter(|(until, _escape)| {
+                self.text
+                    .get(to..)
+                    .is_some_and(|rest| rest.starts_with(until.as_ref()))
+            })
+            .map(|_stop| to)
     }
 
     fn emit(&mut self, start: usize, end: usize, index: Option<usize>) {
@@ -265,8 +272,11 @@ impl<'run> Scan<'run> {
         if let Some(words) = region.words
             && let Some((_open, close)) = &self.lexer.braces
         {
-            let until = (!region.close.is_empty())
-                .then(|| (region.close.as_ref(), region.escape.as_deref()));
+            let until =
+                (!region.close.is_empty()).then(|| (closer.take(), region.escape.as_deref()));
+            let skip = until
+                .as_ref()
+                .map_or(close.len(), |(until, _escape)| until.len());
             let outer = (self.gap.replace(words), mem::replace(&mut self.stop, until));
             let from = groups
                 .get(region.groups.len() + NonZeroUsize::MIN.get())
@@ -276,7 +286,6 @@ impl<'run> Scan<'run> {
             let used = self.lex(from, true);
             (self.gap, self.stop) = outer;
             self.emit_groups(region, &groups);
-            let skip = until.map_or(close.len(), |(until, _escape)| until.len());
             return (used + skip).min(self.text.len());
         }
         let mut holes = Vec::new();
