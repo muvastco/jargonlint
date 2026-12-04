@@ -1,0 +1,17 @@
+Comment	// zork comment
+Keyword	pub
+Keyword	type
+Identifier	ZorkType
+Identifier	ZorkType
+Identifier	zork_field
+Identifier	Int
+Keyword	pub
+Keyword	fn
+Identifier	zork_function
+Identifier	zork_param
+Identifier	Int
+Identifier	String
+Keyword	let
+Identifier	zork_local
+Quoted	\"zork string\"
+Identifier	zork_local
