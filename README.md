@@ -203,8 +203,8 @@ The negative words are in `rules.text.negative_words`. Set
 
 ### Code
 
-It has its own parser for 108 languages, from Ada to Zsh, plus Fluent
-(`.ftl`). The list is `rules.syntax.parsers`.
+It has 109 parsers, from Ada to Zsh. The list is
+`rules.syntax.parsers`.
 
 In code, it checks three parts:
 

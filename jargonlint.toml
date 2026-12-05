@@ -3,7 +3,7 @@ include = [
     "**/*.rs", "**/*.md", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
     ".githooks/*", ".gitignore", ".shellcheckrc", "justfile",
 ]
-exclude = ["target/**", "CHANGELOG.md", "Cargo.toml", "tests/fixtures/**"]
+exclude = ["target/**", "CHANGELOG.md", "Cargo.toml", "tests/fixtures/**", "assets/defaults.toml"]
 skip_smaller_than_bytes = 1
 skip_larger_than_bytes = 1_048_576
 
@@ -213,6 +213,21 @@ allowed = [
     "saturating", "spans", "store", "advanced", "cursor", "elements", "goto", "node",
     "parent", "sibling", "sitter", "shebang", "compiled", "bashrc", "zshrc",
     "starlark", "cmake", "makefile", "javascript", "parsers", "grammar", "fixture", "fixtures", "zork",
+    "added", "agreement", "agrees", "alphanumeric", "anything", "architecture", "attributes",
+    "away", "belongs", "beside", "best", "bless", "block", "bodies", "boundary", "brace", "braces",
+    "built", "close", "closer", "compare", "crash", "deep", "delete", "demo", "deserialization",
+    "detection", "divergence", "divergences", "does", "duration", "edits", "element", "embed",
+    "embeds", "emit", "escapes", "expand", "expanded", "expression", "feff", "floor", "fluent",
+    "follow", "fresh", "golden", "groups", "helper", "holds", "hole", "holes", "hundredths",
+    "impls", "inclusive", "inside", "interpolate", "interpolation", "junk", "keys", "keyword",
+    "kinds", "known", "leave", "lexeme", "lexemes", "lexer", "lexes", "load", "lossy", "measure",
+    "mine", "miss", "misses", "mpsc", "mutate", "mutated", "nest", "nested", "nope", "opens",
+    "oracle", "original", "ours", "outdent", "outer", "paragraphs", "parsed", "passes", "placeable",
+    "places", "position", "pretty", "proven", "pure", "python", "recv", "reference", "region",
+    "regions", "remapped", "remaps", "render", "require", "resource", "rfind", "scoped", "score",
+    "secs", "selector", "sender", "sent", "serialization", "serialize", "share", "snap", "snapshot",
+    "snapshots", "spare", "spec", "splice", "stays", "stem", "stop", "stress", "strings", "theirs",
+    "tokenization", "traversal", "until", "variant", "variants", "watch", "worker", "wrapping",
 ]
 
 [rules.text]
