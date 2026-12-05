@@ -1,0 +1,38 @@
+Keyword	---\ntitle: front\n---
+Text	Heading zork `code`
+Keyword	\n
+Inline	`code`
+Text	One zork. Three
+Text	four!
+Keyword	```rust\n// fence\n```
+Text	| a | b zork |
+Keyword	|
+Keyword	|
+Keyword	|
+Text	|---|---|
+Keyword	|
+Keyword	|
+Keyword	|
+Text	| 1 | `cell` |
+Keyword	|
+Keyword	|
+Keyword	`cell`
+Keyword	|
+Text	Use `cargo run` and [the zork docs](https://example.com).
+Inline	`cargo run`
+Inline	[
+Inline	](https://example.com)
+Text	First zork here
+Text	See ![a zork](cat.png) too
+Inline	![
+Inline	](cat.png)
+Text	> Quoted zork line.
+Inline	> 
+Keyword	<div>\nhtml\n</div>
+Comment	<!-- zork comment -->
+Keyword	    indented code\n\n
+Text	Text **zork** and _zork_ done.
+Inline	**
+Inline	**
+Inline	_
+Inline	_

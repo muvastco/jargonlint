@@ -3,7 +3,7 @@ use std::collections::BTreeSet;
 use googletest::prelude::*;
 use jargonlint::{Deserialization, FilePath, Parsers, SettingsRepo, Source, SpanKind, Str, StrBuf};
 
-const PICKS: [(&str, &str); 40] = [
+const PICKS: [(&str, &str); 41] = [
     ("dir/.Rprofile", "r"),
     ("dir/.clang-format", "yaml"),
     ("dir/.editorconfig", "ini"),
@@ -43,6 +43,7 @@ const PICKS: [(&str, &str); 40] = [
     ("dir/meson.build", "meson"),
     ("dir/meson.options", "meson"),
     ("dir/meson_options.txt", "meson"),
+    ("dir/notes.mdx", "markdown"),
     ("dir/notes.txt", "text"),
 ];
 
@@ -65,6 +66,7 @@ fn spans(path: &str, text: &str) -> Result<Vec<(SpanKind, Str)>> {
     Parsers::new(SettingsRepo::parsers())
         .spans(&FilePath::from(path), text, &config.rules.syntax)
         .into_iter()
+        .filter(|span| span.kind != SpanKind::Skip)
         .map(|span| {
             Ok((
                 span.kind,

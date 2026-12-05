@@ -11,16 +11,12 @@ impl Tokenization {
         let mut found = Vec::new();
         let mut lines: Vec<(usize, Str)> = Vec::new();
         for (line, number) in kept.split(rules.newline).zip(rules.first_line..) {
-            let heading = rules.heading.is_match(line);
-            if heading || line.trim().is_empty() || rules.starts.is_match(line) {
+            if line.trim().is_empty() {
                 flush(&mut lines, &mut found, rules);
             }
             let plain = strip_all(&rules.markup, line, rules);
             if !plain.trim().is_empty() {
                 lines.push((number, plain));
-            }
-            if heading {
-                flush(&mut lines, &mut found, rules);
             }
         }
         flush(&mut lines, &mut found, rules);

@@ -6,7 +6,6 @@ pub struct TextRules {
     pub escape: char,
     pub first_col: usize,
     pub first_line: usize,
-    pub heading: Pattern,
     pub hide: Vec<Pattern>,
     pub indent: Str,
     pub joiner: char,
@@ -14,6 +13,5 @@ pub struct TextRules {
     pub newline: char,
     pub negative_words: Pattern,
     pub sentence_ends: Str,
-    pub starts: Pattern,
     pub word: Pattern,
 }

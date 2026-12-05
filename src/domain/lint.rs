@@ -106,6 +106,13 @@ impl Lint {
                 problem: Problem::Big { bytes, limit },
             });
         }
+        for sentence in self.graded(text, spans) {
+            self.sentence(&sentence, grade_rules, hits);
+        }
+    }
+
+    pub fn graded(&self, text: &str, spans: &[Span]) -> Vec<Sentence> {
+        let rules = &self.rules.text;
         let mut bodies: Vec<(Span, StrBuf)> = Vec::new();
         for span in spans {
             let graded = self.syntax.grade.contains(&span.kind);
@@ -116,8 +123,9 @@ impl Lint {
                 .as_ref()
                 .and_then(|(joined, _body)| text.get(joined.end..span.start));
             match (last, gap.filter(|found| found.trim().is_empty())) {
-                (Some((joined, body)), Some(_gap)) if span.kind == SpanKind::Inline => {
+                (Some((joined, body)), Some(gap)) if span.kind == SpanKind::Inline => {
                     joined.end = span.end;
+                    body.push_str(gap);
                     part.matches(rules.newline)
                         .for_each(|newline| body.push_str(newline));
                 }
@@ -131,20 +139,26 @@ impl Lint {
                     body.push_str(part);
                     bodies.push((*span, body));
                 }
-                _ => {}
+                _ => bodies.push((*span, StrBuf::new())),
             }
         }
         let (mut lines, mut seen) = (usize::MIN, usize::MIN);
+        let mut sentences = Vec::new();
         for (span, body) in &bodies {
             lines += text
                 .get(seen..span.start)
                 .map_or(usize::MIN, |gap| gap.matches(rules.newline).count());
             seen = span.start;
-            for mut sentence in Tokenization::sentences(body.as_str(), rules) {
-                sentence.line += lines;
-                self.sentence(&sentence, grade_rules, hits);
-            }
+            sentences.extend(
+                Tokenization::sentences(body.as_str(), rules)
+                    .into_iter()
+                    .map(|mut sentence| {
+                        sentence.line += lines;
+                        sentence
+                    }),
+            );
         }
+        sentences
     }
 
     fn kind(&self, spans: &mut &[Span], at: usize) -> Option<UseKind> {

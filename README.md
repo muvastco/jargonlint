@@ -142,13 +142,13 @@ drops words from `words.allowed`:
 
 | Flag | Drops |
 | --- | --- |
-| `--max-count COUNT` | Each word with `COUNT` uses or fewer; `0` by default, so only unused words |
+| `--max-count COUNT` | Each word with `COUNT` uses or fewer; `0` by default |
 | `--longer-than LENGTH` | Each word of more than `LENGTH` chars, used or not |
-| `--more-syllables-than COUNT` | Each word of more than `COUNT` `syllables`, used or not; `2` drops the words Fog and SMOG call hard |
+| `--more-syllables-than COUNT` | Each word of more than `COUNT` `syllables`, used or not |
 | `--word WORD` | Only this word; pass it once for each word |
 | `--only-in GLOB` | Words used only in files that match, as in `'tests/**'` |
 | `--has-base` | Each word with a base form on the list, as in `exits` for `exit` |
-| `--only-text` | Each word used only as text: in a string, a comment, or a text file |
+| `--only-text` | Each word not used as a name |
 
 With more than one flag, a word must match each one to go.
 
@@ -206,7 +206,7 @@ The negative words are in `rules.text.negative_words`. Set
 
 ### Code
 
-It has 115 parsers, from Ada to Zsh. The list is
+It has 116 parsers, from Ada to Zsh. The list is
 `rules.syntax.parsers`.
 
 In code, it checks three parts:
@@ -253,13 +253,11 @@ A broken parser you set ends the run with code `2`. The error names it.
 
 ### Text patterns
 
-In `[rules.text]`, a regex finds the words, and the text to grade. The
-defaults fit Markdown. Set new ones in `jargonlint.toml` to grade other files.
+In `[rules.text]`, a regex finds the words, and the text to grade. They apply to
+the text of each file. The `markdown` parser finds code in `.md` files.
 
 | Key | Use |
 | --- | --- |
-| `hide` | Text to drop before text is split into sentences, in order |
+| `hide` | Text to drop first |
 | `markup` | Text to drop from each line; text in `()` is kept |
-| `heading` | A line that is its own paragraph |
-| `starts` | A line that starts a new paragraph |
 | `word` | One word; a match that starts with `\` is skipped |

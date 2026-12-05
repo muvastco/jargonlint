@@ -12,7 +12,7 @@ pub struct Lexer {
     pub identifier: usize,
     pub keyword: usize,
     pub keywords: Set<Str>,
-    pub kinds: Vec<Option<SpanKind>>,
+    pub kinds: Vec<SpanKind>,
     pub member: Str,
     pub regions: Vec<Region>,
     pub require: Option<Pattern>,
@@ -42,7 +42,7 @@ impl Lexer {
             match lexeme {
                 Lexeme::Token { start, end, index } => {
                     if let Some(bytes) = marks.get_mut(start..end) {
-                        bytes.fill(self.kinds.get(index).copied().flatten());
+                        bytes.fill(self.kinds.get(index).copied());
                     }
                 }
                 Lexeme::Embed {

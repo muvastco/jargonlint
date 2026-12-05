@@ -61,7 +61,7 @@ pub const fn name(kind: Option<SpanKind>) -> &'static str {
         Some(SpanKind::Name) => "name",
         Some(SpanKind::Quoted) => "quoted",
         Some(SpanKind::Text) => "text",
-        Some(SpanKind::Inline) | None => "none",
+        Some(SpanKind::Inline | SpanKind::Skip) | None => "none",
     }
 }
 
@@ -92,7 +92,7 @@ pub fn span_words<'text>(
                 .first()
                 .filter(|span| span.start <= at)
                 .map(|span| span.kind)
-                .filter(|kind| *kind != SpanKind::Inline);
+                .filter(|kind| !matches!(kind, SpanKind::Inline | SpanKind::Skip));
             found.push((number, piece, kind));
         }
     }

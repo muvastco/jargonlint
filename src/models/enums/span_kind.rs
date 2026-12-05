@@ -4,5 +4,6 @@ pub enum SpanKind {
     Inline,
     Name,
     Quoted,
+    Skip,
     Text,
 }

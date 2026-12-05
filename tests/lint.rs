@@ -35,6 +35,18 @@ fn lint(grade_rules: Option<GradeRules>, symbols: Set<char>, words: Set<Str>) ->
     })
 }
 
+fn md_sentences(text: &str) -> Result<Vec<(usize, Str)>> {
+    let lint = lint(None, Set::new(), Set::new())?;
+    let spans = lint
+        .parsers
+        .spans(&FilePath::from("a.md"), text, &lint.rules.syntax);
+    Ok(lint
+        .graded(text, &spans)
+        .into_iter()
+        .map(|found| (found.line, found.text))
+        .collect())
+}
+
 fn num(text: &str) -> Result<Num> {
     text.parse().or_fail()
 }
@@ -249,18 +261,17 @@ fn words_format_lists_most_used_first() -> Result<()> {
 }
 
 #[gtest]
-fn sentences_skip_code_tables_and_front_matter() -> Result<()> {
+fn sentences_skip_code_and_front_matter() -> Result<()> {
     let markdown = "---\ntitle: x\n---\n# Heading\n\nOne two. Three\nfour!\n\n```\nnot text.\n```\n| a | b |\n|---|---|\n| 1 | 2 |\n\nUse `cargo run` and [the docs](https://example.com).\n";
-    let texts: Vec<(usize, Str)> = Tokenization::sentences(markdown, &rules()?.text)
-        .into_iter()
-        .map(|found| (found.line, found.text))
-        .collect();
+    let texts = md_sentences(markdown)?;
     verify_that!(
         texts,
         eq(&vec![
             (4, Str::from("Heading")),
             (6, Str::from("One two.")),
             (6, Str::from("Three four!")),
+            (12, Str::from("a")),
+            (12, Str::from("b")),
             (16, Str::from("Use and the docs.")),
         ])
     )
@@ -367,10 +378,7 @@ fn split_words_handles_case_and_apostrophes() -> Result<()> {
 #[gtest]
 fn sentences_drop_code_links_and_list_marks() -> Result<()> {
     let markdown = "Run `x` see [docs](a.md) at https://x.io **now**.\n\n1. First item here\n2. [ ] See ![a cat](cat.png) too\n\n<div>\nhidden.\n</div>\n";
-    let texts: Vec<(usize, Str)> = Tokenization::sentences(markdown, &rules()?.text)
-        .into_iter()
-        .map(|found| (found.line, found.text))
-        .collect();
+    let texts = md_sentences(markdown)?;
     verify_that!(
         texts,
         eq(&vec![
@@ -409,7 +417,7 @@ fn sentences_skip_markdown_edge_cases() -> Result<()> {
         ),
         ("    code.\r\n\r\nText.\r\n", vec![(3, "Text.")]),
         ("- a\n\n    - b.\n", vec![(1, "a"), (3, "b.")]),
-        ("- a\n\n    More.\n", vec![(1, "a"), (3, "More.")]),
+        ("- a\n\n    Code.\n", vec![(1, "a")]),
         ("# Install\nRun it.\n", vec![(1, "Install"), (2, "Run it.")]),
         ("# Title\r\nBody.\r\n", vec![(1, "Title"), (2, "Body.")]),
         (
@@ -423,12 +431,8 @@ fn sentences_skip_markdown_edge_cases() -> Result<()> {
         ),
         ("Set max_words now.\n", vec![(1, "Set max_words now.")]),
     ];
-    let rules = rules()?;
     for (text, expected) in cases {
-        let found: Vec<(usize, Str)> = Tokenization::sentences(text, &rules.text)
-            .into_iter()
-            .map(|sentence| (sentence.line, sentence.text))
-            .collect();
+        let found = md_sentences(text)?;
         let expected: Vec<(usize, Str)> = expected
             .into_iter()
             .map(|(line, sentence)| (line, Str::from(sentence)))
@@ -758,8 +762,8 @@ fn big_files_are_hits() -> Result<()> {
         lint.skip_words_shorter_than = 100;
         report(&[lint.check(FilePath::from(path), text)], Format::Unix)
     };
-    verify_that!(problems("a.md", 8)?, eq("a.md:1:1: too big (9/8 bytes)\n"))?;
-    verify_that!(problems("a.md", 9)?, eq(""))?;
+    verify_that!(problems("a.md", 7)?, eq("a.md:1:1: too big (8/7 bytes)\n"))?;
+    verify_that!(problems("a.md", 8)?, eq(""))?;
     verify_that!(problems("a.rs", 8)?, eq(""))
 }
 

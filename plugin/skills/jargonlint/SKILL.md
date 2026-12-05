@@ -195,16 +195,16 @@ In `jargonlint.toml`, you are most apt to need:
 | Key | Use |
 | --- | --- |
 | `words.allowed` | The allowed words |
-| `words.skip_longer_than` | Longer words are skipped; 30 by default |
+| `words.skip_longer_than` | Skip words longer than this |
 | `words.skip_shorter_than` | Shorter words are skipped |
-| `symbols.allowed` | Chars that are not ASCII but are allowed |
+| `symbols.allowed` | Chars to let pass |
 | `files.include`, `files.exclude` | Globs of the files to lint |
-| `files.skip_smaller_than_bytes`, `files.skip_larger_than_bytes` | Files outside this size are skipped; 1 and 1 MiB by default |
+| `files.skip_smaller_than_bytes`, `files.skip_larger_than_bytes` | The size range of files to lint |
 | `readability.include` | Globs of the files to grade |
 | `readability.max_grade` | The top grade a sentence can have |
 | `readability.max_file_bytes` | The most bytes a file in `readability.include` can have; 15,000 by default |
-| `readability.max_words` | The most words a sentence can have; 1 or more |
-| `readability.max_negative_words` | The most negative words a sentence can have; 0 means none |
+| `readability.max_words` | The most words in a sentence |
+| `readability.max_negative_words` | The most `no` words in a sentence |
 | `syntax.check` | Parts of code to check for words: `comment`, `name`, `string`, `text` |
 | `syntax.grade` | Parts of code to grade: `comment`, `string`, `text` by default |
 

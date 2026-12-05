@@ -15,14 +15,14 @@ pub(crate) enum TokenKindSchema {
 }
 
 impl TokenKindSchema {
-    pub(crate) const fn into_kind(self) -> Option<SpanKind> {
+    pub(crate) const fn into_kind(self) -> SpanKind {
         match self {
-            Self::Comment => Some(SpanKind::Comment),
-            Self::Inline => Some(SpanKind::Inline),
-            Self::Name => Some(SpanKind::Name),
-            Self::None => None,
-            Self::Quoted => Some(SpanKind::Quoted),
-            Self::Text => Some(SpanKind::Text),
+            Self::Comment => SpanKind::Comment,
+            Self::Inline => SpanKind::Inline,
+            Self::Name => SpanKind::Name,
+            Self::None => SpanKind::Skip,
+            Self::Quoted => SpanKind::Quoted,
+            Self::Text => SpanKind::Text,
         }
     }
 }
