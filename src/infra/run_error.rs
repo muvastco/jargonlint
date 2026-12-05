@@ -13,7 +13,9 @@ pub enum RunError {
     Invalid { source: Cause },
     NoWords { path: FilePath },
     NotFinite { text: Str },
+    Parser { language: Str, source: Cause },
     Read { path: FilePath, source: Cause },
+    Token { language: Str, token: Str },
     Walk { source: Cause },
     Write { path: FilePath, source: Cause },
 }
@@ -34,10 +36,20 @@ impl Display for RunError {
             Self::Invalid { source: _source } => write!(f, "settings have invalid values"),
             Self::NoWords { path } => write!(f, "{path} has no words.allowed list"),
             Self::NotFinite { text } => write!(f, "{text} is not a finite number"),
+            Self::Parser {
+                language,
+                source: _source,
+            } => write!(f, "cannot build the {language} parser"),
             Self::Read {
                 path,
                 source: _source,
             } => write!(f, "cannot read {path}"),
+            Self::Token { language, token } => {
+                write!(
+                    f,
+                    "the {language} parser names {token}, which is not in its tokens"
+                )
+            }
             Self::Walk { source: _source } => write!(f, "cannot list files"),
             Self::Write {
                 path,
@@ -65,12 +77,20 @@ impl Error for RunError {
                 path: _path,
                 source,
             } => Some(source),
+            Self::Parser {
+                language: _language,
+                source,
+            } => Some(source),
             Self::Exists { path: _path } | Self::NoWords { path: _path } => None,
             Self::ExitFailed {
                 path: _path,
                 code: _code,
             } => None,
             Self::NotFinite { text: _text } => None,
+            Self::Token {
+                language: _language,
+                token: _token,
+            } => None,
         }
     }
 }

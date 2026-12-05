@@ -8,7 +8,12 @@ use std::process::{Command, Output, Stdio};
 use googletest::prelude::*;
 use jargonlint::{Str, StrBuf};
 
+const ADDED: &str = "[words]\nallowed = [\"word\"]\n[rules.syntax.files]\ndemo = \"demo\"\n[rules.syntax.parsers.demo]\ntokens = { Code = \"none\", Comment = \"comment\", Name = \"name\" }\nidentifier = \"Name\"\nkeyword = \"Code\"\nkeywords = [\"hidden\"]\nregions = [{ open = '#[^\\n]*', token = \"Comment\" }]\n";
+const BAD_REGEX: &str = "[rules.syntax.parsers.rust]\nword = '('\n";
+const BAD_TOKEN: &str = "[rules.syntax.parsers.rust]\nidentifier = \"Nope\"\n";
 const CONFIG: &str = "[words]\nallowed = [\"word\"]\n[files]\ninclude = [\"**/*.md\"]\n";
+const KIND: &str =
+    "[words]\nallowed = [\"word\"]\n[rules.syntax.parsers.rust.tokens]\nKeyword = \"name\"\n";
 const LONG: &str = "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"allowed\", \"used\", \"unknown\"]\n";
 const RARE: &str = "# keep\n[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"rare\", \"unused\"]\n";
 const SYLLABLES: &str = "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"syllable\", \"unused\", \"used\"]\n";
@@ -621,4 +626,55 @@ fn list_files_prints_matches_and_lints_none() -> Result<()> {
         Str::from_utf8(output.stdout).or_fail()?.as_ref(),
         eq(expected.take().as_ref())
     )
+}
+
+#[gtest]
+fn parser_override_remaps_a_token_kind() -> Result<()> {
+    let args = ["--stdin", "--stdin-filename", "a.rs"];
+    let plain = folder("parser-plain", CONFIG)?;
+    verify_that!(
+        run(&plain, &args, b"return word\n")?.status.code(),
+        some(eq(0))
+    )?;
+    let remapped = folder("parser-kind", KIND)?;
+    let output = run(&remapped, &args, b"return word\n")?;
+    verify_that!(output.status.code(), some(eq(1)))?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        contains_substring("return")
+    )
+}
+
+#[gtest]
+fn parser_added_in_config_lints_its_files() -> Result<()> {
+    let dir = folder("parser-added", ADDED)?;
+    let text = b"hidden word # word\n";
+    let plain = run(&dir, &["--stdin", "--stdin-filename", "a.txt"], text)?;
+    verify_that!(plain.status.code(), some(eq(1)))?;
+    let parsed = run(&dir, &["--stdin", "--stdin-filename", "a.demo"], text)?;
+    verify_that!(parsed.status.code(), some(eq(0)))?;
+    let hit = run(
+        &dir,
+        &["--stdin", "--stdin-filename", "a.demo"],
+        b"word # unknown\n",
+    )?;
+    verify_that!(hit.status.code(), some(eq(1)))
+}
+
+#[gtest]
+fn broken_parser_override_exits_two_and_names_it() -> Result<()> {
+    let args = ["--stdin", "--stdin-filename", "a.rs"];
+    for (case, config, named) in [
+        ("parser-regex", BAD_REGEX, "rust"),
+        ("parser-token", BAD_TOKEN, "Nope"),
+    ] {
+        let dir = folder(case, config)?;
+        let output = run(&dir, &args, b"word\n")?;
+        verify_that!(output.status.code(), some(eq(2)))?;
+        verify_that!(
+            Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+            contains_substring(named)
+        )?;
+    }
+    Ok(())
 }

@@ -3,7 +3,7 @@ use core::num::NonZeroUsize;
 use crate::infra::deserialization::Deserialization;
 use crate::infra::languages::{Lexeme, Scan};
 use crate::infra::parsers::Parsers;
-use crate::models::{Pattern, Region, Set, SpanKind, Str, SyntaxRules};
+use crate::models::{AppError, Pattern, Region, Set, SpanKind, Str, SyntaxRules};
 
 #[derive(Debug)]
 pub struct Lexer {
@@ -80,7 +80,7 @@ impl Lexer {
         Some(())
     }
 
-    pub fn new(source: &str) -> Option<Self> {
-        Deserialization::lexer(source)
+    pub fn new(language: &str, source: &str) -> AppError<Self> {
+        Deserialization::lexer(language, source)
     }
 }

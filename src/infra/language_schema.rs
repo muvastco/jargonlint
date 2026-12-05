@@ -25,21 +25,20 @@ pub(crate) struct LanguageSchema {
 }
 
 impl LanguageSchema {
-    pub(crate) fn into_lexer(self) -> Option<Lexer> {
+    pub(crate) fn into_lexer(self) -> Result<Lexer, Str> {
         let (tokens, kinds): (Vec<Box<str>>, Vec<_>) = self
             .tokens
             .into_iter()
             .map(|(name, kind)| (name, kind.into_kind()))
             .unzip();
-        let index = |name: &str| tokens.iter().position(|token| token.as_ref() == name);
-        let identifier = index(&self.identifier)?;
-        let keyword = index(&self.keyword)?;
+        let identifier = RegionSchema::index(&tokens, &self.identifier)?;
+        let keyword = RegionSchema::index(&tokens, &self.keyword)?;
         let regions = self
             .regions
             .into_iter()
             .map(|region| region.into_region(&tokens))
-            .collect::<Option<Vec<_>>>()?;
-        Some(Lexer {
+            .collect::<Result<Vec<_>, Str>>()?;
+        Ok(Lexer {
             braces: self
                 .braces
                 .map(|(open, close)| (Str::from(open), Str::from(close))),

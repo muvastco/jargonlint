@@ -222,6 +222,26 @@ Code words like `fn` are not checked. A file with no parser is all text.
 In a JSON file, the grade is for quotes, not for names. Add `**/*.json` to
 `readability.include` to grade them.
 
+### Parsers
+
+Each parser is a table in `assets/defaults.toml`. Set a key of a table in
+`jargonlint.toml` to use a new value. This skips the comments in Rust:
+
+```toml
+[rules.syntax.parsers.rust.tokens]
+Comment = "none"
+```
+
+A token is `comment`, `name`, `string`, `text` or `none`.
+
+To add a parser, add a new table. Then map a file end to it in
+`[rules.syntax.files]`. Copy a table from `assets/defaults.toml` to start.
+
+Each key you set is used in place of its default, a list too. So to add one
+item to a list, copy the whole list.
+
+A broken parser you set ends the run with code `2`. The error names it.
+
 ### Text patterns
 
 In `[rules.text]`, a regex finds the words, and the text to grade. The

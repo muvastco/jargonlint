@@ -4,18 +4,27 @@ use core::fmt::{self, Debug, Formatter};
 use std::collections::{BTreeSet, HashMap};
 use std::ffi::OsStr;
 use std::path::Path;
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 
 use crate::infra::languages::Lexer;
 use crate::infra::parallelism::Parallelism;
-use crate::models::{FilePath, Span, SpanKind, Str, SyntaxRules};
+use crate::models::{AppError, FilePath, RunError, Span, SpanKind, Str, SyntaxRules};
 
 #[derive(Default)]
 pub struct Parsers {
     built: OnceLock<HashMap<Str, OnceLock<Option<Lexer>>>>,
+    failed: Mutex<Option<RunError>>,
 }
 
 impl Parsers {
+    pub fn failure(&self) -> AppError<()> {
+        self.failed
+            .lock()
+            .ok()
+            .and_then(|mut failed| failed.take())
+            .map_or(Ok(()), Err)
+    }
+
     pub fn fetch(&self, language: &str, rules: &SyntaxRules) -> Option<&Lexer> {
         let built = self.built.get_or_init(|| {
             rules
@@ -29,8 +38,16 @@ impl Parsers {
             let alias = rules.files.get(Str::lowercase(language).as_ref())?;
             built.get_key_value(alias.as_ref())
         })?;
-        slot.get_or_init(|| Lexer::new(rules.parsers.get(name)?))
-            .as_ref()
+        slot.get_or_init(|| match Lexer::new(name, rules.parsers.get(name)?) {
+            Ok(lexer) => Some(lexer),
+            Err(error) => {
+                if let Ok(mut failed) = self.failed.lock() {
+                    let _first: &mut RunError = failed.get_or_insert(error);
+                }
+                None
+            }
+        })
+        .as_ref()
     }
 
     pub fn fetch_all(&self, paths: &[FilePath], rules: &SyntaxRules) {

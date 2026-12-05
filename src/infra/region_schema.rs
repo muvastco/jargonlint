@@ -31,15 +31,18 @@ pub(crate) struct RegionSchema {
 }
 
 impl RegionSchema {
-    fn index(tokens: &[Box<str>], name: &str) -> Option<usize> {
-        tokens.iter().position(|token| token.as_ref() == name)
+    pub(crate) fn index(tokens: &[Box<str>], name: &str) -> Result<usize, Str> {
+        tokens
+            .iter()
+            .position(|token| token.as_ref() == name)
+            .ok_or_else(|| Str::from(name))
     }
 
-    pub(crate) fn into_region(self, tokens: &[Box<str>]) -> Option<Region> {
+    pub(crate) fn into_region(self, tokens: &[Box<str>]) -> Result<Region, Str> {
         let lookup = |name: Option<Box<str>>| {
-            name.map_or(Some(None), |name| Self::index(tokens, &name).map(Some))
+            name.map_or(Ok(None), |name| Self::index(tokens, &name).map(Some))
         };
-        Some(Region {
+        Ok(Region {
             close: Str::from(self.close),
             embed: self.embed.map(Str::from),
             escape: self.escape.map(Str::from),
@@ -49,7 +52,7 @@ impl RegionSchema {
                 .groups
                 .iter()
                 .map(|name| Self::index(tokens, name))
-                .collect::<Option<Vec<usize>>>()?,
+                .collect::<Result<Vec<usize>, Str>>()?,
             hole: lookup(self.hole)?,
             holes: self.holes.map(PatternSchema::into_pattern),
             indent: self.indent,

@@ -5,7 +5,7 @@ use googletest::prelude::*;
 use jargonlint::{Lexeme, Lexer, SettingsRepo, Str};
 
 fn demo() -> Result<Lexer> {
-    Lexer::new(&source("demo")?).or_fail()
+    Lexer::new("demo", &source("demo")?).or_fail()
 }
 
 fn lexemes(text: &str) -> Result<Vec<(Str, Str)>> {
@@ -244,7 +244,10 @@ fn word_bodies_stop_at_the_expanded_close() -> Result<()> {
 
 #[gtest]
 fn unknown_token_names_fail_to_load() -> Result<()> {
-    verify_that!(Lexer::new(&source("unknown-token")?).is_none(), eq(true))
+    verify_that!(
+        Lexer::new("unknown-token", &source("unknown-token")?).is_err(),
+        eq(true)
+    )
 }
 
 #[gtest]

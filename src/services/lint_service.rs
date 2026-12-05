@@ -182,6 +182,7 @@ fn run(
         )?;
         let lint = build(config)?;
         let found = lint.check(source.path, &source.text);
+        lint.parsers.failure()?;
         if !found.hits.is_empty() {
             files.push(found);
         }
@@ -205,6 +206,7 @@ fn run(
             }
         }
     }
+    lint.parsers.failure()?;
     files.sort_by(|left, right| left.path.cmp(&right.path));
     let clean = report(&files, format, output, stdout)?;
     Ok(if broken {
