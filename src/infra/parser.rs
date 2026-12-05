@@ -1,20 +1,20 @@
 use crate::infra::languages::{
     AdaParser, AgdaParser, ArboriumParser, AsmParser, AwkParser, BashParser, BatchParser, CParser,
-    CSharpParser, CapnpParser, CedarParser, CedarschemaParser, ClojureParser, CmakeParser,
-    CommonlispParser, CppParser, CssParser, DParser, DartParser, DevicetreeParser, DiffParser,
-    DockerfileParser, DotParser, ElispParser, ElixirParser, ElmParser, ErlangParser, FishParser,
-    FluentParser, GitattributesParser, GleamParser, GlslParser, GoParser, GraphqlParser,
-    GroovyParser, HaskellParser, HclParser, HlslParser, HtmlParser, IdrisParser, IniParser,
-    JavaParser, JavascriptParser, Jinja2Parser, JqParser, JsdocParser, JsonParser, JuliaParser,
-    JustParser, KconfigParser, KdlParser, KotlinParser, LeanParser, Lexer, LuaParser, MatlabParser,
-    MesonParser, NginxParser, NinjaParser, NixParser, ObjcParser, OcamlParser, OdinParser,
-    OwnParser, PhpParser, PostscriptParser, PowershellParser, PrologParser, ProtoParser,
-    PythonParser, QueryParser, RParser, RegexParser, RegoParser, RescriptParser, RonParser,
-    RubyParser, RustParser, ScalaParser, SchemeParser, ScssParser, SolidityParser, SparqlParser,
-    SqlParser, SshConfigParser, StarlarkParser, StyxParser, SvelteParser, SwiftParser,
-    TextprotoParser, ThriftParser, TlaplusParser, TomlParser, TsxParser, TypescriptParser,
-    TypstParser, UiuaParser, VbParser, VerilogParser, VhdlParser, VimParser, VueParser, WitParser,
-    X86asmParser, XmlParser, YamlParser, YuriParser, ZigParser, ZshParser,
+    CSharpParser, CaddyParser, CapnpParser, CedarParser, CedarschemaParser, ClojureParser,
+    CmakeParser, CommonlispParser, CppParser, CssParser, DParser, DartParser, DevicetreeParser,
+    DiffParser, DockerfileParser, DotParser, ElispParser, ElixirParser, ElmParser, ErlangParser,
+    FishParser, FluentParser, GitattributesParser, GleamParser, GlslParser, GoParser,
+    GraphqlParser, GroovyParser, HaskellParser, HclParser, HlslParser, HtmlParser, IdrisParser,
+    IniParser, JavaParser, JavascriptParser, Jinja2Parser, JqParser, JsdocParser, JsonParser,
+    JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser, LeanParser, Lexer, LuaParser,
+    MatlabParser, MesonParser, NginxParser, NinjaParser, NixParser, ObjcParser, OcamlParser,
+    OdinParser, OwnParser, PhpParser, PostscriptParser, PowershellParser, PrologParser,
+    ProtoParser, PythonParser, QueryParser, RParser, RegexParser, RegoParser, RescriptParser,
+    RonParser, RubyParser, RustParser, ScalaParser, SchemeParser, ScssParser, SolidityParser,
+    SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser, SvelteParser,
+    SwiftParser, TextprotoParser, ThriftParser, TlaplusParser, TomlParser, TsxParser,
+    TypescriptParser, TypstParser, UiuaParser, VbParser, VerilogParser, VhdlParser, VimParser,
+    VueParser, WitParser, X86asmParser, XmlParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
@@ -133,6 +133,7 @@ impl Parser {
         || FluentParser::new().map(|parser| Self::Own(parser)),
         || MesonParser::new().map(|parser| Self::Own(parser)),
         || NixParser::new().map(|parser| Self::Own(parser)),
+        || CaddyParser::new().map(|parser| Self::Own(parser)),
     ];
 
     pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {

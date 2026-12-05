@@ -1,0 +1,58 @@
+Comment	# Global options come first
+Directive	email
+Identifier	admin
+Identifier	zork
+Identifier	example
+Directive	admin
+Identifier	off
+Directive	common
+Directive	encode
+Identifier	zstd
+Identifier	gzip
+Directive	header
+Identifier	Server
+Name	zork.example, www.zork.example
+Directive	import
+Identifier	common
+Directive	root
+Identifier	srv
+Identifier	zork
+Name	@static
+Identifier	path
+Identifier	css
+Identifier	js
+Directive	header
+Name	@static
+Identifier	Cache
+Identifier	Control
+Quoted	\"max-age=3600\"
+Directive	reverse_proxy
+Identifier	api
+Identifier	localhost
+Directive	header_up
+Identifier	Host
+Name	{upstream_hostport}
+Directive	lb_policy
+Identifier	round_robin
+Directive	respond
+Identifier	health
+Quoted	`{\"status\": \"fine\"}`
+Directive	log
+Directive	output
+Identifier	file
+Identifier	var
+Identifier	log
+Identifier	zork
+Identifier	log
+Comment	\t# serve the rest from disk
+Directive	file_server
+Identifier	browse
+Name	http://legacy.zork.example
+Directive	redir
+Identifier	https
+Identifier	zork
+Identifier	example
+Name	{uri}
+Identifier	permanent
+Directive	respond
+Quoted	<<HTML\n\t\t<p>moved away</p>\n\t\tHTML

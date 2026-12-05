@@ -73,6 +73,10 @@ corpus:
 spec:
     cargo run --release --example spec
 
+# Write the oracle spans of one language to tests/fixtures/spec/sources
+spec-sources language:
+    tests/fixtures/spec/tools/{{language}}.sh
+
 # Own parsers against the tree-sitter oracle on the corpus, with misses for one language
 parity language="":
     cargo run --release --example parity -- {{language}}
