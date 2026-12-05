@@ -1,0 +1,34 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.hbs"
+words = """
+1 zork comment
+1 long comment
+1 comment comment
+2 zork comment
+2 comment comment
+3 div name
+3 class name
+3 zork quoted
+3 class quoted
+4 each none
+4 zork name
+4 Items name
+4 as none
+4 zork name
+4 Item name
+5 p name
+5 Some name
+5 zork name
+5 text name
+5 zork name
+5 Item name
+5 name name
+5 p name
+6 each none
+7 t name
+7 zork quoted
+7 string quoted
+8 div name
+"""

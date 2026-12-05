@@ -1,0 +1,24 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.ejs"
+words = """
+1 zork comment
+1 comment comment
+2 h name
+2 title name
+2 zork quoted
+2 title quoted
+2 zork name
+2 Name name
+2 h name
+3 if none
+3 zork name
+3 Flag name
+4 p name
+4 Some name
+4 zork name
+4 text name
+4 here name
+4 p name
+"""

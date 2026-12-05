@@ -1,0 +1,34 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.astro"
+words = """
+2 zork comment
+2 frontmatter comment
+2 note comment
+3 const none
+3 zork name
+3 Title name
+3 zork quoted
+3 title quoted
+5 zork comment
+5 comment comment
+6 h name
+6 class name
+6 zork quoted
+6 class quoted
+6 zork name
+6 Title name
+6 h name
+7 p name
+7 Some name
+7 zork name
+7 text name
+7 here name
+7 p name
+8 script name
+9 const none
+9 zork name
+9 Script name
+10 script name
+"""

@@ -1,0 +1,34 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.tpl"
+words = """
+1 zork comment
+1 comment comment
+2 h name
+2 title name
+2 zork quoted
+2 title quoted
+2 zork name
+2 Title name
+2 h name
+3 foreach none
+3 zork name
+3 Items name
+3 as none
+3 zork name
+3 Item name
+4 p name
+4 Some name
+4 zork name
+4 text name
+4 zork name
+4 Item name
+4 name name
+4 p name
+5 foreach none
+6 include none
+6 file name
+6 zork quoted
+6 tpl quoted
+"""
