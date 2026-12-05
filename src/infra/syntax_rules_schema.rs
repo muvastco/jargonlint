@@ -11,6 +11,7 @@ pub(crate) struct SyntaxRulesSchema<Parser> {
     depth: usize,
     files: HashMap<Box<str>, Box<str>>,
     member: Box<str>,
+    nesting: usize,
     newline: Box<str>,
     parsers: HashMap<Box<str>, Parser>,
     shebang: Box<str>,
@@ -27,6 +28,7 @@ impl<Parser> SyntaxRulesSchema<Parser> {
                 .map(|(key, value)| (Str::lowercase(&key), Str::from(value)))
                 .collect(),
             member: Str::from(self.member),
+            nesting: self.nesting,
             newline: Str::from(self.newline),
             parsers: self
                 .parsers

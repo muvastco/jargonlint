@@ -678,3 +678,19 @@ fn broken_parser_override_exits_two_and_names_it() -> Result<()> {
     }
     Ok(())
 }
+
+#[gtest]
+fn deep_nesting_does_not_crash() -> Result<()> {
+    let dir = folder("deep-nesting", CONFIG)?;
+    let mut text = StrBuf::new();
+    text.push_str("x = `");
+    for _level in 0..20_000 {
+        text.push_str("${`");
+    }
+    let output = run(
+        &dir,
+        &["--stdin", "--stdin-filename", "a.js"],
+        text.as_str().as_bytes(),
+    )?;
+    verify_that!(output.status.code(), some(eq(0)))
+}

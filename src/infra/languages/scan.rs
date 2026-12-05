@@ -10,6 +10,7 @@ pub(crate) struct Scan<'run> {
     stop: Option<(Str, Option<&'run str>)>,
     lexer: &'run Lexer,
     member: &'run str,
+    nesting: usize,
     newline: &'run str,
     out: Vec<Lexeme<'run>>,
     text: &'run str,
@@ -33,9 +34,10 @@ impl<'run> Scan<'run> {
             if let Some(interpolate) = &region.interpolate
                 && let Some((_open, close)) = &self.lexer.braces
                 && rest.starts_with(interpolate.as_ref())
+                && let Some(depth) = self.nesting.checked_sub(NonZeroUsize::MIN.get())
             {
                 let inner = at + interpolate.len();
-                let used = self.lex(inner, true);
+                let used = self.nested(depth, inner);
                 holes.push((inner, used));
                 at = (used + close.len()).min(self.text.len());
                 continue;
@@ -252,6 +254,13 @@ impl<'run> Scan<'run> {
         }
     }
 
+    fn nested(&mut self, depth: usize, from: usize) -> usize {
+        self.nesting = depth;
+        let used = self.lex(from, true);
+        self.nesting = depth + NonZeroUsize::MIN.get();
+        used
+    }
+
     pub(crate) fn new(lexer: &'run Lexer, text: &'run str, rules: &'run SyntaxRules) -> Self {
         Self {
             cache: lexer.regions.iter().map(|_region| None).collect(),
@@ -263,6 +272,7 @@ impl<'run> Scan<'run> {
                 .as_ref()
                 .map_or(&rules.member, |member| member)
                 .as_ref(),
+            nesting: rules.nesting,
             newline: rules.newline.as_ref(),
             out: Vec::new(),
             text,
@@ -306,6 +316,7 @@ impl<'run> Scan<'run> {
         };
         if let Some(words) = region.words
             && let Some((_open, close)) = &self.lexer.braces
+            && let Some(depth) = self.nesting.checked_sub(NonZeroUsize::MIN.get())
         {
             let until =
                 (!region.close.is_empty()).then(|| (closer.take(), region.escape.as_deref()));
@@ -317,7 +328,7 @@ impl<'run> Scan<'run> {
                 .copied()
                 .flatten()
                 .map_or(open_end, |(from, _to)| from);
-            let used = self.lex(from, true);
+            let used = self.nested(depth, from);
             self.gap = outer_gap;
             if let Some(stop) = outer_stop {
                 self.stop = stop;

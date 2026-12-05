@@ -83,6 +83,7 @@ vowels = ["a", "e", "i", "o", "u", "y"]
 
 [rules.syntax]
 depth = 3
+nesting = 256
 member = "."
 newline = "\n"
 shebang = "#!"
