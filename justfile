@@ -72,3 +72,7 @@ spec:
 # Write the oracle spans of one language to tests/fixtures/spec/sources
 spec-sources language:
     tests/fixtures/spec/tools/{{language}}.sh
+
+# Write the token snapshots and the README parser table again
+bless:
+    JARGONLINT_BLESS=1 cargo test --test tokens --test readme
