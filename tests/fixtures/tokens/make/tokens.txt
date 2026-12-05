@@ -1,0 +1,72 @@
+Comment	# Build settings for the zork tool
+Name	PREFIX
+Identifier	usr
+Identifier	local
+Args	src
+Args	.c
+Keyword	wildcard
+Name	SOURCES
+Args	src
+Args	.c
+Args	build
+Args	.o
+Name	SOURCES
+Args	)
+Keyword	patsubst
+Name	OBJECTS
+Name	CFLAGS
+Identifier	-Wall
+Identifier	-O2
+Name	LDLIBS
+Identifier	-lm
+Name	DEBUG
+Name	CFLAGS
+Identifier	-g
+Keyword	else
+Keyword	ifeq
+Name	MODE
+Args	)
+Identifier	fast
+Name	CFLAGS
+Identifier	-O3
+Keyword	endif
+Identifier	define compile_one\nbuild/$(1).o: src/$(1).c\n\t$$(CC) $$(CFLAGS) -c $$< -o $$@\nendef
+Keyword	define
+Name	compile_one
+Keyword	endef
+Name	SOURCES
+Args	)
+Name	name
+Args	)
+Keyword	basename
+Keyword	notdir
+Keyword	foreach
+Name	name
+Name	NAMES
+Name	NAMES
+Args	)
+Name	unit
+Args	)
+Keyword	call
+Name	compile_one
+Keyword	eval
+Keyword	foreach
+Name	unit
+Identifier	.PHONY
+Identifier	all
+Identifier	clean
+Identifier	all
+Identifier	zork
+Identifier	zork
+Name	OBJECTS
+Args	)
+bash	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+Comment	# remove what the build left behind
+Identifier	clean
+bash	rm -rf build zork
+bash	echo \"cleaned $(words $(OBJECTS)) files\"
+Keyword	include
+Args	deps
+Args	.d
+Keyword	wildcard
+Quoted	local.mk
