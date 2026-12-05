@@ -11,9 +11,9 @@ pub use settings::{
     Builtin, Config, FileRules, Files, Formulas, Output, PruneRules, Readability, Rules,
     SyllableRules, Symbols, Syntax, SyntaxRules, TextRules, Words,
 };
-pub use structs::{GradeRules, Hit, Lexer, Paragraph, Region, Sentence, Source, Span};
+pub use structs::{Embed, GradeRules, Hit, Lexer, Paragraph, Region, Sentence, Source, Span};
 
 pub use crate::infra::{
-    Dictionary, FileHits, FilePath, Num, Parsers, Pattern, Problem, RunError, Set, Str, StrBuf,
-    Tally, Traversal, UseKind,
+    Dictionary, FileHits, FilePath, Num, Pattern, Problem, RunError, Set, Str, StrBuf, Tally,
+    Traversal, UseKind,
 };

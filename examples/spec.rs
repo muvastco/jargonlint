@@ -42,7 +42,7 @@ fn run() -> Option<()> {
         let sources = sources(language)?;
         let spans = sources.as_ref().map(|found| found.spans());
         let over = spans.as_ref().and_then(|found| found.get(file).copied());
-        let mine = word_kinds(ours, name, &text);
+        let mine = word_kinds(ours, name, &text)?;
         let before = snapshot(language);
         let kept = before
             .as_ref()
@@ -61,7 +61,7 @@ fn run() -> Option<()> {
                 .map(|(&(_line, _word, found), &(line, word, _own))| (line, word, found))
                 .collect(),
             None if language == FLUENT => span_words(ours, &text, &fluent_spans(&text)),
-            None => word_kinds(ours, name, &text),
+            None => word_kinds(ours, name, &text)?,
         };
         let proven = proven(language)?;
         let words = theirs

@@ -27,7 +27,7 @@ impl Divergence {
     }
 
     pub fn proven(&self, ours: &Lint) -> Option<bool> {
-        let found = word_kinds(ours, &self.path, &self.text)
+        let found = word_kinds(ours, &self.path, &self.text)?
             .into_iter()
             .find(|(_line, word, _kind)| *word == self.word.as_ref())
             .map(|(_line, _word, found)| found);

@@ -2,7 +2,8 @@ use std::collections::BTreeSet;
 
 use googletest::prelude::*;
 use jargonlint::{
-    Deserialization, FilePath, Parsers, Parsing, SettingsRepo, Source, SpanKind, Str, StrBuf,
+    Deserialization, FilePath, Memo, ParseService, Parsing, SettingsRepo, Source, SpanKind, Str,
+    StrBuf,
 };
 
 const PICKS: [(&str, &str); 41] = [
@@ -65,12 +66,13 @@ fn spans(path: &str, text: &str) -> Result<Vec<(SpanKind, Str)>> {
         },
     )
     .or_fail()?;
-    Parsing::spans(
-        &Parsers::new(SettingsRepo::parsers()),
+    ParseService::spans(
+        &Memo::default(),
         &FilePath::from(path),
         text,
         &config.rules.syntax,
     )
+    .or_fail()?
     .into_iter()
     .filter(|span| span.kind != SpanKind::Skip)
     .map(|span| {

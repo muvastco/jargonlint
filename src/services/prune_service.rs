@@ -1,10 +1,11 @@
 use crate::domain::ReadingLevel;
-use crate::infra::{Deserialization, LintResponse, Log, Report, Serialization};
+use crate::infra::{Deserialization, LintResponse, Log, Memo, Report, Serialization};
 use crate::models::{
     AppError, Builtin, Config, FileHits, FilePath, Format, Input, PruneFilter, PruneRequest,
     Source, Tally, Traversal,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo};
+use crate::services::ParseService;
 use crate::services::lint_service::{build, walk};
 
 #[derive(Debug)]
@@ -90,18 +91,25 @@ fn run(
     let lint = build(config)?;
     let mut tally = Tally::new(&lint.words);
     let mut outside = Tally::new(&lint.words);
+    let lexers = Memo::default();
+    let mut spans = Vec::new();
     for source in &sources {
+        let found = if filter.only_text || list_uses {
+            ParseService::spans(&lexers, &source.path, &source.text, &lint.rules.syntax)?
+        } else {
+            Vec::new()
+        };
         lint.tally(&source.text, &mut tally);
         let other_file = only_in
             .as_ref()
             .is_some_and(|globs| !globs.matches(&source.path));
         match (other_file, filter.only_text) {
             (true, _) => lint.tally(&source.text, &mut outside),
-            (false, true) => lint.names(&source.path, &source.text, &mut outside),
+            (false, true) => lint.names(&source.text, &found, &mut outside),
             (false, false) => {}
         }
+        spans.push(found);
     }
-    lint.parsers.failure()?;
     ConsoleRepo::tally(FilePath::from(lint.rules.files.stdout.as_ref()), &tally)?;
     let drop = tally.matching(filter, &outside, &lint.rules.prune, |word| {
         ReadingLevel::syllables(word, lint.dictionary, &lint.rules.syllables)
@@ -109,7 +117,8 @@ fn run(
     if list_uses {
         let files: Vec<FileHits<'_>> = sources
             .into_iter()
-            .map(|source| lint.uses(source.path, &source.text, &drop))
+            .zip(&spans)
+            .map(|(source, found)| lint.uses(source.path, &source.text, found, &drop))
             .filter(|file| !file.hits.is_empty())
             .collect();
         let stdout = FilePath::from(lint.rules.files.stdout.as_ref());

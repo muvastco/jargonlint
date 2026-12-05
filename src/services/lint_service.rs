@@ -1,17 +1,28 @@
 use crate::domain::{Lint, Parsing};
 use crate::infra::{
-    ConfigCheck, Deserialization, FileList, LintResponse, Log, Parallelism, Report,
+    ConfigCheck, Deserialization, FileList, LintResponse, Log, Memo, Parallelism, Report,
 };
 use crate::models::{
-    AppError, Builtin, Config, FileHits, FilePath, Format, GradeRules, Input, LintRequest,
-    Overrides, Parsers, Str, Traversal,
+    AppError, Builtin, Config, FileHits, FilePath, Format, GradeRules, Input, Lexer, LintRequest,
+    Overrides, Str, Traversal,
 };
-use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo};
+use crate::repos::{ConsoleRepo, FileRepo, ParserRepo, SettingsRepo, SyllableRepo};
+use crate::services::ParseService;
 
 #[derive(Debug)]
 pub struct LintService;
 
 impl LintService {
+    pub fn check<'lint>(
+        lint: &'lint Lint,
+        lexers: &Memo<Lexer>,
+        path: FilePath,
+        text: &str,
+    ) -> AppError<FileHits<'lint>> {
+        let spans = ParseService::spans(lexers, &path, text, &lint.rules.syntax)?;
+        Ok(lint.check(path, text, &spans))
+    }
+
     pub(crate) fn lint(request: LintRequest) -> LintResponse {
         let builtin = match SettingsRepo::builtin() {
             Ok(builtin) => builtin,
@@ -106,7 +117,6 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
         skip_words_shorter_than: config.words.skip_shorter_than,
         skip_words_longer_than: config.words.skip_longer_than,
         grade_rules,
-        parsers: Parsers::new(SettingsRepo::parsers()),
         rules,
         cut_quotes_longer_than: config.output.cut_quotes_longer_than,
         symbols: config.symbols.allowed.into_iter().collect(),
@@ -181,8 +191,7 @@ fn run(
                 .map_or_else(|| FilePath::from(file_rules.stdin.as_ref()), FilePath),
         )?;
         let lint = build(config)?;
-        let found = lint.check(source.path, &source.text);
-        lint.parsers.failure()?;
+        let found = LintService::check(&lint, &Memo::default(), source.path, &source.text)?;
         if !found.hits.is_empty() {
             files.push(found);
         }
@@ -191,15 +200,18 @@ fn run(
     let paths = walk(input, &config)?;
     let failed = config.rules.exit_failed;
     let lint = build(config)?;
-    lint.parsers.fetch_all(
+    let lexers = Memo::default();
+    ParserRepo::fetch_all(
+        &lexers,
         paths
             .iter()
             .filter_map(|path| Parsing::language(path, <&str>::default(), &lint.rules.syntax))
             .collect(),
         &lint.rules.syntax,
-    );
+    )?;
     let checked = Parallelism::map(paths, |path| {
-        FileRepo::read(path).map(|source| lint.check(source.path, &source.text))
+        let source = FileRepo::read(path)?;
+        LintService::check(&lint, &lexers, source.path, &source.text)
     });
     let mut broken = false;
     for found in checked {
@@ -212,7 +224,6 @@ fn run(
             }
         }
     }
-    lint.parsers.failure()?;
     files.sort_by(|left, right| left.path.cmp(&right.path));
     let clean = report(&files, format, output, stdout)?;
     Ok(if broken {

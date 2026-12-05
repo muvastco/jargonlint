@@ -7,9 +7,9 @@ use std::thread;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Config, ConfigCheck, Deserialization, FilePath, GradeRules, Hit, Lint, Num, Parsers,
-    Parsing, Problem, ReadingLevel, Rules, RunError, Set, SettingsRepo, Source, Span, Str, StrBuf,
-    SyllableRepo, Tokenization, Traversal,
+    AppError, Config, ConfigCheck, Deserialization, FilePath, GradeRules, Hit, Lexer, Lint,
+    LintService, Memo, Num, ParseService, Parsing, Problem, ReadingLevel, Rules, RunError, Set,
+    SettingsRepo, Source, Span, Str, StrBuf, SyllableRepo, Tokenization, Traversal,
 };
 use proptest::collection::vec;
 use proptest::option::weighted;
@@ -262,9 +262,8 @@ fn chars(list: &[char]) -> Value {
     )
 }
 
-fn checked(lint: &Lint, text: &str) -> Vec<(usize, Str)> {
-    lint.check(FilePath::from("a.txt"), text)
-        .hits
+fn checked(lint: &Lint, lexers: &Memo<Lexer>, text: &str) -> Result<Vec<(usize, Str)>> {
+    Ok(hits(lint, lexers, "a.txt", text)?
         .into_iter()
         .filter_map(|found| {
             if let Problem::UnknownWord {
@@ -277,7 +276,7 @@ fn checked(lint: &Lint, text: &str) -> Vec<(usize, Str)> {
                 None
             }
         })
-        .collect()
+        .collect())
 }
 
 fn coded() -> Result<Vec<(Str, Str, Str)>> {
@@ -504,8 +503,12 @@ fn fuzz_config(steps: &Sender<Step>) -> Result<Vec<Str>> {
             Ok(merged) => {
                 let (path, source, _language) = coded.get(pick).or_fail()?;
                 let lint = merged_lint(merged)?;
-                grades_ok(lint.check(FilePath::from(path.as_ref()), source).hits)?;
-                named(lint.parsers.failure(), None)?;
+                let lexers = Memo::default();
+                let checked =
+                    LintService::check(&lint, &lexers, FilePath::from(path.as_ref()), source);
+                if let Some(found) = named(checked, None)? {
+                    grades_ok(found.hits)?;
+                }
             }
             Err(error) => {
                 let config = matches!(
@@ -532,11 +535,11 @@ fn fuzz_config(steps: &Sender<Step>) -> Result<Vec<Str>> {
 
 fn fuzz_empty_starts(steps: &Sender<Step>) -> Result<Vec<Str>> {
     let rules = SettingsRepo::rules().or_fail()?;
-    let base = Parsers::new(SettingsRepo::parsers());
+    let base = Memo::default();
     let mut failed = Vec::new();
     for (path, text, language) in coded()? {
         let file = FilePath::from(path.as_ref());
-        let want = Parsing::spans(&base, &file, &text, &rules.syntax);
+        let want = ParseService::spans(&base, &file, &text, &rules.syntax).or_fail()?;
         for open in EMPTY_STARTS {
             let mut case = StrBuf::new();
             write!(case, "{path}: open = {open}").or_fail()?;
@@ -547,14 +550,10 @@ fn fuzz_empty_starts(steps: &Sender<Step>) -> Result<Vec<Str>> {
             if let Some(list) = regions(&mut table) {
                 list.insert(0, Value::Table(start));
             }
-            let parsers = Parsers::new(SettingsRepo::parsers());
-            let got = Parsing::spans(
-                &parsers,
-                &file,
-                &text,
-                &overridden(&language, table)?.syntax,
-            );
-            if got != want {
+            let lexers = Memo::default();
+            let got =
+                ParseService::spans(&lexers, &file, &text, &overridden(&language, table)?.syntax);
+            if got.ok().as_ref() != Some(&want) {
                 failed.push(case.take());
             }
         }
@@ -566,6 +565,7 @@ fn fuzz_fixtures(steps: &Sender<Step>) -> Result<Vec<Str>> {
     let fixtures = fixtures()?;
     let rules = SettingsRepo::rules().or_fail()?;
     let lint = lint(1, Set::new(), Some(grade_rules(&rules)?))?;
+    let lexers = Memo::default();
     let each = config()
         .cases
         .div_ceil(u32::try_from(fixtures.len()).or_fail()?)
@@ -584,9 +584,9 @@ fn fuzz_fixtures(steps: &Sender<Step>) -> Result<Vec<Str>> {
             steps.send(Step::Case(case.take())).or_fail()?;
             spans_ok(
                 &text,
-                &Parsing::spans(&lint.parsers, &file, &text, &lint.rules.syntax),
+                &ParseService::spans(&lexers, &file, &text, &lint.rules.syntax).or_fail()?,
             )?;
-            grades_ok(lint.check(FilePath::from(path.as_ref()), &text).hits)?;
+            grades_ok(hits(&lint, &lexers, path, &text)?)?;
             Ok(())
         });
         if let Err(error) = run {
@@ -611,15 +611,12 @@ fn fuzz_parsers(steps: &Sender<Step>) -> Result<Vec<Str>> {
         write!(case, "{path}\n{}", toml::to_string(&table).or_fail()?).or_fail()?;
         steps.send(Step::Case(case.take())).or_fail()?;
         let rules = overridden(language, table)?;
-        let parsers = Parsers::new(SettingsRepo::parsers());
-        let spans = Parsing::spans(
-            &parsers,
-            &FilePath::from(path.as_ref()),
-            text,
-            &rules.syntax,
-        );
-        named(parsers.failure(), Some(language))?;
-        spans_ok(text, &spans)?;
+        let lexers = Memo::default();
+        let spans =
+            ParseService::spans(&lexers, &FilePath::from(path.as_ref()), text, &rules.syntax);
+        if let Some(found) = named(spans, Some(language))? {
+            spans_ok(text, &found)?;
+        }
         Ok(())
     });
     failures(run.err())
@@ -654,6 +651,17 @@ fn grades_ok(hits: Vec<Hit<'_>>) -> Result<()> {
         }
     }
     Ok(())
+}
+
+fn hits<'lint>(
+    lint: &'lint Lint,
+    lexers: &Memo<Lexer>,
+    path: &str,
+    text: &str,
+) -> Result<Vec<Hit<'lint>>> {
+    Ok(LintService::check(lint, lexers, FilePath::from(path), text)
+        .or_fail()?
+        .hits)
 }
 
 fn int(value: usize) -> Option<Value> {
@@ -722,7 +730,6 @@ fn lint(
         skip_words_shorter_than,
         skip_words_longer_than: 30,
         grade_rules,
-        parsers: Parsers::new(SettingsRepo::parsers()),
         rules: SettingsRepo::rules().or_fail()?,
         cut_quotes_longer_than: 60,
         symbols: Set::new(),
@@ -766,7 +773,6 @@ fn merged_lint(merged: Config) -> Result<Lint> {
             skip_sentences_shorter_than: readability.skip_sentences_shorter_than,
             formulas_over_grade: readability.formulas_over_grade,
         }),
-        parsers: Parsers::new(SettingsRepo::parsers()),
         rules,
         cut_quotes_longer_than: merged.output.cut_quotes_longer_than,
         symbols: Set::new(),
@@ -824,22 +830,22 @@ fn mutate(text: &str, edits: Vec<Edit>, fixtures: &[(Str, Str)]) -> Option<Str> 
     Some(text)
 }
 
-fn named(failure: AppError<()>, language: Option<&Str>) -> Result<()> {
-    match failure {
-        Ok(()) => Ok(()),
-        Err(RunError::NoParser { language: name }) => {
-            language.map_or(Ok(()), |language| verify_that!(&name, eq(language)))
-        }
+fn named<Value>(result: AppError<Value>, language: Option<&Str>) -> Result<Option<Value>> {
+    let name = match result {
+        Ok(value) => return Ok(Some(value)),
+        Err(RunError::NoParser { language: name }) => name,
         Err(RunError::Parser {
             language: name,
             source: _source,
-        }) => language.map_or(Ok(()), |language| verify_that!(&name, eq(language))),
+        }) => name,
         Err(RunError::Token {
             language: name,
             token: _token,
-        }) => language.map_or(Ok(()), |language| verify_that!(&name, eq(language))),
-        Err(other) => verify_that!(Some(other), none()),
-    }
+        }) => name,
+        Err(other) => return verify_that!(Some(other), none()).map(|()| None),
+    };
+    language.map_or(Ok(()), |language| verify_that!(&name, eq(language)))?;
+    Ok(None)
 }
 
 fn overridden(language: &str, table: Table) -> Result<Rules> {
@@ -1038,7 +1044,7 @@ fn written(set: Vec<Pick>, spoil: Option<Spoil>) -> Result<(Str, Table)> {
 fn split_words_are_lowercase() -> Result<()> {
     let lint = lint(4, Set::from([Str::from("parse")]), None)?;
     verify_that!(
-        checked(&lint, "parseHTTPServer XMLHttpRequest"),
+        checked(&lint, &Memo::default(), "parseHTTPServer XMLHttpRequest")?,
         eq(&vec![
             (6, Str::from("http")),
             (10, Str::from("server")),
@@ -1052,7 +1058,7 @@ fn split_words_are_lowercase() -> Result<()> {
 fn titlecase_letter_hit_is_lowercase() -> Result<()> {
     let lint = lint(1, Set::new(), None)?;
     verify_that!(
-        checked(&lint, "a\u{1c5}"),
+        checked(&lint, &Memo::default(), "a\u{1c5}")?,
         eq(&vec![(1, Str::from("a\u{1c6}"))])
     )
 }
@@ -1072,7 +1078,7 @@ fn words_match_the_hand_split() -> Result<()> {
             }
             let mut hand = expected(&text, &rules);
             hand.sort();
-            let mut found = checked(&lint, &text);
+            let mut found = checked(&lint, &Memo::default(), &text)?;
             found.sort();
             verify_that!(found, eq(&hand))?;
             Ok(())
@@ -1126,9 +1132,10 @@ fn words_are_ordered_slices_at_their_columns() -> Result<()> {
 fn check_never_panics_and_grades_are_finite() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     let lint = lint(1, Set::new(), Some(grade_rules(&rules)?))?;
+    let lexers = Memo::default();
     TestRunner::new(config())
         .run(&multi_line(), |text| {
-            grades_ok(lint.check(FilePath::from("a.md"), &text).hits)?;
+            grades_ok(hits(&lint, &lexers, "a.md", &text)?)?;
             Ok(())
         })
         .or_fail()
@@ -1139,10 +1146,11 @@ fn check_finds_lines_in_range() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     let first = rules.text.first_line;
     let lint = lint(1, Set::new(), Some(grade_rules(&rules)?))?;
+    let lexers = Memo::default();
     TestRunner::new(config())
         .run(&multi_line(), |text| {
             let count = text.lines().count();
-            for found in lint.check(FilePath::from("a.md"), &text).hits {
+            for found in hits(&lint, &lexers, "a.md", &text)? {
                 verify_that!(found.line, ge(first))?;
                 verify_that!(found.line, lt(first + count))?;
             }
@@ -1160,10 +1168,11 @@ fn check_reports_stable_lowercase_words_of_min_length() -> Result<()> {
             Ok(lint)
         })
         .collect::<Result<Vec<Lint>>>()?;
+    let lexers = Memo::default();
     TestRunner::new(config())
         .run(&(multi_line(), 0..lints.len()), |(text, at)| {
             let lint = lints.get(at).or_fail()?;
-            for found in lint.check(FilePath::from("a.txt"), &text).hits {
+            for found in hits(lint, &lexers, "a.txt", &text)? {
                 if let Problem::UnknownWord {
                     word,
                     kind: _unused,
@@ -1191,7 +1200,7 @@ fn check_reports_each_word_as_its_lowercase() -> Result<()> {
                 .map(|(_, piece)| Str::lowercase(piece))
                 .collect();
             want.sort();
-            let mut found: Vec<Str> = checked(&lint, &text)
+            let mut found: Vec<Str> = checked(&lint, &Memo::default(), &text)?
                 .into_iter()
                 .map(|(_, word)| word)
                 .collect();
@@ -1206,6 +1215,7 @@ fn check_reports_each_word_as_its_lowercase() -> Result<()> {
 fn check_reports_each_non_ascii_symbol_once() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     let lint = lint(1, Set::new(), None)?;
+    let lexers = Memo::default();
     TestRunner::new(config())
         .run(&multi_line(), |text| {
             let mut want = Vec::new();
@@ -1216,9 +1226,7 @@ fn check_reports_each_non_ascii_symbol_once() -> Result<()> {
                     }
                 }
             }
-            let found: Vec<(usize, usize, char)> = lint
-                .check(FilePath::from("a.txt"), &text)
-                .hits
+            let found: Vec<(usize, usize, char)> = hits(&lint, &lexers, "a.txt", &text)?
                 .into_iter()
                 .filter_map(|found| {
                     if let Problem::Symbol(ch) = found.problem {
@@ -1454,10 +1462,12 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
             let good = set.into_iter().filter(|(_, good, _)| *good).collect();
             let (text, _) = written(good, None)?;
             let lint = merged_lint(layered(&text).or_fail()?)?;
-            grades_ok(
-                lint.check(FilePath::from("a.md"), &joined(&lines, "\n"))
-                    .hits,
-            )?;
+            grades_ok(hits(
+                &lint,
+                &Memo::default(),
+                "a.md",
+                &joined(&lines, "\n"),
+            )?)?;
             Ok(())
         })
         .or_fail()

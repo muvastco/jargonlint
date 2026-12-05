@@ -6,7 +6,7 @@ use std::fs;
 use std::path::Path;
 
 use googletest::prelude::*;
-use jargonlint::{Lexeme, Parsers, Parsing, Rules, SettingsRepo, Str, StrBuf};
+use jargonlint::{Lexeme, Lexer, Memo, ParserRepo, Parsing, Rules, SettingsRepo, Str, StrBuf};
 use regex::Regex;
 use toml::{Table, Value};
 
@@ -17,8 +17,10 @@ fn names(value: Option<&Value>) -> Vec<&str> {
     }
 }
 
-fn render(language: &str, rules: &Rules, parsers: &Parsers) -> Result<(StrBuf, Str)> {
-    let lexer = parsers.fetch(language, &rules.syntax).or_fail()?;
+fn render(language: &str, rules: &Rules, lexers: &Memo<Lexer>) -> Result<(StrBuf, Str)> {
+    let lexer = ParserRepo::fetch(lexers, language, &rules.syntax)
+        .or_fail()?
+        .or_fail()?;
     let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures/tokens")
         .join(language);
@@ -66,9 +68,9 @@ fn each_parser_matches_its_golden_tokens() -> Result<()> {
         .map(|&(name, _text)| Str::from(name))
         .collect::<BTreeSet<Str>>();
     verify_that!(&fixtures, eq(&names))?;
-    let parsers = Parsers::new(SettingsRepo::parsers());
+    let lexers = Memo::default();
     for language in &names {
-        let (got, want) = render(language, &rules, &parsers)?;
+        let (got, want) = render(language, &rules, &lexers)?;
         verify_that!(got.as_str(), eq(want.as_ref()))?;
     }
     Ok(())

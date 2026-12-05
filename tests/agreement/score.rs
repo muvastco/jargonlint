@@ -16,8 +16,14 @@ pub struct Score {
 }
 
 impl Score {
-    pub fn add_kinds(&mut self, lint: &Lint, path: &str, text: &str, oracle: Vec<Word<'_>>) {
-        let ours = word_kinds(lint, path, text);
+    pub fn add_kinds(
+        &mut self,
+        lint: &Lint,
+        path: &str,
+        text: &str,
+        oracle: Vec<Word<'_>>,
+    ) -> Option<()> {
+        let ours = word_kinds(lint, path, text)?;
         let checked = |kind: Option<SpanKind>| kind.filter(|kind| lint.syntax.check.contains(kind));
         for ((_line, _word, mine), (_at, _same, theirs)) in ours.iter().zip(&oracle) {
             match (checked(*mine), checked(*theirs)) {
@@ -31,10 +37,11 @@ impl Score {
             }
         }
         self.compare(path, ours, oracle);
+        Some(())
     }
 
-    pub fn add_spans(&mut self, lint: &Lint, path: &str, text: &str, spans: &[Span]) {
-        self.add_kinds(lint, path, text, span_words(lint, text, spans));
+    pub fn add_spans(&mut self, lint: &Lint, path: &str, text: &str, spans: &[Span]) -> Option<()> {
+        self.add_kinds(lint, path, text, span_words(lint, text, spans))
     }
 
     fn compare(

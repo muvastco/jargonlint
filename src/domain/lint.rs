@@ -1,7 +1,7 @@
-use crate::domain::{Parsing, ReadingLevel, Tokenization};
+use crate::domain::{ReadingLevel, Tokenization};
 use crate::models::{
-    Dictionary, FileHits, FilePath, GradeRules, Hit, Num, Parsers, Problem, Rules, Sentence, Set,
-    Span, SpanKind, Str, StrBuf, Syntax, Tally, UseKind,
+    Dictionary, FileHits, FilePath, GradeRules, Hit, Num, Problem, Rules, Sentence, Set, Span,
+    SpanKind, Str, StrBuf, Syntax, Tally, UseKind,
 };
 
 #[derive(Debug)]
@@ -10,7 +10,6 @@ pub struct Lint {
     pub skip_words_shorter_than: usize,
     pub skip_words_longer_than: usize,
     pub grade_rules: Option<GradeRules>,
-    pub parsers: Parsers,
     pub rules: Rules,
     pub cut_quotes_longer_than: usize,
     pub symbols: Set<char>,
@@ -19,12 +18,11 @@ pub struct Lint {
 }
 
 impl Lint {
-    pub fn check(&self, path: FilePath, text: &str) -> FileHits<'_> {
+    pub fn check(&self, path: FilePath, text: &str, spans: &[Span]) -> FileHits<'_> {
         let rules = &self.rules.text;
-        let spans = Parsing::spans(&self.parsers, &path, text, &self.rules.syntax);
         let mut hits = Vec::new();
         let mut lower = StrBuf::new();
-        let (mut word_spans, mut symbol_spans) = (spans.as_slice(), spans.as_slice());
+        let (mut word_spans, mut symbol_spans) = (spans, spans);
         for (line, number) in text.lines().zip(rules.first_line..) {
             for (col, piece) in Tokenization::words(rules, line) {
                 let word = lowered(piece, &mut lower);
@@ -61,18 +59,17 @@ impl Lint {
         if let Some(grade_rules) = &self.grade_rules
             && grade_rules.include.matches(&path)
         {
-            self.grade(text, &spans, grade_rules, &mut hits);
+            self.grade(text, spans, grade_rules, &mut hits);
         }
         FileHits::new(path, hits)
     }
 
-    fn each_use<Apply>(&self, path: &FilePath, text: &str, mut apply: Apply)
+    fn each_use<Apply>(&self, text: &str, spans: &[Span], mut apply: Apply)
     where
         Apply: FnMut(usize, usize, &str, UseKind),
     {
         let rules = &self.rules.text;
-        let spans = Parsing::spans(&self.parsers, path, text, &self.rules.syntax);
-        let mut rest = spans.as_slice();
+        let mut rest = spans;
         let mut lower = StrBuf::new();
         for (line, number) in text.lines().zip(rules.first_line..) {
             for (col, piece) in Tokenization::words(rules, line) {
@@ -177,8 +174,8 @@ impl Lint {
         })
     }
 
-    pub fn names(&self, path: &FilePath, text: &str, tally: &mut Tally<'_>) {
-        self.each_use(path, text, |_, _, word, kind| {
+    pub fn names(&self, text: &str, spans: &[Span], tally: &mut Tally<'_>) {
+        self.each_use(text, spans, |_, _, word, kind| {
             if kind == UseKind::Name {
                 tally.add(word);
             }
@@ -252,9 +249,15 @@ impl Lint {
         }
     }
 
-    pub fn uses(&self, path: FilePath, text: &str, drop: &Set<&str>) -> FileHits<'_> {
+    pub fn uses(
+        &self,
+        path: FilePath,
+        text: &str,
+        spans: &[Span],
+        drop: &Set<&str>,
+    ) -> FileHits<'_> {
         let mut hits = Vec::new();
-        self.each_use(&path, text, |line, col, word, kind| {
+        self.each_use(text, spans, |line, col, word, kind| {
             if drop.contains(word) {
                 hits.push(Hit {
                     line,

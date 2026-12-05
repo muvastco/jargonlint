@@ -1,10 +1,20 @@
 use crate::domain::Scan;
-use crate::models::{FilePath, Lexeme, Lexer, Parsers, Span, SpanKind, Str, StrBuf, SyntaxRules};
+use crate::models::{Embed, FilePath, Lexeme, Lexer, Span, SpanKind, Str, StrBuf, SyntaxRules};
 
 #[derive(Debug)]
 pub struct Parsing;
 
 impl Parsing {
+    pub fn fill(marks: &mut [Option<SpanKind>], places: Vec<usize>, found: Vec<Option<SpanKind>>) {
+        for (place, inner) in places.into_iter().zip(found) {
+            if let Some(mark) = marks.get_mut(place)
+                && inner.is_some()
+            {
+                *mark = inner;
+            }
+        }
+    }
+
     pub fn language<'path>(
         path: &FilePath,
         text: &str,
@@ -42,19 +52,18 @@ impl Parsing {
         Scan::new(lexer, text, rules).run()
     }
 
-    fn marks(
-        parsers: &Parsers,
+    pub fn marks(
         lexer: &Lexer,
         text: &str,
         rules: &SyntaxRules,
         marks: &mut [Option<SpanKind>],
-        depth: usize,
-    ) -> Option<()> {
+    ) -> Vec<Embed> {
         if let Some(require) = &lexer.require
             && require.find_at(text, usize::MIN).is_none()
         {
-            return None;
+            return Vec::new();
         }
+        let mut embeds = Vec::new();
         for lexeme in Self::lex(lexer, text, rules) {
             match lexeme {
                 Lexeme::Token { start, end, index } => {
@@ -78,38 +87,18 @@ impl Parsing {
                         }
                         from = from.max(hole_end);
                     }
-                    if let Some(next) = depth.checked_sub(usize::from(true))
-                        && let Some(inner) = parsers.fetch(&language, rules)
-                    {
-                        let part = part.take();
-                        let mut found = vec![None; part.len()];
-                        let _unused: Option<()> =
-                            Self::marks(parsers, inner, &part, rules, &mut found, next);
-                        for (place, inner_mark) in places.into_iter().zip(found) {
-                            if let Some(mark) = marks.get_mut(place)
-                                && inner_mark.is_some()
-                            {
-                                *mark = inner_mark;
-                            }
-                        }
-                    }
+                    embeds.push(Embed {
+                        language,
+                        places,
+                        text: part.take(),
+                    });
                 }
             }
         }
-        Some(())
+        embeds
     }
 
-    pub fn spans(parsers: &Parsers, path: &FilePath, text: &str, rules: &SyntaxRules) -> Vec<Span> {
-        let Some(marks) = Self::language(path, text, rules)
-            .and_then(|language| parsers.fetch(language, rules))
-            .and_then(|lexer| {
-                let mut marks = vec![None; text.len()];
-                Self::marks(parsers, lexer, text, rules, &mut marks, rules.depth)?;
-                Some(marks)
-            })
-        else {
-            return Vec::new();
-        };
+    pub fn spans(marks: &[Option<SpanKind>], text: &str) -> Vec<Span> {
         let mut spans: Vec<Span> = Vec::new();
         let mut at = usize::MIN;
         for run in marks.chunk_by(|left, right| left == right) {

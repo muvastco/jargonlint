@@ -26,11 +26,12 @@ fn each_fixture_agrees_with_its_spec() -> Result<()> {
             .or_fail()?;
         let spec = fixture.decode().or_fail()?;
         let fresh = word_kinds(ours, name, &text)
+            .or_fail()?
             .iter()
             .map(|&(_line, word, _kind)| word)
             .eq(spec.iter().map(|&(_line, word, _kind)| word));
         let mut score = Score::default();
-        score.add_kinds(ours, name, &text, spec);
+        score.add_kinds(ours, name, &text, spec).or_fail()?;
         if !fresh || !score.passes() {
             failed.push(Str::from(file));
         }

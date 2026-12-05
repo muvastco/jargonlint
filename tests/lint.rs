@@ -3,10 +3,14 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    Config, ConfigCheck, Deserialization, FileHits, FilePath, Format, GradeRules, Hit, Lint, Num,
-    Parsers, Parsing, Problem, ReadingLevel, Report, Rules, RunError, Set, SettingsRepo, Source,
-    Str, StrBuf, SyllableRepo, Tokenization, Traversal, UseKind,
+    Config, ConfigCheck, Deserialization, FileHits, FilePath, Format, GradeRules, Hit, Lint,
+    LintService, Memo, Num, ParseService, Problem, ReadingLevel, Report, Rules, RunError, Set,
+    SettingsRepo, Source, Str, StrBuf, SyllableRepo, Tokenization, Traversal, UseKind,
 };
+
+fn check<'lint>(lint: &'lint Lint, path: &str, text: &str) -> Result<FileHits<'lint>> {
+    LintService::check(lint, &Memo::default(), FilePath::from(path), text).or_fail()
+}
 
 fn config(text: &str) -> jargonlint::AppError<Config> {
     Deserialization::layered(
@@ -26,7 +30,6 @@ fn lint(grade_rules: Option<GradeRules>, symbols: Set<char>, words: Set<Str>) ->
         skip_words_shorter_than: 4,
         skip_words_longer_than: 30,
         grade_rules,
-        parsers: Parsers::new(SettingsRepo::parsers()),
         rules,
         cut_quotes_longer_than: 60,
         symbols,
@@ -37,12 +40,13 @@ fn lint(grade_rules: Option<GradeRules>, symbols: Set<char>, words: Set<Str>) ->
 
 fn md_sentences(text: &str) -> Result<Vec<(usize, Str)>> {
     let lint = lint(None, Set::new(), Set::new())?;
-    let spans = Parsing::spans(
-        &lint.parsers,
+    let spans = ParseService::spans(
+        &Memo::default(),
         &FilePath::from("a.md"),
         text,
         &lint.rules.syntax,
-    );
+    )
+    .or_fail()?;
     Ok(lint
         .graded(text, &spans)
         .into_iter()
@@ -65,8 +69,7 @@ fn rules() -> Result<Rules> {
 }
 
 fn uses(path: &str, text: &str) -> Result<Vec<UseKind>> {
-    Ok(lint(None, Set::new(), Set::new())?
-        .check(FilePath::from(path), text)
+    Ok(check(&lint(None, Set::new(), Set::new())?, path, text)?
         .hits
         .into_iter()
         .filter_map(|found| {
@@ -107,8 +110,7 @@ fn grades_match_hand_counts() -> Result<()> {
 fn words_over_max_length_are_skipped() -> Result<()> {
     let mut lint = lint(None, Set::new(), Set::new())?;
     lint.skip_words_longer_than = 8;
-    let problems: Vec<Problem<'_>> = lint
-        .check(FilePath::from("a.txt"), "syllable readability")
+    let problems: Vec<Problem<'_>> = check(&lint, "a.txt", "syllable readability")?
         .hits
         .into_iter()
         .map(|item| item.problem)
@@ -139,8 +141,7 @@ fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
     )?;
     lint.skip_words_shorter_than = 100;
     let text = "# Extraordinarily\n\nUnquestionably sophisticated institutional terminology overwhelms readers.\n";
-    let lines: Vec<usize> = lint
-        .check(FilePath::from("a.md"), text)
+    let lines: Vec<usize> = check(&lint, "a.md", text)?
         .hits
         .into_iter()
         .map(|item| item.line)
@@ -300,7 +301,7 @@ fn grade_hits_cut_long_sentences() -> Result<()> {
         Set::new(),
         Set::new(),
     )?;
-    let found = lint.check(FilePath::from("a.md"), long.as_str());
+    let found = check(&lint, "a.md", long.as_str())?;
     expected.push('"');
     verify_that!(
         report(&[found], Format::Unix)?.as_ref(),
@@ -338,22 +339,27 @@ fn inline_holes_keep_a_sentence_whole() -> Result<()> {
         ),
     ]
     .map(|(path, text)| {
-        lint.check(FilePath::from(path), text)
-            .hits
-            .iter()
-            .filter(|found| {
-                matches!(
-                    &found.problem,
-                    Problem::Long {
-                        words: _words,
-                        limit: _limit,
-                        sentence: _sentence,
-                    }
-                )
-            })
-            .count()
+        check(&lint, path, text).map(|found| {
+            found
+                .hits
+                .iter()
+                .filter(|found| {
+                    matches!(
+                        &found.problem,
+                        Problem::Long {
+                            words: _words,
+                            limit: _limit,
+                            sentence: _sentence,
+                        }
+                    )
+                })
+                .count()
+        })
     });
-    verify_that!(longs, eq([1, 1, 1]))
+    verify_that!(
+        longs.into_iter().collect::<Result<Vec<usize>>>()?,
+        eq(&vec![1, 1, 1])
+    )
 }
 
 #[gtest]
@@ -500,7 +506,7 @@ fn symbols_outside_list_are_hits() -> Result<()> {
         Set::from(['\u{2026}', '\u{e9}']),
         Set::from([Str::from("caf\u{e9}")]),
     )?;
-    let found = lint.check(FilePath::from("a.md"), "caf\u{e9}\u{2026} na\u{ef}ve");
+    let found = check(&lint, "a.md", "caf\u{e9}\u{2026} na\u{ef}ve")?;
     verify_that!(
         report(&[found], Format::Unix)?,
         eq("a.md:1:7: unknown word \"na\u{ef}ve\" (text)\na.md:1:9: symbol '\u{ef}' not allowed\n")
@@ -708,7 +714,7 @@ fn long_sentences_and_negative_words_are_hits() -> Result<()> {
             Set::new(),
         )?;
         lint.skip_words_shorter_than = 100;
-        report(&[lint.check(FilePath::from("a.md"), text)], Format::Unix)
+        report(&[check(&lint, "a.md", text)?], Format::Unix)
     };
     verify_that!(
         problems(5, 1)?,
@@ -763,7 +769,7 @@ fn big_files_are_hits() -> Result<()> {
             Set::new(),
         )?;
         lint.skip_words_shorter_than = 100;
-        report(&[lint.check(FilePath::from(path), text)], Format::Unix)
+        report(&[check(&lint, path, text)?], Format::Unix)
     };
     verify_that!(problems("a.md", 7)?, eq("a.md:1:1: too big (8/7 bytes)\n"))?;
     verify_that!(problems("a.md", 8)?, eq(""))?;
@@ -788,7 +794,7 @@ fn json_grades_values_only() -> Result<()> {
     lint.skip_words_shorter_than = 100;
     let text = "{\n  \"title\": \"Short one\",\n  \"body\": \"This value has far more than five words in it.\"\n}\n";
     verify_that!(
-        report(&[lint.check(FilePath::from("a.json"), text)], Format::Unix)?,
+        report(&[check(&lint, "a.json", text)?], Format::Unix)?,
         eq(
             "a.json:3:1: too long (10/5 words): \"This value has far more than five words in it\"\n"
         )
@@ -798,10 +804,11 @@ fn json_grades_values_only() -> Result<()> {
 #[gtest]
 fn json_with_a_bad_line_still_checks_good_lines() -> Result<()> {
     let lint = lint(None, Set::new(), Set::new())?;
-    let found = lint.check(
-        FilePath::from("a.json"),
+    let found = check(
+        &lint,
+        "a.json",
         "{\"name\": \"words\",\n not json at all ,,,\n \"other\": \"words\"}\n",
-    );
+    )?;
     let lines: Vec<usize> = found
         .hits
         .into_iter()

@@ -2,8 +2,8 @@ use core::hint::black_box;
 
 use criterion::{Criterion, criterion_group, criterion_main};
 use jargonlint::{
-    FilePath, GradeRules, Lint, Num, Parsers, ReadingLevel, Set, SettingsRepo, SpanKind, Str,
-    SyllableRepo, Syntax, Tokenization, Traversal,
+    FilePath, GradeRules, Lint, LintService, Memo, Num, ReadingLevel, Set, SettingsRepo, SpanKind,
+    Str, SyllableRepo, Syntax, Tokenization, Traversal,
 };
 
 const CODE: &str = include_str!("../src/lib.rs");
@@ -29,7 +29,6 @@ fn bench(criterion: &mut Criterion) {
                 skip_sentences_shorter_than: 5,
                 formulas_over_grade: 3,
             }),
-        parsers: Parsers::new(SettingsRepo::parsers()),
         rules,
         cut_quotes_longer_than: 60,
         symbols: Set::new(),
@@ -50,12 +49,22 @@ fn bench(criterion: &mut Criterion) {
         .flat_map(|line| Tokenization::words(&lint.rules.text, line))
         .map(|(_, word)| Str::lowercase(word))
         .collect();
+    let lexers = Memo::default();
     let _: &mut Criterion = criterion
         .bench_function("check code", |bencher| {
-            bencher.iter(|| lint.check(FilePath::from("lib.rs"), black_box(CODE)));
+            bencher.iter(|| {
+                LintService::check(&lint, &lexers, FilePath::from("lib.rs"), black_box(CODE))
+            });
         })
         .bench_function("check readme", |bencher| {
-            bencher.iter(|| lint.check(FilePath::from("README.md"), black_box(README)));
+            bencher.iter(|| {
+                LintService::check(
+                    &lint,
+                    &lexers,
+                    FilePath::from("README.md"),
+                    black_box(README),
+                )
+            });
         })
         .bench_function("sentences", |bencher| {
             bencher.iter(|| Tokenization::sentences(black_box(README), &lint.rules.text));
