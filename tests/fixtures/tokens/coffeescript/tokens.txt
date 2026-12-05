@@ -1,0 +1,24 @@
+Comment	# zork comment here
+Comment	###\nzork block comment\n###
+Identifier	zorkCount
+Identifier	zorkName
+Identifier	zorkCount
+Quoted	\"zork value #{
+Quoted	}\"
+Identifier	zorkPlain
+Quoted	\'zork single\'
+Keyword	class
+Identifier	ZorkThing
+Keyword	extends
+Identifier	Base
+Identifier	zorkRun
+Identifier	zorkArg
+Keyword	return
+Identifier	zorkArg
+Keyword	if
+Identifier	zorkArg
+Identifier	@zorkField
+Quoted	\"\"\"\n      zork heredoc text\n    \"\"\"
+Identifier	zorkMatch
+Identifier	test
+Identifier	zorkName

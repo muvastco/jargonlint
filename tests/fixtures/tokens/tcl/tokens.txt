@@ -1,0 +1,17 @@
+Comment	# zork comment here
+Keyword	set
+Identifier	zork_count
+Keyword	proc
+Identifier	zork_run
+Identifier	zork_arg
+Keyword	puts
+Quoted	\"zork value $zork_arg [string length zork]\"
+Identifier	zork_arg
+Identifier	string length zork
+Keyword	return
+Identifier	zork_arg
+Comment	# zork tail comment
+Keyword	if
+Identifier	zork_count
+Identifier	zork_run
+Quoted	\"zork text\"

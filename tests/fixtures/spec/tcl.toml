@@ -1,0 +1,42 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.tcl"
+words = """
+1 usr none
+1 bin none
+1 env none
+1 tclsh none
+2 zork comment
+2 comment comment
+2 here comment
+3 set none
+3 zork name
+3 count name
+4 proc none
+4 zork name
+4 run name
+4 zork name
+4 arg name
+5 puts none
+5 zork quoted
+5 value quoted
+5 zork name
+5 arg name
+5 string name
+5 length name
+5 zork name
+6 return none
+6 zork name
+6 arg name
+6 zork comment
+6 tail comment
+6 comment comment
+8 if none
+8 zork name
+8 count name
+9 zork name
+9 run name
+9 zork quoted
+9 text quoted
+"""

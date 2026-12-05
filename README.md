@@ -206,7 +206,7 @@ The negative words are in `rules.text.negative_words`. Set
 
 ### Code
 
-It has 121 parsers, from Ada to Zsh. The list is
+It has 128 parsers, from Ada to Zsh. The list is
 `rules.syntax.parsers`.
 
 In code, it checks three parts:

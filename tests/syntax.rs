@@ -165,7 +165,7 @@ fn clashing_ends_sniff_the_text() -> Result<()> {
         ("a.inc", "<?php\necho 1;\n", Some("php")),
         ("a.inc", "plain words\n", Some("text")),
         ("a.pl", "a(X) :- b(X).\n", Some("prolog")),
-        ("a.pl", "print 1;\n", Some("text")),
+        ("a.pl", "print 1;\n", Some("perl")),
         ("a.cls", "\\NeedsTeXFormat{LaTeX2e}\n", Some("tex")),
         ("a.m", "@interface A\n@end\n", Some("objc")),
         ("a.m", "function a = f()\nend\n", Some("matlab")),

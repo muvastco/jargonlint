@@ -1,0 +1,30 @@
+Comment	{ zork comment here }
+Keyword	program
+Identifier	ZorkMain
+Keyword	uses
+Identifier	SysUtils
+Comment	(* zork block comment *)
+Keyword	var
+Identifier	ZorkCount
+Identifier	Integer
+Identifier	ZorkName
+Identifier	string
+Quoted	\'zork value\'
+Comment	// zork line comment
+Keyword	procedure
+Identifier	ZorkRun
+Identifier	ZorkArg
+Identifier	Integer
+Keyword	begin
+Identifier	WriteLn
+Quoted	\'zork text\'
+Identifier	ZorkArg
+Keyword	end
+Keyword	begin
+Identifier	ZorkCount
+Keyword	if
+Identifier	ZorkCount
+Keyword	then
+Identifier	ZorkRun
+Identifier	ZorkCount
+Keyword	end
