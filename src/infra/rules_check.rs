@@ -3,6 +3,7 @@ use garde::Validate;
 use crate::infra::formulas_check::FormulasCheck;
 use crate::infra::prune_check::PruneCheck;
 use crate::infra::syllables_check::SyllablesCheck;
+use crate::infra::syntax_check::SyntaxCheck;
 use crate::infra::text_check::TextCheck;
 use crate::models::Rules;
 
@@ -17,6 +18,8 @@ pub(crate) struct RulesCheck {
     #[garde(dive)]
     syllables: SyllablesCheck,
     #[garde(dive)]
+    syntax: SyntaxCheck,
+    #[garde(dive)]
     text: TextCheck,
 }
 
@@ -27,6 +30,7 @@ impl RulesCheck {
             prune: PruneCheck::new(&rules.prune),
             rounding_scale: rules.rounding_scale.0,
             syllables: SyllablesCheck::new(&rules.syllables),
+            syntax: SyntaxCheck::new(&rules.syntax),
             text: TextCheck::new(&rules.text),
         }
     }

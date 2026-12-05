@@ -196,6 +196,7 @@ is used in place of the default. A flag is used in place of both. With no
 | `rules.formulas.polysyllable` | | 1 or more | |
 | `rules.syllables.min_per_word` | | 1 or more | |
 | `rules.syllables.vowels` | | not empty | |
+| `rules.syntax.nesting` | | 0 to 1,024 | |
 | `rules.text.sentence_ends` | | not empty | |
 
 The negative words are in `rules.text.negative_words`. Set

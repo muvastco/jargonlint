@@ -53,6 +53,7 @@ mod str_buf;
 mod syllable_rules_schema;
 mod syllables_check;
 mod symbols_schema;
+mod syntax_check;
 mod syntax_rules_schema;
 mod syntax_schema;
 mod tally;

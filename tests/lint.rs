@@ -540,6 +540,7 @@ fn values_out_of_range_are_invalid() -> Result<()> {
             "rules.syllables.min_per_word",
         ),
         ("[rules.syllables]\nvowels = []", "rules.syllables.vowels"),
+        ("[rules.syntax]\nnesting = 1025", "rules.syntax.nesting"),
         (
             "[rules.text]\nsentence_ends = \"\"",
             "rules.text.sentence_ends",
