@@ -1,28 +1,26 @@
 use crate::infra::languages::{
-    AdaParser, AgdaParser, ArboriumParser, AsciidocParser, AsmParser, AwkParser, BashParser,
-    BatchParser, CParser, CSharpParser, CaddyParser, CapnpParser, CedarParser, CedarschemaParser,
-    ClojureParser, CmakeParser, CommonlispParser, CppParser, CssParser, DParser, DartParser,
-    DevicetreeParser, DiffParser, DockerfileParser, DotParser, ElispParser, ElixirParser,
-    ElmParser, ErlangParser, FishParser, FluentParser, GitattributesParser, GleamParser,
-    GlslParser, GoParser, GraphqlParser, GroovyParser, HaskellParser, HclParser, HlslParser,
-    HtmlParser, IdrisParser, IniParser, JavaParser, JavascriptParser, Jinja2Parser, JqParser,
-    JsdocParser, JsonParser, JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser,
-    LeanParser, Lexer, LuaParser, MakeParser, MatlabParser, MesonParser, NginxParser, NinjaParser,
-    NixParser, ObjcParser, OcamlParser, OdinParser, OwnParser, PhpParser, PostscriptParser,
-    PowershellParser, PrologParser, ProtoParser, PythonParser, QueryParser, RParser, RegexParser,
-    RegoParser, RescriptParser, RonParser, RubyParser, RustParser, ScalaParser, SchemeParser,
-    ScssParser, SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser,
-    StyxParser, SvelteParser, SwiftParser, TextprotoParser, ThriftParser, TlaplusParser,
-    TomlParser, TsxParser, TypescriptParser, TypstParser, UiuaParser, VbParser, VerilogParser,
-    VhdlParser, VimParser, VueParser, WitParser, X86asmParser, XmlParser, YamlParser, YuriParser,
-    ZigParser, ZshParser,
+    AdaParser, AgdaParser, AsciidocParser, AsmParser, AwkParser, BashParser, BatchParser, CParser,
+    CSharpParser, CaddyParser, CapnpParser, CedarParser, CedarschemaParser, ClojureParser,
+    CmakeParser, CommonlispParser, CppParser, CssParser, DParser, DartParser, DevicetreeParser,
+    DiffParser, DockerfileParser, DotParser, ElispParser, ElixirParser, ElmParser, ErlangParser,
+    FishParser, FluentParser, GitattributesParser, GleamParser, GlslParser, GoParser,
+    GraphqlParser, GroovyParser, HaskellParser, HclParser, HlslParser, HtmlParser, IdrisParser,
+    IniParser, JavaParser, JavascriptParser, Jinja2Parser, JqParser, JsdocParser, JsonParser,
+    JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser, LeanParser, Lexer, LuaParser,
+    MakeParser, MatlabParser, MesonParser, NginxParser, NinjaParser, NixParser, ObjcParser,
+    OcamlParser, OdinParser, OwnParser, PhpParser, PostscriptParser, PowershellParser,
+    PrologParser, ProtoParser, PythonParser, QueryParser, RParser, RegexParser, RegoParser,
+    RescriptParser, RonParser, RubyParser, RustParser, ScalaParser, SchemeParser, ScssParser,
+    SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser,
+    SvelteParser, SwiftParser, TextprotoParser, ThriftParser, TlaplusParser, TomlParser, TsxParser,
+    TypescriptParser, TypstParser, UiuaParser, VbParser, VerilogParser, VhdlParser, VimParser,
+    VueParser, WitParser, X86asmParser, XmlParser, YamlParser, YuriParser, ZigParser, ZshParser,
 };
 use crate::infra::parsers::Parsers;
 use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub enum Parser {
-    Arborium(ArboriumParser),
     Own(Box<dyn OwnParser>),
 }
 
@@ -139,22 +137,17 @@ impl Parser {
         || AsciidocParser::new().map(|parser| Self::Own(parser)),
     ];
 
-    pub fn for_language(language: &str, rules: &SyntaxRules, oracle: bool) -> Option<Self> {
-        let own = rules
+    pub fn for_language(language: &str, rules: &SyntaxRules) -> Option<Self> {
+        rules
             .parsers
             .iter()
             .position(|name| name.as_ref() == language)
             .and_then(|index| Self::BUILDERS.get(index))
-            .filter(|_build| !oracle);
-        own.map_or_else(
-            || ArboriumParser::for_language(language).map(Self::Arborium),
-            |build| build(),
-        )
+            .and_then(|build| build())
     }
 
     pub fn lexer(&self) -> Option<&Lexer> {
         match self {
-            Self::Arborium(_parser) => None,
             Self::Own(parser) => Some(parser.lexer()),
         }
     }
@@ -168,14 +161,12 @@ impl Parser {
         depth: usize,
     ) -> Option<()> {
         match self {
-            Self::Arborium(parser) => parser.marks(parsers, text, rules, marks, depth),
             Self::Own(parser) => parser.marks(parsers, text, rules, marks, depth),
         }
     }
 
     pub fn tokens(&self) -> usize {
         match self {
-            Self::Arborium(_parser) => usize::MIN,
             Self::Own(parser) => parser.tokens(),
         }
     }

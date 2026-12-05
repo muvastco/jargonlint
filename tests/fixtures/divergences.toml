@@ -1,6 +1,5 @@
 [[divergence]]
 language = "nix"
-node = "string_fragment"
 oracle = "name"
 ours = "quoted"
 path = "a.nix"
@@ -15,7 +14,6 @@ word = "files"
 
 [[divergence]]
 language = "nix"
-node = "string_fragment"
 oracle = "name"
 ours = "quoted"
 path = "a.nix"
@@ -30,7 +28,6 @@ word = "home"
 
 [[divergence]]
 language = "nix"
-node = "if_expression"
 oracle = "quoted"
 ours = "none"
 path = "a.nix"

@@ -590,7 +590,6 @@ fn unknown_words_say_name_or_text() -> Result<()> {
     )
 }
 
-#[cfg(feature = "lang-rust")]
 #[gtest]
 fn rust_words_say_name_or_text_and_skip_keywords() -> Result<()> {
     verify_that!(
@@ -608,7 +607,6 @@ fn rust_words_say_name_or_text_and_skip_keywords() -> Result<()> {
     )
 }
 
-#[cfg(all(feature = "lang-html", feature = "lang-javascript"))]
 #[gtest]
 fn script_keywords_are_not_names() -> Result<()> {
     verify_that!(
@@ -617,7 +615,6 @@ fn script_keywords_are_not_names() -> Result<()> {
     )
 }
 
-#[cfg(feature = "lang-json")]
 #[gtest]
 fn json_true_is_not_a_name() -> Result<()> {
     verify_that!(
@@ -626,7 +623,6 @@ fn json_true_is_not_a_name() -> Result<()> {
     )
 }
 
-#[cfg(feature = "lang-yaml")]
 #[gtest]
 fn yaml_key_is_a_name() -> Result<()> {
     verify_that!(
@@ -718,7 +714,6 @@ fn big_files_are_hits() -> Result<()> {
     verify_that!(problems("a.rs", 8)?, eq(""))
 }
 
-#[cfg(feature = "lang-json")]
 #[gtest]
 fn json_grades_values_only() -> Result<()> {
     let mut lint = lint(
@@ -744,7 +739,6 @@ fn json_grades_values_only() -> Result<()> {
     )
 }
 
-#[cfg(feature = "lang-json")]
 #[gtest]
 fn json_with_a_bad_line_still_checks_good_lines() -> Result<()> {
     let lint = lint(None, Set::new(), Set::new())?;

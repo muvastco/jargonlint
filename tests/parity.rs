@@ -5,12 +5,12 @@ use std::fs;
 use googletest::prelude::*;
 use jargonlint::Str;
 
-use crate::agreement::{Score, language, lints, snapshot, word_kinds};
+use crate::agreement::{Score, language, lint, snapshot, word_kinds};
 
 #[gtest]
 fn each_fixture_agrees_with_its_spec() -> Result<()> {
-    let lints = lints().or_fail()?;
-    let ours = &lints[0];
+    let lint = lint().or_fail()?;
+    let ours = &lint;
     let mut failed = Vec::new();
     for entry in fs::read_dir("tests/fixtures/syntax").or_fail()? {
         let path = entry.or_fail()?.path();

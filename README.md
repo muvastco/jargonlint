@@ -217,8 +217,7 @@ Code words like `fn` are not checked. A file with no parser is all text.
 | `syntax.grade` | `comment`, `string`, `text` | Parts to grade in `readability.include` |
 
 In a JSON file, the grade is for quotes, not for names. Add `**/*.json` to
-`readability.include` to grade them. To build with no parsers, run `cargo install jargonlint --no-default-features`. Add
-`--features lang-rust,lang-json` to get some of them back.
+`readability.include` to grade them.
 
 ### Text patterns
 

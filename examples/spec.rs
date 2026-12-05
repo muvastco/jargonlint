@@ -8,13 +8,13 @@ use std::process::ExitCode;
 use jargonlint::Str;
 
 use crate::agreement::{
-    Fixture, Snapshot, fluent_spans, kind, language, lints, proven, snapshot_path, sources,
-    span_words, word_kinds,
+    Fixture, Snapshot, Word, fluent_spans, kind, language, lint, proven, snapshot, snapshot_path,
+    sources, span_words, word_kinds,
 };
 
-const ARBORIUM: &str = "arborium";
 const FLUENT: &str = "fluent";
 const FLUENT_ORACLE: &str = "fluent-syntax";
+const OWN: &str = "jargonlint";
 const SKIP: &str = "skip";
 const SYNTAX: &str = "tests/fixtures/syntax";
 
@@ -26,8 +26,8 @@ fn main() -> ExitCode {
 }
 
 fn run() -> Option<()> {
-    let lints = lints()?;
-    let [ours, oracle] = &lints;
+    let lint = lint()?;
+    let ours = &lint;
     let mut paths = fs::read_dir(SYNTAX)
         .ok()?
         .map(|entry| entry.ok().map(|found| found.path()))
@@ -42,12 +42,27 @@ fn run() -> Option<()> {
         let sources = sources(language)?;
         let spans = sources.as_ref().map(|found| found.spans());
         let over = spans.as_ref().and_then(|found| found.get(file).copied());
-        let theirs = if language == FLUENT {
-            span_words(oracle, &text, &fluent_spans(&text))
-        } else {
-            word_kinds(oracle, name, &text)
-        };
         let mine = word_kinds(ours, name, &text);
+        let before = snapshot(language);
+        let kept = before
+            .as_ref()
+            .and_then(|found| found.fixture.iter().find(|each| each.path.as_ref() == file))
+            .and_then(Fixture::decode)
+            .filter(|words| {
+                words
+                    .iter()
+                    .map(|&(_line, word, _kind)| word)
+                    .eq(mine.iter().map(|&(_line, word, _kind)| word))
+            });
+        let theirs: Vec<Word<'_>> = match kept {
+            Some(words) => words
+                .iter()
+                .zip(&mine)
+                .map(|(&(_line, _word, found), &(line, word, _own))| (line, word, found))
+                .collect(),
+            None if language == FLUENT => span_words(ours, &text, &fluent_spans(&text)),
+            None => word_kinds(ours, name, &text),
+        };
         let proven = proven(language)?;
         let words = theirs
             .into_iter()
@@ -72,16 +87,17 @@ fn run() -> Option<()> {
                 Some((line, word, spec))
             })
             .collect::<Option<Vec<_>>>()?;
-        let named = match (&sources, language == FLUENT) {
-            (Some(found), _) => found.oracle.as_ref(),
-            (None, true) => FLUENT_ORACLE,
-            (None, false) => ARBORIUM,
+        let named = match (&sources, &before, language == FLUENT) {
+            (Some(found), _, _) => Str::from(found.oracle.as_ref()),
+            (None, Some(found), _) => Str::from(found.oracle.as_ref()),
+            (None, None, true) => Str::from(FLUENT_ORACLE),
+            (None, None, false) => Str::from(OWN),
         };
         snapshots
             .entry(Str::from(language))
             .or_insert_with(|| Snapshot {
                 fixture: Vec::new(),
-                oracle: Box::from(named),
+                oracle: Box::from(named.as_ref()),
             })
             .fixture
             .push(Fixture::encode(file, &words));

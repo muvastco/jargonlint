@@ -83,34 +83,11 @@ vowels = ["a", "e", "i", "o", "u", "y"]
 
 [rules.syntax]
 depth = 3
-ignore = ["constant.builtin"]
 member = "."
 newline = "\n"
 parsers = ["json", "toml", "ini", "yaml", "ron", "kdl", "textproto", "gitattributes", "ssh-config", "diff", "dot", "devicetree", "nginx", "ninja", "kconfig", "cmake", "just", "dockerfile", "graphql", "proto", "thrift", "capnp", "wit", "sparql", "query", "rego", "cedar", "cedarschema", "styx", "yuri", "sql", "regex", "jsdoc", "c", "cpp", "objc", "c-sharp", "java", "go", "d", "zig", "odin", "glsl", "hlsl", "solidity", "dart", "kotlin", "groovy", "scala", "swift", "rust", "javascript", "typescript", "tsx", "python", "starlark", "lua", "bash", "zsh", "fish", "awk", "powershell", "batch", "r", "julia", "matlab", "elixir", "erlang", "gleam", "ruby", "jq", "vim", "commonlisp", "clojure", "scheme", "elisp", "haskell", "elm", "idris", "agda", "lean", "ocaml", "rescript", "hcl", "tlaplus", "prolog", "uiua", "verilog", "vhdl", "asm", "x86asm", "postscript", "vb", "ada", "css", "scss", "html", "xml", "typst", "jinja2", "php", "vue", "svelte", "fluent", "meson", "nix", "caddy", "make", "asciidoc"]
 shebang = "#!"
-split = "."
 word = '[\p{XID_Start}_$][\p{XID_Continue}$]*'
-
-[rules.syntax.captures]
-attribute = "name"
-comment = "comment"
-constant = "name"
-constructor = "name"
-field = "name"
-function = "name"
-identifier = "name"
-label = "name"
-markup = "text"
-method = "name"
-module = "name"
-namespace = "name"
-parameter = "name"
-property = "name"
-string = "string"
-"string.special.key" = "name"
-tag = "name"
-type = "name"
-variable = "name"
 
 [rules.syntax.files]
 ".bashrc" = "bash"

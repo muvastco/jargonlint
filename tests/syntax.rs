@@ -39,7 +39,6 @@ fn a_file_with_no_parser_is_one_text_span() -> Result<()> {
     )
 }
 
-#[cfg(feature = "lang-json")]
 #[gtest]
 fn json_names_and_values() -> Result<()> {
     verify_that!(
@@ -52,7 +51,6 @@ fn json_names_and_values() -> Result<()> {
     )
 }
 
-#[cfg(feature = "lang-json")]
 #[gtest]
 fn json_empty_quotes_leave_no_span() -> Result<()> {
     verify_that!(
@@ -61,7 +59,6 @@ fn json_empty_quotes_leave_no_span() -> Result<()> {
     )
 }
 
-#[cfg(feature = "lang-rust")]
 #[gtest]
 fn rust_names_each_name_and_drops_keywords() -> Result<()> {
     verify_that!(
@@ -86,7 +83,6 @@ fn rust_names_each_name_and_drops_keywords() -> Result<()> {
     )
 }
 
-#[cfg(feature = "all-languages")]
 #[gtest]
 fn each_fixture_has_each_zork_in_a_span() -> Result<()> {
     use std::fs;
@@ -110,7 +106,7 @@ fn each_fixture_has_each_zork_in_a_span() -> Result<()> {
 }
 
 #[gtest]
-fn detection_matches_arborium_in_either_case() -> Result<()> {
+fn detection_ignores_case() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     let mut known = 0;
     let mut failed = Vec::new();
@@ -120,15 +116,13 @@ fn detection_matches_arborium_in_either_case() -> Result<()> {
         key.chars()
             .flat_map(char::to_uppercase)
             .for_each(|ch| upper.push(ch));
-        for path in [path_for(key), path_for(&upper.take())] {
-            let want = arborium::detect_language(&path);
-            let got = Parsers::language(&FilePath::from(path.as_ref()), &[], &rules.syntax);
-            if want.is_some() && want != got {
-                failed.push(path);
-            }
+        let [lower, upper] = [path_for(key), path_for(&upper.take())]
+            .map(|path| Parsers::language(&FilePath::from(path.as_ref()), &[], &rules.syntax));
+        if lower != upper {
+            failed.push(Str::from(key.as_ref()));
         }
-        known += usize::from(arborium::detect_language(&path_for(key)).is_some());
+        known += usize::from(lower.is_some());
     }
     verify_that!(failed, is_empty())?;
-    verify_that!(known, eq(207))
+    verify_that!(known, eq(215))
 }

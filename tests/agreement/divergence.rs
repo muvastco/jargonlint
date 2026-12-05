@@ -1,4 +1,4 @@
-use jargonlint::{ArboriumParser, Lint, Str};
+use jargonlint::{Lint, Str};
 
 use super::{Miss, kind, word_kinds};
 
@@ -6,7 +6,6 @@ use super::{Miss, kind, word_kinds};
 #[serde(deny_unknown_fields)]
 pub struct Divergence {
     language: Box<str>,
-    node: Box<str>,
     oracle: Box<str>,
     ours: Box<str>,
     path: Box<str>,
@@ -27,24 +26,12 @@ impl Divergence {
         ))
     }
 
-    pub fn proven(&self, [ours, oracle]: [&Lint; 2]) -> Option<bool> {
-        let find = |lint| {
-            word_kinds(lint, &self.path, &self.text)
-                .into_iter()
-                .find(|(_line, word, _kind)| *word == self.word.as_ref())
-                .map(|(_line, _word, found)| found)
-        };
-        let at = self.text.find(self.word.as_ref())?;
-        let node = ArboriumParser::for_language(&self.language)?
-            .nodes(&self.text, &[(at, at + self.word.len())])?
+    pub fn proven(&self, ours: &Lint) -> Option<bool> {
+        let found = word_kinds(ours, &self.path, &self.text)
             .into_iter()
-            .next()
-            .flatten();
-        Some(
-            find(ours) == kind(&self.ours)
-                && find(oracle) == kind(&self.oracle)
-                && node.as_deref() == Some(self.node.as_ref()),
-        )
+            .find(|(_line, word, _kind)| *word == self.word.as_ref())
+            .map(|(_line, _word, found)| found);
+        Some(found == Some(kind(&self.ours)?))
     }
 
     pub fn word(&self) -> &str {

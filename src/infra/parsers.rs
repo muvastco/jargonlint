@@ -13,7 +13,6 @@ use crate::models::{FilePath, Span, SpanKind, Str, SyntaxRules};
 #[derive(Default)]
 pub struct Parsers {
     built: OnceLock<HashMap<Str, OnceLock<Option<Parser>>>>,
-    oracle: bool,
 }
 
 impl Parsers {
@@ -29,7 +28,7 @@ impl Parsers {
             let alias = rules.files.get(Str::lowercase(language).as_ref())?;
             built.get_key_value(alias.as_ref())
         })?;
-        slot.get_or_init(|| Parser::for_language(name, rules, self.oracle))
+        slot.get_or_init(|| Parser::for_language(name, rules))
             .as_ref()
     }
 
@@ -68,13 +67,6 @@ impl Parsers {
         let mut marks = vec![None; text.len()];
         parser.marks(self, text, rules, &mut marks, rules.depth)?;
         Some(marks)
-    }
-
-    pub const fn oracle() -> Self {
-        Self {
-            built: OnceLock::new(),
-            oracle: true,
-        }
     }
 
     fn parser(&self, path: &FilePath, text: &str, rules: &SyntaxRules) -> Option<&Parser> {

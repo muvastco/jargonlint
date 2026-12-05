@@ -459,7 +459,6 @@ fn prune_has_base_drops_words_with_an_allowed_base() -> Result<()> {
     )
 }
 
-#[cfg(feature = "lang-rust")]
 #[gtest]
 fn prune_uses_marks_names_and_text() -> Result<()> {
     let dir = folder(
@@ -482,7 +481,6 @@ fn prune_uses_marks_names_and_text() -> Result<()> {
     )
 }
 
-#[cfg(feature = "lang-rust")]
 #[gtest]
 fn prune_only_text_keeps_words_used_as_names() -> Result<()> {
     let dir = folder(

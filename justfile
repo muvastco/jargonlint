@@ -65,10 +65,6 @@ architecture:
 fuzz cases="20000":
     PROPTEST_CASES={{cases}} cargo test --locked --release --test properties
 
-# Clone the corpus repos in tests/corpus.toml to ~/.cache/jargonlint-corpus
-corpus:
-    cargo run --release --example parity -- fetch
-
 # Write the spec snapshot of each fixture to tests/fixtures/spec
 spec:
     cargo run --release --example spec
@@ -76,7 +72,3 @@ spec:
 # Write the oracle spans of one language to tests/fixtures/spec/sources
 spec-sources language:
     tests/fixtures/spec/tools/{{language}}.sh
-
-# Own parsers against the tree-sitter oracle on the corpus, with misses for one language
-parity language="":
-    cargo run --release --example parity -- {{language}}

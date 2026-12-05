@@ -121,12 +121,6 @@ jobs:
       - name: Tests
         run: cargo test --locked
 
-      - name: Clippy with no parsers
-        run: cargo clippy --all-targets --locked --no-default-features -- -D warnings
-
-      - name: Tests with no parsers
-        run: cargo test --locked --no-default-features
-
       - name: Property tests (20000 cases)
         run: PROPTEST_CASES=20000 cargo test --locked --release --test properties
 
