@@ -1,5 +1,6 @@
 mod ada_token;
 mod agda_token;
+mod asciidoc_token;
 mod asm_token;
 mod awk_token;
 mod bash_token;
@@ -109,6 +110,7 @@ mod zsh_token;
 
 pub use ada_token::AdaToken;
 pub use agda_token::AgdaToken;
+pub use asciidoc_token::AsciidocToken;
 pub use asm_token::AsmToken;
 pub use awk_token::AwkToken;
 pub use bash_token::BashToken;

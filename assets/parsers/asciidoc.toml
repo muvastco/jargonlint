@@ -1,0 +1,27 @@
+tokens = ["Comment", "Identifier", "Keyword", "Quoted", "Text"]
+identifier = "Keyword"
+keyword = "Keyword"
+keywords = []
+regions = [
+    { open = '(?m)^(/{4,})[ \t]*$', close = "\n${1}", token = "Comment" },
+    { open = '(?m)^//.*', token = "Comment" },
+    { open = '(?m)^(=[ \t].*\n(?::.*\n)+)', groups = ["Text"], hole = "Identifier", holes = '(?m)^:!?([\w-]+)!?:' },
+    { open = '(?m:^)(=+[ \t].*)(\n\s*\n\w+::)?', groups = ["Text", "Keyword"] },
+    { open = '(?m)^([^\s\[./:|*<+-][^\n]*)\n(-+|=+|~+|\^+|\++)[ \t]*$', groups = ["Text", "Keyword"] },
+    { open = '(?m:^):!?([\w-]+)!?:(.*)', groups = ["Identifier", "Keyword"] },
+    { open = '(?m)^(\.[^\s.].*)\n(\.{4,})[ \t]*\n', close = "\n${2}", groups = ["Identifier", "Keyword"], token = "Identifier" },
+    { open = '(?m:^)(\.[^\s.].*)', groups = ["Identifier"] },
+    { open = '(?m)^\[(.+)\][ \t]*\n(\.{4,})[ \t]*\n', close = "\n${2}", groups = ["Identifier", "Keyword"], token = "Identifier" },
+    { open = '(?m)^\[(,[^\]\n]+|source,[^\]\n]+)\][ \t]*\n(?:(\.[^\s.].*)\n)?(-{4,})[ \t]*\n', close = "\n${3}", groups = ["Identifier", "Identifier", "Keyword"], token = "Identifier", hole = "Identifier", holes = '(?m)^include::[^\[\n]*\[([^\]\n]*)\]' },
+    { open = '(?m)^\[(.+)\][ \t]*\n(?:(\.[^\s.].*)\n)?(-{4,})[ \t]*\n', close = "\n${3}", groups = ["Identifier", "Identifier", "Keyword"], token = "Keyword", hole = "Identifier", holes = '(?m)^include::[^\[\n]*\[([^\]\n]*)\]' },
+    { open = '(?m)^\[\[.*\]\][ \t]*$' },
+    { open = '(?m)^\[(.+)\][ \t]*$', groups = ["Identifier"] },
+    { open = '(?m:^)(```)[^\n]*\n', close = "\n${1}", token = "Text" },
+    { open = '(?m:^)(\.{5,})[ \t]*\n', close = "\n${1}", token = "Text" },
+    { open = '(?m:^)(\.{4,})[ \t]*\n', close = "\n${1}", token = "Keyword" },
+    { open = '(?m:^)(-{4,}|\+{4,})[ \t]*\n', close = "\n${1}", token = "Keyword", hole = "Text", holes = '(?m)^include::([^\[\n]*)\[' },
+    { open = '(?:\A|\n[ \t]*\n|\n\+\n)([ \t]+[^\s*.\-].*(?:\n[ \t]+\S.*)*)', groups = ["Keyword"] },
+    { open = '(?m:^)(\|=+)[ \t]*\n', close = "\n${1}", groups = ["Keyword"], token = "Identifier", hole = "Text", holes = '(?m)^a\|\ninclude::([^\[\n]*)\[' },
+    { open = '(?m)^\w+::([^\[\n]+(?:\n+[^.\[\n][^\[\n]*)*|\n[^\[]*\n)\n*\[([^\]\n]*)\][ \t]*$', groups = ["Text", "Identifier"] },
+    { open = '(?m)^[^\n]+', token = "Text", hole = "Identifier", holes = '(\{[\w-]+\}|`[^`\n]*`|https?://\S+|<<[^>\n]*>>|\b[a-z]+:[^\s\[]*\[[^\]\n]*\])' },
+]
