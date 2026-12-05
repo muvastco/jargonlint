@@ -82,6 +82,7 @@ silent = "e"
 vowels = ["a", "e", "i", "o", "u", "y"]
 
 [rules.syntax]
+default = "txt"
 depth = 3
 nesting = 256
 newline = "\n"
@@ -285,6 +286,7 @@ tlaplus = "tlaplus"
 toml = "toml"
 ts = "typescript"
 tsx = "tsx"
+txt = "text"
 typ = "typst"
 typescript = "typescript"
 typst = "typst"
@@ -1737,6 +1739,13 @@ regions = [
     { open = '\b(actor|any|as|associatedtype|async|await|borrowing|break|catch|class|consuming|continue|convenience|deinit|didSet|distributed|do|dynamic|each|else|enum|extension|fallthrough|fileprivate|final|for|func|get|guard|if|import|in|indirect|infix|inout|internal|is|let|macro|mutating|nonisolated|nonmutating|open|operator|optional|override|package|postfix|precedencegroup|prefix|private|protocol|public|repeat|required|rethrows|return|set|some|static|struct|subscript|switch|throw|throws|try|typealias|unowned|var|weak|where|while|willSet|yield)[ \t]*():', groups = ["Identifier", "Identifier"] },
     { open = '`[^`\n]*`', token = "Identifier" },
     { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*' },
+]
+
+[rules.syntax.parsers.text]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?s).+', token = "Text" },
 ]
 
 [rules.syntax.parsers.textproto]

@@ -4,6 +4,7 @@ use crate::models::Str;
 
 #[derive(Debug)]
 pub struct SyntaxRules {
+    pub default: Str,
     pub depth: usize,
     pub files: HashMap<Str, Str>,
     pub nesting: usize,

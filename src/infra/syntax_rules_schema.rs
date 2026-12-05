@@ -7,6 +7,7 @@ use crate::models::{Str, SyntaxRules};
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct SyntaxRulesSchema<Parser> {
+    default: Box<str>,
     depth: usize,
     files: HashMap<Box<str>, Box<str>>,
     nesting: usize,
@@ -19,6 +20,7 @@ pub(crate) struct SyntaxRulesSchema<Parser> {
 impl<Parser> SyntaxRulesSchema<Parser> {
     pub(crate) fn into_syntax_rules(self, text: fn(&Parser) -> Option<Str>) -> SyntaxRules {
         SyntaxRules {
+            default: Str::lowercase(&self.default),
             depth: self.depth,
             files: self
                 .files

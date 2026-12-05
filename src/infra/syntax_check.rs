@@ -4,13 +4,20 @@ use crate::models::SyntaxRules;
 
 #[derive(Debug, Validate)]
 pub(crate) struct SyntaxCheck {
+    #[garde(custom(|known: &bool, _context: &()| if *known {
+        Ok(())
+    } else {
+        Err(garde::Error::new(format_args!("is not a key of rules.syntax.files")))
+    }))]
+    default: bool,
     #[garde(range(max = 1024))]
     nesting: usize,
 }
 
 impl SyntaxCheck {
-    pub(crate) const fn new(syntax_rules: &SyntaxRules) -> Self {
+    pub(crate) fn new(syntax_rules: &SyntaxRules) -> Self {
         Self {
+            default: syntax_rules.files.contains_key(&syntax_rules.default),
             nesting: syntax_rules.nesting,
         }
     }

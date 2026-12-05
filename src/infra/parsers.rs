@@ -48,11 +48,16 @@ impl Parsers {
                 .map(|&(_name, text)| text)
                 .chain(rules.parsers.get(name).map(AsRef::as_ref))
                 .collect();
-            if own.is_empty() {
-                return None;
-            }
-            let sources: Vec<&str> = rules.parser.iter().map(AsRef::as_ref).chain(own).collect();
-            match Lexer::new(name, &sources) {
+            let lexer = if own.is_empty() {
+                Err(RunError::NoParser {
+                    language: Str::from(name.as_ref()),
+                })
+            } else {
+                let sources: Vec<&str> =
+                    rules.parser.iter().map(AsRef::as_ref).chain(own).collect();
+                Lexer::new(name, &sources)
+            };
+            match lexer {
                 Ok(lexer) => Some(lexer),
                 Err(error) => {
                     if let Ok(mut failed) = self.failed.lock() {
@@ -81,13 +86,16 @@ impl Parsers {
         tools: &[&str],
         rules: &'path SyntaxRules,
     ) -> Option<&'path str> {
-        let name = path.0.file_name()?.to_str()?;
-        [Some(name), path.0.extension().and_then(OsStr::to_str)]
-            .into_iter()
-            .flatten()
-            .chain(tools.iter().copied())
-            .find_map(|key| rules.files.get(Str::lowercase(key).as_ref()))
-            .map(AsRef::as_ref)
+        [
+            path.0.file_name().and_then(OsStr::to_str),
+            path.0.extension().and_then(OsStr::to_str),
+        ]
+        .into_iter()
+        .flatten()
+        .chain(tools.iter().copied())
+        .chain([rules.default.as_ref()])
+        .find_map(|key| rules.files.get(Str::lowercase(key).as_ref()))
+        .map(AsRef::as_ref)
     }
 
     fn marks(
@@ -119,19 +127,13 @@ impl Parsers {
             .flat_map(str::split_whitespace)
             .filter_map(|word| Path::new(word).file_name()?.to_str())
             .collect::<Vec<_>>();
-        Self::language(path, &tools, rules).map_or_else(
-            || tools.iter().find_map(|tool| self.fetch(tool, rules)),
-            |language| self.fetch(language, rules),
-        )
+        let language = Self::language(path, &tools, rules)?;
+        self.fetch(language, rules)
     }
 
     pub fn spans(&self, path: &FilePath, text: &str, rules: &SyntaxRules) -> Vec<Span> {
         let Some(marks) = self.marks(path, text, rules) else {
-            return vec![Span {
-                start: usize::MIN,
-                end: text.len(),
-                kind: SpanKind::Text,
-            }];
+            return Vec::new();
         };
         let mut spans: Vec<Span> = Vec::new();
         let mut at = usize::MIN;

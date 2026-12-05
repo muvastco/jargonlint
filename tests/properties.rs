@@ -814,6 +814,9 @@ fn mutate(text: &str, edits: Vec<Edit>, fixtures: &[(Str, Str)]) -> Option<Str> 
 fn named(failure: AppError<()>, language: Option<&Str>) -> Result<()> {
     match failure {
         Ok(()) => Ok(()),
+        Err(RunError::NoParser { language: name }) => {
+            language.map_or(Ok(()), |language| verify_that!(&name, eq(language)))
+        }
         Err(RunError::Parser {
             language: name,
             source: _source,

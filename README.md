@@ -154,7 +154,8 @@ With more than one flag, a word must match each one to go.
 
 - `--has-base` cuts each end in `rules.prune.suffixes` from the word. It only
   cuts the end, so `dropped` finds no base.
-- A file with no parser is all text. A word used as a name in code is kept.
+- A file with no parser uses the `txt` one. It is all text. A word used as a
+  name in code is kept.
 - `--uses` lists each use of each word it drops. The uses come last, in the
   `-f` form. Each use ends in `(text)` or `(name)`.
 - `--dry-run` counts and lists, and keeps the config as it is.
@@ -196,6 +197,7 @@ is used in place of the default. A flag is used in place of both. With no
 | `rules.formulas.polysyllable` | | 1 or more | |
 | `rules.syllables.min_per_word` | | 1 or more | |
 | `rules.syllables.vowels` | | not empty | |
+| `rules.syntax.default` | `txt` | a key of `rules.syntax.files` | |
 | `rules.syntax.nesting` | | 0 to 1,024 | |
 | `rules.text.sentence_ends` | | not empty | |
 
@@ -204,7 +206,7 @@ The negative words are in `rules.text.negative_words`. Set
 
 ### Code
 
-It has 109 parsers, from Ada to Zsh. The list is
+It has 110 parsers, from Ada to Zsh. The list is
 `rules.syntax.parsers`.
 
 In code, it checks three parts:
@@ -213,7 +215,9 @@ In code, it checks three parts:
 - text in quotes
 - comments
 
-Code words like `fn` are not checked. A file with no parser is all text.
+Code words like `fn` are not checked. If the end of a file is not in
+`rules.syntax.files`, it uses the end in `rules.syntax.default`. That end is
+`txt`, so the whole file is text.
 
 | Key | Default | Use |
 | --- | --- | --- |

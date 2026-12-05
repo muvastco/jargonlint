@@ -11,6 +11,7 @@ pub enum RunError {
     Exists { path: FilePath },
     ExitFailed { path: FilePath, code: u8 },
     Invalid { source: Cause },
+    NoParser { language: Str },
     NoWords { path: FilePath },
     NotFinite { text: Str },
     Parser { language: Str, source: Cause },
@@ -34,6 +35,7 @@ impl Display for RunError {
                 "{path} sets rules.exit_failed to {code}, which clean or hits use"
             ),
             Self::Invalid { source: _source } => write!(f, "settings have invalid values"),
+            Self::NoParser { language } => write!(f, "no parser is named {language}"),
             Self::NoWords { path } => write!(f, "{path} has no words.allowed list"),
             Self::NotFinite { text } => write!(f, "{text} is not a finite number"),
             Self::Parser {
@@ -85,6 +87,9 @@ impl Error for RunError {
             Self::ExitFailed {
                 path: _path,
                 code: _code,
+            } => None,
+            Self::NoParser {
+                language: _language,
             } => None,
             Self::NotFinite { text: _text } => None,
             Self::Token {

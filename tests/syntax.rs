@@ -32,10 +32,19 @@ fn spans(path: &str, text: &str) -> Result<Vec<(SpanKind, Str)>> {
 }
 
 #[gtest]
-fn a_file_with_no_parser_is_one_text_span() -> Result<()> {
+fn an_unknown_end_is_one_text_span() -> Result<()> {
     verify_that!(
         spans("a.unknown", "{ not code }")?,
         elements_are![eq(&(SpanKind::Text, Str::from("{ not code }")))]
+    )
+}
+
+#[gtest]
+fn an_unknown_end_uses_the_text_parser() -> Result<()> {
+    let rules = SettingsRepo::rules().or_fail()?;
+    verify_that!(
+        Parsers::language(&FilePath::from("a.unknown"), &[], &rules.syntax),
+        some(eq("text"))
     )
 }
 
@@ -87,10 +96,18 @@ fn rust_names_each_name_and_drops_keywords() -> Result<()> {
 fn each_fixture_has_each_zork_in_a_span() -> Result<()> {
     use std::fs;
 
+    let rules = SettingsRepo::rules().or_fail()?;
+    let plain = rules
+        .syntax
+        .files
+        .get(&rules.syntax.default)
+        .or_fail()?
+        .as_ref();
     let mut failed = Vec::new();
     for entry in fs::read_dir("tests/fixtures/syntax").or_fail()? {
         let path = entry.or_fail()?.path();
         let name = path.to_str().or_fail()?;
+        let parsed = Parsers::language(&FilePath::from(name), &[], &rules.syntax) != Some(plain);
         let text = Str::from_utf8(fs::read(&path).or_fail()?).or_fail()?;
         let parts = spans(name, &text)?;
         let found: usize = parts
@@ -98,7 +115,7 @@ fn each_fixture_has_each_zork_in_a_span() -> Result<()> {
             .map(|(_, part)| part.as_ref().matches("zork").count())
             .sum();
         let want = text.as_ref().matches("zork").count();
-        if found != want || parts.iter().all(|(kind, _)| *kind == SpanKind::Text) {
+        if found != want || (parsed && parts.iter().all(|(kind, _)| *kind == SpanKind::Text)) {
             failed.push((Str::from(name), found, want));
         }
     }
@@ -124,5 +141,5 @@ fn detection_ignores_case() -> Result<()> {
         known += usize::from(lower.is_some());
     }
     verify_that!(failed, is_empty())?;
-    verify_that!(known, eq(215))
+    verify_that!(known, eq(rules.syntax.files.len()))
 }

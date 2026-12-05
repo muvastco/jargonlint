@@ -15,6 +15,8 @@ const CONFIG: &str = "[words]\nallowed = [\"word\"]\n[files]\ninclude = [\"**/*.
 const KIND: &str =
     "[words]\nallowed = [\"word\"]\n[rules.syntax.parsers.rust.tokens]\nKeyword = \"name\"\n";
 const LONG: &str = "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"allowed\", \"used\", \"unknown\"]\n";
+const MISSING: &str = "[rules.syntax.files]\nrs = \"nope\"\n";
+const NO_DEFAULT: &str = "[rules.syntax]\ndefault = \"md2\"\n";
 const RARE: &str = "# keep\n[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"rare\", \"unused\"]\n";
 const SYLLABLES: &str = "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"syllable\", \"unused\", \"used\"]\n";
 
@@ -662,11 +664,13 @@ fn parser_added_in_config_lints_its_files() -> Result<()> {
 }
 
 #[gtest]
-fn broken_parser_override_exits_two_and_names_it() -> Result<()> {
+fn broken_parser_config_exits_two_and_names_it() -> Result<()> {
     let args = ["--stdin", "--stdin-filename", "a.rs"];
     for (case, config, named) in [
         ("parser-regex", BAD_REGEX, "rust"),
         ("parser-token", BAD_TOKEN, "Nope"),
+        ("parser-missing", MISSING, "nope"),
+        ("parser-default", NO_DEFAULT, "rules.syntax.default"),
     ] {
         let dir = folder(case, config)?;
         let output = run(&dir, &args, b"word\n")?;

@@ -1,0 +1,15 @@
+oracle = "plain text"
+
+[[fixture]]
+path = "a.txt"
+words = """
+1 Plain text
+1 zork text
+1 text text
+1 words text
+1 and text
+1 code text
+1 like text
+1 zork text
+1 bits text
+"""
