@@ -11,5 +11,11 @@ words = """
 3 zork quoted
 3 text quoted
 3 def none
-4 showpage none
+4 zork comment
+4 note comment
+4 before comment
+4 a comment
+4 number comment
+5 moveto none
+6 showpage none
 """

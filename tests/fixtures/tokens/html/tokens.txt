@@ -5,7 +5,7 @@ Identifier	id
 Quoted	=\"zork_id\"
 Identifier	div
 Identifier	p
-Identifier	zork
-Identifier	text
+Text	zork
+Text	text
 Identifier	p
 Identifier	div

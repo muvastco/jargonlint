@@ -6,9 +6,9 @@ javascript	 zorkName
 Identifier	h1
 javascript	 if (zorkFlag) { 
 Identifier	p
-Identifier	Some
-Identifier	zork
-Identifier	text
-Identifier	here
+Text	Some
+Text	zork
+Text	text
+Text	here
 Identifier	p
 javascript	 } 

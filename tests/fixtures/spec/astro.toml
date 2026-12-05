@@ -21,10 +21,10 @@ words = """
 6 Title name
 6 h name
 7 p name
-7 Some name
-7 zork name
-7 text name
-7 here name
+7 Some text
+7 zork text
+7 text text
+7 here text
 7 p name
 8 script name
 9 const none

@@ -13,4 +13,4 @@ Quoted	\"zork text\"
 Keyword	LABEL
 Identifier	zork_label
 Quoted	\"zork\"
-Identifier	echo \"zork text\"
+bash	echo \"zork text\"

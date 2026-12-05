@@ -6,10 +6,10 @@ Identifier	h1
 typescript	zorkTitle
 Identifier	h1
 Identifier	p
-Identifier	Some
-Identifier	zork
-Identifier	text
-Identifier	here
+Text	Some
+Text	zork
+Text	text
+Text	here
 Identifier	p
 Identifier	script
 javascript	\n  const zorkScript = 1;\n

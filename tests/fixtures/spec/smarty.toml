@@ -19,9 +19,9 @@ words = """
 3 zork name
 3 Item name
 4 p name
-4 Some name
-4 zork name
-4 text name
+4 Some text
+4 zork text
+4 text text
 4 zork name
 4 Item name
 4 name name

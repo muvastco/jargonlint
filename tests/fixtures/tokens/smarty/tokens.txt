@@ -9,9 +9,9 @@ Identifier	$zorkItems
 Keyword	as
 Identifier	$zorkItem
 Identifier	p
-Identifier	Some
-Identifier	zork
-Identifier	text
+Text	Some
+Text	zork
+Text	text
 Identifier	$zorkItem
 Identifier	name
 Identifier	p

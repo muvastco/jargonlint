@@ -13,8 +13,8 @@ words = """
 2 zork quoted
 2 id quoted
 3 p name
-3 zork name
-3 text name
+3 zork text
+3 text text
 3 p name
 4 div name
 """

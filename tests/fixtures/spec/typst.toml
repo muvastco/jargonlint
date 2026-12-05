@@ -15,7 +15,7 @@ words = """
 3 fn name
 3 zork name
 3 arg name
-3 Hello name
+3 Hello text
 3 zork name
 3 arg name
 4 zork name
