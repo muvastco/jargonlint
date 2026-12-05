@@ -10,7 +10,7 @@ use crate::infra::defaults_schema::DefaultsSchema;
 use crate::infra::language_schema::LanguageSchema;
 use crate::infra::languages::Lexer;
 use crate::infra::rules_schema::RulesSchema;
-use crate::models::{AppError, Builtin, Config, Rules, RunError, Source};
+use crate::models::{AppError, Builtin, Config, Rules, RunError, Source, Str};
 
 #[derive(Debug)]
 pub struct Deserialization;
@@ -38,9 +38,9 @@ impl Deserialization {
             Ok(top) => Self::merge(&mut merged, top),
             Err(error) => return Err(fail(error, user.path)),
         }
-        match Value::Table(merged).try_into::<ConfigSchema>() {
+        match Value::Table(merged).try_into::<ConfigSchema<Table>>() {
             Ok(schema) => {
-                let config = schema.into_config();
+                let config = schema.into_config(Self::text);
                 if config.rules.exit_failed <= NonZeroU8::MIN.get() {
                     return Err(RunError::ExitFailed {
                         path: user.path,
@@ -68,8 +68,14 @@ impl Deserialization {
     }
 
     pub fn rules(defaults: &str) -> AppError<Rules> {
-        toml::from_str::<DefaultsSchema<RulesSchema>>(defaults)
-            .map(|defaults| defaults.into_section().into_rules())
+        toml::from_str::<DefaultsSchema<RulesSchema<Table>>>(defaults)
+            .map(|defaults| defaults.into_section().into_rules(Self::text))
             .map_err(Self::builtin_error)
+    }
+
+    fn text(table: &Table) -> Option<Str> {
+        toml::to_string(table)
+            .ok()
+            .map(|text| Str::from(text.as_str()))
     }
 }

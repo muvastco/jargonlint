@@ -7,23 +7,23 @@ use crate::infra::prune_rules_schema::PruneRulesSchema;
 use crate::infra::syllable_rules_schema::SyllableRulesSchema;
 use crate::infra::syntax_rules_schema::SyntaxRulesSchema;
 use crate::infra::text_rules_schema::TextRulesSchema;
-use crate::models::Rules;
+use crate::models::{Rules, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct RulesSchema {
+pub(crate) struct RulesSchema<Parser> {
     exit_failed: u8,
     files: FileRulesSchema,
     formulas: FormulasSchema,
     prune: PruneRulesSchema,
     rounding_scale: NumSchema,
     syllables: SyllableRulesSchema,
-    syntax: SyntaxRulesSchema,
+    syntax: SyntaxRulesSchema<Parser>,
     text: TextRulesSchema,
 }
 
-impl RulesSchema {
-    pub(crate) fn into_rules(self) -> Rules {
+impl<Parser> RulesSchema<Parser> {
+    pub(crate) fn into_rules(self, text: fn(&Parser) -> Option<Str>) -> Rules {
         Rules {
             exit_failed: self.exit_failed,
             files: self.files.into_file_rules(),
@@ -31,7 +31,7 @@ impl RulesSchema {
             prune: self.prune.into_prune_rules(),
             rounding_scale: self.rounding_scale.into_num(),
             syllables: self.syllables.into_syllable_rules(),
-            syntax: self.syntax.into_syntax_rules(),
+            syntax: self.syntax.into_syntax_rules(text),
             text: self.text.into_text_rules(),
         }
     }

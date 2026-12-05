@@ -30,7 +30,6 @@ mod output_check;
 mod output_schema;
 mod overrides_cli;
 mod parallelism;
-mod parser;
 mod parsers;
 mod pattern;
 mod pattern_schema;
@@ -73,30 +72,12 @@ pub use dictionary::Dictionary;
 pub use file_hits::FileHits;
 pub use file_list::FileList;
 pub use file_path::FilePath;
-pub use languages::{
-    AdaParser, AgdaParser, AsciidocParser, AsmParser, AwkParser, BashParser, BatchParser, CParser,
-    CSharpParser, CaddyParser, CapnpParser, CedarParser, CedarschemaParser, ClojureParser,
-    CmakeParser, CommonlispParser, CppParser, CssParser, DParser, DartParser, DevicetreeParser,
-    DiffParser, DockerfileParser, DotParser, ElispParser, ElixirParser, ElmParser, ErlangParser,
-    FishParser, FluentParser, GitattributesParser, GleamParser, GlslParser, GoParser,
-    GraphqlParser, GroovyParser, HaskellParser, HclParser, HlslParser, HtmlParser, IdrisParser,
-    IniParser, JavaParser, JavascriptParser, Jinja2Parser, JqParser, JsdocParser, JsonParser,
-    JuliaParser, JustParser, KconfigParser, KdlParser, KotlinParser, LeanParser, Lexeme, Lexer,
-    LuaParser, MakeParser, MatlabParser, MesonParser, NginxParser, NinjaParser, NixParser,
-    ObjcParser, OcamlParser, OdinParser, OwnParser, PhpParser, PostscriptParser, PowershellParser,
-    PrologParser, ProtoParser, PythonParser, QueryParser, RParser, RegexParser, RegoParser,
-    RescriptParser, RonParser, RubyParser, RustParser, ScalaParser, SchemeParser, ScssParser,
-    SolidityParser, SparqlParser, SqlParser, SshConfigParser, StarlarkParser, StyxParser,
-    SvelteParser, SwiftParser, TextprotoParser, ThriftParser, TlaplusParser, TomlParser, TsxParser,
-    TypescriptParser, TypstParser, UiuaParser, VbParser, VerilogParser, VhdlParser, VimParser,
-    VueParser, WitParser, X86asmParser, XmlParser, YamlParser, YuriParser, ZigParser, ZshParser,
-};
+pub use languages::{Lexeme, Lexer};
 pub use lint_cli::LintCli;
 pub use lint_response::LintResponse;
 pub use log::Log;
 pub use num::Num;
 pub(crate) use parallelism::Parallelism;
-pub use parser::Parser;
 pub use parsers::Parsers;
 pub use pattern::Pattern;
 pub use problem::Problem;

@@ -7,18 +7,18 @@ use crate::models::{Str, SyntaxRules};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct SyntaxRulesSchema {
+pub(crate) struct SyntaxRulesSchema<Parser> {
     depth: usize,
     files: HashMap<Box<str>, Box<str>>,
     member: Box<str>,
     newline: Box<str>,
-    parsers: Vec<Box<str>>,
+    parsers: HashMap<Box<str>, Parser>,
     shebang: Box<str>,
     word: PatternSchema,
 }
 
-impl SyntaxRulesSchema {
-    pub(crate) fn into_syntax_rules(self) -> SyntaxRules {
+impl<Parser> SyntaxRulesSchema<Parser> {
+    pub(crate) fn into_syntax_rules(self, text: fn(&Parser) -> Option<Str>) -> SyntaxRules {
         SyntaxRules {
             depth: self.depth,
             files: self
@@ -28,7 +28,11 @@ impl SyntaxRulesSchema {
                 .collect(),
             member: Str::from(self.member),
             newline: Str::from(self.newline),
-            parsers: self.parsers.into_iter().map(Str::from).collect(),
+            parsers: self
+                .parsers
+                .into_iter()
+                .filter_map(|(name, parser)| Some((Str::from(name), text(&parser)?)))
+                .collect(),
             shebang: Str::from(self.shebang),
             word: self.word.into_pattern(),
         }

@@ -6,21 +6,22 @@ use std::ffi::OsStr;
 use std::path::Path;
 use std::sync::OnceLock;
 
+use crate::infra::languages::Lexer;
 use crate::infra::parallelism::Parallelism;
-use crate::infra::parser::Parser;
 use crate::models::{FilePath, Span, SpanKind, Str, SyntaxRules};
 
 #[derive(Default)]
 pub struct Parsers {
-    built: OnceLock<HashMap<Str, OnceLock<Option<Parser>>>>,
+    built: OnceLock<HashMap<Str, OnceLock<Option<Lexer>>>>,
 }
 
 impl Parsers {
-    pub fn fetch(&self, language: &str, rules: &SyntaxRules) -> Option<&Parser> {
+    pub fn fetch(&self, language: &str, rules: &SyntaxRules) -> Option<&Lexer> {
         let built = self.built.get_or_init(|| {
             rules
                 .files
                 .values()
+                .chain(rules.parsers.keys())
                 .map(|name| (Str::from(name.as_ref()), OnceLock::new()))
                 .collect()
         });
@@ -28,7 +29,7 @@ impl Parsers {
             let alias = rules.files.get(Str::lowercase(language).as_ref())?;
             built.get_key_value(alias.as_ref())
         })?;
-        slot.get_or_init(|| Parser::for_language(name, rules))
+        slot.get_or_init(|| Lexer::new(rules.parsers.get(name)?))
             .as_ref()
     }
 
@@ -37,7 +38,7 @@ impl Parsers {
             .iter()
             .filter_map(|path| Self::language(path, &[], rules))
             .collect();
-        let _built: Vec<Option<&Parser>> =
+        let _built: Vec<Option<&Lexer>> =
             Parallelism::map(languages.into_iter().collect(), |language| {
                 self.fetch(language, rules)
             });
@@ -69,7 +70,7 @@ impl Parsers {
         Some(marks)
     }
 
-    fn parser(&self, path: &FilePath, text: &str, rules: &SyntaxRules) -> Option<&Parser> {
+    fn parser(&self, path: &FilePath, text: &str, rules: &SyntaxRules) -> Option<&Lexer> {
         let tools = text
             .lines()
             .next()

@@ -1,8 +1,0 @@
-tokens = { Comment = "comment", Identifier = "name", Keyword = "none" }
-identifier = "Identifier"
-keyword = "Keyword"
-regions = [
-    { open = '=[^\n]*', token = "Identifier" },
-    { open = '[;#][^\n]*', token = "Comment" },
-]
-require = '[=\[\];#]'

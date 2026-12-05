@@ -8,7 +8,7 @@ pub struct SyntaxRules {
     pub files: HashMap<Str, Str>,
     pub member: Str,
     pub newline: Str,
-    pub parsers: Vec<Str>,
+    pub parsers: HashMap<Str, Str>,
     pub shebang: Str,
     pub word: Pattern,
 }
