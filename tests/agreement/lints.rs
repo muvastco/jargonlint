@@ -43,7 +43,7 @@ pub fn lint() -> Option<Lint> {
         skip_words_shorter_than: 1,
         skip_words_longer_than: usize::MAX,
         grade_rules: None,
-        parsers: Parsers::default(),
+        parsers: Parsers::new(SettingsRepo::parsers()),
         rules: SettingsRepo::rules().ok()?,
         cut_quotes_longer_than: usize::MAX,
         symbols: Set::new(),

@@ -19,7 +19,7 @@ fn spans(path: &str, text: &str) -> Result<Vec<(SpanKind, Str)>> {
         },
     )
     .or_fail()?;
-    Parsers::default()
+    Parsers::new(SettingsRepo::parsers())
         .spans(&FilePath::from(path), text, &config.rules.syntax)
         .into_iter()
         .map(|span| {

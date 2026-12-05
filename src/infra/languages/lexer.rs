@@ -80,7 +80,7 @@ impl Lexer {
         Some(())
     }
 
-    pub fn new(language: &str, source: &str) -> AppError<Self> {
-        Deserialization::lexer(language, source)
+    pub fn new(language: &str, sources: &[&str]) -> AppError<Self> {
+        Deserialization::lexer(language, sources)
     }
 }

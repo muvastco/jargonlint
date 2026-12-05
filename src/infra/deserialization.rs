@@ -53,12 +53,18 @@ impl Deserialization {
         }
     }
 
-    pub(crate) fn lexer(language: &str, source: &str) -> AppError<Lexer> {
-        let schema =
-            toml::from_str::<LanguageSchema>(source).map_err(|error| RunError::Parser {
-                language: Str::from(language),
-                source: Cause(Box::new(error)),
-            })?;
+    pub(crate) fn lexer(language: &str, sources: &[&str]) -> AppError<Lexer> {
+        let fail = |error: Error| RunError::Parser {
+            language: Str::from(language),
+            source: Cause(Box::from(error.message())),
+        };
+        let mut table = Table::new();
+        for source in sources {
+            Self::merge(&mut table, toml::from_str(source).map_err(fail)?);
+        }
+        let schema = Value::Table(table)
+            .try_into::<LanguageSchema>()
+            .map_err(fail)?;
         schema.into_lexer().map_err(|token| RunError::Token {
             language: Str::from(language),
             token,

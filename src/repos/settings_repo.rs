@@ -10,7 +10,11 @@ impl SettingsRepo {
     }
 
     pub const fn defaults() -> &'static str {
-        include_str!("../../assets/defaults.toml")
+        include_str!(concat!(env!("OUT_DIR"), "/defaults.toml"))
+    }
+
+    pub const fn parsers() -> &'static [(&'static str, &'static str)] {
+        include!(concat!(env!("OUT_DIR"), "/parsers.rs"))
     }
 
     pub fn rules() -> AppError<Rules> {

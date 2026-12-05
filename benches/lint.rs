@@ -29,7 +29,7 @@ fn bench(criterion: &mut Criterion) {
                 skip_sentences_shorter_than: 5,
                 formulas_over_grade: 3,
             }),
-        parsers: Parsers::default(),
+        parsers: Parsers::new(SettingsRepo::parsers()),
         rules,
         cut_quotes_longer_than: 60,
         symbols: Set::new(),

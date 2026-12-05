@@ -26,7 +26,7 @@ fn lint(grade_rules: Option<GradeRules>, symbols: Set<char>, words: Set<Str>) ->
         skip_words_shorter_than: 4,
         skip_words_longer_than: 30,
         grade_rules,
-        parsers: Parsers::default(),
+        parsers: Parsers::new(SettingsRepo::parsers()),
         rules,
         cut_quotes_longer_than: 60,
         symbols,

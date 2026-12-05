@@ -10,8 +10,8 @@ use crate::infra::languages::Lexer;
 use crate::infra::parallelism::Parallelism;
 use crate::models::{AppError, FilePath, RunError, Span, SpanKind, Str, SyntaxRules};
 
-#[derive(Default)]
 pub struct Parsers {
+    builtin: &'static [(&'static str, &'static str)],
     built: OnceLock<HashMap<Str, OnceLock<Option<Lexer>>>>,
     failed: Mutex<Option<RunError>>,
 }
@@ -31,20 +31,34 @@ impl Parsers {
                 .files
                 .values()
                 .chain(rules.parsers.keys())
-                .map(|name| (Str::from(name.as_ref()), OnceLock::new()))
+                .map(AsRef::as_ref)
+                .chain(self.builtin.iter().map(|&(name, _text)| name))
+                .map(|name| (Str::from(name), OnceLock::new()))
                 .collect()
         });
         let (name, slot) = built.get_key_value(language).or_else(|| {
             let alias = rules.files.get(Str::lowercase(language).as_ref())?;
             built.get_key_value(alias.as_ref())
         })?;
-        slot.get_or_init(|| match Lexer::new(name, rules.parsers.get(name)?) {
-            Ok(lexer) => Some(lexer),
-            Err(error) => {
-                if let Ok(mut failed) = self.failed.lock() {
-                    let _first: &mut RunError = failed.get_or_insert(error);
+        slot.get_or_init(|| {
+            let sources: Vec<&str> = self
+                .builtin
+                .iter()
+                .filter(|&&(builtin, _text)| builtin == name.as_ref())
+                .map(|&(_name, text)| text)
+                .chain(rules.parsers.get(name).map(AsRef::as_ref))
+                .collect();
+            if sources.is_empty() {
+                return None;
+            }
+            match Lexer::new(name, &sources) {
+                Ok(lexer) => Some(lexer),
+                Err(error) => {
+                    if let Ok(mut failed) = self.failed.lock() {
+                        let _first: &mut RunError = failed.get_or_insert(error);
+                    }
+                    None
                 }
-                None
             }
         })
         .as_ref()
@@ -85,6 +99,14 @@ impl Parsers {
         let mut marks = vec![None; text.len()];
         parser.marks(self, text, rules, &mut marks, rules.depth)?;
         Some(marks)
+    }
+
+    pub const fn new(builtin: &'static [(&'static str, &'static str)]) -> Self {
+        Self {
+            builtin,
+            built: OnceLock::new(),
+            failed: Mutex::new(None),
+        }
     }
 
     fn parser(&self, path: &FilePath, text: &str, rules: &SyntaxRules) -> Option<&Lexer> {
