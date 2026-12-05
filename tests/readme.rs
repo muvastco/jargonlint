@@ -31,9 +31,9 @@ fn expected(readme: &str) -> Result<StrBuf> {
     let (intro, _table) = readme.split_once(HEADING).or_fail()?;
     let mut count = StrBuf::new();
     write!(count, "It has {} parsers", ends.len()).or_fail()?;
-    let intro = Regex::new(r"It has \d+ parsers")
-        .or_fail()?
-        .replace(intro, count.as_str());
+    let counted = Regex::new(r"It has \d+ parsers").or_fail()?;
+    let _found = counted.find(intro).or_fail()?;
+    let intro = counted.replace(intro, count.as_str());
     let mut out = StrBuf::new();
     writeln!(
         out,
