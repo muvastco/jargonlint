@@ -8,9 +8,8 @@ use crate::infra::builtin_schema::BuiltinSchema;
 use crate::infra::config_schema::ConfigSchema;
 use crate::infra::defaults_schema::DefaultsSchema;
 use crate::infra::language_schema::LanguageSchema;
-use crate::infra::lexer::Lexer;
 use crate::infra::rules_schema::RulesSchema;
-use crate::models::{AppError, Builtin, Config, Rules, RunError, Source, Str};
+use crate::models::{AppError, Builtin, Config, Lexer, Rules, RunError, Source, Str};
 
 #[derive(Debug)]
 pub struct Deserialization;
@@ -53,7 +52,7 @@ impl Deserialization {
         }
     }
 
-    pub(crate) fn lexer(language: &str, sources: &[&str]) -> AppError<Lexer> {
+    pub fn lexer(language: &str, sources: &[&str]) -> AppError<Lexer> {
         let fail = |error: Error| RunError::Parser {
             language: Str::from(language),
             source: Cause(Box::from(error.message())),

@@ -8,7 +8,7 @@ use std::thread;
 use googletest::prelude::*;
 use jargonlint::{
     AppError, Config, ConfigCheck, Deserialization, FilePath, GradeRules, Hit, Lint, Num, Parsers,
-    Problem, ReadingLevel, Rules, RunError, Set, SettingsRepo, Source, Span, Str, StrBuf,
+    Parsing, Problem, ReadingLevel, Rules, RunError, Set, SettingsRepo, Source, Span, Str, StrBuf,
     SyllableRepo, Tokenization, Traversal,
 };
 use proptest::collection::vec;
@@ -285,7 +285,7 @@ fn coded() -> Result<Vec<(Str, Str, Str)>> {
     Ok(fixtures()?
         .into_iter()
         .filter_map(|(path, text)| {
-            let language = Parsers::language(&FilePath::from(path.as_ref()), "", &rules.syntax)?;
+            let language = Parsing::language(&FilePath::from(path.as_ref()), "", &rules.syntax)?;
             Some((path, text, Str::from(language)))
         })
         .collect())
@@ -536,7 +536,7 @@ fn fuzz_empty_starts(steps: &Sender<Step>) -> Result<Vec<Str>> {
     let mut failed = Vec::new();
     for (path, text, language) in coded()? {
         let file = FilePath::from(path.as_ref());
-        let want = base.spans(&file, &text, &rules.syntax);
+        let want = Parsing::spans(&base, &file, &text, &rules.syntax);
         for open in EMPTY_STARTS {
             let mut case = StrBuf::new();
             write!(case, "{path}: open = {open}").or_fail()?;
@@ -548,7 +548,12 @@ fn fuzz_empty_starts(steps: &Sender<Step>) -> Result<Vec<Str>> {
                 list.insert(0, Value::Table(start));
             }
             let parsers = Parsers::new(SettingsRepo::parsers());
-            let got = parsers.spans(&file, &text, &overridden(&language, table)?.syntax);
+            let got = Parsing::spans(
+                &parsers,
+                &file,
+                &text,
+                &overridden(&language, table)?.syntax,
+            );
             if got != want {
                 failed.push(case.take());
             }
@@ -577,7 +582,10 @@ fn fuzz_fixtures(steps: &Sender<Step>) -> Result<Vec<Str>> {
             let mut case = StrBuf::new();
             write!(case, "{path}\n{text}").or_fail()?;
             steps.send(Step::Case(case.take())).or_fail()?;
-            spans_ok(&text, &lint.parsers.spans(&file, &text, &lint.rules.syntax))?;
+            spans_ok(
+                &text,
+                &Parsing::spans(&lint.parsers, &file, &text, &lint.rules.syntax),
+            )?;
             grades_ok(lint.check(FilePath::from(path.as_ref()), &text).hits)?;
             Ok(())
         });
@@ -604,7 +612,12 @@ fn fuzz_parsers(steps: &Sender<Step>) -> Result<Vec<Str>> {
         steps.send(Step::Case(case.take())).or_fail()?;
         let rules = overridden(language, table)?;
         let parsers = Parsers::new(SettingsRepo::parsers());
-        let spans = parsers.spans(&FilePath::from(path.as_ref()), text, &rules.syntax);
+        let spans = Parsing::spans(
+            &parsers,
+            &FilePath::from(path.as_ref()),
+            text,
+            &rules.syntax,
+        );
         named(parsers.failure(), Some(language))?;
         spans_ok(text, &spans)?;
         Ok(())

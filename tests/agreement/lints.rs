@@ -1,8 +1,8 @@
 use core::fmt::Write as _;
 
 use jargonlint::{
-    FilePath, Lint, Parsers, Set, SettingsRepo, Span, SpanKind, Str, StrBuf, SyllableRepo, Syntax,
-    Tokenization,
+    FilePath, Lint, Parsers, Parsing, Set, SettingsRepo, Span, SpanKind, Str, StrBuf, SyllableRepo,
+    Syntax, Tokenization,
 };
 
 use super::{Divergence, Divergences, Miss};
@@ -25,7 +25,7 @@ pub fn kind(name: &str) -> Option<Option<SpanKind>> {
 }
 
 pub fn language<'lint>(lint: &'lint Lint, path: &str, text: &str) -> Option<&'lint str> {
-    Parsers::language(&FilePath::from(path), text, &lint.rules.syntax)
+    Parsing::language(&FilePath::from(path), text, &lint.rules.syntax)
 }
 
 pub fn lint() -> Option<Lint> {
@@ -101,8 +101,11 @@ pub fn word_kinds<'text>(
     path: &str,
     text: &'text str,
 ) -> Vec<(usize, &'text str, Option<SpanKind>)> {
-    let spans = lint
-        .parsers
-        .spans(&FilePath::from(path), text, &lint.rules.syntax);
+    let spans = Parsing::spans(
+        &lint.parsers,
+        &FilePath::from(path),
+        text,
+        &lint.rules.syntax,
+    );
     span_words(lint, text, &spans)
 }

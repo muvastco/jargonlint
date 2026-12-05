@@ -2,7 +2,7 @@ use std::fs;
 use std::path::Path;
 
 use googletest::prelude::*;
-use jargonlint::{AppError, Lexeme, Lexer, SettingsRepo, Str};
+use jargonlint::{AppError, Deserialization, Lexeme, Lexer, Parsing, SettingsRepo, Str};
 
 fn demo() -> Result<Lexer> {
     load("demo")?.or_fail()
@@ -11,8 +11,7 @@ fn demo() -> Result<Lexer> {
 fn lexemes(text: &str) -> Result<Vec<(Str, Str)>> {
     let lexer = demo()?;
     let rules = SettingsRepo::rules().or_fail()?;
-    lexer
-        .lex(text, &rules.syntax)
+    Parsing::lex(&lexer, text, &rules.syntax)
         .into_iter()
         .map(|lexeme| {
             let (start, end, label) = match lexeme {
@@ -35,7 +34,7 @@ fn lexemes(text: &str) -> Result<Vec<(Str, Str)>> {
 
 fn load(name: &str) -> Result<AppError<Lexer>> {
     let base = SettingsRepo::rules().or_fail()?.syntax.parser.or_fail()?;
-    Ok(Lexer::new(name, &[&base, &source(name)?]))
+    Ok(Deserialization::lexer(name, &[&base, &source(name)?]))
 }
 
 fn pair(text: &str, label: &str) -> (Str, Str) {

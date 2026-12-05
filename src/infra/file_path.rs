@@ -1,7 +1,8 @@
 use core::fmt::{self, Display, Formatter};
+use std::ffi::OsStr;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufWriter, Read as _, Write as _};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::infra::{Cause, Log};
 use crate::models::{AppError, RunError, Source, Str};
@@ -10,6 +11,10 @@ use crate::models::{AppError, RunError, Source, Str};
 pub struct FilePath(pub PathBuf);
 
 impl FilePath {
+    pub fn base(path: &str) -> Option<&str> {
+        Path::new(path).file_name().and_then(OsStr::to_str)
+    }
+
     pub(crate) fn create(self, text: &str) -> AppError<Self> {
         let open = OpenOptions::new()
             .write(true)
@@ -46,6 +51,14 @@ impl FilePath {
     pub fn ends_in(&self, ends: &[Str]) -> bool {
         let path = self.0.as_os_str().as_encoded_bytes();
         ends.iter().any(|end| path.ends_with(end.as_bytes()))
+    }
+
+    pub fn extension(&self) -> Option<&str> {
+        self.0.extension().and_then(OsStr::to_str)
+    }
+
+    pub fn name(&self) -> Option<&str> {
+        self.0.file_name().and_then(OsStr::to_str)
     }
 
     pub(crate) fn read(self) -> AppError<Source> {

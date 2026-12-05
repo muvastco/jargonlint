@@ -1,7 +1,9 @@
 use std::collections::BTreeSet;
 
 use googletest::prelude::*;
-use jargonlint::{Deserialization, FilePath, Parsers, SettingsRepo, Source, SpanKind, Str, StrBuf};
+use jargonlint::{
+    Deserialization, FilePath, Parsers, Parsing, SettingsRepo, Source, SpanKind, Str, StrBuf,
+};
 
 const PICKS: [(&str, &str); 41] = [
     ("dir/.Rprofile", "r"),
@@ -63,17 +65,21 @@ fn spans(path: &str, text: &str) -> Result<Vec<(SpanKind, Str)>> {
         },
     )
     .or_fail()?;
-    Parsers::new(SettingsRepo::parsers())
-        .spans(&FilePath::from(path), text, &config.rules.syntax)
-        .into_iter()
-        .filter(|span| span.kind != SpanKind::Skip)
-        .map(|span| {
-            Ok((
-                span.kind,
-                Str::from(text.get(span.start..span.end).or_fail()?),
-            ))
-        })
-        .collect()
+    Parsing::spans(
+        &Parsers::new(SettingsRepo::parsers()),
+        &FilePath::from(path),
+        text,
+        &config.rules.syntax,
+    )
+    .into_iter()
+    .filter(|span| span.kind != SpanKind::Skip)
+    .map(|span| {
+        Ok((
+            span.kind,
+            Str::from(text.get(span.start..span.end).or_fail()?),
+        ))
+    })
+    .collect()
 }
 
 #[gtest]
@@ -119,7 +125,7 @@ fn code_blocks_use_the_parser_their_tag_names() -> Result<()> {
 fn an_unknown_end_uses_the_text_parser() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     verify_that!(
-        Parsers::language(&FilePath::from("a.unknown"), "", &rules.syntax),
+        Parsing::language(&FilePath::from("a.unknown"), "", &rules.syntax),
         some(eq("text"))
     )
 }
@@ -132,7 +138,7 @@ fn each_file_picks_its_parser() -> Result<()> {
         .map(|&(path, _parser)| {
             (
                 path,
-                Parsers::language(&FilePath::from(path), "", &rules.syntax),
+                Parsing::language(&FilePath::from(path), "", &rules.syntax),
             )
         })
         .collect();
@@ -165,7 +171,7 @@ fn clashing_ends_sniff_the_text() -> Result<()> {
     ];
     let picked: Vec<Option<&str>> = cases
         .iter()
-        .map(|&(path, text, _parser)| Parsers::language(&FilePath::from(path), text, &rules.syntax))
+        .map(|&(path, text, _parser)| Parsing::language(&FilePath::from(path), text, &rules.syntax))
         .collect();
     let want: Vec<Option<&str>> = cases.iter().map(|&(_path, _text, parser)| parser).collect();
     verify_that!(picked, eq(&want))
@@ -230,7 +236,7 @@ fn each_fixture_has_each_zork_in_a_span() -> Result<()> {
     for entry in fs::read_dir("tests/fixtures/syntax").or_fail()? {
         let path = entry.or_fail()?.path();
         let name = path.to_str().or_fail()?;
-        let parsed = Parsers::language(&FilePath::from(name), "", &rules.syntax) != Some(plain);
+        let parsed = Parsing::language(&FilePath::from(name), "", &rules.syntax) != Some(plain);
         let text = Str::from_utf8(fs::read(&path).or_fail()?).or_fail()?;
         let parts = spans(name, &text)?;
         let found: usize = parts
@@ -257,7 +263,7 @@ fn detection_ignores_case() -> Result<()> {
             .flat_map(char::to_uppercase)
             .for_each(|ch| upper.push(ch));
         let [lower, upper] = [path_for(key), path_for(&upper.take())]
-            .map(|path| Parsers::language(&FilePath::from(path.as_ref()), "", &rules.syntax));
+            .map(|path| Parsing::language(&FilePath::from(path.as_ref()), "", &rules.syntax));
         if lower != upper {
             failed.push(Str::from(key.as_ref()));
         }

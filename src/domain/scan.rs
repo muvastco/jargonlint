@@ -1,8 +1,4 @@
-use core::num::NonZeroUsize;
-
-use crate::infra::lexeme::Lexeme;
-use crate::infra::lexer::Lexer;
-use crate::models::{Pattern, Region, Str, StrBuf, SyntaxRules};
+use crate::models::{Lexeme, Lexer, Pattern, Region, Str, StrBuf, SyntaxRules};
 
 #[derive(Debug)]
 pub(crate) struct Scan<'run> {
@@ -35,7 +31,7 @@ impl<'run> Scan<'run> {
             if let Some(interpolate) = &region.interpolate
                 && let Some((_open, close)) = &self.lexer.braces
                 && rest.starts_with(interpolate.as_ref())
-                && let Some(depth) = self.nesting.checked_sub(NonZeroUsize::MIN.get())
+                && let Some(depth) = self.nesting.checked_sub(usize::from(true))
             {
                 let inner = at + interpolate.len();
                 let used = self.nested(depth, inner);
@@ -55,7 +51,7 @@ impl<'run> Scan<'run> {
             if let Some(close) = closer
                 && rest.starts_with(close)
             {
-                match nested.checked_sub(NonZeroUsize::MIN.get()) {
+                match nested.checked_sub(usize::from(true)) {
                     Some(lower) => nested = lower,
                     None => return Some((at, at + close.len())),
                 }
@@ -63,7 +59,7 @@ impl<'run> Scan<'run> {
                 continue;
             }
             if region.nest && self.opens_at(region, at, &mut next_open) {
-                nested += NonZeroUsize::MIN.get();
+                nested += usize::from(true);
                 at = region
                     .open
                     .find_at(self.text, at)
@@ -101,11 +97,11 @@ impl<'run> Scan<'run> {
                 rest.starts_with(close.as_ref()),
                 rest.starts_with(open.as_ref()),
             ) {
-                (true, _) => match level.checked_sub(NonZeroUsize::MIN.get()) {
+                (true, _) => match level.checked_sub(usize::from(true)) {
                     Some(lower) => *level = lower,
                     None => return Some(at),
                 },
-                (false, true) => *level += NonZeroUsize::MIN.get(),
+                (false, true) => *level += usize::from(true),
                 (false, false) => {}
             }
             at = self.next_char(at);
@@ -176,7 +172,7 @@ impl<'run> Scan<'run> {
         for (&token, group) in region
             .groups
             .iter()
-            .zip(groups.iter().skip(NonZeroUsize::MIN.get()))
+            .zip(groups.iter().skip(usize::from(true)))
         {
             if let Some((from, to)) = *group {
                 self.emit(from, to, Some(token));
@@ -275,7 +271,7 @@ impl<'run> Scan<'run> {
     fn nested(&mut self, depth: usize, from: usize) -> usize {
         self.nesting = depth;
         let used = self.lex(from, true);
-        self.nesting = depth + NonZeroUsize::MIN.get();
+        self.nesting = depth + usize::from(true);
         used
     }
 
@@ -299,7 +295,7 @@ impl<'run> Scan<'run> {
             .text
             .get(at..)
             .and_then(|rest| rest.chars().next())
-            .map_or(NonZeroUsize::MIN.get(), char::len_utf8)
+            .map_or_else(|| usize::from(true), char::len_utf8)
     }
 
     fn opens_at(&self, region: &Region, at: usize, next_open: &mut Option<usize>) -> bool {
@@ -332,7 +328,7 @@ impl<'run> Scan<'run> {
         };
         if let Some(words) = region.words
             && let Some((_open, close)) = &self.lexer.braces
-            && let Some(depth) = self.nesting.checked_sub(NonZeroUsize::MIN.get())
+            && let Some(depth) = self.nesting.checked_sub(usize::from(true))
         {
             let until =
                 (!region.close.is_empty()).then(|| (closer.take(), region.escape.as_deref()));
@@ -340,7 +336,7 @@ impl<'run> Scan<'run> {
             let outer_gap = self.gap.replace(words);
             let outer_stop = until.map(|until| self.stop.replace(until));
             let from = groups
-                .get(region.groups.len() + NonZeroUsize::MIN.get())
+                .get(region.groups.len() + usize::from(true))
                 .copied()
                 .flatten()
                 .map_or(open_end, |(from, _to)| from);
@@ -375,7 +371,7 @@ impl<'run> Scan<'run> {
         } else if region.close.is_empty() {
             let last = groups
                 .iter()
-                .skip(NonZeroUsize::MIN.get())
+                .skip(usize::from(true))
                 .flatten()
                 .map(|&(_from, to)| to)
                 .max()
@@ -388,7 +384,7 @@ impl<'run> Scan<'run> {
                 None => return open_end,
             }
         };
-        let (fill_start, fill_end) = match groups.get(NonZeroUsize::MIN.get()) {
+        let (fill_start, fill_end) = match groups.get(usize::from(true)) {
             Some(&Some(group)) if region.close.is_empty() && !region.indent => group,
             Some(_) | None => (start, end),
         };

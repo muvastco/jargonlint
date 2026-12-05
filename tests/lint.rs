@@ -4,8 +4,8 @@ use core::fmt::Write as _;
 use googletest::prelude::*;
 use jargonlint::{
     Config, ConfigCheck, Deserialization, FileHits, FilePath, Format, GradeRules, Hit, Lint, Num,
-    Parsers, Problem, ReadingLevel, Report, Rules, RunError, Set, SettingsRepo, Source, Str,
-    StrBuf, SyllableRepo, Tokenization, Traversal, UseKind,
+    Parsers, Parsing, Problem, ReadingLevel, Report, Rules, RunError, Set, SettingsRepo, Source,
+    Str, StrBuf, SyllableRepo, Tokenization, Traversal, UseKind,
 };
 
 fn config(text: &str) -> jargonlint::AppError<Config> {
@@ -37,9 +37,12 @@ fn lint(grade_rules: Option<GradeRules>, symbols: Set<char>, words: Set<Str>) ->
 
 fn md_sentences(text: &str) -> Result<Vec<(usize, Str)>> {
     let lint = lint(None, Set::new(), Set::new())?;
-    let spans = lint
-        .parsers
-        .spans(&FilePath::from("a.md"), text, &lint.rules.syntax);
+    let spans = Parsing::spans(
+        &lint.parsers,
+        &FilePath::from("a.md"),
+        text,
+        &lint.rules.syntax,
+    );
     Ok(lint
         .graded(text, &spans)
         .into_iter()

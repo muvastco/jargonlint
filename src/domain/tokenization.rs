@@ -1,5 +1,3 @@
-use core::{iter, mem};
-
 use crate::models::{Paragraph, Pattern, Sentence, Str, StrBuf, TextRules};
 
 #[derive(Debug)]
@@ -56,7 +54,7 @@ impl Tokenization {
 fn case_pieces(token: &str) -> impl Iterator<Item = (usize, &str)> {
     let mut rest = token;
     let mut col = usize::MIN;
-    iter::from_fn(move || {
+    (usize::MIN..).map_while(move |_step| {
         if rest.is_empty() {
             return None;
         }
@@ -88,8 +86,8 @@ fn case_pieces(token: &str) -> impl Iterator<Item = (usize, &str)> {
 fn flush(lines: &mut Vec<(usize, Str)>, found: &mut Vec<Paragraph>, rules: &TextRules) {
     if !lines.is_empty() {
         found.push(Paragraph(
-            mem::take(lines)
-                .into_iter()
+            lines
+                .drain(..)
                 .map(|(line, text)| (line, one_line(&text, rules)))
                 .collect(),
         ));

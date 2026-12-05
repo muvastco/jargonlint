@@ -6,7 +6,7 @@ use std::fs;
 use std::path::Path;
 
 use googletest::prelude::*;
-use jargonlint::{Lexeme, Parsers, Rules, SettingsRepo, Str, StrBuf};
+use jargonlint::{Lexeme, Parsers, Parsing, Rules, SettingsRepo, Str, StrBuf};
 use regex::Regex;
 use toml::{Table, Value};
 
@@ -29,7 +29,7 @@ fn render(language: &str, rules: &Rules, parsers: &Parsers) -> Result<(StrBuf, S
         .or_fail()?;
     let text = Str::from_utf8(fs::read(input).or_fail()?).or_fail()?;
     let mut out = StrBuf::new();
-    for lexeme in lexer.lex(&text, &rules.syntax) {
+    for lexeme in Parsing::lex(lexer, &text, &rules.syntax) {
         let (start, end, label) = match lexeme {
             Lexeme::Token { start, end, index } => (
                 start,

@@ -1,7 +1,7 @@
-use crate::domain::ReadingLevel;
+use crate::domain::{Parsing, ReadingLevel, Tokenization};
 use crate::models::{
     Dictionary, FileHits, FilePath, GradeRules, Hit, Num, Parsers, Problem, Rules, Sentence, Set,
-    Span, SpanKind, Str, StrBuf, Syntax, Tally, Tokenization, UseKind,
+    Span, SpanKind, Str, StrBuf, Syntax, Tally, UseKind,
 };
 
 #[derive(Debug)]
@@ -21,7 +21,7 @@ pub struct Lint {
 impl Lint {
     pub fn check(&self, path: FilePath, text: &str) -> FileHits<'_> {
         let rules = &self.rules.text;
-        let spans = self.parsers.spans(&path, text, &self.rules.syntax);
+        let spans = Parsing::spans(&self.parsers, &path, text, &self.rules.syntax);
         let mut hits = Vec::new();
         let mut lower = StrBuf::new();
         let (mut word_spans, mut symbol_spans) = (spans.as_slice(), spans.as_slice());
@@ -71,7 +71,7 @@ impl Lint {
         Apply: FnMut(usize, usize, &str, UseKind),
     {
         let rules = &self.rules.text;
-        let spans = self.parsers.spans(path, text, &self.rules.syntax);
+        let spans = Parsing::spans(&self.parsers, path, text, &self.rules.syntax);
         let mut rest = spans.as_slice();
         let mut lower = StrBuf::new();
         for (line, number) in text.lines().zip(rules.first_line..) {

@@ -1,5 +1,6 @@
 mod grade_rules;
 mod hit;
+mod lexer;
 mod paragraph;
 mod region;
 mod sentence;
@@ -8,6 +9,7 @@ mod span;
 
 pub use grade_rules::GradeRules;
 pub use hit::Hit;
+pub use lexer::Lexer;
 pub use paragraph::Paragraph;
 pub use region::Region;
 pub use sentence::Sentence;

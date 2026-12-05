@@ -1,4 +1,4 @@
-use crate::domain::Lint;
+use crate::domain::{Lint, Parsing};
 use crate::infra::{
     ConfigCheck, Deserialization, FileList, LintResponse, Log, Parallelism, Report,
 };
@@ -191,7 +191,13 @@ fn run(
     let paths = walk(input, &config)?;
     let failed = config.rules.exit_failed;
     let lint = build(config)?;
-    lint.parsers.fetch_all(&paths, &lint.rules.syntax);
+    lint.parsers.fetch_all(
+        paths
+            .iter()
+            .filter_map(|path| Parsing::language(path, <&str>::default(), &lint.rules.syntax))
+            .collect(),
+        &lint.rules.syntax,
+    );
     let checked = Parallelism::map(paths, |path| {
         FileRepo::read(path).map(|source| lint.check(source.path, &source.text))
     });
