@@ -3,6 +3,14 @@ use std::collections::BTreeSet;
 use googletest::prelude::*;
 use jargonlint::{Deserialization, FilePath, Parsers, SettingsRepo, Source, SpanKind, Str, StrBuf};
 
+const PICKS: [(&str, &str); 5] = [
+    ("dir/BUILD", "starlark"),
+    ("dir/meson.build", "meson"),
+    ("dir/meson.options", "meson"),
+    ("dir/meson_options.txt", "meson"),
+    ("dir/notes.txt", "text"),
+];
+
 fn path_for(extension: &str) -> Str {
     let mut path = StrBuf::new();
     path.push_str("dir/file.");
@@ -46,6 +54,25 @@ fn an_unknown_end_uses_the_text_parser() -> Result<()> {
         Parsers::language(&FilePath::from("a.unknown"), &[], &rules.syntax),
         some(eq("text"))
     )
+}
+
+#[gtest]
+fn each_file_picks_its_parser() -> Result<()> {
+    let rules = SettingsRepo::rules().or_fail()?;
+    let picked: Vec<(&str, Option<&str>)> = PICKS
+        .iter()
+        .map(|&(path, _parser)| {
+            (
+                path,
+                Parsers::language(&FilePath::from(path), &[], &rules.syntax),
+            )
+        })
+        .collect();
+    let want: Vec<(&str, Option<&str>)> = PICKS
+        .iter()
+        .map(|&(path, parser)| (path, Some(parser)))
+        .collect();
+    verify_that!(picked, eq(&want))
 }
 
 #[gtest]
