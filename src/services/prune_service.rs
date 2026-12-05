@@ -101,6 +101,7 @@ fn run(
             (false, false) => {}
         }
     }
+    lint.parsers.failure()?;
     ConsoleRepo::tally(FilePath::from(lint.rules.files.stdout.as_ref()), &tally)?;
     let drop = tally.matching(filter, &outside, &lint.rules.prune, |word| {
         ReadingLevel::syllables(word, lint.dictionary, &lint.rules.syllables)
