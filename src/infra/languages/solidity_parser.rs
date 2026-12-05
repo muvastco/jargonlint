@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{SolidityToken, SpanKind, SyntaxRules};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct SolidityParser {
@@ -8,22 +8,6 @@ pub struct SolidityParser {
 }
 
 impl SolidityParser {
-    pub const TOKENS: &[SolidityToken] = &[
-        SolidityToken::Comment,
-        SolidityToken::Identifier,
-        SolidityToken::Keyword,
-        SolidityToken::Quoted,
-    ];
-
-    const fn kind(token: SolidityToken) -> Option<SpanKind> {
-        match token {
-            SolidityToken::Comment => Some(SpanKind::Comment),
-            SolidityToken::Identifier => Some(SpanKind::Name),
-            SolidityToken::Quoted => Some(SpanKind::Quoted),
-            SolidityToken::Keyword => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/solidity.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -43,13 +27,10 @@ impl OwnParser for SolidityParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }

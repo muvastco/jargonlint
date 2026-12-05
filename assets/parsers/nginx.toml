@@ -1,4 +1,4 @@
-tokens = ["Comment", "Directive", "Identifier", "Keyword", "Number", "Quoted", "Variable"]
+tokens = { Comment = "comment", Directive = "name", Identifier = "string", Keyword = "none", Number = "none", Quoted = "string", Variable = "name" }
 identifier = "Identifier"
 keyword = "Keyword"
 word = '[\p{XID_Start}_][\p{XID_Continue}-]*'

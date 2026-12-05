@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{SpanKind, SyntaxRules, YuriToken};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct YuriParser {
@@ -8,20 +8,6 @@ pub struct YuriParser {
 }
 
 impl YuriParser {
-    pub const TOKENS: &[YuriToken] = &[
-        YuriToken::Comment,
-        YuriToken::Identifier,
-        YuriToken::Keyword,
-    ];
-
-    const fn kind(token: YuriToken) -> Option<SpanKind> {
-        match token {
-            YuriToken::Comment => Some(SpanKind::Comment),
-            YuriToken::Identifier => Some(SpanKind::Name),
-            YuriToken::Keyword => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/yuri.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -41,13 +27,10 @@ impl OwnParser for YuriParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }

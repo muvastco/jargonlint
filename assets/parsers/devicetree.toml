@@ -1,4 +1,4 @@
-tokens = ["Comment", "Fixed", "Identifier", "Keyword", "Name", "Quoted"]
+tokens = { Comment = "comment", Fixed = "none", Identifier = "name", Keyword = "none", Name = "name", Quoted = "string" }
 identifier = "Identifier"
 keyword = "Keyword"
 word = '[A-Za-z_][\w-]*'

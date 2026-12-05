@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{JqToken, SpanKind, SyntaxRules};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct JqParser {
@@ -8,22 +8,6 @@ pub struct JqParser {
 }
 
 impl JqParser {
-    pub const TOKENS: &[JqToken] = &[
-        JqToken::Comment,
-        JqToken::Identifier,
-        JqToken::Keyword,
-        JqToken::Quoted,
-    ];
-
-    const fn kind(token: JqToken) -> Option<SpanKind> {
-        match token {
-            JqToken::Comment => Some(SpanKind::Comment),
-            JqToken::Identifier => Some(SpanKind::Name),
-            JqToken::Quoted => Some(SpanKind::Quoted),
-            JqToken::Keyword => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/jq.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -43,13 +27,10 @@ impl OwnParser for JqParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }

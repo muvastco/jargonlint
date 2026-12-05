@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{JsonToken, SpanKind, SyntaxRules};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct JsonParser {
@@ -8,24 +8,6 @@ pub struct JsonParser {
 }
 
 impl JsonParser {
-    pub const TOKENS: &[JsonToken] = &[
-        JsonToken::Comment,
-        JsonToken::Identifier,
-        JsonToken::Key,
-        JsonToken::Keyword,
-        JsonToken::Number,
-        JsonToken::Quoted,
-    ];
-
-    const fn kind(token: JsonToken) -> Option<SpanKind> {
-        match token {
-            JsonToken::Comment => Some(SpanKind::Comment),
-            JsonToken::Key => Some(SpanKind::Name),
-            JsonToken::Quoted => Some(SpanKind::Quoted),
-            JsonToken::Identifier | JsonToken::Keyword | JsonToken::Number => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/json.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -45,13 +27,10 @@ impl OwnParser for JsonParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }

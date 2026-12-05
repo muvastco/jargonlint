@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{PythonToken, SpanKind, SyntaxRules};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct PythonParser {
@@ -8,22 +8,6 @@ pub struct PythonParser {
 }
 
 impl PythonParser {
-    pub const TOKENS: &[PythonToken] = &[
-        PythonToken::Comment,
-        PythonToken::Identifier,
-        PythonToken::Keyword,
-        PythonToken::Quoted,
-    ];
-
-    const fn kind(token: PythonToken) -> Option<SpanKind> {
-        match token {
-            PythonToken::Comment => Some(SpanKind::Comment),
-            PythonToken::Identifier => Some(SpanKind::Name),
-            PythonToken::Quoted => Some(SpanKind::Quoted),
-            PythonToken::Keyword => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/python.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -43,13 +27,10 @@ impl OwnParser for PythonParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }

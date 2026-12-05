@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{AwkToken, SpanKind, SyntaxRules};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct AwkParser {
@@ -8,22 +8,6 @@ pub struct AwkParser {
 }
 
 impl AwkParser {
-    pub const TOKENS: &[AwkToken] = &[
-        AwkToken::Comment,
-        AwkToken::Identifier,
-        AwkToken::Keyword,
-        AwkToken::Quoted,
-    ];
-
-    const fn kind(token: AwkToken) -> Option<SpanKind> {
-        match token {
-            AwkToken::Comment => Some(SpanKind::Comment),
-            AwkToken::Identifier => Some(SpanKind::Name),
-            AwkToken::Quoted => Some(SpanKind::Quoted),
-            AwkToken::Keyword => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/awk.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -43,13 +27,10 @@ impl OwnParser for AwkParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }

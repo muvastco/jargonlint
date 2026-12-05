@@ -11,6 +11,7 @@ pub struct Lexer {
     pub identifier: usize,
     pub keyword: usize,
     pub keywords: Set<Str>,
+    pub kinds: Vec<Option<SpanKind>>,
     pub member: Option<Str>,
     pub regions: Vec<Region>,
     pub require: Option<Pattern>,
@@ -23,18 +24,14 @@ impl Lexer {
         Scan::new(self, text, rules).run()
     }
 
-    pub(crate) fn marks<Kind>(
+    pub(crate) fn marks(
         &self,
         parsers: &Parsers,
         text: &str,
         rules: &SyntaxRules,
         marks: &mut [Option<SpanKind>],
         depth: usize,
-        kind: Kind,
-    ) -> Option<()>
-    where
-        Kind: Fn(usize) -> Option<SpanKind>,
-    {
+    ) -> Option<()> {
         if let Some(require) = &self.require
             && require.find_at(text, usize::MIN).is_none()
         {
@@ -44,7 +41,7 @@ impl Lexer {
             match lexeme {
                 Lexeme::Token { start, end, index } => {
                     if let Some(bytes) = marks.get_mut(start..end) {
-                        bytes.fill(kind(index));
+                        bytes.fill(self.kinds.get(index).copied().flatten());
                     }
                 }
                 Lexeme::Embed {

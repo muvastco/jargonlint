@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{SpanKind, SyntaxRules, TsxToken};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct TsxParser {
@@ -8,23 +8,6 @@ pub struct TsxParser {
 }
 
 impl TsxParser {
-    pub const TOKENS: &[TsxToken] = &[
-        TsxToken::Attribute,
-        TsxToken::Comment,
-        TsxToken::Identifier,
-        TsxToken::Keyword,
-        TsxToken::Quoted,
-    ];
-
-    const fn kind(token: TsxToken) -> Option<SpanKind> {
-        match token {
-            TsxToken::Attribute | TsxToken::Identifier => Some(SpanKind::Name),
-            TsxToken::Comment => Some(SpanKind::Comment),
-            TsxToken::Quoted => Some(SpanKind::Quoted),
-            TsxToken::Keyword => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/tsx.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -44,13 +27,10 @@ impl OwnParser for TsxParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }

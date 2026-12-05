@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{SpanKind, SyntaxRules, YamlToken};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct YamlParser {
@@ -8,24 +8,6 @@ pub struct YamlParser {
 }
 
 impl YamlParser {
-    pub const TOKENS: &[YamlToken] = &[
-        YamlToken::Comment,
-        YamlToken::Identifier,
-        YamlToken::Key,
-        YamlToken::Keyword,
-        YamlToken::Label,
-        YamlToken::Quoted,
-    ];
-
-    const fn kind(token: YamlToken) -> Option<SpanKind> {
-        match token {
-            YamlToken::Comment => Some(SpanKind::Comment),
-            YamlToken::Identifier | YamlToken::Quoted => Some(SpanKind::Quoted),
-            YamlToken::Key | YamlToken::Label => Some(SpanKind::Name),
-            YamlToken::Keyword => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/yaml.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -45,13 +27,10 @@ impl OwnParser for YamlParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }

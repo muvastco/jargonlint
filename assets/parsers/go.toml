@@ -1,4 +1,4 @@
-tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+tokens = { Comment = "comment", Identifier = "name", Keyword = "none", Quoted = "string" }
 identifier = "Identifier"
 keyword = "Keyword"
 keywords = ["break", "case", "chan", "const", "continue", "default", "defer", "else", "fallthrough", "false", "for", "func", "go", "goto", "if", "import", "interface", "iota", "map", "nil", "package", "range", "return", "select", "struct", "switch", "true", "type", "var"]

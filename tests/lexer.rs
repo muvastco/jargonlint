@@ -4,15 +4,6 @@ use std::path::Path;
 use googletest::prelude::*;
 use jargonlint::{Lexeme, Lexer, SettingsRepo, Str};
 
-const TOKENS: [&str; 6] = [
-    "keyword",
-    "identifier",
-    "comment",
-    "string",
-    "raw",
-    "number",
-];
-
 fn demo() -> Result<Lexer> {
     Lexer::new(&source("demo")?).or_fail()
 }
@@ -25,7 +16,9 @@ fn lexemes(text: &str) -> Result<Vec<(Str, Str)>> {
         .into_iter()
         .map(|lexeme| {
             let (start, end, label) = match lexeme {
-                Lexeme::Token { start, end, index } => (start, end, *TOKENS.get(index).or_fail()?),
+                Lexeme::Token { start, end, index } => {
+                    (start, end, lexer.tokens.get(index).or_fail()?.as_ref())
+                }
                 Lexeme::Embed {
                     start,
                     end,

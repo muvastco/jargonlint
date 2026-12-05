@@ -1,4 +1,4 @@
-tokens = ["Command", "Comment", "Host", "Identifier", "Keyword", "Parameter"]
+tokens = { Command = "name", Comment = "comment", Host = "name", Identifier = "string", Keyword = "none", Parameter = "none" }
 identifier = "Identifier"
 keyword = "Keyword"
 keywords = ["accept-new", "always", "any", "ask", "auto", "autoask", "default", "ethernet", "force", "host-bound", "md5", "no", "none", "off", "point-to-point", "sha256", "subsystem", "unbound", "yes", "Yes", "No", "YES", "NO", "error", "info", "verbose", "debug", "quiet", "fatal", "inet", "inet6", "af11", "af12", "af13", "af21", "af22", "af23", "af31", "af32", "af33", "af41", "af42", "af43", "cs0", "cs1", "cs2", "cs3", "cs4", "cs5", "cs6", "cs7", "ef", "le", "lowdelay", "throughput", "reliability", "QUIET", "FATAL", "ERROR", "INFO", "VERBOSE", "DEBUG", "DEBUG1", "DEBUG2", "DEBUG3", "DAEMON", "USER", "AUTH", "LOCAL0", "LOCAL1", "LOCAL2", "LOCAL3", "LOCAL4", "LOCAL5", "LOCAL6", "LOCAL7", "gssapi-with-mic", "hostbased", "publickey", "keyboard-interactive", "password"]

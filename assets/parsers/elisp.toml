@@ -1,4 +1,4 @@
-tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+tokens = { Comment = "comment", Identifier = "name", Keyword = "none", Quoted = "string" }
 identifier = "Identifier"
 keyword = "Keyword"
 word = '[^\s()\[\]"\x27;`,\x23?][^\s()\[\]"\x27;`,]*'

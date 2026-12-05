@@ -1,4 +1,4 @@
-tokens = ["Identifier", "Keyword", "Name"]
+tokens = { Identifier = "name", Keyword = "none", Name = "name" }
 identifier = "Identifier"
 keyword = "Keyword"
 word = '[A-Za-z_$][\w$]*'

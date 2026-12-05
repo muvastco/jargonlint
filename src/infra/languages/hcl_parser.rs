@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{HclToken, SpanKind, SyntaxRules};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct HclParser {
@@ -8,22 +8,6 @@ pub struct HclParser {
 }
 
 impl HclParser {
-    pub const TOKENS: &[HclToken] = &[
-        HclToken::Comment,
-        HclToken::Identifier,
-        HclToken::Keyword,
-        HclToken::Quoted,
-    ];
-
-    const fn kind(token: HclToken) -> Option<SpanKind> {
-        match token {
-            HclToken::Comment => Some(SpanKind::Comment),
-            HclToken::Identifier => Some(SpanKind::Name),
-            HclToken::Quoted => Some(SpanKind::Quoted),
-            HclToken::Keyword => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/hcl.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -43,13 +27,10 @@ impl OwnParser for HclParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }

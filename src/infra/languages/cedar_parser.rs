@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{CedarToken, SpanKind, SyntaxRules};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct CedarParser {
@@ -8,22 +8,6 @@ pub struct CedarParser {
 }
 
 impl CedarParser {
-    pub const TOKENS: &[CedarToken] = &[
-        CedarToken::Comment,
-        CedarToken::Identifier,
-        CedarToken::Keyword,
-        CedarToken::Quoted,
-    ];
-
-    const fn kind(token: CedarToken) -> Option<SpanKind> {
-        match token {
-            CedarToken::Comment => Some(SpanKind::Comment),
-            CedarToken::Identifier => Some(SpanKind::Name),
-            CedarToken::Quoted => Some(SpanKind::Quoted),
-            CedarToken::Keyword => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/cedar.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -43,13 +27,10 @@ impl OwnParser for CedarParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }

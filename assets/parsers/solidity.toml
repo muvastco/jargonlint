@@ -1,4 +1,4 @@
-tokens = ["Comment", "Identifier", "Keyword", "Quoted"]
+tokens = { Comment = "comment", Identifier = "name", Keyword = "none", Quoted = "string" }
 identifier = "Identifier"
 keyword = "Keyword"
 keywords = ["abstract", "anonymous", "as", "assembly", "break", "calldata", "case", "catch", "constant", "continue", "contract", "default", "delete", "do", "else", "emit", "enum", "event", "external", "false", "for", "function", "global", "hex", "if", "immutable", "import", "indexed", "interface", "internal", "is", "layout", "leave", "let", "library", "memory", "modifier", "new", "override", "payable", "pragma", "private", "public", "pure", "return", "returns", "revert", "solidity", "storage", "struct", "switch", "throw", "transient", "true", "try", "type", "unicode", "using", "view", "virtual", "while"]

@@ -1,4 +1,4 @@
-tokens = ["Comment", "Escape", "Identifier", "Keyword", "Name"]
+tokens = { Comment = "comment", Escape = "none", Identifier = "string", Keyword = "none", Name = "name" }
 identifier = "Identifier"
 keyword = "Keyword"
 regions = [

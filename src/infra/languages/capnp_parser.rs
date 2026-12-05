@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{CapnpToken, SpanKind, SyntaxRules};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct CapnpParser {
@@ -8,22 +8,6 @@ pub struct CapnpParser {
 }
 
 impl CapnpParser {
-    pub const TOKENS: &[CapnpToken] = &[
-        CapnpToken::Comment,
-        CapnpToken::Identifier,
-        CapnpToken::Keyword,
-        CapnpToken::Quoted,
-    ];
-
-    const fn kind(token: CapnpToken) -> Option<SpanKind> {
-        match token {
-            CapnpToken::Comment => Some(SpanKind::Comment),
-            CapnpToken::Identifier => Some(SpanKind::Name),
-            CapnpToken::Quoted => Some(SpanKind::Quoted),
-            CapnpToken::Keyword => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/capnp.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -43,13 +27,10 @@ impl OwnParser for CapnpParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }

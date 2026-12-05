@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{GroovyToken, SpanKind, SyntaxRules};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct GroovyParser {
@@ -8,22 +8,6 @@ pub struct GroovyParser {
 }
 
 impl GroovyParser {
-    pub const TOKENS: &[GroovyToken] = &[
-        GroovyToken::Comment,
-        GroovyToken::Identifier,
-        GroovyToken::Keyword,
-        GroovyToken::Quoted,
-    ];
-
-    const fn kind(token: GroovyToken) -> Option<SpanKind> {
-        match token {
-            GroovyToken::Comment => Some(SpanKind::Comment),
-            GroovyToken::Identifier => Some(SpanKind::Name),
-            GroovyToken::Quoted => Some(SpanKind::Quoted),
-            GroovyToken::Keyword => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/groovy.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -43,13 +27,10 @@ impl OwnParser for GroovyParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }

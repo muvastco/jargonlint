@@ -59,6 +59,7 @@ mod syntax_schema;
 mod tally;
 mod text_check;
 mod text_rules_schema;
+mod token_kind_schema;
 mod tokenization;
 mod traversal;
 mod use_kind;

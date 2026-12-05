@@ -1,4 +1,4 @@
-tokens = ["Comment", "Identifier", "Keyword", "Quoted", "Text"]
+tokens = { Comment = "comment", Identifier = "name", Keyword = "none", Quoted = "string", Text = "text" }
 identifier = "Keyword"
 keyword = "Keyword"
 keywords = []

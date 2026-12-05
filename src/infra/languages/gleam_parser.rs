@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{GleamToken, SpanKind, SyntaxRules};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct GleamParser {
@@ -8,22 +8,6 @@ pub struct GleamParser {
 }
 
 impl GleamParser {
-    pub const TOKENS: &[GleamToken] = &[
-        GleamToken::Comment,
-        GleamToken::Identifier,
-        GleamToken::Keyword,
-        GleamToken::Quoted,
-    ];
-
-    const fn kind(token: GleamToken) -> Option<SpanKind> {
-        match token {
-            GleamToken::Comment => Some(SpanKind::Comment),
-            GleamToken::Identifier => Some(SpanKind::Name),
-            GleamToken::Quoted => Some(SpanKind::Quoted),
-            GleamToken::Keyword => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/gleam.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -43,13 +27,10 @@ impl OwnParser for GleamParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }

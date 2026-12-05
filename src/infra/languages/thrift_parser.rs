@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{SpanKind, SyntaxRules, ThriftToken};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct ThriftParser {
@@ -8,22 +8,6 @@ pub struct ThriftParser {
 }
 
 impl ThriftParser {
-    pub const TOKENS: &[ThriftToken] = &[
-        ThriftToken::Comment,
-        ThriftToken::Identifier,
-        ThriftToken::Keyword,
-        ThriftToken::Quoted,
-    ];
-
-    const fn kind(token: ThriftToken) -> Option<SpanKind> {
-        match token {
-            ThriftToken::Comment => Some(SpanKind::Comment),
-            ThriftToken::Identifier => Some(SpanKind::Name),
-            ThriftToken::Quoted => Some(SpanKind::Quoted),
-            ThriftToken::Keyword => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/thrift.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -43,13 +27,10 @@ impl OwnParser for ThriftParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }

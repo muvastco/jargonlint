@@ -1,4 +1,4 @@
-tokens = ["Attribute", "Comment", "Identifier", "Keyword", "Quoted"]
+tokens = { Attribute = "name", Comment = "comment", Identifier = "name", Keyword = "none", Quoted = "string" }
 identifier = "Identifier"
 keyword = "Keyword"
 braces = ["{", "}"]

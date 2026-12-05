@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{SpanKind, SparqlToken, SyntaxRules};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct SparqlParser {
@@ -8,22 +8,6 @@ pub struct SparqlParser {
 }
 
 impl SparqlParser {
-    pub const TOKENS: &[SparqlToken] = &[
-        SparqlToken::Comment,
-        SparqlToken::Identifier,
-        SparqlToken::Keyword,
-        SparqlToken::Quoted,
-    ];
-
-    const fn kind(token: SparqlToken) -> Option<SpanKind> {
-        match token {
-            SparqlToken::Comment => Some(SpanKind::Comment),
-            SparqlToken::Identifier => Some(SpanKind::Name),
-            SparqlToken::Quoted => Some(SpanKind::Quoted),
-            SparqlToken::Keyword => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/sparql.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -43,13 +27,10 @@ impl OwnParser for SparqlParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }

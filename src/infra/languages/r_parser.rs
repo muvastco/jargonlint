@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{RToken, SpanKind, SyntaxRules};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct RParser {
@@ -8,22 +8,6 @@ pub struct RParser {
 }
 
 impl RParser {
-    pub const TOKENS: &[RToken] = &[
-        RToken::Comment,
-        RToken::Identifier,
-        RToken::Keyword,
-        RToken::Quoted,
-    ];
-
-    const fn kind(token: RToken) -> Option<SpanKind> {
-        match token {
-            RToken::Comment => Some(SpanKind::Comment),
-            RToken::Identifier => Some(SpanKind::Name),
-            RToken::Quoted => Some(SpanKind::Quoted),
-            RToken::Keyword => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/r.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -43,13 +27,10 @@ impl OwnParser for RParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }

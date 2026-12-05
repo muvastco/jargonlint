@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{SpanKind, SyntaxRules, TypstToken};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct TypstParser {
@@ -8,26 +8,6 @@ pub struct TypstParser {
 }
 
 impl TypstParser {
-    pub const TOKENS: &[TypstToken] = &[
-        TypstToken::Comment,
-        TypstToken::Identifier,
-        TypstToken::Keyword,
-        TypstToken::Markup,
-        TypstToken::Math,
-        TypstToken::Quoted,
-        TypstToken::Text,
-    ];
-
-    const fn kind(token: TypstToken) -> Option<SpanKind> {
-        match token {
-            TypstToken::Comment => Some(SpanKind::Comment),
-            TypstToken::Identifier | TypstToken::Markup | TypstToken::Math => Some(SpanKind::Name),
-            TypstToken::Quoted => Some(SpanKind::Quoted),
-            TypstToken::Text => Some(SpanKind::Text),
-            TypstToken::Keyword => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/typst.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -47,13 +27,10 @@ impl OwnParser for TypstParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }

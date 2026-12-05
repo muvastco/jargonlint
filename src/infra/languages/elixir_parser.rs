@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{ElixirToken, SpanKind, SyntaxRules};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct ElixirParser {
@@ -8,22 +8,6 @@ pub struct ElixirParser {
 }
 
 impl ElixirParser {
-    pub const TOKENS: &[ElixirToken] = &[
-        ElixirToken::Comment,
-        ElixirToken::Identifier,
-        ElixirToken::Keyword,
-        ElixirToken::Quoted,
-    ];
-
-    const fn kind(token: ElixirToken) -> Option<SpanKind> {
-        match token {
-            ElixirToken::Comment => Some(SpanKind::Comment),
-            ElixirToken::Identifier => Some(SpanKind::Name),
-            ElixirToken::Quoted => Some(SpanKind::Quoted),
-            ElixirToken::Keyword => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/elixir.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -43,13 +27,10 @@ impl OwnParser for ElixirParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }

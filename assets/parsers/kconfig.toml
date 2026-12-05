@@ -1,4 +1,4 @@
-tokens = ["Comment", "Help", "Identifier", "Keyword", "Quoted"]
+tokens = { Comment = "comment", Help = "string", Identifier = "name", Keyword = "none", Quoted = "string" }
 identifier = "Identifier"
 keyword = "Keyword"
 keywords = ["choice", "comment", "config", "configdefault", "def_bool", "def_tristate", "default", "depends", "endchoice", "endif", "endmenu", "if", "imply", "mainmenu", "menu", "menuconfig", "modules", "on", "option", "optional", "orsource", "osource", "prompt", "range", "rsource", "select", "source", "visible"]

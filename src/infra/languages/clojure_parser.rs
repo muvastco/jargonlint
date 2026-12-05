@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{ClojureToken, SpanKind, SyntaxRules};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct ClojureParser {
@@ -8,22 +8,6 @@ pub struct ClojureParser {
 }
 
 impl ClojureParser {
-    pub const TOKENS: &[ClojureToken] = &[
-        ClojureToken::Comment,
-        ClojureToken::Identifier,
-        ClojureToken::Keyword,
-        ClojureToken::Quoted,
-    ];
-
-    const fn kind(token: ClojureToken) -> Option<SpanKind> {
-        match token {
-            ClojureToken::Comment => Some(SpanKind::Comment),
-            ClojureToken::Identifier => Some(SpanKind::Name),
-            ClojureToken::Quoted => Some(SpanKind::Quoted),
-            ClojureToken::Keyword => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/clojure.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -43,13 +27,10 @@ impl OwnParser for ClojureParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }

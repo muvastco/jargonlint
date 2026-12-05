@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{DartToken, SpanKind, SyntaxRules};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct DartParser {
@@ -8,22 +8,6 @@ pub struct DartParser {
 }
 
 impl DartParser {
-    pub const TOKENS: &[DartToken] = &[
-        DartToken::Comment,
-        DartToken::Identifier,
-        DartToken::Keyword,
-        DartToken::Quoted,
-    ];
-
-    const fn kind(token: DartToken) -> Option<SpanKind> {
-        match token {
-            DartToken::Comment => Some(SpanKind::Comment),
-            DartToken::Identifier => Some(SpanKind::Name),
-            DartToken::Quoted => Some(SpanKind::Quoted),
-            DartToken::Keyword => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/dart.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -43,13 +27,10 @@ impl OwnParser for DartParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }

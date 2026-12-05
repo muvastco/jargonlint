@@ -1,4 +1,4 @@
-tokens = ["Comment", "Identifier", "Keyword", "Name", "Quoted"]
+tokens = { Comment = "comment", Identifier = "name", Keyword = "none", Name = "name", Quoted = "string" }
 identifier = "Identifier"
 keyword = "Keyword"
 word = '(?:[abglstvw]:|&(?:[lg]:)?)?[A-Za-z_][\w#]*'

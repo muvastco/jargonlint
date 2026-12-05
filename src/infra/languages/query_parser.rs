@@ -1,6 +1,6 @@
 use crate::infra::languages::{Lexer, OwnParser};
 use crate::infra::parsers::Parsers;
-use crate::models::{QueryToken, SpanKind, SyntaxRules};
+use crate::models::{SpanKind, SyntaxRules};
 
 #[derive(Debug)]
 pub struct QueryParser {
@@ -8,22 +8,6 @@ pub struct QueryParser {
 }
 
 impl QueryParser {
-    pub const TOKENS: &[QueryToken] = &[
-        QueryToken::Comment,
-        QueryToken::Identifier,
-        QueryToken::Keyword,
-        QueryToken::Quoted,
-    ];
-
-    const fn kind(token: QueryToken) -> Option<SpanKind> {
-        match token {
-            QueryToken::Comment => Some(SpanKind::Comment),
-            QueryToken::Identifier => Some(SpanKind::Name),
-            QueryToken::Quoted => Some(SpanKind::Quoted),
-            QueryToken::Keyword => None,
-        }
-    }
-
     pub fn new() -> Option<Box<Self>> {
         Lexer::new(include_str!("../../../assets/parsers/query.toml"))
             .map(|lexer| Box::new(Self { lexer }))
@@ -43,13 +27,10 @@ impl OwnParser for QueryParser {
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> Option<()> {
-        self.lexer
-            .marks(parsers, text, rules, marks, depth, |index| {
-                Self::TOKENS.get(index).copied().and_then(Self::kind)
-            })
+        self.lexer.marks(parsers, text, rules, marks, depth)
     }
 
     fn tokens(&self) -> usize {
-        Self::TOKENS.len()
+        self.lexer.tokens.len()
     }
 }
