@@ -3,7 +3,7 @@ use crate::models::{Pattern, Str};
 #[derive(Debug)]
 pub struct Region {
     pub close: Str,
-    pub embed: Option<Str>,
+    pub embed: Str,
     pub escape: Option<Str>,
     pub escapes: Vec<Str>,
     pub follow: Option<Pattern>,

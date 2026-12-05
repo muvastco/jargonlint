@@ -12,17 +12,19 @@ impl Pattern {
         &self,
         text: &str,
         at: usize,
-        template: &str,
-        closer: &mut StrBuf,
+        (close, embed): (&str, &str),
+        (closer, language): (&mut StrBuf, &mut StrBuf),
     ) -> Option<Vec<Option<(usize, usize)>>> {
         let found = self.0.captures_at(text, at)?;
         let groups = found
             .iter()
             .map(|group| group.map(|group| (group.start(), group.end())))
             .collect();
-        let mut expanded = String::new();
-        found.expand(template, &mut expanded);
-        closer.push_str(&expanded);
+        for (template, out) in [(close, closer), (embed, language)] {
+            let mut expanded = String::new();
+            found.expand(template, &mut expanded);
+            out.push_str(&expanded);
+        }
         Some(groups)
     }
 

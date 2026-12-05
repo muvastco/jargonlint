@@ -4,7 +4,8 @@ Keyword	\n
 Inline	`code`
 Text	One zork. Three
 Text	four!
-Keyword	```rust\n// fence\n```
+Keyword	```rust\n// zork fence\n```
+rust	\n// zork fence
 Text	| a | b zork |
 Keyword	|
 Keyword	|

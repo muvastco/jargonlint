@@ -31,9 +31,11 @@ fn render(language: &str, rules: &Rules, parsers: &Parsers) -> Result<(StrBuf, S
     let mut out = StrBuf::new();
     for lexeme in lexer.lex(&text, &rules.syntax) {
         let (start, end, label) = match lexeme {
-            Lexeme::Token { start, end, index } => {
-                (start, end, lexer.tokens.get(index).or_fail()?.as_ref())
-            }
+            Lexeme::Token { start, end, index } => (
+                start,
+                end,
+                Str::from(lexer.tokens.get(index).or_fail()?.as_ref()),
+            ),
             Lexeme::Embed {
                 start,
                 end,

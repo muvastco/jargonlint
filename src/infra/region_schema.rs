@@ -8,7 +8,8 @@ use crate::models::{Region, Str};
 pub(crate) struct RegionSchema {
     #[serde(default)]
     close: Box<str>,
-    embed: Option<Box<str>>,
+    #[serde(default)]
+    embed: Box<str>,
     escape: Option<Box<str>>,
     #[serde(default)]
     escapes: Vec<Box<str>>,
@@ -44,7 +45,7 @@ impl RegionSchema {
         };
         Ok(Region {
             close: Str::from(self.close),
-            embed: self.embed.map(Str::from),
+            embed: Str::from(self.embed),
             escape: self.escape.map(Str::from),
             escapes: self.escapes.into_iter().map(Str::from).collect(),
             follow: self.follow.map(PatternSchema::into_pattern),

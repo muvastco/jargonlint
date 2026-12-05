@@ -85,6 +85,37 @@ fn an_unknown_end_is_one_text_span() -> Result<()> {
 }
 
 #[gtest]
+fn code_blocks_use_the_parser_their_tag_names() -> Result<()> {
+    let comments = [
+        ("a.mdx", "```rust\n// one\n```\n\n```nosuch\n// two\n```\n"),
+        (
+            "a.rst",
+            ".. code-block:: python\n\n   # one\n\n.. code-block:: nosuch\n\n   # two\n",
+        ),
+        (
+            "a.adoc",
+            "[source,ruby]\n----\n# one\n----\n\n[source,nosuch]\n----\n# two\n----\n",
+        ),
+    ]
+    .map(|(path, text)| {
+        spans(path, text).map(|found| {
+            found
+                .into_iter()
+                .filter(|(kind, _part)| *kind == SpanKind::Comment)
+                .map(|(_kind, part)| part)
+                .collect::<Vec<Str>>()
+        })
+    });
+    for found in comments {
+        verify_that!(
+            found?,
+            elements_are![eq(&Str::from("# one")).or(eq(&Str::from("// one")))]
+        )?;
+    }
+    Ok(())
+}
+
+#[gtest]
 fn an_unknown_end_uses_the_text_parser() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     verify_that!(

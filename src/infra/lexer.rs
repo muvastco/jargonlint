@@ -21,7 +21,7 @@ pub struct Lexer {
 }
 
 impl Lexer {
-    pub fn lex<'run>(&'run self, text: &'run str, rules: &'run SyntaxRules) -> Vec<Lexeme<'run>> {
+    pub fn lex<'run>(&'run self, text: &'run str, rules: &'run SyntaxRules) -> Vec<Lexeme> {
         Scan::new(self, text, rules).run()
     }
 
@@ -62,7 +62,7 @@ impl Lexer {
                         from = from.max(hole_end);
                     }
                     if let Some(next) = depth.checked_sub(NonZeroUsize::MIN.get())
-                        && let Some(inner) = parsers.fetch(language, rules)
+                        && let Some(inner) = parsers.fetch(&language, rules)
                     {
                         let mut found = vec![None; part.len()];
                         let _unused: Option<()> =

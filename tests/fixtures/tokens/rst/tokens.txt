@@ -9,6 +9,7 @@ Text	A zork note line.
 Keyword	param size
 Text	The zork field text.
 Keyword	.. code-block:: python\n\n   x = 1\n\n
+python	\n   x = 1\n\n
 Keyword	Last zork paragraph::\n\n    x literal\n\n
 Text	Last zork paragraph
 Text	End.

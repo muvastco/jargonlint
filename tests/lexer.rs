@@ -16,9 +16,11 @@ fn lexemes(text: &str) -> Result<Vec<(Str, Str)>> {
         .into_iter()
         .map(|lexeme| {
             let (start, end, label) = match lexeme {
-                Lexeme::Token { start, end, index } => {
-                    (start, end, lexer.tokens.get(index).or_fail()?.as_ref())
-                }
+                Lexeme::Token { start, end, index } => (
+                    start,
+                    end,
+                    Str::from(lexer.tokens.get(index).or_fail()?.as_ref()),
+                ),
                 Lexeme::Embed {
                     start,
                     end,
@@ -26,7 +28,7 @@ fn lexemes(text: &str) -> Result<Vec<(Str, Str)>> {
                     language,
                 } => (start, end, language),
             };
-            Ok((Str::from(text.get(start..end).or_fail()?), Str::from(label)))
+            Ok((Str::from(text.get(start..end).or_fail()?), label))
         })
         .collect()
 }

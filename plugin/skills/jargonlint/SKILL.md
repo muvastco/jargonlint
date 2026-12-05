@@ -58,7 +58,7 @@ Do each step in order. If the user names paths, pass them to each run.
 ## Run it
 
 ```sh
-jargonlint                     # each file that matches include
+jargonlint                     # the files in include
 jargonlint docs/ src/main.rs   # only the paths you name
 jargonlint -f unix             # one hit per line
 jargonlint -f words            # one line per word, most used first
@@ -147,7 +147,7 @@ plain first. Then split it only where you can keep the link.
 
 Each pair below has a hard form, then the plain one:
 
-```text
+```
 The list is checked by the user.
 The user checks the list.
 
@@ -164,7 +164,7 @@ The build fails when the flag is not set.
 ## Set it up
 
 ```sh
-jargonlint init     # write jargonlint.toml with the common words in use
+jargonlint init     # list the words in use in a new config
 jargonlint          # find the words in use that are not on the list
 jargonlint prune    # drop each word on the list that no file has
 ```

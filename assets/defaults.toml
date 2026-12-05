@@ -520,7 +520,7 @@ regions = [
     { open = '(?m)^(\.[^\s.].*)\n(\.{4,})[ \t]*\n', close = "\n${2}", groups = ["Identifier", "Keyword"], token = "Identifier" },
     { open = '(?m:^)(\.[^\s.].*)', groups = ["Identifier"] },
     { open = '(?m)^\[(.+)\][ \t]*\n(\.{4,})[ \t]*\n', close = "\n${2}", groups = ["Identifier", "Keyword"], token = "Identifier" },
-    { open = '(?m)^\[(,[^\]\n]+|source,[^\]\n]+)\][ \t]*\n(?:(\.[^\s.].*)\n)?(-{4,})[ \t]*\n', close = "\n${3}", groups = ["Identifier", "Identifier", "Keyword"], token = "Identifier", hole = "Identifier", holes = '(?m)^include::[^\[\n]*\[([^\]\n]*)\]' },
+    { open = '(?m)^\[((?:source)?,([^\],\n]+)[^\]\n]*)\][ \t]*\n(?:(\.[^\s.].*)\n)?(-{4,})[ \t]*\n', close = "\n${4}", groups = ["Identifier", "Identifier", "Identifier", "Keyword"], embed = "${2}", token = "Identifier", hole = "Identifier", holes = '(?m)^include::[^\[\n]*\[([^\]\n]*)\]' },
     { open = '(?m)^\[(.+)\][ \t]*\n(?:(\.[^\s.].*)\n)?(-{4,})[ \t]*\n', close = "\n${3}", groups = ["Identifier", "Identifier", "Keyword"], token = "Keyword", hole = "Identifier", holes = '(?m)^include::[^\[\n]*\[([^\]\n]*)\]' },
     { open = '(?m)^\[\[.*\]\][ \t]*$' },
     { open = '(?m)^\[(.+)\][ \t]*$', groups = ["Identifier"] },
@@ -1345,7 +1345,7 @@ tokens = { Inline = "inline", Text = "text" }
 keywords = []
 regions = [
     { open = '\A(---)[ \t]*\r?\n', close = "\n${1}", token = "Keyword" },
-    { open = '(?m)^([ \t]*(?:`{3,}|~{3,}))', close = "\n${1}", token = "Keyword" },
+    { open = '(?m)^([ \t]*(?:`{3,}|~{3,}))[ \t]*([\w+#.-]*)[^\n]*', close = "\n${1}", token = "Keyword", embed = "${2}" },
     { open = '<!--', close = "-->", token = "Comment" },
     { open = '(?m)^<([A-Za-z][\w-]*)[^>\n]*>[ \t]*$', close = "</${1}>", token = "Keyword" },
     { open = '(?m)^[ \t]{0,3}#{1,6}(?:[ \t]+([^\n]*?))?[ \t#]*(\r?\n|\z)', groups = ["Text", "Keyword"], hole = "Inline", holes = '(?m)(``[^`\n]*``|`[^`\n]*`|\]\([^)\n]*\)|!?\[|\]|<[a-z]+://[^>\s]*>|[^\s()\[\]<>]+://[^\s()<>]+|</?[A-Za-z][^<>\n]*>|\*+|\b_{1,3}\B|\B_{1,3}\b|^[ \t]*>+[ \t]?)' },
@@ -1695,6 +1695,7 @@ regions = [
 tokens = { Inline = "inline", Text = "text" }
 keywords = []
 regions = [
+    { open = '(?m)^\.\.[ \t]+(?:code-block|code|sourcecode)::[ \t]*([\w+#.-]+)[^\n]*\n', indent = true, token = "Keyword", embed = "${1}" },
     { open = '(?m)^\.\.[ \t]+(?:code-block|code|sourcecode|highlight|math|literalinclude|include|image|figure|toctree|raw|csv-table|list-table|automodule|autoclass|autofunction|doctest|testcode|testoutput)::[^\n]*\n', indent = true, token = "Keyword" },
     { open = '(?m)^\.\.[ \t]+(?:_[^:\n]*:|\[[^\]\n]*\]|\|[^|\n]*\|)[^\n]*', token = "Keyword" },
     { open = '(?m)^(\.\.[ \t]+[\w:+-]+::)[ \t]*([^\n]*)', groups = ["Keyword", "Text"] },

@@ -13,7 +13,8 @@ words = """
 6 Three text
 7 four text
 9 rust none
-10 fence none
+10 zork comment
+10 fence comment
 13 a text
 13 b text
 13 zork text

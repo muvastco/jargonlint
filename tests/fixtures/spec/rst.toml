@@ -35,7 +35,7 @@ words = """
 13 code none
 13 block none
 13 python none
-15 x none
+15 x name
 17 Last text
 17 zork text
 17 paragraph text

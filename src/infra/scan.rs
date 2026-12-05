@@ -13,7 +13,7 @@ pub(crate) struct Scan<'run> {
     member: &'run str,
     nesting: usize,
     newline: &'run str,
-    out: Vec<Lexeme<'run>>,
+    out: Vec<Lexeme>,
     text: &'run str,
     word: &'run Pattern,
 }
@@ -131,10 +131,19 @@ impl<'run> Scan<'run> {
     fn embed(
         &mut self,
         region: &Region,
-        language: &'run str,
-        (start, end): (usize, usize),
+        language: Str,
+        (start, end, after): (usize, usize, usize),
         holes: &[(usize, usize)],
     ) {
+        if region.embed.is_empty()
+            || region.follow.as_ref().is_some_and(|follow| {
+                follow
+                    .find_at(self.text, after)
+                    .is_none_or(|(found, _end)| found != after)
+            })
+        {
+            return;
+        }
         let skip = region
             .interpolate
             .as_ref()
@@ -309,11 +318,13 @@ impl<'run> Scan<'run> {
     }
 
     fn region(&mut self, region: &'run Region, start: usize) -> usize {
-        let mut closer = StrBuf::new();
-        let Some(groups) = region
-            .open
-            .captures_at(self.text, start, &region.close, &mut closer)
-        else {
+        let (mut closer, mut language) = (StrBuf::new(), StrBuf::new());
+        let Some(groups) = region.open.captures_at(
+            self.text,
+            start,
+            (&region.close, &region.embed),
+            (&mut closer, &mut language),
+        ) else {
             return self.next_char(start);
         };
         let Some(&Some((_start, open_end))) = groups.first() else {
@@ -387,20 +398,17 @@ impl<'run> Scan<'run> {
             from = from.max(hole_end);
         }
         self.emit_groups(region, &groups);
-        if let Some(language) = &region.embed
-            && region.follow.as_ref().is_none_or(|follow| {
-                follow
-                    .find_at(self.text, end)
-                    .is_some_and(|(found, _end)| found == end)
-            })
-        {
-            let span = if region.close.is_empty() && !region.indent {
-                (fill_start, fill_end)
-            } else {
-                (open_end, body_end)
-            };
-            self.embed(region, language, span, &holes);
-        }
+        let (embed_start, embed_end) = if region.close.is_empty() && !region.indent {
+            (fill_start, fill_end)
+        } else {
+            (open_end, body_end)
+        };
+        self.embed(
+            region,
+            language.take(),
+            (embed_start, embed_end, end),
+            &holes,
+        );
         if let Some(names) = &region.holes
             && let Some(body) = self.text.get(fill_start..fill_end)
         {
@@ -411,7 +419,7 @@ impl<'run> Scan<'run> {
         end
     }
 
-    pub(crate) fn run(mut self) -> Vec<Lexeme<'run>> {
+    pub(crate) fn run(mut self) -> Vec<Lexeme> {
         let _end = self.lex(usize::MIN, false);
         self.out
     }

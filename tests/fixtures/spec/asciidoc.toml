@@ -101,10 +101,10 @@ words = """
 35 language none
 38 source name
 38 python name
-40 def name
+40 def none
 40 harvest name
 40 bed name
-41 return name
+41 return none
 41 bed name
 41 yield name
 45 listing none

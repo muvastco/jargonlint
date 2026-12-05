@@ -73,7 +73,7 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 ## Run it
 
 ```sh
-jargonlint                        # lint each file that include matches
+jargonlint                        # lint the files in include
 jargonlint docs/ src/main.rs      # lint only the paths you name
 jargonlint --stdin < file.md      # lint text from stdin
 jargonlint --list-files           # list the files to lint, and lint none

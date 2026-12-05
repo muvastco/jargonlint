@@ -21,7 +21,9 @@ Comment	////\nold plan for the orchard\ndropped last spring\n////
 Keyword	....\nplain literal block\nwith no language\n....
 Identifier	[source,python]\n----\ndef harvest(bed):\n    return bed.yield\n----
 Identifier	source,python
+Identifier	python
 Keyword	----
+python	def harvest(bed):\n    return bed.yield
 Keyword	----\nlisting without a language\n----
 Text	Read `garden.toml` or visit https://example.org/beds for more.
 Identifier	`garden.toml`
