@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use jargonlint::{FilePath, Lint, Set, Span, SpanKind, Str};
 
-use super::{shared, span_words, where_is, word_kinds};
+use super::{Word, shared, span_words, where_is, word_kinds};
 
 pub type Miss = (Str, Option<SpanKind>, Option<SpanKind>);
 
@@ -27,9 +27,8 @@ impl Score {
         self.hits += mine.len() + theirs.len() - same;
     }
 
-    pub fn add_spans(&mut self, lint: &Lint, path: &str, text: &str, spans: &[Span]) {
+    pub fn add_kinds(&mut self, lint: &Lint, path: &str, text: &str, oracle: Vec<Word<'_>>) {
         let ours = word_kinds(lint, path, text);
-        let oracle = span_words(lint, text, spans);
         let checked = |kind: Option<SpanKind>| kind.filter(|kind| lint.syntax.check.contains(kind));
         for ((_line, _word, mine), (_at, _same, theirs)) in ours.iter().zip(&oracle) {
             match (checked(*mine), checked(*theirs)) {
@@ -45,11 +44,15 @@ impl Score {
         self.compare(path, ours, oracle, &Set::new());
     }
 
+    pub fn add_spans(&mut self, lint: &Lint, path: &str, text: &str, spans: &[Span]) {
+        self.add_kinds(lint, path, text, span_words(lint, text, spans));
+    }
+
     fn compare(
         &mut self,
         path: &str,
         ours: Vec<(usize, &str, Option<SpanKind>)>,
-        oracle: Vec<(usize, &str, Option<SpanKind>)>,
+        oracle: Vec<Word<'_>>,
         proven: &Set<Miss>,
     ) {
         for ((line, word, mine), (_line, _word, theirs)) in ours.into_iter().zip(oracle) {

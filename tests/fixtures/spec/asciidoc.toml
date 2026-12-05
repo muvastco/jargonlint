@@ -1,0 +1,12 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.adoc"
+words = """
+1 Title text
+3 zork comment
+3 comment comment
+5 Section text
+7 Plain none
+7 text none
+"""

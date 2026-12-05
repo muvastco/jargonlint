@@ -69,6 +69,10 @@ fuzz cases="20000":
 corpus:
     cargo run --release --example parity -- fetch
 
+# Write the spec snapshot of each fixture to tests/fixtures/spec
+spec:
+    cargo run --release --example spec
+
 # Own parsers against the tree-sitter oracle on the corpus, with misses for one language
 parity language="":
     cargo run --release --example parity -- {{language}}

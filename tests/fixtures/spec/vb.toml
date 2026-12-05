@@ -1,0 +1,39 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.vb"
+words = """
+1 zork comment
+1 comment comment
+2 Class none
+2 Zork name
+2 Type name
+3 Public none
+3 zork name
+3 Field name
+3 As none
+3 String name
+4 Function none
+4 Zork name
+4 Func name
+4 zork name
+4 Param name
+4 As none
+4 Integer name
+4 As none
+4 String name
+5 Dim none
+5 zork name
+5 Local name
+5 As none
+5 String name
+5 zork quoted
+5 text quoted
+6 Return none
+6 zork name
+6 Local name
+7 End none
+7 Function none
+8 End none
+8 Class none
+"""

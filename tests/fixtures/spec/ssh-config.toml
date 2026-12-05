@@ -1,0 +1,18 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.ssh-config"
+words = """
+1 zork comment
+1 host comment
+2 Host name
+2 zork name
+3 Host none
+3 Name none
+3 zork quoted
+3 example quoted
+3 com quoted
+4 User none
+4 zork quoted
+4 user quoted
+"""

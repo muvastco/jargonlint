@@ -1,0 +1,28 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.vue"
+words = """
+1 script name
+1 setup name
+2 zork comment
+2 comment comment
+3 const none
+3 zork name
+3 Value name
+3 zork quoted
+3 text quoted
+4 function none
+4 zork name
+4 Func name
+4 zork name
+4 Arg name
+4 return none
+5 script name
+7 template name
+8 p name
+8 zork name
+8 Value name
+8 p name
+9 template name
+"""

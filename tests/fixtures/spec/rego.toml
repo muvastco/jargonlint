@@ -1,0 +1,27 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.rego"
+words = """
+1 package name
+1 zork name
+1 pkg name
+2 zork comment
+2 comment comment
+3 default none
+3 zork name
+3 allow name
+3 false none
+4 zork name
+4 allow name
+4 if none
+5 zork name
+5 value name
+5 zork quoted
+5 text quoted
+6 input name
+6 zork name
+6 field name
+6 zork name
+6 value name
+"""

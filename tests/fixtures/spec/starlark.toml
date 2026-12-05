@@ -1,0 +1,30 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.bzl"
+words = """
+1 zork comment
+1 rule comment
+2 def none
+2 zork name
+2 func name
+2 zork name
+2 arg name
+3 zork name
+3 local name
+3 zork quoted
+3 text quoted
+4 return none
+4 zork quoted
+4 key quoted
+4 zork name
+4 local name
+4 zork name
+4 arg name
+6 zork name
+6 rule name
+6 rule name
+6 implementation name
+6 zork name
+6 func name
+"""

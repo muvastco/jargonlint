@@ -1,0 +1,29 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.lean"
+words = """
+1 zork comment
+1 comment comment
+2 structure none
+2 Zork name
+2 Type name
+2 where none
+3 zork name
+3 field name
+3 Nat name
+5 def none
+5 zork name
+5 function name
+5 zork name
+5 param name
+5 Nat name
+5 String name
+6 let none
+6 zork name
+6 local name
+6 zork quoted
+6 string quoted
+7 zork name
+7 local name
+"""

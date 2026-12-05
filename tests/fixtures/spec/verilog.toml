@@ -1,0 +1,35 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.v"
+words = """
+1 zork comment
+1 comment comment
+2 module none
+2 zork name
+2 mod name
+2 input none
+2 zork name
+2 in name
+2 output none
+2 zork name
+2 out name
+3 wire none
+3 zork name
+3 wire name
+4 assign none
+4 zork name
+4 wire name
+4 zork name
+4 in name
+5 assign none
+5 zork name
+5 out name
+5 zork name
+5 wire name
+6 initial none
+6 display name
+6 zork quoted
+6 text quoted
+7 endmodule none
+"""

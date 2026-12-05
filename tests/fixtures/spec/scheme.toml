@@ -1,0 +1,28 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.rkt"
+words = """
+1 zork comment
+1 comment comment
+2 define name
+2 zork name
+2 fn name
+2 zork name
+2 param name
+3 let name
+3 zork name
+3 value name
+3 zork quoted
+3 text quoted
+4 list name
+4 zork name
+4 value name
+4 zork name
+4 param name
+5 struct name
+5 zork name
+5 type name
+5 zork name
+5 field name
+"""

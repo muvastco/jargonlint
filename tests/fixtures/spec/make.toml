@@ -1,0 +1,25 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.mk"
+words = """
+1 zork comment
+1 build comment
+1 rules comment
+2 ZORK quoted
+2 VALUE quoted
+2 zork name
+2 text name
+3 zork name
+3 target name
+3 zork name
+3 dep name
+4 echo name
+4 zork quoted
+4 message quoted
+5 zork name
+5 dep name
+6 echo name
+6 ZORK name
+6 VALUE name
+"""

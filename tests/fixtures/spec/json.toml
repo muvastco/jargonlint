@@ -1,0 +1,13 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.json"
+words = """
+1 zork name
+1 key name
+1 zork quoted
+1 value quoted
+1 list name
+1 zork quoted
+1 item quoted
+"""

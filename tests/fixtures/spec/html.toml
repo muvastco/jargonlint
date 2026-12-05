@@ -1,0 +1,20 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.html"
+words = """
+1 zork comment
+1 comment comment
+2 div name
+2 class name
+2 zork quoted
+2 class quoted
+2 id name
+2 zork quoted
+2 id quoted
+3 p name
+3 zork name
+3 text name
+3 p name
+4 div name
+"""

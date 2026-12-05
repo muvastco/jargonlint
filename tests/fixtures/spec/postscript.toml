@@ -1,0 +1,15 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.ps"
+words = """
+1 PS comment
+2 zork comment
+2 comment comment
+3 zork name
+3 value name
+3 zork quoted
+3 text quoted
+3 def none
+4 showpage none
+"""

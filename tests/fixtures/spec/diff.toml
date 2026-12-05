@@ -1,0 +1,18 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.diff"
+words = """
+1 a none
+1 f none
+1 txt none
+2 b quoted
+2 f quoted
+2 txt quoted
+3 zork name
+4 old none
+5 new quoted
+5 zork quoted
+5 text quoted
+6 context name
+"""

@@ -1,0 +1,11 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.yuri"
+words = """
+1 zork comment
+1 comment comment
+2 key name
+2 plain name
+2 text name
+"""

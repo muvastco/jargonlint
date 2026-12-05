@@ -1,0 +1,17 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.devicetree"
+words = """
+1 dts none
+1 v none
+2 zork comment
+2 comment comment
+4 zork name
+4 node name
+4 zork name
+5 zork name
+5 prop name
+5 zork quoted
+5 text quoted
+"""

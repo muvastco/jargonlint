@@ -1,0 +1,23 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.scm"
+words = """
+1 zork comment
+1 comment comment
+2 function name
+2 item name
+3 name name
+3 identifier name
+3 zork name
+3 capture name
+4 eq name
+4 zork name
+4 capture name
+4 zork quoted
+4 text quoted
+5 string name
+5 literal name
+5 zork name
+5 string name
+"""

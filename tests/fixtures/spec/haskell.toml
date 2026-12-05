@@ -1,0 +1,35 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.hs"
+words = """
+1 module none
+1 Main name
+1 where none
+3 zork comment
+3 comment comment
+4 data none
+4 Zork name
+4 Type name
+4 Zork name
+4 Type name
+4 zork name
+4 field name
+4 Int name
+6 zork name
+6 function name
+6 Int name
+6 String name
+7 zork name
+7 function name
+7 zork name
+7 param name
+8 let none
+8 zork name
+8 local name
+8 zork quoted
+8 string quoted
+9 in none
+9 zork name
+9 local name
+"""

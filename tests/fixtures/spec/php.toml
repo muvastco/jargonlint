@@ -1,0 +1,31 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.php"
+words = """
+1 php name
+2 zork comment
+2 comment comment
+3 class none
+3 Zork name
+3 Type name
+4 public none
+4 int name
+4 zork name
+4 field name
+5 public none
+5 function none
+5 zork name
+5 fn name
+5 int name
+5 zork name
+5 param name
+5 string name
+6 zork name
+6 value name
+6 zork quoted
+6 text quoted
+7 return none
+7 zork name
+7 value name
+"""

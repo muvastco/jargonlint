@@ -1,0 +1,19 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.xml"
+words = """
+1 xml none
+1 version name
+2 zork comment
+2 comment comment
+3 root name
+3 attr name
+3 zork quoted
+3 text quoted
+4 child name
+4 zork text
+4 text text
+4 child name
+5 root name
+"""

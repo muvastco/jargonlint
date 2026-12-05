@@ -1,0 +1,27 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.r"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 fn name
+2 function none
+2 zork name
+2 param name
+3 zork name
+3 value name
+3 zork quoted
+3 text quoted
+4 list name
+4 zork name
+4 field name
+4 zork name
+4 param name
+4 other name
+4 zork name
+4 value name
+6 zork name
+6 fn name
+"""

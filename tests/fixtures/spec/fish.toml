@@ -1,0 +1,19 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.fish"
+words = """
+1 zork comment
+1 comment comment
+2 function none
+2 zork name
+2 function name
+3 set name
+3 zork name
+3 local name
+3 zork quoted
+3 string quoted
+4 echo name
+4 argv name
+5 end none
+"""

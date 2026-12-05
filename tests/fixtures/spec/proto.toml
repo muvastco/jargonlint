@@ -1,0 +1,37 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.proto"
+words = """
+1 syntax none
+1 proto quoted
+2 zork comment
+2 comment comment
+3 package none
+3 zork name
+3 pkg name
+4 message none
+4 Zork name
+4 Type name
+5 string name
+5 zork name
+5 field name
+6 string name
+6 zork name
+6 other name
+6 json name
+6 name name
+6 zork quoted
+6 text quoted
+8 service none
+8 Zork name
+8 Service name
+9 rpc none
+9 Zork name
+9 Fn name
+9 Zork name
+9 Type name
+9 returns none
+9 Zork name
+9 Type name
+"""

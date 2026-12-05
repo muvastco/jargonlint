@@ -1,0 +1,35 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.ada"
+words = """
+1 zork comment
+1 comment comment
+2 procedure none
+2 Zork name
+2 Proc name
+2 Zork name
+2 Param name
+2 Integer name
+2 is none
+3 type none
+3 Zork name
+3 Type name
+3 is none
+3 record none
+4 Zork name
+4 Field name
+4 Integer name
+5 end none
+5 record none
+6 Zork name
+6 Local name
+6 String name
+6 zork quoted
+6 text quoted
+7 begin none
+8 null none
+9 end none
+9 Zork name
+9 Proc name
+"""

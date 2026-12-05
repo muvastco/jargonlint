@@ -1,0 +1,29 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.sql"
+words = """
+1 zork comment
+1 table comment
+2 CREATE none
+2 TABLE none
+2 zork name
+2 table name
+3 zork name
+3 id name
+3 INT name
+4 zork name
+4 name name
+4 TEXT name
+6 SELECT none
+6 zork name
+6 id name
+6 FROM none
+6 zork name
+6 table name
+6 WHERE none
+6 zork name
+6 name name
+6 zork quoted
+6 text quoted
+"""

@@ -1,0 +1,34 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.js"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Zork name
+2 Type name
+3 constructor name
+3 zork name
+3 param name
+4 this name
+4 zork name
+4 field name
+4 zork name
+4 param name
+8 function none
+8 zork name
+8 function name
+8 zork name
+8 param name
+9 const none
+9 zork name
+9 local name
+9 zork name
+9 key name
+9 zork quoted
+9 string quoted
+10 return none
+10 zork name
+10 local name
+"""

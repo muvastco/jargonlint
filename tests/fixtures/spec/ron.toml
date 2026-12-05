@@ -1,0 +1,13 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.ron"
+words = """
+1 zork comment
+1 comment comment
+3 zork quoted
+3 key quoted
+4 name quoted
+4 zork quoted
+4 text quoted
+"""

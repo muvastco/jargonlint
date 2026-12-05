@@ -1,0 +1,29 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.lua"
+words = """
+1 zork comment
+1 comment comment
+2 local none
+2 zork name
+2 local name
+2 zork name
+2 field name
+2 zork quoted
+2 string quoted
+4 local none
+4 function none
+4 zork name
+4 function name
+4 zork name
+4 param name
+5 return none
+5 zork name
+5 param name
+5 zork name
+5 local name
+5 zork name
+5 field name
+6 end none
+"""

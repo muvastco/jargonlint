@@ -1,0 +1,23 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.cedar"
+words = """
+1 zork comment
+1 comment comment
+2 permit none
+3 principal name
+3 User name
+3 zork quoted
+3 text quoted
+4 action name
+4 Action name
+4 zork quoted
+4 action quoted
+5 resource name
+6 when none
+6 principal name
+6 zork name
+6 attr name
+6 zork quoted
+"""

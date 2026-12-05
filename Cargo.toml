@@ -28,6 +28,10 @@ harness = false
 name = "parity"
 required-features = ["all-languages"]
 
+[[example]]
+name = "spec"
+required-features = ["all-languages"]
+
 [[test]]
 name = "divergences"
 required-features = ["all-languages"]

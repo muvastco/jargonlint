@@ -1,0 +1,28 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.dart"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Zork name
+2 Type name
+3 int name
+3 zork name
+3 Field name
+4 String name
+4 zork name
+4 Fn name
+4 int name
+4 zork name
+4 Param name
+5 var none
+5 zork name
+5 Local name
+5 zork quoted
+5 text quoted
+6 return none
+6 zork name
+6 Local name
+"""

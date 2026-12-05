@@ -1,0 +1,18 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.ini"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 section name
+3 zork name
+3 key name
+3 zork name
+3 value name
+4 zork name
+4 text name
+4 zork name
+4 string name
+"""

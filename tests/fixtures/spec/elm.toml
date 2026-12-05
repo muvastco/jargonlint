@@ -1,0 +1,30 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.elm"
+words = """
+1 module none
+1 Zork name
+1 exposing none
+1 zork name
+1 Fn name
+3 zork comment
+3 comment comment
+5 type none
+5 alias none
+5 Zork none
+5 Type none
+6 zork name
+6 Field name
+6 String none
+8 zork name
+8 Fn name
+8 String none
+8 String none
+9 zork name
+9 Fn name
+9 param none
+10 param name
+10 zork quoted
+10 text quoted
+"""

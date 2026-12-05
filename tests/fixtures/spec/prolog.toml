@@ -1,0 +1,22 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.pro"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 fact name
+2 other name
+2 atom name
+2 zork quoted
+2 text quoted
+3 zork name
+3 rule name
+3 Zork name
+3 Var name
+4 zork name
+4 fact name
+4 Zork name
+4 Var name
+"""

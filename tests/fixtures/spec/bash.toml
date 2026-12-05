@@ -1,0 +1,21 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "hook"
+words = """
+1 usr comment
+1 bin comment
+1 env comment
+1 bash comment
+2 zork comment
+2 comment comment
+3 zork name
+3 var name
+3 zork quoted
+3 string quoted
+4 zork name
+4 fn name
+4 local none
+4 zork name
+4 local name
+"""

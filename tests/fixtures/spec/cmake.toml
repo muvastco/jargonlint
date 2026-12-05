@@ -1,0 +1,22 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.cmake"
+words = """
+1 zork comment
+1 comment comment
+2 project name
+2 zork name
+2 proj name
+3 set name
+3 ZORK name
+3 VAR name
+3 zork quoted
+3 text quoted
+4 function none
+4 zork name
+4 fn name
+4 zork name
+4 param name
+5 endfunction none
+"""

@@ -1,0 +1,31 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.scala"
+words = """
+1 zork comment
+1 comment comment
+2 case none
+2 class none
+2 Zork name
+2 Type name
+2 field name
+2 Int name
+3 object none
+3 Main name
+4 def none
+4 zork name
+4 fn name
+4 param name
+4 Int name
+4 Zork name
+4 Type name
+5 val none
+5 zork name
+5 value name
+5 zork quoted
+5 text quoted
+6 Zork name
+6 Type name
+6 param name
+"""

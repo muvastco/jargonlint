@@ -1,0 +1,21 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.nginx"
+words = """
+1 zork comment
+1 comment comment
+2 http name
+3 server name
+4 listen name
+5 server name
+5 name name
+5 zork quoted
+5 example quoted
+5 com quoted
+6 location name
+6 zork quoted
+7 return name
+7 zork quoted
+7 text quoted
+"""
