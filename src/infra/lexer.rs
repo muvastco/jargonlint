@@ -1,8 +1,9 @@
 use core::num::NonZeroUsize;
 
 use crate::infra::deserialization::Deserialization;
-use crate::infra::languages::{Lexeme, Scan};
+use crate::infra::lexeme::Lexeme;
 use crate::infra::parsers::Parsers;
+use crate::infra::scan::Scan;
 use crate::models::{AppError, Pattern, Region, Set, SpanKind, Str, SyntaxRules};
 
 #[derive(Debug)]

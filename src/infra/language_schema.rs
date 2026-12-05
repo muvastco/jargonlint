@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
-use crate::infra::languages::Lexer;
+use crate::infra::lexer::Lexer;
 use crate::infra::pattern_schema::PatternSchema;
 use crate::infra::region_schema::RegionSchema;
 use crate::infra::token_kind_schema::TokenKindSchema;

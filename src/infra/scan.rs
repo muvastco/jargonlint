@@ -1,6 +1,7 @@
 use core::num::NonZeroUsize;
 
-use crate::infra::languages::{Lexeme, Lexer};
+use crate::infra::lexeme::Lexeme;
+use crate::infra::lexer::Lexer;
 use crate::models::{Pattern, Region, Str, StrBuf, SyntaxRules};
 
 #[derive(Debug)]

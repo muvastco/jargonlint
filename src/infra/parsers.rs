@@ -6,7 +6,7 @@ use std::ffi::OsStr;
 use std::path::Path;
 use std::sync::{Mutex, OnceLock};
 
-use crate::infra::languages::Lexer;
+use crate::infra::lexer::Lexer;
 use crate::infra::parallelism::Parallelism;
 use crate::models::{AppError, FilePath, RunError, Span, SpanKind, Str, SyntaxRules};
 
