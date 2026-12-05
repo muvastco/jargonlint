@@ -2,8 +2,8 @@ Text	Zork title
 Keyword	==========
 Comment	.. zork comment\n   more zork comment\n\n
 Text	Some zork text with ``my_code`` and a :ref:`my-link`.
-Keyword	``my_code``
-Keyword	:ref:`my-link`
+Inline	``my_code``
+Inline	:ref:`my-link`
 Keyword	.. note::
 Text	A zork note line.
 Keyword	param size

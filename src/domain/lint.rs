@@ -106,16 +106,41 @@ impl Lint {
                 problem: Problem::Big { bytes, limit },
             });
         }
-        let (mut lines, mut seen) = (usize::MIN, usize::MIN);
-        for span in kept {
-            let Some(body) = text.get(span.start..span.end) else {
+        let mut bodies: Vec<(Span, StrBuf)> = Vec::new();
+        for span in spans {
+            let graded = self.syntax.grade.contains(&span.kind);
+            let (Some(part), last) = (text.get(span.start..span.end), bodies.last_mut()) else {
                 continue;
             };
+            let gap = last
+                .as_ref()
+                .and_then(|(joined, _body)| text.get(joined.end..span.start));
+            match (last, gap.filter(|found| found.trim().is_empty())) {
+                (Some((joined, body)), Some(_gap)) if span.kind == SpanKind::Inline => {
+                    joined.end = span.end;
+                    part.matches(rules.newline)
+                        .for_each(|newline| body.push_str(newline));
+                }
+                (Some((joined, body)), Some(gap)) if graded && span.kind == joined.kind => {
+                    joined.end = span.end;
+                    body.push_str(gap);
+                    body.push_str(part);
+                }
+                _ if graded => {
+                    let mut body = StrBuf::new();
+                    body.push_str(part);
+                    bodies.push((*span, body));
+                }
+                _ => {}
+            }
+        }
+        let (mut lines, mut seen) = (usize::MIN, usize::MIN);
+        for (span, body) in &bodies {
             lines += text
                 .get(seen..span.start)
                 .map_or(usize::MIN, |gap| gap.matches(rules.newline).count());
             seen = span.start;
-            for mut sentence in Tokenization::sentences(body, rules) {
+            for mut sentence in Tokenization::sentences(body.as_str(), rules) {
                 sentence.line += lines;
                 self.sentence(&sentence, grade_rules, hits);
             }

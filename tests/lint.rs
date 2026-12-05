@@ -295,6 +295,54 @@ fn grade_hits_cut_long_sentences() -> Result<()> {
 }
 
 #[gtest]
+fn inline_holes_keep_a_sentence_whole() -> Result<()> {
+    let lint = lint(
+        Some(GradeRules {
+            include: Traversal::new(&rules()?.files, &[Str::from("*")], &[]).or_fail()?,
+            max_file_bytes: usize::MAX,
+            max_grade: Num::from(99),
+            max_negative_words: usize::MAX,
+            max_words: 8,
+            skip_sentences_shorter_than: 1,
+            formulas_over_grade: usize::MAX,
+        }),
+        Set::new(),
+        Set::new(),
+    )?;
+    let longs = [
+        (
+            "a.tex",
+            "One two three \\emph{four} five six seven eight nine ten.\n",
+        ),
+        (
+            "a.rst",
+            "One two three ``four`` five six seven eight nine ten eleven.\n",
+        ),
+        (
+            "a.1",
+            "One two three \\fBfour\\fR five six seven eight nine ten.\n",
+        ),
+    ]
+    .map(|(path, text)| {
+        lint.check(FilePath::from(path), text)
+            .hits
+            .iter()
+            .filter(|found| {
+                matches!(
+                    &found.problem,
+                    Problem::Long {
+                        words: _words,
+                        limit: _limit,
+                        sentence: _sentence,
+                    }
+                )
+            })
+            .count()
+    });
+    verify_that!(longs, eq([1, 1, 1]))
+}
+
+#[gtest]
 fn split_words_handles_case_and_apostrophes() -> Result<()> {
     verify_that!(
         Tokenization::words(

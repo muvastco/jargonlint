@@ -3,14 +3,14 @@ Keyword	#: src/main.rs:12
 Keyword	#, rust-format
 Keyword	msgid
 Quoted	\"Open the zork file %s now\"
-Keyword	%s
+Inline	%s
 Keyword	msgstr
 Quoted	\"Ouvrir le fichier zork %s maintenant\"
-Keyword	%s
+Inline	%s
 Keyword	msgid
 Quoted	\"\"
 Quoted	\"Two zork lines\\n\"
-Keyword	\\n
+Inline	\\n
 Quoted	\"of text\"
 Keyword	msgstr
 Quoted	\"\"

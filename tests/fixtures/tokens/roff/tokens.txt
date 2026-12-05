@@ -2,11 +2,11 @@ Comment	.\\\" zork comment
 Keyword	.TH ZORK 1 \"2026\" \"tool 1.0\"
 Text	NAME
 Text	zork \\- plain zork tool
-Keyword	\\-
+Inline	\\-
 Text	DESCRIPTION
 Text	The \\fBzork\\fR tool reads zork text.
-Keyword	\\fB
-Keyword	\\fR
+Inline	\\fB
+Inline	\\fR
 Text	Bold zork words
 Keyword	.nf\nx code here\n.fi
 Text	Last zork line. 

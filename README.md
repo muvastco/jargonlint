@@ -237,7 +237,8 @@ Each parser is a table in `assets/defaults.toml`. Set a key of a table in
 Comment = "none"
 ```
 
-A token is `comment`, `name`, `string`, `text` or `none`.
+A token is `comment`, `name`, `string`, `text`, `inline` or `none`. Words in
+an `inline` token are not checked. The text on both ends is one sentence.
 
 Each parser starts from `[rules.syntax.parser]`, the keys they all share. Set
 a key there to change it for each parser.

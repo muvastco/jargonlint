@@ -1,24 +1,24 @@
 Text	\\documentclass{article}
-Keyword	\\documentclass{article}
+Inline	\\documentclass{article}
 Text	\\usepackage{amsmath}
-Keyword	\\usepackage{amsmath}
+Inline	\\usepackage{amsmath}
 Comment	% zork comment here
 Text	\\begin{document}
-Keyword	\\begin{document}
+Inline	\\begin{document}
 Text	\\section{Plain zork title}
-Keyword	\\section
-Keyword	{
-Keyword	}
+Inline	\\section
+Inline	{
+Inline	}
 Text	Some zork text with \\emph{zork words} and math $x^2$ here.
-Keyword	\\emph
-Keyword	{
-Keyword	}
-Keyword	$x^2$
+Inline	\\emph
+Inline	{
+Inline	}
+Inline	$x^2$
 Text	See \\ref{sec:intro} and \\cite{knuth}.
-Keyword	\\ref{sec:intro}
-Keyword	\\cite{knuth}
+Inline	\\ref{sec:intro}
+Inline	\\cite{knuth}
 Keyword	\\begin{equation}\n  a = b + c\n\\end{equation}
 Text	The end of zork text. 
 Comment	% trailing zork note
 Text	\\end{document}
-Keyword	\\end{document}
+Inline	\\end{document}

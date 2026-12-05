@@ -938,11 +938,12 @@ regions = [
 ]
 
 [rules.syntax.parsers.gettext]
+tokens = { Inline = "inline" }
 keywords = ["msgctxt", "msgid", "msgid_plural", "msgstr"]
 regions = [
     { open = '(?m)^#[:,|~].*', token = "Keyword" },
     { open = '(?m)^#.*', token = "Comment" },
-    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, hole = "Keyword", holes = '(%[-+ #0]*[0-9*]*(?:\.[0-9*]+)?(?:[hlLqjzt]{1,2})?[a-zA-Z@]|%\([\w]+\)[a-z]|\{[\w.:-]*\}|:[\w:+-]+:`[^`\n]*`|\\.)' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, hole = "Inline", holes = '(%[-+ #0]*[0-9*]*(?:\.[0-9*]+)?(?:[hlLqjzt]{1,2})?[a-zA-Z@]|%\([\w]+\)[a-z]|\{[\w.:-]*\}|:[\w:+-]+:`[^`\n]*`|\\.)' },
 ]
 
 [rules.syntax.parsers.gherkin]
@@ -1642,7 +1643,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.roff]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 keywords = []
 regions = [
     { open = '(?m)^[.\x27][ \t]*\\".*', token = "Comment" },
@@ -1651,8 +1652,8 @@ regions = [
     { open = '(?m)^\.nf\b.*', close = "\n.fi", token = "Keyword" },
     { open = '(?m)^\.EX\b.*', close = "\n.EE", token = "Keyword" },
     { open = '(?m)^[.\x27][ \t]*(?:TH|Dd|Dt|Os|Nm|Fl|Ar|Cm|Ev|Pa|Fn|Fa|Ft|Fo|Fc|Xr|Va|Vt|Dv|Er|In|Ic|Op|Oo|Oc|Lb|Bl|El|Bd|Ed|Bf|Ef|so|de|ds|nr|rr|rm|als|ft|fam|ps|vs|in|ti|sp|ne|ll|na|ad|hy|nh|ce|br|bp|fi|ie|if|el|tr|ta|PD|RS|RE|TS|TE|UR|UE|MT|ME)\b.*', token = "Keyword" },
-    { open = '(?m)^[.\x27][ \t]*\w+[ \t]*((?:[^\n\\]|\\[^"#\n])*)', token = "Text", hole = "Keyword", holes = '(\\f(?:\[[^\]\n]*\]|\(..|.)|\\[*n](?:\[[^\]\n]*\]|\(..|.)|\\\[[^\]\n]*\]|\\\(..|\\s[-+]?[0-9]+|\\.)' },
-    { open = '(?m)^[^.\x27\n](?:[^\n\\]|\\[^"#\n])*', token = "Text", hole = "Keyword", holes = '(\\f(?:\[[^\]\n]*\]|\(..|.)|\\[*n](?:\[[^\]\n]*\]|\(..|.)|\\\[[^\]\n]*\]|\\\(..|\\s[-+]?[0-9]+|\\.)' },
+    { open = '(?m)^[.\x27][ \t]*\w+[ \t]*((?:[^\n\\]|\\[^"#\n])*)', token = "Text", hole = "Inline", holes = '(\\f(?:\[[^\]\n]*\]|\(..|.)|\\[*n](?:\[[^\]\n]*\]|\(..|.)|\\\[[^\]\n]*\]|\\\(..|\\s[-+]?[0-9]+|\\.)' },
+    { open = '(?m)^[^.\x27\n](?:[^\n\\]|\\[^"#\n])*', token = "Text", hole = "Inline", holes = '(\\f(?:\[[^\]\n]*\]|\(..|.)|\\[*n](?:\[[^\]\n]*\]|\(..|.)|\\\[[^\]\n]*\]|\\\(..|\\s[-+]?[0-9]+|\\.)' },
 ]
 
 [rules.syntax.parsers.ron]
@@ -1667,7 +1668,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.rst]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 keywords = []
 regions = [
     { open = '(?m)^\.\.[ \t]+(?:code-block|code|sourcecode|highlight|math|literalinclude|include|image|figure|toctree|raw|csv-table|list-table|automodule|autoclass|autofunction|doctest|testcode|testoutput)::[^\n]*\n', indent = true, token = "Keyword" },
@@ -1678,7 +1679,7 @@ regions = [
     { open = '(?m)^[ \t]*:([\w -]+):[ \t]*([^\n]*)', groups = ["Keyword", "Text"] },
     { open = '(?m)^([=\-`:\x27"~^_*+#<>.]{3,})[ \t]*$', token = "Keyword" },
     { open = '(?m)^[ \t]*>>>[^\n]*', token = "Keyword" },
-    { open = '(?m)^[^\n]+', token = "Text", hole = "Keyword", holes = '(``[^`\n]+``|:[\w:+-]+:`[^`\n]*`|`[^`\n]*`_{0,2}|https?://\S+|\|[^|\s][^|\n]*\||\[[\w#*-]+\]_)' },
+    { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(``[^`\n]+``|:[\w:+-]+:`[^`\n]*`|`[^`\n]*`_{0,2}|https?://\S+|\|[^|\s][^|\n]*\||\[[\w#*-]+\]_)' },
 ]
 
 [rules.syntax.parsers.ruby]
@@ -1944,7 +1945,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.tex]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 keywords = []
 regions = [
     { open = '(?m)^\\begin\{((?:equation|align|alignat|gather|multline|eqnarray|displaymath|math|verbatim|Verbatim|lstlisting|minted|tikzpicture|algorithmic)\*?)\}', close = '\end{${1}}', token = "Keyword" },
@@ -1952,7 +1953,7 @@ regions = [
     { open = '\$\$', close = "$$", token = "Keyword" },
     { open = '\\\[', close = '\]', token = "Keyword" },
     { open = '%.*', token = "Comment" },
-    { open = '(?:[^\n%\\$]|\\[^\n\[]|\$[^$\n]+\$)+', token = "Text", hole = "Keyword", holes = '(\\(?:begin|end|label|ref|eqref|pageref|autoref|cref|Cref|cite[a-zA-Z]*|usepackage|RequirePackage|documentclass|input|include|includegraphics|bibliography|bibliographystyle|newcommand|renewcommand|providecommand|newenvironment|url|href|hypersetup|setlength|addtolength|setcounter|ProvidesPackage|ProvidesFile)\*?(?:\[[^\]\n]*\])*(?:\{[^}\n]*\})?|\\[a-zA-Z@]+\*?|\\.|\$[^$\n]*\$|\\\([^\n]*?\\\)|[{}\[\]~&#^_])' },
+    { open = '(?:[^\n%\\$]|\\[^\n\[]|\$[^$\n]+\$)+', token = "Text", hole = "Inline", holes = '(\\(?:begin|end|label|ref|eqref|pageref|autoref|cref|Cref|cite[a-zA-Z]*|usepackage|RequirePackage|documentclass|input|include|includegraphics|bibliography|bibliographystyle|newcommand|renewcommand|providecommand|newenvironment|url|href|hypersetup|setlength|addtolength|setcounter|ProvidesPackage|ProvidesFile)\*?(?:\[[^\]\n]*\])*(?:\{[^}\n]*\})?|\\[a-zA-Z@]+\*?|\\.|\$[^$\n]*\$|\\\([^\n]*?\\\)|[{}\[\]~&#^_])' },
 ]
 
 [rules.syntax.parsers.text]
