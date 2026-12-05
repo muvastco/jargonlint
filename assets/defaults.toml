@@ -88,6 +88,30 @@ nesting = 256
 newline = "\n"
 shebang = "#!"
 
+[rules.syntax.sniff]
+bb = [['(?m)^\s*\((?:ns|require|defn?)\s', "clojure"]]
+cls = [
+  ['\\(?:NeedsTeXFormat|ProvidesClass|LoadClass|documentclass)\b', "tex"],
+  ['(?m)^(?:VERSION 1\.0 CLASS|Attribute VB_)', "vb"],
+  ['(?m)^\s*(?:(?:public|global|private)\s+)?(?:(?:with|without) sharing\s+)?(?:virtual\s+|abstract\s+)?class\s', "java"],
+]
+h = [
+  ['(?m)^\s*(?:@(?:interface|protocol|end)\b|#import\b)', "objc"],
+  ['(?m)^\s*(?:class\s+\w+\s*[:{]|namespace\b|template\s*<|using\s+namespace\b)|#include\s*<(?:iostream|string|vector|memory|map)>', "cpp"],
+]
+inc = [
+  ['<\?php', "php"],
+  ['(?mi)^\s*(?:section|global|extern|%define|%macro|\.data|\.text)\b', "x86asm"],
+  ['(?m)^\s*#\s*(?:define|ifndef|include|pragma)\b', "c"],
+]
+m = [['(?m)^\s*(?:@(?:interface|implementation|end|import)\b|#import\b)', "objc"]]
+pl = [['(?m)^\s*:-|^[a-z]\w*(?:\([^\n]*\))?\s*:-', "prolog"]]
+sc = [['(?m)^\s*(?:object|package|import\s+scala|case\s+class|trait)\s', "scala"]]
+sls = [
+  ['(?m)^\s*\((?:library|define|import)\b', "scheme"],
+  ['(?m)^[\w.-]+:\s*$', "yaml"],
+]
+
 [rules.syntax.parser]
 identifier = "Identifier"
 keyword = "Keyword"

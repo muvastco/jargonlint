@@ -25,16 +25,7 @@ pub fn kind(name: &str) -> Option<Option<SpanKind>> {
 }
 
 pub fn language<'lint>(lint: &'lint Lint, path: &str, text: &str) -> Option<&'lint str> {
-    let syntax = &lint.rules.syntax;
-    let tools = text
-        .lines()
-        .next()
-        .and_then(|line| line.strip_prefix(syntax.shebang.as_ref()))
-        .into_iter()
-        .flat_map(str::split_whitespace)
-        .filter_map(|word| word.rsplit('/').next())
-        .collect::<Vec<_>>();
-    Parsers::language(&FilePath::from(path), &tools, syntax)
+    Parsers::language(&FilePath::from(path), text, &lint.rules.syntax)
 }
 
 pub fn lint() -> Option<Lint> {

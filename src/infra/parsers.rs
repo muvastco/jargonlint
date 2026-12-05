@@ -31,6 +31,7 @@ impl Parsers {
                 .files
                 .values()
                 .chain(rules.parsers.keys())
+                .chain(rules.sniff.values().flatten().map(|(_find, parser)| parser))
                 .map(AsRef::as_ref)
                 .chain(self.builtin.iter().map(|&(name, _text)| name))
                 .map(|name| (Str::from(name), OnceLock::new()))
@@ -73,7 +74,7 @@ impl Parsers {
     pub fn fetch_all(&self, paths: &[FilePath], rules: &SyntaxRules) {
         let languages: BTreeSet<&str> = paths
             .iter()
-            .filter_map(|path| Self::language(path, &[], rules))
+            .filter_map(|path| Self::language(path, <&str>::default(), rules))
             .collect();
         let _built: Vec<Option<&Lexer>> =
             Parallelism::map(languages.into_iter().collect(), |language| {
@@ -83,18 +84,37 @@ impl Parsers {
 
     pub fn language<'path>(
         path: &FilePath,
-        tools: &[&str],
+        text: &str,
         rules: &'path SyntaxRules,
     ) -> Option<&'path str> {
+        let tools = text
+            .lines()
+            .next()
+            .and_then(|line| line.strip_prefix(rules.shebang.as_ref()))
+            .into_iter()
+            .flat_map(str::split_whitespace)
+            .filter_map(|word| Path::new(word).file_name()?.to_str());
         [
             path.0.file_name().and_then(OsStr::to_str),
             path.0.extension().and_then(OsStr::to_str),
         ]
         .into_iter()
         .flatten()
-        .chain(tools.iter().copied())
+        .chain(tools)
         .chain([rules.default.as_ref()])
-        .find_map(|key| rules.files.get(Str::lowercase(key).as_ref()))
+        .find_map(|key| {
+            let key = Str::lowercase(key);
+            rules
+                .sniff
+                .get(key.as_ref())
+                .and_then(|tests| {
+                    tests
+                        .iter()
+                        .find(|(find, _parser)| find.find_at(text, usize::MIN).is_some())
+                })
+                .map(|(_find, parser)| parser)
+                .or_else(|| rules.files.get(key.as_ref()))
+        })
         .map(AsRef::as_ref)
     }
 
@@ -119,15 +139,7 @@ impl Parsers {
     }
 
     fn parser(&self, path: &FilePath, text: &str, rules: &SyntaxRules) -> Option<&Lexer> {
-        let tools = text
-            .lines()
-            .next()
-            .and_then(|line| line.strip_prefix(rules.shebang.as_ref()))
-            .into_iter()
-            .flat_map(str::split_whitespace)
-            .filter_map(|word| Path::new(word).file_name()?.to_str())
-            .collect::<Vec<_>>();
-        let language = Self::language(path, &tools, rules)?;
+        let language = Self::language(path, text, rules)?;
         self.fetch(language, rules)
     }
 

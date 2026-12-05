@@ -285,7 +285,7 @@ fn coded() -> Result<Vec<(Str, Str, Str)>> {
     Ok(fixtures()?
         .into_iter()
         .filter_map(|(path, text)| {
-            let language = Parsers::language(&FilePath::from(path.as_ref()), &[], &rules.syntax)?;
+            let language = Parsers::language(&FilePath::from(path.as_ref()), "", &rules.syntax)?;
             Some((path, text, Str::from(language)))
         })
         .collect())

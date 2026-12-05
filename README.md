@@ -251,6 +251,10 @@ item to a list, copy the whole list.
 
 A broken parser you set ends the run with code `2`. The error names it.
 
+An end like `.h` can be in more than one language. For it, add a list to
+`[rules.syntax.sniff]`. Each item is `[regex, parser]`. It picks the first
+item found in the file. If none is found, it uses `rules.syntax.files`.
+
 ### Text patterns
 
 In `[rules.text]`, a regex finds the words, and the text to grade. They apply to

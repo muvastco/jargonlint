@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::models::Str;
+use crate::models::{Pattern, Str};
 
 #[derive(Debug)]
 pub struct SyntaxRules {
@@ -12,4 +12,5 @@ pub struct SyntaxRules {
     pub parser: Option<Str>,
     pub parsers: HashMap<Str, Str>,
     pub shebang: Str,
+    pub sniff: HashMap<Str, Vec<(Pattern, Str)>>,
 }

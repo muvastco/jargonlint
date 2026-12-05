@@ -119,7 +119,7 @@ fn code_blocks_use_the_parser_their_tag_names() -> Result<()> {
 fn an_unknown_end_uses_the_text_parser() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     verify_that!(
-        Parsers::language(&FilePath::from("a.unknown"), &[], &rules.syntax),
+        Parsers::language(&FilePath::from("a.unknown"), "", &rules.syntax),
         some(eq("text"))
     )
 }
@@ -132,7 +132,7 @@ fn each_file_picks_its_parser() -> Result<()> {
         .map(|&(path, _parser)| {
             (
                 path,
-                Parsers::language(&FilePath::from(path), &[], &rules.syntax),
+                Parsers::language(&FilePath::from(path), "", &rules.syntax),
             )
         })
         .collect();
@@ -140,6 +140,34 @@ fn each_file_picks_its_parser() -> Result<()> {
         .iter()
         .map(|&(path, parser)| (path, Some(parser)))
         .collect();
+    verify_that!(picked, eq(&want))
+}
+
+#[gtest]
+fn clashing_ends_sniff_the_text() -> Result<()> {
+    let rules = SettingsRepo::rules().or_fail()?;
+    let cases = [
+        (
+            "a.h",
+            "#import <Foundation/Foundation.h>\n@interface A : NSObject\n@end\n",
+            Some("objc"),
+        ),
+        ("a.h", "namespace a {\nclass B {};\n}\n", Some("cpp")),
+        ("a.h", "int a(void);\n", Some("c")),
+        ("a.inc", "<?php\necho 1;\n", Some("php")),
+        ("a.inc", "plain words\n", Some("text")),
+        ("a.pl", "a(X) :- b(X).\n", Some("prolog")),
+        ("a.pl", "print 1;\n", Some("text")),
+        ("a.cls", "\\NeedsTeXFormat{LaTeX2e}\n", Some("tex")),
+        ("a.m", "@interface A\n@end\n", Some("objc")),
+        ("a.m", "function a = f()\nend\n", Some("matlab")),
+        ("a.sls", "base:\n  '*':\n    - core\n", Some("yaml")),
+    ];
+    let picked: Vec<Option<&str>> = cases
+        .iter()
+        .map(|&(path, text, _parser)| Parsers::language(&FilePath::from(path), text, &rules.syntax))
+        .collect();
+    let want: Vec<Option<&str>> = cases.iter().map(|&(_path, _text, parser)| parser).collect();
     verify_that!(picked, eq(&want))
 }
 
@@ -202,7 +230,7 @@ fn each_fixture_has_each_zork_in_a_span() -> Result<()> {
     for entry in fs::read_dir("tests/fixtures/syntax").or_fail()? {
         let path = entry.or_fail()?.path();
         let name = path.to_str().or_fail()?;
-        let parsed = Parsers::language(&FilePath::from(name), &[], &rules.syntax) != Some(plain);
+        let parsed = Parsers::language(&FilePath::from(name), "", &rules.syntax) != Some(plain);
         let text = Str::from_utf8(fs::read(&path).or_fail()?).or_fail()?;
         let parts = spans(name, &text)?;
         let found: usize = parts
@@ -229,7 +257,7 @@ fn detection_ignores_case() -> Result<()> {
             .flat_map(char::to_uppercase)
             .for_each(|ch| upper.push(ch));
         let [lower, upper] = [path_for(key), path_for(&upper.take())]
-            .map(|path| Parsers::language(&FilePath::from(path.as_ref()), &[], &rules.syntax));
+            .map(|path| Parsers::language(&FilePath::from(path.as_ref()), "", &rules.syntax));
         if lower != upper {
             failed.push(Str::from(key.as_ref()));
         }
