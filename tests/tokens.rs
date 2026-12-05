@@ -73,12 +73,14 @@ fn each_parser_matches_its_golden_tokens() -> Result<()> {
 }
 
 #[gtest]
-fn each_parser_uses_each_token_and_fits_its_groups() -> Result<()> {
+fn each_parser_uses_its_own_tokens_and_fits_its_groups() -> Result<()> {
+    let rules = SettingsRepo::rules().or_fail()?;
+    let base: Table = toml::from_str(rules.syntax.parser.as_deref().or_fail()?).or_fail()?;
     for &(language, text) in SettingsRepo::parsers() {
         let table: Table = toml::from_str(text).or_fail()?;
         let mut used: BTreeSet<&str> = ["identifier", "keyword"]
             .into_iter()
-            .flat_map(|key| names(table.get(key)))
+            .flat_map(|key| names(table.get(key).or_else(|| base.get(key))))
             .collect();
         for region in table
             .get("regions")
@@ -97,14 +99,15 @@ fn each_parser_uses_each_token_and_fits_its_groups() -> Result<()> {
                 eq((language, true))
             )?;
         }
-        let tokens: BTreeSet<&str> = table
+        let unused: BTreeSet<&str> = table
             .get("tokens")
             .and_then(Value::as_table)
-            .or_fail()?
-            .keys()
+            .into_iter()
+            .flat_map(Table::keys)
             .map(AsRef::as_ref)
+            .filter(|token| !used.contains(token))
             .collect();
-        verify_that!((language, used), eq(&(language, tokens)))?;
+        verify_that!((language, unused), eq(&(language, BTreeSet::new())))?;
     }
     Ok(())
 }

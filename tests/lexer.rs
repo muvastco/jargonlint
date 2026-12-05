@@ -2,10 +2,10 @@ use std::fs;
 use std::path::Path;
 
 use googletest::prelude::*;
-use jargonlint::{Lexeme, Lexer, SettingsRepo, Str};
+use jargonlint::{AppError, Lexeme, Lexer, SettingsRepo, Str};
 
 fn demo() -> Result<Lexer> {
-    Lexer::new("demo", &[&source("demo")?]).or_fail()
+    load("demo")?.or_fail()
 }
 
 fn lexemes(text: &str) -> Result<Vec<(Str, Str)>> {
@@ -29,6 +29,11 @@ fn lexemes(text: &str) -> Result<Vec<(Str, Str)>> {
             Ok((Str::from(text.get(start..end).or_fail()?), Str::from(label)))
         })
         .collect()
+}
+
+fn load(name: &str) -> Result<AppError<Lexer>> {
+    let base = SettingsRepo::rules().or_fail()?.syntax.parser.or_fail()?;
+    Ok(Lexer::new(name, &[&base, &source(name)?]))
 }
 
 fn pair(text: &str, label: &str) -> (Str, Str) {
@@ -244,10 +249,7 @@ fn word_bodies_stop_at_the_expanded_close() -> Result<()> {
 
 #[gtest]
 fn unknown_token_names_fail_to_load() -> Result<()> {
-    verify_that!(
-        Lexer::new("unknown-token", &[&source("unknown-token")?]).is_err(),
-        eq(true)
-    )
+    verify_that!(load("unknown-token")?.is_err(), eq(true))
 }
 
 #[gtest]

@@ -41,16 +41,17 @@ impl Parsers {
             built.get_key_value(alias.as_ref())
         })?;
         slot.get_or_init(|| {
-            let sources: Vec<&str> = self
+            let own: Vec<&str> = self
                 .builtin
                 .iter()
                 .filter(|&&(builtin, _text)| builtin == name.as_ref())
                 .map(|&(_name, text)| text)
                 .chain(rules.parsers.get(name).map(AsRef::as_ref))
                 .collect();
-            if sources.is_empty() {
+            if own.is_empty() {
                 return None;
             }
+            let sources: Vec<&str> = rules.parser.iter().map(AsRef::as_ref).chain(own).collect();
             match Lexer::new(name, &sources) {
                 Ok(lexer) => Some(lexer),
                 Err(error) => {

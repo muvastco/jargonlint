@@ -275,16 +275,12 @@ impl<'run> Scan<'run> {
             gap: None,
             stop: None,
             lexer,
-            member: lexer
-                .member
-                .as_ref()
-                .map_or(&rules.member, |member| member)
-                .as_ref(),
+            member: lexer.member.as_ref(),
             nesting: rules.nesting,
             newline: rules.newline.as_ref(),
             out: Vec::new(),
             text,
-            word: lexer.word.as_ref().map_or(&rules.word, |word| word),
+            word: &lexer.word,
         }
     }
 

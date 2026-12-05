@@ -12,11 +12,11 @@ pub struct Lexer {
     pub keyword: usize,
     pub keywords: Set<Str>,
     pub kinds: Vec<Option<SpanKind>>,
-    pub member: Option<Str>,
+    pub member: Str,
     pub regions: Vec<Region>,
     pub require: Option<Pattern>,
     pub tokens: Vec<Str>,
-    pub word: Option<Pattern>,
+    pub word: Pattern,
 }
 
 impl Lexer {

@@ -16,12 +16,12 @@ pub(crate) struct LanguageSchema {
     keyword: Box<str>,
     #[serde(default)]
     keywords: Vec<Box<str>>,
-    member: Option<Box<str>>,
+    member: Box<str>,
     #[serde(default)]
     regions: Vec<RegionSchema>,
     require: Option<PatternSchema>,
     tokens: BTreeMap<Box<str>, TokenKindSchema>,
-    word: Option<PatternSchema>,
+    word: PatternSchema,
 }
 
 impl LanguageSchema {
@@ -46,11 +46,11 @@ impl LanguageSchema {
             keyword,
             kinds,
             keywords: Set(self.keywords.into_iter().map(Str::from).collect()),
-            member: self.member.map(Str::from),
+            member: Str::from(self.member),
             regions,
             require: self.require.map(PatternSchema::into_pattern),
             tokens: tokens.into_iter().map(Str::from).collect(),
-            word: self.word.map(PatternSchema::into_pattern),
+            word: self.word.into_pattern(),
         })
     }
 }

@@ -235,6 +235,9 @@ Comment = "none"
 
 A token is `comment`, `name`, `string`, `text` or `none`.
 
+Each parser starts from `[rules.syntax.parser]`, the keys they all share. Set
+a key there to change it for each parser.
+
 To add a parser, add a new table. Then map a file end to it in
 `[rules.syntax.files]`. Copy a table from `assets/defaults.toml` to start.
 
