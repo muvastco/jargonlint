@@ -330,7 +330,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.agda]
-tokens = { Comment = "comment", Identifier = "name", Keyword = "none", Quoted = "string" }
+tokens = { Comment = "comment", Identifier = "name", Keyword = "none" }
 identifier = "Identifier"
 keyword = "Keyword"
 word = '[^\s(){};."@]+'
@@ -346,7 +346,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.asciidoc]
-tokens = { Comment = "comment", Identifier = "name", Keyword = "none", Quoted = "string", Text = "text" }
+tokens = { Comment = "comment", Identifier = "name", Keyword = "none", Text = "text" }
 identifier = "Keyword"
 keyword = "Keyword"
 keywords = []

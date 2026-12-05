@@ -7,6 +7,15 @@ use std::path::Path;
 
 use googletest::prelude::*;
 use jargonlint::{Lexeme, Parsers, Rules, SettingsRepo, Str, StrBuf};
+use regex::Regex;
+use toml::{Table, Value};
+
+fn names(value: Option<&Value>) -> Vec<&str> {
+    match value {
+        Some(Value::Array(list)) => list.iter().filter_map(Value::as_str).collect(),
+        other => other.and_then(Value::as_str).into_iter().collect(),
+    }
+}
 
 fn render(language: &str, rules: &Rules, parsers: &Parsers) -> Result<(StrBuf, Str)> {
     let lexer = parsers.fetch(language, &rules.syntax).or_fail()?;
@@ -59,6 +68,43 @@ fn each_parser_matches_its_golden_tokens() -> Result<()> {
     for language in &names {
         let (got, want) = render(language, &rules, &parsers)?;
         verify_that!(got.as_str(), eq(want.as_ref()))?;
+    }
+    Ok(())
+}
+
+#[gtest]
+fn each_parser_uses_each_token_and_fits_its_groups() -> Result<()> {
+    for &(language, text) in SettingsRepo::parsers() {
+        let table: Table = toml::from_str(text).or_fail()?;
+        let mut used: BTreeSet<&str> = ["identifier", "keyword"]
+            .into_iter()
+            .flat_map(|key| names(table.get(key)))
+            .collect();
+        for region in table
+            .get("regions")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            for key in ["groups", "hole", "scope", "token", "words"] {
+                used.extend(names(region.get(key)));
+            }
+            let open =
+                Regex::new(region.get("open").and_then(Value::as_str).or_fail()?).or_fail()?;
+            let groups = names(region.get("groups")).len();
+            verify_that!(
+                (language, groups < open.captures_len()),
+                eq((language, true))
+            )?;
+        }
+        let tokens: BTreeSet<&str> = table
+            .get("tokens")
+            .and_then(Value::as_table)
+            .or_fail()?
+            .keys()
+            .map(AsRef::as_ref)
+            .collect();
+        verify_that!((language, used), eq(&(language, tokens)))?;
     }
     Ok(())
 }

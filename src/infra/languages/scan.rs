@@ -210,6 +210,7 @@ impl<'run> Scan<'run> {
         let mut at = from;
         let mut level = usize::MIN;
         loop {
+            let (emitted, level_from) = (self.out.len(), level);
             let mut best: Option<(usize, usize)> = None;
             for (index, (slot, region)) in self.cache.iter_mut().zip(regions).enumerate() {
                 if region.scope.is_some_and(|scope| self.gap != Some(scope)) {
@@ -246,11 +247,18 @@ impl<'run> Scan<'run> {
             let end = regions
                 .get(index)
                 .map_or(self.text.len(), |region| self.region(region, start));
-            at = if end > start {
-                end
+            if end > start {
+                at = end;
             } else {
-                self.next_char(start)
-            };
+                let next = regions
+                    .get(index)
+                    .map_or(usize::MAX, |region| self.solid(region, start));
+                if let Some(slot) = self.cache.get_mut(index) {
+                    *slot = Some(next);
+                }
+                self.out.truncate(emitted);
+                level = level_from;
+            }
         }
     }
 
@@ -409,6 +417,20 @@ impl<'run> Scan<'run> {
     pub(crate) fn run(mut self) -> Vec<Lexeme<'run>> {
         let _end = self.lex(usize::MIN, false);
         self.out
+    }
+
+    fn solid(&self, region: &Region, from: usize) -> usize {
+        let mut at = self.next_char(from);
+        while let Some((start, end)) = region.open.find_at(self.text, at) {
+            if end > start {
+                return start;
+            }
+            if start >= self.text.len() {
+                break;
+            }
+            at = self.next_char(start);
+        }
+        usize::MAX
     }
 
     fn words(&mut self, from: usize, to: usize) {
