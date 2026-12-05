@@ -1,0 +1,41 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.1"
+words = """
+1 zork comment
+1 comment comment
+2 TH none
+2 ZORK none
+2 tool none
+3 SH none
+3 NAME text
+4 zork text
+4 plain text
+4 zork text
+4 tool text
+5 SH none
+5 DESCRIPTION text
+6 The text
+6 Bzork none
+6 R none
+6 tool text
+6 reads text
+6 zork text
+6 text text
+7 B none
+7 Bold text
+7 zork text
+7 words text
+8 nf none
+9 x none
+9 code none
+9 here none
+10 fi none
+11 Last text
+11 zork text
+11 line text
+11 trailing comment
+11 zork comment
+11 note comment
+"""

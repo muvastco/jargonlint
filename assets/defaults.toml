@@ -114,6 +114,14 @@ tokens = { Comment = "comment", Identifier = "name", Keyword = "none", Quoted = 
 ".zprofile" = "zsh"
 ".zshenv" = "zsh"
 ".zshrc" = "zsh"
+1 = "roff"
+2 = "roff"
+3 = "roff"
+4 = "roff"
+5 = "roff"
+6 = "roff"
+7 = "roff"
+8 = "roff"
 a51 = "asm"
 ada = "ada"
 adoc = "asciidoc"
@@ -187,6 +195,7 @@ erlang = "erlang"
 ex = "elixir"
 exs = "elixir"
 fastfile = "ruby"
+feature = "gherkin"
 fish = "fish"
 fluent = "fluent"
 frag = "glsl"
@@ -204,6 +213,7 @@ golang = "go"
 gql = "graphql"
 gradle = "groovy"
 graphql = "graphql"
+groff = "roff"
 groovy = "groovy"
 gsh = "groovy"
 guardfile = "ruby"
@@ -261,6 +271,7 @@ less = "scss"
 liquid = "jinja2"
 lisp = "commonlisp"
 lsp = "commonlisp"
+ltx = "tex"
 lua = "lua"
 m = "matlab"
 mak = "make"
@@ -268,7 +279,10 @@ make = "make"
 makefile = "make"
 "makefile.am" = "make"
 "makefile.in" = "make"
+man = "roff"
 matlab = "matlab"
+mdoc = "roff"
+me = "roff"
 meson = "meson"
 "meson.build" = "meson"
 "meson.options" = "meson"
@@ -280,6 +294,7 @@ ml = "ocaml"
 mm = "objc"
 "module.bazel" = "starlark"
 mount = "ini"
+ms = "roff"
 mts = "typescript"
 mysql = "sql"
 nas = "asm"
@@ -290,6 +305,7 @@ nix = "nix"
 njk = "jinja2"
 node = "javascript"
 nomad = "hcl"
+nroff = "roff"
 nuspec = "xml"
 objc = "objc"
 objective-c = "objc"
@@ -305,11 +321,13 @@ phpt = "php"
 phtml = "php"
 plist = "xml"
 plsql = "sql"
+po = "gettext"
 podfile = "ruby"
 podspec = "ruby"
 postgres = "sql"
 postgresql = "sql"
 postscript = "postscript"
+pot = "gettext"
 powershell = "powershell"
 pro = "prolog"
 proj = "xml"
@@ -341,14 +359,17 @@ regex = "regex"
 rego = "rego"
 res = "rescript"
 rescript = "rescript"
+rest = "rst"
 resx = "xml"
 rkt = "scheme"
 rlang = "r"
 rockspec = "lua"
+roff = "roff"
 ron = "ron"
 rprofile = "r"
 rq = "sparql"
 rs = "rust"
+rst = "rst"
 ru = "ruby"
 ruby = "ruby"
 rust = "rust"
@@ -377,6 +398,7 @@ ssh-config = "ssh-config"
 star = "starlark"
 starlark = "starlark"
 storyboard = "xml"
+sty = "tex"
 styx = "styx"
 sv = "verilog"
 svelte = "svelte"
@@ -387,6 +409,7 @@ systemverilog = "verilog"
 targets = "xml"
 tcc = "cpp"
 terraform = "hcl"
+tex = "tex"
 textpb = "textproto"
 textproto = "textproto"
 tf = "hcl"
@@ -396,6 +419,7 @@ tiltfile = "starlark"
 timer = "ini"
 tla = "tlaplus"
 tlaplus = "tlaplus"
+tmac = "roff"
 tofu = "hcl"
 toml = "toml"
 tpp = "cpp"
@@ -911,6 +935,26 @@ regions = [
     { open = '=', close = "\n", token = "Quoted", interpolate = "{" },
     { open = '(?m)^[ \t]+[^\s\[*.{}]', close = "\n", token = "Quoted", interpolate = "{" },
     { open = '-?\b[0-9]+(?:\.[0-9]+)?' },
+]
+
+[rules.syntax.parsers.gettext]
+keywords = ["msgctxt", "msgid", "msgid_plural", "msgstr"]
+regions = [
+    { open = '(?m)^#[:,|~].*', token = "Keyword" },
+    { open = '(?m)^#.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, hole = "Keyword", holes = '(%[-+ #0]*[0-9*]*(?:\.[0-9*]+)?(?:[hlLqjzt]{1,2})?[a-zA-Z@]|%\([\w]+\)[a-z]|\{[\w.:-]*\}|:[\w:+-]+:`[^`\n]*`|\\.)' },
+]
+
+[rules.syntax.parsers.gherkin]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)^[ \t]*#.*', token = "Comment" },
+    { open = '(?m)^[ \t]*(?:@[^\n]*|\|[^\n]*)', token = "Keyword" },
+    { open = '(?m)^[ \t]*("""|```)[^\n]*\n', close = "${1}", token = "Quoted" },
+    { open = '(?m)^[ \t]*(?:Feature|Background|Scenario Outline|Scenario Template|Scenario|Examples|Example|Scenarios|Rule|Ability|Business Need):[ \t]*([^\n]*)', token = "Text" },
+    { open = '(?m)^[ \t]*(?:Given|When|Then|And|But|\*)[ \t]+([^\n]*)', token = "Text", hole = "Identifier", holes = '<([^>\n]+)>' },
+    { open = '(?m)^[ \t]*[^\s#@|][^\n]*', token = "Text" },
 ]
 
 [rules.syntax.parsers.gitattributes]
@@ -1597,6 +1641,20 @@ regions = [
     { open = '\b[0-9][0-9a-zA-Z_.]*' },
 ]
 
+[rules.syntax.parsers.roff]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)^[.\x27][ \t]*\\".*', token = "Comment" },
+    { open = '\\["#].*', token = "Comment" },
+    { open = '(?m)^\.ig\b.*', close = "\n..", token = "Comment" },
+    { open = '(?m)^\.nf\b.*', close = "\n.fi", token = "Keyword" },
+    { open = '(?m)^\.EX\b.*', close = "\n.EE", token = "Keyword" },
+    { open = '(?m)^[.\x27][ \t]*(?:TH|Dd|Dt|Os|Nm|Fl|Ar|Cm|Ev|Pa|Fn|Fa|Ft|Fo|Fc|Xr|Va|Vt|Dv|Er|In|Ic|Op|Oo|Oc|Lb|Bl|El|Bd|Ed|Bf|Ef|so|de|ds|nr|rr|rm|als|ft|fam|ps|vs|in|ti|sp|ne|ll|na|ad|hy|nh|ce|br|bp|fi|ie|if|el|tr|ta|PD|RS|RE|TS|TE|UR|UE|MT|ME)\b.*', token = "Keyword" },
+    { open = '(?m)^[.\x27][ \t]*\w+[ \t]*((?:[^\n\\]|\\[^"#\n])*)', token = "Text", hole = "Keyword", holes = '(\\f(?:\[[^\]\n]*\]|\(..|.)|\\[*n](?:\[[^\]\n]*\]|\(..|.)|\\\[[^\]\n]*\]|\\\(..|\\s[-+]?[0-9]+|\\.)' },
+    { open = '(?m)^[^.\x27\n](?:[^\n\\]|\\[^"#\n])*', token = "Text", hole = "Keyword", holes = '(\\f(?:\[[^\]\n]*\]|\(..|.)|\\[*n](?:\[[^\]\n]*\]|\(..|.)|\\\[[^\]\n]*\]|\\\(..|\\s[-+]?[0-9]+|\\.)' },
+]
+
 [rules.syntax.parsers.ron]
 tokens = { Field = "none" }
 regions = [
@@ -1606,6 +1664,21 @@ regions = [
     { open = '"', close = '"', escape = '\', token = "Quoted" },
     { open = "'(?:[^'\\\\]|\\\\.[^']*)'", token = "Identifier" },
     { open = '([A-Za-z_][\w]*)[ \t\n]*:', groups = ["Field"] },
+]
+
+[rules.syntax.parsers.rst]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)^\.\.[ \t]+(?:code-block|code|sourcecode|highlight|math|literalinclude|include|image|figure|toctree|raw|csv-table|list-table|automodule|autoclass|autofunction|doctest|testcode|testoutput)::[^\n]*\n', indent = true, token = "Keyword" },
+    { open = '(?m)^\.\.[ \t]+(?:_[^:\n]*:|\[[^\]\n]*\]|\|[^|\n]*\|)[^\n]*', token = "Keyword" },
+    { open = '(?m)^(\.\.[ \t]+[\w:+-]+::)[ \t]*([^\n]*)', groups = ["Keyword", "Text"] },
+    { open = '(?m)^\.\.(?:[ \t][^\n]*)?\n', indent = true, token = "Comment" },
+    { open = '(?m)^([^\n]*?)::[ \t]*\n[ \t]*\n', indent = true, groups = ["Text"], token = "Keyword" },
+    { open = '(?m)^[ \t]*:([\w -]+):[ \t]*([^\n]*)', groups = ["Keyword", "Text"] },
+    { open = '(?m)^([=\-`:\x27"~^_*+#<>.]{3,})[ \t]*$', token = "Keyword" },
+    { open = '(?m)^[ \t]*>>>[^\n]*', token = "Keyword" },
+    { open = '(?m)^[^\n]+', token = "Text", hole = "Keyword", holes = '(``[^`\n]+``|:[\w:+-]+:`[^`\n]*`|`[^`\n]*`_{0,2}|https?://\S+|\|[^|\s][^|\n]*\||\[[\w#*-]+\]_)' },
 ]
 
 [rules.syntax.parsers.ruby]
@@ -1868,6 +1941,18 @@ regions = [
     { open = '\b(actor|any|as|associatedtype|async|await|borrowing|break|catch|class|consuming|continue|convenience|deinit|didSet|distributed|do|dynamic|each|else|enum|extension|fallthrough|fileprivate|final|for|func|get|guard|if|import|in|indirect|infix|inout|internal|is|let|macro|mutating|nonisolated|nonmutating|open|operator|optional|override|package|postfix|precedencegroup|prefix|private|protocol|public|repeat|required|rethrows|return|set|some|static|struct|subscript|switch|throw|throws|try|typealias|unowned|var|weak|where|while|willSet|yield)[ \t]*():', groups = ["Identifier", "Identifier"] },
     { open = '`[^`\n]*`', token = "Identifier" },
     { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*' },
+]
+
+[rules.syntax.parsers.tex]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)^\\begin\{((?:equation|align|alignat|gather|multline|eqnarray|displaymath|math|verbatim|Verbatim|lstlisting|minted|tikzpicture|algorithmic)\*?)\}', close = '\end{${1}}', token = "Keyword" },
+    { open = '(?m)^\\begin\{comment\}', close = '\end{comment}', token = "Comment" },
+    { open = '\$\$', close = "$$", token = "Keyword" },
+    { open = '\\\[', close = '\]', token = "Keyword" },
+    { open = '%.*', token = "Comment" },
+    { open = '(?:[^\n%\\$]|\\[^\n\[]|\$[^$\n]+\$)+', token = "Text", hole = "Keyword", holes = '(\\(?:begin|end|label|ref|eqref|pageref|autoref|cref|Cref|cite[a-zA-Z]*|usepackage|RequirePackage|documentclass|input|include|includegraphics|bibliography|bibliographystyle|newcommand|renewcommand|providecommand|newenvironment|url|href|hypersetup|setlength|addtolength|setcounter|ProvidesPackage|ProvidesFile)\*?(?:\[[^\]\n]*\])*(?:\{[^}\n]*\})?|\\[a-zA-Z@]+\*?|\\.|\$[^$\n]*\$|\\\([^\n]*?\\\)|[{}\[\]~&#^_])' },
 ]
 
 [rules.syntax.parsers.text]

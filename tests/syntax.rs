@@ -3,7 +3,7 @@ use std::collections::BTreeSet;
 use googletest::prelude::*;
 use jargonlint::{Deserialization, FilePath, Parsers, SettingsRepo, Source, SpanKind, Str, StrBuf};
 
-const PICKS: [(&str, &str); 35] = [
+const PICKS: [(&str, &str); 40] = [
     ("dir/.Rprofile", "r"),
     ("dir/.clang-format", "yaml"),
     ("dir/.editorconfig", "ini"),
@@ -20,21 +20,26 @@ const PICKS: [(&str, &str); 35] = [
     ("dir/a.cc", "cpp"),
     ("dir/a.cljs", "clojure"),
     ("dir/a.csproj", "xml"),
+    ("dir/a.feature", "gherkin"),
     ("dir/a.hsc", "haskell"),
     ("dir/a.ipynb", "json"),
     ("dir/a.less", "scss"),
     ("dir/a.pgsql", "sql"),
     ("dir/a.phtml", "php"),
+    ("dir/a.po", "gettext"),
     ("dir/a.psm1", "powershell"),
     ("dir/a.pyi", "python"),
     ("dir/a.rockspec", "lua"),
+    ("dir/a.rst", "rst"),
     ("dir/a.sld", "scheme"),
     ("dir/a.svh", "verilog"),
+    ("dir/a.tex", "tex"),
     ("dir/a.tfvars", "hcl"),
     ("dir/a.twig", "jinja2"),
     ("dir/a.xhtml", "html"),
     ("dir/build.gradle", "groovy"),
     ("dir/build.sbt", "scala"),
+    ("dir/ls.1", "roff"),
     ("dir/meson.build", "meson"),
     ("dir/meson.options", "meson"),
     ("dir/meson_options.txt", "meson"),
