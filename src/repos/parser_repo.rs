@@ -27,11 +27,6 @@ impl ParserRepo {
         language: &str,
         rules: &SyntaxRules,
     ) -> AppError<Option<&'memo Lexer>> {
-        let alias = rules.files.get(Str::lowercase(language).as_ref());
-        let tries: Vec<&str> = [Some(language), alias.map(AsRef::as_ref)]
-            .into_iter()
-            .flatten()
-            .collect();
         let mut failed = None;
         let lexer = lexers.get(
             || {
@@ -45,7 +40,12 @@ impl ParserRepo {
                     .map(Str::from)
                     .collect()
             },
-            &tries,
+            (language, || {
+                rules
+                    .files
+                    .get(Str::lowercase(language).as_ref())
+                    .map(AsRef::as_ref)
+            }),
             |name| {
                 Self::build(name, rules)
                     .map_err(|error| failed = Some(error))

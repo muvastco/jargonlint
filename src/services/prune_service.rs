@@ -108,7 +108,9 @@ fn run(
             (false, true) => lint.names(&source.text, &found, &mut outside),
             (false, false) => {}
         }
-        spans.push(found);
+        if list_uses {
+            spans.push(found);
+        }
     }
     ConsoleRepo::tally(FilePath::from(lint.rules.files.stdout.as_ref()), &tally)?;
     let drop = tally.matching(filter, &outside, &lint.rules.prune, |word| {

@@ -9,9 +9,15 @@ pub struct Memo<Value> {
 }
 
 impl<Value> Memo<Value> {
-    pub fn get<Keys, Build>(&self, keys: Keys, tries: &[&str], build: Build) -> Option<&Value>
+    pub fn get<'key, Keys, Fallback, Build>(
+        &self,
+        keys: Keys,
+        (wanted, fallback): (&str, Fallback),
+        build: Build,
+    ) -> Option<&Value>
     where
         Keys: FnOnce() -> Vec<Str>,
+        Fallback: FnOnce() -> Option<&'key str>,
         Build: FnOnce(&str) -> Option<Value>,
     {
         let slots = self.slots.get_or_init(|| {
@@ -20,7 +26,10 @@ impl<Value> Memo<Value> {
                 .map(|key| (key, OnceLock::new()))
                 .collect()
         });
-        let (key, slot) = tries.iter().find_map(|&key| slots.get_key_value(key))?;
+        let (key, slot) = slots.get_key_value(wanted).or_else(|| {
+            let other = fallback()?;
+            slots.get_key_value(other)
+        })?;
         slot.get_or_init(|| build(key)).as_ref()
     }
 }
