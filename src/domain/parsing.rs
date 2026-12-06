@@ -27,9 +27,9 @@ impl Parsing {
             .into_iter()
             .flat_map(str::split_whitespace)
             .filter_map(FilePath::base);
-        [path.name(), path.extension()]
+        path.name()
             .into_iter()
-            .flatten()
+            .chain(path.ends())
             .chain(tools)
             .chain([rules.default.as_ref()])
             .find_map(|key| {

@@ -1,5 +1,7 @@
 pub mod agreement;
 
+use core::fmt::Write as _;
+
 use std::collections::BTreeSet;
 use std::fs;
 
@@ -92,6 +94,36 @@ fn an_unknown_end_uses_the_default_parser() -> Result<()> {
         Parsing::language(&FilePath::from("a.unknown"), "", &rules.syntax),
         some(eq(plain.as_ref()))
     )
+}
+
+#[gtest]
+fn a_file_tries_each_end_longest_first() -> Result<()> {
+    verify_that!(
+        FilePath::from("a.uu.vv.ww").ends(),
+        elements_are![eq(&"uu.vv.ww"), eq(&"vv.ww"), eq(&"ww")]
+    )
+}
+
+#[gtest]
+fn a_dotted_key_maps_as_an_end() -> Result<()> {
+    let rules = SettingsRepo::rules().or_fail()?;
+    for (key, parser) in rules
+        .syntax
+        .files
+        .iter()
+        .filter(|(key, _parser)| key.contains('.'))
+    {
+        let mut path = StrBuf::new();
+        write!(path, "a.{key}").or_fail()?;
+        verify_that!(
+            (
+                key,
+                Parsing::language(&FilePath::from(path.as_str()), "", &rules.syntax)
+            ),
+            eq((key, Some(parser.as_ref())))
+        )?;
+    }
+    Ok(())
 }
 
 #[gtest]

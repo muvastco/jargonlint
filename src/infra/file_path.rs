@@ -1,4 +1,5 @@
 use core::fmt::{self, Display, Formatter};
+use core::iter;
 use std::ffi::OsStr;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufWriter, Read as _, Write as _};
@@ -48,13 +49,25 @@ impl FilePath {
         }
     }
 
+    pub fn ends(&self) -> Vec<&str> {
+        let Some(name) = self.name() else {
+            return Vec::new();
+        };
+        let mut ends: Vec<&str> = iter::successors(Some(Path::new(name)), |path| {
+            path.file_stem().map(Path::new)
+        })
+        .map_while(|path| {
+            let end = path.extension()?;
+            name.get(path.as_os_str().len() - end.len()..)
+        })
+        .collect();
+        ends.reverse();
+        ends
+    }
+
     pub fn ends_in(&self, ends: &[Str]) -> bool {
         let path = self.0.as_os_str().as_encoded_bytes();
         ends.iter().any(|end| path.ends_with(end.as_bytes()))
-    }
-
-    pub fn extension(&self) -> Option<&str> {
-        self.0.extension().and_then(OsStr::to_str)
     }
 
     pub fn name(&self) -> Option<&str> {

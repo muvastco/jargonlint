@@ -246,6 +246,9 @@ a key there to change it for each parser.
 To add a parser, add a new table. Then map a file end to it in
 `[rules.syntax.files]`. Copy a table from `assets/defaults.toml` to start.
 
+It checks the file name, then each end. So for `a.blade.php` it checks
+`blade.php`, then `php`.
+
 Each key you set is used in place of its default, a list too. So to add one
 item to a list, copy the whole list.
 
