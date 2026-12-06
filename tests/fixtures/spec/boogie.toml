@@ -1,0 +1,25 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.bpl"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 zork comment
+2 nested comment
+2 block comment
+2 comment comment
+3 procedure none
+3 Zork name
+3 x name
+3 int none
+3 returns none
+3 zork name
+3 int none
+4 ensures none
+4 zork name
+4 x name
+6 zork name
+6 x name
+"""

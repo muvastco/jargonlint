@@ -1,0 +1,25 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.pov"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 include none
+2 zork quoted
+2 inc quoted
+3 zork comment
+3 block comment
+3 comment comment
+4 declare none
+4 Zork name
+4 sphere none
+4 pigment none
+4 color none
+4 rgb none
+5 object none
+5 Zork name
+5 translate none
+5 x none
+"""

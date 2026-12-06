@@ -1,0 +1,24 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.bal"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 import none
+2 ballerina name
+2 io name
+4 public none
+4 function none
+4 main name
+5 string none
+5 zork name
+5 zork quoted
+5 string quoted
+6 io name
+6 println name
+6 zork quoted
+6 template quoted
+6 zork quoted
+"""

@@ -1,0 +1,27 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.move"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 zork comment
+2 block comment
+2 comment comment
+3 module none
+3 x none
+3 zork name
+4 public none
+4 fun none
+4 zork name
+4 value name
+4 u none
+4 vector none
+4 u none
+5 assert none
+5 value name
+6 b name
+6 zork quoted
+6 string quoted
+"""

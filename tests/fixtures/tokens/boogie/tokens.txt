@@ -1,0 +1,14 @@
+Comment	// zork line comment
+Comment	/* zork /* nested */ block comment */
+Keyword	procedure
+Identifier	Zork
+Identifier	x
+Keyword	int
+Keyword	returns
+Identifier	zork
+Keyword	int
+Keyword	ensures
+Identifier	zork
+Identifier	x
+Identifier	zork
+Identifier	x

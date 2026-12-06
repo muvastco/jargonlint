@@ -1,0 +1,51 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.pwn"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 zork comment
+2 block comment
+2 comment comment
+3 include none
+3 a name
+3 samp name
+4 new none
+4 zork name
+4 z none
+5 public none
+5 On name
+5 Zork name
+7 print name
+7 zork quoted
+7 string quoted
+8 return none
+8 zork name
+"""
+
+[[fixture]]
+path = "a.sma"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 zork comment
+2 block comment
+2 comment comment
+3 include none
+3 a name
+3 samp name
+4 new none
+4 zork name
+4 z none
+5 public none
+5 On name
+5 Zork name
+7 print name
+7 zork quoted
+7 string quoted
+8 return none
+8 zork name
+"""

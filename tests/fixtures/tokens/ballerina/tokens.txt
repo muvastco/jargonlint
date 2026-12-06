@@ -1,0 +1,13 @@
+Comment	// zork line comment
+Keyword	import
+Identifier	ballerina
+Identifier	io
+Keyword	public
+Keyword	function
+Identifier	main
+Keyword	string
+Identifier	zork
+Quoted	\"zork string\"
+Identifier	io
+Identifier	println
+Quoted	`zork template ${zork}`

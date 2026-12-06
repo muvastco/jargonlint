@@ -1,0 +1,28 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.sp"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 include none
+2 sourcemod name
+3 zork comment
+3 block comment
+3 comment comment
+4 public none
+4 void none
+4 On name
+4 Plugin name
+4 Start name
+6 int none
+6 zork name
+7 Print name
+7 To name
+7 Server name
+7 zork quoted
+7 string quoted
+7 d quoted
+7 zork name
+"""

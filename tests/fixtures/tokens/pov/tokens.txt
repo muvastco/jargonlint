@@ -1,0 +1,14 @@
+Comment	// zork line comment
+Keyword	#include
+Quoted	\"zork.inc\"
+Comment	/* zork block comment */
+Keyword	#declare
+Identifier	Zork
+Keyword	sphere
+Keyword	pigment
+Keyword	color
+Keyword	rgb
+Keyword	object
+Identifier	Zork
+Keyword	translate
+Keyword	x

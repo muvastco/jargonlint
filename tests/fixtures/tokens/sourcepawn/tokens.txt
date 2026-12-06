@@ -1,0 +1,12 @@
+Comment	// zork line comment
+Keyword	#include
+Identifier	sourcemod
+Comment	/* zork block comment */
+Keyword	public
+Keyword	void
+Identifier	OnPluginStart
+Keyword	int
+Identifier	zork
+Identifier	PrintToServer
+Quoted	\"zork string %d\"
+Identifier	zork

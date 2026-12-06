@@ -1,0 +1,25 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.yul"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 zork comment
+2 block comment
+2 comment comment
+3 object none
+3 zork quoted
+3 string quoted
+4 code none
+5 function none
+5 zork name
+5 a name
+5 b name
+5 b name
+5 add none
+5 a name
+6 sstore none
+6 zork name
+"""
