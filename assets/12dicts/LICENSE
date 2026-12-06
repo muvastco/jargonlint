@@ -9,6 +9,14 @@ forms holding anything other than the letters a to z or an apostrophe (for
 example "long-term") were dropped, and the result was lowercased, sorted and
 deduplicated.
 
+pos.txt gives each word of American/2of12inf.txt (12dicts 6.0.2) that holds
+only the letters a to z the parts of speech that AGID 2016.01.19 (infl.txt,
+https://sourceforge.net/projects/wordlist/files/AGID/2016.01.19/) lists for it.
+Each line is a lowercase word, a space and its tags: "n" for a noun headword,
+"p" for a plural noun form, "v" for a verb or verb form and "a" for an
+adjective or adjective form. Entries AGID marks as uncertain ("?") were left
+out, as were forms marked with "!" or "?".
+
 Alan Beale on the license of 12dicts:
 
   The 12dicts lists were compiled by Alan Beale. I explicitly release them to
