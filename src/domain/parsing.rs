@@ -38,11 +38,15 @@ impl Parsing {
                     .sniff
                     .get(key.as_ref())
                     .and_then(|tests| {
-                        tests
-                            .iter()
-                            .find(|(find, _parser)| find.find_at(text, usize::MIN).is_some())
+                        tests.iter().find(|sniff| {
+                            sniff.find.find_at(text, usize::MIN).is_some()
+                                && sniff
+                                    .unless
+                                    .as_ref()
+                                    .is_none_or(|unless| unless.find_at(text, usize::MIN).is_none())
+                        })
                     })
-                    .map(|(_find, parser)| parser)
+                    .map(|sniff| &sniff.parser)
                     .or_else(|| rules.files.get(key.as_ref()))
             })
             .map(AsRef::as_ref)

@@ -26,7 +26,7 @@ fn ends() -> Result<BTreeMap<&'static str, BTreeSet<Str>>> {
         .syntax
         .sniff
         .iter()
-        .flat_map(|(end, picks)| picks.iter().map(move |(_pattern, parser)| (end, parser)));
+        .flat_map(|(end, picks)| picks.iter().map(move |sniff| (end, &sniff.parser)));
     for (end, parser) in rules.syntax.files.iter().chain(sniffed) {
         let _added = ends
             .get_mut(parser.as_ref())

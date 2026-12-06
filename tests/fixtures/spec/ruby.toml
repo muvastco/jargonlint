@@ -66,3 +66,22 @@ words = """
 8 end none
 9 end none
 """
+
+[[fixture]]
+path = "a.spec"
+words = """
+1 require name
+1 zork quoted
+2 zork comment
+2 comment comment
+3 describe name
+3 Zork name
+3 do none
+4 it name
+4 has quoted
+4 zork quoted
+4 text quoted
+4 do none
+5 end none
+6 end none
+"""

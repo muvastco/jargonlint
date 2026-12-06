@@ -11,6 +11,17 @@ words = """
 """
 
 [[fixture]]
+path = "a.frm"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+3 title name
+3 zork name
+3 text name
+"""
+
+[[fixture]]
 path = "a.hosts"
 words = """
 1 zork comment
@@ -36,4 +47,15 @@ words = """
 4 text name
 4 zork name
 4 string name
+"""
+
+[[fixture]]
+path = "a.pro"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+3 title name
+3 zork name
+3 text name
 """

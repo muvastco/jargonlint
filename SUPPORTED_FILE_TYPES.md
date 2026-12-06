@@ -78,7 +78,7 @@ Each parser and its file ends.
 | `hocon` | `.scalafix.conf .scalafmt.conf hocon` |
 | `html` | `cshtml ecr edge erb heex hta htm html kit leex marko mtml razor rhtml riot xht xhtml` |
 | `idris` | `idr idris lidr` |
-| `ini` | `.astylerc .buckconfig .codespellrc .coveragerc .editorconfig .flake8 .gitconfig .gitmodules .gitreview .npmrc .perlcriticrc .pylintrc .shellcheckrc .tgitconfig .tm_properties buildozer.spec cfg cnf conf config.worktree container cylc desktop dof editorconfig gitconfig hosts ical ics ini lektorproject mount network outjob pcbdoc prefs prjpcb properties pylintrc reg schdoc service sfv socket suite.rc target timer url vlcrc` |
+| `ini` | `.astylerc .buckconfig .codespellrc .coveragerc .editorconfig .flake8 .gitconfig .gitmodules .gitreview .npmrc .perlcriticrc .pylintrc .shellcheckrc .tgitconfig .tm_properties buildozer.spec cfg cnf conf config.worktree container cylc desktop dof editorconfig frm gitconfig hosts ical ics ini lektorproject mount network outjob pcbdoc prefs prjpcb pro properties pylintrc reg schdoc service sfv socket suite.rc target timer url vlcrc` |
 | `ink` | `ink` |
 | `inno` | `isl iss` |
 | `java` | `aidl apex ck cls jav java jsh jsp mc pde ql qll tag trigger uc xtend` |
@@ -98,7 +98,7 @@ Each parser and its file ends.
 | `llvm` | `ll` |
 | `lua` | `.luacheckrc be lua luajit luau nse p8 pd_lua rbxs rockspec wlua` |
 | `m4` | `m4 mc` |
-| `make` | `bsdmakefile gnumakefile kbuild mak make makefile makefile.am makefile.boot makefile.frag makefile.in makefile.inc makefile.pc makefile.sco makefile.wat mk mkfile` |
+| `make` | `bsdmakefile gnumakefile kbuild mak make makefile makefile.am makefile.boot makefile.frag makefile.in makefile.inc makefile.pc makefile.sco makefile.wat mk mkfile pro` |
 | `mako` | `mako mao` |
 | `markdown` | `apib contents.lr livemd markdown md mdown mdwn mdx mkd mkdn mkdown qmd rmd ronn scd workbook` |
 | `matlab` | `m matlab sce sci` |
@@ -117,9 +117,9 @@ Each parser and its file ends.
 | `odin` | `odin` |
 | `org` | `org` |
 | `pascal` | `al alg cp cps dfm dpr instantfpc ligo lpr mod pas pascal pp` |
-| `perl` | `.latexmkrc 6pl 6pm ack al cpanfile cperl latexmkrc makefile.pl nqp p6 p6l p6m perl perl6 ph pl pl6 plx pm pm6 pod pod6 psgi raku rakudo rakumod rexfile` |
+| `perl` | `.latexmkrc 6pl 6pm ack al cpanfile cperl latexmkrc makefile.pl nqp p6 p6l p6m perl perl6 ph pl pl6 plx pm pm6 pod pod6 psgi raku rakudo rakumod rexfile t` |
 | `php` | `.php .php_cs .php_cs.dist aw ctp hack hhi inc phakefile php php3 php4 php5 phps phpt phtml zep` |
-| `plain` | `gs pbt star txt v` |
+| `plain` | `gs pbt pro star txt v` |
 | `plantuml` | `iuml plantuml puml` |
 | `postscript` | `eps epsi pfa postscript ps` |
 | `powershell` | `powershell ps1 psd1 psm1 pwsh` |
@@ -129,7 +129,7 @@ Each parser and its file ends.
 | `pug` | `jade pug slim` |
 | `puppet` | `modulefile pp` |
 | `purebasic` | `pb pbi` |
-| `python` | `.gclient arr deps eb gd gyp gypi lmi lobster mojo numpy numpyw numsc opy pxd pxi py py3 pyde pyi pyp pypy pypy3 pyt python python2 python3 pyw pyx rpy sage sagews sconscript sconstruct smk snakefile tac uv vpy vy wscript wsgi xpy xsh` |
+| `python` | `.gclient arr deps eb gd gyp gypi lmi lobster mojo numpy numpyw numsc opy pxd pxi py py3 pyde pyi pyp pypy pypy3 pyt python python2 python3 pyw pyx rpy sage sagews sconscript sconstruct smk snakefile spec tac uv vpy vy wscript wsgi xpy xsh` |
 | `query` | `query scm` |
 | `r` | `.rapp.history .rhistory .rprofile expr-dist r rd rhistory rlang rprofile rscript rsx` |
 | `rdoc` | `rdoc` |
@@ -142,7 +142,7 @@ Each parser and its file ends.
 | `ron` | `ron` |
 | `rst` | `rest rst` |
 | `rtf` | `rtf` |
-| `ruby` | `.irbrc .pryrc .simplecov appraisals berksfile brewfile builder buildfile capfile cr dangerfile deliverfile druby duby eye fastfile gemfile gemspec god guardfile jarfile jbuilder jruby macruby mavenfile mirah mspec pluginspec podfile podspec prawn puppetfile rabl rake rakefile rb rbi rbs rbuild rbw rbx ru ruby snapfile steepfile tftpl thor thorfile vagrantfile watchr` |
+| `ruby` | `.irbrc .pryrc .simplecov appraisals berksfile brewfile builder buildfile capfile cr dangerfile deliverfile druby duby eye fastfile gemfile gemspec god guardfile jarfile jbuilder jruby macruby mavenfile mirah mspec pluginspec podfile podspec prawn puppetfile rabl rake rakefile rb rbi rbs rbuild rbw rbx ru ruby snapfile spec steepfile tftpl thor thorfile vagrantfile watchr` |
 | `rust` | `cairo nr rs rust rust-script sw wgsl` |
 | `sas` | `sas` |
 | `scala` | `kojo mill sbt sc scala` |
@@ -171,7 +171,7 @@ Each parser and its file ends.
 | `typescript` | `as bun cts deno ets hx hxsl mts ts ts-node typescript` |
 | `typst` | `typ typst` |
 | `uiua` | `ua uiua` |
-| `vb` | `cls ctl dsr vb vba vbhtml vbnet vbs visualbasic` |
+| `vb` | `cls ctl dsr frm vb vba vbhtml vbnet vbs visualbasic` |
 | `verilog` | `bsv sv svh systemverilog tlv v veo verilog vh` |
 | `vhdl` | `vhd vhdl vhf vhi vho vhs vht vhw` |
 | `vim` | `.exrc .gvimrc .nvimrc .vimrc _vimrc gvimrc nvimrc vba vim vim9 viml vimrc vimscript vmb` |

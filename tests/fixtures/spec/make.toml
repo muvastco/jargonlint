@@ -35,6 +35,18 @@ words = """
 """
 
 [[fixture]]
+path = "a.pro"
+words = """
+1 zork comment
+1 comment comment
+2 TEMPLATE name
+2 app name
+3 SOURCES name
+3 zork name
+3 cpp name
+"""
+
+[[fixture]]
 path = "functions.mk"
 words = """
 1 Build comment

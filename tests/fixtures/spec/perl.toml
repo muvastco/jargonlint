@@ -99,3 +99,33 @@ words = """
 28 after comment
 28 end comment
 """
+
+[[fixture]]
+path = "a.t"
+words = """
+1 use none
+1 strict name
+2 use none
+2 Test name
+2 More name
+3 zork comment
+3 comment comment
+4 my none
+4 zork name
+4 zork quoted
+4 text quoted
+"""
+
+[[fixture]]
+path = "ternary.pl"
+words = """
+1 use none
+1 strict name
+2 zork comment
+2 comment comment
+3 my none
+3 zork name
+3 shift none
+4 zork quoted
+4 text quoted
+"""

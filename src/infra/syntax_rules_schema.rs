@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use serde::Deserialize;
 
-use crate::infra::pattern_schema::PatternSchema;
+use crate::infra::sniff_schema::SniffSchema;
 use crate::models::{Str, SyntaxRules};
 
 #[derive(Deserialize)]
@@ -17,7 +17,7 @@ pub(crate) struct SyntaxRulesSchema<Parser> {
     parsers: HashMap<Box<str>, Parser>,
     shebang: Box<str>,
     #[serde(default)]
-    sniff: HashMap<Box<str>, Vec<(PatternSchema, Box<str>)>>,
+    sniff: HashMap<Box<str>, Vec<SniffSchema>>,
 }
 
 impl<Parser> SyntaxRulesSchema<Parser> {
@@ -45,10 +45,7 @@ impl<Parser> SyntaxRulesSchema<Parser> {
                 .map(|(key, tests)| {
                     (
                         Str::lowercase(&key),
-                        tests
-                            .into_iter()
-                            .map(|(find, parser)| (find.into_pattern(), Str::from(parser)))
-                            .collect(),
+                        tests.into_iter().map(SniffSchema::into_sniff).collect(),
                     )
                 })
                 .collect(),

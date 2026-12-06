@@ -46,6 +46,7 @@ mod rules_schema;
 mod run_error;
 mod serialization;
 mod set;
+mod sniff_schema;
 mod span_kind_schema;
 mod str;
 mod str_buf;

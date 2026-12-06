@@ -256,7 +256,8 @@ A broken parser you set ends the run with code `2`. The error names it.
 
 An end like `.h` can be in more than one language. For it, add a list to
 `[rules.syntax.sniff]`. Each item is `[regex, parser]`. It picks the first
-item found in the file. If none is found, it uses `rules.syntax.files`.
+item found in the file. A third regex, `[regex, parser, not]`, skips the item
+when `not` is found too. If none is found, it uses `rules.syntax.files`.
 
 ### Text patterns
 

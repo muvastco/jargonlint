@@ -5,6 +5,7 @@ mod lexer;
 mod paragraph;
 mod region;
 mod sentence;
+mod sniff;
 mod source;
 mod span;
 
@@ -15,5 +16,6 @@ pub use lexer::Lexer;
 pub use paragraph::Paragraph;
 pub use region::Region;
 pub use sentence::Sentence;
+pub use sniff::Sniff;
 pub use source::Source;
 pub use span::Span;

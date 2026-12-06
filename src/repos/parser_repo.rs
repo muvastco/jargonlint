@@ -34,7 +34,7 @@ impl ParserRepo {
                     .files
                     .values()
                     .chain(rules.parsers.keys())
-                    .chain(rules.sniff.values().flatten().map(|(_find, parser)| parser))
+                    .chain(rules.sniff.values().flatten().map(|sniff| &sniff.parser))
                     .map(AsRef::as_ref)
                     .chain(SettingsRepo::parsers().iter().map(|&(name, _text)| name))
                     .map(Str::from)

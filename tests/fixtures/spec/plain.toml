@@ -45,6 +45,31 @@ words = """
 """
 
 [[fixture]]
+path = "a.pro"
+words = """
+1 keep text
+1 class text
+1 com text
+1 zork text
+"""
+
+[[fixture]]
+path = "a.spec"
+words = """
+1 Name text
+1 zork text
+2 Version text
+3 description text
+4 The text
+4 zork text
+4 text text
+4 is text
+4 here text
+5 import text
+5 zork text
+"""
+
+[[fixture]]
 path = "a.star"
 words = """
 1 data text

@@ -81,6 +81,18 @@ words = """
 """
 
 [[fixture]]
+path = "a.spec"
+words = """
+1 zork comment
+1 comment comment
+2 a name
+2 Analysis name
+2 zork quoted
+2 py quoted
+2 pathex name
+"""
+
+[[fixture]]
 path = "a.vy"
 words = """
 1 zork comment
