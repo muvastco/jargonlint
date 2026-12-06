@@ -1,0 +1,9 @@
+vb	\n\' zork code comment\nzork = \"zork string\"\n
+Identifier	title
+Quoted	=\"zork title\"
+Identifier	p
+Text	The
+Text	zork
+Text	sleeps
+vb	 zork 
+Identifier	p

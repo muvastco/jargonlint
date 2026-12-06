@@ -1,0 +1,17 @@
+Comment	## zork comment
+Comment	<%doc>zork doc</%doc>
+Identifier	title
+Quoted	=\"zork title\"
+Identifier	p
+Text	The
+Text	zork
+Text	sleeps
+Inline	${zork}
+Identifier	p
+Inline	% for zork in items:
+Identifier	p
+Text	Hello
+Text	zork
+Identifier	p
+Inline	% endfor
+python	\n    # zork code comment\n    zork = \"zork string\"\n

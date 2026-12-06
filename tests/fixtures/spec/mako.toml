@@ -1,0 +1,36 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.mako"
+words = """
+1 zork comment
+1 comment comment
+2 doc comment
+2 zork comment
+2 doc comment
+2 doc comment
+3 p name
+3 title name
+3 zork quoted
+3 title quoted
+3 The text
+3 zork text
+3 sleeps text
+3 zork none
+3 p name
+4 for none
+4 zork none
+4 in none
+4 items none
+5 p name
+5 Hello text
+5 zork text
+5 p name
+6 endfor none
+8 zork comment
+8 code comment
+8 comment comment
+9 zork name
+9 zork quoted
+9 string quoted
+"""

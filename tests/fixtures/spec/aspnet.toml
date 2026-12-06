@@ -1,0 +1,27 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.aspx"
+words = """
+1 Page none
+1 Language none
+1 C none
+2 zork comment
+2 comment comment
+3 p name
+3 title name
+3 zork quoted
+3 title quoted
+3 The text
+3 zork text
+3 sleeps text
+3 Zork name
+3 p name
+4 zork comment
+4 code comment
+4 comment comment
+5 var none
+5 zork name
+5 zork quoted
+5 string quoted
+"""

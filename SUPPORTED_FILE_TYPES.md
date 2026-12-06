@@ -8,10 +8,13 @@ Each parser and its file ends.
 | `agda` | `agda` |
 | `asciidoc` | `adoc asciidoc` |
 | `asm` | `a51 asm assembly nas s` |
+| `asp` | `asp` |
+| `aspnet` | `asax ascx ashx asmx aspx` |
 | `astro` | `astro` |
 | `awk` | `awk` |
 | `bash` | `.bash_profile .bashrc .envrc .profile bash bats gdb gdbinit ksh sh shell` |
 | `batch` | `bat batch cmd` |
+| `blade` | `blade blade.php` |
 | `c` | `asl c dm h inc ld ld.script lds nc pml scad xs` |
 | `c-sharp` | `c-sharp cs csharp qs vala vapi` |
 | `caddy` | `caddy` |
@@ -47,6 +50,7 @@ Each parser and its file ends.
 | `go` | `go golang` |
 | `graphql` | `gql graphql` |
 | `groovy` | `gradle groovy gsh gvy gy jenkinsfile nextflow.config nf` |
+| `haml` | `haml` |
 | `handlebars` | `handlebars hbs mustache` |
 | `haskell` | `dcl haskell hs hs-boot hsc icl purs` |
 | `hcl` | `hcl nomad terraform tf tfvars tofu` |
@@ -69,6 +73,7 @@ Each parser and its file ends.
 | `lean` | `lean` |
 | `lua` | `be lua rockspec wlua` |
 | `make` | `bsdmakefile gnumakefile kbuild mak make makefile makefile.am makefile.in mk` |
+| `mako` | `mako mao` |
 | `markdown` | `markdown md mdown mdwn mdx mkd mkdn` |
 | `matlab` | `m matlab sce sci` |
 | `mermaid` | `mermaid mmd` |
