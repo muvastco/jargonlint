@@ -54,6 +54,7 @@ Each parser and its file ends.
 | `html` | `htm html xht xhtml` |
 | `idris` | `idr idris` |
 | `ini` | `.editorconfig .gitconfig .npmrc cfg conf desktop gitconfig ini mount properties service socket timer` |
+| `ink` | `ink` |
 | `java` | `aidl cls java mc pde ql qll uc xtend` |
 | `javascript` | `cjs ijm javascript js jsx mjs node qbs qml qs` |
 | `jinja2` | `j2 jinja jinja2 liquid njk twig` |
@@ -70,6 +71,7 @@ Each parser and its file ends.
 | `make` | `bsdmakefile gnumakefile kbuild mak make makefile makefile.am makefile.in mk` |
 | `markdown` | `markdown md mdown mdwn mdx mkd mkdn` |
 | `matlab` | `m matlab sce sci` |
+| `mermaid` | `mermaid mmd` |
 | `meson` | `meson meson.build meson.options meson_options.txt` |
 | `nginx` | `nginx` |
 | `nim` | `nim nimble nims` |
@@ -93,9 +95,11 @@ Each parser and its file ends.
 | `regex` | `regex` |
 | `rego` | `opa rego` |
 | `rescript` | `re rei res rescript` |
+| `robot` | `resource robot` |
 | `roff` | `1 2 3 4 5 6 7 8 groff man mdoc me ms nroff roff tmac` |
 | `ron` | `ron` |
 | `rst` | `rest rst` |
+| `rtf` | `rtf` |
 | `ruby` | `brewfile cr fastfile gemfile gemspec guardfile jbuilder podfile podspec rake rakefile rb ru ruby vagrantfile` |
 | `rust` | `cairo rs rust` |
 | `scala` | `mill sbt sc scala` |

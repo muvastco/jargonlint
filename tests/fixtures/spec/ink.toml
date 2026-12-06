@@ -1,0 +1,21 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.ink"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 knot name
+3 The text
+3 zork text
+3 waits text
+3 zork none
+3 var none
+4 Ask text
+4 the text
+4 zork text
+4 You text
+4 ask text
+5 END none
+"""

@@ -1,0 +1,16 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.robot"
+words = """
+1 Test none
+1 Cases none
+2 Zork text
+2 test text
+3 zork comment
+3 comment comment
+4 Log text
+4 zork text
+4 text text
+4 zork name
+"""

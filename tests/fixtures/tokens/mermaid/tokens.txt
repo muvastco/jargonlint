@@ -1,0 +1,8 @@
+Keyword	flowchart
+Keyword	LR
+Comment	%% zork comment
+Identifier	A
+Text	Zork edge
+Text	zork label
+Identifier	B
+Quoted	\"zork string\"

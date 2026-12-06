@@ -316,6 +316,7 @@ idr = "idris"
 idris = "idris"
 ijm = "javascript"
 ini = "ini"
+ink = "ink"
 inl = "cpp"
 ino = "cpp"
 ipp = "cpp"
@@ -381,6 +382,7 @@ mdown = "markdown"
 mdwn = "markdown"
 mdx = "markdown"
 me = "roff"
+mermaid = "mermaid"
 meson = "meson"
 "meson.build" = "meson"
 "meson.options" = "meson"
@@ -393,6 +395,7 @@ mkd = "markdown"
 mkdn = "markdown"
 ml = "ocaml"
 mm = "objc"
+mmd = "mermaid"
 "module.bazel" = "starlark"
 mount = "ini"
 mq5 = "cpp"
@@ -487,10 +490,12 @@ rego = "rego"
 rei = "rescript"
 res = "rescript"
 rescript = "rescript"
+resource = "robot"
 rest = "rst"
 resx = "xml"
 rkt = "scheme"
 rlang = "r"
+robot = "robot"
 rockspec = "lua"
 roff = "roff"
 ron = "ron"
@@ -499,6 +504,7 @@ rpy = "python"
 rq = "sparql"
 rs = "rust"
 rst = "rst"
+rtf = "rtf"
 ru = "ruby"
 ruby = "ruby"
 rust = "rust"
@@ -1385,6 +1391,19 @@ regions = [
 ]
 require = '[=\[\];#]'
 
+[rules.syntax.parsers.ink]
+tokens = { Inline = "inline", Text = "text" }
+keywords = []
+regions = [
+    { open = '/\*', close = "*/", token = "Comment" },
+    { open = '//.*', token = "Comment" },
+    { open = '(?m)^[ \t]*(?:~|VAR\b|CONST\b|LIST\b|INCLUDE\b|EXTERNAL\b)[^\n]*?(?://|$)', token = "Keyword" },
+    { open = '(?m)^[ \t]*=+[ \t]*(?:function[ \t]+)?(\w+)', token = "Identifier" },
+    { open = '(?:->|<-)[ \t]*[\w.]*', token = "Keyword" },
+    { open = '(?m)^[ \t]*(?:[*+]|-[ \t])[-*+ \t]*(?:\(\w+\)[ \t]*)?', token = "Keyword" },
+    { open = '[^\s/=](?:[^\n/]|/[^/*\n])*', token = "Text", hole = "Inline", holes = '(\{[^{}\n:|]*(?:\}|:|\|)|\}|\||->[ \t]*[\w.]*|#[^\n#]*|<>)' },
+]
+
 [rules.syntax.parsers.java]
 member = ""
 keywords = ["permits", "record", "sealed", "abstract", "assert", "break", "case", "catch", "class", "continue", "default", "do", "else", "enum", "extends", "false", "final", "finally", "for", "if", "implements", "import", "instanceof", "interface", "native", "new", "non", "null", "package", "private", "protected", "public", "return", "static", "strictfp", "switch", "synchronized", "throw", "throws", "transient", "true", "try", "volatile", "while"]
@@ -1628,6 +1647,22 @@ regions = [
     { open = '"(?:[^"\n]|"")*"', token = "Quoted" },
     { open = '(?:^|[\s(\[{,;=&|<>+\-*/\\^:@!~])(\x27(?:[^\x27\n]|\x27\x27)*\x27)', groups = ["Quoted"] },
     { open = '\b[0-9]+(?:\.[0-9]*)?(?:[eE][+-]?[0-9]+)?[ij]?\b|\b0[xX][0-9A-Fa-f]+\b' },
+]
+
+[rules.syntax.parsers.mermaid]
+tokens = { Text = "text" }
+keywords = ["BT", "FK", "LR", "PK", "RL", "TB", "TD", "UK", "accDescr", "accTitle", "activate", "actor", "alt", "and", "as", "autonumber", "bool", "boolean", "branch", "break", "checkout", "cherry-pick", "class", "classDef", "classDiagram", "click", "commit", "critical", "date", "dateFormat", "deactivate", "direction", "else", "end", "erDiagram", "excludes", "float", "flowchart", "gantt", "gitGraph", "graph", "int", "journey", "left", "links", "loop", "merge", "mindmap", "note", "of", "opt", "over", "par", "participant", "pie", "rect", "requirementDiagram", "right", "section", "sequenceDiagram", "state", "stateDiagram", "stateDiagram-v2", "string", "style", "subgraph", "timeline", "title"]
+regions = [
+    { open = '%%.*', token = "Comment" },
+    { open = '(?m)^[ \t]*(?:links?|click|style|classDef|linkStyle)[ \t][^\n]*', token = "Keyword" },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = '(?m)^[ \t]*(?:title|section|accTitle:|accDescr:)[ \t]+([^\n]*)', token = "Text" },
+    { open = '(?m)^[ \t]*[Nn]ote[ \t][^:\n]*:[ \t]*([^\n]*)', token = "Text" },
+    { open = '(?:--|->>?|-\)|-x|\.\.|==)[^:\n]*:[ \t]*([^\n]*)', token = "Text" },
+    { open = '\|([^|\n]*)\|', token = "Text" },
+    { open = '\[\[?\(?\/?([^\]\[()\n"]*)\)?\]?\]', token = "Text" },
+    { open = '\(\(?\[?([^()\[\]\n"]*)\]?\)?\)', token = "Text" },
+    { open = '\{\{?([^{}\n"]*)\}?\}', token = "Text" },
 ]
 
 [rules.syntax.parsers.meson]
@@ -2010,6 +2045,18 @@ regions = [
     { open = '\b[0-9][0-9a-zA-Z_.]*' },
 ]
 
+[rules.syntax.parsers.robot]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)(?:^|[ \t]{2,}|\t)#.*', token = "Comment" },
+    { open = '(?m)^\*{3}[^\n]*', token = "Keyword" },
+    { open = '(?m)^(?:Library|Resource|Variables|Suite Setup|Suite Teardown|Test Setup|Test Teardown|Test Template|Test Timeout|Force Tags|Default Tags|Test Tags|Keyword Tags)(?:[ \t]{2,}|\t)[^\n]*', token = "Keyword" },
+    { open = '\[(?:Arguments|Return|Setup|Teardown|Template|Timeout|Tags)\][^\n]*', token = "Keyword" },
+    { open = '`([^`\n]+)`', token = "Identifier" },
+    { open = '(?m)[^\s#][^\n#]*', token = "Text", hole = "Identifier", holes = '([$@&%]\{[^}\n]*\}|\[Documentation\]|^Documentation|^\.\.\.)' },
+]
+
 [rules.syntax.parsers.roff]
 tokens = { Inline = "inline", Text = "text" }
 keywords = []
@@ -2049,6 +2096,16 @@ regions = [
     { open = '(?m)^([=\-`:\x27"~^_*+#<>.]{3,})[ \t]*$', token = "Keyword" },
     { open = '(?m)^[ \t]*>>>[^\n]*', token = "Keyword" },
     { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(``[^`\n]+``|:[\w:+-]+:`[^`\n]*`|`[^`\n]*`_{0,2}|https?://\S+|\|[^|\s][^|\n]*\||\[[\w#*-]+\]_)' },
+]
+
+[rules.syntax.parsers.rtf]
+tokens = { Inline = "inline", Text = "text" }
+keywords = []
+regions = [
+    { open = '\{\\(?:\*\\)?(?:fonttbl|colortbl|stylesheet|listtable|listoverridetable|rsidtbl|generator|xmlnstbl|themedata|colorschememapping|latentstyles|datastore|pict|info|expandedcolortbl|\*)\b(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}', token = "Keyword" },
+    { open = '\{\\\*\\(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}', token = "Keyword" },
+    { open = '(?i)[0-9a-f]{32,}', token = "Keyword" },
+    { open = '(?s)(?:[^{}\\]|\\.)+', token = "Text", hole = "Inline", holes = '(\\[a-zA-Z]+-?[0-9]* ?|\\\x27[0-9a-fA-F]{2}|\\[^a-zA-Z])' },
 ]
 
 [rules.syntax.parsers.ruby]

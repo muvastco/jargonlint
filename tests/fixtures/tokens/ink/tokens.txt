@@ -1,0 +1,7 @@
+Comment	// zork comment
+Identifier	zork_knot
+Text	The zork waits. {zork_var}
+Inline	{zork_var}
+Keyword	* 
+Text	[Ask the zork] You ask.
+Keyword	-> END
