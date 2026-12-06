@@ -9,6 +9,16 @@ impl FileRepo {
         source.path.create(&source.text)
     }
 
+    pub(crate) fn names(
+        exclude: Traversal,
+        include: &Traversal,
+        files: &FileRules,
+        config: &Files,
+        paths: &[FilePath],
+    ) -> AppError<Vec<(FilePath, bool)>> {
+        exclude.names(include, files, config, paths)
+    }
+
     pub(crate) fn read(path: FilePath) -> AppError<Source> {
         path.read()
     }

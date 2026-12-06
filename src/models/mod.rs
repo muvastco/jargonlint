@@ -17,6 +17,6 @@ pub use structs::{
 };
 
 pub use crate::infra::{
-    Dictionary, FileHits, FilePath, Num, Pattern, Problem, RunError, Set, Str, StrBuf, Tally,
-    Traversal, UseKind,
+    Dictionary, FileHits, FilePath, NameFault, Num, Pattern, Problem, RunError, Set, Str, StrBuf,
+    Tally, Traversal, UseKind,
 };

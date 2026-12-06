@@ -254,13 +254,15 @@ impl Casing {
         })
     }
 
-    pub fn unwrap<'name>(sigils: &[Pattern], name: &'name str) -> Option<&'name str> {
+    pub fn unwrap<'scope, Sigils>(sigils: Sigils, name: &str) -> Option<(usize, usize)>
+    where
+        Sigils: IntoIterator<Item = &'scope Pattern>,
+    {
         sigils
-            .iter()
+            .into_iter()
             .find(|sigil| sigil.is_match(name))
-            .map_or(Some(name), |sigil| {
-                let (start, end) = sigil.first_groups(name).next()?;
-                name.get(start..end)
+            .map_or(Some((usize::MIN, name.len())), |sigil| {
+                sigil.first_groups(name).next()
             })
     }
 

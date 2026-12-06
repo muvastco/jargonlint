@@ -2,8 +2,8 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Casing, Config, Deserialization, FilePath, NameRule, NameRules, SettingsRepo, Source,
-    Str, StrBuf,
+    AppError, Casing, Config, Deserialization, FilePath, NameRule, NameRules, Pattern,
+    SettingsRepo, Source, Str, StrBuf,
 };
 
 fn core(case: &str, prefix: &[&str], suffix: &[&str], stem: &str) -> Result<Option<Vec<Str>>> {
@@ -24,6 +24,11 @@ fn failure(text: &str) -> Result<Option<Str>> {
     let mut out = StrBuf::new();
     write!(out, "{error}").or_fail()?;
     Ok(Some(out.take()))
+}
+
+fn inner<'name>(sigils: &[Pattern], name: &'name str) -> Option<&'name str> {
+    let (start, end) = Casing::unwrap(sigils, name)?;
+    name.get(start..end)
 }
 
 fn layered(text: &str) -> AppError<Config> {
@@ -257,10 +262,10 @@ fn sigils_unwrap_the_name_inside() -> Result<()> {
     )
     .or_fail()?;
     let sigils = &config.names.set.scope.sigils;
-    verify_that!(Casing::unwrap(sigils, "[...slug]"), some(eq("slug")))?;
-    verify_that!(Casing::unwrap(sigils, "+page"), some(eq("page")))?;
-    verify_that!(Casing::unwrap(sigils, "__init__"), some(eq("init")))?;
-    verify_that!(Casing::unwrap(sigils, "_form"), some(eq("form")))?;
-    verify_that!(Casing::unwrap(sigils, "(marketing)"), none())?;
-    verify_that!(Casing::unwrap(sigils, "home"), some(eq("home")))
+    verify_that!(inner(sigils, "[...slug]"), some(eq("slug")))?;
+    verify_that!(inner(sigils, "+page"), some(eq("page")))?;
+    verify_that!(inner(sigils, "__init__"), some(eq("init")))?;
+    verify_that!(inner(sigils, "_form"), some(eq("form")))?;
+    verify_that!(inner(sigils, "(marketing)"), none())?;
+    verify_that!(inner(sigils, "home"), some(eq("home")))
 }

@@ -16,6 +16,7 @@ const KIND: &str =
     "[words]\nallowed = [\"word\"]\n[rules.syntax.parsers.rust.tokens]\nKeyword = \"name\"\n";
 const LONG: &str = "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"allowed\", \"used\", \"unknown\"]\n";
 const MISSING: &str = "[rules.syntax.files]\nrs = \"nope\"\n";
+const NAMES: &str = "[words]\nallowed = [\"word\"]\n[files]\ninclude = [\"**/*.md\"]\n[names]\ninclude = [\"**\"]\nfiles = \"kebab\"\nfolders = \"kebab\"\nfixed = [\"jargonlint.toml\", \"Makefile\"]\n[names.paths.src]\nforbid = [\"js\"]\n[names.paths.\"src/types\"]\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] } }\n";
 const NO_DEFAULT: &str = "[rules.syntax]\ndefault = \"md2\"\n";
 const RARE: &str = "# keep\n[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"rare\", \"unused\"]\n";
 const SYLLABLES: &str = "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"syllable\", \"unused\", \"used\"]\n";
@@ -49,6 +50,15 @@ fn init(dir: &Path) -> Result<Output> {
 
 fn lint_folder(dir: &Path) -> Result<Output> {
     run(dir, &[dir.to_str().or_fail()?], &[])
+}
+
+fn named(dir: &Path) -> Result<Str> {
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .args(["-f", "unix"])
+        .current_dir(dir)
+        .output()
+        .or_fail()?;
+    Str::from_utf8(output.stdout).or_fail()
 }
 
 fn prune(dir: &Path, args: &[&str]) -> Result<Output> {
@@ -763,4 +773,53 @@ fn deep_nesting_does_not_crash() -> Result<()> {
         text.as_str().as_bytes(),
     )?;
     verify_that!(output.status.code(), some(eq(0)))
+}
+
+#[gtest]
+fn names_report_the_case_and_a_rename() -> Result<()> {
+    let dir = folder("names", NAMES)?;
+    fs::create_dir_all(dir.join("src/types")).or_fail()?;
+    fs::create_dir_all(dir.join("My_Docs")).or_fail()?;
+    for file in [
+        "Makefile",
+        "user-card.md",
+        "userCard.md",
+        "My_Docs/home.md",
+        "src/old.js",
+        "src/types/Disposable.cs",
+        "src/types/IHome.cs",
+    ] {
+        fs::write(dir.join(file), "word\n").or_fail()?;
+    }
+    verify_that!(
+        named(&dir)?.lines().map(Str::from).collect::<Vec<_>>(),
+        elements_are![
+            eq("./My_Docs:1:1: name is not kebab (rename to \"my-docs\")"),
+            eq("./src/old.js:1:1: end \".js\" is not allowed here"),
+            eq(
+                "./src/types/Disposable.cs:1:1: name is not pascal_acronyms (rename to \"IDisposable.cs\")"
+            ),
+            eq("./userCard.md:1:1: name is not kebab (rename to \"user-card.md\")"),
+        ]
+    )
+}
+
+#[gtest]
+fn name_and_text_hits_share_one_file() -> Result<()> {
+    let dir = folder("names_merge", NAMES)?;
+    fs::write(dir.join("userCard.md"), "unknown\n").or_fail()?;
+    verify_that!(
+        named(&dir)?.lines().map(Str::from).collect::<Vec<_>>(),
+        elements_are![
+            eq("./userCard.md:1:1: name is not kebab (rename to \"user-card.md\")"),
+            eq("./userCard.md:1:1: unknown word \"unknown\" (text)"),
+        ]
+    )
+}
+
+#[gtest]
+fn names_stay_off_without_include() -> Result<()> {
+    let dir = folder("names_off", CONFIG)?;
+    fs::write(dir.join("userCard.md"), "word\n").or_fail()?;
+    verify_that!(named(&dir)?, eq(""))
 }

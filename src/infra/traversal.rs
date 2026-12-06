@@ -2,8 +2,8 @@ use core::cmp::Reverse;
 
 use std::path;
 
-use ignore::WalkBuilder;
 use ignore::overrides::{Override, OverrideBuilder};
+use ignore::{Walk, WalkBuilder};
 
 use crate::infra::Cause;
 use crate::models::{AppError, FilePath, FileRules, Files, RunError, Str, StrBuf};
@@ -12,6 +12,25 @@ use crate::models::{AppError, FilePath, FileRules, Files, RunError, Str, StrBuf}
 pub struct Traversal(Override);
 
 impl Traversal {
+    fn entries(self, files: &FileRules, config: &Files, paths: &[FilePath]) -> Option<Walk> {
+        let (first, rest) = paths.split_first()?;
+        let mut walk = WalkBuilder::new(&first.0);
+        for path in rest {
+            let _: &mut WalkBuilder = walk.add(&path.0);
+        }
+        let gitignore = config.skip_gitignored;
+        let skip = Str::from(files.skip.as_ref());
+        Some(
+            walk.hidden(false)
+                .git_ignore(gitignore)
+                .git_global(gitignore)
+                .git_exclude(gitignore)
+                .filter_entry(move |entry| entry.file_name() != skip.as_ref())
+                .overrides(self.0)
+                .build(),
+        )
+    }
+
     pub(crate) fn error(source: ignore::Error) -> RunError {
         RunError::Walk {
             source: Cause(Box::new(source)),
@@ -20,6 +39,32 @@ impl Traversal {
 
     pub fn matches(&self, path: &FilePath) -> bool {
         self.0.matched(&path.0, false).is_whitelist()
+    }
+
+    pub(crate) fn names(
+        self,
+        include: &Self,
+        files: &FileRules,
+        config: &Files,
+        paths: &[FilePath],
+    ) -> AppError<Vec<(FilePath, bool)>> {
+        let mut found = Vec::new();
+        let Some(entries) = self.entries(files, config, paths) else {
+            return Ok(Vec::new());
+        };
+        for entry in entries {
+            let entry = entry.map_err(Self::error)?;
+            if entry.depth() == usize::MIN {
+                continue;
+            }
+            let folder = entry.file_type().is_some_and(|kind| kind.is_dir());
+            let path = FilePath(entry.into_path());
+            if include.matches(&path) {
+                found.push((path, folder));
+            }
+        }
+        found.sort();
+        Ok(found)
     }
 
     pub fn new(files: &FileRules, include: &[Str], exclude: &[Str]) -> AppError<Self> {
@@ -47,23 +92,9 @@ impl Traversal {
         paths: &[FilePath],
     ) -> AppError<Vec<FilePath>> {
         let mut found = Vec::new();
-        let Some((first, rest)) = paths.split_first() else {
+        let Some(entries) = self.entries(files, config, paths) else {
             return Ok(Vec::new());
         };
-        let mut walk = WalkBuilder::new(&first.0);
-        for path in rest {
-            let _: &mut WalkBuilder = walk.add(&path.0);
-        }
-        let gitignore = config.skip_gitignored;
-        let skip = Str::from(files.skip.as_ref());
-        let entries = walk
-            .hidden(false)
-            .git_ignore(gitignore)
-            .git_global(gitignore)
-            .git_exclude(gitignore)
-            .filter_entry(move |entry| entry.file_name() != skip.as_ref())
-            .overrides(self.0)
-            .build();
         for entry in entries {
             let entry = entry.map_err(Self::error)?;
             let named = entry.depth() == usize::MIN;

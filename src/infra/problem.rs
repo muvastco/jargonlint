@@ -1,6 +1,6 @@
 use core::fmt::{self, Display, Formatter};
 
-use crate::models::{Num, Str, UseKind};
+use crate::models::{NameFault, Num, Str, UseKind};
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Problem<'lint> {
@@ -19,6 +19,10 @@ pub enum Problem<'lint> {
         words: usize,
         limit: usize,
         sentence: Str,
+    },
+    Name {
+        fault: NameFault,
+        rename: Option<Str>,
     },
     NegativeWords {
         count: usize,
@@ -55,6 +59,14 @@ impl Display for Problem<'_> {
                 limit,
                 sentence,
             } => write!(f, "too long ({words}/{limit} words): \"{sentence}\""),
+            Self::Name {
+                fault,
+                rename: Some(rename),
+            } => write!(f, "{fault} (rename to \"{rename}\")"),
+            Self::Name {
+                fault,
+                rename: None,
+            } => write!(f, "{fault}"),
             Self::NegativeWords {
                 count,
                 limit,

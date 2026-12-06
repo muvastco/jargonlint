@@ -12,8 +12,11 @@ use crate::models::{NameRules, Str};
 #[serde(deny_unknown_fields)]
 pub(crate) struct NameRulesSchema {
     cases: HashMap<Box<str>, NameCaseSchema>,
+    dot: Box<str>,
+    either: Box<str>,
     presets: HashMap<Box<str>, NameSetSchema>,
     probe: Vec<Box<str>>,
+    slash: Box<str>,
     styles: HashMap<Box<str>, NameStyleSchema>,
     word: PatternSchema,
 }
@@ -26,12 +29,15 @@ impl NameRulesSchema {
                 .into_iter()
                 .map(|(name, case)| (Str::from(name), case.into_name_case()))
                 .collect(),
+            dot: Str::from(self.dot),
+            either: Str::from(self.either),
             presets: self
                 .presets
                 .into_iter()
                 .map(|(name, set)| (Str::from(name), set.into_name_set()))
                 .collect(),
             probe: self.probe.iter().map(|word| Str::lowercase(word)).collect(),
+            slash: Str::from(self.slash),
             styles: self
                 .styles
                 .into_iter()

@@ -1,10 +1,10 @@
-use crate::domain::{Casing, Lint, Parsing};
+use crate::domain::{Casing, Lint, Naming, Parsing};
 use crate::infra::{
     ConfigCheck, Deserialization, FileList, LintResponse, Log, Memo, Parallelism, Report,
 };
 use crate::models::{
-    AppError, Builtin, Config, FileHits, FilePath, Format, GradeRules, Input, Lexer, LintRequest,
-    Overrides, Str, Traversal,
+    AppError, Builtin, Config, FileHits, FilePath, FileRules, Format, GradeRules, Hit, Input,
+    Lexer, LintRequest, Overrides, Str, Traversal,
 };
 use crate::repos::{ConsoleRepo, FileRepo, ParserRepo, SettingsRepo, SyllableRepo};
 use crate::services::ParseService;
@@ -143,6 +143,13 @@ fn config(input: &mut Input, overrides: Overrides, builtin: &Builtin) -> AppErro
     Ok(config)
 }
 
+fn content(roots: &[FilePath], config: &Config) -> AppError<Vec<FilePath>> {
+    let file_rules = &config.rules.files;
+    let exclude = Traversal::new(file_rules, &[], &config.files.exclude)?;
+    let include = Traversal::new(file_rules, &config.files.include, &[])?;
+    FileRepo::walk(exclude, &include, file_rules, &config.files, roots)
+}
+
 const fn exit(clean: bool) -> LintResponse {
     if clean {
         LintResponse::Clean
@@ -158,6 +165,43 @@ fn list(input: Input, config: &Config) -> AppError<()> {
     ConsoleRepo::files(stdout, &FileList(&paths))
 }
 
+fn merge<'lint>(files: &mut Vec<FileHits<'lint>>, named: Vec<FileHits<'lint>>) {
+    for found in named {
+        if let Some(file) = files.iter_mut().find(|file| file.path == found.path) {
+            file.hits.extend(found.hits);
+            file.hits.sort();
+        } else {
+            files.push(found);
+        }
+    }
+}
+
+fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHits<'static>>> {
+    let names = &config.names;
+    if names.include.is_empty() {
+        return Ok(Vec::new());
+    }
+    let file_rules = &config.rules.files;
+    let naming = Naming::new(names, &config.rules.names, file_rules)?;
+    let exclude = Traversal::new(file_rules, &[], &names.exclude)?;
+    let include = Traversal::new(file_rules, &names.include, &[])?;
+    let text = &config.rules.text;
+    Ok(
+        FileRepo::names(exclude, &include, file_rules, &config.files, roots)?
+            .into_iter()
+            .filter_map(|(path, folder)| {
+                let problem = naming.check(&path, folder)?;
+                let hit = Hit {
+                    line: text.first_line,
+                    col: text.first_col,
+                    problem,
+                };
+                Some(FileHits::new(path, vec![hit]))
+            })
+            .collect(),
+    )
+}
+
 fn report(
     files: &[FileHits<'_>],
     format: Format,
@@ -170,6 +214,18 @@ fn report(
         None => ConsoleRepo::stdout(stdout, &report)?,
     }
     Ok(files.is_empty())
+}
+
+fn roots(input: Input, file_rules: &FileRules) -> Vec<FilePath> {
+    if input.paths.is_empty() {
+        file_rules
+            .paths
+            .iter()
+            .map(|path| FilePath::from(path.as_ref()))
+            .collect()
+    } else {
+        input.paths.into_iter().map(FilePath).collect()
+    }
 }
 
 fn run(
@@ -199,7 +255,9 @@ fn run(
         }
         return Ok(exit(report(&files, format, output, stdout)?));
     }
-    let paths = walk(input, &config)?;
+    let roots = roots(input, &config.rules.files);
+    let named = names(&roots, &config)?;
+    let paths = content(&roots, &config)?;
     let failed = config.rules.exit_failed;
     let bom = config.rules.files.byte_order_mark;
     let lint = build(config)?;
@@ -227,6 +285,7 @@ fn run(
             }
         }
     }
+    merge(&mut files, named);
     files.sort_by(|left, right| left.path.cmp(&right.path));
     let clean = report(&files, format, output, stdout)?;
     Ok(if broken {
@@ -237,17 +296,5 @@ fn run(
 }
 
 pub(crate) fn walk(input: Input, config: &Config) -> AppError<Vec<FilePath>> {
-    let file_rules = &config.rules.files;
-    let roots: Vec<FilePath> = if input.paths.is_empty() {
-        file_rules
-            .paths
-            .iter()
-            .map(|path| FilePath::from(path.as_ref()))
-            .collect()
-    } else {
-        input.paths.into_iter().map(FilePath).collect()
-    };
-    let exclude = Traversal::new(file_rules, &[], &config.files.exclude)?;
-    let include = Traversal::new(file_rules, &config.files.include, &[])?;
-    FileRepo::walk(exclude, &include, file_rules, &config.files, &roots)
+    content(&roots(input, &config.rules.files), config)
 }

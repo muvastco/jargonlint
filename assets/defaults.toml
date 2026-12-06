@@ -82,8 +82,11 @@ smog_sample = 30
 smog_weight = 1.043
 
 [rules.names]
+dot = "."
+either = " or "
 presets = {}
 probe = ["user", "card", "item"]
+slash = "/"
 word = '(?:\p{L}|\p{M}|\p{Nd})+'
 
 [rules.names.cases]

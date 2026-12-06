@@ -6,10 +6,10 @@ mod repos;
 mod services;
 
 pub use controllers::LintController;
-pub use domain::{Casing, Lint, Parsing, ReadingLevel, Tokenization};
+pub use domain::{Casing, Lint, Naming, Parsing, ReadingLevel, Tokenization};
 pub use infra::{
-    Cause, ConfigCheck, Deserialization, FileList, LintCli, LintResponse, Log, Memo, Report,
-    Serialization,
+    Cause, ConfigCheck, Deserialization, FileList, LintCli, LintResponse, Log, Memo, NameFault,
+    Report, Serialization,
 };
 pub use models::{
     AppError, Builtin, Command, Config, Dictionary, Embed, FileHits, FilePath, FileRules, Files,

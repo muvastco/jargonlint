@@ -10,7 +10,7 @@ use std::thread;
 use googletest::prelude::*;
 use jargonlint::{
     AppError, Casing, Config, ConfigCheck, Deserialization, FilePath, GradeRules, Hit, Lexer, Lint,
-    LintService, Memo, NameCase, NameRule, NameRules, Num, ParseService, Parsing, Problem,
+    LintService, Memo, NameCase, NameRule, NameRules, Naming, Num, ParseService, Parsing, Problem,
     ReadingLevel, Rules, RunError, Set, SettingsRepo, Source, Span, Str, StrBuf, SyllableRepo,
     Tokenization, Traversal,
 };
@@ -842,6 +842,17 @@ fn mutate(text: &str, edits: Vec<Edit>, fixtures: &[(Str, Str)]) -> Option<Str> 
     Some(text)
 }
 
+fn name_check(naming: &Naming<'_>, name: &str, folder: bool) -> (bool, Option<Str>) {
+    match naming.check(&FilePath::from(name), folder) {
+        None => (true, None),
+        Some(Problem::Name {
+            fault: _fault,
+            rename,
+        }) => (false, rename),
+        Some(_other) => (false, None),
+    }
+}
+
 fn name_error(error: &RunError) -> bool {
     matches!(
         error,
@@ -1638,6 +1649,142 @@ fn affixes_strip_back_to_the_words_in_every_case() -> Result<()> {
                     .map(|piece| Str::lowercase(piece))
                     .collect();
                 verify_that!((name, &core), eq((name, &words)))?;
+            }
+            Ok(())
+        })
+        .or_fail()
+}
+
+#[gtest]
+fn every_rename_passes_the_check() -> Result<()> {
+    let rules = SettingsRepo::rules().or_fail()?.names;
+    let cases = plain_cases(&rules);
+    let configs: Vec<Config> = cases
+        .iter()
+        .map(|(name, _case)| {
+            let mut text = StrBuf::new();
+            write!(text, "[names]\ninclude = [\"**\"]\nfiles = \"{name}\"\n").or_fail()?;
+            layered(&text.take()).or_fail()
+        })
+        .collect::<Result<_>>()?;
+    let namings: Vec<Naming<'_>> = configs
+        .iter()
+        .map(|config| {
+            Naming::new(&config.names, &config.rules.names, &config.rules.files).or_fail()
+        })
+        .collect::<Result<_>>()?;
+    TestRunner::new(config())
+        .run(&name_words(), |words| {
+            let all: Vec<&str> = words.iter().map(AsRef::as_ref).collect();
+            for (given_name, given) in &cases {
+                let stem = Casing::render(&rules, given, &all).or_fail()?;
+                let mut file = StrBuf::new();
+                write!(file, "{stem}.md").or_fail()?;
+                let file = file.take();
+                for ((want_name, want), naming) in cases.iter().zip(&namings) {
+                    let fits = want.max_words.is_none_or(|most| most >= all.len());
+                    let (passed, rename) = name_check(naming, &file, false);
+                    if given_name == want_name && fits {
+                        verify_that!((want_name, &file, passed), eq((want_name, &file, true)))?;
+                    }
+                    if !passed && fits {
+                        verify_that!(
+                            (want_name, &file, &rename),
+                            (anything(), anything(), some(anything()))
+                        )?;
+                    }
+                    if let Some(rename) = rename {
+                        let again = name_check(naming, &rename, false).0;
+                        verify_that!((want_name, &rename, again), eq((want_name, &rename, true)))?;
+                    }
+                }
+            }
+            Ok(())
+        })
+        .or_fail()
+}
+
+#[gtest]
+fn any_name_checks_without_panic_and_renames_pass() -> Result<()> {
+    let loaded = layered("[names]\ninclude = [\"**\"]\nfiles = \"kebab\"\nfolders = \"pascal_acronyms\"\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] }, \"spec.ts\" = \"camel\" }\nsigils = ['_(.+)', '\\[(.+)\\]']\n").or_fail()?;
+    let naming = Naming::new(&loaded.names, &loaded.rules.names, &loaded.rules.files).or_fail()?;
+    let name = vec(select(NAME_CHARS.as_slice()), 1..16_usize).prop_map(|chars| {
+        let mut name = StrBuf::new();
+        for ch in chars {
+            name.push(ch);
+        }
+        name.take()
+    });
+    TestRunner::new(config())
+        .run(&(name, any::<bool>()), |(name, folder)| {
+            let first = name_check(&naming, &name, folder);
+            verify_that!(name_check(&naming, &name, folder), eq(&first))?;
+            if let Some(rename) = first.1 {
+                let again = name_check(&naming, &rename, folder).0;
+                verify_that!((&name, &rename, again), eq((&name, &rename, true)))?;
+            }
+            Ok(())
+        })
+        .or_fail()
+}
+
+#[gtest]
+fn the_longest_end_picks_the_rule() -> Result<()> {
+    let rules = SettingsRepo::rules().or_fail()?.names;
+    let loaded = layered(
+        "[names]\ninclude = [\"**\"]\nends = { \"spec.ts\" = \"camel\", ts = \"kebab\" }\n",
+    )
+    .or_fail()?;
+    let naming = Naming::new(&loaded.names, &loaded.rules.names, &loaded.rules.files).or_fail()?;
+    let camel = rules.cases.get("camel").or_fail()?;
+    let kebab = rules.cases.get("kebab").or_fail()?;
+    let words = name_words().prop_filter("two words", |words| words.len() > 1_usize);
+    TestRunner::new(config())
+        .run(&words, |words| {
+            let all: Vec<&str> = words.iter().map(AsRef::as_ref).collect();
+            let camel = Casing::render(&rules, camel, &all).or_fail()?;
+            let kebab = Casing::render(&rules, kebab, &all).or_fail()?;
+            for (stem, end, passes) in [
+                (&camel, "spec.ts", true),
+                (&kebab, "ts", true),
+                (&kebab, "spec.ts", false),
+                (&camel, "ts", false),
+            ] {
+                let mut file = StrBuf::new();
+                write!(file, "{stem}.{end}").or_fail()?;
+                let file = file.take();
+                let passed = name_check(&naming, &file, false).0;
+                verify_that!((&file, passed), eq((&file, passes)))?;
+            }
+            Ok(())
+        })
+        .or_fail()
+}
+
+#[gtest]
+fn user_rules_and_deeper_paths_win() -> Result<()> {
+    let rules = SettingsRepo::rules().or_fail()?.names;
+    let loaded = layered("[rules.names.presets.home]\nfiles = \"kebab\"\n[rules.names.presets.home.paths.src]\nfiles = \"kebab\"\n[names]\ninclude = [\"**\"]\npresets = [\"home\"]\nfiles = \"snake\"\n[names.paths.\"src/deep\"]\nfiles = \"camel\"\n").or_fail()?;
+    let naming = Naming::new(&loaded.names, &loaded.rules.names, &loaded.rules.files).or_fail()?;
+    let words = name_words().prop_filter("two words", |words| words.len() > 1_usize);
+    TestRunner::new(config())
+        .run(&words, |words| {
+            let all: Vec<&str> = words.iter().map(AsRef::as_ref).collect();
+            for (folder, case, passes) in [
+                ("", "snake", true),
+                ("", "kebab", false),
+                ("src/", "snake", true),
+                ("src/", "kebab", false),
+                ("src/deep/", "camel", true),
+                ("src/deep/", "snake", false),
+            ] {
+                let stem =
+                    Casing::render(&rules, rules.cases.get(case).or_fail()?, &all).or_fail()?;
+                let mut file = StrBuf::new();
+                write!(file, "{folder}{stem}.md").or_fail()?;
+                let file = file.take();
+                let passed = name_check(&naming, &file, false).0;
+                verify_that!((&file, passed), eq((&file, passes)))?;
             }
             Ok(())
         })

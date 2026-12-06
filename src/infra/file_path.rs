@@ -3,7 +3,7 @@ use core::iter;
 use std::ffi::OsStr;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufWriter, Read as _, Write as _};
-use std::path::{Path, PathBuf};
+use std::path::{self, Component, Path, PathBuf};
 
 use crate::infra::{Cause, Log};
 use crate::models::{AppError, RunError, Source, Str};
@@ -72,6 +72,22 @@ impl FilePath {
 
     pub fn name(&self) -> Option<&str> {
         self.0.file_name().and_then(OsStr::to_str)
+    }
+
+    pub fn parts(&self, root: &Self) -> Option<Vec<Str>> {
+        let full = path::absolute(&self.0).ok()?;
+        let base = path::absolute(&root.0).ok()?;
+        full.strip_prefix(&base)
+            .map_or(self.0.as_path(), |inside| inside)
+            .components()
+            .filter_map(|part| match part {
+                Component::Normal(part) => Some(part.to_str().map(Str::from)),
+                Component::CurDir
+                | Component::ParentDir
+                | Component::Prefix(_)
+                | Component::RootDir => None,
+            })
+            .collect()
     }
 
     pub(crate) fn read(self) -> AppError<Source> {
