@@ -1,0 +1,6 @@
+Comment	# zork comment
+Identifier	zork
+Identifier	title
+Quoted	\"zork text\"
+Identifier	count
+Quoted	1

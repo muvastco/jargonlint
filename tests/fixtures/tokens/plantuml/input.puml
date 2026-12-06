@@ -1,0 +1,6 @@
+@startuml
+' zork comment
+title Zork diagram
+actor Zork
+Zork -> Server : zork request
+@enduml

@@ -62,3 +62,19 @@ words = """
 3 zork name
 3 u name
 """
+
+[[fixture]]
+path = "a.wgsl"
+words = """
+1 zork comment
+1 comment comment
+2 fn none
+2 zork name
+2 input name
+2 vec name
+2 f name
+2 vec name
+2 f name
+3 return none
+3 input name
+"""

@@ -1,6 +1,16 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "CODEOWNERS"
+words = """
+1 zork comment
+1 comment comment
+2 rs none
+2 zork name
+2 team name
+"""
+
+[[fixture]]
 path = "a.gitattributes"
 words = """
 1 zork comment

@@ -1,0 +1,18 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "go.mod"
+words = """
+1 zork comment
+1 comment comment
+2 module none
+2 example none
+2 org none
+2 app none
+4 go none
+6 require none
+6 example none
+6 org none
+6 lib none
+6 v none
+"""

@@ -1,0 +1,6 @@
+Comment	# zork comment
+Keyword	RewriteEngine
+Keyword	On
+Keyword	ErrorDocument
+Keyword	404
+Quoted	\"zork text\"

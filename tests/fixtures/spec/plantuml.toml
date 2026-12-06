@@ -1,0 +1,19 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.puml"
+words = """
+1 startuml none
+2 zork comment
+2 comment comment
+3 title none
+3 Zork text
+3 diagram text
+4 actor none
+4 Zork name
+5 Zork name
+5 Server name
+5 zork text
+5 request text
+6 enduml none
+"""

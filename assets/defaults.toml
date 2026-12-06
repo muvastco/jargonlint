@@ -223,7 +223,7 @@ vba = [
   ['(?m)^\s*(?:UseVimball|" Vimball)', "vim"],
   ['', "vb"],
 ]
-vhost = [['(?m)^\s*(?:server|location)\s*\{|^\s*listen\s+\d', "nginx"]]
+vhost = [['(?m)^\s*(?:server|location)\s*\{|^\s*listen\s+\d', "nginx"], ['', "apacheconf"]]
 workflow = [
   ['\A\s*<', "xml"],
   ['(?m)^\s*(?:workflow|action)\s+"', "hcl"],
@@ -281,6 +281,20 @@ tokens = { Comment = "comment", Identifier = "name", Keyword = "none", Quoted = 
 ".elpaignore" = "gitattributes"
 ".emacs" = "elisp"
 ".emacs.desktop" = "elisp"
+".env" = "bash"
+".env.ci" = "bash"
+".env.dev" = "bash"
+".env.development" = "bash"
+".env.development.local" = "bash"
+".env.example" = "bash"
+".env.local" = "bash"
+".env.prod" = "bash"
+".env.production" = "bash"
+".env.sample" = "bash"
+".env.staging" = "bash"
+".env.template" = "bash"
+".env.test" = "bash"
+".env.testing" = "bash"
 ".envrc" = "bash"
 ".ert-runner" = "bash"
 ".eslint-ignore" = "gitattributes"
@@ -295,11 +309,13 @@ tokens = { Comment = "comment", Identifier = "name", Keyword = "none", Quoted = 
 ".gitattributes" = "gitattributes"
 ".gitconfig" = "ini"
 ".gitignore" = "gitattributes"
+".gitmessage" = "gitcommit"
 ".gitmodules" = "ini"
 ".gitreview" = "ini"
 ".gn" = "starlark"
 ".gnus" = "elisp"
 ".gvimrc" = "vim"
+".htaccess" = "apacheconf"
 ".htmlhintrc" = "json"
 ".ignore" = "gitattributes"
 ".imgbotconfig" = "json"
@@ -335,6 +351,8 @@ tokens = { Comment = "comment", Identifier = "name", Keyword = "none", Quoted = 
 ".rhistory" = "r"
 ".rprofile" = "r"
 ".rspec" = "bash"
+".scalafix.conf" = "hocon"
+".scalafmt.conf" = "hocon"
 ".secrets.baseline" = "json"
 ".shellcheckrc" = "ini"
 ".simplecov" = "ruby"
@@ -403,6 +421,8 @@ angelscript = "cpp"
 anim = "yaml"
 ant = "xml"
 "ant.xml" = "xml"
+"apache2.conf" = "apacheconf"
+apacheconf = "apacheconf"
 apex = "java"
 "api-extractor.json" = "json"
 apib = "markdown"
@@ -481,6 +501,7 @@ cabal = "haskell"
 "cabal.config" = "haskell"
 "cabal.project" = "haskell"
 caddy = "caddy"
+caddyfile = "caddyfile"
 cairo = "rust"
 cakefile = "coffeescript"
 capfile = "ruby"
@@ -530,8 +551,10 @@ cob = "cobol"
 cobol = "cobol"
 code-snippets = "json"
 code-workspace = "json"
+codeowners = "gitattributes"
 coffee = "coffeescript"
 command = "bash"
+commit_editmsg = "gitcommit"
 commonlisp = "commonlisp"
 "composer.lock" = "json"
 conf = "ini"
@@ -596,6 +619,7 @@ deno = "typescript"
 depproj = "xml"
 deps = "python"
 desktop = "ini"
+"dev-requirements.txt" = "requirements"
 "devcontainer.json" = "json"
 devicetree = "devicetree"
 dfm = "pascal"
@@ -645,6 +669,8 @@ emacs = "elisp"
 emacs-lisp = "elisp"
 emakefile = "erlang"
 emberscript = "coffeescript"
+eml = "email"
+env = "bash"
 epj = "javascript"
 eps = "postscript"
 epsi = "postscript"
@@ -726,6 +752,10 @@ gno = "go"
 gnumakefile = "make"
 gnuplot = "gnuplot"
 go = "go"
+"go.mod" = "gomod"
+"go.sum" = "gomod"
+"go.work" = "gomod"
+"go.work.sum" = "gomod"
 god = "ruby"
 gojq = "jq"
 golang = "go"
@@ -776,6 +806,7 @@ hip = "cpp"
 hlean = "lean"
 hlsl = "hlsl"
 hlsli = "hlsl"
+hocon = "hocon"
 hpp = "cpp"
 hql = "sql"
 hrl = "erlang"
@@ -785,6 +816,7 @@ hsc = "haskell"
 hta = "html"
 htm = "html"
 html = "html"
+"httpd.conf" = "apacheconf"
 hujson = "json"
 hx = "typescript"
 hxsl = "typescript"
@@ -812,6 +844,7 @@ isl = "inno"
 ispc = "cpp"
 iss = "inno"
 itcl = "tcl"
+iuml = "plantuml"
 ivy = "xml"
 ixx = "cpp"
 j2 = "jinja2"
@@ -938,6 +971,7 @@ mawk = "awk"
 maxhelp = "json"
 maxpat = "json"
 maxproj = "json"
+mbox = "email"
 mcmeta = "json"
 "mcmod.info" = "json"
 md = "markdown"
@@ -948,6 +982,7 @@ mdwn = "markdown"
 mdx = "markdown"
 me = "roff"
 mediawiki = "wikitext"
+merge_msg = "gitcommit"
 mermaid = "mermaid"
 meson = "meson"
 "meson.build" = "meson"
@@ -1108,6 +1143,7 @@ pkgproj = "xml"
 pks = "sql"
 pl = "perl"
 pl6 = "perl"
+plantuml = "plantuml"
 plb = "sql"
 plist = "xml"
 pls = "sql"
@@ -1132,6 +1168,7 @@ powershell = "powershell"
 prawn = "ruby"
 prefab = "yaml"
 prefs = "ini"
+prisma = "prisma"
 prjpcb = "ini"
 pro = "prolog"
 procfile = "yaml"
@@ -1153,6 +1190,7 @@ psm1 = "powershell"
 pt = "xml"
 pubxml = "xml"
 pug = "pug"
+puml = "plantuml"
 puppetfile = "ruby"
 purs = "haskell"
 pwsh = "powershell"
@@ -1214,6 +1252,9 @@ regexp = "regex"
 rego = "rego"
 rei = "rescript"
 religo = "rescript"
+"requirements-dev.txt" = "requirements"
+"requirements.lock.txt" = "requirements"
+"requirements.txt" = "requirements"
 res = "rescript"
 rescript = "rescript"
 resi = "rescript"
@@ -1359,6 +1400,7 @@ systemverilog = "verilog"
 tab = "sql"
 tac = "python"
 tag = "java"
+tag_editmsg = "gitcommit"
 target = "ini"
 targets = "xml"
 tcc = "cpp"
@@ -1475,6 +1517,7 @@ vshader = "glsl"
 vsixmanifest = "xml"
 vssettings = "xml"
 vstemplate = "xml"
+vtt = "webvtt"
 vue = "vue"
 vw = "sql"
 vxml = "xml"
@@ -1488,6 +1531,7 @@ watchr = "ruby"
 "web.release.config" = "xml"
 webapp = "json"
 webmanifest = "json"
+wgsl = "rust"
 wiki = "wikitext"
 wikitext = "wikitext"
 wish = "tcl"
@@ -1631,6 +1675,14 @@ regions = [
     { open = '\[(?:\\.|[^\]\\\n])*\]' },
     { open = '\{', close = "}", nest = true, embed = "java" },
     { open = '->[ \t]*\w+(?:\([^)\n]*\))?' },
+]
+
+[rules.syntax.parsers.apacheconf]
+keywords = []
+regions = [
+    { open = '(?m)^[ \t]*#[^\n]*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '[^\s"#]+', token = "Keyword" },
 ]
 
 [rules.syntax.parsers.applescript]
@@ -1879,6 +1931,15 @@ regions = [
     { open = '(?m)^[ \t]*([^\s{}#"`@<][^\s{}#"`]*)', groups = ["Directive"] },
     { open = '(?:^|[ \t])(@[^\s{}#]+)', groups = ["Name"] },
     { open = '\{[^\s{}]+\}', token = "Name" },
+]
+
+[rules.syntax.parsers.caddyfile]
+keywords = []
+regions = [
+    { open = '(?:\A|[ \t]|(?m:^))#[^\n]*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '`', close = '`', token = "Quoted" },
+    { open = '[^\s"`#]+', token = "Keyword" },
 ]
 
 [rules.syntax.parsers.capnp]
@@ -2220,6 +2281,15 @@ regions = [
     { open = '\b[A-Z]\w*()(?:[^.\w]|\z)', groups = ["Keyword"] },
 ]
 
+[rules.syntax.parsers.email]
+tokens = { Inline = "inline", Text = "text" }
+keywords = []
+regions = [
+    { open = '(?:\A|(?m:^)From [^\n]*\n)(?:[\w-]+:[^\n]*\n(?:[ \t][^\n]*\n)*)+', token = "Keyword", hole = "Text", holes = '(?mi)^Subject:[ \t]*([^\n]*)' },
+    { open = '(?m)^--[ \t]*$[\s\S]*?(?:\n\n|\z)', token = "Keyword" },
+    { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(<[^>\s]+>|https?://\S+|\S+@\S+\.\w+|^>+[ \t]?)' },
+]
+
 [rules.syntax.parsers.erlang]
 identifier = "Quoted"
 word = '[A-Za-z_][\w@]*'
@@ -2374,6 +2444,16 @@ regions = [
     { open = '=(\S*)', groups = ["Value"] },
 ]
 
+[rules.syntax.parsers.gitcommit]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)^# -+ >8 -+[\s\S]*', token = "Keyword" },
+    { open = '(?m)^#[^\n]*', token = "Comment" },
+    { open = '(?m)^[A-Z][\w-]*-by:[^\n]*|^(?:Fixes|Refs|Closes|Change-Id):[^\n]*', token = "Keyword" },
+    { open = '(?m)^[^\n]+', token = "Text" },
+]
+
 [rules.syntax.parsers.gleam]
 member = ""
 keywords = ["as", "assert", "case", "const", "echo", "fn", "if", "import", "let", "opaque", "panic", "pub", "todo", "type", "use"]
@@ -2417,6 +2497,13 @@ regions = [
     { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
     { open = '\x27(?:\\.|[^\x27\\\n])*\x27', token = "Quoted" },
     { open = '\b[0-9][0-9A-Za-z_.]*|\.[0-9][0-9A-Za-z_]*' },
+]
+
+[rules.syntax.parsers.gomod]
+keywords = []
+regions = [
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '[^\s/]+|/', token = "Keyword" },
 ]
 
 [rules.syntax.parsers.graphql]
@@ -2531,6 +2618,17 @@ regions = [
     { open = '(?:L|u8|u|U)?"', close = '"', escape = '\', token = "Quoted", line = true },
     { open = '(?:L|u8|u|U)?\x27(?:\\.|[^\x27\\\n])*\x27' },
     { open = '\b[0-9][0-9A-Za-z_.\x27]*|\.[0-9][0-9A-Za-z_.]*' },
+]
+
+[rules.syntax.parsers.hocon]
+word = '[A-Za-z_][\w-]*'
+keywords = ["false", "include", "null", "required", "true"]
+regions = [
+    { open = '(?:#|//)[^\n]*', token = "Comment" },
+    { open = '"""', close = '"""', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '\$\{\??[^}\n]*\}', token = "Keyword" },
+    { open = '[:=][ \t]*([^\s{\["#,/][^\n#,}\]]*)', groups = ["Quoted"] },
 ]
 
 [rules.syntax.parsers.html]
@@ -3192,6 +3290,23 @@ regions = [
     { open = '\b__[A-Z][A-Z0-9_]*__\b' },
 ]
 
+[rules.syntax.parsers.plantuml]
+tokens = { Comment = "comment", Identifier = "name", Keyword = "none", Quoted = "string", Text = "text" }
+word = '[A-Za-z_]\w*'
+keywords = ["abstract", "activate", "actor", "alt", "as", "boundary", "class", "collections", "component", "control", "database", "deactivate", "else", "end", "endif", "endwhile", "entity", "enum", "extends", "group", "if", "implements", "interface", "left", "loop", "node", "note", "of", "opt", "over", "package", "participant", "queue", "rectangle", "right", "skinparam", "start", "state", "stop", "then", "title", "usecase", "while"]
+regions = [
+    { open = "/'", close = "'/", token = "Comment" },
+    { open = "(?m)^[ \\t]*'[^\\n]*", token = "Comment" },
+    { open = '(?m)^[ \t]*@\w+[^\n]*', token = "Keyword" },
+    { open = '(?m)^[ \t]*!\w+[^\n]*', token = "Keyword" },
+    { open = '(?m)^[ \t]*skinparam\b[^\n]*', token = "Keyword" },
+    { open = '(?m)^[ \t]*title[ \t]+([^\n]*)', groups = ["Text"] },
+    { open = '(?m)^[ \t]*note\b[^\n:]*\n', close = "end note", token = "Text" },
+    { open = '"', close = '"', token = "Quoted" },
+    { open = '(?m)(?:^[ \t]*|[ \t]):[ \t]*([^\n;]*);?$', groups = ["Text"] },
+    { open = '#[0-9A-Fa-f]{3,8}\b|#\w+', token = "Keyword" },
+]
+
 [rules.syntax.parsers.postscript]
 word = '[A-Za-z_]\w*'
 keywords = []
@@ -3238,6 +3353,14 @@ regions = [
     { open = '\|[ \t]*((?:[A-Za-z_][\w.]*\\)?[A-Za-z_][\w-]*-[\w-]+)', groups = ["Identifier"], scope = "Keyword" },
     { open = '\[([A-Za-z_][\w.`]*)', groups = ["Identifier"], scope = "Keyword" },
     { open = '(?:\.|::)([A-Za-z_]\w*)', groups = ["Identifier"], scope = "Keyword" },
+]
+
+[rules.syntax.parsers.prisma]
+keywords = ["BigInt", "Boolean", "Bytes", "DateTime", "Decimal", "Float", "Int", "Json", "String", "Unsupported", "datasource", "enum", "false", "generator", "model", "null", "true", "type", "view"]
+regions = [
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '@@?[\w.]+', token = "Keyword" },
 ]
 
 [rules.syntax.parsers.prolog]
@@ -3399,6 +3522,13 @@ regions = [
     { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
     { open = '`', close = '`', token = "Quoted" },
     { open = '[-+]?\b[0-9][0-9.eE+-]*' },
+]
+
+[rules.syntax.parsers.requirements]
+keywords = []
+regions = [
+    { open = '(?:\A|[ \t]|(?m:^))#[^\n]*', token = "Comment" },
+    { open = '[^\s#]+', token = "Keyword" },
 ]
 
 [rules.syntax.parsers.rescript]
@@ -4125,6 +4255,17 @@ regions = [
     { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
     { open = '\$([\w.!#$%&*+/:<=>?@\\^`|~-]*)', groups = ["Identifier"] },
     { open = '\b[a-z0-9_]+(?:\.[a-z0-9_]+)+\b' },
+]
+
+[rules.syntax.parsers.webvtt]
+tokens = { Inline = "inline", Text = "text" }
+keywords = []
+regions = [
+    { open = '\AWEBVTT[^\n]*', token = "Keyword" },
+    { open = '(?m)^NOTE\b[^\n]*(?:\n[^\n]+)*', token = "Comment" },
+    { open = '(?m)^(?:STYLE|REGION)\b[^\n]*(?:\n[^\n]+)*', token = "Keyword" },
+    { open = '(?m)^(?:[^\n]*\n)?(?:\d+:)?\d+:\d+\.\d+[ \t]+-->[^\n]*', token = "Keyword" },
+    { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(</?[^>\n]*>|&\w+;)' },
 ]
 
 [rules.syntax.parsers.wikitext]

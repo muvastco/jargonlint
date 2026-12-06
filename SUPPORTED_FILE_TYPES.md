@@ -9,6 +9,7 @@ Each parser and its file ends.
 | `agda` | `agda` |
 | `ampl` | `ampl mod` |
 | `antlr` | `g4` |
+| `apacheconf` | `.htaccess apache2.conf apacheconf httpd.conf vhost` |
 | `applescript` | `applescript` |
 | `asciidoc` | `adoc asc asciidoc` |
 | `asm` | `a51 agc asm assembly c++-objdump c++objdump c-objdump cpp-objdump cppobjdump cxx-objdump d-objdump i nas objdump s x68` |
@@ -17,7 +18,7 @@ Each parser and its file ends.
 | `astro` | `astro` |
 | `autohotkey` | `ah1 ah2 ahk` |
 | `awk` | `auk awk gawk mawk nawk` |
-| `bash` | `.ackrc .bash_aliases .bash_functions .bash_history .bash_logout .bash_profile .bashrc .cshrc .envrc .ert-runner .flaskenv .kshrc .login .perltidyrc .profile .rspec .tmux.conf .xinitrc .xsession .yardopts .zlogin .zlogout 9fs ackrc apkbuild bash bash_aliases bash_logout bash_profile bashrc bats command crontab csh cshrc dash ebuild eclass gdb gdbinit gradlew ksh kshrc login mksh mocha.opts mvnw openrc-run pacscript pdksh pkgbuild profile sbatch sh shell slurm tcsh tmux tmux.conf tool xinitrc xsession zlogin zlogout zprofile zsh-theme zshenv zshrc` |
+| `bash` | `.ackrc .bash_aliases .bash_functions .bash_history .bash_logout .bash_profile .bashrc .cshrc .env .env.ci .env.dev .env.development .env.development.local .env.example .env.local .env.prod .env.production .env.sample .env.staging .env.template .env.test .env.testing .envrc .ert-runner .flaskenv .kshrc .login .perltidyrc .profile .rspec .tmux.conf .xinitrc .xsession .yardopts .zlogin .zlogout 9fs ackrc apkbuild bash bash_aliases bash_logout bash_profile bashrc bats command crontab csh cshrc dash ebuild eclass env gdb gdbinit gradlew ksh kshrc login mksh mocha.opts mvnw openrc-run pacscript pdksh pkgbuild profile sbatch sh shell slurm tcsh tmux tmux.conf tool xinitrc xsession zlogin zlogout zprofile zsh-theme zshenv zshrc` |
 | `batch` | `bat batch cmd gradlew.bat mvnw.cmd` |
 | `bicep` | `bicep bicepparam` |
 | `blade` | `blade blade.php` |
@@ -25,6 +26,7 @@ Each parser and its file ends.
 | `c` | `asl c cats dm fs h idc inc ld ld.script lds nc pml scad xbm xs` |
 | `c-sharp` | `c-sharp cake cs csharp csx linq qs uno vala vapi` |
 | `caddy` | `caddy` |
+| `caddyfile` | `caddyfile` |
 | `capnp` | `capnp` |
 | `cedar` | `cedar` |
 | `cedarschema` | `cedarschema` |
@@ -48,6 +50,7 @@ Each parser and its file ends.
 | `elisp` | `.abbrev_defs .emacs .emacs.desktop .gnus .spacemacs .viper _emacs abbrev_defs cask eask el eld elisp emacs emacs-lisp project.ede` |
 | `elixir` | `elixir ex exs mix.lock` |
 | `elm` | `elm` |
+| `email` | `eml mbox` |
 | `erlang` | `app emakefile erl erlang es escript hrl rebar.config rebar.config.lock rebar.lock xrl yrl` |
 | `fish` | `fish` |
 | `fluent` | `fluent ftl` |
@@ -58,11 +61,13 @@ Each parser and its file ends.
 | `gemini` | `gmi` |
 | `gettext` | `po pot` |
 | `gherkin` | `feature story` |
-| `gitattributes` | `.agignore .aiexclude .aiignore .atomignore .babelignore .bzrignore .ckignore .clang-format-ignore .coffeelintignore .cursorignore .cvsignore .dockerignore .easignore .eleventyignore .elpaignore .eslint-ignore .eslintignore .gitattributes .gitignore .ignore .markdownlintignore .nodemonignore .npmignore .nxignore .prettierignore .rgignore .stow-local-ignore .stylelintignore .vercelignore .vscodeignore gitattributes gitignore gitignore-global gitignore_global` |
+| `gitattributes` | `.agignore .aiexclude .aiignore .atomignore .babelignore .bzrignore .ckignore .clang-format-ignore .coffeelintignore .cursorignore .cvsignore .dockerignore .easignore .eleventyignore .elpaignore .eslint-ignore .eslintignore .gitattributes .gitignore .ignore .markdownlintignore .nodemonignore .npmignore .nxignore .prettierignore .rgignore .stow-local-ignore .stylelintignore .vercelignore .vscodeignore codeowners gitattributes gitignore gitignore-global gitignore_global` |
+| `gitcommit` | `.gitmessage commit_editmsg merge_msg tag_editmsg` |
 | `gleam` | `gleam` |
 | `glsl` | `fp frag frg fs fsh fshader gdshader gdshaderinc geo geom glsl glslf glslv gs gshader rchit rmiss shader tesc tese vert vrx vs vsh vshader` |
 | `gnuplot` | `gnuplot gp plt` |
 | `go` | `gno go golang v` |
+| `gomod` | `go.mod go.sum go.work go.work.sum` |
 | `graphql` | `gql graphql graphqls` |
 | `groovy` | `csc gradle groovy grt gsc gsh gsp gtpl gvy gy jenkinsfile nextflow.config nf` |
 | `haml` | `haml` |
@@ -70,6 +75,7 @@ Each parser and its file ends.
 | `haskell` | `cabal cabal.config cabal.project chs curry dcl dhall fr gf haskell hs hs-boot hsc icl purs runghc runhaskell runhugs` |
 | `hcl` | `hcl nomad terraform tf tfvars tofu workflow` |
 | `hlsl` | `cginc fx fxh hlsl hlsli shader` |
+| `hocon` | `.scalafix.conf .scalafmt.conf hocon` |
 | `html` | `cshtml ecr edge erb heex hta htm html kit leex marko mtml razor rhtml riot xht xhtml` |
 | `idris` | `idr idris lidr` |
 | `ini` | `.astylerc .buckconfig .codespellrc .coveragerc .editorconfig .flake8 .gitconfig .gitmodules .gitreview .npmrc .perlcriticrc .pylintrc .shellcheckrc .tgitconfig .tm_properties buildozer.spec cfg cnf conf config.worktree container cylc desktop dof editorconfig gitconfig hosts ical ics ini lektorproject mount network outjob pcbdoc prefs prjpcb properties pylintrc reg schdoc service sfv socket suite.rc target timer url vlcrc` |
@@ -114,8 +120,10 @@ Each parser and its file ends.
 | `perl` | `.latexmkrc 6pl 6pm ack al cpanfile cperl latexmkrc makefile.pl nqp p6 p6l p6m perl perl6 ph pl pl6 plx pm pm6 pod pod6 psgi raku rakudo rakumod rexfile` |
 | `php` | `.php .php_cs .php_cs.dist aw ctp hack hhi inc phakefile php php3 php4 php5 phps phpt phtml zep` |
 | `plain` | `gs pbt star txt v` |
+| `plantuml` | `iuml plantuml puml` |
 | `postscript` | `eps epsi pfa postscript ps` |
 | `powershell` | `powershell ps1 psd1 psm1 pwsh` |
+| `prisma` | `prisma` |
 | `prolog` | `clingo mmi pl plt pro prolog swipl yap` |
 | `proto` | `proto protobuf` |
 | `pug` | `jade pug slim` |
@@ -127,6 +135,7 @@ Each parser and its file ends.
 | `rdoc` | `rdoc` |
 | `regex` | `regex regexp` |
 | `rego` | `opa rego` |
+| `requirements` | `dev-requirements.txt requirements-dev.txt requirements.lock.txt requirements.txt` |
 | `rescript` | `re rei religo res rescript resi` |
 | `robot` | `resource robot` |
 | `roff` | `1 2 3 4 5 6 7 8 eqnrc groff l man mdoc me mmn mmt ms n nr nroff rno roff tmac troffrc troffrc-end` |
@@ -134,7 +143,7 @@ Each parser and its file ends.
 | `rst` | `rest rst` |
 | `rtf` | `rtf` |
 | `ruby` | `.irbrc .pryrc .simplecov appraisals berksfile brewfile builder buildfile capfile cr dangerfile deliverfile druby duby eye fastfile gemfile gemspec god guardfile jarfile jbuilder jruby macruby mavenfile mirah mspec pluginspec podfile podspec prawn puppetfile rabl rake rakefile rb rbi rbs rbuild rbw rbx ru ruby snapfile steepfile tftpl thor thorfile vagrantfile watchr` |
-| `rust` | `cairo nr rs rust rust-script sw` |
+| `rust` | `cairo nr rs rust rust-script sw wgsl` |
 | `sas` | `sas` |
 | `scala` | `kojo mill sbt sc scala` |
 | `scheme` | `bigloo chicken csi gosh guile r6rs racket rkt rktd rktl sch scheme scrbl sld sls sps ss` |
@@ -168,6 +177,7 @@ Each parser and its file ends.
 | `vim` | `.exrc .gvimrc .nvimrc .vimrc _vimrc gvimrc nvimrc vba vim vim9 viml vimrc vimscript vmb` |
 | `vue` | `vue` |
 | `wat` | `wast wat` |
+| `webvtt` | `vtt` |
 | `wikitext` | `mediawiki wiki wikitext` |
 | `wit` | `wasm-interface wit` |
 | `x86asm` | `inc nasm x86 x86asm` |

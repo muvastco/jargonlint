@@ -1,6 +1,17 @@
 oracle = "arborium"
 
 [[fixture]]
+path = ".env"
+words = """
+1 zork comment
+1 comment comment
+2 ZORK name
+2 TITLE name
+2 zork quoted
+2 text quoted
+"""
+
+[[fixture]]
 path = ".envrc"
 words = """
 1 zork comment

@@ -1,0 +1,24 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.eml"
+words = """
+1 From none
+1 a none
+1 example none
+1 org none
+2 To none
+2 b none
+2 example none
+2 org none
+3 Subject none
+3 Zork text
+3 text text
+5 The text
+5 zork text
+5 body text
+5 is text
+5 prose text
+6 zork text
+6 quote text
+"""

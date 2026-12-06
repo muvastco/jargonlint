@@ -1,0 +1,13 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "Caddyfile"
+words = """
+1 zork comment
+1 comment comment
+2 example none
+2 org none
+3 respond none
+3 zork quoted
+3 text quoted
+"""
