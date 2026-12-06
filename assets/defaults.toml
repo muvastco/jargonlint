@@ -24,7 +24,7 @@ portable = ["chars", "clash", "length", "nfc", "reserved", "scripts"]
 presets = []
 sigils = []
 skip = []
-word_kinds = ["able", "adjective", "adverb", "noun", "plural", "verb"]
+word_kinds = ["able", "adjective", "adverb", "agent", "gerund", "noun", "past", "plural", "verb"]
 
 [skip]
 gitignored = true
@@ -108,6 +108,9 @@ word_prefixes = ["un", "re", "pre", "de", "dis"]
 [rules.path.derived]
 able = { base = "verb", ends = [["able", ""], ["able", "e"], ["able", "ate"], ["ible", ""], ["ible", "e"], ["iable", "y"], ["nnable", "n"], ["ttable", "t"], ["ppable", "p"], ["ggable", "g"], ["mmable", "m"]] }
 adverb = { base = "adjective", ends = [["ly", ""], ["ily", "y"], ["ly", "le"], ["ally", ""]] }
+agent = { base = "verb", ends = [["er", ""], ["er", "e"], ["ier", "y"], ["or", ""], ["or", "e"]] }
+gerund = { base = "verb", ends = [["ing", ""], ["ing", "e"], ["ying", "ie"], ["bbing", "b"], ["dding", "d"], ["gging", "g"], ["lling", "l"], ["mming", "m"], ["nning", "n"], ["pping", "p"], ["rring", "r"], ["tting", "t"]] }
+past = { base = "verb", ends = [["ed", ""], ["ed", "e"], ["ied", "y"], ["bbed", "b"], ["dded", "d"], ["gged", "g"], ["lled", "l"], ["mmed", "m"], ["nned", "n"], ["pped", "p"], ["rred", "r"], ["tted", "t"]] }
 
 [rules.path.portable]
 chars = '[<>:"/\\|?*\p{Cc}\p{Cf}]|[. ]$|^[-\s]|\s$'
@@ -133,7 +136,7 @@ folders = "snake"
 
 [rules.path.presets.go]
 ends = { go = "snake" }
-folders = { case = "flat", last = ["able", "adjective", "adverb", "noun", "verb"] }
+folders = { case = "flat", last = ["able", "adjective", "adverb", "agent", "gerund", "noun", "past", "verb"] }
 
 [rules.path.presets.go.in.cmd]
 folders = "kebab"
@@ -178,19 +181,19 @@ folders = "snake"
 sigils = ['_(.+)']
 
 [rules.path.presets.ruby.in."app/controllers"]
-ends = { rb = { case = "snake", suffix = ["controller"], last = ["plural", "verb"] } }
+ends = { rb = { case = "snake", suffix = ["controller"], last = ["gerund", "past", "plural", "verb"] } }
 skip = ["application_controller.rb"]
 
 [rules.path.presets.ruby.in."app/models"]
-ends = { rb = { case = "snake", last = ["able", "adjective", "adverb", "noun", "verb"] } }
+ends = { rb = { case = "snake", last = ["able", "adjective", "adverb", "agent", "gerund", "noun", "past", "verb"] } }
 
 [rules.path.presets.rust]
 ends = { rs = "snake" }
 folders = "kebab"
 
 [rules.path.presets.rust.in.src]
-ends = { rs = { case = "snake", last = ["able", "adjective", "adverb", "noun", "verb"] } }
-folders = { case = "snake", last = ["able", "adjective", "adverb", "noun", "verb"] }
+ends = { rs = { case = "snake", last = ["able", "adjective", "adverb", "agent", "gerund", "noun", "past", "verb"] } }
+folders = { case = "snake", last = ["able", "adjective", "adverb", "agent", "gerund", "noun", "past", "verb"] }
 
 [rules.path.presets.shell]
 ends = { bash = "kebab", sh = "kebab" }

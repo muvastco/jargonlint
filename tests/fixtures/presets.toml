@@ -145,7 +145,7 @@ files = [
     ["_form.html.erb", ""],
     ["app/controllers/users_controller.rb", ""],
     ["app/controllers/application_controller.rb", ""],
-    ["app/controllers/user_controller.rb", "word \"user\" can be noun"],
+    ["app/controllers/table_controller.rb", "word \"table\" can be noun"],
     ["app/models/user.rb", ""],
     ["app/models/users.rb", "word \"users\" can be plural"],
     ["UserStore.rb", "name is not snake"],

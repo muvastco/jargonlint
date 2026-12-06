@@ -312,7 +312,8 @@ can pass.
 A rule can be a table too. `prefix` and `suffix` add a word at one end, so
 `{ case = "pascal", prefix = ["i"] }` wants `IReader.cs`. `first`, `last`
 and `each` list the kinds a word can be, as `noun`, `verb`, `adjective`,
-`plural`, `able` or `adverb`:
+`plural`, `able`, `adverb`, `past` (`saved`), `gerund` (`saving`) or `agent`
+(`saver`):
 
 ```toml
 [path.in."src/main/java/api"]
@@ -330,7 +331,7 @@ are on at the start. To ban a kind, cut it from the list:
 
 ```toml
 [path]
-word_kinds = ["able", "adjective", "adverb", "noun", "verb"]
+word_kinds = ["able", "adjective", "adverb", "agent", "gerund", "noun", "verb"]
 ```
 
 Each word in the name of a file must be on the `words.allowed` list. The

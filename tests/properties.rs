@@ -2003,7 +2003,9 @@ fn word_kinds_match_the_raw_list() -> Result<()> {
         }),
         (
             select(words),
-            select(vec!["able", "ible", "ly", "ily", "ally"])
+            select(vec![
+                "able", "ible", "ly", "ily", "ally", "ed", "ing", "er", "or"
+            ])
         )
             .prop_map(|(head, tail)| {
                 let mut word = StrBuf::new();

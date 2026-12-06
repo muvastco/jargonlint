@@ -540,7 +540,7 @@ fn plural_folders_take_irregular_and_short_forms() -> Result<()> {
                 "indices",
                 "utils",
                 "test-cases",
-                "user"
+                "table"
             ],
             true
         )?,
@@ -551,7 +551,7 @@ fn plural_folders_take_irregular_and_short_forms() -> Result<()> {
             eq(""),
             eq(""),
             eq(""),
-            eq(misfit("user", "noun").as_ref()),
+            eq(misfit("table", "noun").as_ref()),
         ]
     )
 }
@@ -587,7 +587,7 @@ fn every_kind_of_a_word_must_be_allowed() -> Result<()> {
     verify_that!(
         checked(
             &text,
-            &["user", "users", "quickly-run", "big-table", "table-big"],
+            &["table", "users", "quickly-run", "big-table", "table-big"],
             false
         )?,
         elements_are![
@@ -601,12 +601,31 @@ fn every_kind_of_a_word_must_be_allowed() -> Result<()> {
 }
 
 #[gtest]
+fn verb_forms_have_their_own_kinds() -> Result<()> {
+    let text = words("files = [{ case = \"kebab\", last = [\"verb\"] }]");
+    verify_that!(
+        checked(
+            &text,
+            &["parse", "parsed", "parsing", "builder", "checked"],
+            false
+        )?,
+        elements_are![
+            eq(""),
+            eq(misfit("parsed", "past").as_ref()),
+            eq(misfit("parsing", "gerund").as_ref()),
+            eq(misfit("builder", "agent").as_ref()),
+            eq(misfit("checked", "past").as_ref()),
+        ]
+    )
+}
+
+#[gtest]
 fn names_word_kinds_apply_to_every_rule() -> Result<()> {
     let text = words(
         "word_kinds = [\"noun\", \"verb\"]\nfiles = \"kebab\"\nfolders = [{ case = \"kebab\", last = [\"plural\"] }]",
     );
     verify_that!(
-        checked(&text, &["user-name", "user-names", "num"], false)?,
+        checked(&text, &["table-name", "table-names", "num"], false)?,
         elements_are![eq(""), eq(misfit("names", "plural").as_ref()), eq("")]
     )?;
     verify_that!(
