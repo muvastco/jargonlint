@@ -1,0 +1,47 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.ampl"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 zork comment
+2 block comment
+2 comment comment
+3 set none
+3 ZORK name
+4 param none
+4 cost name
+4 ZORK name
+5 var none
+5 amount name
+5 j name
+5 in none
+5 ZORK name
+6 minimize none
+6 total name
+6 sum none
+6 j name
+6 in none
+6 ZORK name
+6 cost name
+6 j name
+6 amount name
+6 j name
+7 subject none
+7 to none
+7 limit name
+7 sum none
+7 j name
+7 in none
+7 ZORK name
+7 amount name
+7 j name
+8 option none
+8 solver name
+8 zork quoted
+9 display none
+9 zork quoted
+9 text quoted
+"""

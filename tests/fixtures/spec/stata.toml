@@ -1,0 +1,38 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.do"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 zork comment
+2 block comment
+2 nested comment
+2 comment comment
+3 program none
+3 define name
+3 zork name
+4 syntax none
+4 varlist name
+4 if none
+5 local none
+5 count name
+5 zork comment
+5 trailing comment
+5 comment comment
+6 foreach none
+6 var name
+6 of name
+6 local none
+6 varlist name
+7 display name
+7 zork quoted
+7 var quoted
+8 generate none
+8 zork name
+8 total name
+8 count none
+8 base none
+10 end none
+"""

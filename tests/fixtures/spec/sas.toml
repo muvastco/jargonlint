@@ -1,0 +1,46 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.sas"
+words = """
+1 zork comment
+1 block comment
+1 comment comment
+2 zork comment
+2 statement comment
+2 comment comment
+3 libname none
+3 zork name
+3 data quoted
+3 zork quoted
+4 data quoted
+4 work quoted
+4 zork quoted
+5 set quoted
+5 zork quoted
+5 input quoted
+6 length quoted
+6 name quoted
+7 if quoted
+7 count quoted
+7 then quoted
+7 label quoted
+7 zork quoted
+7 text quoted
+8 run quoted
+9 proc quoted
+9 print quoted
+9 data quoted
+9 work quoted
+9 zork quoted
+10 var quoted
+10 name quoted
+10 count quoted
+11 run quoted
+12 macro quoted
+12 report quoted
+12 table quoted
+13 put quoted
+13 table quoted
+14 mend quoted
+"""

@@ -171,10 +171,12 @@ tokens = { Comment = "comment", Identifier = "name", Keyword = "none", Quoted = 
 8 = "roff"
 a51 = "asm"
 ada = "ada"
+ado = "stata"
 adoc = "asciidoc"
 agda = "agda"
 aidl = "java"
 al = "pascal"
+ampl = "ampl"
 angelscript = "cpp"
 asax = "aspnet"
 asciidoc = "asciidoc"
@@ -247,6 +249,8 @@ cu = "cpp"
 cue = "cue"
 cuh = "cpp"
 cxx = "cpp"
+cyp = "cypher"
+cypher = "cypher"
 d = "d"
 dart = "dart"
 dcl = "haskell"
@@ -255,8 +259,10 @@ devicetree = "devicetree"
 diff = "diff"
 dlang = "d"
 dm = "c"
+do = "stata"
 docker = "dockerfile"
 dockerfile = "dockerfile"
+doh = "stata"
 dot = "dot"
 dpr = "pascal"
 edn = "clojure"
@@ -298,8 +304,10 @@ gitconfig = "ini"
 gleam = "gleam"
 glsl = "glsl"
 gnumakefile = "make"
+gnuplot = "gnuplot"
 go = "go"
 golang = "go"
+gp = "gnuplot"
 gql = "graphql"
 gradle = "groovy"
 graphql = "graphql"
@@ -399,6 +407,7 @@ mako = "mako"
 man = "roff"
 mao = "mako"
 markdown = "markdown"
+mata = "stata"
 matlab = "matlab"
 maxhelp = "json"
 maxpat = "json"
@@ -542,6 +551,7 @@ rust = "rust"
 s = "asm"
 sage = "python"
 sagews = "python"
+sas = "sas"
 sass = "scss"
 sbt = "scala"
 scad = "c"
@@ -651,6 +661,11 @@ xi = "objc"
 xib = "xml"
 xm = "objc"
 xml = "xml"
+xq = "xquery"
+xql = "xquery"
+xqm = "xquery"
+xquery = "xquery"
+xqy = "xquery"
 xs = "c"
 xsd = "xml"
 xsh = "python"
@@ -694,6 +709,15 @@ regions = [
     { open = '\brenaming\s*\(([^)]*)\)', groups = ["Identifier"], holes = '(?:^|[\s;])(to)\s', hole = "Keyword" },
     { open = ';[ \t]*(module)\b', groups = ["Identifier"] },
     { open = '"', close = '"', escape = '\', token = "Identifier" },
+]
+
+[rules.syntax.parsers.ampl]
+keywords = ["binary", "by", "check", "data", "default", "display", "else", "if", "in", "integer", "maximize", "minimize", "model", "option", "param", "printf", "set", "solve", "subject", "sum", "then", "to", "var"]
+regions = [
+    { open = '/\*', close = "*/", token = "Comment" },
+    { open = '\x23.*', token = "Comment" },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = "'", close = "'", token = "Quoted", line = true },
 ]
 
 [rules.syntax.parsers.antlr]
@@ -1062,6 +1086,17 @@ regions = [
     { open = '@\w+(?:\([^)\n]*\))?' },
 ]
 
+[rules.syntax.parsers.cypher]
+keywords = ["AND", "AS", "ASC", "BY", "CALL", "CASE", "CONSTRAINT", "CONTAINS", "COUNT", "CREATE", "DELETE", "DESC", "DETACH", "DISTINCT", "ELSE", "END", "EXISTS", "FALSE", "FOREACH", "IN", "INDEX", "IS", "LIMIT", "LOAD", "MATCH", "MERGE", "NOT", "NULL", "ON", "OPTIONAL", "OR", "ORDER", "REMOVE", "RETURN", "SET", "SKIP", "THEN", "TRUE", "UNION", "UNWIND", "WHEN", "WHERE", "WITH", "YIELD"]
+regions = [
+    { open = '/\*', close = "*/", token = "Comment" },
+    { open = '//.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = "'", close = "'", escape = '\', token = "Quoted" },
+    { open = '`[^`]*`|\$\w+' },
+    { open = ':[ \t]*([A-Za-z_]\w*)', groups = ["Identifier"] },
+]
+
 [rules.syntax.parsers.d]
 keywords = ["new", "System", "Windows", "__FILE_FULL_PATH__", "__FILE__", "__FUNCTION__", "__LINE__", "__LOCAL_SIZE", "__MODULE__", "__PRETTY_FUNCTION__", "__gshared", "__parameters", "__traits", "__vector", "abstract", "alias", "align", "asm", "assert", "auto", "body", "break", "case", "cast", "catch", "cdouble", "cent", "cfloat", "class", "const", "continue", "creal", "debug", "default", "delegate", "delete", "deprecated", "disable", "do", "else", "enum", "export", "extern", "false", "final", "finally", "for", "foreach", "foreach_reverse", "function", "goto", "idouble", "if", "ifloat", "immutable", "import", "in", "inout", "interface", "invariant", "ireal", "is", "lazy", "live", "macro", "mixin", "module", "nogc", "nothrow", "null", "out", "override", "package", "pragma", "private", "property", "protected", "public", "pure", "ref", "return", "safe", "scope", "shared", "static", "struct", "super", "switch", "synchronized", "system", "template", "throw", "true", "trusted", "try", "typeid", "typeof", "ucent", "union", "unittest", "version", "while", "with"]
 regions = [
@@ -1371,6 +1406,14 @@ regions = [
     { open = '(?:L|u8|u|U)?"', close = '"', escape = '\', token = "Quoted", line = true },
     { open = '(?:L|u8|u|U)?\x27(?:\\.|[^\x27\\\n])*\x27' },
     { open = '\b[0-9][0-9A-Za-z_.\x27]*|\.[0-9][0-9A-Za-z_.]*' },
+]
+
+[rules.syntax.parsers.gnuplot]
+keywords = ["axes", "do", "else", "fit", "for", "if", "lc", "linecolor", "lines", "linespoints", "load", "lt", "lw", "notitle", "plot", "points", "pt", "replot", "reset", "set", "splot", "title", "u", "unset", "using", "w", "while", "with"]
+regions = [
+    { open = '\x23.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'", close = "'", token = "Quoted", line = true },
 ]
 
 [rules.syntax.parsers.go]
@@ -2422,6 +2465,16 @@ regions = [
     { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*' },
 ]
 
+[rules.syntax.parsers.sas]
+keywords = ["by", "data", "do", "else", "end", "if", "in", "keep", "length", "libname", "merge", "model", "of", "output", "proc", "quit", "retain", "run", "set", "then", "to", "var", "where"]
+regions = [
+    { open = '/\*', close = "*/", token = "Comment" },
+    { open = '(?m)(?:^|;)[ \t]*\*', close = ";", token = "Comment" },
+    { open = '"', close = '"', escape = '"', token = "Quoted" },
+    { open = "'", close = "'", escape = "'", token = "Quoted" },
+    { open = '%\w+|&+\w+\.?' },
+]
+
 [rules.syntax.parsers.scala]
 member = ""
 braces = ["{", "}"]
@@ -2584,6 +2637,17 @@ regions = [
     { open = '(?:\b[rRbBuU]{1,2})?("""|\x27\x27\x27)', close = '${1}', escape = '\', token = "Quoted" },
     { open = '(?:\b[rRbBuU]{1,2})?("|\x27)', close = '${1}', escape = '\', token = "Quoted", line = true },
     { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*|\.[0-9][0-9A-Za-z_]*' },
+]
+
+[rules.syntax.parsers.stata]
+keywords = ["by", "capture", "else", "end", "foreach", "forvalues", "gen", "generate", "global", "if", "in", "local", "program", "quietly", "replace", "return", "syntax", "tempvar", "while"]
+regions = [
+    { open = '/\*', close = "*/", nest = true, token = "Comment" },
+    { open = '(?m)^[ \t]*\*.*', token = "Comment" },
+    { open = '(?:^|\s)///?.*', token = "Comment" },
+    { open = '`"', close = "\"'", token = "Quoted" },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = '`[^`\x27\n]*\x27|\$\{?\w+\}?' },
 ]
 
 [rules.syntax.parsers.styx]
@@ -2992,6 +3056,16 @@ regions = [
     { open = '\b(version|standalone)\s*=\s*("[^"]*"|\x27[^\x27]*\x27)', groups = ["Identifier", "Keyword"], scope = "Identifier" },
     { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier", hole = "Identifier", holes = '(&[\w.:-]+;|&\x23\w+;)' },
     { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier", hole = "Identifier", holes = '(&[\w.:-]+;|&\x23\w+;)' },
+]
+
+[rules.syntax.parsers.xquery]
+keywords = ["as", "ascending", "at", "case", "declare", "default", "descending", "element", "else", "empty-sequence", "every", "external", "for", "function", "if", "import", "in", "instance", "item", "let", "module", "namespace", "node", "of", "option", "order", "return", "satisfies", "some", "then", "typeswitch", "variable", "version", "where", "xquery"]
+regions = [
+    { open = '\(:', close = ":)", nest = true, token = "Comment" },
+    { open = '"', close = '"', escape = '"', token = "Quoted" },
+    { open = "'", close = "'", escape = "'", token = "Quoted" },
+    { open = '\$([\w.:-]+)', groups = ["Identifier"] },
+    { open = '\b[\w-]+:([\w.-]+)', groups = ["Identifier"] },
 ]
 
 [rules.syntax.parsers.yacc]

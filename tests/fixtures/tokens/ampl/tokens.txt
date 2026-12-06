@@ -1,0 +1,36 @@
+Comment	# zork line comment
+Comment	/* zork block comment */
+Keyword	set
+Identifier	ZORK
+Keyword	param
+Identifier	cost
+Identifier	ZORK
+Keyword	var
+Identifier	amount
+Identifier	j
+Keyword	in
+Identifier	ZORK
+Keyword	minimize
+Identifier	total
+Keyword	sum
+Identifier	j
+Keyword	in
+Identifier	ZORK
+Identifier	cost
+Identifier	j
+Identifier	amount
+Identifier	j
+Keyword	subject
+Keyword	to
+Identifier	limit
+Keyword	sum
+Identifier	j
+Keyword	in
+Identifier	ZORK
+Identifier	amount
+Identifier	j
+Keyword	option
+Identifier	solver
+Quoted	\'zork\'
+Keyword	display
+Quoted	\"zork text\"

@@ -6,6 +6,7 @@ Each parser and its file ends.
 | --- | --- |
 | `ada` | `ada` |
 | `agda` | `agda` |
+| `ampl` | `ampl` |
 | `antlr` | `g4` |
 | `asciidoc` | `adoc asciidoc` |
 | `asm` | `a51 asm assembly nas s` |
@@ -30,6 +31,7 @@ Each parser and its file ends.
 | `cpp` | `angelscript as asy c++ cc cpp cppm cu cuh cxx h h++ hh hpp hxx inl ino ipp metal mq5 mqh nut re swg swig tcc tpp` |
 | `css` | `css` |
 | `cue` | `cue` |
+| `cypher` | `cyp cypher` |
 | `d` | `d dlang` |
 | `dart` | `dart` |
 | `devicetree` | `devicetree` |
@@ -50,6 +52,7 @@ Each parser and its file ends.
 | `gitattributes` | `gitattributes` |
 | `gleam` | `gleam` |
 | `glsl` | `frag fs glsl vert` |
+| `gnuplot` | `gnuplot gp` |
 | `go` | `go golang` |
 | `graphql` | `gql graphql` |
 | `groovy` | `gradle groovy gsh gvy gy jenkinsfile nextflow.config nf` |
@@ -117,6 +120,7 @@ Each parser and its file ends.
 | `rtf` | `rtf` |
 | `ruby` | `brewfile cr fastfile gemfile gemspec guardfile jbuilder podfile podspec rake rakefile rb ru ruby vagrantfile` |
 | `rust` | `cairo rs rust` |
+| `sas` | `sas` |
 | `scala` | `mill sbt sc scala` |
 | `scheme` | `rkt scheme sld sls sps ss` |
 | `scss` | `less sass scss styl` |
@@ -126,6 +130,7 @@ Each parser and its file ends.
 | `sql` | `hql mysql pgsql plsql postgres postgresql sql sqlite` |
 | `ssh-config` | `ssh-config` |
 | `starlark` | `bazel buck build build.bazel bzl module.bazel star starlark tiltfile workspace workspace.bazel` |
+| `stata` | `ado do doh mata` |
 | `styx` | `styx` |
 | `svelte` | `svelte` |
 | `swift` | `cdc mo swift` |
@@ -148,6 +153,7 @@ Each parser and its file ends.
 | `wit` | `wasm-interface wit` |
 | `x86asm` | `inc nasm x86 x86asm` |
 | `xml` | `csproj fsproj nuspec plist proj props resx storyboard svg targets vbproj vcxproj wsdl xaml xib xml xsd xsl xslt` |
+| `xquery` | `xq xql xqm xquery xqy` |
 | `yacc` | `y yacc yy` |
 | `yaml` | `.clang-format .clang-tidy .clangd ksy kv lkml lookml procfile raml sls yaml yml` |
 | `yara` | `yar yara` |

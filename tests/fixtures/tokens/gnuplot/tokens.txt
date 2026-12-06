@@ -1,0 +1,24 @@
+Comment	# zork line comment
+Keyword	set
+Keyword	title
+Quoted	\"zork plot\"
+Keyword	set
+Identifier	xlabel
+Quoted	\'zork axis\'
+Identifier	zork
+Identifier	x
+Identifier	sin
+Identifier	x
+Keyword	plot
+Identifier	zork
+Identifier	x
+Keyword	with
+Keyword	lines
+Keyword	lw
+Keyword	title
+Quoted	\"zork line\"
+Quoted	\'data.txt\'
+Keyword	using
+Keyword	with
+Keyword	points
+Keyword	notitle

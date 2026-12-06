@@ -1,0 +1,5 @@
+Comment	/* zork block comment */
+Comment	* zork statement comment;
+Keyword	libname
+Identifier	zork
+Quoted	\'/data/zork\';\ndata work.zork;\n    set zork.input;\n    length name $ 20;\n    if count > 0 then label = \"zork text\";\nrun;\nproc print data=work.zork;\n    var name count;\nrun;\n%macro report(table);\n    %put &table.;\n%mend;\n

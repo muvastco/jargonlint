@@ -1,0 +1,36 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.gp"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 set none
+2 title none
+2 zork quoted
+2 plot quoted
+3 set none
+3 xlabel name
+3 zork quoted
+3 axis quoted
+4 zork name
+4 x name
+4 sin name
+4 x name
+5 plot none
+5 zork name
+5 x name
+5 with none
+5 lines none
+5 lw none
+5 title none
+5 zork quoted
+5 line quoted
+6 data quoted
+6 txt quoted
+6 using none
+6 with none
+6 points none
+6 notitle none
+"""
