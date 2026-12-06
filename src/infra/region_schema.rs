@@ -1,7 +1,7 @@
 use serde::Deserialize;
 
 use crate::infra::pattern_schema::PatternSchema;
-use crate::models::{Region, Str};
+use crate::model::{Region, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

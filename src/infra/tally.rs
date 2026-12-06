@@ -2,7 +2,7 @@ use core::fmt::{self, Display, Formatter};
 use core::num::NonZeroUsize;
 use std::collections::HashMap;
 
-use crate::models::{PruneFilter, PruneRules, Set, Str};
+use crate::model::{PruneFilter, PruneRuleSet, Set, Str};
 
 #[derive(Debug)]
 pub struct Tally<'words>(pub HashMap<&'words str, usize>);
@@ -25,7 +25,7 @@ impl<'words> Tally<'words> {
         &self,
         filter: &PruneFilter,
         outside: &Self,
-        rules: &PruneRules,
+        rules: &PruneRuleSet,
         syllables: Count,
     ) -> Set<&'words str>
     where

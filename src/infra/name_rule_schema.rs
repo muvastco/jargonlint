@@ -1,7 +1,7 @@
 use serde::Deserialize;
 
 use crate::infra::name_rule_table_schema::NameRuleTableSchema;
-use crate::models::{NameRule, Str};
+use crate::model::{NameRule, Str};
 
 #[derive(Deserialize)]
 #[serde(untagged)]

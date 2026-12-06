@@ -1,6 +1,6 @@
 use phf::Map;
 
-use crate::models::Str;
+use crate::model::Str;
 
 #[derive(Debug)]
 pub struct Dictionary(Map<&'static str, u8>);

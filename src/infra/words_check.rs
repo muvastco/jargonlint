@@ -1,6 +1,6 @@
 use garde::Validate;
 
-use crate::models::Words;
+use crate::model::WordConfig;
 
 #[derive(Debug, Validate)]
 pub(crate) struct WordsCheck {
@@ -9,7 +9,7 @@ pub(crate) struct WordsCheck {
 }
 
 impl WordsCheck {
-    pub(crate) const fn new(words: &Words) -> Self {
+    pub(crate) const fn new(words: &WordConfig) -> Self {
         Self {
             skip_longer_than: words.skip_longer_than,
         }

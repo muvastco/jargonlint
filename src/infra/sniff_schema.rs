@@ -1,7 +1,7 @@
 use serde::Deserialize;
 
 use crate::infra::pattern_schema::PatternSchema;
-use crate::models::{Sniff, Str};
+use crate::model::{Sniff, Str};
 
 #[derive(Deserialize)]
 pub(crate) struct SniffSchema(

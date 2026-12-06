@@ -2,7 +2,7 @@ use core::error::Error as _;
 use core::iter;
 use std::io;
 
-use crate::models::{FilePath, RunError};
+use crate::model::{FilePath, RunError};
 
 #[derive(Debug)]
 pub struct Log;

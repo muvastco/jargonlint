@@ -8,7 +8,7 @@ use crate::infra::rules_schema::RulesSchema;
 use crate::infra::symbols_schema::SymbolsSchema;
 use crate::infra::syntax_schema::SyntaxSchema;
 use crate::infra::words_schema::WordsSchema;
-use crate::models::{Config, Str};
+use crate::model::{Config, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

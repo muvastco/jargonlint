@@ -1,6 +1,6 @@
 use serde::Deserialize;
 
-use crate::models::{Files, Str};
+use crate::model::{FileConfig, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -13,8 +13,8 @@ pub(crate) struct FilesSchema {
 }
 
 impl FilesSchema {
-    pub(crate) fn into_files(self) -> Files {
-        Files {
+    pub(crate) fn into_files(self) -> FileConfig {
+        FileConfig {
             exclude: self.exclude.into_iter().map(Str::from).collect(),
             include: self.include.into_iter().map(Str::from).collect(),
             skip_gitignored: self.skip_gitignored,

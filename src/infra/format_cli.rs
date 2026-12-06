@@ -1,6 +1,6 @@
 use clap::ValueEnum;
 
-use crate::models::Format;
+use crate::model::Format;
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
 pub(crate) enum FormatCli {

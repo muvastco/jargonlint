@@ -1,6 +1,6 @@
 use garde::Validate;
 
-use crate::models::Files;
+use crate::model::FileConfig;
 
 #[derive(Debug, Validate)]
 pub(crate) struct FilesCheck {
@@ -11,7 +11,7 @@ pub(crate) struct FilesCheck {
 }
 
 impl FilesCheck {
-    pub(crate) const fn new(files: &Files) -> Self {
+    pub(crate) const fn new(files: &FileConfig) -> Self {
         Self {
             skip_larger_than_bytes: files.skip_larger_than_bytes,
             skip_smaller_than_bytes: files.skip_smaller_than_bytes,

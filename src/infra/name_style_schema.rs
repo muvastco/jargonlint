@@ -2,7 +2,7 @@ use serde::Deserialize;
 
 use crate::infra::anchored_schema::AnchoredSchema;
 use crate::infra::render_schema::RenderSchema;
-use crate::models::NameStyle;
+use crate::model::NameStyle;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

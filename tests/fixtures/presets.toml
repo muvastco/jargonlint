@@ -59,14 +59,17 @@ folders = [
 
 [rust]
 files = [
-    ["src/name_rules.rs", ""],
+    ["src/name_rule_set.rs", ""],
     ["build.rs", ""],
+    ["tests/name_rules.rs", ""],
     ["src/NameRules.rs", "name is not snake"],
+    ["src/name_rules.rs", "word \"rules\" does not fit the not_plural rule"],
 ]
 folders = [
     ["my-crate", ""],
     ["src/my_module", ""],
     ["src/my-module", "name is not snake"],
+    ["src/services", "word \"services\" does not fit the not_plural rule"],
 ]
 
 [shell]

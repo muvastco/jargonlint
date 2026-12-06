@@ -8,7 +8,7 @@ use std::string::FromUtf8Error;
 
 use unicode_normalization::{UnicodeNormalization as _, is_nfc};
 
-use crate::models::StrBuf;
+use crate::model::StrBuf;
 
 #[derive(Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct Str(pub String);

@@ -16,7 +16,7 @@ uncomment *args:
 inline-tests:
     ./.github/workflows/lint/inline-tests.sh
 
-# Enums only in src/models/enums, src/models/errors or src/models/responses, one per file
+# Enums only in src/model/enums, src/model/error or src/model/response, one per file
 types:
     ./.github/workflows/lint/types.sh
 
@@ -28,7 +28,7 @@ commits range="HEAD":
 infra:
     ./.github/workflows/lint/infra.sh
 
-# Domain and infra use only models; repos, services and controllers only the layers below them
+# Domain and infra use only model; repo, service and controller only the layers below them
 layers:
     ./.github/workflows/lint/layers.sh
 
@@ -52,7 +52,7 @@ plugin-validate:
 literals:
     cargo test --test literals
 
-# One type per src file, named for it, with its impls; no impls in src/models
+# One type per src file, named for it, with its impls; no impls in src/model
 architecture:
     cargo test --test architecture
 

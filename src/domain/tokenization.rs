@@ -1,10 +1,10 @@
-use crate::models::{Paragraph, Pattern, Sentence, Str, StrBuf, TextRules};
+use crate::model::{Paragraph, Pattern, Sentence, Str, StrBuf, TextRuleSet};
 
 #[derive(Debug)]
 pub struct Tokenization;
 
 impl Tokenization {
-    pub fn paragraphs(text: &str, rules: &TextRules) -> Vec<Paragraph> {
+    pub fn paragraphs(text: &str, rules: &TextRuleSet) -> Vec<Paragraph> {
         let kept = strip_all(&rules.hide, text, rules);
         let mut found = Vec::new();
         let mut lines: Vec<(usize, Str)> = Vec::new();
@@ -21,7 +21,7 @@ impl Tokenization {
         found
     }
 
-    pub fn sentences(text: &str, rules: &TextRules) -> Vec<Sentence> {
+    pub fn sentences(text: &str, rules: &TextRuleSet) -> Vec<Sentence> {
         let mut found = Vec::new();
         for paragraph in Self::paragraphs(text, rules) {
             split_paragraph(paragraph, &mut found, rules);
@@ -30,7 +30,7 @@ impl Tokenization {
     }
 
     pub fn words<'line>(
-        rules: &'line TextRules,
+        rules: &'line TextRuleSet,
         line: &'line str,
     ) -> impl Iterator<Item = (usize, &'line str)> {
         let mut col = rules.first_col;
@@ -83,7 +83,7 @@ fn case_pieces(token: &str) -> impl Iterator<Item = (usize, &str)> {
     })
 }
 
-fn flush(lines: &mut Vec<(usize, Str)>, found: &mut Vec<Paragraph>, rules: &TextRules) {
+fn flush(lines: &mut Vec<(usize, Str)>, found: &mut Vec<Paragraph>, rules: &TextRuleSet) {
     if !lines.is_empty() {
         found.push(Paragraph(
             lines
@@ -94,7 +94,7 @@ fn flush(lines: &mut Vec<(usize, Str)>, found: &mut Vec<Paragraph>, rules: &Text
     }
 }
 
-fn one_line(text: &str, rules: &TextRules) -> Str {
+fn one_line(text: &str, rules: &TextRuleSet) -> Str {
     let mut out = StrBuf::new();
     for word in text.split_whitespace() {
         if !out.is_empty() {
@@ -115,7 +115,7 @@ fn push_sentence(current: &mut StrBuf, line: usize, found: &mut Vec<Sentence>) {
     current.clear();
 }
 
-fn split_paragraph(paragraph: Paragraph, found: &mut Vec<Sentence>, rules: &TextRules) {
+fn split_paragraph(paragraph: Paragraph, found: &mut Vec<Sentence>, rules: &TextRuleSet) {
     let mut current = StrBuf::new();
     let mut start = usize::MIN;
     for (line, text) in paragraph.0 {
@@ -141,7 +141,7 @@ fn split_paragraph(paragraph: Paragraph, found: &mut Vec<Sentence>, rules: &Text
     push_sentence(&mut current, start, found);
 }
 
-fn strip_all(patterns: &[Pattern], text: &str, rules: &TextRules) -> Str {
+fn strip_all(patterns: &[Pattern], text: &str, rules: &TextRuleSet) -> Str {
     patterns
         .iter()
         .fold(Str::from(text), |kept, pattern| pattern.strip(&kept, rules))

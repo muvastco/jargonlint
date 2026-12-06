@@ -6,7 +6,7 @@ use std::fs;
 use std::path::Path;
 
 use googletest::prelude::*;
-use jargonlint::{Lexeme, Lexer, Memo, ParserRepo, Parsing, Rules, SettingsRepo, Str, StrBuf};
+use jargonlint::{Lexeme, Lexer, Memo, ParserRepo, Parsing, RuleSet, SettingsRepo, Str, StrBuf};
 use regex::Regex;
 use toml::{Table, Value};
 
@@ -17,7 +17,7 @@ fn names(value: Option<&Value>) -> Vec<&str> {
     }
 }
 
-fn render(language: &str, rules: &Rules, lexers: &Memo<Lexer>) -> Result<(StrBuf, Str)> {
+fn render(language: &str, rules: &RuleSet, lexers: &Memo<Lexer>) -> Result<(StrBuf, Str)> {
     let lexer = ParserRepo::fetch(lexers, language, &rules.syntax)
         .or_fail()?
         .or_fail()?;

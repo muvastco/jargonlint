@@ -1,7 +1,7 @@
 use serde::Deserialize;
 
 use crate::infra::pattern_schema::PatternSchema;
-use crate::models::{Str, TextRules};
+use crate::model::{Str, TextRuleSet};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -21,8 +21,8 @@ pub(crate) struct TextRulesSchema {
 }
 
 impl TextRulesSchema {
-    pub(crate) fn into_text_rules(self) -> TextRules {
-        TextRules {
+    pub(crate) fn into_text_rules(self) -> TextRuleSet {
+        TextRuleSet {
             ellipsis: self.ellipsis,
             escape: self.escape,
             first_col: self.first_col,

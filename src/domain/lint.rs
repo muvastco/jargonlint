@@ -1,7 +1,7 @@
 use crate::domain::{ReadingLevel, Tokenization};
-use crate::models::{
-    Dictionary, FileHits, FilePath, GradeRules, Hit, Num, Problem, Rules, Sentence, Set, Span,
-    SpanKind, Str, StrBuf, Syntax, Tally, UseKind,
+use crate::model::{
+    Dictionary, FileHitSet, FilePath, GradeRuleSet, Hit, Num, Problem, RuleSet, Sentence, Set,
+    Span, SpanKind, Str, StrBuf, Syntax, Tally, UseKind,
 };
 
 #[derive(Debug)]
@@ -9,8 +9,8 @@ pub struct Lint {
     pub dictionary: &'static Dictionary,
     pub skip_words_shorter_than: usize,
     pub skip_words_longer_than: usize,
-    pub grade_rules: Option<GradeRules>,
-    pub rules: Rules,
+    pub grade_rules: Option<GradeRuleSet>,
+    pub rules: RuleSet,
     pub cut_quotes_longer_than: usize,
     pub symbols: Set<char>,
     pub syntax: Syntax,
@@ -18,7 +18,7 @@ pub struct Lint {
 }
 
 impl Lint {
-    pub fn check(&self, path: FilePath, text: &str, spans: &[Span]) -> FileHits<'_> {
+    pub fn check(&self, path: FilePath, text: &str, spans: &[Span]) -> FileHitSet<'_> {
         let rules = &self.rules.text;
         let mut hits = Vec::new();
         let mut lower = StrBuf::new();
@@ -61,7 +61,7 @@ impl Lint {
         {
             self.grade(text, spans, grade_rules, &mut hits);
         }
-        FileHits::new(path, hits)
+        FileHitSet::new(path, hits)
     }
 
     fn each_use<Apply>(&self, text: &str, spans: &[Span], mut apply: Apply)
@@ -84,7 +84,7 @@ impl Lint {
         &'lint self,
         text: &str,
         spans: &[Span],
-        grade_rules: &'lint GradeRules,
+        grade_rules: &'lint GradeRuleSet,
         hits: &mut Vec<Hit<'lint>>,
     ) {
         let rules = &self.rules.text;
@@ -185,7 +185,7 @@ impl Lint {
     fn sentence<'lint>(
         &'lint self,
         sentence: &Sentence,
-        grade_rules: &'lint GradeRules,
+        grade_rules: &'lint GradeRuleSet,
         hits: &mut Vec<Hit<'lint>>,
     ) {
         let rules = &self.rules.text;
@@ -255,7 +255,7 @@ impl Lint {
         text: &str,
         spans: &[Span],
         drop: &Set<&str>,
-    ) -> FileHits<'_> {
+    ) -> FileHitSet<'_> {
         let mut hits = Vec::new();
         self.each_use(text, spans, |line, col, word, kind| {
             if drop.contains(word) {
@@ -269,7 +269,7 @@ impl Lint {
                 });
             }
         });
-        FileHits::new(path, hits)
+        FileHitSet::new(path, hits)
     }
 }
 

@@ -1,7 +1,7 @@
 use serde::Deserialize;
 
 use crate::infra::anchored_schema::AnchoredSchema;
-use crate::models::{NameCase, Str};
+use crate::model::{NameCase, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

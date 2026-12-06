@@ -1,7 +1,7 @@
 use serde::Deserialize;
 
 use crate::infra::num_schema::NumSchema;
-use crate::models::{Readability, Str};
+use crate::model::{Readability, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

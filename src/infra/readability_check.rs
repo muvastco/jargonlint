@@ -1,6 +1,6 @@
 use garde::Validate;
 
-use crate::models::Readability;
+use crate::model::Readability;
 
 #[derive(Debug, Validate)]
 pub(crate) struct ReadabilityCheck {

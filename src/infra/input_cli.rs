@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use clap::Args;
 
-use crate::models::{Input, Str};
+use crate::model::{Input, Str};
 
 #[derive(Debug, Args)]
 pub(crate) struct InputCli {

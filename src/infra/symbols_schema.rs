@@ -1,6 +1,6 @@
 use serde::Deserialize;
 
-use crate::models::Symbols;
+use crate::model::SymbolConfig;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -9,8 +9,8 @@ pub(crate) struct SymbolsSchema {
 }
 
 impl SymbolsSchema {
-    pub(crate) fn into_symbols(self) -> Symbols {
-        Symbols {
+    pub(crate) fn into_symbols(self) -> SymbolConfig {
+        SymbolConfig {
             allowed: self.allowed,
         }
     }

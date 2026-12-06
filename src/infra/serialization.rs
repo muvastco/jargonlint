@@ -4,7 +4,7 @@ use core::num::NonZeroUsize;
 use toml_edit::{Array, DocumentMut, Item, Table, Value};
 
 use crate::infra::Cause;
-use crate::models::{AppError, FilePath, Rules, RunError, Set, Source, Str, StrBuf};
+use crate::model::{AppError, FilePath, RuleSet, RunError, Set, Source, Str, StrBuf};
 
 #[derive(Debug)]
 pub struct Serialization;
@@ -12,7 +12,7 @@ pub struct Serialization;
 impl Serialization {
     pub(crate) fn init(
         path: FilePath,
-        rules: &Rules,
+        rules: &RuleSet,
         defaults: &str,
         words: &str,
     ) -> AppError<(Source, usize)> {
@@ -84,7 +84,7 @@ impl Serialization {
 
     pub(crate) fn prune(
         source: Source,
-        rules: &Rules,
+        rules: &RuleSet,
         drop: &Set<&str>,
     ) -> AppError<(Source, usize)> {
         let mut doc = match source.text.parse::<DocumentMut>() {

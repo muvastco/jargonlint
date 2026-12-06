@@ -8,7 +8,7 @@ use crate::infra::prune_rules_schema::PruneRulesSchema;
 use crate::infra::syllable_rules_schema::SyllableRulesSchema;
 use crate::infra::syntax_rules_schema::SyntaxRulesSchema;
 use crate::infra::text_rules_schema::TextRulesSchema;
-use crate::models::{Rules, Str};
+use crate::model::{RuleSet, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -25,8 +25,8 @@ pub(crate) struct RulesSchema<Parser> {
 }
 
 impl<Parser> RulesSchema<Parser> {
-    pub(crate) fn into_rules(self, text: fn(&Parser) -> Option<Str>) -> Rules {
-        Rules {
+    pub(crate) fn into_rules(self, text: fn(&Parser) -> Option<Str>) -> RuleSet {
+        RuleSet {
             exit_failed: self.exit_failed,
             files: self.files.into_file_rules(),
             formulas: self.formulas.into_formulas(),

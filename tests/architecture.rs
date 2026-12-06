@@ -157,7 +157,7 @@ fn type_problems(path: &Path, source: &str) -> Result<Vec<Str>> {
 }
 
 #[gtest]
-fn gate_flags_planted_models_impl() -> Result<()> {
+fn gate_flags_planted_model_impl() -> Result<()> {
     let found = items("pub struct Plain; impl Plain {} const _: () = { impl Plain {} };")?;
     let impls = found.impls.iter().map(Str::as_ref).collect::<Vec<&str>>();
     verify_that!(impls, elements_are![eq(&"Plain"), eq(&"Plain")])
@@ -173,7 +173,7 @@ fn gate_flags_planted_types() -> Result<()> {
             fn iter(&self) -> impl Iterator<Item = u8> { [self.0].into_iter() }
         }
         #[derive(Debug)]
-        impl<'a> From<&'a str> for crate::models::Away<'a> {}
+        impl<'a> From<&'a str> for crate::model::Away<'a> {}
         unsafe impl Send for Planted {}
         fn helper() { impl Hidden {} }
         pub struct HTTPServer;
@@ -203,13 +203,13 @@ fn impl_beside_type_and_one_type_per_file() -> Result<()> {
 }
 
 #[gtest]
-fn models_pure() -> Result<()> {
+fn model_pure() -> Result<()> {
     let mut problems = Vec::new();
     for (path, source) in sources()? {
-        if path.starts_with("src/models") && !items(&source)?.impls.is_empty() {
+        if path.starts_with("src/model") && !items(&source)?.impls.is_empty() {
             problems.push(path);
         }
     }
     verify_that!(problems, is_empty())
-        .failure_message("src/models holds data only: move each impl to infra or domain")
+        .failure_message("src/model holds data only: move each impl to infra or domain")
 }

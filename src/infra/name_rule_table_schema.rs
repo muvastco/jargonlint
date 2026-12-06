@@ -1,6 +1,6 @@
 use serde::Deserialize;
 
-use crate::models::{NameRule, Str};
+use crate::model::{NameRule, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

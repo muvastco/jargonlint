@@ -1,4 +1,4 @@
-use crate::models::{Lexeme, Lexer, Pattern, Region, Str, StrBuf, SyntaxRules};
+use crate::model::{Lexeme, Lexer, Pattern, Region, Str, StrBuf, SyntaxRuleSet};
 
 #[derive(Debug)]
 pub(crate) struct Scan<'run> {
@@ -276,7 +276,7 @@ impl<'run> Scan<'run> {
         used
     }
 
-    pub(crate) fn new(lexer: &'run Lexer, text: &'run str, rules: &'run SyntaxRules) -> Self {
+    pub(crate) fn new(lexer: &'run Lexer, text: &'run str, rules: &'run SyntaxRuleSet) -> Self {
         Self {
             cache: lexer.regions.iter().map(|_region| None).collect(),
             gap: None,

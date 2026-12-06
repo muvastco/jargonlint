@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use clap::Args;
 
-use crate::models::InitRequest;
+use crate::model::InitRequest;
 
 #[derive(Debug, Args)]
 pub(crate) struct InitCli {

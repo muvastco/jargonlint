@@ -6,7 +6,7 @@ use crate::infra::command_cli::CommandCli;
 use crate::infra::format_cli::FormatCli;
 use crate::infra::input_cli::InputCli;
 use crate::infra::overrides_cli::OverridesCli;
-use crate::models::LintRequest;
+use crate::model::LintRequest;
 
 #[derive(Debug, Parser)]
 #[command(

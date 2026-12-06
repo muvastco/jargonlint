@@ -177,7 +177,8 @@ ends = { rs = "snake" }
 folders = "kebab"
 
 [rules.names.presets.rust.paths.src]
-folders = "snake"
+ends = { rs = { case = "snake", last = ["not_plural"] } }
+folders = { case = "snake", last = ["not_plural"] }
 
 [rules.names.presets.shell]
 ends = { bash = { case = "kebab", first = ["verb"] }, sh = { case = "kebab", first = ["verb"] } }

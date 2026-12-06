@@ -1,6 +1,6 @@
 use core::fmt::{self, Display, Formatter};
 
-use crate::models::{NameFault, Num, Str, UseKind};
+use crate::model::{NameFault, Num, Str, UseKind};
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Problem<'lint> {

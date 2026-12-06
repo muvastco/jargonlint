@@ -6,7 +6,7 @@ use crate::infra::output_check::OutputCheck;
 use crate::infra::readability_check::ReadabilityCheck;
 use crate::infra::rules_check::RulesCheck;
 use crate::infra::words_check::WordsCheck;
-use crate::models::{AppError, Config, RunError};
+use crate::model::{AppError, Config, RunError};
 
 #[derive(Debug, Validate)]
 pub struct ConfigCheck {

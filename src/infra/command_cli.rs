@@ -2,7 +2,7 @@ use clap::Subcommand;
 
 use crate::infra::init_cli::InitCli;
 use crate::infra::prune_cli::PruneCli;
-use crate::models::Command;
+use crate::model::Command;
 
 #[derive(Debug, Subcommand)]
 pub(crate) enum CommandCli {

@@ -3,12 +3,12 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    Config, ConfigCheck, Deserialization, FileHits, FilePath, Format, GradeRules, Hit, Lint,
-    LintService, Memo, Num, ParseService, Problem, ReadingLevel, Report, Rules, RunError, Set,
+    Config, ConfigCheck, Deserialization, FileHitSet, FilePath, Format, GradeRuleSet, Hit, Lint,
+    LintService, Memo, Num, ParseService, Problem, ReadingLevel, Report, RuleSet, RunError, Set,
     SettingsRepo, Source, Str, StrBuf, SyllableRepo, Tokenization, Traversal, UseKind,
 };
 
-fn check<'lint>(lint: &'lint Lint, path: &str, text: &str) -> Result<FileHits<'lint>> {
+fn check<'lint>(lint: &'lint Lint, path: &str, text: &str) -> Result<FileHitSet<'lint>> {
     LintService::check(lint, &Memo::default(), FilePath::from(path), text).or_fail()
 }
 
@@ -23,7 +23,7 @@ fn config(text: &str) -> jargonlint::AppError<Config> {
     .map(|(config, _)| config)
 }
 
-fn lint(grade_rules: Option<GradeRules>, symbols: Set<char>, words: Set<Str>) -> Result<Lint> {
+fn lint(grade_rules: Option<GradeRuleSet>, symbols: Set<char>, words: Set<Str>) -> Result<Lint> {
     let rules = rules()?;
     Ok(Lint {
         dictionary: SyllableRepo::dictionary(),
@@ -58,13 +58,13 @@ fn num(text: &str) -> Result<Num> {
     text.parse().or_fail()
 }
 
-fn report(files: &[FileHits<'_>], format: Format) -> Result<Str> {
+fn report(files: &[FileHitSet<'_>], format: Format) -> Result<Str> {
     let mut text = StrBuf::new();
     write!(text, "{}", Report { files, format }).or_fail()?;
     Ok(text.take())
 }
 
-fn rules() -> Result<Rules> {
+fn rules() -> Result<RuleSet> {
     SettingsRepo::rules().or_fail()
 }
 
@@ -127,7 +127,7 @@ fn words_over_max_length_are_skipped() -> Result<()> {
 #[gtest]
 fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
     let mut lint = lint(
-        Some(GradeRules {
+        Some(GradeRuleSet {
             include: Traversal::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(8),
@@ -170,7 +170,7 @@ fn readability_grade_parse() -> Result<()> {
 fn report_formats() -> Result<()> {
     let limit = Num::from(9);
     let files = [
-        FileHits {
+        FileHitSet {
             path: FilePath::from("a.md"),
             hits: vec![
                 Hit {
@@ -188,7 +188,7 @@ fn report_formats() -> Result<()> {
                 },
             ],
         },
-        FileHits {
+        FileHitSet {
             path: FilePath::from("b.rs"),
             hits: vec![Hit {
                 line: 4,
@@ -231,7 +231,7 @@ fn words_format_lists_most_used_first() -> Result<()> {
         },
     };
     let files = [
-        FileHits::new(
+        FileHitSet::new(
             FilePath::from("a.md"),
             vec![
                 hit(2, "used", UseKind::Text),
@@ -243,7 +243,7 @@ fn words_format_lists_most_used_first() -> Result<()> {
                 },
             ],
         ),
-        FileHits::new(
+        FileHitSet::new(
             FilePath::from("b.rs"),
             vec![
                 hit(1, "used", UseKind::Name),
@@ -289,7 +289,7 @@ fn grade_hits_cut_long_sentences() -> Result<()> {
     (0..12).for_each(|_| expected.push_str("word "));
     expected.push_str("\u{2026}");
     let lint = lint(
-        Some(GradeRules {
+        Some(GradeRuleSet {
             include: Traversal::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(9),
@@ -312,7 +312,7 @@ fn grade_hits_cut_long_sentences() -> Result<()> {
 #[gtest]
 fn inline_holes_keep_a_sentence_whole() -> Result<()> {
     let lint = lint(
-        Some(GradeRules {
+        Some(GradeRuleSet {
             include: Traversal::new(&rules()?.files, &[Str::from("*")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(99),
@@ -695,8 +695,8 @@ fn yaml_key_is_a_name() -> Result<()> {
 
 #[gtest]
 fn long_sentences_and_negative_words_are_hits() -> Result<()> {
-    let grade_rules = |max_words: usize, max_negative_words: usize| -> Result<GradeRules> {
-        Ok(GradeRules {
+    let grade_rules = |max_words: usize, max_negative_words: usize| -> Result<GradeRuleSet> {
+        Ok(GradeRuleSet {
             include: Traversal::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(100),
@@ -756,7 +756,7 @@ fn big_files_are_hits() -> Result<()> {
     let text = "One two.\n";
     let problems = |path: &str, max_file_bytes: usize| -> Result<Str> {
         let mut lint = lint(
-            Some(GradeRules {
+            Some(GradeRuleSet {
                 include: Traversal::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
                 max_file_bytes,
                 max_grade: Num::from(100),
@@ -779,7 +779,7 @@ fn big_files_are_hits() -> Result<()> {
 #[gtest]
 fn json_grades_values_only() -> Result<()> {
     let mut lint = lint(
-        Some(GradeRules {
+        Some(GradeRuleSet {
             include: Traversal::new(&rules()?.files, &[Str::from("*.json")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(100),

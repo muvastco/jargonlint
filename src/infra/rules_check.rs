@@ -6,7 +6,7 @@ use crate::infra::prune_check::PruneCheck;
 use crate::infra::syllables_check::SyllablesCheck;
 use crate::infra::syntax_check::SyntaxCheck;
 use crate::infra::text_check::TextCheck;
-use crate::models::Rules;
+use crate::model::RuleSet;
 
 #[derive(Debug, Validate)]
 pub(crate) struct RulesCheck {
@@ -27,7 +27,7 @@ pub(crate) struct RulesCheck {
 }
 
 impl RulesCheck {
-    pub(crate) fn new(rules: &Rules) -> Self {
+    pub(crate) fn new(rules: &RuleSet) -> Self {
         Self {
             formulas: FormulasCheck::new(&rules.formulas),
             names: NameRulesCheck::new(&rules.names),

@@ -19,11 +19,11 @@ if [[ -n ${crates} ]]; then
     done
 fi
 std="(^|[^:[:alnum:]_])(std|core|alloc)::"
-git grep -nE "${std}" -- 'src/*.rs' ':!src/infra/' ':!src/models/' && status=1
-git grep -nE "${std}" -- 'src/models/*.rs' | grep -vE '^[^:]+:[0-9]+:use ' && status=1
+git grep -nE "${std}" -- 'src/*.rs' ':!src/infra/' ':!src/model/' && status=1
+git grep -nE "${std}" -- 'src/model/*.rs' | grep -vE '^[^:]+:[0-9]+:use ' && status=1
 if git grep -nwE 'String' -- '*.rs' ':!src/infra/' ':!src/infra/str.rs' ':!src/infra/str_buf.rs'; then
     echo "infra: use Str or StrBuf; String is only for the Str and StrBuf types" >&2
     status=1
 fi
-((status == 0)) || echo "infra: outside crates, std, core and alloc go in src/infra/<job>.rs, named for the job and not the crate, and each crate stays in files of one job (one file, or files that share a _job suffix); src/models may import std, core and alloc but no outside crate" >&2
+((status == 0)) || echo "infra: outside crates, std, core and alloc go in src/infra/<job>.rs, named for the job and not the crate, and each crate stays in files of one job (one file, or files that share a _job suffix); src/model may import std, core and alloc but no outside crate" >&2
 exit "${status}"

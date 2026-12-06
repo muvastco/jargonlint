@@ -2,8 +2,8 @@ use core::hint::black_box;
 
 use criterion::{Criterion, criterion_group, criterion_main};
 use jargonlint::{
-    FilePath, GradeRules, Lint, LintService, Memo, Num, ReadingLevel, Set, SettingsRepo, SpanKind,
-    Str, SyllableRepo, Syntax, Tokenization, Traversal,
+    FilePath, GradeRuleSet, Lint, LintService, Memo, Num, ReadingLevel, Set, SettingsRepo,
+    SpanKind, Str, SyllableRepo, Syntax, Tokenization, Traversal,
 };
 
 const CODE: &str = include_str!("../src/lib.rs");
@@ -20,7 +20,7 @@ fn bench(criterion: &mut Criterion) {
         skip_words_longer_than: 30,
         grade_rules: Traversal::new(&rules.files, &[Str::from("*.md")], &[])
             .ok()
-            .map(|include| GradeRules {
+            .map(|include| GradeRuleSet {
                 include,
                 max_file_bytes: usize::MAX,
                 max_grade: Num::from(9),

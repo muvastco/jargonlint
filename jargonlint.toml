@@ -234,7 +234,7 @@ allowed = [
     "lone", "longest", "longs", "maps", "memo", "nine", "nomark", "nosuch",
     "overridden", "pairs", "parsing", "picked", "pool", "recursive", "ruby",
     "rusty", "seven", "slots", "sniff", "sniffed", "solid", "supported", "tries",
-    "truncate", "units", "unless", "wanted", "watched",
+    "truncate", "units", "unless", "wanted", "watched", "cli", "num", "str", "buf", "model", "formula", "setting",
     "able", "acronyms", "address", "adverb", "affix", "affixed", "affixes", "ally", "anchored",
     "auxiliary", "backs", "bare", "beat", "binary", "breaks", "cable", "cafe", "camel",
     "capital", "card", "casing", "children", "ckage", "clash", "clashes", "closeable",
@@ -258,10 +258,10 @@ word = '[0-9a-f]{32,}|\\\p{Alphabetic}|\p{Alphabetic}+(?:\x27\p{Alphabetic}+)*'
 
 [names]
 include = ["**"]
+known_words_only = true
 exclude = ["target/**", "tests/fixtures/**", ".githooks/**", ".claude-plugin/**", "plugin/.claude-plugin/**", ".github/**"]
 presets = ["rust", "markdown"]
 files = "kebab"
-folders = "kebab"
 fixed = ["Cargo.toml", "Cargo.lock", "LICENSE"]
 
 [names.paths."plugin/commands"]

@@ -1,7 +1,7 @@
 use serde::Deserialize;
 
 use crate::infra::num_schema::NumSchema;
-use crate::models::Formulas;
+use crate::model::FormulaConfig;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -25,8 +25,8 @@ pub(crate) struct FormulasSchema {
 }
 
 impl FormulasSchema {
-    pub(crate) const fn into_formulas(self) -> Formulas {
-        Formulas {
+    pub(crate) const fn into_formulas(self) -> FormulaConfig {
+        FormulaConfig {
             ari_letters: self.ari_letters.into_num(),
             ari_offset: self.ari_offset.into_num(),
             ari_words: self.ari_words.into_num(),

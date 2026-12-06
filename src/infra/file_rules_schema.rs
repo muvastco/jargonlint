@@ -1,6 +1,6 @@
 use serde::Deserialize;
 
-use crate::models::{FileRules, Str};
+use crate::model::{FileRuleSet, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -25,8 +25,8 @@ pub(crate) struct FileRulesSchema {
 }
 
 impl FileRulesSchema {
-    pub(crate) fn into_file_rules(self) -> FileRules {
-        FileRules {
+    pub(crate) fn into_file_rules(self) -> FileRuleSet {
+        FileRuleSet {
             allowed: Str::from(self.allowed),
             byte_order_mark: self.byte_order_mark,
             config: Str::from(self.config),

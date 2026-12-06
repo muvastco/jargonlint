@@ -1,5 +1,5 @@
 use crate::domain::Scan;
-use crate::models::{Embed, FilePath, Lexeme, Lexer, Span, SpanKind, Str, StrBuf, SyntaxRules};
+use crate::model::{Embed, FilePath, Lexeme, Lexer, Span, SpanKind, Str, StrBuf, SyntaxRuleSet};
 
 #[derive(Debug)]
 pub struct Parsing;
@@ -18,7 +18,7 @@ impl Parsing {
     pub fn language<'path>(
         path: &FilePath,
         text: &str,
-        rules: &'path SyntaxRules,
+        rules: &'path SyntaxRuleSet,
     ) -> Option<&'path str> {
         let tools = text
             .lines()
@@ -52,14 +52,18 @@ impl Parsing {
             .map(AsRef::as_ref)
     }
 
-    pub fn lex<'run>(lexer: &'run Lexer, text: &'run str, rules: &'run SyntaxRules) -> Vec<Lexeme> {
+    pub fn lex<'run>(
+        lexer: &'run Lexer,
+        text: &'run str,
+        rules: &'run SyntaxRuleSet,
+    ) -> Vec<Lexeme> {
         Scan::new(lexer, text, rules).run()
     }
 
     pub fn marks(
         lexer: &Lexer,
         text: &str,
-        rules: &SyntaxRules,
+        rules: &SyntaxRuleSet,
         marks: &mut [Option<SpanKind>],
     ) -> Vec<Embed> {
         if let Some(require) = &lexer.require

@@ -4,7 +4,7 @@ use serde::Deserialize;
 
 use crate::infra::anchored_schema::AnchoredSchema;
 use crate::infra::name_rule_schema::NameRuleSchema;
-use crate::models::{NameRule, NameScope, Str};
+use crate::model::{NameRule, NameScope, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

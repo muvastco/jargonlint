@@ -1,6 +1,6 @@
 use serde::Deserialize;
 
-use crate::models::{DerivedTag, Str};
+use crate::model::{DerivedTag, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

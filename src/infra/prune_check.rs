@@ -1,7 +1,7 @@
 use garde::Validate;
 
 use crate::infra::length_check::LengthCheck;
-use crate::models::PruneRules;
+use crate::model::PruneRuleSet;
 
 #[derive(Debug, Validate)]
 pub(crate) struct PruneCheck {
@@ -10,7 +10,7 @@ pub(crate) struct PruneCheck {
 }
 
 impl PruneCheck {
-    pub(crate) const fn new(prune_rules: &PruneRules) -> Self {
+    pub(crate) const fn new(prune_rules: &PruneRuleSet) -> Self {
         Self {
             suffixes: LengthCheck::new(prune_rules.suffixes.len()),
         }

@@ -1,7 +1,7 @@
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer};
 
-use crate::models::Pattern;
+use crate::model::Pattern;
 
 pub(crate) struct PatternSchema(Pattern);
 

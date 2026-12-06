@@ -1,6 +1,6 @@
 use garde::Validate;
 
-use crate::models::PortableRules;
+use crate::model::PortableRuleSet;
 
 #[derive(Debug, Validate)]
 pub(crate) struct PortableCheck {
@@ -11,7 +11,7 @@ pub(crate) struct PortableCheck {
 }
 
 impl PortableCheck {
-    pub(crate) const fn new(portable: &PortableRules) -> Self {
+    pub(crate) const fn new(portable: &PortableRuleSet) -> Self {
         Self {
             max_name_bytes: portable.max_name_bytes,
             max_path_bytes: portable.max_path_bytes,

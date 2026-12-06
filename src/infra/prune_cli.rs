@@ -3,7 +3,7 @@ use clap::Args;
 use crate::infra::format_cli::FormatCli;
 use crate::infra::input_cli::InputCli;
 use crate::infra::prune_filter_cli::PruneFilterCli;
-use crate::models::PruneRequest;
+use crate::model::PruneRequest;
 
 #[derive(Debug, Args)]
 pub(crate) struct PruneCli {

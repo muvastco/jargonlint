@@ -6,7 +6,7 @@ use crate::infra::anchored_schema::AnchoredSchema;
 use crate::infra::name_rule_schema::NameRuleSchema;
 use crate::infra::name_scope_schema::NameScopeSchema;
 use crate::infra::portability_schema::PortabilitySchema;
-use crate::models::{NameSet, Names, Str};
+use crate::model::{NameConfig, NameSet, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -26,8 +26,8 @@ pub(crate) struct NamesSchema {
 }
 
 impl NamesSchema {
-    pub(crate) fn into_names(self) -> Names {
-        Names {
+    pub(crate) fn into_names(self) -> NameConfig {
+        NameConfig {
             exclude: self.exclude.into_iter().map(Str::from).collect(),
             include: self.include.into_iter().map(Str::from).collect(),
             known_words_only: self.known_words_only,

@@ -2,11 +2,11 @@ use core::fmt::{self, Display, Formatter, Write as _};
 use core::num::NonZeroUsize;
 use std::collections::HashMap;
 
-use crate::models::{FileHits, FilePath, Format, Hit, Problem, Str, StrBuf, UseKind};
+use crate::model::{FileHitSet, FilePath, Format, Hit, Problem, Str, StrBuf, UseKind};
 
 #[derive(Debug)]
 pub struct Report<'run> {
-    pub files: &'run [FileHits<'run>],
+    pub files: &'run [FileHitSet<'run>],
     pub format: Format,
 }
 

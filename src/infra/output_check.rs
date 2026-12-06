@@ -1,6 +1,6 @@
 use garde::Validate;
 
-use crate::models::Output;
+use crate::model::Output;
 
 #[derive(Debug, Validate)]
 pub(crate) struct OutputCheck {

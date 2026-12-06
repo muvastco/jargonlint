@@ -2,7 +2,7 @@ use serde::Deserialize;
 
 use crate::infra::anchored_schema::AnchoredSchema;
 use crate::infra::pattern_schema::PatternSchema;
-use crate::models::{PortableRules, Str};
+use crate::model::{PortableRuleSet, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -15,8 +15,8 @@ pub(crate) struct PortableRulesSchema {
 }
 
 impl PortableRulesSchema {
-    pub(crate) fn into_portable_rules(self) -> PortableRules {
-        PortableRules {
+    pub(crate) fn into_portable_rules(self) -> PortableRuleSet {
+        PortableRuleSet {
             chars: self.chars.into_pattern(),
             max_name_bytes: self.max_name_bytes,
             max_path_bytes: self.max_path_bytes,

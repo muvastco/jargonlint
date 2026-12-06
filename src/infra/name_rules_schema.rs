@@ -8,7 +8,7 @@ use crate::infra::name_set_schema::NameSetSchema;
 use crate::infra::name_style_schema::NameStyleSchema;
 use crate::infra::pattern_schema::PatternSchema;
 use crate::infra::portable_rules_schema::PortableRulesSchema;
-use crate::models::{NameRules, Str};
+use crate::model::{NameRuleSet, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -31,8 +31,8 @@ pub(crate) struct NameRulesSchema {
 }
 
 impl NameRulesSchema {
-    pub(crate) fn into_name_rules(self) -> NameRules {
-        NameRules {
+    pub(crate) fn into_name_rules(self) -> NameRuleSet {
+        NameRuleSet {
             allowed_letters: Str::from(self.allowed_letters),
             cases: self
                 .cases

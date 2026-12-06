@@ -1,6 +1,6 @@
 use garde::Validate;
 
-use crate::models::Formulas;
+use crate::model::FormulaConfig;
 
 #[derive(Debug, Validate)]
 pub(crate) struct FormulasCheck {
@@ -13,7 +13,7 @@ pub(crate) struct FormulasCheck {
 }
 
 impl FormulasCheck {
-    pub(crate) const fn new(formulas: &Formulas) -> Self {
+    pub(crate) const fn new(formulas: &FormulaConfig) -> Self {
         Self {
             min_words: formulas.min_words,
             polysyllable: formulas.polysyllable,

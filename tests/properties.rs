@@ -9,10 +9,10 @@ use std::thread;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Casing, Config, ConfigCheck, Deserialization, FilePath, GradeRules, Hit, Lexer, Lint,
-    LintService, Memo, NameCase, NameRule, NameRules, Naming, Num, ParseService, Parsing, PosRepo,
-    Problem, ReadingLevel, Rules, RunError, Set, SettingsRepo, Source, Span, Str, StrBuf,
-    SyllableRepo, Tokenization, Traversal,
+    AppError, Casing, Config, ConfigCheck, Deserialization, FilePath, GradeRuleSet, Hit, Lexer,
+    Lint, LintService, Memo, NameCase, NameRule, NameRuleSet, Naming, Num, ParseService, Parsing,
+    PosRepo, Problem, ReadingLevel, RuleSet, RunError, Set, SettingsRepo, Source, Span, Str,
+    StrBuf, SyllableRepo, Tokenization, Traversal,
 };
 use proptest::collection::vec;
 use proptest::option::weighted;
@@ -338,7 +338,7 @@ fn edits(fixtures: usize) -> BoxedStrategy<Vec<Edit>> {
     .boxed()
 }
 
-fn expected(line: &str, rules: &Rules) -> Vec<(usize, Str)> {
+fn expected(line: &str, rules: &RuleSet) -> Vec<(usize, Str)> {
     let text = &rules.text;
     let mut found = Vec::new();
     let mut current = StrBuf::new();
@@ -646,8 +646,8 @@ fn fuzz_parsers(steps: &Sender<Step>) -> Result<Vec<Str>> {
     failures(run.err())
 }
 
-fn grade_rules(rules: &Rules) -> Result<GradeRules> {
-    Ok(GradeRules {
+fn grade_rules(rules: &RuleSet) -> Result<GradeRuleSet> {
+    Ok(GradeRuleSet {
         include: Traversal::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
         max_file_bytes: usize::MAX,
         max_grade: Num::from(0),
@@ -748,7 +748,7 @@ fn line() -> BoxedStrategy<Str> {
 fn lint(
     skip_words_shorter_than: usize,
     words: Set<Str>,
-    grade_rules: Option<GradeRules>,
+    grade_rules: Option<GradeRuleSet>,
 ) -> Result<Lint> {
     Ok(Lint {
         dictionary: SyllableRepo::dictionary(),
@@ -789,7 +789,7 @@ fn merged_lint(merged: Config) -> Result<Lint> {
         dictionary: SyllableRepo::dictionary(),
         skip_words_shorter_than: merged.words.skip_shorter_than,
         skip_words_longer_than: merged.words.skip_longer_than,
-        grade_rules: Some(GradeRules {
+        grade_rules: Some(GradeRuleSet {
             include: Traversal::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
             max_file_bytes: readability.max_file_bytes,
             max_grade: readability.max_grade,
@@ -940,7 +940,12 @@ fn named<Value>(result: AppError<Value>, language: Option<&Str>) -> Result<Optio
     Ok(None)
 }
 
-fn oracle_has(rules: &NameRules, pos: &HashMap<&str, &str>, word: &str, tag: &str) -> Option<bool> {
+fn oracle_has(
+    rules: &NameRuleSet,
+    pos: &HashMap<&str, &str>,
+    word: &str,
+    tag: &str,
+) -> Option<bool> {
     if let Some(want) = rules.tags.get(tag) {
         let letters = oracle_letters(rules, pos, word)?;
         return Some(letters.chars().any(|letter| want.contains(letter)));
@@ -960,7 +965,7 @@ fn oracle_has(rules: &NameRules, pos: &HashMap<&str, &str>, word: &str, tag: &st
 }
 
 fn oracle_letters<'pos>(
-    rules: &NameRules,
+    rules: &NameRuleSet,
     pos: &HashMap<&str, &'pos str>,
     word: &str,
 ) -> Option<&'pos str> {
@@ -979,7 +984,7 @@ fn oracle_letters<'pos>(
     None
 }
 
-fn overridden(language: &str, table: Table) -> Result<Rules> {
+fn overridden(language: &str, table: Table) -> Result<RuleSet> {
     let mut parsers = Table::new();
     parsers.extend([(language.into(), Value::Table(table))]);
     let mut root = Table::new();
@@ -993,7 +998,7 @@ fn picked(builtins: &[(Str, Table)]) -> BoxedStrategy<Value> {
     prop_oneof![3_u32 => select(pool(builtins)), 1_u32 => value()].boxed()
 }
 
-fn plain_cases(rules: &NameRules) -> Vec<(&Str, &NameCase)> {
+fn plain_cases(rules: &NameRuleSet) -> Vec<(&Str, &NameCase)> {
     let mut cases: Vec<(&Str, &NameCase)> = rules
         .cases
         .iter()
@@ -1047,7 +1052,7 @@ fn regions(table: &mut Table) -> Option<&mut Vec<Value>> {
     }
 }
 
-fn respell(rules: &NameRules, case: &NameCase, name: &str) -> Option<Str> {
+fn respell(rules: &NameRuleSet, case: &NameCase, name: &str) -> Option<Str> {
     let pieces = Casing::split(rules, case, name)?;
     let lower: Vec<Str> = pieces.iter().map(|piece| Str::lowercase(piece)).collect();
     let words: Vec<&str> = lower.iter().map(AsRef::as_ref).collect();
@@ -2013,6 +2018,46 @@ fn word_tags_match_the_raw_list() -> Result<()> {
                     )?;
                 }
             }
+            Ok(())
+        })
+        .or_fail()
+}
+
+#[gtest]
+fn rust_modules_end_in_a_known_word_that_is_not_plural() -> Result<()> {
+    let pos: HashMap<&str, &str> = POS
+        .lines()
+        .filter_map(|line| line.split_once(' '))
+        .collect();
+    let defaults = SettingsRepo::rules().or_fail()?.names;
+    let mut words: Vec<&'static str> = POS
+        .lines()
+        .filter_map(|line| line.split_once(' ').map(|(word, _letters)| word))
+        .filter(|word| word.bytes().all(|byte| byte.is_ascii_lowercase()))
+        .collect();
+    words.sort_unstable();
+    let words: &'static [&'static str] = words.leak();
+    let loaded = layered(
+        "[names]\ninclude = [\"**\"]\nportable = []\nknown_words_only = true\npresets = [\"rust\"]\n",
+    )
+    .or_fail()?;
+    let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
+    let word = prop_oneof![
+        select(words).prop_map(Str::from),
+        "[a-z]{1,9}".prop_map(|word| Str::from(word.as_str())),
+    ];
+    TestRunner::new(config())
+        .run(&vec(word, 1..4_usize), |parts| {
+            let name = joined(&parts, "_");
+            let last = parts.last().or_fail()?;
+            let want = oracle_has(&defaults, &pos, last, "plural") == Some(false);
+            let mut file = StrBuf::new();
+            write!(file, "src/{name}.rs").or_fail()?;
+            let mut folder = StrBuf::new();
+            write!(folder, "src/{name}").or_fail()?;
+            let (file_passed, _file_rename) = name_check(&naming, &file.take(), false);
+            let (folder_passed, _folder_rename) = name_check(&naming, &folder.take(), true);
+            verify_that!((&name, file_passed, folder_passed), eq((&name, want, want)))?;
             Ok(())
         })
         .or_fail()

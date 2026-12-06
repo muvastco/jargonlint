@@ -1,6 +1,6 @@
 use crate::domain::Casing;
-use crate::models::{
-    AppError, Config, FilePath, FileRules, NameFault, NameRule, NameRules, NameScope, NameSet,
+use crate::model::{
+    AppError, Config, FilePath, FileRuleSet, NameFault, NameRule, NameRuleSet, NameScope, NameSet,
     PartsOfSpeech, Portability, Problem, Str, StrBuf, Traversal,
 };
 
@@ -11,12 +11,12 @@ pub struct Naming<'config> {
     known_only: bool,
     pos: &'static PartsOfSpeech,
     root: FilePath,
-    rules: &'config NameRules,
+    rules: &'config NameRuleSet,
     scopes: Vec<(Vec<&'config str>, &'config NameScope, Traversal)>,
 }
 
 impl<'config> Naming<'config> {
-    fn add(&mut self, files: &FileRules, set: &'config NameSet) -> AppError<()> {
+    fn add(&mut self, files: &FileRuleSet, set: &'config NameSet) -> AppError<()> {
         let slash = self.rules.slash.as_ref();
         let dot = self.rules.dot.as_ref();
         let mut paths: Vec<(Vec<&str>, &NameScope)> = set

@@ -2,7 +2,7 @@ use core::num::NonZeroUsize;
 
 use regex::{Captures, Regex};
 
-use crate::models::{Str, StrBuf, TextRules};
+use crate::model::{Str, StrBuf, TextRuleSet};
 
 #[derive(Debug)]
 pub struct Pattern(Regex);
@@ -62,7 +62,7 @@ impl Pattern {
         Regex::new(text).map(Self)
     }
 
-    pub fn strip(&self, text: &str, rules: &TextRules) -> Str {
+    pub fn strip(&self, text: &str, rules: &TextRuleSet) -> Str {
         let kept = self.0.replace_all(text, |found: &Captures<'_>| -> String {
             let mut out: String = found
                 .iter()

@@ -6,7 +6,7 @@ use std::io::{self, BufWriter, Read as _, Write as _};
 use std::path::{self, Component, Path, PathBuf};
 
 use crate::infra::{Cause, Log};
-use crate::models::{AppError, RunError, Source, Str};
+use crate::model::{AppError, RunError, Source, Str};
 
 #[derive(Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub struct FilePath(pub PathBuf);

@@ -1,6 +1,6 @@
 use core::fmt::{self, Display, Formatter};
 
-use crate::models::Str;
+use crate::model::Str;
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum NameFault {

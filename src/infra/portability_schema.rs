@@ -1,6 +1,6 @@
 use serde::Deserialize;
 
-use crate::models::Portability;
+use crate::model::Portability;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "lowercase")]

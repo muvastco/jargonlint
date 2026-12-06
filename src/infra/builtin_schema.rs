@@ -1,7 +1,7 @@
 use serde::Deserialize;
 
 use crate::infra::file_rules_schema::FileRulesSchema;
-use crate::models::Builtin;
+use crate::model::Builtin;
 
 #[derive(Deserialize)]
 pub(crate) struct BuiltinSchema {

@@ -6,13 +6,13 @@ use ignore::overrides::{Override, OverrideBuilder};
 use ignore::{Walk, WalkBuilder};
 
 use crate::infra::Cause;
-use crate::models::{AppError, FilePath, FileRules, Files, RunError, Str, StrBuf};
+use crate::model::{AppError, FileConfig, FilePath, FileRuleSet, RunError, Str, StrBuf};
 
 #[derive(Debug)]
 pub struct Traversal(Override);
 
 impl Traversal {
-    fn entries(self, files: &FileRules, config: &Files, paths: &[FilePath]) -> Option<Walk> {
+    fn entries(self, files: &FileRuleSet, config: &FileConfig, paths: &[FilePath]) -> Option<Walk> {
         let (first, rest) = paths.split_first()?;
         let mut walk = WalkBuilder::new(&first.0);
         for path in rest {
@@ -44,8 +44,8 @@ impl Traversal {
     pub(crate) fn names(
         self,
         include: &Self,
-        files: &FileRules,
-        config: &Files,
+        files: &FileRuleSet,
+        config: &FileConfig,
         paths: &[FilePath],
     ) -> AppError<Vec<(FilePath, bool)>> {
         let mut found = Vec::new();
@@ -67,7 +67,7 @@ impl Traversal {
         Ok(found)
     }
 
-    pub fn new(files: &FileRules, include: &[Str], exclude: &[Str]) -> AppError<Self> {
+    pub fn new(files: &FileRuleSet, include: &[Str], exclude: &[Str]) -> AppError<Self> {
         let root = path::absolute(files.root.as_ref()).map_err(|source| RunError::Walk {
             source: Cause(Box::new(source)),
         })?;
@@ -87,8 +87,8 @@ impl Traversal {
     pub(crate) fn walk(
         self,
         include: &Self,
-        files: &FileRules,
-        config: &Files,
+        files: &FileRuleSet,
+        config: &FileConfig,
         paths: &[FilePath],
     ) -> AppError<Vec<FilePath>> {
         let mut found = Vec::new();
