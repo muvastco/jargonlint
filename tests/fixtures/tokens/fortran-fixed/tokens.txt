@@ -1,0 +1,22 @@
+Comment	C     zork column comment
+Comment	*     zork star comment
+Keyword	PROGRAM
+Identifier	ZORK
+Keyword	INTEGER
+Identifier	ZCOUNT
+Keyword	CHARACTER
+Identifier	ZNAME
+Identifier	ZNAME
+Quoted	\'zork text\'
+Identifier	ZCOUNT
+Keyword	DO
+Identifier	I
+Identifier	ZCOUNT
+Identifier	ZCOUNT
+Identifier	I
+Keyword	CONTINUE
+Keyword	PRINT
+Identifier	ZNAME
+Identifier	ZCOUNT
+Comment	! zork trailing comment
+Keyword	END

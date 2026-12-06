@@ -1,3 +1,40 @@
 Keyword	xquery
 Keyword	version
-Quoted	\"3.1\";\n(: zork comment (: nested :) :)\ndeclare namespace zork = \"http://example.com/zork\";\ndeclare function local:zork($items as item()*) as xs:string {\n  string-join(for $item in $items return $item/@name, \"zork text\")\n};\nlet $zork := doc(\'zork.xml\')//zork:entry\nreturn <list>{ local:zork($zork) }</list>\n
+Quoted	\"3.1\"
+Comment	(: zork comment (: nested :) :)
+Keyword	declare
+Keyword	namespace
+Identifier	zork
+Quoted	\"http://example.com/zork\"
+Keyword	declare
+Keyword	function
+Identifier	local
+Identifier	zork
+Identifier	items
+Keyword	as
+Keyword	item
+Keyword	as
+Identifier	xs
+Identifier	string
+Identifier	string
+Identifier	join
+Keyword	for
+Identifier	item
+Keyword	in
+Identifier	items
+Keyword	return
+Identifier	item
+Identifier	name
+Quoted	\"zork text\"
+Keyword	let
+Identifier	zork
+Identifier	doc
+Quoted	\'zork.xml\'
+Identifier	zork
+Identifier	entry
+Keyword	return
+Identifier	list
+Identifier	local
+Identifier	zork
+Identifier	zork
+Identifier	list

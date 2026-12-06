@@ -1,0 +1,19 @@
+Comment	* zork line comment
+Identifier	zcl_zork
+Identifier	zork
+Identifier	iv_count
+Identifier	i
+Identifier	rv_text
+Identifier	string
+Identifier	zcl_zork
+Identifier	zork
+Identifier	lv_zork
+Identifier	string
+Comment	\" zork trailing comment
+Identifier	lv_zork
+Quoted	\'zork text\'
+Identifier	rv_text
+Quoted	|zork { lv_zork } template|
+Identifier	lv_zork
+Identifier	iv_count
+Quoted	`zork backquote`

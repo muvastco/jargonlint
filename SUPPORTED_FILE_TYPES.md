@@ -4,20 +4,24 @@ Each parser and its file ends.
 
 | Parser | File ends |
 | --- | --- |
+| `abap` | `abap` |
 | `ada` | `ada` |
 | `agda` | `agda` |
 | `ampl` | `ampl` |
 | `antlr` | `g4` |
+| `applescript` | `applescript` |
 | `asciidoc` | `adoc asciidoc` |
 | `asm` | `a51 asm assembly nas s` |
 | `asp` | `asp` |
 | `aspnet` | `asax ascx ashx asmx aspx` |
 | `astro` | `astro` |
+| `autohotkey` | `ah1 ah2 ahk` |
 | `awk` | `awk` |
 | `bash` | `.bash_profile .bashrc .envrc .profile bash bats gdb gdbinit ksh sh shell` |
 | `batch` | `bat batch cmd` |
 | `bicep` | `bicep bicepparam` |
 | `blade` | `blade blade.php` |
+| `bsl` | `bsl` |
 | `c` | `asl c dm h inc ld ld.script lds nc pml scad xs` |
 | `c-sharp` | `c-sharp cs csharp qs vala vapi` |
 | `caddy` | `caddy` |
@@ -26,6 +30,7 @@ Each parser and its file ends.
 | `cedarschema` | `cedarschema` |
 | `clojure` | `bb clj cljc cljs clojure edn` |
 | `cmake` | `cmake cmakelists.txt` |
+| `cobol` | `cbl ccp cob cobol cpy` |
 | `coffeescript` | `cakefile coffee cson em emberscript` |
 | `commonlisp` | `asd cl commonlisp lisp lsp pddl smt smt2 z3` |
 | `cpp` | `angelscript as asy c++ cc cpp cppm cu cuh cxx h h++ hh hpp hxx inl ino ipp metal mq5 mqh nut re swg swig tcc tpp` |
@@ -46,6 +51,7 @@ Each parser and its file ends.
 | `fish` | `fish` |
 | `fluent` | `fluent ftl` |
 | `fortran` | `f03 f08 f18 f90 f95` |
+| `fortran-fixed` | `f f77 for fpp` |
 | `fsharp` | `fs fsi fsscript fsx` |
 | `gettext` | `po pot` |
 | `gherkin` | `feature` |
@@ -107,6 +113,7 @@ Each parser and its file ends.
 | `proto` | `proto protobuf` |
 | `pug` | `jade pug slim` |
 | `puppet` | `modulefile pp` |
+| `purebasic` | `pb pbi` |
 | `python` | `gd gyp gypi pxd pxi py py3 pyi python python3 pyw pyx rpy sage sagews sconscript sconstruct vy wscript xsh` |
 | `query` | `query scm` |
 | `r` | `.rprofile r rlang rprofile` |

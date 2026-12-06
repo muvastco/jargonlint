@@ -1,0 +1,44 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.ahk"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+3 zork comment
+3 block comment
+3 comment comment
+5 Requires none
+5 Auto name
+5 Hotkey name
+5 v name
+6 zork name
+6 Count name
+8 j none
+10 global none
+10 zork name
+10 Count name
+11 zork name
+11 Count name
+12 Msg none
+12 Box none
+12 zork quoted
+12 text quoted
+12 zork name
+12 Count name
+13 Send none
+13 zork quoted
+13 keys quoted
+16 Zork name
+16 Total name
+16 items name
+17 for none
+17 item name
+17 in none
+17 items name
+18 total name
+18 item name
+19 return none
+19 total name
+"""

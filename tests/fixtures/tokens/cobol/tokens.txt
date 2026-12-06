@@ -1,0 +1,10 @@
+Identifier	ZORK
+Comment	000300* zork column comment
+Identifier	ZORK-COUNT
+Identifier	ZORK-NAME
+Quoted	\"zork text\"
+Quoted	\'zork quote\'
+Identifier	ZORK-NAME
+Comment	*> zork inline comment
+Identifier	ZORK-COUNT
+Identifier	ZORK-NAME

@@ -1,0 +1,22 @@
+Comment	; zork line comment
+Keyword	Structure
+Identifier	Zork
+Identifier	Name
+Identifier	Count
+Keyword	EndStructure
+Keyword	Procedure
+Identifier	CountZork
+Identifier	Zork
+Keyword	Protected
+Identifier	text$
+Quoted	\"zork text\"
+Keyword	Protected
+Identifier	escaped$
+Quoted	~\"zork\\tescaped\"
+Keyword	If
+Identifier	Count
+Keyword	ProcedureReturn
+Keyword	EndIf
+Keyword	ProcedureReturn
+Identifier	Count
+Keyword	EndProcedure

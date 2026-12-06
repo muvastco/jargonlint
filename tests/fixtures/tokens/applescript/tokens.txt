@@ -1,0 +1,25 @@
+Comment	-- zork line comment
+Comment	# zork hash comment
+Comment	(* zork block (* nested *) comment *)
+Keyword	property
+Identifier	zorkName
+Quoted	\"zork text\"
+Keyword	on
+Identifier	zork
+Identifier	theCount
+Keyword	set
+Identifier	zorkTotal
+Keyword	to
+Identifier	theCount
+Keyword	tell
+Keyword	application
+Quoted	\"Finder\"
+Identifier	display
+Identifier	dialog
+Identifier	zorkName
+Keyword	end
+Keyword	tell
+Keyword	return
+Identifier	zorkTotal
+Keyword	end
+Identifier	zork
