@@ -63,7 +63,8 @@ impl<'run> Scan<'run> {
                 at = region
                     .open
                     .find_at(self.text, at)
-                    .map_or(limit, |(_start, end)| end);
+                    .map_or(limit, |(_start, end)| end)
+                    .max(self.next_char(at));
                 continue;
             }
             if region.line && rest.starts_with(self.newline) {

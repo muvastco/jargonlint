@@ -85,6 +85,16 @@ fn embeds_hand_the_body_on() -> Result<()> {
 }
 
 #[gtest]
+fn empty_nest_opens_step_on() -> Result<()> {
+    let lexer = load("empty-nest")?.or_fail()?;
+    let rules = SettingsRepo::rules().or_fail()?;
+    verify_that!(
+        Parsing::lex(&lexer, "a } b", &rules.syntax),
+        not(is_empty())
+    )
+}
+
+#[gtest]
 fn escapes_skip_the_closer() -> Result<()> {
     verify_that!(
         lexemes("\"a \\\" b\" e")?,
