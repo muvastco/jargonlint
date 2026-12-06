@@ -29,6 +29,10 @@ impl Log {
             .ok();
     }
 
+    pub(crate) fn kept(path: &FilePath) {
+        tracing::warn!("jargonlint: left {path} as it was, as a cut changes its code");
+    }
+
     pub(crate) fn no_config(path: &FilePath) {
         tracing::warn!("jargonlint: no {path} found, so the defaults apply");
     }

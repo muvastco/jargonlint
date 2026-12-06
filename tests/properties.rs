@@ -12,7 +12,7 @@ use jargonlint::{
     AppError, CommentForm, CommentKind, CommentPlace, Config, ConfigCheck, Cut, Deserialization,
     FilePath, GradeRules, Hit, Lexeme, Lexer, Lint, LintService, Memo, Num, ParseService,
     ParserRepo, Parsing, Problem, ReadingLevel, Rules, RunError, Set, SettingsRepo, Source, Span,
-    Str, StrBuf, Strip, StripTarget, SyllableRepo, Tokenization, Traversal,
+    Str, StrBuf, Strip, StripService, StripTarget, SyllableRepo, Tokenization, Traversal,
 };
 use proptest::collection::vec;
 use proptest::option::weighted;
@@ -1136,13 +1136,26 @@ fn strip_ok(
         Ok((cuts, out.take()))
     };
     let (cuts, out) = strip(text)?;
-    let (again, second) = strip(&out)?;
-    verify_that!(again, is_empty())?;
-    verify_that!(second.as_ref(), eq(out.as_ref()))?;
+    let (first, _out) = strip(text)?;
+    let done = StripService::until_done(&lint, &lexers, &file, text, first).or_fail()?;
+    if let Some((_count, done)) = &done {
+        let (again, second) = strip(done)?;
+        verify_that!(again, is_empty())?;
+        verify_that!(second.as_ref(), eq(done.as_ref()))?;
+    }
+    let space_text = Strip::space(text, &cuts, &lint.rules.comments.space);
     let language = Parsing::language(&file, text, &lint.rules.syntax).or_fail()?;
-    let (mut before, mut after) = (Vec::new(), Vec::new());
+    let (mut before, mut space_tokens, mut after) = (Vec::new(), Vec::new(), Vec::new());
     let depth = lint.rules.syntax.depth;
     code_tokens(&lexers, language, text, &lint.rules, depth, &mut before)?;
+    code_tokens(
+        &lexers,
+        language,
+        space_text.as_str(),
+        &lint.rules,
+        depth,
+        &mut space_tokens,
+    )?;
     code_tokens(&lexers, language, &out, &lint.rules, depth, &mut after)?;
     let between = cuts.iter().any(|cut| {
         let code = |part: Option<&str>| part.is_some_and(|part| !part.trim().is_empty());
@@ -1154,8 +1167,8 @@ fn strip_ok(
             .and_then(|tail| tail.split('\n').next());
         code(head) && code(tail)
     });
-    if !between {
-        verify_that!(after, eq(&before))?;
+    if done.is_some() && !between {
+        verify_that!(after, any![eq(&before), eq(&space_tokens)])?;
     }
     let mut kept = StrBuf::new();
     let mut cursor = 0;

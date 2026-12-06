@@ -337,12 +337,11 @@ fn strip_lists_then_cuts_comments() -> Result<()> {
     let jargonlint = |args: &[&str]| {
         Command::new(env!("CARGO_BIN_EXE_jargonlint"))
             .args(args)
-            .arg("a.rs")
             .current_dir(&dir)
             .output()
             .or_fail()
     };
-    let output = jargonlint(&["-f", "unix"])?;
+    let output = jargonlint(&["-f", "unix", "a.rs"])?;
     verify_that!(output.status.code(), some(eq(1_i32)))?;
     verify_that!(
         Str::from_utf8(output.stdout).or_fail()?.as_ref(),
@@ -362,7 +361,7 @@ fn strip_lists_then_cuts_comments() -> Result<()> {
         jargonlint(&["strip", "--dry-run"])?.status.code(),
         some(eq(0_i32))
     )?;
-    verify_that!(jargonlint(&[])?.status.code(), some(eq(0_i32)))
+    verify_that!(jargonlint(&["a.rs"])?.status.code(), some(eq(0_i32)))
 }
 
 #[gtest]

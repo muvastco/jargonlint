@@ -1,11 +1,12 @@
 use crate::domain::{Lint, Strip};
 use crate::infra::{LintResponse, Log, Memo, Report};
 use crate::models::{
-    AppError, Config, Cut, FileHits, FilePath, Format, Input, Overrides, Source, StripRequest,
+    AppError, Config, Cut, FileHits, FilePath, Format, Input, Lexer, Overrides, Source, Str,
+    StripRequest,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo};
-use crate::services::LintService;
 use crate::services::lint_service::{build, config, walk};
+use crate::services::{LintService, ParseService};
 
 #[derive(Debug)]
 pub struct StripService;
@@ -39,6 +40,37 @@ impl StripService {
                 LintResponse::Failed(failed)
             }
         }
+    }
+
+    pub fn until_done(
+        lint: &Lint,
+        lexers: &Memo<Lexer>,
+        path: &FilePath,
+        text: &str,
+        first: Vec<Cut>,
+    ) -> AppError<Option<(usize, Str)>> {
+        let rules = &lint.rules;
+        let (syntax, comments) = (&rules.syntax, &rules.comments);
+        let mut count = usize::MIN;
+        let mut out = Str::from(text);
+        let mut cuts = first;
+        while !cuts.is_empty() {
+            let next = Strip::apply(&out, &cuts, rules.text.newline, &comments.space).take();
+            if next.len() >= out.len() {
+                break;
+            }
+            let after = ParseService::code(lexers, path, &next, syntax, comments)?;
+            let space_text = Strip::space(&out, &cuts, &comments.space);
+            if after != ParseService::code(lexers, path, &out, syntax, comments)?
+                && after != ParseService::code(lexers, path, space_text.as_str(), syntax, comments)?
+            {
+                return Ok(None);
+            }
+            count += cuts.len();
+            out = next;
+            cuts = LintService::cuts(lint, lexers, path, &out)?;
+        }
+        Ok(Some((count, out)))
     }
 }
 
@@ -75,7 +107,7 @@ fn run(
     input: Input,
     dry_run: bool,
     format: Option<Format>,
-    config: Config,
+    mut config: Config,
 ) -> AppError<LintResponse> {
     let format = match format {
         Some(format) => format,
@@ -92,23 +124,29 @@ fn run(
         )?;
         (Some(source), Vec::new())
     } else {
+        config.files.include = config
+            .comments
+            .strip
+            .iter()
+            .flat_map(|target| target.include.iter().map(|glob| Str::from(glob.as_ref())))
+            .collect();
         (None, walk(input, &config)?)
     };
     let lint = build(config)?;
     let lexers = Memo::default();
-    let rules = &lint.rules;
     if let Some(source) = stdin {
         let cuts = LintService::cuts(&lint, &lexers, &source.path, &source.text)?;
         if dry_run {
             return report(&lint, vec![(source, cuts)], format, stdout);
         }
-        let mut text = Strip::apply(
-            &source.text,
-            &cuts,
-            rules.text.newline,
-            &rules.comments.space,
-        );
-        ConsoleRepo::text(stdout, &text.take())?;
+        if let Some((_count, text)) =
+            StripService::until_done(&lint, &lexers, &source.path, &source.text, cuts)?
+        {
+            ConsoleRepo::text(stdout, &text)?;
+        } else {
+            Log::kept(&source.path);
+            ConsoleRepo::text(stdout, &source.text)?;
+        }
         return Ok(LintResponse::Clean);
     }
     let mut found = Vec::new();
@@ -124,18 +162,19 @@ fn run(
     if dry_run {
         return report(&lint, found, format, stdout);
     }
-    let (files, mut comments) = (found.len(), usize::MIN);
+    let (mut files, mut comments) = (usize::MIN, usize::MIN);
     for (source, cuts) in found {
-        comments += cuts.len();
-        let mut text = Strip::apply(
-            &source.text,
-            &cuts,
-            rules.text.newline,
-            &rules.comments.space,
-        );
+        let Some((count, text)) =
+            StripService::until_done(&lint, &lexers, &source.path, &source.text, cuts)?
+        else {
+            Log::kept(&source.path);
+            continue;
+        };
+        files += usize::from(true);
+        comments += count;
         FileRepo::save(Source {
             path: source.path,
-            text: text.take(),
+            text,
         })?;
     }
     Log::cut(comments, files);

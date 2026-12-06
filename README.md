@@ -195,11 +195,12 @@ The first target to fit a file is the one used. A comment is cut when its
 form, kind and place are on the lists. Each target keeps the
 `comments.keep` ones too, like `^#!`.
 
-Then `jargonlint` lists each comment to cut as a hit. `jargonlint strip` cuts
-them:
+Then `jargonlint` lists each comment to cut as a hit, in the files it lints.
+`jargonlint strip` opens the files a target names. It cuts the comments:
 
 - A comment on its own line is cut with its line.
 - One after code is cut with the space in front of it.
+- A file is left as it was when a cut changes its code.
 - `--dry-run` lists them and does not write.
 - With `--stdin`, it prints the new text.
 

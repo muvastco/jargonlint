@@ -94,4 +94,28 @@ impl Strip {
         }
         cuts
     }
+
+    pub fn space(text: &str, cuts: &[Cut], space: &str) -> StrBuf {
+        let mut out = StrBuf::new();
+        let mut at = usize::MIN;
+        for cut in cuts {
+            let start = at.max(cut.comment.start);
+            let end = at.max(cut.comment.end);
+            if let Some(piece) = text.get(at..start) {
+                out.push_str(piece);
+            }
+            for ch in text.get(start..end).into_iter().flat_map(str::chars) {
+                if ch.is_whitespace() {
+                    out.push(ch);
+                } else {
+                    out.push_str(space);
+                }
+            }
+            at = end;
+        }
+        if let Some(piece) = text.get(at..) {
+            out.push_str(piece);
+        }
+        out
+    }
 }

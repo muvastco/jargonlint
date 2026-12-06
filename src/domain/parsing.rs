@@ -7,6 +7,44 @@ use crate::models::{
 pub struct Parsing;
 
 impl Parsing {
+    pub fn code(
+        lexer: &Lexer,
+        text: &str,
+        syntax: &SyntaxRules,
+        rules: &CommentRules,
+        found: &mut Vec<Str>,
+    ) -> Vec<Embed> {
+        let mut tokens = Vec::new();
+        let embeds = Self::walk(lexer, text, syntax, |start, end, index| {
+            if lexer
+                .tokens
+                .get(index)
+                .is_some_and(|name| !rules.tokens.contains_key(name))
+            {
+                tokens.push((start, end));
+            }
+        });
+        let mut inside = vec![false; text.len()];
+        for &place in embeds.iter().flat_map(|embed| &embed.places) {
+            if let Some(flag) = inside.get_mut(place) {
+                *flag = true;
+            }
+        }
+        for (start, end) in tokens {
+            let mut part = StrBuf::new();
+            for (at, ch) in text.get(start..end).into_iter().flat_map(str::char_indices) {
+                if !inside.get(start + at).is_some_and(|&flag| flag) {
+                    part.push(ch);
+                }
+            }
+            let part = part.as_str().trim();
+            if !part.is_empty() {
+                found.push(Str::from(part));
+            }
+        }
+        embeds
+    }
+
     pub fn comments(
         lexer: &Lexer,
         text: &str,
