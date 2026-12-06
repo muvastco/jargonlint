@@ -1,0 +1,188 @@
+use core::fmt::Write as _;
+
+use googletest::prelude::*;
+use jargonlint::{
+    AppError, Casing, Config, Deserialization, FilePath, NameRules, SettingsRepo, Source, Str,
+    StrBuf,
+};
+
+fn failure(text: &str) -> Result<Option<Str>> {
+    let Err(error) = layered(text) else {
+        return Ok(None);
+    };
+    let mut out = StrBuf::new();
+    write!(out, "{error}").or_fail()?;
+    Ok(Some(out.take()))
+}
+
+fn layered(text: &str) -> AppError<Config> {
+    let (config, _) = Deserialization::layered(
+        SettingsRepo::defaults(),
+        Source {
+            path: FilePath::from("jargonlint.toml"),
+            text: Str::from(text),
+        },
+    )?;
+    Casing::check_names(&config.rules.names, &config.names)?;
+    Ok(config)
+}
+
+fn render(case: &str, words: &[&str]) -> Result<Option<Str>> {
+    let rules = rules()?;
+    let case = rules.cases.get(case).or_fail()?;
+    Ok(Casing::render(&rules, case, words))
+}
+
+fn rules() -> Result<NameRules> {
+    Ok(SettingsRepo::rules().or_fail()?.names)
+}
+
+fn split(case: &str, name: &str) -> Result<Option<Vec<Str>>> {
+    let rules = rules()?;
+    let case = rules.cases.get(case).or_fail()?;
+    Ok(Casing::split(&rules, case, name).map(|pieces| pieces.into_iter().map(Str::from).collect()))
+}
+
+#[gtest]
+fn kebab_passes_words_numbers_and_versions() -> Result<()> {
+    verify_that!(
+        split("kebab", "user-card")?,
+        some(elements_are![eq("user"), eq("card")])
+    )?;
+    verify_that!(split("kebab", "2fa-setup")?, some(len(eq(2))))?;
+    verify_that!(split("kebab", "jquery-3.7.1")?, some(len(eq(2))))?;
+    verify_that!(split("kebab", "0001-use-x")?, some(len(eq(3))))?;
+    verify_that!(split("kebab", "cafe\u{301}-menu")?, some(len(eq(2))))?;
+    verify_that!(split("kebab", "\u{7528}\u{6237}-card")?, some(len(eq(2))))
+}
+
+#[gtest]
+fn kebab_fails_other_shapes() -> Result<()> {
+    for name in [
+        "userCard",
+        "user_card",
+        "-user",
+        "user-",
+        "a--b",
+        "User-card",
+        "",
+    ] {
+        verify_that!(split("kebab", name)?, none())?;
+    }
+    Ok(())
+}
+
+#[gtest]
+fn acronyms_split_before_the_last_capital() -> Result<()> {
+    verify_that!(
+        split("pascal_acronyms", "HTTPServer")?,
+        some(elements_are![eq("HTTP"), eq("Server")])
+    )?;
+    verify_that!(
+        split("pascal_acronyms", "IDisposable")?,
+        some(elements_are![eq("I"), eq("Disposable")])
+    )?;
+    verify_that!(
+        split("pascal_acronyms", "IPAddress")?,
+        some(elements_are![eq("IP"), eq("Address")])
+    )?;
+    verify_that!(
+        split("pascal_acronyms", "Index")?,
+        some(elements_are![eq("Index")])
+    )?;
+    verify_that!(split("camel", "HTTPServer")?, none())
+}
+
+#[gtest]
+fn digits_stay_on_the_word_before() -> Result<()> {
+    verify_that!(
+        split("camel", "base64Encoder")?,
+        some(elements_are![eq("base64"), eq("Encoder")])
+    )?;
+    verify_that!(
+        split("pascal_acronyms", "HTTP2Server")?,
+        some(elements_are![eq("HTTP2"), eq("Server")])
+    )
+}
+
+#[gtest]
+fn flat_takes_one_word() -> Result<()> {
+    verify_that!(split("flat", "usercard")?, some(len(eq(1))))?;
+    verify_that!(split("flat", "user_card")?, none())?;
+    verify_that!(split("flat", "userCard")?, none())
+}
+
+#[gtest]
+fn bcp47_is_a_pattern_case() -> Result<()> {
+    for name in ["en", "en-US", "zh-Hant-TW", "pt_BR", "es-419"] {
+        verify_that!(split("bcp47", name)?, some(len(eq(1))))?;
+    }
+    for name in ["english", "EN-us", "en-"] {
+        verify_that!(split("bcp47", name)?, none())?;
+    }
+    verify_that!(render("bcp47", &["en"])?, none())
+}
+
+#[gtest]
+fn render_uses_each_case() -> Result<()> {
+    let words = ["user", "card"];
+    for (case, want) in [
+        ("camel", "userCard"),
+        ("kebab", "user-card"),
+        ("pascal_acronyms", "UserCard"),
+        ("screaming_snake", "USER_CARD"),
+        ("snake", "user_card"),
+        ("train", "User-Card"),
+    ] {
+        verify_that!(render(case, &words)?, some(eq(want)))?;
+    }
+    verify_that!(render("pascal_acronyms", &["\u{df}a"])?, some(eq("Ssa")))?;
+    verify_that!(render("kebab", &["v2", "3.1"])?, some(eq("v2-3.1")))
+}
+
+#[gtest]
+fn words_split_any_name() -> Result<()> {
+    let rules = rules()?;
+    verify_that!(
+        Casing::words(&rules, "fooBar_baz-HTTPServer.v2"),
+        elements_are![
+            eq("foo"),
+            eq("bar"),
+            eq("baz"),
+            eq("http"),
+            eq("server"),
+            eq("v2")
+        ]
+    )
+}
+
+#[gtest]
+fn a_case_that_cannot_split_fails_at_load() -> Result<()> {
+    verify_that!(
+        failure("[rules.names.cases.glued]\nfirst = [\"lower\"]\nrest = [\"lower\"]\n")?,
+        some(eq(
+            "case glued does not split back into the words it renders"
+        ))
+    )
+}
+
+#[gtest]
+fn unknown_names_fail_at_load() -> Result<()> {
+    verify_that!(
+        failure(
+            "[rules.names.cases.odd]\nfirst = [\"nope\"]\nrest = [\"lower\"]\nseparator = \"-\"\n"
+        )?,
+        some(eq(
+            "case odd uses style nope, which is not in rules.names.styles"
+        ))
+    )?;
+    verify_that!(
+        failure("[names]\npresets = [\"nope\"]\n")?,
+        some(eq("no preset in rules.names.presets is named nope"))
+    )?;
+    verify_that!(
+        failure("[names.paths.src]\nfiles = [\"snake\", { case = \"nope\" }]\n")?,
+        some(eq("no case in rules.names.cases is named nope"))
+    )?;
+    verify_that!(failure("[names]\nfiles = \"kebab\"\n")?, none())
+}

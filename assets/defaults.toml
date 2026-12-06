@@ -84,6 +84,7 @@ smog_weight = 1.043
 [rules.names]
 presets = {}
 probe = ["user", "card", "item"]
+word = '(?:\p{L}|\p{M}|\p{Nd})+'
 
 [rules.names.cases]
 ada = { first = ["title"], rest = ["title"], separator = "_", numbers = ["number", "version", "alnum"] }

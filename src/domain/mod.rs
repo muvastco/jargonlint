@@ -1,9 +1,11 @@
+mod casing;
 mod lint;
 mod parsing;
 mod reading_level;
 mod scan;
 mod tokenization;
 
+pub use casing::Casing;
 pub use lint::Lint;
 pub use parsing::Parsing;
 pub use reading_level::ReadingLevel;

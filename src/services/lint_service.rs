@@ -1,4 +1,4 @@
-use crate::domain::{Lint, Parsing};
+use crate::domain::{Casing, Lint, Parsing};
 use crate::infra::{
     ConfigCheck, Deserialization, FileList, LintResponse, Log, Memo, Parallelism, Report,
 };
@@ -138,6 +138,7 @@ fn config(input: &mut Input, overrides: Overrides, builtin: &Builtin) -> AppErro
     let (mut config, _) = Deserialization::layered(SettingsRepo::defaults(), user)?;
     apply(&mut config, overrides);
     ConfigCheck::run(&config)?;
+    Casing::check_names(&config.rules.names, &config.names)?;
     config.files.exclude.append(&mut input.ignore_patterns);
     Ok(config)
 }

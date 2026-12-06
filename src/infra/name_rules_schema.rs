@@ -5,6 +5,7 @@ use serde::Deserialize;
 use crate::infra::name_case_schema::NameCaseSchema;
 use crate::infra::name_set_schema::NameSetSchema;
 use crate::infra::name_style_schema::NameStyleSchema;
+use crate::infra::pattern_schema::PatternSchema;
 use crate::models::{NameRules, Str};
 
 #[derive(Deserialize)]
@@ -14,6 +15,7 @@ pub(crate) struct NameRulesSchema {
     presets: HashMap<Box<str>, NameSetSchema>,
     probe: Vec<Box<str>>,
     styles: HashMap<Box<str>, NameStyleSchema>,
+    word: PatternSchema,
 }
 
 impl NameRulesSchema {
@@ -35,6 +37,7 @@ impl NameRulesSchema {
                 .into_iter()
                 .map(|(name, style)| (Str::from(name), style.into_name_style()))
                 .collect(),
+            word: self.word.into_pattern(),
         }
     }
 }

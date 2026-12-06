@@ -9,9 +9,10 @@ use std::thread;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Config, ConfigCheck, Deserialization, FilePath, GradeRules, Hit, Lexer, Lint,
-    LintService, Memo, Num, ParseService, Parsing, Problem, ReadingLevel, Rules, RunError, Set,
-    SettingsRepo, Source, Span, Str, StrBuf, SyllableRepo, Tokenization, Traversal,
+    AppError, Casing, Config, ConfigCheck, Deserialization, FilePath, GradeRules, Hit, Lexer, Lint,
+    LintService, Memo, NameCase, NameRules, Num, ParseService, Parsing, Problem, ReadingLevel,
+    Rules, RunError, Set, SettingsRepo, Source, Span, Str, StrBuf, SyllableRepo, Tokenization,
+    Traversal,
 };
 use proptest::collection::vec;
 use proptest::option::weighted;
@@ -48,6 +49,17 @@ const CHARS: [char; 24] = [
 ];
 const EMPTY_STARTS: [&str; 6] = ["", "\\b", "\\B", "(?m)^", "(?m)$", "(?:)"];
 const KINDS: [&str; 6] = ["comment", "name", "none", "string", "text", "quoted"];
+const NAME_CHARS: [char; 20] = [
+    'a', 'B', 'z', 'Z', '0', '9', '-', '_', '.', '\u{e9}', '\u{c9}', '\u{df}', '\u{1c5}',
+    '\u{301}', '\u{436}', '\u{416}', '\u{7528}', 'v', 'I', 'P',
+];
+
+const NAME_HEADS: [char; 8] = ['a', 'k', 'z', '\u{e9}', '\u{f6}', '\u{436}', '\u{3bb}', 'v'];
+
+const NAME_TAILS: [char; 10] = [
+    'a', 'k', 'z', '\u{e9}', '\u{f6}', '\u{436}', '\u{3bb}', '0', '9', '\u{301}',
+];
+
 const PATTERNS: [&str; 22] = [
     "",
     ".*",
@@ -522,7 +534,8 @@ fn fuzz_config(steps: &Sender<Step>) -> Result<Vec<Str>> {
                             path: _path,
                             code: _code
                         }
-                    );
+                    )
+                    || name_error(&error);
                 verify_that!(config, eq(true))?;
             }
         }
@@ -689,6 +702,7 @@ fn layered(text: &str) -> AppError<Config> {
         },
     )?;
     ConfigCheck::run(&config)?;
+    Casing::check_names(&config.rules.names, &config.names)?;
     Ok(config)
 }
 
@@ -828,6 +842,42 @@ fn mutate(text: &str, edits: Vec<Edit>, fixtures: &[(Str, Str)]) -> Option<Str> 
     Some(text)
 }
 
+fn name_error(error: &RunError) -> bool {
+    matches!(
+        error,
+        RunError::NameCase { case: _case } | RunError::NameProbe { case: _case }
+    ) || matches!(error, RunError::NamePreset { preset: _preset })
+        || matches!(
+            error,
+            RunError::NameStyle {
+                case: _case,
+                style: _style
+            }
+        )
+}
+
+fn name_words() -> BoxedStrategy<Vec<Str>> {
+    let heads = select(NAME_HEADS.as_slice());
+    let seconds = select(NAME_HEADS.as_slice());
+    let tails = vec(select(NAME_TAILS.as_slice()), 0..6_usize);
+    vec((heads, seconds, tails), 1..5_usize)
+        .prop_map(|words| {
+            words
+                .into_iter()
+                .map(|(head, second, tail)| {
+                    let mut word = StrBuf::new();
+                    word.push(head);
+                    word.push(second);
+                    for ch in tail {
+                        word.push(ch);
+                    }
+                    word.take()
+                })
+                .collect()
+        })
+        .boxed()
+}
+
 fn named<Value>(result: AppError<Value>, language: Option<&Str>) -> Result<Option<Value>> {
     let name = match result {
         Ok(value) => return Ok(Some(value)),
@@ -858,6 +908,16 @@ fn overridden(language: &str, table: Table) -> Result<Rules> {
 
 fn picked(builtins: &[(Str, Table)]) -> BoxedStrategy<Value> {
     prop_oneof![3_u32 => select(pool(builtins)), 1_u32 => value()].boxed()
+}
+
+fn plain_cases(rules: &NameRules) -> Vec<(&Str, &NameCase)> {
+    let mut cases: Vec<(&Str, &NameCase)> = rules
+        .cases
+        .iter()
+        .filter(|(_name, case)| case.pattern.is_none())
+        .collect();
+    cases.sort_by(|left, right| left.0.cmp(right.0));
+    cases
 }
 
 fn pool(builtins: &[(Str, Table)]) -> Vec<Value> {
@@ -902,6 +962,13 @@ fn regions(table: &mut Table) -> Option<&mut Vec<Value>> {
         Some(Value::Array(list)) => Some(list),
         _ => None,
     }
+}
+
+fn respell(rules: &NameRules, case: &NameCase, name: &str) -> Option<Str> {
+    let pieces = Casing::split(rules, case, name)?;
+    let lower: Vec<Str> = pieces.iter().map(|piece| Str::lowercase(piece)).collect();
+    let words: Vec<&str> = lower.iter().map(AsRef::as_ref).collect();
+    Casing::render(rules, case, &words)
 }
 
 fn snap(text: &str, at: usize) -> usize {
@@ -1387,6 +1454,7 @@ fn config_never_panics_and_fails_only_as_config_or_invalid() -> Result<()> {
                     path: _path,
                     code: _code,
                 }) => "exit",
+                Err(error) if name_error(&error) => "names",
                 Err(_) => "other",
             };
             verify_that!(kind, not(eq("other")))?;
@@ -1490,4 +1558,52 @@ fn empty_region_starts_change_no_spans() -> Result<()> {
 #[gtest]
 fn any_key_and_value_fails_only_as_config() -> Result<()> {
     watched(fuzz_config)
+}
+
+#[gtest]
+fn every_case_splits_back_what_it_renders() -> Result<()> {
+    let rules = SettingsRepo::rules().or_fail()?.names;
+    let cases = plain_cases(&rules);
+    verify_that!(cases, not(is_empty()))?;
+    TestRunner::new(config())
+        .run(&name_words(), |words| {
+            for (name, case) in &cases {
+                let most = case
+                    .max_words
+                    .map_or(words.len(), |most| most.min(words.len()));
+                let some: Vec<&str> = words.iter().take(most).map(AsRef::as_ref).collect();
+                let want: Vec<Str> = some.iter().map(|word| Str::from(*word)).collect();
+                let rendered = Casing::render(&rules, case, &some).or_fail()?;
+                let pieces = Casing::split(&rules, case, &rendered).or_fail()?;
+                let lower: Vec<Str> = pieces.iter().map(|piece| Str::lowercase(piece)).collect();
+                verify_that!((name, lower), eq(&(name, want)))?;
+            }
+            Ok(())
+        })
+        .or_fail()
+}
+
+#[gtest]
+fn every_split_name_renders_to_a_fixed_point() -> Result<()> {
+    let rules = SettingsRepo::rules().or_fail()?.names;
+    let cases = plain_cases(&rules);
+    let name = vec(select(NAME_CHARS.as_slice()), 0..16_usize).prop_map(|chars| {
+        let mut name = StrBuf::new();
+        for ch in chars {
+            name.push(ch);
+        }
+        name.take()
+    });
+    TestRunner::new(config())
+        .run(&name, |name| {
+            for (case_name, case) in &cases {
+                let Some(once) = respell(&rules, case, &name) else {
+                    continue;
+                };
+                let twice = respell(&rules, case, &once).or_fail()?;
+                verify_that!((case_name, &name, twice), eq(&(case_name, &name, once)))?;
+            }
+            Ok(())
+        })
+        .or_fail()
 }

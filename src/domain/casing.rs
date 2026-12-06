@@ -1,0 +1,228 @@
+use core::iter;
+use core::num::NonZeroUsize;
+
+use crate::models::{AppError, NameCase, NameRules, NameSet, Names, Render, RunError, Str, StrBuf};
+
+#[derive(Debug)]
+pub struct Casing;
+
+impl Casing {
+    fn check(rules: &NameRules) -> AppError<()> {
+        let mut cases: Vec<(&Str, &NameCase)> = rules.cases.iter().collect();
+        cases.sort_by(|left, right| left.0.cmp(right.0));
+        for (name, case) in cases {
+            for style in case.first.iter().chain(&case.rest).chain(&case.numbers) {
+                if !rules.styles.contains_key(style) {
+                    return Err(RunError::NameStyle {
+                        case: Str::from(name.as_ref()),
+                        style: Str::from(style.as_ref()),
+                    });
+                }
+            }
+            if case.pattern.is_none() && !Self::probe(rules, case) {
+                return Err(RunError::NameProbe {
+                    case: Str::from(name.as_ref()),
+                });
+            }
+        }
+        let mut presets: Vec<(&Str, &NameSet)> = rules.presets.iter().collect();
+        presets.sort_by(|left, right| left.0.cmp(right.0));
+        for (_name, set) in presets {
+            Self::check_set(rules, set)?;
+        }
+        Ok(())
+    }
+
+    pub fn check_names(rules: &NameRules, names: &Names) -> AppError<()> {
+        Self::check(rules)?;
+        if let Some(preset) = names
+            .presets
+            .iter()
+            .find(|preset| !rules.presets.contains_key(*preset))
+        {
+            return Err(RunError::NamePreset {
+                preset: Str::from(preset.as_ref()),
+            });
+        }
+        Self::check_set(rules, &names.set)
+    }
+
+    fn check_set(rules: &NameRules, set: &NameSet) -> AppError<()> {
+        let scopes = iter::once(&set.scope).chain(set.paths.iter().map(|(_path, scope)| scope));
+        for scope in scopes {
+            let mut ends: Vec<_> = scope.ends.iter().collect();
+            ends.sort_by(|left, right| left.0.cmp(right.0));
+            let all = ends
+                .into_iter()
+                .flat_map(|(_end, list)| list)
+                .chain(&scope.files)
+                .chain(&scope.folders);
+            for rule in all {
+                if !rules.cases.contains_key(&rule.case) {
+                    return Err(RunError::NameCase {
+                        case: Str::from(rule.case.as_ref()),
+                    });
+                }
+            }
+        }
+        Ok(())
+    }
+
+    pub fn pieces(text: &str) -> Vec<&str> {
+        let mut pieces = Vec::new();
+        let mut start = usize::MIN;
+        let mut upper_before: Option<bool> = None;
+        let chars: Vec<(usize, char)> = text.char_indices().collect();
+        for (index, &(at, ch)) in chars.iter().enumerate() {
+            if !ch.is_alphanumeric() {
+                continue;
+            }
+            let upper = Self::upper(ch);
+            if upper && let Some(before) = upper_before {
+                let next_lower = chars
+                    .iter()
+                    .skip(index + NonZeroUsize::MIN.get())
+                    .map(|&(_at, after)| after)
+                    .find(|after| after.is_alphanumeric())
+                    .is_some_and(char::is_lowercase);
+                if (!before || next_lower)
+                    && let Some(piece) = text.get(start..at)
+                {
+                    pieces.push(piece);
+                    start = at;
+                }
+            }
+            upper_before = Some(upper);
+        }
+        if let Some(piece) = text.get(start..) {
+            pieces.push(piece);
+        }
+        pieces
+    }
+
+    fn probe(rules: &NameRules, case: &NameCase) -> bool {
+        let count = case
+            .max_words
+            .map_or(rules.probe.len(), |most| most.min(rules.probe.len()));
+        let Some(words) = rules.probe.get(..count) else {
+            return false;
+        };
+        let words: Vec<&str> = words.iter().map(AsRef::as_ref).collect();
+        if words.is_empty() {
+            return false;
+        }
+        Self::render(rules, case, &words)
+            .and_then(|name| {
+                Self::split(rules, case, &name).map(|pieces| {
+                    pieces
+                        .iter()
+                        .map(|piece| Str::lowercase(piece))
+                        .eq(words.iter().map(|word| Str::from(*word)))
+                })
+            })
+            .is_some_and(|same| same)
+    }
+
+    pub fn render(rules: &NameRules, case: &NameCase, words: &[&str]) -> Option<Str> {
+        if case.pattern.is_some() || words.is_empty() {
+            return None;
+        }
+        let mut name = StrBuf::new();
+        for (index, word) in words.iter().enumerate() {
+            if index > usize::MIN {
+                name.push_str(&case.separator);
+            }
+            if Self::styled(rules, &case.numbers, word) {
+                name.push_str(word);
+                continue;
+            }
+            let styles = if index == usize::MIN {
+                &case.first
+            } else {
+                &case.rest
+            };
+            let style = rules.styles.get(styles.first()?)?;
+            Self::render_word(style.render, word, &mut name);
+        }
+        Some(name.take())
+    }
+
+    fn render_word(render: Render, word: &str, name: &mut StrBuf) {
+        match render {
+            Render::Keep => name.push_str(word),
+            Render::Lower => word
+                .chars()
+                .flat_map(char::to_lowercase)
+                .for_each(|ch| name.push(ch)),
+            Render::Upper => word
+                .chars()
+                .flat_map(char::to_uppercase)
+                .for_each(|ch| name.push(ch)),
+            Render::Title => {
+                let mut chars = word.chars();
+                if let Some(first) = chars.next() {
+                    let mut upper = first.to_uppercase();
+                    if let Some(head) = upper.next() {
+                        name.push(head);
+                    }
+                    upper
+                        .chain(chars)
+                        .flat_map(char::to_lowercase)
+                        .for_each(|ch| name.push(ch));
+                }
+            }
+        }
+    }
+
+    pub fn split<'name>(
+        rules: &NameRules,
+        case: &NameCase,
+        name: &'name str,
+    ) -> Option<Vec<&'name str>> {
+        if name.is_empty() {
+            return None;
+        }
+        if let Some(pattern) = &case.pattern {
+            return pattern.is_match(name).then(|| vec![name]);
+        }
+        let pieces = if case.separator.is_empty() {
+            Self::pieces(name)
+        } else {
+            name.split(case.separator.as_ref()).collect()
+        };
+        if case.max_words.is_some_and(|most| pieces.len() > most) {
+            return None;
+        }
+        let fits = pieces.iter().enumerate().all(|(index, piece)| {
+            let styles = if index == usize::MIN {
+                &case.first
+            } else {
+                &case.rest
+            };
+            Self::styled(rules, styles, piece) || Self::styled(rules, &case.numbers, piece)
+        });
+        fits.then_some(pieces)
+    }
+
+    fn styled(rules: &NameRules, styles: &[Str], word: &str) -> bool {
+        styles.iter().any(|style| {
+            rules
+                .styles
+                .get(style)
+                .is_some_and(|style| style.pattern.is_match(word))
+        })
+    }
+
+    fn upper(ch: char) -> bool {
+        ch.is_uppercase() || (!ch.is_lowercase() && ch.to_lowercase().ne([ch]))
+    }
+
+    pub fn words(rules: &NameRules, name: &str) -> Vec<Str> {
+        rules
+            .word
+            .find_iter(name)
+            .flat_map(|(_at, run)| Self::pieces(run))
+            .map(Str::lowercase)
+            .collect()
+    }
+}

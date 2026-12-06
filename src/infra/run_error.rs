@@ -11,6 +11,10 @@ pub enum RunError {
     Exists { path: FilePath },
     ExitFailed { path: FilePath, code: u8 },
     Invalid { source: Cause },
+    NameCase { case: Str },
+    NamePreset { preset: Str },
+    NameProbe { case: Str },
+    NameStyle { case: Str, style: Str },
     NoParser { language: Str },
     NoWords { path: FilePath },
     NotFinite { text: Str },
@@ -35,6 +39,18 @@ impl Display for RunError {
                 "{path} sets rules.exit_failed to {code}, which clean or hits use"
             ),
             Self::Invalid { source: _source } => write!(f, "settings have invalid values"),
+            Self::NameCase { case } => write!(f, "no case in rules.names.cases is named {case}"),
+            Self::NamePreset { preset } => {
+                write!(f, "no preset in rules.names.presets is named {preset}")
+            }
+            Self::NameProbe { case } => write!(
+                f,
+                "case {case} does not split back into the words it renders"
+            ),
+            Self::NameStyle { case, style } => write!(
+                f,
+                "case {case} uses style {style}, which is not in rules.names.styles"
+            ),
             Self::NoParser { language } => write!(f, "no parser is named {language}"),
             Self::NoWords { path } => write!(f, "{path} has no words.allowed list"),
             Self::NotFinite { text } => write!(f, "{text} is not a finite number"),
@@ -90,6 +106,12 @@ impl Error for RunError {
             } => None,
             Self::NoParser {
                 language: _language,
+            } => None,
+            Self::NameCase { case: _case } | Self::NameProbe { case: _case } => None,
+            Self::NamePreset { preset: _preset } => None,
+            Self::NameStyle {
+                case: _case,
+                style: _style,
             } => None,
             Self::NotFinite { text: _text } => None,
             Self::Token {
