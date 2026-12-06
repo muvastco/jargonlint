@@ -20,6 +20,7 @@ pub(crate) struct RegionSchema {
     holes: Option<PatternSchema>,
     #[serde(default)]
     indent: bool,
+    inner: Option<PatternSchema>,
     interpolate: Option<Box<str>>,
     #[serde(default)]
     line: bool,
@@ -57,6 +58,7 @@ impl RegionSchema {
             hole: lookup(self.hole)?,
             holes: self.holes.map(PatternSchema::into_pattern),
             indent: self.indent,
+            inner: self.inner.map(PatternSchema::into_pattern),
             interpolate: self.interpolate.map(Str::from),
             line: self.line,
             nest: self.nest,

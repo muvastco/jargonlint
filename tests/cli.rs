@@ -1,7 +1,7 @@
 use core::fmt::Write as _;
-use std::fs;
+use std::fs::{self, Permissions};
 use std::io::Write as _;
-use std::os::unix::fs::symlink;
+use std::os::unix::fs::{PermissionsExt as _, symlink};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
@@ -367,8 +367,11 @@ fn strip_lists_then_cuts_comments() -> Result<()> {
 #[gtest]
 fn strip_skips_bad_files_and_fails() -> Result<()> {
     let dir = folder("strip-bad", COMMENTS)?;
-    let (bad, good) = (dir.join("a.rs"), dir.join("b.rs"));
-    fs::write(&bad, b"// \xff\n").or_fail()?;
+    let (raw, good) = (dir.join("a.rs"), dir.join("b.rs"));
+    let locked = dir.join("c.rs");
+    fs::write(&locked, "// kept\n").or_fail()?;
+    fs::set_permissions(&locked, Permissions::from_mode(u32::MIN)).or_fail()?;
+    fs::write(&raw, b"// \xff\n").or_fail()?;
     fs::write(&good, "// gone\nfn main() {}\n").or_fail()?;
     let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
         .arg("strip")
@@ -376,7 +379,11 @@ fn strip_skips_bad_files_and_fails() -> Result<()> {
         .output()
         .or_fail()?;
     verify_that!(output.status.code(), some(eq(2_i32)))?;
-    verify_that!(fs::read(&bad).or_fail()?, eq(b"// \xff\n"))?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        all![contains_substring("c.rs"), not(contains_substring("a.rs"))]
+    )?;
+    verify_that!(fs::read(&raw).or_fail()?, eq(b"// \xff\n"))?;
     verify_that!(fs::read(&good).or_fail()?, eq(b"fn main() {}\n"))
 }
 

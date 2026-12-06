@@ -9,6 +9,7 @@ use crate::models::{CommentRules, Str};
 #[serde(deny_unknown_fields)]
 pub(crate) struct CommentRulesSchema {
     space: Box<str>,
+    splice: Box<str>,
     tokens: HashMap<Box<str>, CommentTokenSchema>,
 }
 
@@ -16,6 +17,7 @@ impl CommentRulesSchema {
     pub(crate) fn into_comment_rules(self) -> CommentRules {
         CommentRules {
             space: Str::from(self.space),
+            splice: Str::from(self.splice),
             tokens: self
                 .tokens
                 .into_iter()

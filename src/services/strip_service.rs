@@ -56,8 +56,8 @@ impl StripService {
         let mut cuts = first.to_vec();
         while !cuts.is_empty() {
             let next = Strip::apply(&out, &cuts, rules.text.newline, &comments.space).take();
-            if next.len() >= out.len() {
-                break;
+            if Strip::solid(&next) >= Strip::solid(&out) {
+                return Ok(None);
             }
             let after = ParseService::code(lexers, path, &next, syntax, comments)?;
             let space_text = Strip::space(&out, &cuts, &comments.space);
@@ -155,8 +155,9 @@ fn run(
     let mut found = Vec::new();
     for path in paths {
         if lint.target(&path).is_some() {
-            let source = match FileRepo::read(path) {
-                Ok(source) => source,
+            let source = match FileRepo::read_if_text(path) {
+                Ok(Some(source)) => source,
+                Ok(None) => continue,
                 Err(error) => {
                     Log::failed(&error);
                     broken = true;

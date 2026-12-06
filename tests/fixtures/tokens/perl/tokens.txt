@@ -30,4 +30,4 @@ Identifier	$self
 Identifier	@_
 Keyword	return
 Identifier	zork_list
-Comment	__END__\nzork data after end\n
+Data	__END__\nzork data after end\n

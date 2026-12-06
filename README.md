@@ -202,6 +202,7 @@ Then `jargonlint` lists each comment to cut as a hit, in the files it lints.
 - One after code is cut with the space in front of it.
 - A cut that changes the code leaves the file as it was. Then strip
   exits 1.
+- A file that is not UTF-8 text is skipped.
 - A file it fails to open is skipped. Then strip exits 2.
 - `--dry-run` lists them and does not write.
 - With `--stdin`, it prints the new text.

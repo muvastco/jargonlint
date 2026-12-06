@@ -13,6 +13,10 @@ impl FileRepo {
         path.read()
     }
 
+    pub(crate) fn read_if_text(path: FilePath) -> AppError<Option<Source>> {
+        path.read_if_text()
+    }
+
     pub(crate) fn read_or_empty(path: FilePath) -> AppError<Source> {
         path.read_or_empty()
     }

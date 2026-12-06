@@ -43,7 +43,16 @@ impl Strip {
                 false,
             ),
             (true, false) => (start, end + gap_after, false),
-            (false, true) => (line_start + before.trim_end().len(), end, false),
+            (false, true) => (
+                line_start + before.trim_end().len(),
+                line_end.min(
+                    end + text
+                        .get(end..)
+                        .and_then(|rest| rest.lines().next())
+                        .map_or(usize::MIN, str::len),
+                ),
+                false,
+            ),
             (false, false) => (line_start + before.trim_end().len(), end + gap_after, true),
         }
     }
@@ -93,6 +102,10 @@ impl Strip {
             }
         }
         cuts
+    }
+
+    pub fn solid(text: &str) -> usize {
+        text.chars().filter(|ch| !ch.is_whitespace()).count()
     }
 
     pub fn space(text: &str, cuts: &[Cut], space: &str) -> StrBuf {

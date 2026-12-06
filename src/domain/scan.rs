@@ -61,7 +61,9 @@ impl<'run> Scan<'run> {
             if region.nest && self.opens_at(region, at, &mut next_open) {
                 nested += usize::from(true);
                 at = region
-                    .open
+                    .inner
+                    .as_ref()
+                    .map_or(&region.open, |inner| inner)
                     .find_at(self.text, at)
                     .map_or(limit, |(_start, end)| end)
                     .max(self.next_char(at));
@@ -304,7 +306,9 @@ impl<'run> Scan<'run> {
             Some(found) if found >= at => found,
             Some(_) | None => {
                 let found = region
-                    .open
+                    .inner
+                    .as_ref()
+                    .map_or(&region.open, |inner| inner)
                     .find_at(self.text, at)
                     .map_or(usize::MAX, |(start, _end)| start);
                 *next_open = Some(found);

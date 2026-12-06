@@ -79,6 +79,15 @@ impl FilePath {
         self.decode(read)
     }
 
+    pub(crate) fn read_if_text(self) -> AppError<Option<Source>> {
+        match fs::read(&self.0) {
+            Ok(bytes) => Ok(Str::from_utf8(bytes)
+                .ok()
+                .map(|text| Source { path: self, text })),
+            Err(error) => self.decode(Err(error)).map(Some),
+        }
+    }
+
     pub(crate) fn read_or_empty(self) -> AppError<Source> {
         match fs::read(&self.0) {
             Err(error) if error.kind() == io::ErrorKind::NotFound => {

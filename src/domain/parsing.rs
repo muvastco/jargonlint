@@ -37,10 +37,12 @@ impl Parsing {
                     part.push(ch);
                 }
             }
-            let part = part.as_str().trim();
-            if !part.is_empty() {
-                found.push(Str::from(part));
-            }
+            found.extend(
+                part.as_str()
+                    .split_whitespace()
+                    .filter(|word| *word != rules.splice.as_ref())
+                    .map(Str::from),
+            );
         }
         embeds
     }
