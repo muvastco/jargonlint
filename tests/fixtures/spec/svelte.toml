@@ -1,0 +1,25 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.svelte"
+words = """
+1 script name
+2 zork comment
+2 comment comment
+3 let none
+3 zork name
+3 value name
+3 zork quoted
+3 text quoted
+4 function none
+4 zork name
+4 fn name
+4 zork name
+4 arg name
+4 return none
+5 script name
+7 p name
+7 zork name
+7 value name
+7 p name
+"""

@@ -1,0 +1,9 @@
+// zork comment
+$zork_value: 10px;
+@mixin zork_mixin($zork_param) {
+  margin: $zork_param;
+}
+.zork_class {
+  @include zork_mixin($zork_value);
+  content: "zork text";
+}

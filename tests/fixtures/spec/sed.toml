@@ -1,0 +1,32 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.sed"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 start none
+2 d none
+3 s none
+3 old none
+3 zork name
+3 text name
+3 g none
+4 y none
+4 abc none
+4 xyz name
+5 zork name
+6 end none
+7 N none
+8 b none
+8 zork name
+10 a text
+11 zork text
+11 appended text
+11 text text
+12 i text
+12 zork text
+12 inserted text
+12 text text
+"""

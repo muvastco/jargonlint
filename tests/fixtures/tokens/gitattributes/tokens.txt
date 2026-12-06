@@ -1,0 +1,7 @@
+Comment	# zork comment
+Pattern	*.png
+Identifier	binary
+Pattern	*.txt
+Identifier	text
+Identifier	eol
+Value	lf

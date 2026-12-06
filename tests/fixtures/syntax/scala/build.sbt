@@ -1,0 +1,2 @@
+// zork comment
+name := "zork"

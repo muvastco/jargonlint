@@ -1,0 +1,43 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "Containerfile"
+words = """
+1 zork comment
+1 comment comment
+2 FROM none
+2 zork name
+"""
+
+[[fixture]]
+path = "a.dockerfile"
+words = """
+1 zork comment
+1 comment comment
+2 FROM none
+2 alpine name
+2 AS none
+2 zork name
+2 stage name
+3 ARG none
+3 ZORK name
+3 ARG name
+4 ENV none
+4 ZORK name
+4 OLD name
+4 zork name
+4 value name
+5 ENV none
+5 ZORK name
+5 ENV name
+5 zork quoted
+5 text quoted
+6 LABEL none
+6 zork name
+6 label name
+6 zork quoted
+7 RUN none
+7 echo name
+7 zork quoted
+7 text quoted
+"""

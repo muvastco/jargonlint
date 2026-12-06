@@ -1,0 +1,6 @@
+# Zork heading
+The zork text is prose.
+=> gemini://example.org Zork link
+```python
+# zork comment
+```

@@ -1,0 +1,27 @@
+Comment	// zork line comment
+Comment	/* zork block comment */
+Keyword	MATCH
+Identifier	zork
+Identifier	Zork
+Identifier	name
+Quoted	\"zork text\"
+Identifier	OWNS
+Identifier	item
+Identifier	Item
+Keyword	WHERE
+Identifier	zork
+Identifier	count
+Keyword	RETURN
+Identifier	zork
+Identifier	name
+Keyword	AS
+Identifier	label
+Identifier	count
+Identifier	item
+Keyword	AS
+Identifier	total
+Keyword	ORDER
+Keyword	BY
+Identifier	total
+Keyword	DESC
+Keyword	LIMIT

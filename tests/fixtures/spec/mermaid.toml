@@ -1,0 +1,18 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.mmd"
+words = """
+1 flowchart none
+1 LR none
+2 zork comment
+2 comment comment
+3 A name
+3 Zork text
+3 edge text
+3 zork text
+3 label text
+3 B name
+3 zork quoted
+3 string quoted
+"""

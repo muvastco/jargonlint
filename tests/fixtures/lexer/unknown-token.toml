@@ -1,0 +1,16 @@
+tokens = { comment = "comment", identifier = "name", keyword = "none", number = "none", raw = "string", string = "string" }
+keyword = "keyword"
+identifier = "identifier"
+braces = ["{", "}"]
+keywords = ["let", "fn"]
+regions = [
+    { open = '#[^\n]*', token = "comment" },
+    { open = '/\*', close = '*/', token = "comment", nest = true },
+    { open = 'r(#*)"', close = '"$1', token = "nope" },
+    { open = '"', close = '"', escape = '\', token = "string", line = true, interpolate = '${' },
+    { open = "'", close = "'", token = "string", holes = '%\((\w+)\)', hole = "identifier" },
+    { open = '<<<', close = '>>>', embed = "json" },
+    { open = '(?m)^block:', indent = true, token = "string" },
+    { open = '\b[0-9][0-9a-z_.]*', token = "number" },
+    { open = '@(\w+)', groups = ["identifier"] },
+]

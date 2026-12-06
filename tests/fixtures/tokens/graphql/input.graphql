@@ -1,0 +1,10 @@
+# zork comment
+type ZorkType {
+  zork_field: String
+}
+
+query zork_query($zork_param: Int) {
+  zork_function(id: $zork_param) {
+    zork_field
+  }
+}

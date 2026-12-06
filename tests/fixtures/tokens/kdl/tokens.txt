@@ -1,0 +1,7 @@
+Comment	// zork comment
+Identifier	zork_node
+Quoted	\"zork string\"
+Identifier	zork_prop
+Quoted	\"zork_value\"
+Identifier	zork_child
+Number	1

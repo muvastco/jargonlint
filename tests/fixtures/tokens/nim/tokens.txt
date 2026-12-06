@@ -1,0 +1,28 @@
+Comment	# zork comment here
+Comment	#[ zork block\n   comment ]#
+Comment	## zork doc comment
+Keyword	import
+Identifier	strutils
+Keyword	const
+Identifier	zorkCount
+Keyword	let
+Identifier	zorkName
+Quoted	\"zork value\"
+Keyword	let
+Identifier	zorkRaw
+Quoted	r\"zork raw\"
+Keyword	type
+Identifier	ZorkThing
+Keyword	object
+Identifier	zorkField
+Identifier	int
+Keyword	proc
+Identifier	zorkRun
+Identifier	zorkArg
+Identifier	int
+Identifier	string
+Identifier	result
+Quoted	\"\"\"zork text\"\"\"
+Identifier	echo
+Identifier	zorkName
+Identifier	zorkArg

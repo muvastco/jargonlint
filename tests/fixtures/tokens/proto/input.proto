@@ -1,0 +1,10 @@
+syntax = "proto3";
+// zork comment
+package zork_pkg;
+message ZorkType {
+  string zork_field = 1;
+  string zork_other = 2 [json_name = "zork text"];
+}
+service ZorkService {
+  rpc ZorkFn (ZorkType) returns (ZorkType);
+}

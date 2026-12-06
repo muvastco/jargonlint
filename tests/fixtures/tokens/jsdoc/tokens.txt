@@ -1,0 +1,7 @@
+Identifier	zork
+Identifier	comment
+Name	ZorkType
+Identifier	zork_param
+Identifier	zork
+Identifier	text
+Name	string

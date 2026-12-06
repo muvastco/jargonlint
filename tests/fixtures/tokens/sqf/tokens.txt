@@ -1,0 +1,7 @@
+Comment	// zork line comment
+Comment	/* zork block comment */
+Keyword	private
+Identifier	_zork
+Quoted	\"zork string\"
+Identifier	hint
+Quoted	\'zork single\'

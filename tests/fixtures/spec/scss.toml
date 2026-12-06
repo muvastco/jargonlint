@@ -1,0 +1,49 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.less"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 color name
+2 red quoted
+"""
+
+[[fixture]]
+path = "a.scss"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 value name
+2 px name
+3 mixin none
+3 zork name
+3 mixin name
+3 zork name
+3 param name
+4 margin name
+4 zork name
+4 param name
+6 zork name
+6 class name
+7 include none
+7 zork name
+7 mixin name
+7 zork name
+7 value name
+8 content name
+8 zork quoted
+8 text quoted
+"""
+
+[[fixture]]
+path = "a.styl"
+words = """
+1 zork comment
+1 comment comment
+2 body name
+3 color name
+3 red name
+"""

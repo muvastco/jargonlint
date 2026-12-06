@@ -1,0 +1,16 @@
+Identifier	module Main
+Comment	-- zork comment
+Keyword	data
+Identifier	ZorkType
+Identifier	MkZork
+Identifier	Nat
+Identifier	zork_function
+Identifier	Nat
+Identifier	String
+Identifier	zork_function
+Identifier	zork_param
+Keyword	let
+Identifier	zork_local
+Quoted	\"zork string\"
+Keyword	in
+Identifier	zork_local

@@ -1,0 +1,59 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.as"
+words = """
+1 zork comment
+1 comment comment
+2 package name
+2 zork name
+"""
+
+[[fixture]]
+path = "a.hx"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Main name
+"""
+
+[[fixture]]
+path = "a.ts"
+words = """
+1 zork comment
+1 comment comment
+2 interface none
+2 Zork name
+2 Type name
+3 zork name
+3 Field name
+3 string name
+6 function none
+6 zork name
+6 Func name
+6 zork name
+6 Param name
+6 Zork name
+6 Type name
+6 string name
+7 const none
+7 zork name
+7 Local name
+7 zork quoted
+7 text quoted
+8 const none
+8 obj name
+8 zork name
+8 Key name
+8 zork name
+8 Local name
+9 return none
+9 obj name
+9 zork name
+9 Key name
+9 zork name
+9 Param name
+9 zork name
+9 Field name
+"""

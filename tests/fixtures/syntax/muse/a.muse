@@ -1,0 +1,7 @@
+#title Zork notes
+; zork comment
+* Zork heading
+The zork text has =zork_code= in it.
+<example>
+code
+</example>

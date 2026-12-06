@@ -1,0 +1,8 @@
+Comment	# zork line comment
+Identifier	Zork
+Keyword	function
+Identifier	zork
+Identifier	Print
+Quoted	\"zork string\\n\"
+Identifier	zork
+Keyword	end

@@ -1,0 +1,12 @@
+Comment	// zork line comment
+Comment	/* zork block comment */
+Keyword	public
+Keyword	aspect
+Identifier	Zork
+Keyword	before
+Keyword	execution
+Identifier	zork
+Identifier	System
+Identifier	out
+Identifier	println
+Quoted	\"zork string\"

@@ -1,0 +1,55 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.pug"
+words = """
+1 zork comment
+1 hidden comment
+1 comment comment
+2 zork comment
+2 comment comment
+3 still comment
+3 zork comment
+3 comment comment
+4 doctype none
+4 html text
+5 html none
+6 head none
+7 title none
+7 Zork text
+7 title text
+7 here text
+8 body none
+9 var none
+9 zork name
+9 Var name
+9 zork quoted
+9 string quoted
+10 h none
+10 big none
+10 class none
+10 title name
+10 zork quoted
+10 attr quoted
+10 Some name
+10 zork name
+10 text name
+10 zork name
+10 Var name
+10 here name
+11 p none
+11 zork name
+11 Var name
+12 Piped text
+12 zork text
+12 text text
+"""
+
+[[fixture]]
+path = "a.slim"
+words = """
+1 zork comment
+1 comment comment
+2 p none
+2 Zork text
+"""

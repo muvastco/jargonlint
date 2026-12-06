@@ -1,0 +1,37 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.lsl"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 zork comment
+2 block comment
+2 comment comment
+3 default none
+5 state none
+5 entry none
+5 ll name
+5 Say name
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
+path = "a.lslp"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 zork comment
+2 block comment
+2 comment comment
+3 default none
+5 state none
+5 entry none
+5 ll name
+5 Say name
+5 zork quoted
+5 string quoted
+"""

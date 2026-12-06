@@ -1,0 +1,6 @@
+/* zork comment */
+.zork-class {
+  content: "zork text";
+  --zork-var: 1px;
+}
+#zork-id { margin: 0; }

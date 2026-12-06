@@ -1,0 +1,6 @@
+# zork comment
+zork_key: "zork text"
+zork_map:
+  zork_field: 1
+zork_list:
+  - zork_item

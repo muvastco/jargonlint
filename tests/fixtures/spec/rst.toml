@@ -1,0 +1,45 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.rst"
+words = """
+1 Zork text
+1 title text
+4 zork comment
+4 comment comment
+5 more comment
+5 zork comment
+5 comment comment
+7 Some text
+7 zork text
+7 text text
+7 with text
+7 my none
+7 code none
+7 and text
+7 a text
+7 ref none
+7 my none
+7 link none
+9 note none
+9 A text
+9 zork text
+9 note text
+9 line text
+11 param none
+11 size none
+11 The text
+11 zork text
+11 field text
+11 text text
+13 code none
+13 block none
+13 python none
+15 x name
+17 Last text
+17 zork text
+17 paragraph text
+19 x none
+19 literal none
+21 End text
+"""

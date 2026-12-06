@@ -1,0 +1,14 @@
+Comment	// zork comment
+Keyword	class
+Identifier	ZorkType
+Identifier	int
+Identifier	zorkField
+Identifier	String
+Identifier	zorkFn
+Identifier	int
+Identifier	zorkParam
+Keyword	var
+Identifier	zorkLocal
+Quoted	\'zork text\'
+Keyword	return
+Identifier	zorkLocal

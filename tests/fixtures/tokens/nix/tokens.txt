@@ -1,0 +1,12 @@
+Comment	# zork comment
+Keyword	let
+Identifier	zork_value
+Quoted	\"zork text\"
+Identifier	zork_fn
+Identifier	zork_arg
+Identifier	zork_field
+Identifier	zork_arg
+Keyword	in
+Identifier	zork_attr
+Identifier	zork_fn
+Identifier	zork_value

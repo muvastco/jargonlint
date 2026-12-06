@@ -1,0 +1,36 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.f"
+words = """
+1 C comment
+1 zork comment
+1 column comment
+1 comment comment
+2 zork comment
+2 star comment
+2 comment comment
+3 PROGRAM none
+3 ZORK name
+4 INTEGER none
+4 ZCOUNT name
+5 CHARACTER none
+5 ZNAME name
+6 ZNAME name
+6 zork quoted
+6 text quoted
+7 ZCOUNT name
+8 DO none
+8 I name
+9 ZCOUNT name
+9 ZCOUNT name
+9 I name
+10 CONTINUE none
+11 PRINT none
+11 ZNAME name
+11 ZCOUNT name
+11 zork comment
+11 trailing comment
+11 comment comment
+12 END none
+"""

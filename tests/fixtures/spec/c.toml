@@ -1,0 +1,90 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.c"
+words = """
+1 zork comment
+1 comment comment
+2 struct none
+2 Zork name
+2 Type name
+3 int name
+3 zork name
+3 field name
+6 int name
+6 zork name
+6 fn name
+6 int name
+6 zork name
+6 param name
+7 const none
+7 char name
+7 zork name
+7 local name
+7 zork quoted
+7 text quoted
+8 return none
+8 zork name
+8 param name
+"""
+
+[[fixture]]
+path = "a.fs"
+words = """
+1 pragma none
+1 version name
+2 pragma none
+2 rs name
+2 java name
+2 package name
+2 name name
+2 com name
+2 zork name
+3 zork comment
+3 comment comment
+4 int name
+4 zork name
+"""
+
+[[fixture]]
+path = "a.h"
+words = """
+1 zork comment
+1 comment comment
+2 int name
+2 a name
+2 void name
+"""
+
+[[fixture]]
+path = "a.lds"
+words = """
+1 zork comment
+1 comment comment
+2 SECTIONS name
+"""
+
+[[fixture]]
+path = "a.scad"
+words = """
+1 zork comment
+1 comment comment
+2 cube name
+"""
+
+[[fixture]]
+path = "a.xs"
+words = """
+1 zork comment
+1 comment comment
+2 MODULE name
+2 Zork name
+"""
+
+[[fixture]]
+path = "ld.script"
+words = """
+1 zork comment
+1 comment comment
+2 SECTIONS name
+"""

@@ -1,0 +1,30 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.pony"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 zork comment
+2 nested comment
+2 block comment
+2 comment comment
+3 actor none
+3 Main name
+4 zork quoted
+4 doc quoted
+4 string quoted
+5 new none
+5 create name
+5 env name
+5 Env name
+6 let none
+6 zork name
+6 zork quoted
+6 string quoted
+7 env name
+7 out name
+7 print name
+7 zork name
+"""

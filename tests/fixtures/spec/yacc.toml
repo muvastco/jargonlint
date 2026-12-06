@@ -1,0 +1,31 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.y"
+words = """
+2 zork comment
+2 code comment
+2 comment comment
+4 token none
+4 ZORK name
+6 zork name
+6 ZORK name
+6 puts name
+6 zork quoted
+6 string quoted
+"""
+
+[[fixture]]
+path = "a.yy"
+words = """
+2 zork comment
+2 code comment
+2 comment comment
+4 token none
+4 ZORK name
+6 zork name
+6 ZORK name
+6 puts name
+6 zork quoted
+6 string quoted
+"""

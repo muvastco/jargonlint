@@ -1,0 +1,10 @@
+Text	\\rtf1\\ansi
+Inline	\\rtf1
+Inline	\\ansi
+Keyword	{\\fonttbl{\\f0 Arial;}}
+Text	\n\\f0 Hello \\b zork\\b0 world.\\par\n
+Inline	\\f0 
+Inline	\\b 
+Inline	\\b0 
+Inline	\\par
+Text	\n

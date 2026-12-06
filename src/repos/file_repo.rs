@@ -1,4 +1,5 @@
-use crate::models::{AppError, FilePath, FileRules, FileWalk, Files, Report, Source};
+use crate::infra::Report;
+use crate::models::{AppError, FilePath, FileRules, Files, Source, Traversal};
 
 #[derive(Debug)]
 pub struct FileRepo;
@@ -16,13 +17,17 @@ impl FileRepo {
         path.read_or_empty()
     }
 
+    pub(crate) fn read_text(path: FilePath, bom: char) -> AppError<Source> {
+        path.read_text(bom)
+    }
+
     pub(crate) fn save(source: Source) -> AppError<()> {
         source.path.write(&source.text)
     }
 
     pub(crate) fn walk(
-        exclude: FileWalk,
-        include: &FileWalk,
+        exclude: Traversal,
+        include: &Traversal,
         files: &FileRules,
         config: &Files,
         paths: &[FilePath],

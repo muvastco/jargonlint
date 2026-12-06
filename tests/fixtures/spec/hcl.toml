@@ -1,0 +1,44 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.tf"
+words = """
+1 zork comment
+1 comment comment
+2 variable name
+2 zork quoted
+2 var quoted
+3 default name
+3 zork quoted
+3 string quoted
+6 resource name
+6 zork quoted
+6 type quoted
+6 zork quoted
+6 name quoted
+7 zork name
+7 field name
+7 var name
+7 zork name
+7 var name
+"""
+
+[[fixture]]
+path = "a.tfvars"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 one quoted
+"""
+
+[[fixture]]
+path = "a.workflow"
+words = """
+1 zork comment
+1 comment comment
+2 workflow name
+2 zork quoted
+3 on name
+3 push quoted
+"""

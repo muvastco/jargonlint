@@ -1,0 +1,59 @@
+= Garden Notebook
+:author: Wren Hollis
+:toc: left
+
+// keep the intro short
+
+Seeds go in after the last frost.
+The {author} keeps a log of every bed.
+
+Second Level Title
+------------------
+
+Water the beds before noon.
+
+== Tools
+
+* Spade with a long handle
+* Rake for the gravel path
+** Spare tines in the shed
+. Dig the trench
+. Fill it with compost
+
+Trowel:: small hand blade
+Hoe:: for the weeds
+
+NOTE: Wear gloves near the nettles.
+
+////
+old plan for the orchard
+dropped last spring
+////
+
+....
+plain literal block
+with no language
+....
+
+[source,python]
+----
+def harvest(bed):
+    return bed.yield
+----
+
+----
+listing without a language
+----
+
+Read `garden.toml` or visit https://example.org/beds for more.
+See <<tools>> and link:notes.html[the notes].
+
+ indented literal stays plain
+
+* Prune the hedge
++
+----
+shears and twine
+----
++
+Sweep the clippings after.

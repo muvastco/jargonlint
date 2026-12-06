@@ -1,0 +1,35 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.po"
+words = """
+1 Translator comment
+1 zork comment
+1 comment comment
+2 src none
+2 main none
+2 rs none
+3 rust none
+3 format none
+4 msgid none
+4 Open quoted
+4 the quoted
+4 zork quoted
+4 file quoted
+4 s none
+4 now quoted
+5 msgstr none
+5 Ouvrir quoted
+5 le quoted
+5 fichier quoted
+5 zork quoted
+5 s none
+5 maintenant quoted
+7 msgid none
+8 Two quoted
+8 zork quoted
+8 lines quoted
+9 of quoted
+9 text quoted
+10 msgstr none
+"""

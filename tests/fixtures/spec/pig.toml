@@ -1,0 +1,21 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.pig"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 zork comment
+2 block comment
+2 comment comment
+3 zork name
+3 LOAD none
+3 zork quoted
+3 single quoted
+3 USING none
+3 Pig name
+3 Storage name
+4 DUMP none
+4 zork name
+"""

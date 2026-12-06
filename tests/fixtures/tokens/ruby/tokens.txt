@@ -1,0 +1,18 @@
+Comment	# zork comment
+Keyword	class
+Identifier	ZorkType
+Identifier	attr_reader
+Quoted	:zork_field
+Identifier	zork_param
+Keyword	def
+Identifier	zork_fn
+Identifier	zork_value
+Quoted	\"zork text\"
+Quoted	zork_key
+Quoted	:
+Identifier	zork_value
+Quoted	other
+Quoted	:
+Identifier	zork_param
+Keyword	end
+Keyword	end

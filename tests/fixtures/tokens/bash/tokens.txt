@@ -1,0 +1,7 @@
+Comment	#!/usr/bin/env bash
+Comment	# zork comment
+Identifier	zork_var
+Quoted	\"zork string\"
+Identifier	zork_fn
+Keyword	local
+Identifier	zork_local

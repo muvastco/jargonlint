@@ -5,7 +5,7 @@ default:
     @just --list
 
 # Each lint on the whole tree
-lint: uncomment ls-lint inline-tests types infra layers shellcheck exemptions literals plugin-version
+lint: uncomment ls-lint inline-tests types infra layers shellcheck exemptions literals architecture plugin-version
 
 # Fail on comments in code files
 [positional-arguments]
@@ -21,7 +21,7 @@ ls-lint *args:
 inline-tests:
     ./.github/workflows/lint/inline-tests.sh
 
-# Structs only in src/models, enums only in src/models/enums, src/models/errors or src/models/responses, one per file
+# Enums only in src/models/enums, src/models/errors or src/models/responses, one per file
 types:
     ./.github/workflows/lint/types.sh
 
@@ -29,7 +29,7 @@ types:
 commits range="HEAD":
     ./.github/workflows/lint/commits.sh "{{range}}"
 
-# Use outside crates and std only in src/infra
+# Use outside crates and std only in src/infra, each crate in files of one job
 infra:
     ./.github/workflows/lint/infra.sh
 
@@ -57,6 +57,35 @@ plugin-validate:
 literals:
     cargo test --test literals
 
+# One type per src file, named for it, with its impls; no impls in src/models
+architecture:
+    cargo test --test architecture
+
 # Property tests with many cases
 fuzz cases="20000":
-    PROPTEST_CASES={{cases}} cargo test --locked --release --test properties
+    PROPTEST_CASES={{cases}} cargo test --locked --profile ci --test properties
+
+# Write the spec snapshot of each fixture to tests/fixtures/spec
+spec:
+    cargo run --release --example spec
+
+# Write the oracle spans of one language to tests/fixtures/spec/sources
+spec-sources language:
+    tests/fixtures/spec/tools/{{language}}.sh
+
+# Write the token snapshots and the file types table again
+bless:
+    JARGONLINT_BLESS=1 cargo test --test tokens --test readme
+
+# Write the snapshots of one parser: its tokens input from its first syntax fixture, then each snapshot
+parser name:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tokens=tests/fixtures/tokens/{{name}}
+    if [[ ! -d "$tokens" ]]; then
+        first=$(find "tests/fixtures/syntax/{{name}}" -type f | sort | head -1)
+        file=$(basename "$first")
+        mkdir -p "$tokens"
+        if [[ "$file" == *.* ]]; then cp "$first" "$tokens/input.${file##*.}"; else cp "$first" "$tokens/input"; fi
+    fi
+    just bless spec

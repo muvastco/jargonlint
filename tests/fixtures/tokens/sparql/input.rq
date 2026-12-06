@@ -1,0 +1,5 @@
+# zork query
+PREFIX ex: <http://example.org/>
+SELECT ?zork WHERE {
+  ?zork ex:zork_name "zork text" .
+}

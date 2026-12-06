@@ -1,0 +1,48 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.erl"
+words = """
+1 module none
+1 zork name
+1 mod name
+2 export none
+2 zork name
+2 function name
+3 record none
+3 zork name
+3 rec name
+3 zork name
+3 field name
+4 type none
+4 zork name
+4 type name
+4 integer name
+6 zork comment
+6 comment comment
+7 zork name
+7 function name
+7 Zork name
+7 Param name
+8 Zork name
+8 Local name
+8 zork quoted
+8 string quoted
+9 Zork name
+9 Local name
+9 Zork name
+9 Param name
+"""
+
+[[fixture]]
+path = "a.es"
+words = """
+1 zork comment
+1 comment comment
+2 main name
+2 io name
+2 format name
+2 zork quoted
+2 text quoted
+2 n quoted
+"""

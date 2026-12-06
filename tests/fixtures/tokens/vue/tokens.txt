@@ -1,0 +1,9 @@
+Identifier	script
+Identifier	setup
+javascript	\n// zork comment\nconst zorkValue = \"zork text\";\nfunction zorkFunc(zorkArg) { return 1; }\n
+Identifier	script
+Identifier	template
+Identifier	p
+typescript	 zorkValue 
+Identifier	p
+Identifier	template

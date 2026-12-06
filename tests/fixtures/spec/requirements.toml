@@ -1,0 +1,12 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "requirements.txt"
+words = """
+1 zork comment
+1 comment comment
+2 requests none
+2 zork comment
+2 note comment
+3 flask none
+"""

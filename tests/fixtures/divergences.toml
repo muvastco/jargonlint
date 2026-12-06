@@ -1,0 +1,41 @@
+[[divergence]]
+language = "nix"
+oracle = "name"
+ours = "quoted"
+path = "a.nix"
+text = """
+{
+  nmt.script = ''
+    assertPathNotExists 'home-files/${configDir}/prefs.toml'
+  '';
+}
+"""
+word = "files"
+
+[[divergence]]
+language = "nix"
+oracle = "name"
+ours = "quoted"
+path = "a.nix"
+text = """
+{
+  nmt.script = ''
+    assertFileExists "home-files/${path}"
+  '';
+}
+"""
+word = "home"
+
+[[divergence]]
+language = "nix"
+oracle = "quoted"
+ours = "none"
+path = "a.nix"
+text = """
+{
+  nmt.script = ''
+    test '${if ok then a else b}' = 'true'
+  '';
+}
+"""
+word = "then"

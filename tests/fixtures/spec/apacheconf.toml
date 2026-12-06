@@ -1,0 +1,30 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = ".htaccess"
+words = """
+1 zork comment
+1 comment comment
+2 Rewrite none
+2 Engine none
+2 On none
+3 Error none
+3 Document none
+3 zork quoted
+3 text quoted
+"""
+
+[[fixture]]
+path = "a.vhost"
+words = """
+1 zork comment
+1 comment comment
+2 Virtual none
+2 Host none
+3 Server none
+3 Name none
+3 example none
+3 org none
+4 Virtual none
+4 Host none
+"""

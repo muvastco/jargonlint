@@ -1,0 +1,6 @@
+Comment	# zork comment
+Keyword	example.org
+Keyword	{
+Keyword	respond
+Quoted	\"zork text\"
+Keyword	}

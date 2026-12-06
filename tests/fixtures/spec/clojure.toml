@@ -1,0 +1,37 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.clj"
+words = """
+1 zork comment
+1 comment comment
+2 defn name
+2 zork name
+2 fn name
+2 zork name
+2 param name
+3 let name
+3 zork name
+3 local name
+3 zork quoted
+3 text quoted
+4 str name
+4 zork name
+4 local name
+4 zork name
+4 param name
+5 defrecord name
+5 Zork name
+5 Type name
+5 zork name
+5 field name
+"""
+
+[[fixture]]
+path = "a.cljs"
+words = """
+1 zork comment
+1 comment comment
+2 def name
+2 zork name
+"""

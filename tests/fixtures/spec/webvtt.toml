@@ -1,0 +1,18 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.vtt"
+words = """
+1 WEBVTT none
+3 NOTE comment
+3 zork comment
+3 comment comment
+6 The text
+6 zork text
+6 text text
+6 is text
+6 b none
+6 said text
+6 b none
+6 here text
+"""

@@ -1,0 +1,21 @@
+Comment	// zork comment
+Keyword	contract
+Identifier	ZorkType
+Identifier	uint
+Keyword	public
+Identifier	zork_field
+Keyword	function
+Identifier	zork_fn
+Identifier	uint
+Identifier	zork_param
+Keyword	public
+Keyword	pure
+Keyword	returns
+Identifier	string
+Keyword	memory
+Identifier	string
+Keyword	memory
+Identifier	zork_value
+Quoted	\"zork text\"
+Keyword	return
+Identifier	zork_value

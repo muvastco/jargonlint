@@ -1,0 +1,1 @@
+Text	Plain zork text.\n\n{ not code } and \"no quotes\" // no comment\n

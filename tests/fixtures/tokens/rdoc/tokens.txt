@@ -1,0 +1,5 @@
+Text	Zork heading
+Text	The zork text has +zork_code+ in it.
+Inline	+zork_code+
+Keyword	  zork_code --flag\n\n
+Text	zork item

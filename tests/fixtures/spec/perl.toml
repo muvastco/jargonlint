@@ -1,0 +1,131 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.al"
+words = """
+1 use none
+1 strict name
+2 zork comment
+2 comment comment
+3 my none
+3 zork name
+3 zork quoted
+3 text quoted
+4 sub none
+4 zork name
+4 total name
+4 return none
+"""
+
+[[fixture]]
+path = "a.pl"
+words = """
+1 zork comment
+1 comment comment
+2 print none
+"""
+
+[[fixture]]
+path = "a.pm"
+words = """
+1 usr none
+1 bin none
+1 perl none
+2 zork comment
+2 comment comment
+2 here comment
+3 package none
+3 Zork name
+3 Thing name
+4 use none
+4 strict name
+6 head comment
+6 NAME comment
+8 Zork comment
+8 thing comment
+8 for comment
+8 the comment
+8 docs comment
+10 cut comment
+12 my none
+12 zork name
+12 count name
+13 my none
+13 zork name
+13 list name
+13 qw quoted
+13 zork quoted
+13 alpha quoted
+14 my none
+14 zork name
+14 map name
+14 key name
+14 zork quoted
+14 value quoted
+14 zork quoted
+14 count quoted
+15 my none
+15 plain name
+15 zork quoted
+15 single quoted
+16 my none
+16 text name
+16 END quoted
+17 Some quoted
+17 zork quoted
+17 text quoted
+17 in quoted
+17 a quoted
+17 heredoc quoted
+18 END quoted
+19 if none
+19 zork name
+19 count name
+19 match none
+20 print none
+20 zork quoted
+20 found quoted
+22 sub none
+22 zork name
+22 run name
+23 my none
+23 self name
+24 return none
+24 zork name
+24 list name
+27 END comment
+28 zork comment
+28 data comment
+28 after comment
+28 end comment
+"""
+
+[[fixture]]
+path = "a.t"
+words = """
+1 use none
+1 strict name
+2 use none
+2 Test name
+2 More name
+3 zork comment
+3 comment comment
+4 my none
+4 zork name
+4 zork quoted
+4 text quoted
+"""
+
+[[fixture]]
+path = "ternary.pl"
+words = """
+1 use none
+1 strict name
+2 zork comment
+2 comment comment
+3 my none
+3 zork name
+3 shift none
+4 zork quoted
+4 text quoted
+"""

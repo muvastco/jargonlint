@@ -1,0 +1,6 @@
+Fixed	--- a/f.txt
+Quoted	+++ b/f.txt
+Name	@@ -1,2 +1,2 @@ zork
+Fixed	-old
+Quoted	+new zork text
+Name	 context

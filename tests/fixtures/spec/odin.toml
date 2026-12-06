@@ -1,0 +1,37 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.odin"
+words = """
+1 package none
+1 main name
+2 zork comment
+2 comment comment
+3 Zork name
+3 Type name
+3 struct none
+4 zork name
+4 field name
+4 int name
+6 zork name
+6 fn name
+6 proc none
+6 zork name
+6 param name
+6 int name
+6 Zork name
+6 Type name
+7 zork name
+7 value name
+7 zork quoted
+7 text quoted
+8 zork name
+8 value name
+9 return none
+9 Zork name
+9 Type name
+9 zork name
+9 field name
+9 zork name
+9 param name
+"""

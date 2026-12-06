@@ -1,0 +1,24 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.ha"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 use none
+2 fmt name
+4 export none
+4 fn none
+4 main name
+4 void none
+5 const none
+5 zork name
+5 zork quoted
+5 string quoted
+6 fmt name
+6 println name
+6 zork name
+6 zork quoted
+6 raw quoted
+"""

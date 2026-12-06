@@ -1,0 +1,22 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.creole"
+words = """
+1 Zork text
+1 heading text
+2 The text
+2 zork text
+2 text text
+2 has text
+2 bold text
+2 zork text
+2 and text
+2 a text
+2 Zork none
+2 zork text
+2 link text
+4 code none
+6 zork text
+6 item text
+"""

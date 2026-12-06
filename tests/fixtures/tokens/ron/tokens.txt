@@ -1,0 +1,4 @@
+Comment	// zork comment
+Quoted	\"zork_key\"
+Quoted	\"name\"
+Quoted	\"zork text\"

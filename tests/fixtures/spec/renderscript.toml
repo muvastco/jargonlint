@@ -1,0 +1,28 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.rsh"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 pragma none
+2 version name
+3 zork comment
+3 block comment
+3 comment comment
+4 static none
+4 float none
+4 zork name
+4 float none
+4 value name
+5 rs name
+5 Debug name
+5 zork quoted
+5 string quoted
+5 value name
+5 x name
+6 return none
+6 value name
+6 x name
+"""

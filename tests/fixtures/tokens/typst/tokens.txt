@@ -1,0 +1,9 @@
+Comment	// zork comment
+Identifier	zork_value
+Quoted	\"zork text\"
+Identifier	zork_fn
+Identifier	zork_arg
+Markup	Hello
+Identifier	zork_arg
+Identifier	zork_value
+Identifier	zork_fn

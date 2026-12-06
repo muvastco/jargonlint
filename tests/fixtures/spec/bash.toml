@@ -1,0 +1,51 @@
+oracle = "arborium"
+
+[[fixture]]
+path = ".env"
+words = """
+1 zork comment
+1 comment comment
+2 ZORK name
+2 TITLE name
+2 zork quoted
+2 text quoted
+"""
+
+[[fixture]]
+path = ".envrc"
+words = """
+1 zork comment
+1 comment comment
+2 export none
+2 ZORK name
+"""
+
+[[fixture]]
+path = "a.gdbinit"
+words = """
+1 zork comment
+1 comment comment
+2 set name
+2 pagination name
+2 off name
+"""
+
+[[fixture]]
+path = "hook"
+words = """
+1 usr comment
+1 bin comment
+1 env comment
+1 bash comment
+2 zork comment
+2 comment comment
+3 zork name
+3 var name
+3 zork quoted
+3 string quoted
+4 zork name
+4 fn name
+4 local none
+4 zork name
+4 local name
+"""

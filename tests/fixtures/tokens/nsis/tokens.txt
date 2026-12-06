@@ -1,0 +1,6 @@
+Comment	; zork comment
+Identifier	Name
+Quoted	\"The zork installer\"
+Identifier	DetailPrint
+Quoted	\"Zork is ${ZORK} ready\"
+Inline	${ZORK}

@@ -1,0 +1,13 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.hocon"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+3 title name
+3 zork quoted
+3 text quoted
+4 count name
+"""

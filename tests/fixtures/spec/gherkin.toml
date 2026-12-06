@@ -1,0 +1,45 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.feature"
+words = """
+1 zork comment
+1 comment comment
+2 smoke none
+3 Feature none
+3 Plain text
+3 zork text
+3 feature text
+4 A text
+4 zork text
+4 story text
+4 about text
+4 text text
+6 Scenario none
+6 The text
+6 zork text
+6 case text
+7 Given none
+7 a text
+7 zork text
+7 user text
+7 named text
+7 name name
+8 When none
+8 they text
+8 open text
+8 the text
+8 zork text
+8 page text
+9 Then none
+9 they text
+9 see text
+9 zork text
+9 words text
+11 zork quoted
+11 doc quoted
+11 text quoted
+14 Examples none
+15 name none
+16 ann none
+"""

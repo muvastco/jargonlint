@@ -1,0 +1,9 @@
+Comment	# zork line comment
+Keyword	VERSION
+Keyword	FROM
+Identifier	alpine
+Identifier	zork
+Keyword	RUN
+Identifier	echo
+Quoted	\"zork string\"
+Quoted	\'zork single\'

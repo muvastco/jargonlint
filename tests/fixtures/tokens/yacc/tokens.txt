@@ -1,0 +1,5 @@
+c	\n/* zork code comment */\n
+Identifier	ZORK
+Identifier	zork
+Identifier	ZORK
+c	 puts(\"zork string\"); 

@@ -1,0 +1,17 @@
+Keyword	module
+Identifier	zork_mod
+Keyword	export
+Identifier	zork_function
+Keyword	record
+Identifier	zork_rec
+Identifier	zork_field
+Keyword	type
+Identifier	zork_type
+Identifier	integer
+Comment	%% zork comment
+Identifier	zork_function
+Identifier	ZorkParam
+Identifier	ZorkLocal
+Quoted	\"zork string\"
+Identifier	ZorkLocal
+Identifier	ZorkParam

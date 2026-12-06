@@ -1,0 +1,34 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.ps1"
+words = """
+1 zork comment
+1 comment comment
+2 function none
+2 Zork name
+2 Fn name
+3 param none
+3 string name
+3 zork name
+3 param name
+4 zork name
+4 value name
+4 zork quoted
+4 text quoted
+5 zork name
+5 obj name
+5 other none
+5 zork name
+5 param name
+"""
+
+[[fixture]]
+path = "a.psm1"
+words = """
+1 zork comment
+1 comment comment
+2 function none
+2 Get name
+2 Zork name
+"""

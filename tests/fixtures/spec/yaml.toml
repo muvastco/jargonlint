@@ -1,0 +1,88 @@
+oracle = "arborium"
+
+[[fixture]]
+path = ".clang-format"
+words = """
+1 zork comment
+1 comment comment
+2 Based name
+2 On name
+2 Style name
+2 zork quoted
+"""
+
+[[fixture]]
+path = ".releaserc"
+words = """
+1 zork comment
+1 comment comment
+2 branches name
+2 main quoted
+3 zork name
+3 zork quoted
+3 text quoted
+"""
+
+[[fixture]]
+path = "a.ksy"
+words = """
+1 zork comment
+1 comment comment
+2 meta name
+3 id name
+3 zork quoted
+"""
+
+[[fixture]]
+path = "a.kv"
+words = """
+1 zork comment
+1 comment comment
+2 Label name
+"""
+
+[[fixture]]
+path = "a.raml"
+words = """
+1 zork comment
+1 comment comment
+2 title name
+2 Zork quoted
+"""
+
+[[fixture]]
+path = "a.sls"
+words = """
+1 zork comment
+1 comment comment
+2 base name
+4 core quoted
+"""
+
+[[fixture]]
+path = "a.yaml"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 key name
+2 zork quoted
+2 text quoted
+3 zork name
+3 map name
+4 zork name
+4 field name
+5 zork name
+5 list name
+6 zork quoted
+6 item quoted
+"""
+
+[[fixture]]
+path = "procfile"
+words = """
+1 web name
+1 zork quoted
+1 zork comment
+1 comment comment
+"""

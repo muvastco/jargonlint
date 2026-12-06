@@ -1,0 +1,5 @@
+tokens = { comment = "comment", identifier = "name" }
+keyword = "identifier"
+identifier = "identifier"
+keywords = []
+regions = [{ open = "", close = "}", nest = true, token = "comment" }]

@@ -1,0 +1,13 @@
+Comment	; zork comment\n
+Keyword	defun
+Identifier	zork-fn
+Identifier	zork-param
+Identifier	let
+Identifier	zork-local
+Quoted	\"zork text\"
+Identifier	list
+Identifier	zork-local
+Identifier	zork-param
+Identifier	defstruct
+Identifier	zork-type
+Identifier	zork-field

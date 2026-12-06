@@ -1,0 +1,21 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.just"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 var name
+2 zork quoted
+2 string quoted
+4 zork name
+4 function name
+4 zork name
+4 param name
+5 echo name
+5 zork name
+5 param name
+5 zork name
+5 var name
+"""

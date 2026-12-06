@@ -1,0 +1,16 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.toml"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 key name
+2 zork quoted
+2 text quoted
+4 zork name
+4 table name
+5 zork name
+5 field name
+"""

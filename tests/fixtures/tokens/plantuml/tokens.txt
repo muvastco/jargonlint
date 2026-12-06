@@ -1,0 +1,9 @@
+Keyword	@startuml
+Comment	\' zork comment
+Text	Zork diagram
+Keyword	actor
+Identifier	Zork
+Identifier	Zork
+Identifier	Server
+Text	zork request
+Keyword	@enduml

@@ -1,0 +1,28 @@
+oracle = "fluent-syntax"
+
+[[fixture]]
+path = "a.ftl"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 message name
+2 zork quoted
+2 text quoted
+2 zork name
+2 variable name
+3 zork name
+3 attribute name
+3 zork quoted
+3 attribute quoted
+4 zork name
+4 term name
+4 zork name
+4 count name
+5 one name
+5 zork quoted
+5 one quoted
+6 other name
+6 zork quoted
+6 other quoted
+"""

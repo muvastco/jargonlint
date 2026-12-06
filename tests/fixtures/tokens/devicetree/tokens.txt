@@ -1,0 +1,7 @@
+Fixed	/dts-v1/
+Comment	// zork comment
+Identifier	zork_node
+Identifier	zork
+Name	@0
+Identifier	zork-prop
+Quoted	\"zork text\"

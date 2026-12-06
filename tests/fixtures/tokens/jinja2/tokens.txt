@@ -1,0 +1,8 @@
+Comment	{# zork comment #}
+Identifier	{% set zork_local = \"zork string\" %}
+Quoted	zork string
+Identifier	{% macro zork_function(zork_param) %}
+Identifier	zork_param
+Identifier	{% endmacro %}
+Identifier	zork_function
+Identifier	zork_local

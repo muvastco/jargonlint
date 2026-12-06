@@ -1,0 +1,24 @@
+Comment	// zork line comment
+Keyword	Процедура
+Identifier	Zork
+Keyword	Знач
+Identifier	Количество
+Keyword	Экспорт
+Identifier	Текст
+Quoted	\"zork text \"\"quoted\"\" more\"
+Keyword	Для
+Keyword	Каждого
+Identifier	Строка
+Keyword	Из
+Identifier	Количество
+Keyword	Цикл
+Keyword	Если
+Identifier	Строка
+Keyword	Неопределено
+Keyword	Тогда
+Keyword	Продолжить
+Keyword	КонецЕсли
+Identifier	ZorkTotal
+Identifier	ZorkTotal
+Keyword	КонецЦикла
+Keyword	КонецПроцедуры

@@ -1,0 +1,31 @@
+Comment	/* zork block comment */
+Comment	* zork statement comment;
+Keyword	libname
+Identifier	zork
+Quoted	\'/data/zork\'
+Keyword	data
+Identifier	work
+Identifier	zork
+Keyword	set
+Identifier	zork
+Identifier	input
+Keyword	length
+Identifier	name
+Identifier	$
+Keyword	if
+Identifier	count
+Keyword	then
+Identifier	label
+Quoted	\"zork text\"
+Keyword	run
+Keyword	proc
+Identifier	print
+Keyword	data
+Identifier	work
+Identifier	zork
+Keyword	var
+Identifier	name
+Identifier	count
+Keyword	run
+Identifier	report
+Identifier	table

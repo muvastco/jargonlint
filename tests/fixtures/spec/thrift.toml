@@ -1,0 +1,30 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.thrift"
+words = """
+1 zork comment
+1 comment comment
+2 struct none
+2 Zork name
+2 Type name
+3 string name
+3 zork name
+3 field name
+6 service none
+6 Zork name
+6 Service name
+7 Zork name
+7 Type name
+7 zork name
+7 func name
+7 string name
+7 zork name
+7 param name
+10 const name
+10 string name
+10 ZORK name
+10 CONST name
+10 zork quoted
+10 text quoted
+"""

@@ -1,0 +1,39 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.cypher"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 zork comment
+2 block comment
+2 comment comment
+3 MATCH none
+3 zork name
+3 Zork name
+3 name name
+3 zork quoted
+3 text quoted
+3 OWNS name
+3 item name
+3 Item name
+4 WHERE none
+4 zork name
+4 count name
+4 limit none
+5 RETURN none
+5 zork name
+5 name name
+5 AS none
+5 label name
+5 count name
+5 item name
+5 AS none
+5 total name
+6 ORDER none
+6 BY none
+6 total name
+6 DESC none
+7 LIMIT none
+"""

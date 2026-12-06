@@ -1,0 +1,22 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.rq"
+words = """
+1 zork comment
+1 query comment
+2 PREFIX none
+2 ex name
+2 http quoted
+2 example quoted
+2 org quoted
+3 SELECT none
+3 zork name
+3 WHERE none
+4 zork name
+4 ex name
+4 zork name
+4 name name
+4 zork quoted
+4 text quoted
+"""

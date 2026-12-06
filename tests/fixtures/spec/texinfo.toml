@@ -1,0 +1,32 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.texi"
+words = """
+1 nput text
+1 texinfo text
+2 c comment
+2 zork comment
+2 comment comment
+3 setfilename none
+3 a none
+3 info none
+4 chapter none
+4 Zork text
+4 Chapter text
+5 The text
+5 zork text
+5 text text
+5 has text
+5 code none
+5 zork none
+5 code none
+5 in text
+5 it text
+6 example none
+7 code none
+7 flag none
+8 end none
+8 example none
+9 bye none
+"""

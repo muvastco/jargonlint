@@ -1,0 +1,6 @@
+Comment	# zork host
+Host	Host zork
+Parameter	  HostName
+Identifier	\"zork.example.com\"
+Parameter	  User
+Identifier	zork_user

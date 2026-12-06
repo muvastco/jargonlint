@@ -1,0 +1,11 @@
+Identifier	 Zork exposing (zorkFn)
+Keyword	exposing
+Comment	-- zork comment
+Keyword	 =\n    { zorkField : String }
+Identifier	zorkField
+Keyword	zorkFn : String -> String
+Identifier	zorkFn
+Identifier	zorkFn
+Keyword	 param 
+Identifier	param
+Quoted	\"zork text\"

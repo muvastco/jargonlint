@@ -1,14 +1,28 @@
-use crate::infra::threads;
-use crate::models::{
-    AppError, Builtin, Config, FileHits, FileList, FilePath, FileWalk, Format, GradeRules, Input,
-    Lint, LintRequest, LintResponse, Log, Overrides, Report, Str, SyntaxParser,
+use crate::domain::{Lint, Parsing};
+use crate::infra::{
+    ConfigCheck, Deserialization, FileList, LintResponse, Log, Memo, Parallelism, Report,
 };
-use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo};
+use crate::models::{
+    AppError, Builtin, Config, FileHits, FilePath, Format, GradeRules, Input, Lexer, LintRequest,
+    Overrides, Str, Traversal,
+};
+use crate::repos::{ConsoleRepo, FileRepo, ParserRepo, SettingsRepo, SyllableRepo};
+use crate::services::ParseService;
 
 #[derive(Debug)]
 pub struct LintService;
 
 impl LintService {
+    pub fn check<'lint>(
+        lint: &'lint Lint,
+        lexers: &Memo<Lexer>,
+        path: FilePath,
+        text: &str,
+    ) -> AppError<FileHits<'lint>> {
+        let spans = ParseService::spans(lexers, &path, text, &lint.rules.syntax)?;
+        Ok(lint.check(path, text, &spans))
+    }
+
     pub(crate) fn lint(request: LintRequest) -> LintResponse {
         let builtin = match SettingsRepo::builtin() {
             Ok(builtin) => builtin,
@@ -89,7 +103,7 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
         None
     } else {
         Some(GradeRules {
-            include: FileWalk::new(&rules.files, &readability.include, &[])?,
+            include: Traversal::new(&rules.files, &readability.include, &[])?,
             max_file_bytes: readability.max_file_bytes,
             max_grade: readability.max_grade,
             max_negative_words: readability.max_negative_words,
@@ -103,7 +117,6 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
         skip_words_shorter_than: config.words.skip_shorter_than,
         skip_words_longer_than: config.words.skip_longer_than,
         grade_rules,
-        parsers: SyntaxParser::default(),
         rules,
         cut_quotes_longer_than: config.output.cut_quotes_longer_than,
         symbols: config.symbols.allowed.into_iter().collect(),
@@ -122,9 +135,9 @@ fn config(input: &mut Input, overrides: Overrides, builtin: &Builtin) -> AppErro
         Some(path) => FileRepo::read(FilePath(path))?,
         None => FileRepo::read_or_empty(FilePath::from(builtin.files.config.as_ref()))?,
     };
-    let (mut config, _) = Config::layered(SettingsRepo::defaults(), user)?;
+    let (mut config, _) = Deserialization::layered(SettingsRepo::defaults(), user)?;
     apply(&mut config, overrides);
-    config.check()?;
+    ConfigCheck::run(&config)?;
     config.files.exclude.append(&mut input.ignore_patterns);
     Ok(config)
 }
@@ -176,9 +189,10 @@ fn run(
             input
                 .stdin_filename
                 .map_or_else(|| FilePath::from(file_rules.stdin.as_ref()), FilePath),
+            file_rules.byte_order_mark,
         )?;
         let lint = build(config)?;
-        let found = lint.check(source.path, &source.text);
+        let found = LintService::check(&lint, &Memo::default(), source.path, &source.text)?;
         if !found.hits.is_empty() {
             files.push(found);
         }
@@ -186,10 +200,20 @@ fn run(
     }
     let paths = walk(input, &config)?;
     let failed = config.rules.exit_failed;
+    let bom = config.rules.files.byte_order_mark;
     let lint = build(config)?;
-    lint.parsers.fetch_all(&paths, &lint.rules.syntax);
-    let checked = threads::map(paths, |path| {
-        FileRepo::read(path).map(|source| lint.check(source.path, &source.text))
+    let lexers = Memo::default();
+    ParserRepo::fetch_all(
+        &lexers,
+        paths
+            .iter()
+            .filter_map(|path| Parsing::language(path, <&str>::default(), &lint.rules.syntax))
+            .collect(),
+        &lint.rules.syntax,
+    )?;
+    let checked = Parallelism::map(paths, |path| {
+        let source = FileRepo::read_text(path, bom)?;
+        LintService::check(&lint, &lexers, source.path, &source.text)
     });
     let mut broken = false;
     for found in checked {
@@ -222,7 +246,7 @@ pub(crate) fn walk(input: Input, config: &Config) -> AppError<Vec<FilePath>> {
     } else {
         input.paths.into_iter().map(FilePath).collect()
     };
-    let exclude = FileWalk::new(file_rules, &[], &config.files.exclude)?;
-    let include = FileWalk::new(file_rules, &config.files.include, &[])?;
+    let exclude = Traversal::new(file_rules, &[], &config.files.exclude)?;
+    let include = Traversal::new(file_rules, &config.files.include, &[])?;
     FileRepo::walk(exclude, &include, file_rules, &config.files, &roots)
 }

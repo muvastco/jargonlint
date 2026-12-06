@@ -1,0 +1,23 @@
+Comment	; zork line comment
+Comment	/*\nzork block comment\n*/
+Identifier	AutoHotkey
+Identifier	v2
+Identifier	zorkCount
+Keyword	global
+Identifier	zorkCount
+Identifier	zorkCount
+Keyword	MsgBox
+Quoted	\"zork text \"
+Identifier	zorkCount
+Keyword	Send
+Quoted	\'zork keys\'
+Identifier	ZorkTotal
+Identifier	items
+Keyword	for
+Identifier	item
+Keyword	in
+Identifier	items
+Identifier	total
+Identifier	item
+Keyword	return
+Identifier	total

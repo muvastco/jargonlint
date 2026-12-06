@@ -1,0 +1,23 @@
+Comment	(; zork block\n   comment (; nested ;) ;)
+Keyword	module
+Comment	;; zork line comment
+Keyword	import
+Quoted	\"zork\"
+Quoted	\"log\"
+Keyword	func
+Identifier	log
+Keyword	param
+Keyword	i32
+Keyword	memory
+Keyword	data
+Quoted	\"zork text\"
+Keyword	func
+Identifier	zork
+Keyword	export
+Quoted	\"zork\"
+Keyword	param
+Identifier	count
+Keyword	i32
+Keyword	result
+Keyword	i32
+Identifier	count

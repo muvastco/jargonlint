@@ -1,0 +1,27 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.tla"
+words = """
+1 MODULE none
+1 Zork name
+2 EXTENDS none
+2 Naturals name
+3 zork comment
+3 comment comment
+4 VARIABLE none
+4 zork name
+4 var name
+5 Zork none
+5 Op none
+5 zork name
+5 arg name
+5 zork name
+5 arg name
+6 Init none
+6 zork name
+6 var name
+7 Msg none
+7 zork quoted
+7 text quoted
+"""

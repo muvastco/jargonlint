@@ -1,0 +1,18 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.nsi"
+words = """
+1 zork comment
+1 comment comment
+2 Name name
+2 The quoted
+2 zork quoted
+2 installer quoted
+3 Detail name
+3 Print name
+3 Zork quoted
+3 is quoted
+3 ZORK none
+3 ready quoted
+"""

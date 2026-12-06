@@ -1,0 +1,4 @@
+Comment	; zork line comment
+Comment	(zork paren comment)
+Identifier	Zork
+Identifier	ready

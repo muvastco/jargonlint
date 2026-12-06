@@ -1,0 +1,110 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.gd"
+words = """
+1 zork comment
+1 comment comment
+2 extends name
+2 Node name
+"""
+
+[[fixture]]
+path = "a.mojo"
+words = """
+1 zork comment
+1 comment comment
+2 fn name
+2 zork name
+2 String name
+3 return none
+3 zork quoted
+3 text quoted
+"""
+
+[[fixture]]
+path = "a.py"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Zork name
+2 Type name
+3 zork name
+3 field name
+3 int name
+5 def none
+5 zork name
+5 fn name
+5 self name
+5 zork name
+5 param name
+6 zork name
+6 value name
+6 zork quoted
+6 text quoted
+7 return none
+7 zork quoted
+7 key quoted
+7 zork name
+7 value name
+7 p quoted
+7 zork name
+7 param name
+"""
+
+[[fixture]]
+path = "a.pyi"
+words = """
+1 zork comment
+1 comment comment
+2 def none
+2 zork name
+2 int name
+"""
+
+[[fixture]]
+path = "a.rpy"
+words = """
+1 zork comment
+1 comment comment
+2 label name
+2 start name
+"""
+
+[[fixture]]
+path = "a.sagews"
+words = """
+1 zork comment
+1 comment comment
+2 x name
+"""
+
+[[fixture]]
+path = "a.spec"
+words = """
+1 zork comment
+1 comment comment
+2 a name
+2 Analysis name
+2 zork quoted
+2 py quoted
+2 pathex name
+"""
+
+[[fixture]]
+path = "a.vy"
+words = """
+1 zork comment
+1 comment comment
+2 x name
+2 uint name
+"""
+
+[[fixture]]
+path = "a.xsh"
+words = """
+1 zork comment
+1 comment comment
+2 x name
+"""

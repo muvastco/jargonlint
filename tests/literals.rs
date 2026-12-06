@@ -1,12 +1,16 @@
+mod source;
+
 use core::fmt::Write as _;
 use core::mem;
 use core::str::FromStr as _;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use googletest::prelude::*;
 use jargonlint::{Str, StrBuf};
 use proc_macro2::{Delimiter, TokenStream, TokenTree};
+
+use source::rust_files;
 
 const LABELS: [&str; 12] = [
     "about",
@@ -38,19 +42,6 @@ fn literals(path: &str, source: &str) -> Result<Vec<Str>> {
 
 fn punct_is(tree: Option<&TokenTree>, ch: char) -> bool {
     matches!(tree, Some(TokenTree::Punct(punct)) if punct.as_char() == ch)
-}
-
-fn rust_files(dir: &Path, files: &mut Vec<PathBuf>) -> Result<()> {
-    for entry in fs::read_dir(dir).or_fail()? {
-        let path = entry.or_fail()?.path();
-        if path.is_dir() {
-            rust_files(&path, files)?;
-        }
-        if path.extension().is_some_and(|ext| ext == "rs") {
-            files.push(path);
-        }
-    }
-    Ok(())
 }
 
 fn scan(

@@ -1,0 +1,24 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.jq"
+words = """
+1 zork comment
+1 comment comment
+2 def none
+2 zork name
+2 function name
+2 zork name
+2 param name
+2 zork name
+2 param name
+2 zork name
+2 field name
+3 as none
+3 zork name
+3 local name
+4 zork name
+4 key name
+4 zork quoted
+4 string quoted
+"""

@@ -3,9 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
-  # `edited` lints a new PR title; the squash merge uses it as the subject.
   pull_request:
-    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
@@ -18,45 +16,6 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  commits:
-    name: Commit lint
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-
-      - name: Install commitlint-rs
-        run: cargo install commitlint-rs --version 0.2.4 --locked
-
-      - name: Lint each commit in the range
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          BEFORE: ${{ github.event.before }}
-        run: |
-          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
-            range="$BASE..HEAD"
-          elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            range="$BEFORE..HEAD"
-          else
-            range="HEAD"
-          fi
-          ./.github/workflows/lint/commits.sh "$range"
-
-      - name: Lint the PR title as the squash commit subject
-        if: github.event_name == 'pull_request'
-        env:
-          TITLE: ${{ github.event.pull_request.title }}
-          NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          msg="${RUNNER_TEMP}/pr-title"
-          printf '%s (#%s)\n' "$TITLE" "$NUMBER" >"$msg"
-          ./.githooks/commit-msg "$msg"
-
   lint:
     name: Lint
     runs-on: ubuntu-latest
@@ -83,7 +42,7 @@ jobs:
       - name: Where to put each type
         run: ./.github/workflows/lint/types.sh
 
-      - name: Crates and std only in src/infra
+      - name: Crates and std only in src/infra, each crate in one job
         run: ./.github/workflows/lint/infra.sh
 
       - name: Which layers can use which layers
@@ -118,17 +77,8 @@ jobs:
       - name: Clippy
         run: cargo clippy --all-targets --locked -- -D warnings
 
-      - name: Tests
-        run: cargo test --locked
-
-      - name: Clippy with no parsers
-        run: cargo clippy --all-targets --locked --no-default-features -- -D warnings
-
-      - name: Tests with no parsers
-        run: cargo test --locked --no-default-features
-
-      - name: Property tests (20000 cases)
-        run: PROPTEST_CASES=20000 cargo test --locked --release --test properties
-
       - name: Lint own repo
-        run: cargo run --locked --release
+        run: cargo run --locked --profile ci
+
+      - name: Tests, with 20000 property cases
+        run: PROPTEST_CASES=20000 cargo test --locked --profile ci

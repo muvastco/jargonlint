@@ -8,8 +8,15 @@ use std::process::{Command, Output, Stdio};
 use googletest::prelude::*;
 use jargonlint::{Str, StrBuf};
 
+const ADDED: &str = "[words]\nallowed = [\"word\"]\n[rules.syntax.files]\ndemo = \"demo\"\n[rules.syntax.parsers.demo]\ntokens = { Code = \"none\", Comment = \"comment\", Name = \"name\" }\nidentifier = \"Name\"\nkeyword = \"Code\"\nkeywords = [\"hidden\"]\nregions = [{ open = '#[^\\n]*', token = \"Comment\" }]\n";
+const BAD_REGEX: &str = "[rules.syntax.parsers.rust]\nword = '('\n";
+const BAD_TOKEN: &str = "[rules.syntax.parsers.rust]\nidentifier = \"Nope\"\n";
 const CONFIG: &str = "[words]\nallowed = [\"word\"]\n[files]\ninclude = [\"**/*.md\"]\n";
+const KIND: &str =
+    "[words]\nallowed = [\"word\"]\n[rules.syntax.parsers.rust.tokens]\nKeyword = \"name\"\n";
 const LONG: &str = "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"allowed\", \"used\", \"unknown\"]\n";
+const MISSING: &str = "[rules.syntax.files]\nrs = \"nope\"\n";
+const NO_DEFAULT: &str = "[rules.syntax]\ndefault = \"md2\"\n";
 const RARE: &str = "# keep\n[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"rare\", \"unused\"]\n";
 const SYLLABLES: &str = "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"syllable\", \"unused\", \"used\"]\n";
 
@@ -182,6 +189,72 @@ fn skip_bytes_skip_short_and_long_files() -> Result<()> {
             contains_substring("/mid.md"),
             not(contains_substring("short.md")),
             not(contains_substring("long.md"))
+        )
+    )
+}
+
+#[gtest]
+fn utf16_with_a_byte_order_mark_is_read() -> Result<()> {
+    let dir = folder("utf16", CONFIG)?;
+    let text = "\u{feff}unknown\n";
+    let little: Vec<u8> = text.encode_utf16().flat_map(u16::to_le_bytes).collect();
+    let big: Vec<u8> = text.encode_utf16().flat_map(u16::to_be_bytes).collect();
+    fs::write(dir.join("little.md"), little).or_fail()?;
+    fs::write(dir.join("big.md"), big).or_fail()?;
+    let output = lint_folder(&dir)?;
+    let stdout = Str::from_utf8(output.stdout).or_fail()?;
+    verify_that!(
+        (output.status.code(), stdout.as_ref()),
+        (
+            eq(Some(1)),
+            all!(
+                contains_substring("/little.md\n  1:1  error  unknown word"),
+                contains_substring("/big.md\n  1:1  error  unknown word")
+            )
+        )
+    )
+}
+
+#[gtest]
+fn utf16_stdin_with_a_byte_order_mark_is_read() -> Result<()> {
+    let dir = folder("utf16-stdin", CONFIG)?;
+    let text: Vec<u8> = "\u{feff}unknown\n"
+        .encode_utf16()
+        .flat_map(u16::to_le_bytes)
+        .collect();
+    let output = run(&dir, &["--stdin"], &text)?;
+    let stdout = Str::from_utf8(output.stdout).or_fail()?;
+    verify_that!(
+        (output.status.code(), stdout.as_ref()),
+        (eq(Some(1)), contains_substring("unknown word \"unknown\""))
+    )
+}
+
+#[gtest]
+fn utf16_without_a_byte_order_mark_or_whole_units_fails() -> Result<()> {
+    let dir = folder("utf16-broken", CONFIG)?;
+    let units =
+        |text: &[u16]| -> Vec<u8> { text.iter().flat_map(|unit| unit.to_le_bytes()).collect() };
+    let plain: Vec<u16> = "caf\u{e9}\n".encode_utf16().collect();
+    let mut odd = units(&[0xfeff, 0x61]);
+    odd.push(0x62);
+    fs::write(dir.join("nomark.md"), units(&plain)).or_fail()?;
+    fs::write(dir.join("odd.md"), odd).or_fail()?;
+    fs::write(dir.join("lone.md"), units(&[0xfeff, 0xd800, 0x61])).or_fail()?;
+    fs::write(dir.join("good.md"), "unknown\n").or_fail()?;
+    let output = lint_folder(&dir)?;
+    let stdout = Str::from_utf8(output.stdout).or_fail()?;
+    let stderr = Str::from_utf8(output.stderr).or_fail()?;
+    verify_that!(
+        (output.status.code(), stdout.as_ref(), stderr.as_ref()),
+        (
+            eq(Some(2)),
+            contains_substring("/good.md"),
+            all!(
+                contains_substring("nomark.md"),
+                contains_substring("odd.md"),
+                contains_substring("lone.md")
+            )
         )
     )
 }
@@ -459,7 +532,6 @@ fn prune_has_base_drops_words_with_an_allowed_base() -> Result<()> {
     )
 }
 
-#[cfg(feature = "lang-rust")]
 #[gtest]
 fn prune_uses_marks_names_and_text() -> Result<()> {
     let dir = folder(
@@ -482,7 +554,6 @@ fn prune_uses_marks_names_and_text() -> Result<()> {
     )
 }
 
-#[cfg(feature = "lang-rust")]
 #[gtest]
 fn prune_only_text_keeps_words_used_as_names() -> Result<()> {
     let dir = folder(
@@ -623,4 +694,73 @@ fn list_files_prints_matches_and_lints_none() -> Result<()> {
         Str::from_utf8(output.stdout).or_fail()?.as_ref(),
         eq(expected.take().as_ref())
     )
+}
+
+#[gtest]
+fn parser_override_remaps_a_token_kind() -> Result<()> {
+    let args = ["--stdin", "--stdin-filename", "a.rs"];
+    let plain = folder("parser-plain", CONFIG)?;
+    verify_that!(
+        run(&plain, &args, b"return word\n")?.status.code(),
+        some(eq(0))
+    )?;
+    let remapped = folder("parser-kind", KIND)?;
+    let output = run(&remapped, &args, b"return word\n")?;
+    verify_that!(output.status.code(), some(eq(1)))?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        contains_substring("return")
+    )
+}
+
+#[gtest]
+fn parser_added_in_config_lints_its_files() -> Result<()> {
+    let dir = folder("parser-added", ADDED)?;
+    let text = b"hidden word # word\n";
+    let plain = run(&dir, &["--stdin", "--stdin-filename", "a.txt"], text)?;
+    verify_that!(plain.status.code(), some(eq(1)))?;
+    let parsed = run(&dir, &["--stdin", "--stdin-filename", "a.demo"], text)?;
+    verify_that!(parsed.status.code(), some(eq(0)))?;
+    let hit = run(
+        &dir,
+        &["--stdin", "--stdin-filename", "a.demo"],
+        b"word # unknown\n",
+    )?;
+    verify_that!(hit.status.code(), some(eq(1)))
+}
+
+#[gtest]
+fn broken_parser_config_exits_two_and_names_it() -> Result<()> {
+    let args = ["--stdin", "--stdin-filename", "a.rs"];
+    for (case, config, named) in [
+        ("parser-regex", BAD_REGEX, "the rust parser"),
+        ("parser-token", BAD_TOKEN, "Nope"),
+        ("parser-missing", MISSING, "nope"),
+        ("parser-default", NO_DEFAULT, "rules.syntax.default"),
+    ] {
+        let dir = folder(case, config)?;
+        let output = run(&dir, &args, b"word\n")?;
+        verify_that!(output.status.code(), some(eq(2)))?;
+        verify_that!(
+            Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+            contains_substring(named)
+        )?;
+    }
+    Ok(())
+}
+
+#[gtest]
+fn deep_nesting_does_not_crash() -> Result<()> {
+    let dir = folder("deep-nesting", CONFIG)?;
+    let mut text = StrBuf::new();
+    text.push_str("x = `");
+    for _level in 0..20_000 {
+        text.push_str("${`");
+    }
+    let output = run(
+        &dir,
+        &["--stdin", "--stdin-filename", "a.js"],
+        text.as_str().as_bytes(),
+    )?;
+    verify_that!(output.status.code(), some(eq(0)))
 }

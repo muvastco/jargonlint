@@ -1,0 +1,14 @@
+Comment	// zork line comment
+Comment	/* zork block comment */
+Keyword	object
+Quoted	\"zork string\"
+Keyword	code
+Keyword	function
+Identifier	zork
+Identifier	a
+Identifier	b
+Identifier	b
+Keyword	add
+Identifier	a
+Keyword	sstore
+Identifier	zork

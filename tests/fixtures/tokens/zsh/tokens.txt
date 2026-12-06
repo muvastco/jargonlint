@@ -1,0 +1,12 @@
+Comment	# zork comment
+Quoted	zork_func
+Quoted	local
+Quoted	zork_local
+Quoted	\"zork text\"
+Quoted	echo
+Quoted	\"$zork_local\"
+Quoted	\"$1\"
+Quoted	zork_var
+Quoted	\'zork text\'
+Quoted	zork_func
+Quoted	\"$zork_var\"

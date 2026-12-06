@@ -1,0 +1,21 @@
+Comment	# zork line comment
+Keyword	def
+Identifier	zork
+Identifier	count
+Identifier	int
+Keyword	let
+Identifier	zork_total
+Keyword	let
+Identifier	message
+Identifier	zork_total
+Quoted	$\"zork text (
+Quoted	)\"
+Keyword	if
+Identifier	print
+Identifier	ls
+Keyword	where
+Identifier	size
+Identifier	kb
+Keyword	each
+Identifier	row
+Quoted	r#\'zork raw text\'#

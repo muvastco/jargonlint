@@ -1,0 +1,16 @@
+Comment	# Translator zork comment.
+Keyword	#: src/main.rs:12
+Keyword	#, rust-format
+Keyword	msgid
+Quoted	\"Open the zork file %s now\"
+Inline	%s
+Keyword	msgstr
+Quoted	\"Ouvrir le fichier zork %s maintenant\"
+Inline	%s
+Keyword	msgid
+Quoted	\"\"
+Quoted	\"Two zork lines\\n\"
+Inline	\\n
+Quoted	\"of text\"
+Keyword	msgstr
+Quoted	\"\"

@@ -1,0 +1,35 @@
+oracle = "arborium"
+
+[[fixture]]
+path = ".zprofile"
+words = """
+1 zork comment
+1 comment comment
+2 export quoted
+2 ZORK quoted
+"""
+
+[[fixture]]
+path = "a.zsh"
+words = """
+1 zork comment
+1 comment comment
+2 zork quoted
+2 func quoted
+3 local quoted
+3 zork quoted
+3 local quoted
+3 zork quoted
+3 text quoted
+4 echo quoted
+4 zork quoted
+4 local quoted
+6 zork quoted
+6 var quoted
+6 zork quoted
+6 text quoted
+7 zork quoted
+7 func quoted
+7 zork quoted
+7 var quoted
+"""

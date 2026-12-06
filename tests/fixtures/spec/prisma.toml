@@ -1,0 +1,18 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "schema.prisma"
+words = """
+1 zork comment
+1 comment comment
+2 model none
+2 Zork name
+3 id name
+3 Int none
+3 id none
+4 title name
+4 String none
+4 default none
+4 zork quoted
+4 text quoted
+"""

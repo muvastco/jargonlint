@@ -1,0 +1,10 @@
+# Translator zork comment.
+#: src/main.rs:12
+#, rust-format
+msgid "Open the zork file %s now"
+msgstr "Ouvrir le fichier zork %s maintenant"
+
+msgid ""
+"Two zork lines\n"
+"of text"
+msgstr ""

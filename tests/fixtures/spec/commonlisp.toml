@@ -1,0 +1,91 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.asd"
+words = """
+1 zork comment
+1 comment comment
+2 defsystem name
+2 zork quoted
+"""
+
+[[fixture]]
+path = "a.l"
+words = """
+1 zork comment
+1 comment comment
+2 defun none
+2 zork name
+2 zork quoted
+2 text quoted
+"""
+
+[[fixture]]
+path = "a.lisp"
+words = """
+1 zork comment
+1 comment comment
+2 defun none
+2 zork name
+2 fn name
+2 zork name
+2 param name
+3 let name
+3 zork name
+3 local name
+3 zork quoted
+3 text quoted
+4 list name
+4 zork name
+4 local name
+4 zork name
+4 param name
+5 defstruct name
+5 zork name
+5 type name
+5 zork name
+5 field name
+"""
+
+[[fixture]]
+path = "a.nl"
+words = """
+1 zork comment
+1 comment comment
+2 define name
+2 zork name
+2 x name
+2 println name
+2 zork quoted
+2 text quoted
+"""
+
+[[fixture]]
+path = "a.pddl"
+words = """
+1 zork comment
+1 comment comment
+2 define name
+2 domain name
+2 zork name
+"""
+
+[[fixture]]
+path = "a.sch"
+words = """
+1 kicad name
+1 sch name
+1 version name
+2 title name
+2 zork quoted
+2 text quoted
+"""
+
+[[fixture]]
+path = "a.smt2"
+words = """
+1 zork comment
+1 comment comment
+2 check name
+2 sat name
+"""

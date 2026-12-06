@@ -1,0 +1,21 @@
+Comment	{* zork comment *}
+Identifier	title
+Quoted	=\"zork title\"
+Identifier	h1
+Identifier	$zorkTitle
+Identifier	h1
+Keyword	foreach
+Identifier	$zorkItems
+Keyword	as
+Identifier	$zorkItem
+Identifier	p
+Text	Some
+Text	zork
+Text	text
+Identifier	$zorkItem
+Identifier	name
+Identifier	p
+Keyword	foreach
+Keyword	include
+Identifier	file
+Quoted	=\"zork.tpl\"

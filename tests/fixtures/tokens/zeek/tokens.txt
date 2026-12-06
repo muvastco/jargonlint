@@ -1,0 +1,8 @@
+Comment	# zork line comment
+Keyword	event
+Identifier	zork_init
+Identifier	zork
+Keyword	count
+Keyword	print
+Quoted	\"zork string\"
+Identifier	zork

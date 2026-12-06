@@ -1,0 +1,8 @@
+Comment	// zork comment
+Keyword	digraph
+Identifier	zork_graph
+Identifier	zork_a
+Identifier	label
+Quoted	\"zork text\"
+Identifier	zork_a
+Identifier	zork_b

@@ -1,0 +1,87 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "Gemfile"
+words = """
+1 zork comment
+1 comment comment
+2 gem name
+2 zork quoted
+"""
+
+[[fixture]]
+path = "a.cr"
+words = """
+1 zork comment
+1 comment comment
+2 puts name
+"""
+
+[[fixture]]
+path = "a.pluginspec"
+words = """
+1 zork comment
+1 comment comment
+2 Jenkins name
+2 Plugin name
+2 Specification name
+2 new name
+2 do none
+2 zork name
+3 zork name
+3 name name
+3 zork quoted
+3 text quoted
+4 end none
+"""
+
+[[fixture]]
+path = "a.rb"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Zork name
+2 Type name
+3 attr name
+3 reader name
+3 zork quoted
+3 field quoted
+5 def none
+5 zork name
+5 fn name
+5 zork name
+5 param name
+6 zork name
+6 value name
+6 zork quoted
+6 text quoted
+7 zork quoted
+7 key quoted
+7 zork name
+7 value name
+7 other quoted
+7 zork name
+7 param name
+8 end none
+9 end none
+"""
+
+[[fixture]]
+path = "a.spec"
+words = """
+1 require name
+1 zork quoted
+2 zork comment
+2 comment comment
+3 describe name
+3 Zork name
+3 do none
+4 it name
+4 has quoted
+4 zork quoted
+4 text quoted
+4 do none
+5 end none
+6 end none
+"""

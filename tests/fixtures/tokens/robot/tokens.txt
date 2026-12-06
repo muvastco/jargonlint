@@ -1,0 +1,5 @@
+Keyword	*** Test Cases ***
+Text	Zork test
+Comment	    # zork comment
+Text	Log    zork text    ${zork}
+Identifier	${zork}

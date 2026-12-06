@@ -1,0 +1,9 @@
+Comment	// zork line comment
+Comment	/* zork /* nested */ block comment */
+Keyword	shared
+Keyword	void
+Identifier	zork
+Identifier	print
+Quoted	\"zork string\"
+Identifier	print
+Quoted	\"\"\"zork block\"\"\"

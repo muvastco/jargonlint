@@ -1,0 +1,20 @@
+Keyword	package
+Identifier	main
+Comment	// zork comment
+Identifier	Zork_Type
+Keyword	struct
+Identifier	zork_field
+Identifier	int
+Identifier	zork_fn
+Keyword	proc
+Identifier	zork_param
+Identifier	int
+Identifier	Zork_Type
+Identifier	zork_value
+Quoted	\"zork text\"
+Identifier	_
+Identifier	zork_value
+Keyword	return
+Identifier	Zork_Type
+Identifier	zork_field
+Identifier	zork_param

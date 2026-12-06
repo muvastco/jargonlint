@@ -1,0 +1,45 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.bsl"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 Если none
+2 Сервер none
+2 Тогда none
+4 Процедура none
+4 Zork name
+4 Знач none
+4 Количество name
+4 Экспорт none
+5 Текст name
+5 zork quoted
+5 text quoted
+5 quoted quoted
+5 more quoted
+6 Для none
+6 Каждого none
+6 Строка name
+6 Из none
+6 Количество name
+6 Цикл none
+7 Если none
+7 Строка name
+7 Неопределено none
+7 Тогда none
+8 Продолжить none
+9 Конец none
+9 Если none
+10 Zork name
+10 Total name
+10 Zork name
+10 Total name
+11 Конец none
+11 Цикла none
+12 Конец none
+12 Процедуры none
+14 Конец none
+14 Если none
+"""

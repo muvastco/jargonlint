@@ -1,0 +1,20 @@
+Comment	{{!-- zork long comment --}}
+Comment	{{! zork comment }}
+Identifier	class
+Quoted	=\"zork-class\"
+Identifier	div
+Keyword	each
+Identifier	zorkItems
+Keyword	as
+Identifier	zorkItem
+Identifier	p
+Text	Some
+Text	zork
+Text	text
+Identifier	zorkItem
+Identifier	name
+Identifier	p
+Keyword	each
+Identifier	t
+Quoted	\"zork string\"
+Identifier	div

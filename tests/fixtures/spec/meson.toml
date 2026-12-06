@@ -1,0 +1,47 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.meson"
+words = """
+1 zork comment
+1 comment comment
+2 project name
+2 zork quoted
+2 proj quoted
+2 c quoted
+3 zork name
+3 value name
+3 zork quoted
+3 text quoted
+4 zork name
+4 exe name
+4 executable name
+4 zork quoted
+4 exe quoted
+4 main quoted
+4 c quoted
+4 dependencies name
+5 message name
+5 zork name
+5 value name
+"""
+
+[[fixture]]
+path = "meson.build"
+words = """
+1 zork comment
+1 comment comment
+2 project name
+2 zork quoted
+"""
+
+[[fixture]]
+path = "meson.options"
+words = """
+1 zork comment
+1 comment comment
+2 option name
+2 zork quoted
+2 type name
+2 boolean quoted
+"""

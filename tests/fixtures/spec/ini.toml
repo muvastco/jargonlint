@@ -1,0 +1,61 @@
+oracle = "arborium"
+
+[[fixture]]
+path = ".editorconfig"
+words = """
+1 zork comment
+1 comment comment
+3 indent name
+3 style name
+3 space name
+"""
+
+[[fixture]]
+path = "a.frm"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+3 title name
+3 zork name
+3 text name
+"""
+
+[[fixture]]
+path = "a.hosts"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+3 name name
+3 zork name
+3 text name
+"""
+
+[[fixture]]
+path = "a.ini"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 section name
+3 zork name
+3 key name
+3 zork name
+3 value name
+4 zork name
+4 text name
+4 zork name
+4 string name
+"""
+
+[[fixture]]
+path = "a.pro"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+3 title name
+3 zork name
+3 text name
+"""

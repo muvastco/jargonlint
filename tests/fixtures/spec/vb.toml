@@ -1,0 +1,98 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.bas"
+words = """
+1 REM comment
+1 zork comment
+1 remark comment
+2 PRINT name
+2 zork quoted
+2 string quoted
+3 zork comment
+3 line comment
+3 comment comment
+4 Dim none
+4 zork name
+4 As none
+4 Integer name
+"""
+
+[[fixture]]
+path = "a.frm"
+words = """
+1 VERSION name
+2 Begin name
+2 VB name
+2 Form name
+2 Zork name
+3 End none
+4 Attribute name
+4 VB name
+4 Name name
+4 Zork quoted
+5 zork comment
+5 comment comment
+"""
+
+[[fixture]]
+path = "a.vb"
+words = """
+1 zork comment
+1 comment comment
+2 Class none
+2 Zork name
+2 Type name
+3 Public none
+3 zork name
+3 Field name
+3 As none
+3 String name
+4 Function none
+4 Zork name
+4 Func name
+4 zork name
+4 Param name
+4 As none
+4 Integer name
+4 As none
+4 String name
+5 Dim none
+5 zork name
+5 Local name
+5 As none
+5 String name
+5 zork quoted
+5 text quoted
+6 Return none
+6 zork name
+6 Local name
+7 End none
+7 Function none
+8 End none
+8 Class none
+"""
+
+[[fixture]]
+path = "a.vba"
+words = """
+1 zork comment
+1 comment comment
+2 Sub none
+2 Zork name
+3 Msg name
+3 Box name
+3 zork quoted
+3 text quoted
+4 End none
+4 Sub none
+"""
+
+[[fixture]]
+path = "a.vbs"
+words = """
+1 zork comment
+1 comment comment
+2 Dim none
+2 x name
+"""

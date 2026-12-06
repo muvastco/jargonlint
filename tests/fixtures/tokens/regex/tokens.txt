@@ -1,0 +1,7 @@
+Identifier	zork
+Name	[a-z]
+Keyword	\\d
+Keyword	{2,3}
+Keyword	(?:
+Identifier	foo
+Identifier	bar

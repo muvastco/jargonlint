@@ -1,0 +1,15 @@
+Comment	// zork comment
+Keyword	package
+Identifier	example
+Identifier	zork
+Keyword	interface
+Identifier	zork-iface
+Keyword	record
+Identifier	zork-type
+Identifier	zork-field
+Identifier	string
+Identifier	zork-func
+Keyword	func
+Identifier	zork-param
+Identifier	string
+Identifier	zork-type

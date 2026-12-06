@@ -1,0 +1,12 @@
+Comment	# zork comment
+Identifier	zork_fn
+Keyword	function
+Identifier	zork_param
+Identifier	zork_value
+Quoted	\"zork text\"
+Identifier	list
+Identifier	zork_field
+Identifier	zork_param
+Identifier	other
+Identifier	zork_value
+Identifier	zork_fn

@@ -1,0 +1,27 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.l"
+words = """
+2 zork comment
+2 code comment
+2 comment comment
+5 zork quoted
+5 return none
+5 ZORK name
+5 zork comment
+5 action comment
+"""
+
+[[fixture]]
+path = "a.lex"
+words = """
+2 zork comment
+2 code comment
+2 comment comment
+5 zork quoted
+5 return none
+5 ZORK name
+5 zork comment
+5 action comment
+"""

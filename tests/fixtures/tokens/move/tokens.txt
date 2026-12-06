@@ -1,0 +1,15 @@
+Comment	// zork line comment
+Comment	/* zork block comment */
+Keyword	module
+Identifier	zork
+Keyword	public
+Keyword	fun
+Identifier	zork
+Identifier	value
+Keyword	u64
+Keyword	vector
+Keyword	u8
+Keyword	assert
+Identifier	value
+Identifier	b
+Quoted	\"zork string\"

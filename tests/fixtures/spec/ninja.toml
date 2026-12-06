@@ -1,0 +1,29 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.ninja"
+words = """
+1 zork comment
+1 comment comment
+2 flags name
+2 O quoted
+2 Wall quoted
+3 rule none
+3 zork name
+3 rule name
+4 command name
+4 cc quoted
+4 zork name
+4 flags name
+4 c quoted
+4 in name
+4 o quoted
+4 out name
+5 build none
+5 zork quoted
+5 o quoted
+5 zork name
+5 rule name
+5 zork quoted
+5 c quoted
+"""

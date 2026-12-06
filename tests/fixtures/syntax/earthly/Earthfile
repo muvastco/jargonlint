@@ -1,0 +1,5 @@
+# zork line comment
+VERSION 0.8
+FROM alpine
+zork:
+    RUN echo "zork string" 'zork single'

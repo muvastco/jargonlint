@@ -1,0 +1,12 @@
+Comment	// zork comment
+Keyword	module
+Keyword	example.org
+Keyword	/
+Keyword	app
+Keyword	go
+Keyword	1.22
+Keyword	require
+Keyword	example.org
+Keyword	/
+Keyword	lib
+Keyword	v1.0.0

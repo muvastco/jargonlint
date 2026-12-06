@@ -1,0 +1,26 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.textile"
+words = """
+1 zork comment
+1 comment comment
+2 h none
+2 Zork text
+2 heading text
+4 The text
+4 zork text
+4 text text
+4 has text
+4 zork none
+4 code none
+4 and text
+4 a text
+4 zork none
+4 link none
+4 https none
+4 zork none
+4 example none
+6 zork text
+6 item text
+"""

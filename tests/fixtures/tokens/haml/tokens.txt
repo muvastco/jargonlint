@@ -1,0 +1,8 @@
+Comment	-# zork comment\n
+ruby	 title: \"zork title\" 
+Text	The
+Text	zork
+Text	sleeps
+Inline	#{zork}
+ruby	 zork = \"zork string\" # zork code comment
+Comment	/ zork html comment\n

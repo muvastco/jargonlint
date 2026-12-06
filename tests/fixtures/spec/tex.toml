@@ -1,0 +1,81 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.cls"
+words = """
+1 eeds none
+1 Te none
+1 X none
+1 Format none
+1 La text
+1 Te text
+1 X text
+1 e text
+2 zork comment
+2 comment comment
+"""
+
+[[fixture]]
+path = "a.tex"
+words = """
+1 ocumentclass none
+1 article none
+2 sepackage none
+2 amsmath none
+3 zork comment
+3 comment comment
+3 here comment
+4 egin none
+4 document none
+5 ection none
+5 Plain text
+5 zork text
+5 title text
+6 Some text
+6 zork text
+6 text text
+6 with text
+6 mph none
+6 zork text
+6 words text
+6 and text
+6 math text
+6 x none
+6 here text
+7 See text
+7 ef none
+7 sec none
+7 intro none
+7 and text
+7 ite none
+7 knuth none
+8 egin none
+8 equation none
+9 a none
+9 b none
+9 c none
+10 nd none
+10 equation none
+11 The text
+11 end text
+11 of text
+11 zork text
+11 text text
+11 trailing comment
+11 zork comment
+11 note comment
+12 nd none
+12 document none
+"""
+
+[[fixture]]
+path = "a.toc"
+words = """
+1 ontentsline none
+1 section text
+1 umberline none
+1 Zork text
+1 text text
+2 zork comment
+2 comment comment
+"""

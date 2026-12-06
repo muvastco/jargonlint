@@ -1,0 +1,7 @@
+Comment	# zork comment
+Key	zork_key
+Quoted	 \"zork text\"
+Key	zork_map
+Key	zork_field
+Key	zork_list
+Identifier	zork_item

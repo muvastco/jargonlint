@@ -1,0 +1,25 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "COMMIT_EDITMSG"
+words = """
+1 Fix text
+1 the text
+1 zork text
+1 text text
+3 The text
+3 zork text
+3 body text
+3 is text
+3 prose text
+5 Signed none
+5 off none
+5 by none
+5 A none
+5 Person none
+5 a none
+5 example none
+5 org none
+6 zork comment
+6 comment comment
+"""

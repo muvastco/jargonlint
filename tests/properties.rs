@@ -1,9 +1,17 @@
-use core::fmt::Write as _;
+pub mod agreement;
+
+use core::fmt::{Display, Write as _};
+use core::time::Duration;
+use std::collections::BTreeSet;
+use std::fs;
+use std::sync::mpsc::{self, Sender};
+use std::thread;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Config, FilePath, FileWalk, GradeRules, Hit, Lint, Num, Problem, ReadingLevel, Rules,
-    RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo, SyntaxParser,
+    AppError, Config, ConfigCheck, Deserialization, FilePath, GradeRules, Hit, Lexer, Lint,
+    LintService, Memo, Num, ParseService, Parsing, Problem, ReadingLevel, Rules, RunError, Set,
+    SettingsRepo, Source, Span, Str, StrBuf, SyllableRepo, Tokenization, Traversal,
 };
 use proptest::collection::vec;
 use proptest::option::weighted;
@@ -38,6 +46,68 @@ const CHARS: [char; 24] = [
     '\u{4e2d}',
     '\u{1f600}',
 ];
+const EMPTY_STARTS: [&str; 6] = ["", "\\b", "\\B", "(?m)^", "(?m)$", "(?:)"];
+const KINDS: [&str; 6] = ["comment", "name", "none", "string", "text", "quoted"];
+const PATTERNS: [&str; 22] = [
+    "",
+    ".*",
+    "(?s).*",
+    "\\b",
+    "(?m)^",
+    "(?m)$",
+    "x*",
+    "a",
+    "(",
+    "[",
+    "\\",
+    "$1",
+    "${9}",
+    "(a)(b)(c)",
+    "\"",
+    "'",
+    "\n",
+    "\u{1f600}",
+    "Comment",
+    "Identifier",
+    "Keyword",
+    "Nope",
+];
+const REGION_KEYS: [&str; 16] = [
+    "close",
+    "embed",
+    "escape",
+    "escapes",
+    "follow",
+    "groups",
+    "hole",
+    "holes",
+    "indent",
+    "interpolate",
+    "line",
+    "nest",
+    "open",
+    "scope",
+    "token",
+    "words",
+];
+const STRESS: [&str; 16] = [
+    "\"",
+    "'",
+    "/*",
+    "<!--",
+    "{{",
+    "${",
+    "r#\"",
+    "\"\"\"",
+    "((((((((",
+    "\0",
+    "\r\n",
+    "\u{feff}",
+    "\u{301}",
+    "\u{1f600}",
+    "#!/usr/bin/env python\n",
+    "zork",
+];
 const TOKENS: [&str; 24] = [
     "# ",
     "- ",
@@ -64,6 +134,33 @@ const TOKENS: [&str; 24] = [
     "---",
     "\u{e9}t\u{e9} ",
 ];
+const TOP_KEYS: [&str; 7] = [
+    "braces",
+    "identifier",
+    "keyword",
+    "keywords",
+    "member",
+    "require",
+    "word",
+];
+
+#[derive(Debug)]
+enum Change {
+    Borrow(usize, usize, usize),
+    Drop(usize),
+    Kind(usize, &'static str),
+    Region(usize, &'static str, Value),
+    Top(&'static str, Value),
+}
+
+#[derive(Clone, Copy, Debug)]
+enum Edit {
+    Cut(usize),
+    Delete(usize, usize),
+    Insert(usize, &'static str),
+    Repeat(usize, usize, usize),
+    Splice(usize, usize, usize, usize),
+}
 
 type Field = (
     &'static str,
@@ -76,6 +173,87 @@ type Pick = (&'static str, bool, Value);
 
 type Spoil = (&'static str, Value);
 
+#[derive(Debug)]
+enum Step {
+    Case(Str),
+    Done(Result<Vec<Str>>),
+}
+
+fn apply(table: &mut Table, change: Change) -> Result<()> {
+    match change {
+        Change::Borrow(at, from, index) => {
+            let &(_name, text) = SettingsRepo::parsers().get(from).or_fail()?;
+            let mut other: Table = toml::from_str(text).or_fail()?;
+            let borrowed = regions(&mut other).and_then(|list| {
+                let picked = index.checked_rem(list.len())?;
+                Some(list.remove(picked))
+            });
+            if let (Some(region), Some(list)) = (borrowed, regions(table))
+                && let Some(picked) = at.checked_rem(list.len() + 1)
+            {
+                list.insert(picked, region);
+            }
+        }
+        Change::Drop(at) => {
+            if let Some(list) = regions(table)
+                && let Some(picked) = at.checked_rem(list.len())
+            {
+                let _gone = list.remove(picked);
+            }
+        }
+        Change::Kind(at, kind) => {
+            if let Some(Value::Table(tokens)) = table.get_mut("tokens")
+                && let Some(picked) = at.checked_rem(tokens.len())
+                && let Some((_name, slot)) = tokens.iter_mut().nth(picked)
+            {
+                *slot = Value::from(kind);
+            }
+        }
+        Change::Region(at, key, value) => {
+            if let Some(list) = regions(table)
+                && let Some(picked) = at.checked_rem(list.len())
+                && let Some(Value::Table(region)) = list.get_mut(picked)
+            {
+                region.extend([(key.into(), value)]);
+            }
+        }
+        Change::Top(key, value) => {
+            table.extend([(key.into(), value)]);
+        }
+    }
+    Ok(())
+}
+
+fn builtin(language: &str) -> Result<Table> {
+    let &(_name, text) = SettingsRepo::parsers()
+        .iter()
+        .find(|&&(name, _text)| name == language)
+        .or_fail()?;
+    toml::from_str(text).or_fail()
+}
+
+fn builtins() -> Result<Vec<(Str, Table)>> {
+    SettingsRepo::parsers()
+        .iter()
+        .map(|&(name, text)| Ok((Str::from(name), toml::from_str(text).or_fail()?)))
+        .collect()
+}
+
+fn change(builtins: &[(Str, Table)]) -> BoxedStrategy<Change> {
+    prop_oneof![
+        1_u32 => (any::<usize>(), 0..builtins.len(), any::<usize>())
+            .prop_map(|(at, from, index)| Change::Borrow(at, from, index)),
+        1_u32 => any::<usize>().prop_map(Change::Drop),
+        1_u32 => (any::<usize>(), select(KINDS.as_slice()))
+            .prop_map(|(at, kind)| Change::Kind(at, kind)),
+        4_u32 => (any::<usize>(), select(REGION_KEYS.as_slice()), picked(builtins))
+            .prop_map(|(at, key, value)| Change::Region(at, key, value)),
+        1_u32 => (select(TOP_KEYS.as_slice()), picked(builtins))
+            .prop_map(|(key, value)| Change::Top(key, value)),
+    ]
+    .boxed()
+}
+
 fn chars(list: &[char]) -> Value {
     Value::Array(
         list.iter()
@@ -84,9 +262,8 @@ fn chars(list: &[char]) -> Value {
     )
 }
 
-fn checked(lint: &Lint, text: &str) -> Vec<(usize, Str)> {
-    lint.check(FilePath::from("a.txt"), text)
-        .hits
+fn checked(lint: &Lint, lexers: &Memo<Lexer>, text: &str) -> Result<Vec<(usize, Str)>> {
+    Ok(hits(lint, lexers, "a.txt", text)?
         .into_iter()
         .filter_map(|found| {
             if let Problem::UnknownWord {
@@ -99,7 +276,18 @@ fn checked(lint: &Lint, text: &str) -> Vec<(usize, Str)> {
                 None
             }
         })
-        .collect()
+        .collect())
+}
+
+fn coded() -> Result<Vec<(Str, Str, Str)>> {
+    let rules = SettingsRepo::rules().or_fail()?;
+    Ok(fixtures()?
+        .into_iter()
+        .filter_map(|(path, text)| {
+            let language = Parsing::language(&FilePath::from(path.as_ref()), "", &rules.syntax)?;
+            Some((path, text, Str::from(language)))
+        })
+        .collect())
 }
 
 fn config() -> Cases {
@@ -107,6 +295,22 @@ fn config() -> Cases {
         failure_persistence: None,
         ..Cases::default()
     }
+}
+
+fn edits(fixtures: usize) -> BoxedStrategy<Vec<Edit>> {
+    vec(
+        prop_oneof![
+            1_u32 => any::<usize>().prop_map(Edit::Cut),
+            1_u32 => (any::<usize>(), any::<usize>()).prop_map(|(start, end)| Edit::Delete(start, end)),
+            3_u32 => (any::<usize>(), select(STRESS.as_slice())).prop_map(|(at, token)| Edit::Insert(at, token)),
+            2_u32 => (any::<usize>(), any::<usize>(), 2..8_usize)
+                .prop_map(|(start, end, times)| Edit::Repeat(start, end, times)),
+            3_u32 => (any::<usize>(), 0..fixtures, any::<usize>(), any::<usize>())
+                .prop_map(|(at, from, start, end)| Edit::Splice(at, from, start, end)),
+        ],
+        1..5_usize,
+    )
+    .boxed()
 }
 
 fn expected(line: &str, rules: &Rules) -> Vec<(usize, Str)> {
@@ -143,6 +347,16 @@ fn expected(line: &str, rules: &Rules) -> Vec<(usize, Str)> {
     }
     take(&mut current, start, &mut found);
     found
+}
+
+fn failures(error: Option<impl Display>) -> Result<Vec<Str>> {
+    let mut failed = Vec::new();
+    if let Some(error) = error {
+        let mut message = StrBuf::new();
+        write!(message, "{error}").or_fail()?;
+        failed.push(message.take());
+    }
+    Ok(failed)
 }
 
 fn few() -> Cases {
@@ -252,9 +466,163 @@ fn fields() -> Vec<Field> {
     ]
 }
 
+fn fixtures() -> Result<Vec<(Str, Str)>> {
+    let mut found = Vec::new();
+    for (_parser, path) in agreement::fixtures().or_fail()? {
+        let text = Str::from_utf8(fs::read(&path).or_fail()?).or_fail()?;
+        found.push((Str::from(path.to_str().or_fail()?), text));
+    }
+    Ok(found)
+}
+
+fn fuzz_config(steps: &Sender<Step>) -> Result<Vec<Str>> {
+    let mut paths = Vec::new();
+    leaves(
+        &toml::from_str(SettingsRepo::defaults()).or_fail()?,
+        "",
+        &mut paths,
+    )?;
+    let builtins = builtins()?;
+    for (name, table) in &builtins {
+        let mut prefix = StrBuf::new();
+        write!(prefix, "rules.syntax.parsers.{name}.").or_fail()?;
+        leaves(table, prefix.as_str(), &mut paths)?;
+    }
+    let coded = coded()?;
+    let set = vec((select(paths), picked(&builtins)), 1..4_usize);
+    let run = TestRunner::new(config()).run(&(set, 0..coded.len()), |(set, pick)| {
+        let mut table = Table::new();
+        for (path, value) in set {
+            put(&mut table, &path, value);
+        }
+        let text = Str::from(toml::to_string(&table).or_fail()?.as_str());
+        steps.send(Step::Case(Str::from(text.as_ref()))).or_fail()?;
+        match layered(&text) {
+            Ok(merged) => {
+                let (path, source, _language) = coded.get(pick).or_fail()?;
+                let lint = merged_lint(merged)?;
+                let lexers = Memo::default();
+                let checked =
+                    LintService::check(&lint, &lexers, FilePath::from(path.as_ref()), source);
+                if let Some(found) = named(checked, None)? {
+                    grades_ok(found.hits)?;
+                }
+            }
+            Err(error) => {
+                let config = matches!(
+                    &error,
+                    RunError::Config {
+                        path: _path,
+                        source: _source
+                    }
+                ) || matches!(&error, RunError::Invalid { source: _source })
+                    || matches!(
+                        &error,
+                        RunError::ExitFailed {
+                            path: _path,
+                            code: _code
+                        }
+                    );
+                verify_that!(config, eq(true))?;
+            }
+        }
+        Ok(())
+    });
+    failures(run.err())
+}
+
+fn fuzz_empty_starts(steps: &Sender<Step>) -> Result<Vec<Str>> {
+    let rules = SettingsRepo::rules().or_fail()?;
+    let base = Memo::default();
+    let mut failed = Vec::new();
+    for (path, text, language) in coded()? {
+        let file = FilePath::from(path.as_ref());
+        let want = ParseService::spans(&base, &file, &text, &rules.syntax).or_fail()?;
+        for open in EMPTY_STARTS {
+            let mut case = StrBuf::new();
+            write!(case, "{path}: open = {open}").or_fail()?;
+            steps.send(Step::Case(case.as_str().into())).or_fail()?;
+            let mut table = builtin(&language)?;
+            let mut start = Table::new();
+            start.extend([("open".into(), Value::from(open))]);
+            if let Some(list) = regions(&mut table) {
+                list.insert(0, Value::Table(start));
+            }
+            let lexers = Memo::default();
+            let got =
+                ParseService::spans(&lexers, &file, &text, &overridden(&language, table)?.syntax);
+            if got.ok().as_ref() != Some(&want) {
+                failed.push(case.take());
+            }
+        }
+    }
+    Ok(failed)
+}
+
+fn fuzz_fixtures(steps: &Sender<Step>) -> Result<Vec<Str>> {
+    let fixtures = fixtures()?;
+    let rules = SettingsRepo::rules().or_fail()?;
+    let lint = lint(1, Set::new(), Some(grade_rules(&rules)?))?;
+    let lexers = Memo::default();
+    let each = config()
+        .cases
+        .div_ceil(u32::try_from(fixtures.len()).or_fail()?)
+        .max(2);
+    let mut failed = Vec::new();
+    for (path, original) in &fixtures {
+        let file = FilePath::from(path.as_ref());
+        let run = TestRunner::new(Cases {
+            cases: each,
+            ..config()
+        })
+        .run(&edits(fixtures.len()), |edits| {
+            let text = mutate(original, edits, &fixtures).or_fail()?;
+            let mut case = StrBuf::new();
+            write!(case, "{path}\n{text}").or_fail()?;
+            steps.send(Step::Case(case.take())).or_fail()?;
+            spans_ok(
+                &text,
+                &ParseService::spans(&lexers, &file, &text, &lint.rules.syntax).or_fail()?,
+            )?;
+            grades_ok(hits(&lint, &lexers, path, &text)?)?;
+            Ok(())
+        });
+        if let Err(error) = run {
+            let mut message = StrBuf::new();
+            write!(message, "{path}: {error}").or_fail()?;
+            failed.push(message.take());
+        }
+    }
+    Ok(failed)
+}
+
+fn fuzz_parsers(steps: &Sender<Step>) -> Result<Vec<Str>> {
+    let coded = coded()?;
+    let changes = vec(change(&builtins()?), 1..4_usize);
+    let run = TestRunner::new(config()).run(&(0..coded.len(), changes), |(pick, changes)| {
+        let (path, text, language) = coded.get(pick).or_fail()?;
+        let mut table = builtin(language)?;
+        for change in changes {
+            apply(&mut table, change)?;
+        }
+        let mut case = StrBuf::new();
+        write!(case, "{path}\n{}", toml::to_string(&table).or_fail()?).or_fail()?;
+        steps.send(Step::Case(case.take())).or_fail()?;
+        let rules = overridden(language, table)?;
+        let lexers = Memo::default();
+        let spans =
+            ParseService::spans(&lexers, &FilePath::from(path.as_ref()), text, &rules.syntax);
+        if let Some(found) = named(spans, Some(language))? {
+            spans_ok(text, &found)?;
+        }
+        Ok(())
+    });
+    failures(run.err())
+}
+
 fn grade_rules(rules: &Rules) -> Result<GradeRules> {
     Ok(GradeRules {
-        include: FileWalk::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
+        include: Traversal::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
         max_file_bytes: usize::MAX,
         max_grade: Num::from(0),
         max_negative_words: usize::MAX,
@@ -283,6 +651,17 @@ fn grades_ok(hits: Vec<Hit<'_>>) -> Result<()> {
     Ok(())
 }
 
+fn hits<'lint>(
+    lint: &'lint Lint,
+    lexers: &Memo<Lexer>,
+    path: &str,
+    text: &str,
+) -> Result<Vec<Hit<'lint>>> {
+    Ok(LintService::check(lint, lexers, FilePath::from(path), text)
+        .or_fail()?
+        .hits)
+}
+
 fn int(value: usize) -> Option<Value> {
     i64::try_from(value).ok().map(Value::Integer)
 }
@@ -302,15 +681,29 @@ where
 }
 
 fn layered(text: &str) -> AppError<Config> {
-    let (config, _) = Config::layered(
+    let (config, _) = Deserialization::layered(
         SettingsRepo::defaults(),
         Source {
             path: FilePath::from("jargonlint.toml"),
             text: Str::from(text),
         },
     )?;
-    config.check()?;
+    ConfigCheck::run(&config)?;
     Ok(config)
+}
+
+fn leaves(table: &Table, prefix: &str, found: &mut Vec<Str>) -> Result<()> {
+    for (key, value) in table {
+        let mut path = StrBuf::new();
+        write!(path, "{prefix}{key}").or_fail()?;
+        if let Value::Table(below) = value {
+            path.push('.');
+            leaves(below, path.as_str(), found)?;
+        } else {
+            found.push(path.take());
+        }
+    }
+    Ok(())
 }
 
 fn line() -> BoxedStrategy<Str> {
@@ -335,7 +728,6 @@ fn lint(
         skip_words_shorter_than,
         skip_words_longer_than: 30,
         grade_rules,
-        parsers: SyntaxParser::default(),
         rules: SettingsRepo::rules().or_fail()?,
         cut_quotes_longer_than: 60,
         symbols: Set::new(),
@@ -363,6 +755,30 @@ fn markdown() -> BoxedStrategy<Vec<Str>> {
     .boxed()
 }
 
+fn merged_lint(merged: Config) -> Result<Lint> {
+    let rules = merged.rules;
+    let readability = merged.readability;
+    Ok(Lint {
+        dictionary: SyllableRepo::dictionary(),
+        skip_words_shorter_than: merged.words.skip_shorter_than,
+        skip_words_longer_than: merged.words.skip_longer_than,
+        grade_rules: Some(GradeRules {
+            include: Traversal::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
+            max_file_bytes: readability.max_file_bytes,
+            max_grade: readability.max_grade,
+            max_negative_words: readability.max_negative_words,
+            max_words: readability.max_words,
+            skip_sentences_shorter_than: readability.skip_sentences_shorter_than,
+            formulas_over_grade: readability.formulas_over_grade,
+        }),
+        rules,
+        cut_quotes_longer_than: merged.output.cut_quotes_longer_than,
+        symbols: Set::new(),
+        syntax: merged.syntax,
+        words: Set::new(),
+    })
+}
+
 fn multi_line() -> BoxedStrategy<Str> {
     prop_oneof![
         vec(line(), 0..6_usize).prop_map(|lines| joined(&lines, "\n")),
@@ -371,6 +787,95 @@ fn multi_line() -> BoxedStrategy<Str> {
         markdown().prop_map(|lines| joined(&lines, "\r\n")),
     ]
     .boxed()
+}
+
+fn mutate(text: &str, edits: Vec<Edit>, fixtures: &[(Str, Str)]) -> Option<Str> {
+    let mut text = Str::from(text);
+    for edit in edits {
+        let mut out = StrBuf::new();
+        match edit {
+            Edit::Cut(at) => out.push_str(text.get(..snap(&text, at))?),
+            Edit::Delete(start, end) => {
+                let (start, end) = range(&text, start, end);
+                out.push_str(text.get(..start)?);
+                out.push_str(text.get(end..)?);
+            }
+            Edit::Insert(at, token) => {
+                let at = snap(&text, at);
+                out.push_str(text.get(..at)?);
+                out.push_str(token);
+                out.push_str(text.get(at..)?);
+            }
+            Edit::Repeat(start, end, times) => {
+                let (start, end) = range(&text, start, end);
+                out.push_str(text.get(..start)?);
+                for _ in 0..times {
+                    out.push_str(text.get(start..end)?);
+                }
+                out.push_str(text.get(end..)?);
+            }
+            Edit::Splice(at, from, start, end) => {
+                let (_, other) = fixtures.get(from)?;
+                let (start, end) = range(other, start, end);
+                let at = snap(&text, at);
+                out.push_str(text.get(..at)?);
+                out.push_str(other.get(start..end)?);
+                out.push_str(text.get(at..)?);
+            }
+        }
+        text = out.take();
+    }
+    Some(text)
+}
+
+fn named<Value>(result: AppError<Value>, language: Option<&Str>) -> Result<Option<Value>> {
+    let name = match result {
+        Ok(value) => return Ok(Some(value)),
+        Err(RunError::NoParser { language: name }) => name,
+        Err(RunError::Parser {
+            language: name,
+            source: _source,
+        }) => name,
+        Err(RunError::Token {
+            language: name,
+            token: _token,
+        }) => name,
+        Err(other) => return verify_that!(Some(other), none()).map(|()| None),
+    };
+    language.map_or(Ok(()), |language| verify_that!(&name, eq(language)))?;
+    Ok(None)
+}
+
+fn overridden(language: &str, table: Table) -> Result<Rules> {
+    let mut parsers = Table::new();
+    parsers.extend([(language.into(), Value::Table(table))]);
+    let mut root = Table::new();
+    put(&mut root, "rules.syntax.parsers", Value::Table(parsers));
+    Ok(layered(toml::to_string(&root).or_fail()?.as_str())
+        .or_fail()?
+        .rules)
+}
+
+fn picked(builtins: &[(Str, Table)]) -> BoxedStrategy<Value> {
+    prop_oneof![3_u32 => select(pool(builtins)), 1_u32 => value()].boxed()
+}
+
+fn pool(builtins: &[(Str, Table)]) -> Vec<Value> {
+    let mut found: BTreeSet<&str> = PATTERNS.into_iter().collect();
+    for (name, table) in builtins {
+        let _added = found.insert(name.as_ref());
+        for region in table
+            .get("regions")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            if let Some(region) = region.as_table() {
+                found.extend(region.values().filter_map(Value::as_str));
+            }
+        }
+    }
+    found.into_iter().map(Value::from).collect()
 }
 
 fn put(table: &mut Table, path: &str, value: Value) {
@@ -385,6 +890,35 @@ fn put(table: &mut Table, path: &str, value: Value) {
         }
         None => table.extend([(path.into(), value)]),
     }
+}
+
+fn range(text: &str, start: usize, end: usize) -> (usize, usize) {
+    let (start, end) = (snap(text, start), snap(text, end));
+    (start.min(end), start.max(end))
+}
+
+fn regions(table: &mut Table) -> Option<&mut Vec<Value>> {
+    match table.get_mut("regions") {
+        Some(Value::Array(list)) => Some(list),
+        _ => None,
+    }
+}
+
+fn snap(text: &str, at: usize) -> usize {
+    text.floor_char_boundary(at.wrapping_rem(text.len().saturating_add(1)))
+}
+
+fn spans_ok(text: &str, spans: &[Span]) -> Result<()> {
+    for span in spans {
+        verify_that!(span.start < span.end || text.is_empty(), eq(true))?;
+        verify_that!(text.get(span.start..span.end), some(anything()))?;
+    }
+    for pair in spans.windows(2) {
+        if let [before, after] = pair {
+            verify_that!(before.end, le(after.start))?;
+        }
+    }
+    Ok(())
 }
 
 fn split_at(before: char, ch: char, next: Option<char>) -> bool {
@@ -455,6 +989,42 @@ fn user_config() -> BoxedStrategy<(Vec<Pick>, Option<Spoil>)> {
         .boxed()
 }
 
+fn value() -> BoxedStrategy<Value> {
+    let leaf = prop_oneof![
+        any::<bool>().prop_map(Value::Boolean),
+        any::<i64>().prop_map(Value::Integer),
+        select([0_i64, 1, -1, 1024, 1025, i64::MAX].as_slice()).prop_map(Value::Integer),
+        any::<f64>().prop_map(Value::Float),
+        select(PATTERNS.as_slice()).prop_map(Value::from),
+        "\\PC{0,6}".prop_map(Value::from),
+    ];
+    leaf.prop_recursive(2, 8, 3, |inner| {
+        (any::<bool>(), vec(("[a-z]{1,5}", inner), 0..3_usize)).prop_map(|(array, pairs)| {
+            if array {
+                Value::Array(pairs.into_iter().map(|(_key, value)| value).collect())
+            } else {
+                Value::Table(pairs.into_iter().collect())
+            }
+        })
+    })
+    .boxed()
+}
+
+fn watched(run: fn(&Sender<Step>) -> Result<Vec<Str>>) -> Result<()> {
+    let (steps, watch) = mpsc::channel();
+    let _worker = thread::spawn(move || {
+        let _sent = steps.send(Step::Done(run(&steps)));
+    });
+    let mut last = Str::from("setup");
+    loop {
+        match watch.recv_timeout(Duration::from_secs(30)) {
+            Ok(Step::Case(case)) => last = case,
+            Ok(Step::Done(failed)) => return verify_that!(failed?, is_empty()),
+            Err(error) => return Err((error, last)).or_fail(),
+        }
+    }
+}
+
 fn written(set: Vec<Pick>, spoil: Option<Spoil>) -> Result<(Str, Table)> {
     let mut table = Table::new();
     for (path, _, value) in set {
@@ -473,7 +1043,7 @@ fn written(set: Vec<Pick>, spoil: Option<Spoil>) -> Result<(Str, Table)> {
 fn split_words_are_lowercase() -> Result<()> {
     let lint = lint(4, Set::from([Str::from("parse")]), None)?;
     verify_that!(
-        checked(&lint, "parseHTTPServer XMLHttpRequest"),
+        checked(&lint, &Memo::default(), "parseHTTPServer XMLHttpRequest")?,
         eq(&vec![
             (6, Str::from("http")),
             (10, Str::from("server")),
@@ -487,7 +1057,7 @@ fn split_words_are_lowercase() -> Result<()> {
 fn titlecase_letter_hit_is_lowercase() -> Result<()> {
     let lint = lint(1, Set::new(), None)?;
     verify_that!(
-        checked(&lint, "a\u{1c5}"),
+        checked(&lint, &Memo::default(), "a\u{1c5}")?,
         eq(&vec![(1, Str::from("a\u{1c6}"))])
     )
 }
@@ -507,7 +1077,7 @@ fn words_match_the_hand_split() -> Result<()> {
             }
             let mut hand = expected(&text, &rules);
             hand.sort();
-            let mut found = checked(&lint, &text);
+            let mut found = checked(&lint, &Memo::default(), &text)?;
             found.sort();
             verify_that!(found, eq(&hand))?;
             Ok(())
@@ -520,7 +1090,7 @@ fn words_never_hold_a_split_point() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     TestRunner::new(config())
         .run(&line(), |text| {
-            for (_, piece) in rules.text.words(&text) {
+            for (_, piece) in Tokenization::words(&rules.text, &text) {
                 let chars: Vec<char> = piece.chars().collect();
                 let split = chars.windows(2).enumerate().any(|(at, pair)| {
                     let next = chars.get(at + 2).copied();
@@ -540,7 +1110,7 @@ fn words_are_ordered_slices_at_their_columns() -> Result<()> {
     TestRunner::new(config())
         .run(&line(), |text| {
             let mut end = first;
-            for (col, piece) in rules.text.words(&text) {
+            for (col, piece) in Tokenization::words(&rules.text, &text) {
                 let size = piece.chars().count();
                 verify_that!(size, gt(0))?;
                 verify_that!(col, ge(end))?;
@@ -561,9 +1131,10 @@ fn words_are_ordered_slices_at_their_columns() -> Result<()> {
 fn check_never_panics_and_grades_are_finite() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     let lint = lint(1, Set::new(), Some(grade_rules(&rules)?))?;
+    let lexers = Memo::default();
     TestRunner::new(config())
         .run(&multi_line(), |text| {
-            grades_ok(lint.check(FilePath::from("a.md"), &text).hits)?;
+            grades_ok(hits(&lint, &lexers, "a.md", &text)?)?;
             Ok(())
         })
         .or_fail()
@@ -574,10 +1145,11 @@ fn check_finds_lines_in_range() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     let first = rules.text.first_line;
     let lint = lint(1, Set::new(), Some(grade_rules(&rules)?))?;
+    let lexers = Memo::default();
     TestRunner::new(config())
         .run(&multi_line(), |text| {
             let count = text.lines().count();
-            for found in lint.check(FilePath::from("a.md"), &text).hits {
+            for found in hits(&lint, &lexers, "a.md", &text)? {
                 verify_that!(found.line, ge(first))?;
                 verify_that!(found.line, lt(first + count))?;
             }
@@ -595,10 +1167,11 @@ fn check_reports_stable_lowercase_words_of_min_length() -> Result<()> {
             Ok(lint)
         })
         .collect::<Result<Vec<Lint>>>()?;
+    let lexers = Memo::default();
     TestRunner::new(config())
         .run(&(multi_line(), 0..lints.len()), |(text, at)| {
             let lint = lints.get(at).or_fail()?;
-            for found in lint.check(FilePath::from("a.txt"), &text).hits {
+            for found in hits(lint, &lexers, "a.txt", &text)? {
                 if let Problem::UnknownWord {
                     word,
                     kind: _unused,
@@ -622,11 +1195,11 @@ fn check_reports_each_word_as_its_lowercase() -> Result<()> {
         .run(&multi_line(), |text| {
             let mut want: Vec<Str> = text
                 .lines()
-                .flat_map(|row| rules.text.words(row))
+                .flat_map(|row| Tokenization::words(&rules.text, row))
                 .map(|(_, piece)| Str::lowercase(piece))
                 .collect();
             want.sort();
-            let mut found: Vec<Str> = checked(&lint, &text)
+            let mut found: Vec<Str> = checked(&lint, &Memo::default(), &text)?
                 .into_iter()
                 .map(|(_, word)| word)
                 .collect();
@@ -641,6 +1214,7 @@ fn check_reports_each_word_as_its_lowercase() -> Result<()> {
 fn check_reports_each_non_ascii_symbol_once() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     let lint = lint(1, Set::new(), None)?;
+    let lexers = Memo::default();
     TestRunner::new(config())
         .run(&multi_line(), |text| {
             let mut want = Vec::new();
@@ -651,9 +1225,7 @@ fn check_reports_each_non_ascii_symbol_once() -> Result<()> {
                     }
                 }
             }
-            let found: Vec<(usize, usize, char)> = lint
-                .check(FilePath::from("a.txt"), &text)
-                .hits
+            let found: Vec<(usize, usize, char)> = hits(&lint, &lexers, "a.txt", &text)?
                 .into_iter()
                 .filter_map(|found| {
                     if let Problem::Symbol(ch) = found.problem {
@@ -677,7 +1249,7 @@ fn sentences_are_trimmed_and_in_line_order() -> Result<()> {
         .run(&multi_line(), |text| {
             let count = text.split(rules.text.newline).count();
             let mut last = first;
-            for sentence in Sentence::parse(&text, &rules.text) {
+            for sentence in Tokenization::sentences(&text, &rules.text) {
                 verify_that!(sentence.text.as_ref(), eq(sentence.text.trim()))?;
                 verify_that!(sentence.text.chars().any(char::is_alphabetic), eq(true))?;
                 verify_that!(sentence.line, ge(last))?;
@@ -695,7 +1267,7 @@ fn sentences_keep_plain_words() -> Result<()> {
     TestRunner::new(config())
         .run(&text_lines(), |lines| {
             let text = joined(&lines, "\n");
-            let sentences = Sentence::parse(&text, &rules.text);
+            let sentences = Tokenization::sentences(&text, &rules.text);
             let found: Vec<&str> = sentences
                 .iter()
                 .flat_map(|sentence| sentence.text.split_whitespace())
@@ -712,8 +1284,8 @@ fn sentences_are_the_same_for_crlf_and_lf() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     TestRunner::new(config())
         .run(&markdown(), |lines| {
-            let lf = Sentence::parse(&joined(&lines, "\n"), &rules.text);
-            let crlf = Sentence::parse(&joined(&lines, "\r\n"), &rules.text);
+            let lf = Tokenization::sentences(&joined(&lines, "\n"), &rules.text);
+            let crlf = Tokenization::sentences(&joined(&lines, "\r\n"), &rules.text);
             verify_that!(crlf, eq(&lf))?;
             Ok(())
         })
@@ -888,34 +1460,34 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
         .run(&(user_config(), markdown()), |((set, _), lines)| {
             let good = set.into_iter().filter(|(_, good, _)| *good).collect();
             let (text, _) = written(good, None)?;
-            let merged = layered(&text).or_fail()?;
-            let rules = merged.rules;
-            let readability = merged.readability;
-            let lint = Lint {
-                dictionary: SyllableRepo::dictionary(),
-                skip_words_shorter_than: merged.words.skip_shorter_than,
-                skip_words_longer_than: merged.words.skip_longer_than,
-                grade_rules: Some(GradeRules {
-                    include: FileWalk::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
-                    max_file_bytes: readability.max_file_bytes,
-                    max_grade: readability.max_grade,
-                    max_negative_words: readability.max_negative_words,
-                    max_words: readability.max_words,
-                    skip_sentences_shorter_than: readability.skip_sentences_shorter_than,
-                    formulas_over_grade: readability.formulas_over_grade,
-                }),
-                parsers: SyntaxParser::default(),
-                rules,
-                cut_quotes_longer_than: merged.output.cut_quotes_longer_than,
-                symbols: Set::new(),
-                syntax: merged.syntax,
-                words: Set::new(),
-            };
-            grades_ok(
-                lint.check(FilePath::from("a.md"), &joined(&lines, "\n"))
-                    .hits,
-            )?;
+            let lint = merged_lint(layered(&text).or_fail()?)?;
+            grades_ok(hits(
+                &lint,
+                &Memo::default(),
+                "a.md",
+                &joined(&lines, "\n"),
+            )?)?;
             Ok(())
         })
         .or_fail()
+}
+
+#[gtest]
+fn parser_spans_hold_for_mutated_fixtures() -> Result<()> {
+    watched(fuzz_fixtures)
+}
+
+#[gtest]
+fn mutated_parsers_lint_or_name_their_language() -> Result<()> {
+    watched(fuzz_parsers)
+}
+
+#[gtest]
+fn empty_region_starts_change_no_spans() -> Result<()> {
+    watched(fuzz_empty_starts)
+}
+
+#[gtest]
+fn any_key_and_value_fails_only_as_config() -> Result<()> {
+    watched(fuzz_config)
 }

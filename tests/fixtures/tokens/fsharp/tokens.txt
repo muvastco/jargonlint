@@ -1,0 +1,30 @@
+Comment	// zork comment here
+Keyword	module
+Identifier	Zork
+Identifier	Main
+Comment	(* zork block (* nested *) comment *)
+Comment	/// zork doc comment
+Keyword	let
+Identifier	zorkCount
+Keyword	let
+Identifier	zorkName
+Quoted	\"zork value\"
+Keyword	let
+Identifier	zorkText
+Identifier	zorkName
+Quoted	$\"zork {
+Quoted	} text\"
+Keyword	type
+Identifier	ZorkRecord
+Identifier	ZorkField
+Identifier	int
+Keyword	let
+Identifier	zorkRun
+Identifier	zorkArg
+Identifier	int
+Keyword	if
+Identifier	zorkArg
+Keyword	then
+Identifier	printfn
+Quoted	\"zork found\"
+Identifier	zorkArg

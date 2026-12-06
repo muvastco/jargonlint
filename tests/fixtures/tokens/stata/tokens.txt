@@ -1,0 +1,21 @@
+Comment	* zork line comment
+Comment	/* zork block /* nested */ comment */
+Keyword	program
+Identifier	define
+Identifier	zork
+Keyword	syntax
+Identifier	varlist
+Keyword	if
+Keyword	local
+Identifier	count
+Comment	 // zork trailing comment
+Keyword	foreach
+Identifier	var
+Identifier	of
+Keyword	local
+Identifier	varlist
+Identifier	display
+Quoted	\"zork `var\'\"
+Keyword	generate
+Identifier	zork_total
+Keyword	end

@@ -1,0 +1,10 @@
+# zork comment
+http {
+    server {
+        listen 80;
+        server_name zork.example.com;
+        location /zork {
+            return 200 "zork text";
+        }
+    }
+}

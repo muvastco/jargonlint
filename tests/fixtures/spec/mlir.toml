@@ -1,0 +1,42 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.mlir"
+words = """
+1 zork comment
+1 module comment
+1 comment comment
+2 module none
+2 attributes none
+2 zork name
+2 name name
+2 zork quoted
+3 func none
+3 func name
+3 zork name
+3 arg name
+3 tensor none
+3 xf name
+3 count name
+3 index none
+3 tensor none
+3 xf name
+4 arith name
+4 constant name
+4 dense none
+4 tensor none
+4 xf name
+5 arith name
+5 addf name
+5 arg name
+5 tensor none
+5 xf name
+6 return none
+6 tensor none
+6 xf name
+9 map name
+9 affine none
+9 map none
+9 d name
+9 d name
+"""

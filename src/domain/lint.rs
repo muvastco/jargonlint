@@ -1,17 +1,30 @@
+use crate::domain::{ReadingLevel, Tokenization};
 use crate::models::{
-    FileHits, FilePath, GradeRules, Hit, Lint, Num, Problem, ReadingLevel, Sentence, Set, Span,
-    SpanKind, Str, StrBuf, Tally, UseKind,
+    Dictionary, FileHits, FilePath, GradeRules, Hit, Num, Problem, Rules, Sentence, Set, Span,
+    SpanKind, Str, StrBuf, Syntax, Tally, UseKind,
 };
 
+#[derive(Debug)]
+pub struct Lint {
+    pub dictionary: &'static Dictionary,
+    pub skip_words_shorter_than: usize,
+    pub skip_words_longer_than: usize,
+    pub grade_rules: Option<GradeRules>,
+    pub rules: Rules,
+    pub cut_quotes_longer_than: usize,
+    pub symbols: Set<char>,
+    pub syntax: Syntax,
+    pub words: Set<Str>,
+}
+
 impl Lint {
-    pub fn check(&self, path: FilePath, text: &str) -> FileHits<'_> {
+    pub fn check(&self, path: FilePath, text: &str, spans: &[Span]) -> FileHits<'_> {
         let rules = &self.rules.text;
-        let spans = self.parsers.spans(&path, text, &self.rules.syntax);
         let mut hits = Vec::new();
         let mut lower = StrBuf::new();
-        let (mut word_spans, mut symbol_spans) = (spans.as_slice(), spans.as_slice());
+        let (mut word_spans, mut symbol_spans) = (spans, spans);
         for (line, number) in text.lines().zip(rules.first_line..) {
-            for (col, piece) in rules.words(line) {
+            for (col, piece) in Tokenization::words(rules, line) {
                 let word = lowered(piece, &mut lower);
                 let length = word.chars().count();
                 if length >= self.skip_words_shorter_than
@@ -46,21 +59,20 @@ impl Lint {
         if let Some(grade_rules) = &self.grade_rules
             && grade_rules.include.matches(&path)
         {
-            self.grade(text, &spans, grade_rules, &mut hits);
+            self.grade(text, spans, grade_rules, &mut hits);
         }
         FileHits::new(path, hits)
     }
 
-    fn each_use<Apply>(&self, path: &FilePath, text: &str, mut apply: Apply)
+    fn each_use<Apply>(&self, text: &str, spans: &[Span], mut apply: Apply)
     where
         Apply: FnMut(usize, usize, &str, UseKind),
     {
         let rules = &self.rules.text;
-        let spans = self.parsers.spans(path, text, &self.rules.syntax);
-        let mut rest = spans.as_slice();
+        let mut rest = spans;
         let mut lower = StrBuf::new();
         for (line, number) in text.lines().zip(rules.first_line..) {
-            for (col, piece) in rules.words(line) {
+            for (col, piece) in Tokenization::words(rules, line) {
                 if let Some(kind) = self.kind(&mut rest, Str::offset(text, piece)) {
                     apply(number, col, lowered(piece, &mut lower), kind);
                 }
@@ -91,20 +103,59 @@ impl Lint {
                 problem: Problem::Big { bytes, limit },
             });
         }
-        let (mut lines, mut seen) = (usize::MIN, usize::MIN);
-        for span in kept {
-            let Some(body) = text.get(span.start..span.end) else {
+        for sentence in self.graded(text, spans) {
+            self.sentence(&sentence, grade_rules, hits);
+        }
+    }
+
+    pub fn graded(&self, text: &str, spans: &[Span]) -> Vec<Sentence> {
+        let rules = &self.rules.text;
+        let mut bodies: Vec<(Span, StrBuf)> = Vec::new();
+        for span in spans {
+            let graded = self.syntax.grade.contains(&span.kind);
+            let (Some(part), last) = (text.get(span.start..span.end), bodies.last_mut()) else {
                 continue;
             };
+            let gap = last
+                .as_ref()
+                .and_then(|(joined, _body)| text.get(joined.end..span.start));
+            match (last, gap.filter(|found| found.trim().is_empty())) {
+                (Some((joined, body)), Some(gap)) if span.kind == SpanKind::Inline => {
+                    joined.end = span.end;
+                    body.push_str(gap);
+                    part.matches(rules.newline)
+                        .for_each(|newline| body.push_str(newline));
+                }
+                (Some((joined, body)), Some(gap)) if graded && span.kind == joined.kind => {
+                    joined.end = span.end;
+                    body.push_str(gap);
+                    body.push_str(part);
+                }
+                _ if graded => {
+                    let mut body = StrBuf::new();
+                    body.push_str(part);
+                    bodies.push((*span, body));
+                }
+                _ => bodies.push((*span, StrBuf::new())),
+            }
+        }
+        let (mut lines, mut seen) = (usize::MIN, usize::MIN);
+        let mut sentences = Vec::new();
+        for (span, body) in &bodies {
             lines += text
                 .get(seen..span.start)
                 .map_or(usize::MIN, |gap| gap.matches(rules.newline).count());
             seen = span.start;
-            for mut sentence in Sentence::parse(body, rules) {
-                sentence.line += lines;
-                self.sentence(&sentence, grade_rules, hits);
-            }
+            sentences.extend(
+                Tokenization::sentences(body.as_str(), rules)
+                    .into_iter()
+                    .map(|mut sentence| {
+                        sentence.line += lines;
+                        sentence
+                    }),
+            );
         }
+        sentences
     }
 
     fn kind(&self, spans: &mut &[Span], at: usize) -> Option<UseKind> {
@@ -123,8 +174,8 @@ impl Lint {
         })
     }
 
-    pub fn names(&self, path: &FilePath, text: &str, tally: &mut Tally<'_>) {
-        self.each_use(path, text, |_, _, word, kind| {
+    pub fn names(&self, text: &str, spans: &[Span], tally: &mut Tally<'_>) {
+        self.each_use(text, spans, |_, _, word, kind| {
             if kind == UseKind::Name {
                 tally.add(word);
             }
@@ -192,15 +243,21 @@ impl Lint {
     pub fn tally(&self, text: &str, tally: &mut Tally<'_>) {
         let mut lower = StrBuf::new();
         for line in text.lines() {
-            for (_, piece) in self.rules.text.words(line) {
+            for (_, piece) in Tokenization::words(&self.rules.text, line) {
                 tally.add(lowered(piece, &mut lower));
             }
         }
     }
 
-    pub fn uses(&self, path: FilePath, text: &str, drop: &Set<&str>) -> FileHits<'_> {
+    pub fn uses(
+        &self,
+        path: FilePath,
+        text: &str,
+        spans: &[Span],
+        drop: &Set<&str>,
+    ) -> FileHits<'_> {
         let mut hits = Vec::new();
-        self.each_use(&path, text, |line, col, word, kind| {
+        self.each_use(text, spans, |line, col, word, kind| {
             if drop.contains(word) {
                 hits.push(Hit {
                     line,

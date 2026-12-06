@@ -1,0 +1,39 @@
+Text	= Garden Notebook\n:author: Wren Hollis\n:toc: left\n
+Identifier	author
+Identifier	toc
+Comment	// keep the intro short
+Text	Seeds go in after the last frost.
+Text	The {author} keeps a log of every bed.
+Identifier	{author}
+Text	Second Level Title
+Keyword	------------------
+Text	Water the beds before noon.
+Text	== Tools
+Text	* Spade with a long handle
+Text	* Rake for the gravel path
+Text	** Spare tines in the shed
+Text	. Dig the trench
+Text	. Fill it with compost
+Text	Trowel:: small hand blade
+Text	Hoe:: for the weeds
+Text	NOTE: Wear gloves near the nettles.
+Comment	////\nold plan for the orchard\ndropped last spring\n////
+Keyword	....\nplain literal block\nwith no language\n....
+Identifier	[source,python]\n----\ndef harvest(bed):\n    return bed.yield\n----
+Identifier	source,python
+Identifier	python
+Keyword	----
+python	def harvest(bed):\n    return bed.yield
+Keyword	----\nlisting without a language\n----
+Text	Read `garden.toml` or visit https://example.org/beds for more.
+Identifier	`garden.toml`
+Identifier	https://example.org/beds
+Text	See <<tools>> and link:notes.html[the notes].
+Identifier	<<tools>>
+Identifier	link:notes.html[the notes]
+Keyword	 indented literal stays plain
+Text	* Prune the hedge
+Text	+
+Keyword	----\nshears and twine\n----
+Text	+
+Text	Sweep the clippings after.

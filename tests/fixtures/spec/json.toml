@@ -1,0 +1,64 @@
+oracle = "arborium"
+
+[[fixture]]
+path = ".releaserc"
+words = """
+1 branches name
+1 main quoted
+1 zork name
+1 zork quoted
+1 text quoted
+"""
+
+[[fixture]]
+path = "a.ice"
+words = """
+1 zork name
+1 zork quoted
+1 text quoted
+"""
+
+[[fixture]]
+path = "a.ipynb"
+words = """
+1 zork name
+1 key name
+1 zork quoted
+1 value quoted
+"""
+
+[[fixture]]
+path = "a.json"
+words = """
+1 zork name
+1 key name
+1 zork quoted
+1 value quoted
+1 list name
+1 zork quoted
+1 item quoted
+"""
+
+[[fixture]]
+path = "a.maxpat"
+words = """
+1 zork name
+1 zork quoted
+1 value quoted
+"""
+
+[[fixture]]
+path = "a.tact"
+words = """
+1 zork name
+1 zork quoted
+1 text quoted
+"""
+
+[[fixture]]
+path = "a.yy"
+words = """
+1 zork name
+1 zork quoted
+1 text quoted
+"""

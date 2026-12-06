@@ -1,0 +1,1 @@
+zork[a-z]+\d{2,3}(?:foo|bar)$

@@ -1,0 +1,35 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.bro"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 event none
+2 zork name
+2 init name
+2 zork name
+2 count none
+4 print none
+4 zork quoted
+4 string quoted
+4 zork name
+"""
+
+[[fixture]]
+path = "a.zeek"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 event none
+2 zork name
+2 init name
+2 zork name
+2 count none
+4 print none
+4 zork quoted
+4 string quoted
+4 zork name
+"""

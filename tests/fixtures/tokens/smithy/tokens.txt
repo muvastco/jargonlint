@@ -1,0 +1,11 @@
+Comment	// zork line comment
+Keyword	namespace
+Identifier	example
+Identifier	zork
+Comment	/// zork doc comment
+Identifier	documentation
+Quoted	\"zork string\"
+Keyword	structure
+Identifier	Zork
+Identifier	name
+Identifier	String

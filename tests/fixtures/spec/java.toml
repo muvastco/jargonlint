@@ -1,0 +1,102 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.aidl"
+words = """
+1 zork comment
+1 comment comment
+2 interface none
+2 I name
+2 Zork name
+"""
+
+[[fixture]]
+path = "a.java"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Zork name
+2 Type name
+3 int name
+3 zork name
+3 field name
+5 String name
+5 zork name
+5 function name
+5 int name
+5 zork name
+5 param name
+6 String name
+6 zork name
+6 local name
+6 zork quoted
+6 string quoted
+7 return none
+7 zork name
+7 local name
+"""
+
+[[fixture]]
+path = "a.mc"
+words = """
+1 zork comment
+1 comment comment
+2 using name
+2 Toybox name
+2 System name
+"""
+
+[[fixture]]
+path = "a.pde"
+words = """
+1 zork comment
+1 comment comment
+2 void name
+2 setup name
+"""
+
+[[fixture]]
+path = "a.ql"
+words = """
+1 zork comment
+1 comment comment
+2 select name
+"""
+
+[[fixture]]
+path = "a.trigger"
+words = """
+1 zork comment
+1 comment comment
+2 trigger name
+2 Zork name
+2 on name
+2 Account name
+2 before name
+2 insert name
+3 String name
+3 zork name
+3 zork quoted
+3 text quoted
+"""
+
+[[fixture]]
+path = "a.uc"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Zork name
+2 extends none
+2 Actor name
+"""
+
+[[fixture]]
+path = "a.xtend"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Zork name
+"""

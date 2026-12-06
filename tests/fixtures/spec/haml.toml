@@ -1,0 +1,25 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.haml"
+words = """
+1 zork comment
+1 comment comment
+2 p none
+2 title quoted
+2 zork quoted
+2 title quoted
+2 The text
+2 zork text
+2 sleeps text
+2 zork none
+3 zork name
+3 zork quoted
+3 string quoted
+3 zork comment
+3 code comment
+3 comment comment
+4 zork comment
+4 html comment
+4 comment comment
+"""

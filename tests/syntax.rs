@@ -1,8 +1,27 @@
+pub mod agreement;
+
+use core::fmt::Write as _;
+
+use std::collections::BTreeSet;
+use std::fs;
+
 use googletest::prelude::*;
-use jargonlint::{Config, FilePath, SettingsRepo, Source, SpanKind, Str, SyntaxParser};
+use jargonlint::{
+    Deserialization, FilePath, Memo, ParseService, Parsing, SettingsRepo, Source, SpanKind, Str,
+    StrBuf,
+};
+
+use crate::agreement::fixtures;
+
+fn path_for(extension: &str) -> Str {
+    let mut path = StrBuf::new();
+    path.push_str("dir/file.");
+    path.push_str(extension);
+    path.take()
+}
 
 fn spans(path: &str, text: &str) -> Result<Vec<(SpanKind, Str)>> {
-    let (config, _) = Config::layered(
+    let (config, _) = Deserialization::layered(
         SettingsRepo::defaults(),
         Source {
             path: FilePath::from("jargonlint.toml"),
@@ -10,27 +29,103 @@ fn spans(path: &str, text: &str) -> Result<Vec<(SpanKind, Str)>> {
         },
     )
     .or_fail()?;
-    SyntaxParser::default()
-        .spans(&FilePath::from(path), text, &config.rules.syntax)
-        .into_iter()
-        .map(|span| {
-            Ok((
-                span.kind,
-                Str::from(text.get(span.start..span.end).or_fail()?),
-            ))
-        })
-        .collect()
+    ParseService::spans(
+        &Memo::default(),
+        &FilePath::from(path),
+        text,
+        &config.rules.syntax,
+    )
+    .or_fail()?
+    .into_iter()
+    .filter(|span| span.kind != SpanKind::Skip)
+    .map(|span| {
+        Ok((
+            span.kind,
+            Str::from(text.get(span.start..span.end).or_fail()?),
+        ))
+    })
+    .collect()
 }
 
 #[gtest]
-fn a_file_with_no_parser_is_one_text_span() -> Result<()> {
+fn an_unknown_end_is_one_text_span() -> Result<()> {
     verify_that!(
         spans("a.unknown", "{ not code }")?,
         elements_are![eq(&(SpanKind::Text, Str::from("{ not code }")))]
     )
 }
 
-#[cfg(feature = "lang-json")]
+#[gtest]
+fn code_blocks_use_the_parser_their_tag_names() -> Result<()> {
+    let comments = [
+        ("a.mdx", "```rust\n// one\n```\n\n```nosuch\n// two\n```\n"),
+        (
+            "a.rst",
+            ".. code-block:: python\n\n   # one\n\n.. code-block:: nosuch\n\n   # two\n",
+        ),
+        (
+            "a.adoc",
+            "[source,ruby]\n----\n# one\n----\n\n[source,nosuch]\n----\n# two\n----\n",
+        ),
+    ]
+    .map(|(path, text)| {
+        spans(path, text).map(|found| {
+            found
+                .into_iter()
+                .filter(|(kind, _part)| *kind == SpanKind::Comment)
+                .map(|(_kind, part)| part)
+                .collect::<Vec<Str>>()
+        })
+    });
+    for found in comments {
+        verify_that!(
+            found?,
+            elements_are![eq(&Str::from("# one")).or(eq(&Str::from("// one")))]
+        )?;
+    }
+    Ok(())
+}
+
+#[gtest]
+fn an_unknown_end_uses_the_default_parser() -> Result<()> {
+    let rules = SettingsRepo::rules().or_fail()?;
+    let plain = rules.syntax.files.get(&rules.syntax.default).or_fail()?;
+    verify_that!(
+        Parsing::language(&FilePath::from("a.unknown"), "", &rules.syntax),
+        some(eq(plain.as_ref()))
+    )
+}
+
+#[gtest]
+fn a_file_tries_each_end_longest_first() -> Result<()> {
+    verify_that!(
+        FilePath::from("a.uu.vv.ww").ends(),
+        elements_are![eq(&"uu.vv.ww"), eq(&"vv.ww"), eq(&"ww")]
+    )
+}
+
+#[gtest]
+fn a_dotted_key_maps_as_an_end() -> Result<()> {
+    let rules = SettingsRepo::rules().or_fail()?;
+    for (key, parser) in rules
+        .syntax
+        .files
+        .iter()
+        .filter(|(key, _parser)| key.contains('.'))
+    {
+        let mut path = StrBuf::new();
+        write!(path, "a.{key}").or_fail()?;
+        verify_that!(
+            (
+                key,
+                Parsing::language(&FilePath::from(path.as_str()), "", &rules.syntax)
+            ),
+            eq((key, Some(parser.as_ref())))
+        )?;
+    }
+    Ok(())
+}
+
 #[gtest]
 fn json_names_and_values() -> Result<()> {
     verify_that!(
@@ -43,7 +138,14 @@ fn json_names_and_values() -> Result<()> {
     )
 }
 
-#[cfg(feature = "lang-rust")]
+#[gtest]
+fn json_empty_quotes_leave_no_span() -> Result<()> {
+    verify_that!(
+        spans("a.json", "{\"title\": \"\"}")?,
+        elements_are![eq(&(SpanKind::Name, Str::from("\"title\"")))]
+    )
+}
+
 #[gtest]
 fn rust_names_each_name_and_drops_keywords() -> Result<()> {
     verify_that!(
@@ -68,14 +170,17 @@ fn rust_names_each_name_and_drops_keywords() -> Result<()> {
     )
 }
 
-#[cfg(feature = "all-languages")]
 #[gtest]
 fn each_fixture_has_each_zork_in_a_span() -> Result<()> {
-    use std::fs;
-
+    let rules = SettingsRepo::rules().or_fail()?;
+    let plain = rules
+        .syntax
+        .files
+        .get(&rules.syntax.default)
+        .or_fail()?
+        .as_ref();
     let mut failed = Vec::new();
-    for entry in fs::read_dir("tests/fixtures/syntax").or_fail()? {
-        let path = entry.or_fail()?.path();
+    for (parser, path) in fixtures().or_fail()? {
         let name = path.to_str().or_fail()?;
         let text = Str::from_utf8(fs::read(&path).or_fail()?).or_fail()?;
         let parts = spans(name, &text)?;
@@ -84,9 +189,48 @@ fn each_fixture_has_each_zork_in_a_span() -> Result<()> {
             .map(|(_, part)| part.as_ref().matches("zork").count())
             .sum();
         let want = text.as_ref().matches("zork").count();
-        if found != want || parts.iter().all(|(kind, _)| *kind == SpanKind::Text) {
+        let flat =
+            parser.as_ref() != plain && parts.iter().all(|(kind, _)| *kind == SpanKind::Text);
+        if found != want || flat {
             failed.push((Str::from(name), found, want));
         }
     }
     verify_that!(failed, is_empty())
+}
+
+#[gtest]
+fn each_fixture_picks_the_parser_of_its_folder() -> Result<()> {
+    let rules = SettingsRepo::rules().or_fail()?;
+    let mut failed = Vec::new();
+    for (parser, path) in fixtures().or_fail()? {
+        let name = path.to_str().or_fail()?;
+        let text = Str::from_utf8(fs::read(&path).or_fail()?).or_fail()?;
+        let picked = Parsing::language(&FilePath::from(name), &text, &rules.syntax);
+        if picked != Some(parser.as_ref()) {
+            failed.push(Str::from(name));
+        }
+    }
+    verify_that!(failed, is_empty())
+}
+
+#[gtest]
+fn detection_ignores_case() -> Result<()> {
+    let rules = SettingsRepo::rules().or_fail()?;
+    let mut known = 0;
+    let mut failed = Vec::new();
+    let keys: BTreeSet<&Str> = rules.syntax.files.keys().collect();
+    for key in keys {
+        let mut upper = StrBuf::new();
+        key.chars()
+            .flat_map(char::to_uppercase)
+            .for_each(|ch| upper.push(ch));
+        let [lower, upper] = [path_for(key), path_for(&upper.take())]
+            .map(|path| Parsing::language(&FilePath::from(path.as_ref()), "", &rules.syntax));
+        if lower != upper {
+            failed.push(Str::from(key.as_ref()));
+        }
+        known += usize::from(lower.is_some());
+    }
+    verify_that!(failed, is_empty())?;
+    verify_that!(known, eq(rules.syntax.files.len()))
 }

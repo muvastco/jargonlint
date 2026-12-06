@@ -1,0 +1,15 @@
+Comment	dnl zork dnl comment
+Comment	# zork hash comment
+Keyword	define
+Quoted	`zork\'
+Quoted	`zork quoted text\'
+Comment	dnl
+Keyword	define
+Quoted	[zork_total]
+Quoted	[$1 + $2]
+Keyword	ifelse
+Identifier	zork
+Quoted	`\'
+Quoted	`empty\'
+Quoted	`full\'
+Identifier	zork_total

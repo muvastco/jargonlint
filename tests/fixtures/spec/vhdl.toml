@@ -1,0 +1,46 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.vhd"
+words = """
+1 zork comment
+1 comment comment
+2 entity none
+2 zork name
+2 ent name
+2 is none
+3 port none
+3 zork name
+3 in name
+3 in none
+3 bit name
+3 zork name
+3 out name
+3 out none
+3 bit name
+4 end none
+4 entity none
+6 architecture none
+6 zork name
+6 arch name
+6 of none
+6 zork name
+6 ent name
+6 is none
+7 signal none
+7 zork name
+7 sig name
+7 bit name
+8 begin none
+9 zork name
+9 out name
+9 zork name
+9 in name
+10 assert none
+10 false name
+10 report none
+10 zork quoted
+10 text quoted
+11 end none
+11 architecture none
+"""

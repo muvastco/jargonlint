@@ -1,0 +1,24 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "CODEOWNERS"
+words = """
+1 zork comment
+1 comment comment
+2 rs none
+2 zork name
+2 team name
+"""
+
+[[fixture]]
+path = "a.gitattributes"
+words = """
+1 zork comment
+1 comment comment
+2 png none
+2 binary name
+3 txt none
+3 text name
+3 eol name
+3 lf quoted
+"""

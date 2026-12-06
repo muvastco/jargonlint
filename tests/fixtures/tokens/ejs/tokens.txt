@@ -1,0 +1,14 @@
+Comment	<%# zork comment %>
+Identifier	title
+Quoted	=\"zork title\"
+Identifier	h1
+javascript	 zorkName 
+Identifier	h1
+javascript	 if (zorkFlag) { 
+Identifier	p
+Text	Some
+Text	zork
+Text	text
+Text	here
+Identifier	p
+javascript	 } 

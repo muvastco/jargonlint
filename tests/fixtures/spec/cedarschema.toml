@@ -1,0 +1,25 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.cedarschema"
+words = """
+1 zork comment
+1 comment comment
+2 entity none
+2 Zork name
+2 Type name
+2 zork name
+2 field name
+2 String name
+3 action none
+3 zork name
+3 action name
+3 applies none
+3 To none
+4 principal name
+4 Zork name
+4 Type name
+5 resource name
+5 Zork name
+5 Type name
+"""

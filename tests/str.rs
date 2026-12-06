@@ -34,7 +34,7 @@ fn str_buf_api() -> Result<()> {
 
 #[gtest]
 fn str_from_toml() -> Result<()> {
-    let (config, _) = jargonlint::Config::layered(
+    let (config, _) = jargonlint::Deserialization::layered(
         jargonlint::SettingsRepo::defaults(),
         jargonlint::Source {
             path: jargonlint::FilePath::from("jargonlint.toml"),

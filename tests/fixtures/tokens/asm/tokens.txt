@@ -1,0 +1,10 @@
+Comment	; zork comment
+Identifier	section
+Identifier	.data
+Identifier	zork_label
+Identifier	db
+Quoted	\"zork text\"
+Identifier	section
+Identifier	.text
+Identifier	zork_main
+Identifier	ret

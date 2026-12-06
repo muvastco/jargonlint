@@ -1,0 +1,80 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.cairo"
+words = """
+1 zork comment
+1 comment comment
+2 fn none
+2 main name
+"""
+
+[[fixture]]
+path = "a.nr"
+words = """
+1 zork comment
+1 comment comment
+2 use none
+2 dep name
+2 std name
+3 fn none
+3 zork name
+3 x name
+3 Field name
+3 assert name
+3 x name
+"""
+
+[[fixture]]
+path = "a.rs"
+words = """
+1 zork comment
+1 comment comment
+2 struct none
+2 Zork name
+3 zork name
+3 field name
+3 Zork name
+3 Type name
+6 fn none
+6 zork name
+6 function name
+6 zork name
+6 param name
+6 u name
+6 u name
+7 let none
+7 zork name
+7 local name
+7 zork quoted
+7 string quoted
+8 zork name
+8 param name
+"""
+
+[[fixture]]
+path = "a.sw"
+words = """
+1 contract name
+2 zork comment
+2 comment comment
+3 fn none
+3 zork name
+3 u name
+"""
+
+[[fixture]]
+path = "a.wgsl"
+words = """
+1 zork comment
+1 comment comment
+2 fn none
+2 zork name
+2 input name
+2 vec name
+2 f name
+2 vec name
+2 f name
+3 return none
+3 input name
+"""

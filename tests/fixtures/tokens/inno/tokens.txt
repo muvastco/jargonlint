@@ -1,0 +1,7 @@
+Comment	; zork comment
+Text	The
+Text	zork
+Text	waits
+Text	for
+Inline	{app}
+pascal	{ zork code comment }\nfunction Zork: Boolean; begin Result := True; end;\n

@@ -1,0 +1,14 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.rtf"
+words = """
+1 tf none
+1 nsi none
+1 onttbl none
+1 Arial none
+2 Hello text
+2 zork text
+2 world text
+2 ar none
+"""

@@ -1,0 +1,12 @@
+Comment	<!-- zork comment -->
+Keyword	==
+Text	Zork heading
+Text	The zork text has a [[Zork page|zork link]] and \'\'\'bold zork\'\'\'.
+Inline	[[Zork page|
+Inline	]]
+Inline	\'\'\'
+Inline	\'\'\'
+Keyword	{{Zork template|arg=1}}
+Text	zork item
+Keyword	<syntaxhighlight lang=\"python\">\n# zork comment\n</syntaxhighlight>
+python	\n# zork comment\n

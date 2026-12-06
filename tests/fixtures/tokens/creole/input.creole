@@ -1,0 +1,6 @@
+= Zork heading
+The zork text has **bold zork** and a [[Zork|zork link]].
+{{{
+zork_code()
+}}}
+* zork item

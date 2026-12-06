@@ -1,0 +1,5 @@
+// zork comment
+model Zork {
+  id    Int    @id
+  title String @default("zork text")
+}

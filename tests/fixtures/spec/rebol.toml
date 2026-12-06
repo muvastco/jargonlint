@@ -1,0 +1,21 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.reb"
+words = """
+1 REBOL none
+1 Title name
+1 zork quoted
+1 title quoted
+2 zork comment
+2 line comment
+2 comment comment
+3 zork name
+3 func none
+3 name name
+3 print none
+3 zork quoted
+3 braces quoted
+3 string quoted
+3 name name
+"""

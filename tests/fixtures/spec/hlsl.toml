@@ -1,0 +1,66 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.fx"
+words = """
+1 zork comment
+1 comment comment
+2 float name
+2 zork name
+2 float name
+2 pos name
+2 SV name
+2 POSITION name
+2 SV name
+2 Target name
+2 return none
+2 pos name
+3 technique name
+3 Zork name
+"""
+
+[[fixture]]
+path = "a.hlsl"
+words = """
+1 zork comment
+1 comment comment
+2 struct none
+2 Zork name
+2 Type name
+2 float name
+2 zork name
+2 field name
+3 cbuffer name
+3 zork name
+3 buffer name
+3 float name
+3 zork name
+3 const name
+4 float name
+4 zork name
+4 function name
+4 float name
+4 zork name
+4 param name
+5 float name
+5 zork name
+5 local name
+5 zork name
+5 param name
+6 return none
+6 zork name
+6 local name
+"""
+
+[[fixture]]
+path = "a.shader"
+words = """
+1 Shader name
+1 Zork quoted
+1 Text quoted
+2 zork comment
+2 comment comment
+3 Sub name
+3 Shader name
+3 Pass name
+"""

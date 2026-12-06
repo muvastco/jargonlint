@@ -1,0 +1,10 @@
+Comment	<%-- zork comment --%>
+Identifier	title
+Quoted	=\"zork title\"
+Identifier	p
+Text	The
+Text	zork
+Text	sleeps
+c-sharp	 Zork 
+Identifier	p
+c-sharp	 // zork code comment\n   var zork = \"zork string\"; 

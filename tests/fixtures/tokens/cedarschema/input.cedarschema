@@ -1,0 +1,6 @@
+// zork comment
+entity ZorkType = { zork_field: String };
+action zork_action appliesTo {
+  principal: ZorkType,
+  resource: ZorkType
+};

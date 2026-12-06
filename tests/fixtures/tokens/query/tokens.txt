@@ -1,0 +1,10 @@
+Comment	; zork comment
+Identifier	function_item
+Identifier	name
+Identifier	identifier
+Identifier	zork_capture
+Identifier	eq?
+Identifier	zork_capture
+Quoted	\"zork text\"
+Identifier	string_literal
+Identifier	zork_string

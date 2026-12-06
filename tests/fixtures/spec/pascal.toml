@@ -1,0 +1,118 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.al"
+words = """
+1 zork comment
+1 comment comment
+2 codeunit name
+2 Zork name
+"""
+
+[[fixture]]
+path = "a.cp"
+words = """
+1 MODULE name
+1 Zork name
+2 zork comment
+2 comment comment
+3 PROCEDURE none
+3 Show name
+4 BEGIN none
+5 Out none
+5 String name
+5 zork name
+5 text name
+6 END none
+6 Show name
+7 END none
+7 Zork name
+"""
+
+[[fixture]]
+path = "a.mod"
+words = """
+1 MODULE name
+1 Zork name
+2 zork comment
+2 comment comment
+3 BEGIN none
+4 Write name
+4 String name
+4 zork name
+4 text name
+5 END none
+5 Zork name
+"""
+
+[[fixture]]
+path = "a.pas"
+words = """
+1 zork comment
+1 comment comment
+1 here comment
+2 program none
+2 Zork name
+2 Main name
+3 mode none
+3 objfpc none
+4 uses none
+4 Sys name
+4 Utils name
+5 zork comment
+5 block comment
+5 comment comment
+6 var none
+7 Zork name
+7 Count name
+7 Integer name
+8 Zork name
+8 Name name
+8 string name
+8 zork quoted
+8 value quoted
+9 zork comment
+9 line comment
+9 comment comment
+10 procedure none
+10 Zork name
+10 Run name
+10 Zork name
+10 Arg name
+10 Integer name
+11 begin none
+12 Write name
+12 Ln name
+12 zork quoted
+12 text quoted
+12 Zork name
+12 Arg name
+13 end none
+14 begin none
+15 Zork name
+15 Count name
+16 if none
+16 Zork name
+16 Count name
+16 then none
+17 Zork name
+17 Run name
+17 Zork name
+17 Count name
+18 end none
+"""
+
+[[fixture]]
+path = "a.pp"
+words = """
+1 program none
+1 Zork name
+2 zork comment
+2 comment comment
+3 begin none
+4 Write name
+4 Ln name
+4 zork quoted
+4 string quoted
+5 end none
+"""

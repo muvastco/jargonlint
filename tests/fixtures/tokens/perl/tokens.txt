@@ -1,0 +1,33 @@
+Comment	# zork comment here
+Keyword	package
+Identifier	Zork::Thing
+Keyword	use
+Identifier	strict
+Comment	=head1 NAME\n\nZork thing for the docs.\n\n=cut
+Keyword	my
+Identifier	$zork_count
+Keyword	my
+Identifier	@zork_list
+Quoted	qw(zork alpha)
+Keyword	my
+Identifier	%zork_map
+Identifier	key
+Quoted	\"zork value $zork_count\"
+Keyword	my
+Identifier	$plain
+Quoted	\'zork single\'
+Keyword	my
+Identifier	$text
+Quoted	<<\"END\";\nSome zork text in a heredoc.\nEND
+Keyword	if
+Identifier	$zork_count
+Keyword	print
+Quoted	\"zork found\\n\"
+Keyword	sub
+Identifier	zork_run
+Keyword	my
+Identifier	$self
+Identifier	@_
+Keyword	return
+Identifier	zork_list
+Comment	__END__\nzork data after end\n

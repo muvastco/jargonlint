@@ -1,0 +1,36 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.capnp"
+words = """
+1 xdbb none
+1 ad none
+1 f none
+1 bf none
+1 b none
+2 zork comment
+2 comment comment
+3 struct none
+3 Zork name
+3 Type name
+4 zork name
+4 Field name
+4 Text name
+6 interface none
+6 Zork name
+6 Iface name
+7 zork name
+7 Fn name
+7 zork name
+7 Param name
+7 Text name
+7 zork name
+7 Out name
+7 Text name
+9 const name
+9 zork name
+9 Const name
+9 Text name
+9 zork quoted
+9 text quoted
+"""

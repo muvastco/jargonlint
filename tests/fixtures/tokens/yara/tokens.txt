@@ -1,0 +1,8 @@
+Comment	// zork comment
+Keyword	rule
+Identifier	zork
+Keyword	strings
+Identifier	zork
+Quoted	\"zork string\"
+Keyword	condition
+Identifier	zork

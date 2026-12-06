@@ -1,0 +1,35 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.pike"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 zork comment
+2 block comment
+2 comment comment
+3 int none
+3 zork name
+3 string none
+3 name name
+3 write name
+3 zork quoted
+3 string quoted
+3 s quoted
+3 name name
+3 return none
+3 z none
+"""
+
+[[fixture]]
+path = "a.pmod"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 constant none
+2 zork name
+2 zork quoted
+2 string quoted
+"""

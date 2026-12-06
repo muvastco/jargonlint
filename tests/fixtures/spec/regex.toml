@@ -1,0 +1,11 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.regex"
+words = """
+1 zork quoted
+1 a name
+1 z name
+1 foo quoted
+1 bar quoted
+"""

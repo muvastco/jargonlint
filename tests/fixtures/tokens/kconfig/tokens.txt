@@ -1,0 +1,9 @@
+Comment	# zork comment
+Keyword	config
+Identifier	ZORK_OPTION
+Identifier	bool
+Quoted	\"zork string\"
+Keyword	default
+Identifier	y
+Help	\thelp\n\t  zork text\n
+Keyword	help

@@ -1,0 +1,17 @@
+Comment	// zork line comment
+Comment	-- zork dash comment
+Comment	/* zork block comment */
+Keyword	sig
+Identifier	Zork
+Identifier	zork
+Keyword	set
+Identifier	Zork
+Keyword	fact
+Keyword	all
+Identifier	z
+Identifier	Zork
+Identifier	z
+Keyword	not
+Keyword	in
+Identifier	z
+Identifier	zork

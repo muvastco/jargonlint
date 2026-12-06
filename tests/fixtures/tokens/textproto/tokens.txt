@@ -1,0 +1,5 @@
+Comment	# zork comment
+Field	zork_field
+Quoted	\"zork text\"
+Field	zork_msg
+Field	zork_inner

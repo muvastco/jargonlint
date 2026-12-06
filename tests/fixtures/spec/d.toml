@@ -1,0 +1,28 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.d"
+words = """
+1 zork comment
+1 comment comment
+2 struct none
+2 Zork name
+2 Type name
+3 int name
+3 zork name
+3 Field name
+5 int name
+5 zork name
+5 Fn name
+5 int name
+5 zork name
+5 Param name
+6 string name
+6 zork name
+6 Local name
+6 zork quoted
+6 text quoted
+7 return none
+7 zork name
+7 Param name
+"""

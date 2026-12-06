@@ -1,0 +1,10 @@
+Comment	// zork comment
+Keyword	model
+Identifier	Zork
+Identifier	id
+Keyword	Int
+Keyword	@id
+Identifier	title
+Keyword	String
+Keyword	@default
+Quoted	\"zork text\"

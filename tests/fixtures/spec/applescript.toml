@@ -1,0 +1,45 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.applescript"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 zork comment
+2 hash comment
+2 comment comment
+3 zork comment
+3 block comment
+3 nested comment
+3 comment comment
+4 property none
+4 zork name
+4 Name name
+4 zork quoted
+4 text quoted
+6 on none
+6 zork name
+6 the name
+6 Count name
+7 set none
+7 zork name
+7 Total name
+7 to none
+7 the name
+7 Count name
+8 tell none
+8 application none
+8 Finder quoted
+9 display name
+9 dialog name
+9 zork name
+9 Name name
+10 end none
+10 tell none
+11 return none
+11 zork name
+11 Total name
+12 end none
+12 zork name
+"""

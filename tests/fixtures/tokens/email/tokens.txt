@@ -1,0 +1,5 @@
+Keyword	From: a@example.org\nTo: b@example.org\nSubject: Zork text\n
+Text	Zork text
+Text	The zork body is prose.
+Text	> zork quote
+Inline	> 

@@ -1,0 +1,34 @@
+Comment	! zork comment here
+Keyword	program
+Identifier	zork_main
+Keyword	implicit
+Keyword	none
+Keyword	integer
+Identifier	zork_count
+Keyword	character
+Keyword	len
+Identifier	zork_name
+Quoted	\"zork value\"
+Identifier	zork_count
+Keyword	if
+Identifier	zork_count
+Keyword	then
+Keyword	print
+Quoted	\'zork single\'
+Identifier	zork_name
+Keyword	end
+Keyword	if
+Keyword	contains
+Keyword	subroutine
+Identifier	zork_run
+Identifier	zork_arg
+Keyword	real
+Keyword	intent
+Keyword	in
+Identifier	zork_arg
+Keyword	end
+Keyword	subroutine
+Identifier	zork_run
+Keyword	end
+Keyword	program
+Identifier	zork_main

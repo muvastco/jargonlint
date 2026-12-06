@@ -1,0 +1,6 @@
+# zork comment
+config ZORK_OPTION
+	bool "zork string"
+	default y
+	help
+	  zork text

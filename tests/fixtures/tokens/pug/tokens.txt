@@ -1,0 +1,16 @@
+Comment	//- zork hidden comment\n
+Comment	// zork comment\n  still zork comment\n
+Keyword	doctype
+Text	html
+Keyword	html
+Keyword	  head
+Keyword	    title
+Text	Zork title here
+Keyword	  body
+javascript	var zorkVar = \"zork string\"
+Keyword	    h1.big-class
+Identifier	title
+javascript	\"zork attr\") Some zork text #{zorkVar} here.
+Keyword	    p
+javascript	zorkVar
+Text	Piped zork text.

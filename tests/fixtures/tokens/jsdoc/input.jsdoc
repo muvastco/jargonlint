@@ -1,0 +1,5 @@
+/**
+ * zork comment
+ * @param {ZorkType} zork_param zork text
+ * @returns {string}
+ */

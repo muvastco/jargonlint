@@ -1,0 +1,22 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.g4"
+words = """
+1 grammar none
+1 Zork name
+2 zork comment
+2 comment comment
+3 zork name
+3 zork quoted
+3 ZORK name
+3 System name
+3 out name
+3 println name
+3 zork quoted
+3 string quoted
+4 ZORK name
+4 a none
+4 z none
+4 skip none
+"""

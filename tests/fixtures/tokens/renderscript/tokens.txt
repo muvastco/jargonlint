@@ -1,0 +1,16 @@
+Comment	// zork line comment
+Keyword	#pragma
+Identifier	version
+Comment	/* zork block comment */
+Keyword	static
+Keyword	float
+Identifier	zork
+Keyword	float2
+Identifier	value
+Identifier	rsDebug
+Quoted	\"zork string\"
+Identifier	value
+Identifier	x
+Keyword	return
+Identifier	value
+Identifier	x

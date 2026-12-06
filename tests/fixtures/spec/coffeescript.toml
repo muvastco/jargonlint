@@ -1,0 +1,78 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.cake"
+words = """
+1 zork comment
+1 comment comment
+2 task name
+2 zork quoted
+2 zork quoted
+2 text quoted
+3 console name
+3 log name
+3 zork quoted
+3 done quoted
+"""
+
+[[fixture]]
+path = "a.coffee"
+words = """
+1 usr none
+1 bin none
+1 env none
+1 coffee none
+2 zork comment
+2 comment comment
+2 here comment
+4 zork comment
+4 block comment
+4 comment comment
+6 zork name
+6 Count name
+7 zork name
+7 Name name
+7 zork quoted
+7 value quoted
+7 zork name
+7 Count name
+8 zork name
+8 Plain name
+8 zork quoted
+8 single quoted
+9 class none
+9 Zork name
+9 Thing name
+9 extends none
+9 Base name
+10 zork name
+10 Run name
+10 zork name
+10 Arg name
+11 return none
+11 zork name
+11 Arg name
+11 if none
+11 zork name
+11 Arg name
+12 zork name
+12 Field name
+13 zork quoted
+13 heredoc quoted
+13 text quoted
+15 zork name
+15 Match name
+15 match none
+15 i none
+15 test name
+15 zork name
+15 Name name
+"""
+
+[[fixture]]
+path = "a.em"
+words = """
+1 zork comment
+1 comment comment
+2 x name
+"""

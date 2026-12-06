@@ -1,0 +1,9 @@
+{
+  // line note
+  "name": "zork \"quoted\" value",
+  "count": -12.5e3,
+  /* block
+     note */
+  "flags": [true, false, null],
+  "nested": {"inner key": "x\\y", "list": [1, 2]}
+}

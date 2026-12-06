@@ -1,0 +1,6 @@
+Comment	// zork line comment
+Comment	/* zork block comment */
+Keyword	default
+Keyword	state_entry
+Identifier	llSay
+Quoted	\"zork string\"

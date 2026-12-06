@@ -73,7 +73,7 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 ## Run it
 
 ```sh
-jargonlint                        # lint each file that include matches
+jargonlint                        # lint the files in include
 jargonlint docs/ src/main.rs      # lint only the paths you name
 jargonlint --stdin < file.md      # lint text from stdin
 jargonlint --list-files           # list the files to lint, and lint none
@@ -142,19 +142,20 @@ drops words from `words.allowed`:
 
 | Flag | Drops |
 | --- | --- |
-| `--max-count COUNT` | Each word with `COUNT` uses or fewer; `0` by default, so only unused words |
+| `--max-count COUNT` | Each word with `COUNT` uses or fewer; `0` by default |
 | `--longer-than LENGTH` | Each word of more than `LENGTH` chars, used or not |
-| `--more-syllables-than COUNT` | Each word of more than `COUNT` `syllables`, used or not; `2` drops the words Fog and SMOG call hard |
+| `--more-syllables-than COUNT` | Each word of more than `COUNT` `syllables`, used or not |
 | `--word WORD` | Only this word; pass it once for each word |
 | `--only-in GLOB` | Words used only in files that match, as in `'tests/**'` |
 | `--has-base` | Each word with a base form on the list, as in `exits` for `exit` |
-| `--only-text` | Each word used only as text: in a string, a comment, or a text file |
+| `--only-text` | Each word not used as a name |
 
 With more than one flag, a word must match each one to go.
 
 - `--has-base` cuts each end in `rules.prune.suffixes` from the word. It only
   cuts the end, so `dropped` finds no base.
-- A file with no parser is all text. A word used as a name in code is kept.
+- A file with no parser uses the `txt` one. It is all text. A word used as a
+  name in code is kept.
 - `--uses` lists each use of each word it drops. The uses come last, in the
   `-f` form. Each use ends in `(text)` or `(name)`.
 - `--dry-run` counts and lists, and keeps the config as it is.
@@ -192,9 +193,12 @@ is used in place of the default. A flag is used in place of both. With no
 | `output.cut_quotes_longer_than` | `60` | 1 or more | `--cut-quotes-longer-than` |
 | `rules.rounding_scale` | | 1 or more | |
 | `rules.formulas.smog_sample` | | 0 or more | |
+| `rules.formulas.min_words` | | 1 or more | |
 | `rules.formulas.polysyllable` | | 1 or more | |
 | `rules.syllables.min_per_word` | | 1 or more | |
 | `rules.syllables.vowels` | | not empty | |
+| `rules.syntax.default` | `txt` | a key of `rules.syntax.files` | |
+| `rules.syntax.nesting` | | 0 to 1,024 | |
 | `rules.text.sentence_ends` | | not empty | |
 
 The negative words are in `rules.text.negative_words`. Set
@@ -202,13 +206,18 @@ The negative words are in `rules.text.negative_words`. Set
 
 ### Code
 
+It has 223 parsers, from Ada to Zsh.
+[This list](SUPPORTED_FILE_TYPES.md) has each file end it can read.
+
 In code, it checks three parts:
 
 - names
 - text in quotes
 - comments
 
-Code words like `fn` are not checked. A file with no parser is all text.
+Code words like `fn` are not checked. If the end of a file is not in
+`rules.syntax.files`, it uses the end in `rules.syntax.default`. That end is
+`txt`, so the whole file is text.
 
 | Key | Default | Use |
 | --- | --- | --- |
@@ -216,18 +225,47 @@ Code words like `fn` are not checked. A file with no parser is all text.
 | `syntax.grade` | `comment`, `string`, `text` | Parts to grade in `readability.include` |
 
 In a JSON file, the grade is for quotes, not for names. Add `**/*.json` to
-`readability.include` to grade them. To build with no parsers, run `cargo install jargonlint --no-default-features`. Add
-`--features lang-rust,lang-json` to get some of them back.
+`readability.include` to grade them.
+
+### Parsers
+
+Each parser is a table in `assets/defaults.toml`. Set a key of a table in
+`jargonlint.toml` to use a new value. This skips the comments in Rust:
+
+```toml
+[rules.syntax.parsers.rust.tokens]
+Comment = "none"
+```
+
+A token is `comment`, `name`, `string`, `text`, `inline` or `none`. Words in
+an `inline` token are not checked. The text on both ends is one sentence.
+
+Each parser starts from the keys in `[rules.syntax.parser]`. A key you set
+in it is used by each parser.
+
+To add a parser, add a new table. Then map a file end to it in
+`[rules.syntax.files]`. Copy a table from `assets/defaults.toml` to start.
+
+It checks the file name, then each end. So for `a.blade.php` it checks
+`blade.php`, then `php`.
+
+Each key you set is used in place of its default, a list too. So to add one
+item to a list, copy the whole list.
+
+A broken parser you set ends the run with code `2`. The error names it.
+
+An end like `.h` can be in more than one language. For it, add a list to
+`[rules.syntax.sniff]`. Each item is `[regex, parser]`. It picks the first
+item found in the file. An item can add one more regex, `[regex, parser, not]`.
+It skips the item when `not` is found too. If none is found, it uses `rules.syntax.files`.
 
 ### Text patterns
 
-In `[rules.text]`, a regex finds the words, and the text to grade. The
-defaults fit Markdown. Set new ones in `jargonlint.toml` to grade other files.
+In `[rules.text]`, a regex finds the words, and the text to grade. They apply to
+the text of each file. The `markdown` parser finds code in `.md` files.
 
 | Key | Use |
 | --- | --- |
-| `hide` | Text to drop before text is split into sentences, in order |
+| `hide` | Text to drop first |
 | `markup` | Text to drop from each line; text in `()` is kept |
-| `heading` | A line that is its own paragraph |
-| `starts` | A line that starts a new paragraph |
 | `word` | One word; a match that starts with `\` is skipped |

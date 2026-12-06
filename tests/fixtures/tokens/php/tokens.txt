@@ -1,0 +1,18 @@
+Identifier	<?
+Identifier	php
+Comment	// zork comment
+Keyword	class
+Identifier	ZorkType
+Keyword	public
+Identifier	int
+Identifier	zork_field
+Keyword	public
+Keyword	function
+Identifier	zork_fn
+Identifier	int
+Identifier	zork_param
+Identifier	string
+Identifier	zork_value
+Quoted	\"zork text\"
+Keyword	return
+Identifier	zork_value

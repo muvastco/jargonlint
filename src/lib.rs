@@ -6,13 +6,17 @@ mod repos;
 mod services;
 
 pub use controllers::LintController;
-pub use models::{
-    AppError, Builtin, Cause, Command, Config, FileHits, FileList, FilePath, FileRules, FileWalk,
-    Files, Format, Formulas, GradeRules, Hit, InitRequest, Input, Lint, LintRequest, LintResponse,
-    Log, Num, Output, Overrides, Paragraph, Problem, PruneFilter, PruneRequest, PruneRules,
-    Readability, ReadingLevel, Report, Rules, RunError, Sentence, Set, Source, Span, SpanKind, Str,
-    StrBuf, SyllableDictionary, SyllableRules, Symbols, Syntax, SyntaxParser, SyntaxRules, Tally,
-    TextPattern, TextRules, UseKind, Words,
+pub use domain::{Lint, Parsing, ReadingLevel, Tokenization};
+pub use infra::{
+    Cause, ConfigCheck, Deserialization, FileList, LintCli, LintResponse, Log, Memo, Report,
+    Serialization,
 };
-pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
-pub use services::{InitService, LintService, PruneService};
+pub use models::{
+    AppError, Builtin, Command, Config, Dictionary, Embed, FileHits, FilePath, FileRules, Files,
+    Format, Formulas, GradeRules, Hit, InitRequest, Input, Lexeme, Lexer, LintRequest, Num, Output,
+    Overrides, Paragraph, Pattern, Problem, PruneFilter, PruneRequest, PruneRules, Readability,
+    Region, Rules, RunError, Sentence, Set, Sniff, Source, Span, SpanKind, Str, StrBuf,
+    SyllableRules, Symbols, Syntax, SyntaxRules, Tally, TextRules, Traversal, UseKind, Words,
+};
+pub use repos::{ConsoleRepo, FileRepo, ParserRepo, SettingsRepo, SyllableRepo, WordRepo};
+pub use services::{InitService, LintService, ParseService, PruneService};

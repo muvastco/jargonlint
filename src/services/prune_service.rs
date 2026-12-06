@@ -1,8 +1,11 @@
+use crate::domain::ReadingLevel;
+use crate::infra::{Deserialization, LintResponse, Log, Memo, Report, Serialization};
 use crate::models::{
-    AppError, Builtin, Config, FileHits, FilePath, FileWalk, Format, Input, LintResponse, Log,
-    PruneFilter, PruneRequest, ReadingLevel, Report, Source, Tally,
+    AppError, Builtin, Config, FileHits, FilePath, Format, Input, PruneFilter, PruneRequest,
+    Source, Tally, Traversal,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo};
+use crate::services::ParseService;
 use crate::services::lint_service::{build, walk};
 
 #[derive(Debug)]
@@ -47,7 +50,8 @@ fn config(input: &mut Input, builtin: &Builtin) -> AppError<(Config, Source)> {
         .config
         .take()
         .map_or_else(|| FilePath::from(builtin.files.config.as_ref()), FilePath);
-    let (mut config, user) = Config::layered(SettingsRepo::defaults(), FileRepo::read(path)?)?;
+    let (mut config, user) =
+        Deserialization::layered(SettingsRepo::defaults(), FileRepo::read(path)?)?;
     config.files.exclude.append(&mut input.ignore_patterns);
     Ok((config, user))
 }
@@ -68,34 +72,46 @@ fn run(
     let file_rules = &config.rules.files;
     let mut sources = Vec::new();
     if input.stdin {
-        sources.push(ConsoleRepo::read_stdin(input.stdin_filename.map_or_else(
-            || FilePath::from(file_rules.stdin.as_ref()),
-            FilePath,
-        ))?);
+        sources.push(ConsoleRepo::read_stdin(
+            input
+                .stdin_filename
+                .map_or_else(|| FilePath::from(file_rules.stdin.as_ref()), FilePath),
+            file_rules.byte_order_mark,
+        )?);
     } else {
         for path in walk(input, &config)? {
             if !path.same(&user.path) {
-                sources.push(FileRepo::read(path)?);
+                sources.push(FileRepo::read_text(path, file_rules.byte_order_mark)?);
             }
         }
     }
     let only_in = if filter.only_in.is_empty() {
         None
     } else {
-        Some(FileWalk::new(&config.rules.files, &filter.only_in, &[])?)
+        Some(Traversal::new(&config.rules.files, &filter.only_in, &[])?)
     };
     let lint = build(config)?;
     let mut tally = Tally::new(&lint.words);
     let mut outside = Tally::new(&lint.words);
+    let lexers = Memo::default();
+    let mut spans = Vec::new();
     for source in &sources {
+        let found = if filter.only_text || list_uses {
+            ParseService::spans(&lexers, &source.path, &source.text, &lint.rules.syntax)?
+        } else {
+            Vec::new()
+        };
         lint.tally(&source.text, &mut tally);
         let other_file = only_in
             .as_ref()
             .is_some_and(|globs| !globs.matches(&source.path));
         match (other_file, filter.only_text) {
             (true, _) => lint.tally(&source.text, &mut outside),
-            (false, true) => lint.names(&source.path, &source.text, &mut outside),
+            (false, true) => lint.names(&source.text, &found, &mut outside),
             (false, false) => {}
+        }
+        if list_uses {
+            spans.push(found);
         }
     }
     ConsoleRepo::tally(FilePath::from(lint.rules.files.stdout.as_ref()), &tally)?;
@@ -105,7 +121,8 @@ fn run(
     if list_uses {
         let files: Vec<FileHits<'_>> = sources
             .into_iter()
-            .map(|source| lint.uses(source.path, &source.text, &drop))
+            .zip(&spans)
+            .map(|(source, found)| lint.uses(source.path, &source.text, found, &drop))
             .filter(|file| !file.hits.is_empty())
             .collect();
         let stdout = FilePath::from(lint.rules.files.stdout.as_ref());
@@ -117,7 +134,7 @@ fn run(
             },
         )?;
     }
-    let (pruned, removed) = user.prune(&lint.rules, &drop)?;
+    let (pruned, removed) = Serialization::prune(user, &lint.rules, &drop)?;
     if dry_run {
         Log::to_prune(removed, &pruned.path);
         return Ok(());

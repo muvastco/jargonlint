@@ -1,0 +1,85 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.h"
+words = """
+1 import none
+1 Foundation quoted
+1 Foundation quoted
+1 h quoted
+2 zork comment
+2 comment comment
+3 interface none
+3 A name
+3 NS name
+3 Object name
+4 end none
+"""
+
+[[fixture]]
+path = "a.m"
+words = """
+1 interface none
+1 A name
+2 end none
+3 zork comment
+3 comment comment
+"""
+
+[[fixture]]
+path = "a.mm"
+words = """
+1 zork comment
+1 comment comment
+2 import none
+2 Foundation quoted
+2 Foundation quoted
+2 h quoted
+3 interface none
+3 Zork name
+3 Type name
+3 NS name
+3 Object name
+4 property none
+4 nonatomic name
+4 int name
+4 zork name
+4 field name
+5 void name
+5 zork name
+5 method name
+5 int name
+5 zork name
+5 param name
+6 end none
+7 implementation none
+7 Zork name
+7 Type name
+8 void name
+8 zork name
+8 method name
+8 int name
+8 zork name
+8 param name
+9 NS name
+9 String name
+9 zork name
+9 value name
+9 zork quoted
+9 text quoted
+10 NS name
+10 Log name
+10 zork name
+10 value name
+12 end none
+"""
+
+[[fixture]]
+path = "a.xm"
+words = """
+1 zork comment
+1 comment comment
+2 hook name
+2 Zork name
+3 end name
+"""

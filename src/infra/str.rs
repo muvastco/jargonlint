@@ -1,0 +1,98 @@
+use core::borrow::Borrow;
+use core::convert::Infallible;
+use core::fmt::{self, Display, Formatter};
+use core::hash::Hash;
+use core::ops::Deref;
+use core::str::FromStr;
+use std::string::FromUtf8Error;
+
+use crate::models::StrBuf;
+
+#[derive(Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub struct Str(pub String);
+
+impl Str {
+    pub fn from_utf8(bytes: Vec<u8>) -> Result<Self, FromUtf8Error> {
+        String::from_utf8(bytes).map(Self)
+    }
+
+    pub fn lowercase(text: &str) -> Self {
+        if !text.is_ascii() {
+            return Self(text.chars().flat_map(char::to_lowercase).collect());
+        }
+        let mut lower = String::from(text);
+        lower.make_ascii_lowercase();
+        Self(lower)
+    }
+
+    pub fn offset(whole: &str, part: &str) -> usize {
+        part.as_ptr().addr().saturating_sub(whole.as_ptr().addr())
+    }
+
+    pub fn snippet(text: &str, chars: usize, ellipsis: char) -> Self {
+        let mut short = StrBuf::new();
+        text.chars().take(chars).for_each(|ch| short.push(ch));
+        if text.chars().count() > chars {
+            short.push(ellipsis);
+        }
+        short.take()
+    }
+}
+
+impl AsRef<str> for Str {
+    fn as_ref(&self) -> &str {
+        self.0.as_str()
+    }
+}
+
+impl Borrow<str> for Str {
+    fn borrow(&self) -> &str {
+        self.0.as_str()
+    }
+}
+
+impl Clone for Str {
+    fn clone(&self) -> Self {
+        Self(String::from(self.0.as_str()))
+    }
+}
+
+impl Deref for Str {
+    type Target = str;
+
+    fn deref(&self) -> &str {
+        self.0.as_str()
+    }
+}
+
+impl Display for Str {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        Display::fmt(&self.0, f)
+    }
+}
+
+impl From<Box<str>> for Str {
+    fn from(text: Box<str>) -> Self {
+        Self(String::from(text))
+    }
+}
+
+impl From<&str> for Str {
+    fn from(text: &str) -> Self {
+        Self(String::from(text))
+    }
+}
+
+impl FromStr for Str {
+    type Err = Infallible;
+
+    fn from_str(text: &str) -> Result<Self, Infallible> {
+        Ok(Self::from(text))
+    }
+}
+
+impl PartialEq<str> for Str {
+    fn eq(&self, other: &str) -> bool {
+        self.0 == other
+    }
+}

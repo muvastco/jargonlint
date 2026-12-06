@@ -1,0 +1,12 @@
+Comment	-- zork line comment
+Keyword	def
+Identifier	zork
+Identifier	x
+Keyword	i32
+Keyword	i32
+Identifier	x
+Keyword	entry
+Identifier	main
+Identifier	trace
+Quoted	\"zork string\"
+Identifier	zork

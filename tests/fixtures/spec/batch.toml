@@ -1,0 +1,22 @@
+oracle = "arborium"
+
+[[fixture]]
+path = "a.bat"
+words = """
+1 echo none
+1 off none
+2 REM comment
+2 zork comment
+2 comment comment
+3 set none
+3 zork name
+3 var name
+4 echo none
+4 zork quoted
+4 text quoted
+5 zork name
+5 label name
+6 goto none
+6 zork name
+6 label name
+"""
