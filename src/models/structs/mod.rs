@@ -1,3 +1,6 @@
+mod comment;
+mod comment_token;
+mod cut;
 mod embed;
 mod grade_rules;
 mod hit;
@@ -8,7 +11,11 @@ mod sentence;
 mod sniff;
 mod source;
 mod span;
+mod strip_target;
 
+pub use comment::Comment;
+pub use comment_token::CommentToken;
+pub use cut::Cut;
 pub use embed::Embed;
 pub use grade_rules::GradeRules;
 pub use hit::Hit;
@@ -19,3 +26,4 @@ pub use sentence::Sentence;
 pub use sniff::Sniff;
 pub use source::Source;
 pub use span::Span;
+pub use strip_target::StripTarget;

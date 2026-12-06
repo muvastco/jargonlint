@@ -1,7 +1,8 @@
-use crate::models::{Files, Output, Readability, Rules, Symbols, Syntax, Words};
+use crate::models::{Comments, Files, Output, Readability, Rules, Symbols, Syntax, Words};
 
 #[derive(Debug)]
 pub struct Config {
+    pub comments: Comments,
     pub files: Files,
     pub output: Output,
     pub readability: Readability,

@@ -1,5 +1,5 @@
 Comment	# zork comment here
-Comment	#[ zork block\n   comment ]#
+BlockComment	#[ zork block\n   comment ]#
 Comment	## zork doc comment
 Keyword	import
 Identifier	strutils

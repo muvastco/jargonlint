@@ -1,0 +1,3 @@
+[[comments.strip]]
+include = ["**"]
+place = ["trailing"]

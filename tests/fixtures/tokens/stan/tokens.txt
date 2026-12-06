@@ -1,6 +1,6 @@
 Comment	// zork line comment
 Comment	# zork hash comment
-Comment	/* zork block comment */
+BlockComment	/* zork block comment */
 Keyword	data
 Keyword	int
 Keyword	lower

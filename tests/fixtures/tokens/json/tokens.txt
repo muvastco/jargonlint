@@ -3,7 +3,7 @@ Key	\"name\"
 Quoted	\"zork \\\"quoted\\\" value\"
 Key	\"count\"
 Number	-12.5e3
-Comment	/* block\n     note */
+BlockComment	/* block\n     note */
 Key	\"flags\"
 Keyword	true
 Keyword	false

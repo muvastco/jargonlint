@@ -11,6 +11,8 @@ use jargonlint::{Str, StrBuf};
 const ADDED: &str = "[words]\nallowed = [\"word\"]\n[rules.syntax.files]\ndemo = \"demo\"\n[rules.syntax.parsers.demo]\ntokens = { Code = \"none\", Comment = \"comment\", Name = \"name\" }\nidentifier = \"Name\"\nkeyword = \"Code\"\nkeywords = [\"hidden\"]\nregions = [{ open = '#[^\\n]*', token = \"Comment\" }]\n";
 const BAD_REGEX: &str = "[rules.syntax.parsers.rust]\nword = '('\n";
 const BAD_TOKEN: &str = "[rules.syntax.parsers.rust]\nidentifier = \"Nope\"\n";
+const COMMENTS: &str =
+    "[words]\nallowed = [\"main\"]\n[[comments.strip]]\ninclude = [\"**/*.rs\"]\n";
 const CONFIG: &str = "[words]\nallowed = [\"word\"]\n[files]\ninclude = [\"**/*.md\"]\n";
 const KIND: &str =
     "[words]\nallowed = [\"word\"]\n[rules.syntax.parsers.rust.tokens]\nKeyword = \"name\"\n";
@@ -325,6 +327,42 @@ fn unreadable_file_still_reports_the_rest() -> Result<()> {
         output.stdout.windows(4).any(|part| part == b"b.md"),
         eq(true)
     )
+}
+
+#[gtest]
+fn strip_lists_then_cuts_comments() -> Result<()> {
+    let dir = folder("strip", COMMENTS)?;
+    let file = dir.join("a.rs");
+    fs::write(&file, "// gone\nfn main() {} // gone\n").or_fail()?;
+    let jargonlint = |args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+            .args(args)
+            .arg("a.rs")
+            .current_dir(&dir)
+            .output()
+            .or_fail()
+    };
+    let output = jargonlint(&["-f", "unix"])?;
+    verify_that!(output.status.code(), some(eq(1_i32)))?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        contains_substring("plain comment to strip (trailing line)")
+    )?;
+    verify_that!(
+        jargonlint(&["strip", "--dry-run"])?.status.code(),
+        some(eq(1_i32))
+    )?;
+    verify_that!(
+        fs::read(&file).or_fail()?,
+        eq(b"// gone\nfn main() {} // gone\n")
+    )?;
+    verify_that!(jargonlint(&["strip"])?.status.code(), some(eq(0_i32)))?;
+    verify_that!(fs::read(&file).or_fail()?, eq(b"fn main() {}\n"))?;
+    verify_that!(
+        jargonlint(&["strip", "--dry-run"])?.status.code(),
+        some(eq(0_i32))
+    )?;
+    verify_that!(jargonlint(&[])?.status.code(), some(eq(0_i32)))
 }
 
 #[gtest]

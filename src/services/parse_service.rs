@@ -1,12 +1,66 @@
 use crate::domain::Parsing;
 use crate::infra::Memo;
-use crate::models::{AppError, FilePath, Lexer, Span, SpanKind, SyntaxRules};
+use crate::models::{
+    AppError, Comment, CommentRules, FilePath, Lexer, Span, SpanKind, SyntaxRules,
+};
 use crate::repos::ParserRepo;
 
 #[derive(Debug)]
 pub struct ParseService;
 
 impl ParseService {
+    pub fn comments(
+        lexers: &Memo<Lexer>,
+        path: &FilePath,
+        text: &str,
+        syntax: &SyntaxRules,
+        rules: &CommentRules,
+    ) -> AppError<Vec<Comment>> {
+        let mut found = Vec::new();
+        if let Some(language) = Parsing::language(path, text, syntax) {
+            Self::find(
+                lexers,
+                language,
+                text,
+                syntax,
+                rules,
+                &mut found,
+                syntax.depth,
+            )?;
+        }
+        Ok(found)
+    }
+
+    fn find(
+        lexers: &Memo<Lexer>,
+        language: &str,
+        text: &str,
+        syntax: &SyntaxRules,
+        rules: &CommentRules,
+        found: &mut Vec<Comment>,
+        depth: usize,
+    ) -> AppError<()> {
+        let Some(lexer) = ParserRepo::fetch(lexers, language, syntax)? else {
+            return Ok(());
+        };
+        for embed in Parsing::comments(lexer, text, syntax, rules, found) {
+            if let Some(next) = depth.checked_sub(usize::from(true)) {
+                let mut inner = Vec::new();
+                Self::find(
+                    lexers,
+                    &embed.language,
+                    &embed.text,
+                    syntax,
+                    rules,
+                    &mut inner,
+                    next,
+                )?;
+                Parsing::place(&embed.places, inner, found);
+            }
+        }
+        Ok(())
+    }
+
     fn mark(
         lexers: &Memo<Lexer>,
         language: &str,

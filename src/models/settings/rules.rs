@@ -1,7 +1,10 @@
-use crate::models::{FileRules, Formulas, Num, PruneRules, SyllableRules, SyntaxRules, TextRules};
+use crate::models::{
+    CommentRules, FileRules, Formulas, Num, PruneRules, SyllableRules, SyntaxRules, TextRules,
+};
 
 #[derive(Debug)]
 pub struct Rules {
+    pub comments: CommentRules,
     pub exit_failed: u8,
     pub files: FileRules,
     pub formulas: Formulas,

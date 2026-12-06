@@ -1,4 +1,7 @@
 mod builtin;
+mod comment_rules;
+mod comment_target;
+mod comments;
 mod config;
 mod file_rules;
 mod files;
@@ -15,6 +18,9 @@ mod text_rules;
 mod words;
 
 pub use builtin::Builtin;
+pub use comment_rules::CommentRules;
+pub use comment_target::CommentTarget;
+pub use comments::Comments;
 pub use config::Config;
 pub use file_rules::FileRules;
 pub use files::Files;

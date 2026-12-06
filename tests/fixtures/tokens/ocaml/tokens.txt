@@ -1,4 +1,4 @@
-Comment	(* zork comment *)
+BlockComment	(* zork comment *)
 Keyword	type
 Identifier	zork_type
 Identifier	zork_field

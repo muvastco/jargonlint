@@ -1,0 +1,2 @@
+fn main() {} // trailing
+/* block */

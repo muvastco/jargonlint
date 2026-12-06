@@ -1,0 +1,3 @@
+[[comments.strip]]
+include = ["**"]
+exclude = ["input.rs"]

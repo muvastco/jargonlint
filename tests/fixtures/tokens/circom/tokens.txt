@@ -1,7 +1,7 @@
 Comment	// zork line comment
 Keyword	pragma
 Keyword	circom
-Comment	/* zork block comment */
+BlockComment	/* zork block comment */
 Keyword	template
 Identifier	Zork
 Keyword	signal

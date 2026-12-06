@@ -1,5 +1,5 @@
 use crate::infra::{FileList, Report};
-use crate::models::{AppError, FilePath, Source, Tally};
+use crate::models::{AppError, FilePath, Source, Str, Tally};
 
 #[derive(Debug)]
 pub struct ConsoleRepo;
@@ -19,5 +19,9 @@ impl ConsoleRepo {
 
     pub(crate) fn tally(path: FilePath, tally: &Tally<'_>) -> AppError<()> {
         path.write_stdout(tally)
+    }
+
+    pub(crate) fn text(path: FilePath, text: &Str) -> AppError<()> {
+        path.write_stdout(text)
     }
 }

@@ -80,5 +80,5 @@ jobs:
       - name: Lint own repo
         run: cargo run --locked --profile ci
 
-      - name: Tests, with 20000 property cases
+      - name: Tests, with 20000 property cases (parsers, config, strip)
         run: PROPTEST_CASES=20000 cargo test --locked --profile ci

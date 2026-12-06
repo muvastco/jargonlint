@@ -1,4 +1,4 @@
-Comment	/* zork comment */
+BlockComment	/* zork comment */
 Keyword	struct
 Identifier	ZorkType
 Identifier	int

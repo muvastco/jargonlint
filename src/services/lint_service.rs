@@ -1,10 +1,10 @@
-use crate::domain::{Lint, Parsing};
+use crate::domain::{Lint, Parsing, Strip};
 use crate::infra::{
     ConfigCheck, Deserialization, FileList, LintResponse, Log, Memo, Parallelism, Report,
 };
 use crate::models::{
-    AppError, Builtin, Config, FileHits, FilePath, Format, GradeRules, Input, Lexer, LintRequest,
-    Overrides, Str, Traversal,
+    AppError, Builtin, Config, Cut, FileHits, FilePath, Format, GradeRules, Input, Lexer,
+    LintRequest, Overrides, Str, StripTarget, Traversal,
 };
 use crate::repos::{ConsoleRepo, FileRepo, ParserRepo, SettingsRepo, SyllableRepo};
 use crate::services::ParseService;
@@ -20,7 +20,28 @@ impl LintService {
         text: &str,
     ) -> AppError<FileHits<'lint>> {
         let spans = ParseService::spans(lexers, &path, text, &lint.rules.syntax)?;
-        Ok(lint.check(path, text, &spans))
+        let cuts = Self::cuts(lint, lexers, &path, text)?;
+        Ok(lint.check(path, text, &spans, &cuts))
+    }
+
+    pub fn cuts(
+        lint: &Lint,
+        lexers: &Memo<Lexer>,
+        path: &FilePath,
+        text: &str,
+    ) -> AppError<Vec<Cut>> {
+        let Some(target) = lint.target(path) else {
+            return Ok(Vec::new());
+        };
+        let rules = &lint.rules;
+        let comments = ParseService::comments(lexers, path, text, &rules.syntax, &rules.comments)?;
+        Ok(Strip::select(
+            text,
+            comments,
+            target,
+            &lint.keep,
+            rules.text.newline,
+        ))
     }
 
     pub(crate) fn lint(request: LintRequest) -> LintResponse {
@@ -112,12 +133,28 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
             formulas_over_grade: readability.formulas_over_grade,
         })
     };
+    let strip = config
+        .comments
+        .strip
+        .into_iter()
+        .map(|target| {
+            Ok(StripTarget {
+                files: Traversal::new(&rules.files, &target.include, &target.exclude)?,
+                keep: target.keep,
+                place: target.place,
+                kind: target.kind,
+                form: target.form,
+            })
+        })
+        .collect::<AppError<_>>()?;
     Ok(Lint {
         dictionary: SyllableRepo::dictionary(),
         skip_words_shorter_than: config.words.skip_shorter_than,
         skip_words_longer_than: config.words.skip_longer_than,
         grade_rules,
+        keep: config.comments.keep,
         rules,
+        strip,
         cut_quotes_longer_than: config.output.cut_quotes_longer_than,
         symbols: config.symbols.allowed.into_iter().collect(),
         syntax: config.syntax,
@@ -130,7 +167,11 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
     })
 }
 
-fn config(input: &mut Input, overrides: Overrides, builtin: &Builtin) -> AppError<Config> {
+pub(crate) fn config(
+    input: &mut Input,
+    overrides: Overrides,
+    builtin: &Builtin,
+) -> AppError<Config> {
     let user = match input.config.take() {
         Some(path) => FileRepo::read(FilePath(path))?,
         None => FileRepo::read_or_empty(FilePath::from(builtin.files.config.as_ref()))?,

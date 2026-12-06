@@ -61,7 +61,7 @@ literals:
 architecture:
     cargo test --test architecture
 
-# Property tests with many cases
+# Property tests with many cases, strip ones too
 fuzz cases="20000":
     PROPTEST_CASES={{cases}} cargo test --locked --profile ci --test properties
 

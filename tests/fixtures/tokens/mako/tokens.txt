@@ -1,5 +1,5 @@
 Comment	## zork comment
-Comment	<%doc>zork doc</%doc>
+BlockComment	<%doc>zork doc</%doc>
 Identifier	title
 Quoted	=\"zork title\"
 Identifier	p

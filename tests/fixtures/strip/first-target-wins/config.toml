@@ -1,0 +1,6 @@
+[[comments.strip]]
+include = ["*.rs"]
+kind = ["doc"]
+
+[[comments.strip]]
+include = ["**"]

@@ -1,5 +1,5 @@
 Comment	# zork comment here
-Comment	###\nzork block comment\n###
+BlockComment	###\nzork block comment\n###
 Identifier	zorkCount
 Identifier	zorkName
 Identifier	zorkCount

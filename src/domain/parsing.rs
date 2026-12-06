@@ -1,10 +1,54 @@
 use crate::domain::Scan;
-use crate::models::{Embed, FilePath, Lexeme, Lexer, Span, SpanKind, Str, StrBuf, SyntaxRules};
+use crate::models::{
+    Comment, CommentRules, Embed, FilePath, Lexeme, Lexer, Span, SpanKind, Str, StrBuf, SyntaxRules,
+};
 
 #[derive(Debug)]
 pub struct Parsing;
 
 impl Parsing {
+    pub fn comments(
+        lexer: &Lexer,
+        text: &str,
+        syntax: &SyntaxRules,
+        rules: &CommentRules,
+        found: &mut Vec<Comment>,
+    ) -> Vec<Embed> {
+        Self::walk(lexer, text, syntax, |start, end, index| {
+            if let Some(&token) = lexer
+                .tokens
+                .get(index)
+                .and_then(|name| rules.tokens.get(name))
+            {
+                found.push(Comment { start, end, token });
+            }
+        })
+    }
+
+    fn embed(
+        text: &str,
+        start: usize,
+        end: usize,
+        holes: Vec<(usize, usize)>,
+        language: Str,
+    ) -> Embed {
+        let mut part = StrBuf::new();
+        let mut places = Vec::new();
+        let mut from = start;
+        for (hole_start, hole_end) in holes.into_iter().chain([(end, end)]) {
+            if let Some(piece) = text.get(from..hole_start) {
+                part.push_str(piece);
+                places.extend(from..hole_start);
+            }
+            from = from.max(hole_end);
+        }
+        Embed {
+            language,
+            places,
+            text: part.take(),
+        }
+    }
+
     pub fn fill(marks: &mut [Option<SpanKind>], places: Vec<usize>, found: Vec<Option<SpanKind>>) {
         for (place, inner) in places.into_iter().zip(found) {
             if let Some(mark) = marks.get_mut(place)
@@ -62,44 +106,41 @@ impl Parsing {
         rules: &SyntaxRules,
         marks: &mut [Option<SpanKind>],
     ) -> Vec<Embed> {
-        if let Some(require) = &lexer.require
-            && require.find_at(text, usize::MIN).is_none()
-        {
-            return Vec::new();
-        }
-        let mut embeds = Vec::new();
-        for lexeme in Self::lex(lexer, text, rules) {
-            match lexeme {
-                Lexeme::Token { start, end, index } => {
-                    if let Some(bytes) = marks.get_mut(start..end) {
-                        bytes.fill(lexer.kinds.get(index).copied());
+        Self::walk(lexer, text, rules, |start, end, index| {
+            if let Some(bytes) = marks.get_mut(start..end) {
+                bytes.fill(lexer.kinds.get(index).copied());
+            }
+        })
+    }
+
+    pub fn place(places: &[usize], inner: Vec<Comment>, found: &mut Vec<Comment>) {
+        for comment in inner {
+            let mut run: Option<(usize, usize)> = None;
+            let Some(bytes) = places.get(comment.start..comment.end) else {
+                continue;
+            };
+            for &at in bytes {
+                match run {
+                    Some((start, end)) if end == at => run = Some((start, at + usize::from(true))),
+                    Some((start, end)) => {
+                        found.push(Comment {
+                            start,
+                            end,
+                            ..comment
+                        });
+                        run = Some((at, at + usize::from(true)));
                     }
-                }
-                Lexeme::Embed {
-                    start,
-                    end,
-                    holes,
-                    language,
-                } => {
-                    let mut part = StrBuf::new();
-                    let mut places = Vec::new();
-                    let mut from = start;
-                    for (hole_start, hole_end) in holes.into_iter().chain([(end, end)]) {
-                        if let Some(piece) = text.get(from..hole_start) {
-                            part.push_str(piece);
-                            places.extend(from..hole_start);
-                        }
-                        from = from.max(hole_end);
-                    }
-                    embeds.push(Embed {
-                        language,
-                        places,
-                        text: part.take(),
-                    });
+                    None => run = Some((at, at + usize::from(true))),
                 }
             }
+            if let Some((start, end)) = run {
+                found.push(Comment {
+                    start,
+                    end,
+                    ..comment
+                });
+            }
         }
-        embeds
     }
 
     pub fn spans(marks: &[Option<SpanKind>], text: &str) -> Vec<Span> {
@@ -134,5 +175,31 @@ impl Parsing {
         }
         spans.retain(|span| span.start < span.end);
         spans
+    }
+
+    fn walk(
+        lexer: &Lexer,
+        text: &str,
+        rules: &SyntaxRules,
+        mut token: impl FnMut(usize, usize, usize),
+    ) -> Vec<Embed> {
+        if let Some(require) = &lexer.require
+            && require.find_at(text, usize::MIN).is_none()
+        {
+            return Vec::new();
+        }
+        let mut embeds = Vec::new();
+        for lexeme in Self::lex(lexer, text, rules) {
+            match lexeme {
+                Lexeme::Token { start, end, index } => token(start, end, index),
+                Lexeme::Embed {
+                    start,
+                    end,
+                    holes,
+                    language,
+                } => embeds.push(Self::embed(text, start, end, holes, language)),
+            }
+        }
+        embeds
     }
 }

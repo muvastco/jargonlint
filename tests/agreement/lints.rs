@@ -34,7 +34,9 @@ pub fn lint() -> Option<Lint> {
         skip_words_shorter_than: 1,
         skip_words_longer_than: usize::MAX,
         grade_rules: None,
+        keep: Vec::new(),
         rules: SettingsRepo::rules().ok()?,
+        strip: Vec::new(),
         cut_quotes_longer_than: usize::MAX,
         symbols: Set::new(),
         syntax: Syntax {

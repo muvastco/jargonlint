@@ -9,15 +9,16 @@ use std::thread;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Config, ConfigCheck, Deserialization, FilePath, GradeRules, Hit, Lexer, Lint,
-    LintService, Memo, Num, ParseService, Parsing, Problem, ReadingLevel, Rules, RunError, Set,
-    SettingsRepo, Source, Span, Str, StrBuf, SyllableRepo, Tokenization, Traversal,
+    AppError, CommentForm, CommentKind, CommentPlace, Config, ConfigCheck, Cut, Deserialization,
+    FilePath, GradeRules, Hit, Lexeme, Lexer, Lint, LintService, Memo, Num, ParseService,
+    ParserRepo, Parsing, Problem, ReadingLevel, Rules, RunError, Set, SettingsRepo, Source, Span,
+    Str, StrBuf, Strip, StripTarget, SyllableRepo, Tokenization, Traversal,
 };
 use proptest::collection::vec;
 use proptest::option::weighted;
 use proptest::prelude::{BoxedStrategy, Just, Strategy as _, any, prop_oneof};
 use proptest::sample::select;
-use proptest::test_runner::{Config as Cases, TestCaseError, TestRunner};
+use proptest::test_runner::{Config as Cases, TestCaseError, TestCaseResult, TestRunner};
 use toml::{Table, Value};
 
 const CHARS: [char; 24] = [
@@ -71,6 +72,10 @@ const PATTERNS: [&str; 22] = [
     "Identifier",
     "Keyword",
     "Nope",
+];
+const PIECES: [&str; 22] = [
+    "//", "///", "//!", "/*", "/**", "*/", "#", "--", "---", "-- |", "{-", "-}", "(*", "*)", ";",
+    "<!--", "-->", " ", "\t", "\n", "\r\n", "x",
 ];
 const REGION_KEYS: [&str; 16] = [
     "close",
@@ -277,6 +282,65 @@ fn checked(lint: &Lint, lexers: &Memo<Lexer>, text: &str) -> Result<Vec<(usize, 
             }
         })
         .collect())
+}
+
+fn code_tokens(
+    lexers: &Memo<Lexer>,
+    language: &str,
+    text: &str,
+    rules: &Rules,
+    depth: usize,
+    found: &mut Vec<Str>,
+) -> Result<()> {
+    let Some(lexer) = ParserRepo::fetch(lexers, language, &rules.syntax).or_fail()? else {
+        return Ok(());
+    };
+    let lexemes = Parsing::lex(lexer, text, &rules.syntax);
+    let mut inside = vec![false; text.len()];
+    let mut embeds = Vec::new();
+    for lexeme in &lexemes {
+        if let Lexeme::Embed {
+            start,
+            end,
+            holes,
+            language: inner,
+        } = lexeme
+        {
+            let mut part = StrBuf::new();
+            let mut from = *start;
+            for &(hole_start, hole_end) in holes.iter().chain([&(*end, *end)]) {
+                part.push_str(text.get(from..hole_start).or_fail()?);
+                inside.get_mut(from..hole_start).or_fail()?.fill(true);
+                from = from.max(hole_end);
+            }
+            embeds.push((Str::from(inner.as_ref()), part.take()));
+        }
+    }
+    for lexeme in lexemes {
+        let Lexeme::Token { start, end, index } = lexeme else {
+            continue;
+        };
+        let name = lexer.tokens.get(index).or_fail()?;
+        if rules.comments.tokens.contains_key(name) {
+            continue;
+        }
+        let mut part = StrBuf::new();
+        for (at, ch) in text.get(start..end).or_fail()?.char_indices() {
+            if !*inside.get(start + at).or_fail()? {
+                part.push(ch);
+            }
+        }
+        let part = part.as_str().trim();
+        if !part.is_empty() {
+            found.push(Str::from(part));
+        }
+    }
+    if let Some(next) = depth.checked_sub(1) {
+        for (inner, part) in embeds {
+            code_tokens(lexers, &inner, &part, rules, next, found)?;
+        }
+    }
+    Ok(())
 }
 
 fn coded() -> Result<Vec<(Str, Str, Str)>> {
@@ -492,6 +556,7 @@ fn fuzz_config(steps: &Sender<Step>) -> Result<Vec<Str>> {
     let set = vec((select(paths), picked(&builtins)), 1..4_usize);
     let run = TestRunner::new(config()).run(&(set, 0..coded.len()), |(set, pick)| {
         let mut table = Table::new();
+        put(&mut table, "comments.strip", strip_all());
         for (path, value) in set {
             put(&mut table, &path, value);
         }
@@ -620,6 +685,52 @@ fn fuzz_parsers(steps: &Sender<Step>) -> Result<Vec<Str>> {
     failures(run.err())
 }
 
+fn fuzz_strip_fixtures(steps: &Sender<Step>) -> Result<Vec<Str>> {
+    let fixtures = fixtures()?;
+    let coded = coded()?;
+    let each = config()
+        .cases
+        .div_ceil(u32::try_from(coded.len()).or_fail()?)
+        .max(2);
+    let mut failed = Vec::new();
+    for (path, original, _language) in &coded {
+        let run = TestRunner::new(Cases {
+            cases: each,
+            ..config()
+        })
+        .run(&(edits(fixtures.len()), picks()), |(edits, picks)| {
+            let text = mutate(original, edits, &fixtures).or_fail()?;
+            strip_ok(steps, path, &text, picks)
+        });
+        if let Err(error) = run {
+            let mut message = StrBuf::new();
+            write!(message, "{path}: {error}").or_fail()?;
+            failed.push(message.take());
+        }
+    }
+    Ok(failed)
+}
+
+fn fuzz_strip_text(steps: &Sender<Step>) -> Result<Vec<Str>> {
+    let coded = coded()?;
+    let text = vec(
+        prop_oneof![
+            3_u32 => select(PIECES.as_slice()).prop_map(Str::from),
+            1_u32 => select(STRESS.as_slice()).prop_map(Str::from),
+            1_u32 => line(),
+            1_u32 => tricky_char().prop_map(|ch| Str::from(&*ch.encode_utf8(&mut [0; 4]))),
+        ],
+        0..24_usize,
+    )
+    .prop_map(|parts| joined(&parts, ""));
+    let run =
+        TestRunner::new(config()).run(&(0..coded.len(), text, picks()), |(pick, text, picks)| {
+            let (path, _original, _language) = coded.get(pick).or_fail()?;
+            strip_ok(steps, path, &text, picks)
+        });
+    failures(run.err())
+}
+
 fn grade_rules(rules: &Rules) -> Result<GradeRules> {
     Ok(GradeRules {
         include: Traversal::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
@@ -728,7 +839,9 @@ fn lint(
         skip_words_shorter_than,
         skip_words_longer_than: 30,
         grade_rules,
+        keep: Vec::new(),
         rules: SettingsRepo::rules().or_fail()?,
+        strip: Vec::new(),
         cut_quotes_longer_than: 60,
         symbols: Set::new(),
         syntax: layered("").or_fail()?.syntax,
@@ -771,6 +884,22 @@ fn merged_lint(merged: Config) -> Result<Lint> {
             skip_sentences_shorter_than: readability.skip_sentences_shorter_than,
             formulas_over_grade: readability.formulas_over_grade,
         }),
+        keep: merged.comments.keep,
+        strip: merged
+            .comments
+            .strip
+            .into_iter()
+            .map(|target| {
+                Ok(StripTarget {
+                    files: Traversal::new(&rules.files, &target.include, &target.exclude)
+                        .or_fail()?,
+                    keep: target.keep,
+                    place: target.place,
+                    kind: target.kind,
+                    form: target.form,
+                })
+            })
+            .collect::<Result<_>>()?,
         rules,
         cut_quotes_longer_than: merged.output.cut_quotes_longer_than,
         symbols: Set::new(),
@@ -860,6 +989,24 @@ fn picked(builtins: &[(Str, Table)]) -> BoxedStrategy<Value> {
     prop_oneof![3_u32 => select(pool(builtins)), 1_u32 => value()].boxed()
 }
 
+fn picks() -> BoxedStrategy<(Vec<CommentForm>, Vec<CommentKind>, Vec<CommentPlace>)> {
+    (
+        vec(
+            select(vec![CommentForm::Block, CommentForm::Line]),
+            1..3_usize,
+        ),
+        vec(
+            select(vec![CommentKind::Doc, CommentKind::Plain]),
+            1..3_usize,
+        ),
+        vec(
+            select(vec![CommentPlace::OwnLine, CommentPlace::Trailing]),
+            1..3_usize,
+        ),
+    )
+        .boxed()
+}
+
 fn pool(builtins: &[(Str, Table)]) -> Vec<Value> {
     let mut found: BTreeSet<&str> = PATTERNS.into_iter().collect();
     for (name, table) in builtins {
@@ -945,6 +1092,103 @@ fn spoil() -> BoxedStrategy<Spoil> {
             .prop_map(|(path, value)| (path, Value::Float(value))),
     ]
     .boxed()
+}
+
+fn strip_all() -> Value {
+    let mut target = Table::new();
+    put(
+        &mut target,
+        "include",
+        Value::Array(vec![Value::from("**")]),
+    );
+    Value::Array(vec![Value::Table(target)])
+}
+
+fn strip_ok(
+    steps: &Sender<Step>,
+    path: &str,
+    text: &str,
+    (form, kind, place): (Vec<CommentForm>, Vec<CommentKind>, Vec<CommentPlace>),
+) -> TestCaseResult {
+    let mut case = StrBuf::new();
+    write!(case, "{path}\n{text}").or_fail()?;
+    steps.send(Step::Case(case.take())).or_fail()?;
+    let mut lint = lint(1, Set::new(), None)?;
+    lint.keep = layered("").or_fail()?.comments.keep;
+    let files = Traversal::new(&lint.rules.files, &[Str::from("**")], &[]).or_fail()?;
+    lint.strip.push(StripTarget {
+        files,
+        keep: Vec::new(),
+        place,
+        kind,
+        form,
+    });
+    let lexers = Memo::default();
+    let file = FilePath::from(path);
+    let strip = |input: &str| -> Result<(Vec<Cut>, Str)> {
+        let rules = &lint.rules;
+        let comments =
+            ParseService::comments(&lexers, &file, input, &rules.syntax, &rules.comments)
+                .or_fail()?;
+        let target = lint.strip.first().or_fail()?;
+        let cuts = Strip::select(input, comments, target, &lint.keep, rules.text.newline);
+        let mut out = Strip::apply(input, &cuts, rules.text.newline, &rules.comments.space);
+        Ok((cuts, out.take()))
+    };
+    let (cuts, out) = strip(text)?;
+    let (again, second) = strip(&out)?;
+    verify_that!(again, is_empty())?;
+    verify_that!(second.as_ref(), eq(out.as_ref()))?;
+    let language = Parsing::language(&file, text, &lint.rules.syntax).or_fail()?;
+    let (mut before, mut after) = (Vec::new(), Vec::new());
+    let depth = lint.rules.syntax.depth;
+    code_tokens(&lexers, language, text, &lint.rules, depth, &mut before)?;
+    code_tokens(&lexers, language, &out, &lint.rules, depth, &mut after)?;
+    let between = cuts.iter().any(|cut| {
+        let code = |part: Option<&str>| part.is_some_and(|part| !part.trim().is_empty());
+        let head = text
+            .get(..cut.comment.start)
+            .and_then(|head| head.rsplit('\n').next());
+        let tail = text
+            .get(cut.comment.end..)
+            .and_then(|tail| tail.split('\n').next());
+        code(head) && code(tail)
+    });
+    if !between {
+        verify_that!(after, eq(&before))?;
+    }
+    let mut kept = StrBuf::new();
+    let mut cursor = 0;
+    for cut in &cuts {
+        kept.push_str(text.get(cursor..cut.comment.start).or_fail()?);
+        cursor = cursor.max(cut.comment.end);
+    }
+    kept.push_str(text.get(cursor..).or_fail()?);
+    let solid = |part: &str| -> Str {
+        let mut found = StrBuf::new();
+        for piece in part.split_whitespace() {
+            found.push_str(piece);
+        }
+        found.take()
+    };
+    verify_that!(solid(&out), eq(&solid(kept.as_str())))?;
+    let hits = LintService::check(&lint, &lexers, FilePath::from(path), text).or_fail()?;
+    let comments = hits
+        .hits
+        .iter()
+        .filter(|hit| {
+            matches!(
+                hit.problem,
+                Problem::Comment {
+                    place: _place,
+                    kind: _kind,
+                    form: _form
+                }
+            )
+        })
+        .count();
+    verify_that!(comments, eq(cuts.len()))?;
+    Ok(())
 }
 
 fn take(current: &mut StrBuf, start: usize, found: &mut Vec<(usize, Str)>) {
@@ -1485,6 +1729,16 @@ fn mutated_parsers_lint_or_name_their_language() -> Result<()> {
 #[gtest]
 fn empty_region_starts_change_no_spans() -> Result<()> {
     watched(fuzz_empty_starts)
+}
+
+#[gtest]
+fn strip_keeps_code_for_mutated_fixtures() -> Result<()> {
+    watched(fuzz_strip_fixtures)
+}
+
+#[gtest]
+fn strip_keeps_code_for_any_text() -> Result<()> {
+    watched(fuzz_strip_text)
 }
 
 #[gtest]

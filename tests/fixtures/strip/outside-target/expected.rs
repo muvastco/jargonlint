@@ -1,0 +1,2 @@
+// stays
+fn main() {} // stays

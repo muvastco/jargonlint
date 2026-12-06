@@ -1,6 +1,6 @@
 use crate::models::Num;
 
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct Overrides {
     pub cut_quotes_longer_than: Option<usize>,
     pub formulas_over_grade: Option<usize>,

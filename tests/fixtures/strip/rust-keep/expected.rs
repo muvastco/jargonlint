@@ -1,0 +1,2 @@
+// SAFETY: checked above
+unsafe {}
