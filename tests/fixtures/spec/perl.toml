@@ -1,6 +1,23 @@
 oracle = "jargonlint"
 
 [[fixture]]
+path = "a.al"
+words = """
+1 use none
+1 strict name
+2 zork comment
+2 comment comment
+3 my none
+3 zork name
+3 zork quoted
+3 text quoted
+4 sub none
+4 zork name
+4 total name
+4 return none
+"""
+
+[[fixture]]
 path = "a.pl"
 words = """
 1 zork comment

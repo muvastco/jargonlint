@@ -1,6 +1,21 @@
 oracle = "jargonlint"
 
 [[fixture]]
+path = "a.cake"
+words = """
+1 zork comment
+1 comment comment
+2 task name
+2 zork quoted
+2 zork quoted
+2 text quoted
+3 console name
+3 log name
+3 zork quoted
+3 done quoted
+"""
+
+[[fixture]]
 path = "a.coffee"
 words = """
 1 usr none

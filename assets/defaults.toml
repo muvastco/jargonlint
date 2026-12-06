@@ -89,32 +89,95 @@ newline = "\n"
 shebang = "#!"
 
 [rules.syntax.sniff]
+".releaserc" = [
+  ['\A\s*[{\[]', "json"],
+  ['', "yaml"],
+]
+al = [['(?m)^\s*(?:use\s+(?:strict|warnings)\b|my\s+[$@%]|sub\s+\w+\s*\{|package\s+[\w:]+;)', "perl"]]
 as = [
   ['(?m)^\s*(?:package(?:\s+[\w.]+)?\s*(?:\{|$)|import\s+[\w.*]+\s*;|class\s+\w+\.[\w.]+|(?:(?:public|private|static)\s+)*var\s+\w+\s*:\s*[\w.*]+)', "typescript"],
   ['(?m)^\s*(?:(?:shared|abstract|final)\s+)*(?:class|interface|funcdef|namespace|enum)\s+\w|^\s*(?:void|int|uint|bool|float|double|string|array<\w+>|dictionary)\s+\w+\s*\(', "cpp"],
 ]
+asc = [['(?m)^=+\s+\S|^:[\w-]+:|^\[source', "asciidoc"]]
 bb = [['(?m)^\s*\((?:ns|require|defn?)\s', "clojure"]]
+cake = [
+  ['(?m)^\s*#(?:addin|tool|load)\b|\bRunTarget\s*\(|\bTask\s*\(\s*"', "c-sharp"],
+  ['', "coffeescript"],
+]
+cl = [['(?m)^\s*(?:__kernel|kernel)\s+void\b|\b__global\b', "cpp"]]
 cls = [
   ['\\(?:NeedsTeXFormat|ProvidesClass|LoadClass|documentclass)\b', "tex"],
   ['(?m)^(?:VERSION 1\.0 CLASS|Attribute VB_)', "vb"],
   ['(?m)^\s*(?:(?:public|global|private)\s+)?(?:(?:with|without) sharing\s+)?(?:virtual\s+|abstract\s+)?class\s', "java"],
 ]
-fs = [['(?m)^\s*\x23version\b|\bgl_Frag', "glsl"]]
+cp = [
+  ['(?m)^\s*MODULE\s+\w+\s*;', "pascal"],
+  ['', "cpp"],
+]
+csl = [['\A\s*<', "xml"]]
+es = [
+  ['(?m)^\s*(?:%%|-module\(|main\s*\(.*\)\s*->)', "erlang"],
+  ['', "javascript"],
+]
+fr = [['(?m)^\s*(?:import|module|package|data|type)\s', "haskell"]]
+fs = [['(?m)^\s*\x23version\b|\bgl_Frag', "glsl"], ['(?m)^\s*#pragma\s+rs\b', "c"]]
+fx = [['\b(?:technique1?[01]?|cbuffer|float[234](?:x[234])?|SV_\w+)\b', "hlsl"]]
 gd = [['(?m)^(?:extends|func|class_name|signal|@?onready|@?tool)\b', "python"]]
+gml = [['\A\s*<', "xml"]]
+gs = [
+  ['(?m)^\[indent=|^uses\s', "plain"],
+  ['(?m)^\s*#version\b|\bgl_\w+', "glsl"],
+  ['', "javascript"],
+]
+gst = [['\A\s*<', "xml"]]
 h = [
   ['(?m)^\s*(?:@(?:interface|protocol|end)\b|#import\b)', "objc"],
   ['(?m)^\s*(?:class\s+\w+\s*[:{]|namespace\b|template\s*<|using\s+namespace\b)|#include\s*<(?:iostream|string|vector|memory|map)>', "cpp"],
 ]
+hosts = [['(?m)^\s*\[', "ini"]]
+i = [
+  ['(?m)^\s*%(?:module|include|\{)', "cpp"],
+  ['(?mi)^\s*(?:\.\w+|section|global|extern)\b', "asm"],
+]
+ice = [['\A\s*[{\[]', "json"]]
 inc = [
   ['<\?php', "php"],
   ['(?mi)^\s*(?:section|global|extern|%define|%macro|\.data|\.text)\b', "x86asm"],
   ['(?m)^\s*#\s*(?:define|ifndef|include|pragma)\b', "c"],
 ]
-l = [['(?m)^%%[ \t]*$', "lex"]]
+l = [['(?m)^%%[ \t]*$', "lex"], ['(?m)^\s*\((?:defun|in-package|defpackage|de|class)\s', "commonlisp"], ['(?m)^\.[A-Za-z]{2}(?:\s|$)|^\.\\"', "roff"]]
 m = [['(?m)^\s*(?:@(?:interface|implementation|end|import)\b|#import\b)', "objc"]]
 mc = [['(?m)^\s*using\s+Toybox\b|^\s*(?:module|class)\s+\w+\s*(?:extends\s+[\w.]+\s*)?\{', "java"], ['\bdnl\b|(?m)^\s*(?:divert|define|include|OSTYPE|DOMAIN|FEATURE|MAILER)\(', "m4"]]
 mo = [['(?m)^\s*(?:(?:persistent\s+)?actor\b|import\s+\w+\s+"mo:)', "swift"]]
+mod = [
+  ['\A\s*<', "xml"],
+  ['(?m)^\s*(?:(?:IMPLEMENTATION|DEFINITION)\s+)?MODULE\s+\w+', "pascal"],
+  ['(?m)^\s*(?:set|param|var|minimize|maximize|subject\s+to)\s', "ampl"],
+]
+mojo = [
+  ['\A\s*<', "xml"],
+  ['', "python"],
+]
+n = [['(?m)^\.[A-Za-z]{2}(?:\s|$)|^\.\\"', "roff"]]
+ncl = [['\A\s*<', "xml"]]
+nl = [['(?m)^\s*\((?:define|set|context)\s', "commonlisp"]]
+nr = [
+  ['(?m)^\.[A-Za-z]{2}(?:\s|$)|^\.\\"', "roff"],
+  ['\bfn\s+\w+|\buse\s+(?:dep|std)::', "rust"],
+]
+pbt = [
+  ['(?m)^\s*(?:forward|global\s+type|\$PBExportHeader)', "plain"],
+  ['', "textproto"],
+]
 pl = [['(?m)^\s*:-|^[a-z]\w*(?:\([^\n]*\))?\s*:-', "prolog"]]
+plt = [
+  ['(?m)^\s*:-', "prolog"],
+  ['(?m)^\s*(?:set|unset|plot|splot)\s', "gnuplot"],
+]
+pluginspec = [
+  ['\A\s*<', "xml"],
+  ['', "ruby"],
+]
 pp = [
   ['(?im)^\s*(?:end[\s;]|(?:program|unit|uses|interface|implementation)\b)', "pascal"],
   ['', "puppet"],
@@ -127,13 +190,45 @@ re = [
   ['(?m)^\s*module\s+type\s|^\s*(?:include|open)\s+\w+\s*;\s*$|^\s*let\s+(?:module\s\w+\s*=\s*\{|\w+:\s+.*=.*;\s*$)', "rescript"],
   ['(?m)^\s*#(?:(?:if|ifdef|define|pragma)\s+\w|\s*include\s+<[^>]+>)|^\s*template\s*<', "cpp"],
 ]
+rno = [['(?m)^\.\\"|^\.(?:TH|SH|PP|TP|SS)\b', "roff"]]
 sc = [['(?m)^\s*(?:object|package|import\s+scala|case\s+class|trait)\s', "scala"]]
+scd = [['(?m)^#+\s+(?:NAME|SYNOPSIS|DESCRIPTION)', "markdown"]]
+sch = [
+  ['(?m)^\s*\(kicad_sch', "commonlisp"],
+  ['\A\s*<', "xml"],
+  ['(?m)^\s*\((?:define|import|library)\b', "scheme"],
+]
+shader = [
+  ['(?m)^\s*Shader\s+"', "hlsl"],
+  ['(?m)^\s*#version\b|\bgl_\w+', "glsl"],
+]
 sls = [
   ['(?m)^\s*\((?:library|define|import)\b', "scheme"],
   ['(?m)^[\w.-]+:\s*$', "yaml"],
 ]
+star = [['(?m)^data_\w|^loop_', "plain"]]
+sw = [
+  ['\A\s*<', "xml"],
+  ['(?m)^\s*(?:contract|script|predicate|library)\s*;', "rust"],
+]
+tact = [['\A\s*[{\[]', "json"]]
+toc = [['\\contentsline\b', "tex"]]
 tpl = [['\{(?:\*|\$|/?(?:if|foreach|include|assign|block|extends)\b)', "smarty"]]
-yy = [['(?m)^%%[ \t]*$|^%(?:token|union|start|type|left|right)\b', "yacc"]]
+trigger = [['(?i)\btrigger\s+\w+\s+on\s+\w+', "java"]]
+v = [
+  ['(?m)(?:^|\s)(?:Proof|Qed)\.(?:$|\s)|(?:^|\s)Require[ \t]+(?:Import|Export)\s', "plain"],
+  ['(?m)^[ \t]*fn\s+[^\s()]+\(.*?\).*?\{|^[ \t]*for\s*\{', "go"],
+]
+vba = [
+  ['(?m)^\s*(?:UseVimball|" Vimball)', "vim"],
+  ['', "vb"],
+]
+vhost = [['(?m)^\s*(?:server|location)\s*\{|^\s*listen\s+\d', "nginx"]]
+workflow = [
+  ['\A\s*<', "xml"],
+  ['(?m)^\s*(?:workflow|action)\s+"', "hcl"],
+]
+yy = [['\A\s*[{\[]', "json"], ['(?m)^%%[ \t]*$|^%(?:token|union|start|type|left|right)\b', "yacc"]]
 
 [rules.syntax.parser]
 identifier = "Identifier"

@@ -1,6 +1,16 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.pbt"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 zork quoted
+2 text quoted
+"""
+
+[[fixture]]
 path = "a.textproto"
 words = """
 1 zork comment

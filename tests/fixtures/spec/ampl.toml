@@ -45,3 +45,15 @@ words = """
 9 zork quoted
 9 text quoted
 """
+
+[[fixture]]
+path = "a.mod"
+words = """
+1 zork comment
+1 comment comment
+2 set none
+2 ZORK name
+3 param none
+3 zork name
+3 ZORK name
+"""

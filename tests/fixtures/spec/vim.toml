@@ -1,6 +1,26 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.vba"
+words = """
+1 Vimball comment
+1 Archiver comment
+1 by comment
+1 Charles comment
+1 E comment
+1 Campbell comment
+2 Use name
+2 Vimball name
+3 zork comment
+3 comment comment
+4 let none
+4 g name
+4 zork name
+4 zork quoted
+4 text quoted
+"""
+
+[[fixture]]
 path = "a.vim"
 words = """
 1 zork comment

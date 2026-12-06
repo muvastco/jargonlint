@@ -12,6 +12,18 @@ words = """
 """
 
 [[fixture]]
+path = "a.plt"
+words = """
+1 module name
+1 zork name
+2 zork comment
+2 comment comment
+3 zork name
+3 zork quoted
+3 text quoted
+"""
+
+[[fixture]]
 path = "a.pro"
 words = """
 1 zork comment

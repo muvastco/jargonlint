@@ -12,6 +12,24 @@ words = """
 """
 
 [[fixture]]
+path = "a.asc"
+words = """
+1 Zork text
+1 Title text
+3 The text
+3 zork text
+3 text text
+3 is text
+3 prose text
+3 with text
+3 zork name
+3 code name
+3 inside text
+5 zork comment
+5 comment comment
+"""
+
+[[fixture]]
 path = "titles.adoc"
 words = """
 1 Garden text

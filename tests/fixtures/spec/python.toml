@@ -10,6 +10,19 @@ words = """
 """
 
 [[fixture]]
+path = "a.mojo"
+words = """
+1 zork comment
+1 comment comment
+2 fn name
+2 zork name
+2 String name
+3 return none
+3 zork quoted
+3 text quoted
+"""
+
+[[fixture]]
 path = "a.py"
 words = """
 1 zork comment

@@ -65,6 +65,23 @@ words = """
 """
 
 [[fixture]]
+path = "a.trigger"
+words = """
+1 zork comment
+1 comment comment
+2 trigger name
+2 Zork name
+2 on name
+2 Account name
+2 before name
+2 insert name
+3 String name
+3 zork name
+3 zork quoted
+3 text quoted
+"""
+
+[[fixture]]
 path = "a.uc"
 words = """
 1 zork comment

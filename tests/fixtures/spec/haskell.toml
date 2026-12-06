@@ -1,6 +1,21 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.fr"
+words = """
+1 module none
+1 Zork name
+1 where none
+2 zork comment
+2 comment comment
+3 zork name
+3 String name
+4 zork name
+4 zork quoted
+4 text quoted
+"""
+
+[[fixture]]
 path = "a.hs"
 words = """
 1 module none

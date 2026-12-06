@@ -1,6 +1,32 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.es"
+words = """
+1 zork comment
+1 comment comment
+2 export none
+2 default none
+2 function none
+2 zork name
+2 return none
+2 zork quoted
+2 text quoted
+"""
+
+[[fixture]]
+path = "a.gs"
+words = """
+1 zork comment
+1 comment comment
+2 function none
+2 zork name
+2 return none
+2 zork quoted
+2 text quoted
+"""
+
+[[fixture]]
 path = "a.ijm"
 words = """
 1 zork comment

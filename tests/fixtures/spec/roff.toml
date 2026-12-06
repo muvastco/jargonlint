@@ -41,6 +41,54 @@ words = """
 """
 
 [[fixture]]
+path = "a.l"
+words = """
+1 zork comment
+1 comment comment
+2 TH none
+2 ZORK none
+2 l none
+3 zork text
+3 text text
+"""
+
+[[fixture]]
+path = "a.n"
+words = """
+1 zork comment
+1 comment comment
+2 TH none
+2 ZORK none
+2 n none
+3 SH none
+3 NAME text
+4 zork text
+4 text text
+"""
+
+[[fixture]]
+path = "a.nr"
+words = """
+1 zork comment
+1 comment comment
+2 TH none
+2 ZORK none
+3 zork text
+3 text text
+"""
+
+[[fixture]]
+path = "a.rno"
+words = """
+1 zork comment
+1 comment comment
+2 TH none
+2 ZORK none
+3 zork text
+3 text text
+"""
+
+[[fixture]]
 path = "ls.1"
 words = """
 1 zork comment

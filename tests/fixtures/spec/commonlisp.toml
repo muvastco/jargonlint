@@ -10,6 +10,17 @@ words = """
 """
 
 [[fixture]]
+path = "a.l"
+words = """
+1 zork comment
+1 comment comment
+2 defun none
+2 zork name
+2 zork quoted
+2 text quoted
+"""
+
+[[fixture]]
 path = "a.lisp"
 words = """
 1 zork comment
@@ -37,6 +48,19 @@ words = """
 """
 
 [[fixture]]
+path = "a.nl"
+words = """
+1 zork comment
+1 comment comment
+2 define name
+2 zork name
+2 x name
+2 println name
+2 zork quoted
+2 text quoted
+"""
+
+[[fixture]]
 path = "a.pddl"
 words = """
 1 zork comment
@@ -44,6 +68,17 @@ words = """
 2 define name
 2 domain name
 2 zork name
+"""
+
+[[fixture]]
+path = "a.sch"
+words = """
+1 kicad name
+1 sch name
+1 version name
+2 title name
+2 zork quoted
+2 text quoted
 """
 
 [[fixture]]

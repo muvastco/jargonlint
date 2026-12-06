@@ -19,6 +19,16 @@ words = """
 """
 
 [[fixture]]
+path = "a.cp"
+words = """
+1 zork comment
+1 comment comment
+2 int name
+2 zork name
+2 return none
+"""
+
+[[fixture]]
 path = "a.cpp"
 words = """
 1 zork comment
@@ -57,6 +67,22 @@ words = """
 2 a name
 3 class none
 3 B name
+"""
+
+[[fixture]]
+path = "a.i"
+words = """
+1 module name
+1 zork name
+2 zork comment
+2 comment comment
+4 include none
+4 zork quoted
+4 h quoted
+6 int name
+6 zork name
+6 int name
+6 count name
 """
 
 [[fixture]]
@@ -105,4 +131,19 @@ words = """
 1 comment comment
 2 module name
 2 zork name
+"""
+
+[[fixture]]
+path = "kernel.cl"
+words = """
+1 zork comment
+1 comment comment
+2 kernel name
+2 void name
+2 zork name
+2 global name
+2 float name
+2 data name
+3 data name
+3 f none
 """

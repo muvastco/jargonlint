@@ -67,3 +67,15 @@ words = """
 12 nd none
 12 document none
 """
+
+[[fixture]]
+path = "a.toc"
+words = """
+1 ontentsline none
+1 section text
+1 umberline none
+1 Zork text
+1 text text
+2 zork comment
+2 comment comment
+"""

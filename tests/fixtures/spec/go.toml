@@ -29,3 +29,16 @@ words = """
 10 zork name
 10 local name
 """
+
+[[fixture]]
+path = "a.v"
+words = """
+1 zork comment
+1 comment comment
+2 fn name
+2 zork name
+2 string name
+3 return none
+3 zork quoted
+3 text quoted
+"""

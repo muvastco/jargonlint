@@ -35,3 +35,30 @@ words = """
 9 void name
 9 main name
 """
+
+[[fixture]]
+path = "a.gs"
+words = """
+1 version none
+2 zork comment
+2 comment comment
+3 void name
+3 main name
+3 gl name
+3 Position name
+3 vec name
+"""
+
+[[fixture]]
+path = "a.shader"
+words = """
+1 version none
+2 zork comment
+2 comment comment
+3 void name
+3 main name
+3 gl name
+3 Frag name
+3 Color name
+3 vec name
+"""

@@ -29,6 +29,24 @@ words = """
 """
 
 [[fixture]]
+path = "a.fs"
+words = """
+1 pragma none
+1 version name
+2 pragma none
+2 rs name
+2 java name
+2 package name
+2 name name
+2 com name
+2 zork name
+3 zork comment
+3 comment comment
+4 int name
+4 zork name
+"""
+
+[[fixture]]
 path = "a.h"
 words = """
 1 zork comment

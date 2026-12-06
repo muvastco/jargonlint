@@ -18,6 +18,24 @@ words = """
 """
 
 [[fixture]]
+path = "a.pluginspec"
+words = """
+1 zork comment
+1 comment comment
+2 Jenkins name
+2 Plugin name
+2 Specification name
+2 new name
+2 do none
+2 zork name
+3 zork name
+3 name name
+3 zork quoted
+3 text quoted
+4 end none
+"""
+
+[[fixture]]
 path = "a.rb"
 words = """
 1 zork comment

@@ -28,6 +28,18 @@ words = """
 """
 
 [[fixture]]
+path = "a.sch"
+words = """
+1 zork comment
+1 comment comment
+2 define name
+2 zork name
+2 x name
+2 zork quoted
+2 text quoted
+"""
+
+[[fixture]]
 path = "a.sld"
 words = """
 1 zork comment

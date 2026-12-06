@@ -47,3 +47,28 @@ words = """
 2 main name
 2 return none
 """
+
+[[fixture]]
+path = "build.cake"
+words = """
+1 addin none
+1 nuget name
+1 package name
+1 Zork name
+2 zork comment
+2 comment comment
+3 var none
+3 target name
+3 Argument name
+3 target quoted
+3 zork quoted
+4 Task name
+4 Zork quoted
+4 Does name
+4 Information name
+4 zork quoted
+4 text quoted
+5 Run name
+5 Target name
+5 target name
+"""

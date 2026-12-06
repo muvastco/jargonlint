@@ -7,11 +7,11 @@ Each parser and its file ends.
 | `abap` | `abap` |
 | `ada` | `ada adb ads` |
 | `agda` | `agda` |
-| `ampl` | `ampl` |
+| `ampl` | `ampl mod` |
 | `antlr` | `g4` |
 | `applescript` | `applescript` |
-| `asciidoc` | `adoc asciidoc` |
-| `asm` | `a51 agc asm assembly c++-objdump c++objdump c-objdump cpp-objdump cppobjdump cxx-objdump d-objdump nas objdump s x68` |
+| `asciidoc` | `adoc asc asciidoc` |
+| `asm` | `a51 agc asm assembly c++-objdump c++objdump c-objdump cpp-objdump cppobjdump cxx-objdump d-objdump i nas objdump s x68` |
 | `asp` | `asp` |
 | `aspnet` | `asax ascx ashx asmx aspx` |
 | `astro` | `astro` |
@@ -22,8 +22,8 @@ Each parser and its file ends.
 | `bicep` | `bicep bicepparam` |
 | `blade` | `blade blade.php` |
 | `bsl` | `bsl` |
-| `c` | `asl c cats dm h idc inc ld ld.script lds nc pml scad xbm xs` |
-| `c-sharp` | `c-sharp cs csharp csx linq qs uno vala vapi` |
+| `c` | `asl c cats dm fs h idc inc ld ld.script lds nc pml scad xbm xs` |
+| `c-sharp` | `c-sharp cake cs csharp csx linq qs uno vala vapi` |
 | `caddy` | `caddy` |
 | `capnp` | `capnp` |
 | `cedar` | `cedar` |
@@ -31,9 +31,9 @@ Each parser and its file ends.
 | `clojure` | `bb boot cl2 clj cljc cljs cljscm cljx clojure edn hic janet rg riemann.config wisp` |
 | `cmake` | `cmake cmakelists.txt` |
 | `cobol` | `cbl ccp cob cobol cpy` |
-| `coffeescript` | `_coffee cakefile cjsx coffee cson em emberscript iced` |
-| `commonlisp` | `asd ccl cl clar clisp commonlisp dune dune-project dune-workspace fp-lib-table kicad_mod kicad_pcb kicad_wks lfe lisp lsp newlisp ny pddl picolisp pil podsl sbcl sexp smt smt2 z3` |
-| `cpp` | `angelscript as asy c++ c3 cc cpp cppm cu cuh cxx h h++ hc hexpat hh hip hpp hxx inl ino ipp ispc ixx metal mq4 mq5 mqh nss nut opencl re swg swig tcc tpp txx upc xc xpm` |
+| `coffeescript` | `_coffee cake cakefile cjsx coffee cson em emberscript iced` |
+| `commonlisp` | `asd ccl cl clar clisp commonlisp dune dune-project dune-workspace fp-lib-table kicad_mod kicad_pcb kicad_wks l lfe lisp lsp newlisp nl ny pddl picolisp pil podsl sbcl sch sexp smt smt2 z3` |
+| `cpp` | `angelscript as asy c++ c3 cc cl cp cpp cppm cu cuh cxx h h++ hc hexpat hh hip hpp hxx i inl ino ipp ispc ixx metal mq4 mq5 mqh nss nut opencl re swg swig tcc tpp txx upc xc xpm` |
 | `css` | `css` |
 | `cue` | `cue` |
 | `cypher` | `cyp cypher` |
@@ -47,7 +47,7 @@ Each parser and its file ends.
 | `elisp` | `.abbrev_defs .emacs .emacs.desktop .gnus .spacemacs .viper _emacs abbrev_defs cask eask el eld elisp emacs emacs-lisp project.ede` |
 | `elixir` | `elixir ex exs mix.lock` |
 | `elm` | `elm` |
-| `erlang` | `app emakefile erl erlang escript hrl rebar.config rebar.config.lock rebar.lock xrl yrl` |
+| `erlang` | `app emakefile erl erlang es escript hrl rebar.config rebar.config.lock rebar.lock xrl yrl` |
 | `fish` | `fish` |
 | `fluent` | `fluent ftl` |
 | `fortran` | `f03 f08 f18 f90 f95` |
@@ -58,27 +58,27 @@ Each parser and its file ends.
 | `gherkin` | `feature story` |
 | `gitattributes` | `.agignore .aiexclude .aiignore .atomignore .babelignore .bzrignore .ckignore .clang-format-ignore .coffeelintignore .cursorignore .cvsignore .dockerignore .easignore .eleventyignore .elpaignore .eslint-ignore .eslintignore .gitattributes .gitignore .ignore .markdownlintignore .nodemonignore .npmignore .nxignore .prettierignore .rgignore .stow-local-ignore .stylelintignore .vercelignore .vscodeignore gitattributes gitignore gitignore-global gitignore_global` |
 | `gleam` | `gleam` |
-| `glsl` | `fp frag frg fs fsh fshader gdshader gdshaderinc geo geom glsl glslf glslv gshader rchit rmiss tesc tese vert vrx vs vsh vshader` |
-| `gnuplot` | `gnuplot gp` |
-| `go` | `gno go golang` |
+| `glsl` | `fp frag frg fs fsh fshader gdshader gdshaderinc geo geom glsl glslf glslv gs gshader rchit rmiss shader tesc tese vert vrx vs vsh vshader` |
+| `gnuplot` | `gnuplot gp plt` |
+| `go` | `gno go golang v` |
 | `graphql` | `gql graphql graphqls` |
 | `groovy` | `csc gradle groovy grt gsc gsh gsp gtpl gvy gy jenkinsfile nextflow.config nf` |
 | `haml` | `haml` |
 | `handlebars` | `handlebars hbs mustache` |
-| `haskell` | `cabal cabal.config cabal.project chs curry dcl dhall gf haskell hs hs-boot hsc icl purs runghc runhaskell runhugs` |
-| `hcl` | `hcl nomad terraform tf tfvars tofu` |
-| `hlsl` | `cginc fxh hlsl hlsli` |
+| `haskell` | `cabal cabal.config cabal.project chs curry dcl dhall fr gf haskell hs hs-boot hsc icl purs runghc runhaskell runhugs` |
+| `hcl` | `hcl nomad terraform tf tfvars tofu workflow` |
+| `hlsl` | `cginc fx fxh hlsl hlsli shader` |
 | `html` | `cshtml ecr edge erb heex hta htm html kit leex marko mtml razor rhtml riot xht xhtml` |
 | `idris` | `idr idris lidr` |
-| `ini` | `.astylerc .buckconfig .codespellrc .coveragerc .editorconfig .flake8 .gitconfig .gitmodules .gitreview .npmrc .perlcriticrc .pylintrc .shellcheckrc .tgitconfig .tm_properties buildozer.spec cfg cnf conf config.worktree container cylc desktop dof editorconfig gitconfig ical ics ini lektorproject mount network outjob pcbdoc prefs prjpcb properties pylintrc reg schdoc service sfv socket suite.rc target timer url vlcrc` |
+| `ini` | `.astylerc .buckconfig .codespellrc .coveragerc .editorconfig .flake8 .gitconfig .gitmodules .gitreview .npmrc .perlcriticrc .pylintrc .shellcheckrc .tgitconfig .tm_properties buildozer.spec cfg cnf conf config.worktree container cylc desktop dof editorconfig gitconfig hosts ical ics ini lektorproject mount network outjob pcbdoc prefs prjpcb properties pylintrc reg schdoc service sfv socket suite.rc target timer url vlcrc` |
 | `ink` | `ink` |
 | `inno` | `isl iss` |
-| `java` | `aidl apex ck cls jav java jsh jsp mc pde ql qll tag uc xtend` |
-| `javascript` | `_js bones chakra cjs cy d8 epj es6 gjs ijm jake jakefile javascript js jsb jscad jsfl jslib jsm jsonld jspre jss jsx mjs njs node nodejs pac peggy pegjs qbs qjs qml qs rhino sjs snap ssjs ucode v8 v8-shell xsjs xsjslib` |
+| `java` | `aidl apex ck cls jav java jsh jsp mc pde ql qll tag trigger uc xtend` |
+| `javascript` | `_js bones chakra cjs cy d8 epj es es6 gjs gs ijm jake jakefile javascript js jsb jscad jsfl jslib jsm jsonld jspre jss jsx mjs njs node nodejs pac peggy pegjs qbs qjs qml qs rhino sjs snap ssjs ucode v8 v8-shell xsjs xsjslib` |
 | `jinja2` | `j2 jinja jinja2 liquid njk twig` |
 | `jq` | `gojq jaq jq jqjq jqq query-json` |
 | `jsdoc` | `jsdoc` |
-| `json` | `.all-contributorsrc .arcconfig .auto-changelog .autorc .babelrc .c8rc .devcontainer.json .eslintrc .eslintrc.json .htmlhintrc .imgbotconfig .jscsrc .jshintrc .jslintrc .nycrc .oxlintrc.json .secrets.baseline .swcrc .tern-config .tern-project .watchmanconfig 4dform 4dproject api-extractor.json avsc bun.lock code-snippets code-workspace composer.lock deno.lock devcontainer.json flake.lock geojson gltf har hujson ipynb jsconfig.json json json-tmlanguage json5 jsonc jsonl language-configuration.json maxhelp maxpat maxproj mcmeta mcmod.info module.bazel.lock notebook package.resolved pipfile.lock sarif slnlaunch sublime-build sublime-color-scheme sublime-commands sublime-completions sublime-keymap sublime-macro sublime-menu sublime-mousemap sublime-project sublime-settings sublime-theme sublime-workspace sublime_metrics sublime_session tfstate topojson tslint.json webapp webmanifest yyp` |
+| `json` | `.all-contributorsrc .arcconfig .auto-changelog .autorc .babelrc .c8rc .devcontainer.json .eslintrc .eslintrc.json .htmlhintrc .imgbotconfig .jscsrc .jshintrc .jslintrc .nycrc .oxlintrc.json .releaserc .secrets.baseline .swcrc .tern-config .tern-project .watchmanconfig 4dform 4dproject api-extractor.json avsc bun.lock code-snippets code-workspace composer.lock deno.lock devcontainer.json flake.lock geojson gltf har hujson ice ipynb jsconfig.json json json-tmlanguage json5 jsonc jsonl language-configuration.json maxhelp maxpat maxproj mcmeta mcmod.info module.bazel.lock notebook package.resolved pipfile.lock sarif slnlaunch sublime-build sublime-color-scheme sublime-commands sublime-completions sublime-keymap sublime-macro sublime-menu sublime-mousemap sublime-project sublime-settings sublime-theme sublime-workspace sublime_metrics sublime_session tact tfstate topojson tslint.json webapp webmanifest yy yyp` |
 | `jsonnet` | `jsonnet libsonnet` |
 | `julia` | `jl julia` |
 | `just` | `.justfile just justfile` |
@@ -92,12 +92,12 @@ Each parser and its file ends.
 | `m4` | `m4 mc` |
 | `make` | `bsdmakefile gnumakefile kbuild mak make makefile makefile.am makefile.boot makefile.frag makefile.in makefile.inc makefile.pc makefile.sco makefile.wat mk mkfile` |
 | `mako` | `mako mao` |
-| `markdown` | `apib contents.lr livemd markdown md mdown mdwn mdx mkd mkdn mkdown qmd rmd ronn workbook` |
+| `markdown` | `apib contents.lr livemd markdown md mdown mdwn mdx mkd mkdn mkdown qmd rmd ronn scd workbook` |
 | `matlab` | `m matlab sce sci` |
 | `mermaid` | `mermaid mmd` |
 | `meson` | `meson meson.build meson.options meson_options.txt` |
 | `mlir` | `mlir` |
-| `nginx` | `nginx nginx.conf nginxconf` |
+| `nginx` | `nginx nginx.conf nginxconf vhost` |
 | `nim` | `nim nimble nimrod nims` |
 | `ninja` | `ninja` |
 | `nix` | `nix` |
@@ -106,33 +106,33 @@ Each parser and its file ends.
 | `objc` | `h m mm objc objective-c xi xm` |
 | `ocaml` | `dats eliom eliomi fun hats ml ml4 mli mligo mll mly ocaml ocamlrun ocamlscript sats sig sml` |
 | `odin` | `odin` |
-| `pascal` | `al alg cps dfm dpr instantfpc ligo lpr pas pascal pp` |
-| `perl` | `.latexmkrc 6pl 6pm ack cpanfile cperl latexmkrc makefile.pl nqp p6 p6l p6m perl perl6 ph pl pl6 plx pm pm6 pod pod6 psgi raku rakudo rakumod rexfile` |
+| `pascal` | `al alg cp cps dfm dpr instantfpc ligo lpr mod pas pascal pp` |
+| `perl` | `.latexmkrc 6pl 6pm ack al cpanfile cperl latexmkrc makefile.pl nqp p6 p6l p6m perl perl6 ph pl pl6 plx pm pm6 pod pod6 psgi raku rakudo rakumod rexfile` |
 | `php` | `.php .php_cs .php_cs.dist aw ctp hack hhi inc phakefile php php3 php4 php5 phps phpt phtml zep` |
-| `plain` | `txt` |
+| `plain` | `gs pbt star txt v` |
 | `postscript` | `eps epsi pfa postscript ps` |
 | `powershell` | `powershell ps1 psd1 psm1 pwsh` |
-| `prolog` | `clingo mmi pl pro prolog swipl yap` |
+| `prolog` | `clingo mmi pl plt pro prolog swipl yap` |
 | `proto` | `proto protobuf` |
 | `pug` | `jade pug slim` |
 | `puppet` | `modulefile pp` |
 | `purebasic` | `pb pbi` |
-| `python` | `.gclient arr deps eb gd gyp gypi lmi lobster numpy numpyw numsc opy pxd pxi py py3 pyde pyi pyp pypy pypy3 pyt python python2 python3 pyw pyx rpy sage sagews sconscript sconstruct smk snakefile tac uv vpy vy wscript wsgi xpy xsh` |
+| `python` | `.gclient arr deps eb gd gyp gypi lmi lobster mojo numpy numpyw numsc opy pxd pxi py py3 pyde pyi pyp pypy pypy3 pyt python python2 python3 pyw pyx rpy sage sagews sconscript sconstruct smk snakefile tac uv vpy vy wscript wsgi xpy xsh` |
 | `query` | `query scm` |
 | `r` | `.rapp.history .rhistory .rprofile expr-dist r rd rhistory rlang rprofile rscript rsx` |
 | `regex` | `regex regexp` |
 | `rego` | `opa rego` |
 | `rescript` | `re rei religo res rescript resi` |
 | `robot` | `resource robot` |
-| `roff` | `1 2 3 4 5 6 7 8 eqnrc groff man mdoc me mmn mmt ms nroff roff tmac troffrc troffrc-end` |
+| `roff` | `1 2 3 4 5 6 7 8 eqnrc groff l man mdoc me mmn mmt ms n nr nroff rno roff tmac troffrc troffrc-end` |
 | `ron` | `ron` |
 | `rst` | `rest rst` |
 | `rtf` | `rtf` |
-| `ruby` | `.irbrc .pryrc .simplecov appraisals berksfile brewfile builder buildfile capfile cr dangerfile deliverfile druby duby eye fastfile gemfile gemspec god guardfile jarfile jbuilder jruby macruby mavenfile mirah mspec podfile podspec prawn puppetfile rabl rake rakefile rb rbi rbs rbuild rbw rbx ru ruby snapfile steepfile tftpl thor thorfile vagrantfile watchr` |
-| `rust` | `cairo rs rust rust-script` |
+| `ruby` | `.irbrc .pryrc .simplecov appraisals berksfile brewfile builder buildfile capfile cr dangerfile deliverfile druby duby eye fastfile gemfile gemspec god guardfile jarfile jbuilder jruby macruby mavenfile mirah mspec pluginspec podfile podspec prawn puppetfile rabl rake rakefile rb rbi rbs rbuild rbw rbx ru ruby snapfile steepfile tftpl thor thorfile vagrantfile watchr` |
+| `rust` | `cairo nr rs rust rust-script sw` |
 | `sas` | `sas` |
 | `scala` | `kojo mill sbt sc scala` |
-| `scheme` | `bigloo chicken csi gosh guile r6rs racket rkt rktd rktl scheme scrbl sld sls sps ss` |
+| `scheme` | `bigloo chicken csi gosh guile r6rs racket rkt rktd rktl sch scheme scrbl sld sls sps ss` |
 | `scss` | `less sass scss styl` |
 | `sed` | `sed` |
 | `smarty` | `latte tpl` |
@@ -146,8 +146,8 @@ Each parser and its file ends.
 | `svelte` | `svelte` |
 | `swift` | `cdc cj mo swift` |
 | `tcl` | `adp glf itcl owh sdc starfield tcl tclsh tk tm wish xdc` |
-| `tex` | `aux bbx bib bibtex cbx cls dtx ins lbx ltx mkii mkiv mkvi rnw sty tex` |
-| `textproto` | `pbtxt textpb textproto txtpb` |
+| `tex` | `aux bbx bib bibtex cbx cls dtx ins lbx ltx mkii mkiv mkvi rnw sty tex toc` |
+| `textproto` | `pbt pbtxt textpb textproto txtpb` |
 | `thrift` | `thrift` |
 | `tlaplus` | `tla tlaplus` |
 | `toml` | `cargo.lock cargo.toml.orig gopkg.lock mise.local.lock mise.lock pdm.lock pipfile poetry.lock toml uv.lock` |
@@ -155,18 +155,18 @@ Each parser and its file ends.
 | `typescript` | `as bun cts deno ets hx hxsl mts ts ts-node typescript` |
 | `typst` | `typ typst` |
 | `uiua` | `ua uiua` |
-| `vb` | `cls ctl dsr vb vbhtml vbnet vbs visualbasic` |
+| `vb` | `cls ctl dsr vb vba vbhtml vbnet vbs visualbasic` |
 | `verilog` | `bsv sv svh systemverilog tlv v veo verilog vh` |
 | `vhdl` | `vhd vhdl vhf vhi vho vhs vht vhw` |
-| `vim` | `.exrc .gvimrc .nvimrc .vimrc _vimrc gvimrc nvimrc vim vim9 viml vimrc vimscript vmb` |
+| `vim` | `.exrc .gvimrc .nvimrc .vimrc _vimrc gvimrc nvimrc vba vim vim9 viml vimrc vimscript vmb` |
 | `vue` | `vue` |
 | `wat` | `wast wat` |
 | `wit` | `wasm-interface wit` |
 | `x86asm` | `inc nasm x86 x86asm` |
-| `xml` | `.classpath .cproject .project adml admx ant ant.xml app.config axaml axml build.xml builds ccproj ccxml clixml cproject cscfg csdef csproj ct dae depproj dita ditamap ditaval dotsettings filters fsproj fxml glade gmx gpx grxml hzp icls iml ivy jelly jsproj kid kml launch mdpolicy meta4 mjml mxml natvis ndproj nproj nuget.config nuspec odd osm owl packages.config pkgproj plist pom.xml proj props ps1xml psc1 pt pubxml qhelp rbxmx rdf resx rss scxml settings.stylecop sfproj shproj slnx srdf storyboard sttheme sublime-snippet svg targets tmcommand tml tmlanguage tmpreferences tmsnippet tmtheme ui urdf ux vbproj vcxproj vsixmanifest vssettings vstemplate vxml web.config web.debug.config web.release.config wixproj wsb wsdl wsf wxi wxl wxs x3d xacro xaml xib xlf xliff xmi xml xmp xpl xproc xproj xsd xsl xslt xsp-config xspec xul zcml` |
+| `xml` | `.classpath .cproject .project adml admx ant ant.xml app.config axaml axml build.xml builds ccproj ccxml clixml cproject cscfg csdef csl csproj ct dae depproj dita ditamap ditaval dotsettings filters fsproj fxml glade gml gmx gpx grxml gst hzp icls iml ivy jelly jsproj kid kml launch mdpolicy meta4 mjml mod mojo mxml natvis ncl ndproj nproj nuget.config nuspec odd osm owl packages.config pkgproj plist pluginspec pom.xml proj props ps1xml psc1 pt pubxml qhelp rbxmx rdf resx rss sch scxml settings.stylecop sfproj shproj slnx srdf storyboard sttheme sublime-snippet svg sw targets tmcommand tml tmlanguage tmpreferences tmsnippet tmtheme ui urdf ux vbproj vcxproj vsixmanifest vssettings vstemplate vxml web.config web.debug.config web.release.config wixproj workflow wsb wsdl wsf wxi wxl wxs x3d xacro xaml xib xlf xliff xmi xml xmp xpl xproc xproj xsd xsl xslt xsp-config xspec xul zcml` |
 | `xquery` | `xq xql xqm xquery xqy` |
 | `yacc` | `y yacc yy` |
-| `yaml` | `.clang-format .clang-tidy .clangd .gemrc anim asset citation.cff cwl cwl-runner glide.lock ksy kv lkml lookml mat meta mir pixi.lock prefab procfile raml reek rviz sls sublime-syntax syntax unity yaml yaml-tmlanguage yarn.lock yml` |
+| `yaml` | `.clang-format .clang-tidy .clangd .gemrc .releaserc anim asset citation.cff cwl cwl-runner glide.lock ksy kv lkml lookml mat meta mir pixi.lock prefab procfile raml reek rviz sls sublime-syntax syntax unity yaml yaml-tmlanguage yarn.lock yml` |
 | `yara` | `yar yara` |
 | `yuri` | `yuri` |
 | `zig` | `zig` |

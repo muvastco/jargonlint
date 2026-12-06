@@ -12,6 +12,18 @@ words = """
 """
 
 [[fixture]]
+path = ".releaserc"
+words = """
+1 zork comment
+1 comment comment
+2 branches name
+2 main quoted
+3 zork name
+3 zork quoted
+3 text quoted
+"""
+
+[[fixture]]
 path = "a.ksy"
 words = """
 1 zork comment

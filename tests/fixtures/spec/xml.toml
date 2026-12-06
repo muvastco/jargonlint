@@ -1,6 +1,21 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.csl"
+words = """
+1 xml none
+1 version name
+2 zork comment
+2 comment comment
+3 style name
+3 title name
+3 zork text
+3 text text
+3 title name
+3 style name
+"""
+
+[[fixture]]
 path = "a.csproj"
 words = """
 1 zork comment
@@ -8,6 +23,105 @@ words = """
 2 Project name
 2 Sdk name
 2 zork quoted
+"""
+
+[[fixture]]
+path = "a.gml"
+words = """
+1 xml none
+1 version name
+2 zork name
+2 zork text
+2 text text
+2 zork name
+"""
+
+[[fixture]]
+path = "a.gst"
+words = """
+1 xml none
+1 version name
+2 zork name
+2 zork text
+2 text text
+2 zork name
+"""
+
+[[fixture]]
+path = "a.mod"
+words = """
+1 xml none
+1 version name
+2 zork name
+2 zork text
+2 text text
+2 zork name
+"""
+
+[[fixture]]
+path = "a.mojo"
+words = """
+1 xml none
+1 version name
+2 zork name
+2 zork text
+2 text text
+2 zork name
+"""
+
+[[fixture]]
+path = "a.ncl"
+words = """
+1 xml none
+1 version name
+2 zork name
+2 zork text
+2 text text
+2 zork name
+"""
+
+[[fixture]]
+path = "a.pluginspec"
+words = """
+1 xml none
+1 version name
+2 zork name
+2 zork text
+2 text text
+2 zork name
+"""
+
+[[fixture]]
+path = "a.sch"
+words = """
+1 xml none
+1 version name
+2 zork name
+2 zork text
+2 text text
+2 zork name
+"""
+
+[[fixture]]
+path = "a.sw"
+words = """
+1 xml none
+1 version name
+2 zork name
+2 zork text
+2 text text
+2 zork name
+"""
+
+[[fixture]]
+path = "a.workflow"
+words = """
+1 xml none
+1 version name
+2 zork name
+2 zork text
+2 text text
+2 zork name
 """
 
 [[fixture]]

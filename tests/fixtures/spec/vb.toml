@@ -39,6 +39,21 @@ words = """
 """
 
 [[fixture]]
+path = "a.vba"
+words = """
+1 zork comment
+1 comment comment
+2 Sub none
+2 Zork name
+3 Msg name
+3 Box name
+3 zork quoted
+3 text quoted
+4 End none
+4 Sub none
+"""
+
+[[fixture]]
 path = "a.vbs"
 words = """
 1 zork comment

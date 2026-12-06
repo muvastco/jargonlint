@@ -27,3 +27,16 @@ words = """
 5 main name
 6 ret name
 """
+
+[[fixture]]
+path = "a.i"
+words = """
+1 zork comment
+1 comment comment
+2 section name
+2 data name
+3 zork name
+3 db name
+3 zork quoted
+3 text quoted
+"""

@@ -56,6 +56,20 @@ words = """
 """
 
 [[fixture]]
+path = "a.scd"
+words = """
+1 NAME text
+3 zork text
+3 text text
+3 with text
+3 zork none
+3 code none
+3 inside text
+5 zork comment
+5 comment comment
+"""
+
+[[fixture]]
 path = "notes.mdx"
 words = """
 1 Heading text

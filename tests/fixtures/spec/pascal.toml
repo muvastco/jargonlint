@@ -10,6 +10,42 @@ words = """
 """
 
 [[fixture]]
+path = "a.cp"
+words = """
+1 MODULE name
+1 Zork name
+2 zork comment
+2 comment comment
+3 PROCEDURE none
+3 Show name
+4 BEGIN none
+5 Out none
+5 String name
+5 zork name
+5 text name
+6 END none
+6 Show name
+7 END none
+7 Zork name
+"""
+
+[[fixture]]
+path = "a.mod"
+words = """
+1 MODULE name
+1 Zork name
+2 zork comment
+2 comment comment
+3 BEGIN none
+4 Write name
+4 String name
+4 zork name
+4 text name
+5 END none
+5 Zork name
+"""
+
+[[fixture]]
 path = "a.pas"
 words = """
 1 zork comment

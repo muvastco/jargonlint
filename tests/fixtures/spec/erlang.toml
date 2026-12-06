@@ -33,3 +33,16 @@ words = """
 9 Zork name
 9 Param name
 """
+
+[[fixture]]
+path = "a.es"
+words = """
+1 zork comment
+1 comment comment
+2 main name
+2 io name
+2 format name
+2 zork quoted
+2 text quoted
+2 n quoted
+"""

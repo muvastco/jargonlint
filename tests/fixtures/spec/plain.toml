@@ -9,11 +9,49 @@ words = """
 """
 
 [[fixture]]
+path = "a.gs"
+words = """
+1 indent text
+2 init text
+3 print text
+3 zork text
+3 text text
+"""
+
+[[fixture]]
 path = "a.inc"
 words = """
 1 plain text
 1 zork text
 1 words text
+"""
+
+[[fixture]]
+path = "a.pbt"
+words = """
+1 PB text
+1 Export text
+1 Header text
+1 zork text
+1 srw text
+2 forward text
+3 global text
+3 type text
+3 zork text
+3 from text
+3 window text
+4 end text
+4 type text
+"""
+
+[[fixture]]
+path = "a.star"
+words = """
+1 data text
+1 zork text
+2 loop text
+3 zork text
+3 text text
 """
 
 [[fixture]]
@@ -28,6 +66,20 @@ words = """
 1 like text
 1 zork text
 1 bits text
+"""
+
+[[fixture]]
+path = "a.v"
+words = """
+1 Require text
+1 Import text
+1 Zork text
+2 Theorem text
+2 zork text
+2 True text
+3 Proof text
+3 trivial text
+3 Qed text
 """
 
 [[fixture]]

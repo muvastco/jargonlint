@@ -1,0 +1,4 @@
+module Zork where
+-- zork comment
+zork :: String
+zork = "zork text"
