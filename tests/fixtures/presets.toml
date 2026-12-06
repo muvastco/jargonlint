@@ -95,3 +95,77 @@ folders = [
     ["__tests__", ""],
     ["user-card", ""],
 ]
+
+[dart]
+files = [
+    ["user_card.dart", ""],
+    ["UserCard.dart", "name is not snake"],
+]
+folders = [
+    ["widgets", ""],
+    ["my-widgets", "name is not snake"],
+]
+
+[elixir]
+files = [
+    ["user_store.ex", ""],
+    ["user_store_test.exs", ""],
+    ["UserStore.ex", "name is not snake"],
+]
+folders = []
+
+[kotlin]
+files = [
+    ["UserStore.kt", ""],
+    ["Platform.android.kt", ""],
+    ["user_store.kt", "name is not pascal_acronyms"],
+]
+folders = [
+    ["src/main/kotlin/com", ""],
+    ["src/main/kotlin/myApp", "name is not flat"],
+]
+
+[php]
+files = [
+    ["src/UserController.php", ""],
+    ["resources/views/user-card.blade.php", ""],
+    ["src/user_controller.php", "name is not pascal_acronyms"],
+]
+folders = [
+    ["src/Http", ""],
+    ["src/http_kernel", "name is not pascal_acronyms"],
+]
+
+[ruby]
+files = [
+    ["user_store.rb", ""],
+    ["_form.html.erb", ""],
+    ["app/controllers/users_controller.rb", ""],
+    ["app/controllers/application_controller.rb", ""],
+    ["app/controllers/user_controller.rb", "word \"user\" does not fit the plural rule"],
+    ["app/models/user.rb", ""],
+    ["app/models/users.rb", "word \"users\" does not fit the singular rule"],
+    ["UserStore.rb", "name is not snake"],
+]
+folders = [
+    ["concerns", ""],
+    ["my-lib", "name is not snake"],
+]
+
+[swift]
+files = [
+    ["UserStore.swift", ""],
+    ["user_store.swift", "name is not pascal_acronyms"],
+]
+folders = [
+    ["Sources", ""],
+    ["my-lib", "name is not pascal_acronyms"],
+]
+
+[terraform]
+files = [
+    ["main.tf", ""],
+    ["prod.tfvars", ""],
+    ["my-module.tf", "name is not snake"],
+]
+folders = []

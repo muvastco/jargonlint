@@ -111,6 +111,14 @@ folders = "pascal_acronyms"
 [rules.names.presets.csharp.paths.Interfaces]
 ends = { cs = { case = "pascal_acronyms", prefix = ["i"] } }
 
+[rules.names.presets.dart]
+ends = { dart = "snake" }
+folders = "snake"
+
+[rules.names.presets.elixir]
+ends = { ex = "snake", exs = "snake" }
+folders = "snake"
+
 [rules.names.presets.go]
 ends = { go = "snake" }
 folders = { case = "flat", last = ["not_plural"] }
@@ -128,16 +136,41 @@ folders = "flat"
 [rules.names.presets.java.paths."src/test/java"]
 folders = "flat"
 
+[rules.names.presets.kotlin]
+ends = { kt = "pascal_acronyms", "android.kt" = "pascal_acronyms", "ios.kt" = "pascal_acronyms", "jvm.kt" = "pascal_acronyms" }
+
+[rules.names.presets.kotlin.paths."src/main/kotlin"]
+folders = "flat"
+
 [rules.names.presets.markdown]
 ends = { md = "screaming_snake" }
 
 [rules.names.presets.markdown.paths.docs]
 ends = { md = "kebab" }
 
+[rules.names.presets.php.paths.src]
+ends = { php = "pascal_acronyms" }
+folders = "pascal_acronyms"
+
+[rules.names.presets.php.paths."resources/views"]
+ends = { "blade.php" = "kebab" }
+
 [rules.names.presets.python]
 ends = { py = "snake" }
 folders = "snake"
 sigils = ['__(.+)__', '_(.+)']
+
+[rules.names.presets.ruby]
+ends = { rb = "snake", "html.erb" = "snake" }
+folders = "snake"
+sigils = ['_(.+)']
+
+[rules.names.presets.ruby.paths."app/controllers"]
+ends = { rb = { case = "snake", suffix = ["controller"], last = ["plural"] } }
+fixed = ["application_controller.rb"]
+
+[rules.names.presets.ruby.paths."app/models"]
+ends = { rb = { case = "snake", last = ["singular"] } }
 
 [rules.names.presets.rust]
 ends = { rs = "snake" }
@@ -148,6 +181,13 @@ folders = "snake"
 
 [rules.names.presets.shell]
 ends = { bash = { case = "kebab", first = ["verb"] }, sh = { case = "kebab", first = ["verb"] } }
+
+[rules.names.presets.swift]
+ends = { swift = "pascal_acronyms" }
+folders = "pascal_acronyms"
+
+[rules.names.presets.terraform]
+ends = { tf = "snake", tfvars = "snake" }
 
 [rules.names.presets.typescript]
 ends = { "d.ts" = ["kebab", "camel"], "spec.ts" = ["kebab", "camel"], "spec.tsx" = "pascal", "stories.tsx" = "pascal", "test.ts" = ["kebab", "camel"], "test.tsx" = "pascal", ts = ["kebab", "camel"], tsx = "pascal" }
