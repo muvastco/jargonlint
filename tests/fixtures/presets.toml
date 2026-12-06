@@ -19,6 +19,7 @@ files = [
 ]
 folders = [
     ["server", ""],
+    ["reader", ""],
     ["handlers", "word \"handlers\" can be plural"],
     ["http-server", "name is not flat"],
     ["cmd/my-tool", ""],
