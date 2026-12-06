@@ -200,7 +200,9 @@ Then `jargonlint` lists each comment to cut as a hit, in the files it lints.
 
 - A comment on its own line is cut with its line.
 - One after code is cut with the space in front of it.
-- A file is left as it was when a cut changes its code.
+- A cut that changes the code leaves the file as it was. Then strip
+  exits 1.
+- A file it fails to open is skipped. Then strip exits 2.
 - `--dry-run` lists them and does not write.
 - With `--stdin`, it prints the new text.
 

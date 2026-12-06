@@ -1136,8 +1136,7 @@ fn strip_ok(
         Ok((cuts, out.take()))
     };
     let (cuts, out) = strip(text)?;
-    let (first, _out) = strip(text)?;
-    let done = StripService::until_done(&lint, &lexers, &file, text, first).or_fail()?;
+    let done = StripService::until_done(&lint, &lexers, &file, text, &cuts).or_fail()?;
     if let Some((_count, done)) = &done {
         let (again, second) = strip(done)?;
         verify_that!(again, is_empty())?;

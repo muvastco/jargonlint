@@ -47,13 +47,13 @@ impl StripService {
         lexers: &Memo<Lexer>,
         path: &FilePath,
         text: &str,
-        first: Vec<Cut>,
+        first: &[Cut],
     ) -> AppError<Option<(usize, Str)>> {
         let rules = &lint.rules;
         let (syntax, comments) = (&rules.syntax, &rules.comments);
         let mut count = usize::MIN;
         let mut out = Str::from(text);
-        let mut cuts = first;
+        let mut cuts = first.to_vec();
         while !cuts.is_empty() {
             let next = Strip::apply(&out, &cuts, rules.text.newline, &comments.space).take();
             if next.len() >= out.len() {
@@ -136,47 +136,70 @@ fn run(
     let lexers = Memo::default();
     if let Some(source) = stdin {
         let cuts = LintService::cuts(&lint, &lexers, &source.path, &source.text)?;
-        if dry_run {
-            return report(&lint, vec![(source, cuts)], format, stdout);
-        }
-        if let Some((_count, text)) =
-            StripService::until_done(&lint, &lexers, &source.path, &source.text, cuts)?
-        {
-            ConsoleRepo::text(stdout, &text)?;
-        } else {
+        let done = StripService::until_done(&lint, &lexers, &source.path, &source.text, &cuts)?;
+        if done.is_none() {
             Log::kept(&source.path);
-            ConsoleRepo::text(stdout, &source.text)?;
         }
+        if dry_run {
+            let picked = done.map_or_else(Vec::new, |_done| vec![(source, cuts)]);
+            return report(&lint, picked, format, stdout);
+        }
+        let Some((_count, text)) = done else {
+            ConsoleRepo::text(stdout, &source.text)?;
+            return Ok(LintResponse::Hits);
+        };
+        ConsoleRepo::text(stdout, &text)?;
         return Ok(LintResponse::Clean);
     }
+    let (mut broken, mut kept) = (false, false);
     let mut found = Vec::new();
     for path in paths {
         if lint.target(&path).is_some() {
-            let source = FileRepo::read(path)?;
+            let source = match FileRepo::read(path) {
+                Ok(source) => source,
+                Err(error) => {
+                    Log::failed(&error);
+                    broken = true;
+                    continue;
+                }
+            };
             let cuts = LintService::cuts(&lint, &lexers, &source.path, &source.text)?;
-            if !cuts.is_empty() {
-                found.push((source, cuts));
+            if cuts.is_empty() {
+                continue;
+            }
+            if let Some(done) =
+                StripService::until_done(&lint, &lexers, &source.path, &source.text, &cuts)?
+            {
+                found.push((source, cuts, done));
+            } else {
+                Log::kept(&source.path);
+                kept = true;
             }
         }
     }
-    if dry_run {
-        return report(&lint, found, format, stdout);
-    }
-    let (mut files, mut comments) = (usize::MIN, usize::MIN);
-    for (source, cuts) in found {
-        let Some((count, text)) =
-            StripService::until_done(&lint, &lexers, &source.path, &source.text, cuts)?
-        else {
-            Log::kept(&source.path);
-            continue;
-        };
-        files += usize::from(true);
-        comments += count;
-        FileRepo::save(Source {
-            path: source.path,
-            text,
-        })?;
-    }
-    Log::cut(comments, files);
-    Ok(LintResponse::Clean)
+    let response = if dry_run {
+        let picked = found
+            .into_iter()
+            .map(|(source, cuts, _done)| (source, cuts))
+            .collect();
+        report(&lint, picked, format, stdout)?
+    } else {
+        let (files, mut comments) = (found.len(), usize::MIN);
+        for (source, _cuts, (count, text)) in found {
+            comments += count;
+            FileRepo::save(Source {
+                path: source.path,
+                text,
+            })?;
+        }
+        Log::cut(comments, files);
+        LintResponse::Clean
+    };
+    Ok(if broken {
+        LintResponse::Failed(lint.rules.exit_failed)
+    } else if kept {
+        LintResponse::Hits
+    } else {
+        response
+    })
 }

@@ -365,6 +365,54 @@ fn strip_lists_then_cuts_comments() -> Result<()> {
 }
 
 #[gtest]
+fn strip_skips_bad_files_and_fails() -> Result<()> {
+    let dir = folder("strip-bad", COMMENTS)?;
+    let (bad, good) = (dir.join("a.rs"), dir.join("b.rs"));
+    fs::write(&bad, b"// \xff\n").or_fail()?;
+    fs::write(&good, "// gone\nfn main() {}\n").or_fail()?;
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .arg("strip")
+        .current_dir(&dir)
+        .output()
+        .or_fail()?;
+    verify_that!(output.status.code(), some(eq(2_i32)))?;
+    verify_that!(fs::read(&bad).or_fail()?, eq(b"// \xff\n"))?;
+    verify_that!(fs::read(&good).or_fail()?, eq(b"fn main() {}\n"))
+}
+
+#[gtest]
+fn strip_kept_file_exits_one() -> Result<()> {
+    let case = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/strip/code-change-kept");
+    let dir = folder(
+        "strip-kept",
+        &Str::from_utf8(fs::read(case.join("config.toml")).or_fail()?).or_fail()?,
+    )?;
+    let mut copied = Vec::new();
+    for entry in fs::read_dir(&case).or_fail()? {
+        let from = entry.or_fail()?.path();
+        if from.file_stem().is_some_and(|stem| stem == "input") {
+            let (to, text) = (
+                dir.join(from.file_name().or_fail()?),
+                fs::read(&from).or_fail()?,
+            );
+            fs::write(&to, &text).or_fail()?;
+            copied.push((to, text));
+        }
+    }
+    verify_that!(copied, len(eq(1)))?;
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .arg("strip")
+        .current_dir(&dir)
+        .output()
+        .or_fail()?;
+    verify_that!(output.status.code(), some(eq(1_i32)))?;
+    for (file, text) in copied {
+        verify_that!(fs::read(&file).or_fail()?, eq(&text))?;
+    }
+    Ok(())
+}
+
+#[gtest]
 fn prune_lists_fewest_first_and_drops_unused_words() -> Result<()> {
     let dir = folder("prune", RARE)?;
     fs::write(dir.join("a.md"), "used USED rare\n").or_fail()?;

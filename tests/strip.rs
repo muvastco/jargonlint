@@ -35,7 +35,7 @@ fn strip(dir: &Path, input: &Path) -> Result<Str> {
         .write_all(&fs::read(input).or_fail()?)
         .or_fail()?;
     let output = child.wait_with_output().or_fail()?;
-    verify_that!(output.status.code(), some(eq(0_i32)))?;
+    verify_that!(output.status.code(), some(any![eq(0_i32), eq(1_i32)]))?;
     Str::from_utf8(output.stdout).or_fail()
 }
 
