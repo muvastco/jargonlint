@@ -77,7 +77,8 @@ error.
 With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
 
 - `unknown word "foo" (name)`: the word is not in the `words.allowed` list.
-  It ends in `(name)` for a name in code, or `(text)` for text.
+  It ends in `(name)` for a name in code, or `(text)` for text. It ends in
+  `(path)` for a file or folder name.
 - `symbol 'x' not allowed`: the char is not ASCII or in
   `symbols.allowed`.
 - `grade 9.2 (3/5 formulas over 7): "..."`: the sentence at this place is

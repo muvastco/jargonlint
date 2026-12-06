@@ -1,11 +1,13 @@
-use crate::domain::Casing;
+use crate::domain::{Casing, Tokenization};
 use crate::model::{
     AppError, Config, DerivedTag, FilePath, FileRuleSet, NameFault, NameRule, NameRuleSet,
-    NameScope, NameSet, PartsOfSpeech, Portability, Problem, Str, StrBuf, Traversal,
+    NameScope, NameSet, PartsOfSpeech, Portability, Problem, Str, StrBuf, TextRuleSet, Traversal,
+    UseKind, WordConfig,
 };
 
 #[derive(Debug)]
 pub struct Naming<'config> {
+    allowed: Vec<Str>,
     allowed_kinds: &'config [Str],
     checks: &'config [Portability],
     derived: Vec<(&'config Str, &'config DerivedTag)>,
@@ -14,6 +16,8 @@ pub struct Naming<'config> {
     root: FilePath,
     rules: &'config NameRuleSet,
     scopes: Vec<(Vec<&'config str>, &'config NameScope, Traversal)>,
+    text: &'config TextRuleSet,
+    words: &'config WordConfig,
 }
 
 impl<'config> Naming<'config> {
@@ -105,8 +109,8 @@ impl<'config> Naming<'config> {
             .flat_map(|(_prefix, scope, _fixed)| &scope.sigils);
         let (start, stop) = Casing::unwrap(sigils, stem)?;
         let inner = stem.get(start..stop)?;
-        if let Some(fault) = self.misfits(rules, inner)?.into_iter().next() {
-            return Some(Self::problem(fault, None));
+        if let Some(problem) = self.misfits(rules, inner)?.into_iter().next() {
+            return Some(problem);
         }
         let rename = self.hint(rules, inner).map(|hint| {
             let mut renamed = StrBuf::new();
@@ -197,7 +201,7 @@ impl<'config> Naming<'config> {
             let case = self.rules.cases.get(&rule.case)?;
             let hint = Casing::render(self.rules, case, &all)?;
             Casing::matched(self.rules, rule, &hint)
-                .is_some_and(|core| self.misfit(rule, &core).is_none())
+                .is_some_and(|core| self.misfit(rule, &core, false).is_none())
                 .then_some(hint)
         })
     }
@@ -268,7 +272,7 @@ impl<'config> Naming<'config> {
         })
     }
 
-    fn misfit(&self, rule: &NameRule, core: &[&str]) -> Option<NameFault> {
+    fn misfit(&self, rule: &NameRule, core: &[&str], listed: bool) -> Option<Problem<'static>> {
         let words: Vec<Str> = core
             .iter()
             .filter(|piece| piece.chars().any(char::is_alphabetic))
@@ -276,6 +280,12 @@ impl<'config> Naming<'config> {
             .collect();
         let last = words.len().checked_sub(usize::from(true));
         for (index, word) in words.iter().enumerate() {
+            if let Some(unknown) = self.unknown(word).filter(|_unknown| listed) {
+                return Some(Problem::UnknownWord {
+                    word: unknown,
+                    kind: UseKind::Path,
+                });
+            }
             let lists = [
                 (rule.first.as_slice(), index == usize::MIN),
                 (rule.last.as_slice(), Some(index) == last),
@@ -290,20 +300,23 @@ impl<'config> Naming<'config> {
                 })
             });
             if let Some(kind) = wrong {
-                return Some(NameFault::Word {
-                    word: Str::from(word.as_ref()),
-                    kind: Str::from(kind),
-                });
+                return Some(Self::problem(
+                    NameFault::Word {
+                        word: Str::from(word.as_ref()),
+                        kind: Str::from(kind),
+                    },
+                    None,
+                ));
             }
         }
         None
     }
 
-    fn misfits(&self, rules: &[NameRule], inner: &str) -> Option<Vec<NameFault>> {
+    fn misfits(&self, rules: &[NameRule], inner: &str) -> Option<Vec<Problem<'static>>> {
         let mut misfits = Vec::new();
         for rule in rules {
             if let Some(core) = Casing::matched(self.rules, rule, inner) {
-                misfits.push(self.misfit(rule, &core)?);
+                misfits.push(self.misfit(rule, &core, true)?);
             }
         }
         Some(misfits)
@@ -338,7 +351,15 @@ impl<'config> Naming<'config> {
         derived.sort_by(|left, right| left.0.cmp(right.0));
         let mut kinds: Vec<&Str> = rules.word_kinds.keys().collect();
         kinds.sort();
+        let mut allowed: Vec<Str> = config
+            .words
+            .allowed
+            .iter()
+            .map(|word| Str::lowercase(word))
+            .collect();
+        allowed.sort();
         let mut naming = Self {
+            allowed,
             allowed_kinds: &names.word_kinds,
             checks: &names.portable,
             derived,
@@ -347,6 +368,8 @@ impl<'config> Naming<'config> {
             root: FilePath::from(files.root.as_ref()),
             rules,
             scopes: Vec::new(),
+            text: &config.rules.text,
+            words: &config.words,
         };
         naming.add(files, &names.set)?;
         for preset in &names.presets {
@@ -433,5 +456,19 @@ impl<'config> Naming<'config> {
             .then(|| NameFault::Reserved {
                 stem: Str::from(stem),
             })
+    }
+
+    fn unknown(&self, word: &str) -> Option<Str> {
+        Tokenization::words(self.text, word).find_map(|(_col, piece)| {
+            let piece = Str::lowercase(piece);
+            let length = piece.chars().count();
+            (length >= self.words.skip_shorter_than
+                && length <= self.words.skip_longer_than
+                && self
+                    .allowed
+                    .binary_search_by(|allowed| allowed.as_ref().cmp(&piece))
+                    .is_err())
+            .then_some(piece)
+        })
     }
 }

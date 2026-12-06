@@ -105,8 +105,8 @@ files = [
     ["UserCard.dart", "name is not snake"],
 ]
 folders = [
-    ["widgets", ""],
-    ["my-widgets", "name is not snake"],
+    ["models", ""],
+    ["my-models", "name is not snake"],
 ]
 
 [elixir]

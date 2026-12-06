@@ -90,8 +90,8 @@ jargonlint -f words               # one line per unknown word
 | `--stdin` | Lint text from stdin |
 | `--stdin-filename PATH` | Name for stdin text in the report |
 
-An unknown word ends in `(name)` if code uses it as a name. If not, it ends
-in `(text)`. In the `-f words` form, the line has the count, the word,
+An unknown word ends in `(name)` if code uses it as a name. It ends in
+`(path)` if it is in the name of a file. If not, it ends in `(text)`. In the `-f words` form, the line has the count, the word,
 `name` or `text`, and the first use. The most used words come first. The rest
 of the hits come next, in `unix` form.
 
@@ -324,6 +324,9 @@ are on at the start. To ban a kind, cut it from the list:
 [names]
 word_kinds = ["able", "adjective", "adverb", "noun", "verb"]
 ```
+
+Each word in the name of a file must be on the `words.allowed` list. The
+same is true for a folder.
 
 A name fails if it can break a checkout:
 

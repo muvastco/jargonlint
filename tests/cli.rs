@@ -18,7 +18,7 @@ const KIND: &str =
     "[words]\nallowed = [\"word\"]\n[rules.syntax.parsers.rust.tokens]\nKeyword = \"name\"\n";
 const LONG: &str = "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"allowed\", \"used\", \"unknown\"]\n";
 const MISSING: &str = "[rules.syntax.files]\nrs = \"nope\"\n";
-const NAMES: &str = "[words]\nallowed = [\"word\"]\n[files]\ninclude = [\"**/*.md\"]\n[names]\ninclude = [\"**\"]\nfiles = \"kebab\"\nfolders = \"kebab\"\nfixed = [\"jargonlint.toml\", \"Makefile\"]\n[names.paths.src]\nforbid = [\"js\"]\n[names.paths.\"src/types\"]\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] } }\n";
+const NAMES: &str = "[words]\nallowed = [\"card\", \"docs\", \"home\", \"types\", \"user\", \"word\"]\n[files]\ninclude = [\"**/*.md\"]\n[names]\ninclude = [\"**\"]\nfiles = \"kebab\"\nfolders = \"kebab\"\nfixed = [\"jargonlint.toml\", \"Makefile\"]\n[names.paths.src]\nforbid = [\"js\"]\n[names.paths.\"src/types\"]\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] } }\n";
 const NO_DEFAULT: &str = "[rules.syntax]\ndefault = \"md2\"\n";
 const RARE: &str = "# keep\n[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"rare\", \"unused\"]\n";
 const SYLLABLES: &str = "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"syllable\", \"unused\", \"used\"]\n";

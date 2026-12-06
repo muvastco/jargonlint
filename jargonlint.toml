@@ -25,7 +25,7 @@ allowed = [
     "constant", "constructor", "identifier", "injection", "injections", "label",
     "method", "namespace", "parameter", "sudo", "update",
     "available", "mutex", "panic", "parallelism", "resume", "thread", "threads", "unwind",
-    "about", "adjective", "administration", "above", "after", "agent", "alloc",
+    "about", "adjective", "examples", "icon", "notice", "parity", "administration", "above", "after", "agent", "alloc",
     "align", "allow", "href", "html", "nbsp", "allowed", "alphabetic",
     "always", "args", "ascii",
     "assert", "assets", "back", "badge", "base",

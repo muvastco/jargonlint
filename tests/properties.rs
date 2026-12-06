@@ -1148,6 +1148,12 @@ fn tricky_char() -> BoxedStrategy<char> {
     .boxed()
 }
 
+fn unchecked(text: &str) -> AppError<Config> {
+    let mut config = layered(text)?;
+    config.words.skip_shorter_than = usize::MAX;
+    Ok(config)
+}
+
 fn user_config() -> BoxedStrategy<(Vec<Pick>, Option<Spoil>)> {
     let picks: Vec<BoxedStrategy<Option<Pick>>> = fields()
         .into_iter()
@@ -1768,7 +1774,7 @@ fn every_rename_passes_the_check() -> Result<()> {
                 "[names]\ninclude = [\"**\"]\nportable = []\nfiles = \"{name}\"\n"
             )
             .or_fail()?;
-            layered(&text.take()).or_fail()
+            unchecked(&text.take()).or_fail()
         })
         .collect::<Result<_>>()?;
     let namings: Vec<Naming<'_>> = configs
@@ -1808,7 +1814,7 @@ fn every_rename_passes_the_check() -> Result<()> {
 
 #[gtest]
 fn any_name_checks_without_panic_and_renames_pass() -> Result<()> {
-    let loaded = layered("[names]\ninclude = [\"**\"]\nportable = []\nfiles = \"kebab\"\nfolders = \"pascal_acronyms\"\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] }, \"spec.ts\" = \"camel\" }\nsigils = ['_(.+)', '\\[(.+)\\]']\n").or_fail()?;
+    let loaded = unchecked("[names]\ninclude = [\"**\"]\nportable = []\nfiles = \"kebab\"\nfolders = \"pascal_acronyms\"\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] }, \"spec.ts\" = \"camel\" }\nsigils = ['_(.+)', '\\[(.+)\\]']\n").or_fail()?;
     let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
     let name = vec(select(NAME_CHARS.as_slice()), 1..16_usize).prop_map(|chars| {
         let mut name = StrBuf::new();
@@ -1833,7 +1839,7 @@ fn any_name_checks_without_panic_and_renames_pass() -> Result<()> {
 #[gtest]
 fn the_longest_end_picks_the_rule() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?.names;
-    let loaded = layered(
+    let loaded = unchecked(
         "[names]\ninclude = [\"**\"]\nportable = []\nends = { \"spec.ts\" = \"camel\", ts = \"kebab\" }\n",
     )
     .or_fail()?;
@@ -1866,7 +1872,7 @@ fn the_longest_end_picks_the_rule() -> Result<()> {
 #[gtest]
 fn user_rules_and_deeper_paths_win() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?.names;
-    let loaded = layered("[rules.names.presets.home]\nfiles = \"kebab\"\n[rules.names.presets.home.paths.src]\nfiles = \"kebab\"\n[names]\ninclude = [\"**\"]\nportable = []\npresets = [\"home\"]\nfiles = \"snake\"\n[names.paths.\"src/deep\"]\nfiles = \"camel\"\n").or_fail()?;
+    let loaded = unchecked("[rules.names.presets.home]\nfiles = \"kebab\"\n[rules.names.presets.home.paths.src]\nfiles = \"kebab\"\n[names]\ninclude = [\"**\"]\nportable = []\npresets = [\"home\"]\nfiles = \"snake\"\n[names.paths.\"src/deep\"]\nfiles = \"camel\"\n").or_fail()?;
     let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
     let words = name_words().prop_filter("two words", |words| words.len() > 1_usize);
     TestRunner::new(config())
@@ -1895,7 +1901,7 @@ fn user_rules_and_deeper_paths_win() -> Result<()> {
 
 #[gtest]
 fn clashes_do_not_depend_on_name_order() -> Result<()> {
-    let loaded = layered("[names]\ninclude = [\"**\"]\n").or_fail()?;
+    let loaded = unchecked("[names]\ninclude = [\"**\"]\n").or_fail()?;
     let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
     let name = vec(select(NAME_CHARS.as_slice()), 1..4_usize).prop_map(|chars| {
         let mut name = StrBuf::new();
@@ -1924,7 +1930,7 @@ fn clashes_do_not_depend_on_name_order() -> Result<()> {
 
 #[gtest]
 fn every_reserved_stem_fails_in_any_case_and_end() -> Result<()> {
-    let loaded = layered("[names]\ninclude = [\"**\"]\n").or_fail()?;
+    let loaded = unchecked("[names]\ninclude = [\"**\"]\n").or_fail()?;
     let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
     let stems: Vec<Str> = loaded
         .rules
@@ -2010,7 +2016,7 @@ fn word_kinds_match_the_raw_list() -> Result<()> {
             "[names]\ninclude = [\"**\"]\nportable = []\nfiles = [{{ case = \"flat\", last = [\"{kind}\"] }}]\n"
         )
         .or_fail()?;
-        configs.push((kind, true, layered(&text.take()).or_fail()?));
+        configs.push((kind, true, unchecked(&text.take()).or_fail()?));
         let mut global = StrBuf::new();
         global.push_str(
             "[names]\ninclude = [\"**\"]\nportable = []\nfiles = \"flat\"\nword_kinds = [",
@@ -2019,7 +2025,7 @@ fn word_kinds_match_the_raw_list() -> Result<()> {
             write!(global, "\"{other}\", ").or_fail()?;
         }
         global.push_str("]\n");
-        configs.push((kind, false, layered(&global.take()).or_fail()?));
+        configs.push((kind, false, unchecked(&global.take()).or_fail()?));
     }
     TestRunner::new(config())
         .run(&word, |word| {
@@ -2053,8 +2059,8 @@ fn rust_modules_end_in_a_word_that_is_not_plural() -> Result<()> {
         .collect();
     words.sort_unstable();
     let words: &'static [&'static str] = words.leak();
-    let loaded =
-        layered("[names]\ninclude = [\"**\"]\nportable = []\npresets = [\"rust\"]\n").or_fail()?;
+    let loaded = unchecked("[names]\ninclude = [\"**\"]\nportable = []\npresets = [\"rust\"]\n")
+        .or_fail()?;
     let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
     let word = prop_oneof![
         select(words).prop_map(Str::from),

@@ -7,6 +7,23 @@ use jargonlint::{
 };
 use toml::{Table, Value};
 
+const KNOWN: [&str; 12] = [
+    "closeable",
+    "comparable",
+    "http",
+    "init",
+    "iterable",
+    "parsable",
+    "parseable",
+    "readme",
+    "runnable",
+    "uncomment",
+    "unreadable",
+    "utils",
+];
+
+const POS: &str = include_str!("../assets/12dicts/pos.txt");
+
 const WORDS: &str = "[names]\ninclude = [\"**\"]\nportable = []\n";
 
 fn checked(text: &str, names: &[&str], folder: bool) -> Result<Vec<Str>> {
@@ -52,7 +69,7 @@ fn inner<'name>(sigils: &[Pattern], name: &'name str) -> Option<&'name str> {
 }
 
 fn layered(text: &str) -> AppError<Config> {
-    let (config, _) = Deserialization::layered(
+    let (mut config, _) = Deserialization::layered(
         SettingsRepo::defaults(),
         Source {
             path: FilePath::from("jargonlint.toml"),
@@ -60,6 +77,12 @@ fn layered(text: &str) -> AppError<Config> {
         },
     )?;
     Casing::check_names(&config.rules.names, &config.names)?;
+    config.words.allowed.extend(
+        POS.lines()
+            .filter_map(|line| line.split_once(' '))
+            .map(|(word, _letters)| Str::from(word)),
+    );
+    config.words.allowed.extend(KNOWN.map(Str::from));
     Ok(config)
 }
 
@@ -676,5 +699,32 @@ fn preset_ends_beat_user_files() -> Result<()> {
             false
         )?,
         elements_are![eq(""), eq(""), eq(""), starts_with("name is not kebab")]
+    )
+}
+
+#[gtest]
+fn name_words_must_be_on_the_word_list() -> Result<()> {
+    let text = words("files = \"kebab\"\nfolders = \"kebab\"\n[words]\nallowed = [\"Clippy\"]");
+    verify_that!(
+        checked(
+            &text,
+            &[
+                "user-jargonlint.md",
+                "clippy-user.md",
+                "jargonlint.md",
+                "my-io.md"
+            ],
+            false
+        )?,
+        elements_are![
+            eq("unknown word \"jargonlint\" (path)"),
+            eq(""),
+            eq("unknown word \"jargonlint\" (path)"),
+            eq(""),
+        ]
+    )?;
+    verify_that!(
+        checked(&text, &["jargonlint"], true)?,
+        elements_are![eq("unknown word \"jargonlint\" (path)")]
     )
 }
