@@ -90,6 +90,10 @@ With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
   over `readability.max_negative_words`. They are `not`, `no`, `never`,
   `none`, `nothing`, `nobody`, `nowhere`, `neither`, `nor` and `cannot`.
   Words that end in `n't` count too.
+- `name is not kebab (rename to "a-b")`: a file or folder name does not fit
+  its case in `[names]`. Rename it to the name given.
+- `word "table" does not fit the able rule`: a word in the name is not the
+  kind the rule wants.
 
 The lint checks words in code too. It checks the front matter too. Only the
 grade skips code.
@@ -207,6 +211,7 @@ In `jargonlint.toml`, you are most apt to need:
 | `readability.max_negative_words` | The most `no` words in a sentence |
 | `syntax.check` | Parts of code to check for words: `comment`, `name`, `string`, `text` |
 | `syntax.grade` | Parts of code to grade: `comment`, `string`, `text` by default |
+| `names.files`, `names.folders`, `names.ends`, `names.presets` | The case of file and folder names |
 
 A flag is used first, then the key, then the default. See `jargonlint --help`
 for each flag.

@@ -269,3 +269,56 @@ the text of each file. The `markdown` parser finds code in `.md` files.
 | `hide` | Text to drop first |
 | `markup` | Text to drop from each line; text in `()` is kept |
 | `word` | One word; a match that starts with `\` is skipped |
+
+## Names
+
+To lint the name of each file and folder, add a `[names]` table:
+
+```toml
+[names]
+include = ["**"]
+exclude = ["target/**"]
+presets = ["rust", "markdown"]
+files = "kebab"
+folders = "kebab"
+fixed = ["LICENSE"]
+
+[names.paths."src/hooks"]
+ends = { ts = { case = "camel", prefix = ["use"] } }
+```
+
+With it, each name is checked.
+
+- `files` and `folders` set the case of each name.
+- `ends` sets the case for a file end, as `rs` or `d.ts`. An end is used first, then
+  `files`.
+- `paths` sets keys for one folder and all below it.
+- `fixed` lists globs of names to skip.
+- `forbid` lists file ends to fail.
+- `presets` picks a set of keys for a language. The keys you set are used first.
+
+A case is a key of `[rules.names.cases]`, as `snake`, `kebab`, `camel` or
+`pascal`. To add a case, add a key, with no code. In a list of cases, any one
+can pass.
+
+A rule can be a table too. `prefix` and `suffix` add a word at one end, so
+`{ case = "pascal", prefix = ["i"] }` wants `IReader.cs`. `first`, `last`
+and `each` test the words, as `verb`, `noun`, `plural` or `not_plural`:
+
+```toml
+[names.paths."src/main/java/api"]
+ends = { java = { case = "pascal", last = ["able"] } }
+```
+
+This wants `Runnable.java` and `Parsable.java`, but not `Table.java`. The
+`able` tag cuts the end and checks that the base word is a verb. The words
+come from the 12dicts list. A word not on it passes, unless
+`names.known_words_only` is `true`.
+
+A name fails if it can break a checkout:
+
+- `aux.c`, as Windows can not use it
+- `Foo.md` and `foo.md` in one folder
+- chars like `:` or `?`, and names or paths that are too long
+
+To skip one of the checks, cut it from the `names.portable` list.
