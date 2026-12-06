@@ -3,11 +3,13 @@ use std::collections::HashMap;
 use serde::Deserialize;
 
 use crate::infra::comment_token_schema::CommentTokenSchema;
+use crate::infra::span_kind_schema::SpanKindSchema;
 use crate::models::{CommentRules, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct CommentRulesSchema {
+    keep_inside: Vec<SpanKindSchema>,
     space: Box<str>,
     splice: Box<str>,
     tokens: HashMap<Box<str>, CommentTokenSchema>,
@@ -16,6 +18,11 @@ pub(crate) struct CommentRulesSchema {
 impl CommentRulesSchema {
     pub(crate) fn into_comment_rules(self) -> CommentRules {
         CommentRules {
+            keep_inside: self
+                .keep_inside
+                .into_iter()
+                .map(SpanKindSchema::into_span_kind)
+                .collect(),
             space: Str::from(self.space),
             splice: Str::from(self.splice),
             tokens: self

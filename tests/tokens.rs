@@ -42,6 +42,7 @@ fn render(language: &str, rules: &Rules, lexers: &Memo<Lexer>) -> Result<(StrBuf
                 start,
                 end,
                 holes: _holes,
+                token: _token,
                 language: inner,
             } => (start, end, inner),
         };

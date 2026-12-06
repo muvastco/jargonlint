@@ -160,6 +160,7 @@ impl<'run> Scan<'run> {
                 .map(|&(hole_start, hole_end)| (hole_start - skip, (hole_end + close).min(end)))
                 .collect(),
             language,
+            token: region.token,
         });
     }
 

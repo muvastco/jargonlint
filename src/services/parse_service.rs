@@ -94,7 +94,11 @@ impl ParseService {
             return Ok(());
         };
         for embed in Parsing::comments(lexer, text, syntax, rules, found) {
-            if let Some(next) = depth.checked_sub(usize::from(true)) {
+            if let Some(next) = depth.checked_sub(usize::from(true))
+                && !embed
+                    .kind
+                    .is_some_and(|kind| rules.keep_inside.contains(&kind))
+            {
                 let mut inner = Vec::new();
                 Self::find(
                     lexers,

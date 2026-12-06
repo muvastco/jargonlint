@@ -304,6 +304,7 @@ fn code_tokens(
             end,
             holes,
             language: inner,
+            token: _token,
         } = lexeme
         {
             let mut part = StrBuf::new();

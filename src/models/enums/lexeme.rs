@@ -7,6 +7,7 @@ pub enum Lexeme {
         end: usize,
         holes: Vec<(usize, usize)>,
         language: Str,
+        token: Option<usize>,
     },
     Token {
         start: usize,

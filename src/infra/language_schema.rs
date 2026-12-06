@@ -12,6 +12,8 @@ use crate::models::{Lexer, Set, Str};
 pub(crate) struct LanguageSchema {
     braces: Option<(Box<str>, Box<str>)>,
     identifier: Box<str>,
+    #[serde(default)]
+    keep: BTreeMap<Box<str>, PatternSchema>,
     keyword: Box<str>,
     #[serde(default)]
     keywords: Vec<Box<str>>,
@@ -42,6 +44,11 @@ impl LanguageSchema {
                 .braces
                 .map(|(open, close)| (Str::from(open), Str::from(close))),
             identifier,
+            keep: self
+                .keep
+                .into_values()
+                .map(PatternSchema::into_pattern)
+                .collect(),
             keyword,
             kinds,
             keywords: Set(self.keywords.into_iter().map(Str::from).collect()),

@@ -59,6 +59,9 @@ impl Parsing {
                 .tokens
                 .get(index)
                 .and_then(|name| rules.tokens.get(name))
+                && !text
+                    .get(start..end)
+                    .is_some_and(|body| lexer.keep.iter().any(|pattern| pattern.is_match(body)))
             {
                 found.push(Comment { start, end, token });
             }
@@ -71,6 +74,7 @@ impl Parsing {
         end: usize,
         holes: Vec<(usize, usize)>,
         language: Str,
+        kind: Option<SpanKind>,
     ) -> Embed {
         let mut part = StrBuf::new();
         let mut places = Vec::new();
@@ -83,6 +87,7 @@ impl Parsing {
             from = from.max(hole_end);
         }
         Embed {
+            kind,
             language,
             places,
             text: part.take(),
@@ -237,7 +242,15 @@ impl Parsing {
                     end,
                     holes,
                     language,
-                } => embeds.push(Self::embed(text, start, end, holes, language)),
+                    token: outer,
+                } => embeds.push(Self::embed(
+                    text,
+                    start,
+                    end,
+                    holes,
+                    language,
+                    outer.and_then(|index| lexer.kinds.get(index).copied()),
+                )),
             }
         }
         embeds

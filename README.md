@@ -192,8 +192,8 @@ You can leave out each key but `include`. A list left out has each value.
 | `keep` | Regex for the comments to keep |
 
 The first target to fit a file is the one used. A comment is cut when its
-form, kind and place are on the lists. Each target keeps the
-`comments.keep` ones too, like `^#!`.
+form, kind and place are on the lists. And `comments.keep` is a list of
+regex to keep in each file.
 
 Then `jargonlint` lists each comment to cut as a hit, in the files it lints.
 `jargonlint strip` opens the files a target names. It cuts the comments:
@@ -210,6 +210,10 @@ Then `jargonlint` lists each comment to cut as a hit, in the files it lints.
 A parser names its comments, like `Comment` or `BlockDocComment`.
 `rules.comments.tokens` sets the form and kind for each name. For doc
 comments, add a region with a doc name.
+
+A tool needs some comments, like `#!`, `//go:build` or `# noqa`. Each
+parser keeps them. Its `keep` table has a regex for each one. Code in a
+string keeps its comments. See `rules.comments.keep_inside`.
 
 To lint a folder named `strip`, pass it as `./strip`.
 
