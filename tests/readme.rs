@@ -3,17 +3,22 @@ use core::fmt::Write as _;
 use std::collections::{BTreeMap, BTreeSet};
 use std::env;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use googletest::prelude::*;
 use jargonlint::{SettingsRepo, Str, StrBuf};
 use regex::Regex;
 
-const HEADING: &str = "\n## File types\n";
+fn check(path: &Path, want: &StrBuf) -> Result<()> {
+    if env::var_os("JARGONLINT_BLESS").is_some() {
+        fs::write(path, want.as_str()).or_fail()?;
+    }
+    verify_that!(read(path)?.as_ref(), eq(want.as_str()))
+}
 
-fn expected(readme: &str) -> Result<StrBuf> {
+fn ends() -> Result<BTreeMap<&'static str, BTreeSet<Str>>> {
     let rules = SettingsRepo::rules().or_fail()?;
-    let mut ends: BTreeMap<&str, BTreeSet<&str>> = SettingsRepo::parsers()
+    let mut ends: BTreeMap<&str, BTreeSet<Str>> = SettingsRepo::parsers()
         .iter()
         .map(|&(name, _text)| (name, BTreeSet::new()))
         .collect();
@@ -26,21 +31,37 @@ fn expected(readme: &str) -> Result<StrBuf> {
         let _added = ends
             .get_mut(parser.as_ref())
             .or_fail()?
-            .insert(end.as_ref());
+            .insert(Str::from(end.as_ref()));
     }
-    let (intro, _table) = readme.split_once(HEADING).or_fail()?;
-    let mut count = StrBuf::new();
-    write!(count, "It has {} parsers", ends.len()).or_fail()?;
+    Ok(ends)
+}
+
+fn path(name: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join(name)
+}
+
+fn read(path: &Path) -> Result<Str> {
+    Str::from_utf8(fs::read(path).or_fail()?).or_fail()
+}
+
+fn readme(text: &str, count: usize) -> Result<StrBuf> {
+    let mut line = StrBuf::new();
+    write!(line, "It has {count} parsers").or_fail()?;
     let counted = Regex::new(r"It has \d+ parsers").or_fail()?;
-    let _found = counted.find(intro).or_fail()?;
-    let intro = counted.replace(intro, count.as_str());
+    let _found = counted.find(text).or_fail()?;
+    let mut out = StrBuf::new();
+    out.push_str(&counted.replace(text, line.as_str()));
+    Ok(out)
+}
+
+fn table(ends: &BTreeMap<&str, BTreeSet<Str>>) -> Result<StrBuf> {
     let mut out = StrBuf::new();
     writeln!(
         out,
-        "{intro}{HEADING}\nEach parser and its file ends.\n\n| Parser | File ends |\n| --- | --- |"
+        "# File types\n\nEach parser and its file ends.\n\n| Parser | File ends |\n| --- | --- |"
     )
     .or_fail()?;
-    for (parser, found) in &ends {
+    for (parser, found) in ends {
         write!(out, "| `{parser}` |").or_fail()?;
         let mut list = found.iter();
         if let Some(first) = list.next() {
@@ -56,13 +77,14 @@ fn expected(readme: &str) -> Result<StrBuf> {
 }
 
 #[gtest]
-fn readme_lists_each_parser_and_its_file_ends() -> Result<()> {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("README.md");
-    let readme = Str::from_utf8(fs::read(&path).or_fail()?).or_fail()?;
-    let want = expected(&readme)?;
-    if env::var_os("JARGONLINT_BLESS").is_some() {
-        fs::write(&path, want.as_str()).or_fail()?;
-    }
-    let got = Str::from_utf8(fs::read(&path).or_fail()?).or_fail()?;
-    verify_that!(got.as_ref(), eq(want.as_str()))
+fn readme_counts_the_parsers() -> Result<()> {
+    let found = ends()?;
+    let file = path("README.md");
+    let want = readme(&read(&file)?, found.len())?;
+    check(&file, &want)
+}
+
+#[gtest]
+fn supported_file_types_lists_each_parser_and_its_file_ends() -> Result<()> {
+    check(&path("SUPPORTED_FILE_TYPES.md"), &table(&ends()?)?)
 }
