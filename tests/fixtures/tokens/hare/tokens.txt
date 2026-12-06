@@ -1,0 +1,14 @@
+Comment	// zork line comment
+Keyword	use
+Identifier	fmt
+Keyword	export
+Keyword	fn
+Identifier	main
+Keyword	void
+Keyword	const
+Identifier	zork
+Quoted	\"zork string\"
+Identifier	fmt
+Identifier	println
+Identifier	zork
+Quoted	`zork raw`

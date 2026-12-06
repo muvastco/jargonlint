@@ -1,0 +1,16 @@
+Comment	// zork line comment
+Comment	/* zork block comment */
+Keyword	public
+Keyword	class
+Identifier	Zork
+Keyword	public
+Keyword	static
+Keyword	def
+Identifier	main
+Identifier	args
+Identifier	Rail
+Keyword	String
+Identifier	Console
+Identifier	OUT
+Identifier	println
+Quoted	\"zork string\"

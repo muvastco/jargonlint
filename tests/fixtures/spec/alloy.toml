@@ -1,0 +1,29 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.als"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 zork comment
+2 dash comment
+2 comment comment
+3 zork comment
+3 block comment
+3 comment comment
+4 sig none
+4 Zork name
+4 zork name
+4 set none
+4 Zork name
+5 fact none
+5 all none
+5 z name
+5 Zork name
+5 z name
+5 not none
+5 in none
+5 z name
+5 zork name
+"""

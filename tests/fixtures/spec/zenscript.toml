@@ -1,0 +1,22 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.zs"
+words = """
+1 zork comment
+1 hash comment
+1 comment comment
+2 zork comment
+2 line comment
+2 comment comment
+3 zork comment
+3 block comment
+3 comment comment
+4 val none
+4 zork name
+4 zork quoted
+4 string quoted
+5 print name
+5 zork quoted
+5 single quoted
+"""

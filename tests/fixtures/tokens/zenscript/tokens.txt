@@ -1,0 +1,8 @@
+Comment	# zork hash comment
+Comment	// zork line comment
+Comment	/* zork block comment */
+Keyword	val
+Identifier	zork
+Quoted	\"zork string\"
+Identifier	print
+Quoted	\'zork single\'

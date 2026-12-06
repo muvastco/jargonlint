@@ -1,0 +1,27 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.x10"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 zork comment
+2 block comment
+2 comment comment
+3 public none
+3 class none
+3 Zork name
+4 public none
+4 static none
+4 def none
+4 main name
+4 args name
+4 Rail name
+4 String none
+5 Console name
+5 OUT name
+5 println name
+5 zork quoted
+5 string quoted
+"""

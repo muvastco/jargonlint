@@ -1,0 +1,22 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.circom"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 pragma none
+2 circom none
+3 zork comment
+3 block comment
+3 comment comment
+4 template none
+4 Zork name
+5 signal none
+5 input none
+5 zork name
+6 log none
+6 zork quoted
+6 string quoted
+"""

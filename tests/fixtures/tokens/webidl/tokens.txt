@@ -1,0 +1,15 @@
+Comment	// zork line comment
+Comment	/* zork block comment */
+Identifier	Exposed
+Identifier	Window
+Keyword	interface
+Identifier	Zork
+Keyword	attribute
+Keyword	DOMString
+Identifier	zork
+Keyword	undefined
+Identifier	greet
+Keyword	optional
+Keyword	DOMString
+Identifier	name
+Quoted	\"zork string\"

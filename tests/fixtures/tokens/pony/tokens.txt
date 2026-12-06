@@ -1,0 +1,16 @@
+Comment	// zork line comment
+Comment	/* zork /* nested */ block comment */
+Keyword	actor
+Identifier	Main
+Quoted	\"\"\"zork doc string\"\"\"
+Keyword	new
+Identifier	create
+Identifier	env
+Identifier	Env
+Keyword	let
+Identifier	zork
+Quoted	\"zork string\"
+Identifier	env
+Identifier	out
+Identifier	print
+Identifier	zork
