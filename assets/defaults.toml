@@ -110,6 +110,7 @@ inc = [
   ['(?mi)^\s*(?:section|global|extern|%define|%macro|\.data|\.text)\b', "x86asm"],
   ['(?m)^\s*#\s*(?:define|ifndef|include|pragma)\b', "c"],
 ]
+l = [['(?m)^%%[ \t]*$', "lex"]]
 m = [['(?m)^\s*(?:@(?:interface|implementation|end|import)\b|#import\b)', "objc"]]
 mc = [['(?m)^\s*using\s+Toybox\b|^\s*(?:module|class)\s+\w+\s*(?:extends\s+[\w.]+\s*)?\{', "java"]]
 mo = [['(?m)^\s*(?:(?:persistent\s+)?actor\b|import\s+\w+\s+"mo:)', "swift"]]
@@ -128,6 +129,7 @@ sls = [
   ['(?m)^[\w.-]+:\s*$', "yaml"],
 ]
 tpl = [['\{(?:\*|\$|/?(?:if|foreach|include|assign|block|extends)\b)', "smarty"]]
+yy = [['(?m)^%%[ \t]*$|^%(?:token|union|start|type|left|right)\b', "yacc"]]
 
 [rules.syntax.parser]
 identifier = "Identifier"
@@ -279,6 +281,7 @@ fsproj = "xml"
 fsscript = "fsharp"
 fsx = "fsharp"
 ftl = "fluent"
+g4 = "antlr"
 gdb = "bash"
 gdbinit = "bash"
 gemfile = "ruby"
@@ -365,6 +368,7 @@ ld = "c"
 lds = "c"
 lean = "lean"
 less = "scss"
+lex = "lex"
 liquid = "jinja2"
 lisp = "commonlisp"
 lkml = "yaml"
@@ -635,6 +639,8 @@ xsh = "python"
 xsl = "xml"
 xslt = "xml"
 xtend = "java"
+y = "yacc"
+yacc = "yacc"
 yaml = "yaml"
 yml = "yaml"
 yuri = "yuri"
@@ -668,6 +674,17 @@ regions = [
     { open = '\brenaming\s*\(([^)]*)\)', groups = ["Identifier"], holes = '(?:^|[\s;])(to)\s', hole = "Keyword" },
     { open = ';[ \t]*(module)\b', groups = ["Identifier"] },
     { open = '"', close = '"', escape = '\', token = "Identifier" },
+]
+
+[rules.syntax.parsers.antlr]
+keywords = ["catch", "channels", "finally", "fragment", "grammar", "import", "lexer", "locals", "mode", "options", "parser", "returns", "throws", "tokens"]
+regions = [
+    { open = '/\*', close = "*/", token = "Comment" },
+    { open = '//.*', token = "Comment" },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '\[(?:\\.|[^\]\\\n])*\]' },
+    { open = '\{', close = "}", nest = true, embed = "java" },
+    { open = '->[ \t]*\w+(?:\([^)\n]*\))?' },
 ]
 
 [rules.syntax.parsers.asciidoc]
@@ -1664,6 +1681,22 @@ regions = [
     { open = '(?:\bs!)?"', close = '"', escape = '\', token = "Quoted", interpolate = '{' },
     { open = "'(?:\\\\.|[^'\\\\\\n])'" },
     { open = '\x23[a-z_]+' },
+]
+
+[rules.syntax.parsers.lex]
+keywords = ["_Alignas", "_Alignof", "_Atomic", "_Generic", "_Nonnull", "_Noreturn", "__alignof", "__alignof__", "__asm", "__asm__", "__attribute", "__attribute__", "__based", "__cdecl", "__clrcall", "__declspec", "__except", "__extension__", "__fastcall", "__finally", "__forceinline", "__inline", "__inline__", "__leave", "__restrict", "__restrict__", "__sptr", "__stdcall", "__thiscall", "__thread", "__try", "__unaligned", "__uptr", "__vectorcall", "__volatile__", "_alignof", "_unaligned", "alignas", "alignof", "asm", "auto", "break", "case", "const", "constexpr", "continue", "default", "defined", "do", "else", "enum", "extern", "for", "goto", "if", "inline", "noreturn", "offsetof", "register", "restrict", "return", "sizeof", "static", "struct", "switch", "thread_local", "typedef", "union", "volatile", "while"]
+regions = [
+    { open = '(?m)^[ \t]*#[ \t]*[A-Za-z]+' },
+    { open = '/\*', close = "*/", token = "Comment" },
+    { open = '(?m)^[ \t]+//.*', token = "Comment" },
+    { open = '%\{', close = "%}", embed = "c" },
+    { open = '(?m)^%(?:%|[A-Za-z_]\w*)[^\n]*' },
+    { open = '(?m)^<[\w,*]+>' },
+    { open = '\{[A-Za-z_][\w-]*\}|\{[0-9,]+\}' },
+    { open = '\{', close = "}", nest = true, embed = "c" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\[(?:\\.|[^\]\\\n])*\]' },
+    { open = '\\.' },
 ]
 
 [rules.syntax.parsers.lua]
@@ -2832,6 +2865,21 @@ regions = [
     { open = '\b(version|standalone)\s*=\s*("[^"]*"|\x27[^\x27]*\x27)', groups = ["Identifier", "Keyword"], scope = "Identifier" },
     { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier", hole = "Identifier", holes = '(&[\w.:-]+;|&\x23\w+;)' },
     { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier", hole = "Identifier", holes = '(&[\w.:-]+;|&\x23\w+;)' },
+]
+
+[rules.syntax.parsers.yacc]
+keywords = ["_Alignas", "_Alignof", "_Atomic", "_Generic", "_Nonnull", "_Noreturn", "__alignof", "__alignof__", "__asm", "__asm__", "__attribute", "__attribute__", "__based", "__cdecl", "__clrcall", "__declspec", "__except", "__extension__", "__fastcall", "__finally", "__forceinline", "__inline", "__inline__", "__leave", "__restrict", "__restrict__", "__sptr", "__stdcall", "__thiscall", "__thread", "__try", "__unaligned", "__uptr", "__vectorcall", "__volatile__", "_alignof", "_unaligned", "alignas", "alignof", "asm", "auto", "break", "case", "const", "constexpr", "continue", "default", "defined", "do", "else", "enum", "extern", "for", "goto", "if", "inline", "noreturn", "offsetof", "register", "restrict", "return", "sizeof", "static", "struct", "switch", "thread_local", "typedef", "union", "volatile", "while"]
+regions = [
+    { open = '(?m)^[ \t]*#[ \t]*[A-Za-z]+' },
+    { open = '/\*', close = "*/", token = "Comment" },
+    { open = '//.*', token = "Comment" },
+    { open = '%\{', close = "%}", embed = "c" },
+    { open = '\{', close = "}", nest = true, embed = "c" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'(?:\\\\.|[^'\\\\\\n])+'" },
+    { open = '%%|%[A-Za-z_][\w-]*' },
+    { open = '<[A-Za-z_][\w*. ]*>' },
+    { open = '\$[$<\w>-]*|@[$\w-]+' },
 ]
 
 [rules.syntax.parsers.yaml]

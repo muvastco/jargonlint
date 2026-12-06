@@ -1,0 +1,8 @@
+Keyword	grammar
+Identifier	Zork
+Comment	// zork comment
+Identifier	zork
+Quoted	\'zork\'
+Identifier	ZORK
+java	 System.out.println(\"zork string\"); 
+Identifier	ZORK

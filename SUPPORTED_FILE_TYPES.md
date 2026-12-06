@@ -6,6 +6,7 @@ Each parser and its file ends.
 | --- | --- |
 | `ada` | `ada` |
 | `agda` | `agda` |
+| `antlr` | `g4` |
 | `asciidoc` | `adoc asciidoc` |
 | `asm` | `a51 asm assembly nas s` |
 | `asp` | `asp` |
@@ -71,6 +72,7 @@ Each parser and its file ends.
 | `kdl` | `kdl` |
 | `kotlin` | `kotlin kt kts` |
 | `lean` | `lean` |
+| `lex` | `l lex` |
 | `lua` | `be lua rockspec wlua` |
 | `make` | `bsdmakefile gnumakefile kbuild mak make makefile makefile.am makefile.in mk` |
 | `mako` | `mako mao` |
@@ -137,6 +139,7 @@ Each parser and its file ends.
 | `wit` | `wasm-interface wit` |
 | `x86asm` | `inc nasm x86 x86asm` |
 | `xml` | `csproj fsproj nuspec plist proj props resx storyboard svg targets vbproj vcxproj wsdl xaml xib xml xsd xsl xslt` |
+| `yacc` | `y yacc yy` |
 | `yaml` | `.clang-format .clang-tidy .clangd ksy kv lkml lookml procfile raml sls yaml yml` |
 | `yuri` | `yuri` |
 | `zig` | `zig` |
