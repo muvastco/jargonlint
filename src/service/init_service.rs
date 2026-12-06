@@ -1,6 +1,8 @@
 use crate::domain::ReadingLevel;
-use crate::infra::{Deserialization, LintResponse, Log, Serialization};
-use crate::model::{AppError, FilePath, InitRequest, Input, PruneFilter, RuleSet, Tally};
+use crate::infra::{Deserialization, LintResponse, Log, Serialization, Traversal};
+use crate::model::{
+    AppError, Config, FilePath, InitRequest, Input, PruneFilter, RuleSet, Str, StrBuf, Tally,
+};
 use crate::repo::{FileRepo, SettingsRepo, WordRepo};
 use crate::service::lint_service::{build, walk};
 
@@ -26,13 +28,64 @@ impl InitService {
     }
 }
 
+fn presets(config: &Config) -> AppError<(Vec<Str>, Vec<Str>)> {
+    let files = &config.rules.files;
+    let exclude = Traversal::new(files, &[], &config.skip.paths)?;
+    let every = Traversal::new(files, &files.every, &[])?;
+    let roots: Vec<FilePath> = files
+        .paths
+        .iter()
+        .map(|path| FilePath::from(path.as_ref()))
+        .collect();
+    let found = FileRepo::walk(exclude, &[every], files, &config.skip, &roots)?;
+    let mut sets: Vec<_> = config
+        .rules
+        .path
+        .presets
+        .iter()
+        .filter(|(name, _set)| !files.init_presets_skip.contains(name))
+        .collect();
+    sets.sort_by(|left, right| left.0.cmp(right.0));
+    let mut presets = Vec::new();
+    let mut globs = Vec::new();
+    for (name, set) in sets {
+        let mut ends: Vec<&Str> = set.scope.ends.keys().collect();
+        let used = found.iter().any(|path| {
+            path.ends()
+                .iter()
+                .any(|end| ends.iter().any(|known| known.as_ref() == *end))
+        });
+        if !used {
+            continue;
+        }
+        presets.push(Str::from(name.as_ref()));
+        ends.sort();
+        for end in ends {
+            let mut glob = StrBuf::new();
+            glob.push_str(&files.end_glob);
+            glob.push_str(end);
+            let glob = glob.take();
+            if !globs.contains(&glob) {
+                globs.push(glob);
+            }
+        }
+    }
+    globs.sort();
+    Ok((presets, globs))
+}
+
 fn run(request: InitRequest, rules: &RuleSet) -> AppError<()> {
     let target = request
         .config
         .map_or_else(|| FilePath::from(rules.files.config.as_ref()), FilePath);
     let (source, count) =
         Serialization::init(target, rules, SettingsRepo::defaults(), WordRepo::base())?;
-    let (config, source) = Deserialization::layered(SettingsRepo::defaults(), source)?;
+    let (mut config, mut source) = Deserialization::layered(SettingsRepo::defaults(), source)?;
+    let (presets, globs) = presets(&config)?;
+    if !presets.is_empty() {
+        let found = Serialization::path(source, rules, &presets, &globs)?;
+        (config, source) = Deserialization::layered(SettingsRepo::defaults(), found)?;
+    }
     let input = Input {
         config: None,
         ignore_patterns: Vec::new(),

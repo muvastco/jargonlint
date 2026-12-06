@@ -17,7 +17,8 @@ Do each step in order. If the user names paths, pass them to each run.
    for you. If it fails, ask the user to run `cargo install jargonlint`,
    and end the run.
 2. If the repo has no `jargonlint.toml`, run `jargonlint init`. Its list is
-   the common words in the files. It sets the grade to run on Markdown. Say to the user that it wrote the file.
+   the common words in the files. It sets the grade to run on Markdown. For the code it finds, it sets
+   `path.presets` and `name.check`. Say to the user that it wrote the file.
 3. See which files the lint checks. Run `jargonlint --list-files` and
    `git ls-files`. Find the text files that only `git` lists.
    Group them by type, as in `*.sh` or `*.yml`.
@@ -26,28 +27,33 @@ Do each step in order. If the user names paths, pass them to each run.
    and of new words. Ask which globs to put in `text.check`, and which code to put in
    `name.check`. Ask the same of `grade.check` for files of plain text, as
    in `*.txt`.
-4. Run `jargonlint -f words`. Each line is the count, the word, `name` or
+4. If `init` set `path.presets`, run `jargonlint -f unix` and count the
+   hits that end in `(path)`. Give the user a table. Each row is a preset,
+   with its count of files and of hits. Ask which presets to keep.
+   Ask if they want `markdown` too, as it is not set at the start. Put the
+   name words in the list of step 5.
+5. Run `jargonlint -f words`. Each line is the count, the word, `name` or
    `text`, and its first use. A `name` word can go on the list. List those
    for the user and ask which to put in `words.allowed`. Each other hit is
-   text to rewrite in step 7.
-5. Run `jargonlint prune --dry-run --uses -f words --max-count 3 --only-text`.
+   text to rewrite in step 8.
+6. Run `jargonlint prune --dry-run --uses -f words --max-count 3 --only-text`.
    It lists the rare words in text only. Each has its count and first use.
    Give the user a table of those words. Put a common word to use in place
    of each one. Ask which words to cut. Pass each one with `--word`, and run
    it once more with no `--dry-run`.
-6. Run `jargonlint -f unix`. The words you cut are now hits.
-7. Fix each hit. First see if you can cut it, as in "Cut first".
+7. Run `jargonlint -f unix`. The words you cut are now hits.
+8. Fix each hit. First see if you can cut it, as in "Cut first".
    Then use the plain English rules. Check new text
    with `--stdin --stdin-filename PATH` before you put it in the file.
    Do not drop any point from the old text. If no word on the list can do,
    ask the user to add it.
-8. Check if the text can pass a lower grade. Take `grade.max` from
+9. Check if the text can pass a lower grade. Take `grade.max` from
    `jargonlint.toml`, and run `jargonlint -f unix --max-grade N` with `N`
    one below it. Show the user the count of grade hits and a few of them.
    Ask if you can set the grade to `N`. If yes, set
    `grade.max` to `N`, and ask the same for one grade lower.
-   End at the first no. The new grade hits are text to fix in step 9.
-9. Run `jargonlint` once more, and fix hits while it exits 1. At the end,
+   End at the first no. The new grade hits are text to fix in step 10.
+10. Run `jargonlint` once more, and fix hits while it exits 1. At the end,
    list for the user:
    - the words you cut with `--word`
    - the words you put on the list

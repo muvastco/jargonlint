@@ -110,7 +110,8 @@ A value out of range is an error too. The message is
 jargonlint init [-c PATH]
 ```
 
-`init` writes a config. It has each key below, at its default:
+`init` writes a config. It has each key below, at its default. It writes
+`[name]` and `[path]` only if it finds code.
 
 | Table | Key |
 | --- | --- |
@@ -118,6 +119,8 @@ jargonlint init [-c PATH]
 | `[text]` | `check` and `skip` |
 | `[grade]` | `check`, set to the files in `text.check`; `max`, `max_words`, `max_negative_words` and `max_file_bytes` |
 | `[symbols]` | an empty `allowed` list |
+| `[name]` | `check`, set to the ends of the code it finds |
+| `[path]` | `check` and the `presets` of the code it finds, but not `markdown` |
 | `[words]` | the two skip settings; an `allowed` list of the common words in the files |
 
 If the file exists, `init` fails and keeps it as it was. If it fails to read a

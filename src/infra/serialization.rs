@@ -90,31 +90,49 @@ impl Serialization {
         Ok((output(&doc, path)?, count))
     }
 
+    pub(crate) fn path(
+        source: Source,
+        rules: &RuleSet,
+        presets: &[Str],
+        globs: &[Str],
+    ) -> AppError<Source> {
+        let (mut doc, path) = parse(source)?;
+        let files = &rules.files;
+        let words = doc.remove(&files.words);
+        let mut name = Table::new();
+        drop(name.insert(&files.check, Item::Value(Value::Array(array(globs)))));
+        drop(doc.insert(&files.name, Item::Table(name)));
+        let mut names = Table::new();
+        drop(names.insert(&files.check, Item::Value(Value::Array(array(&files.every)))));
+        drop(names.insert(&files.presets, Item::Value(Value::Array(array(presets)))));
+        drop(doc.insert(&files.path, Item::Table(names)));
+        if let Some(words) = words {
+            drop(doc.insert(&files.words, words));
+        }
+        output(&doc, path)
+    }
+
     pub(crate) fn prune(
         source: Source,
         rules: &RuleSet,
         drop: &Set<&str>,
     ) -> AppError<(Source, usize)> {
-        let mut doc = match source.text.parse::<DocumentMut>() {
-            Ok(doc) => doc,
-            Err(error) => {
-                return Err(RunError::Config {
-                    path: source.path,
-                    source: Cause(Box::new(error)),
-                });
-            }
-        };
+        let (mut doc, path) = parse(source)?;
         let Some(words) = doc
             .get_mut(&rules.files.words)
             .and_then(|item| item.as_table_like_mut())
             .and_then(|table| table.get_mut(&rules.files.allowed))
             .and_then(|item| item.as_array_mut())
         else {
-            return Err(RunError::NoWords { path: source.path });
+            return Err(RunError::NoWords { path });
         };
         let removed = retain(words, rules.words.newline, drop);
-        Ok((output(&doc, source.path)?, removed))
+        Ok((output(&doc, path)?, removed))
     }
+}
+
+fn array(items: &[Str]) -> Array {
+    items.iter().map(AsRef::as_ref).collect()
 }
 
 fn output(doc: &DocumentMut, path: FilePath) -> AppError<Source> {
@@ -126,6 +144,16 @@ fn output(doc: &DocumentMut, path: FilePath) -> AppError<Source> {
         }),
         Err(error) => Err(RunError::Write {
             path,
+            source: Cause(Box::new(error)),
+        }),
+    }
+}
+
+fn parse(source: Source) -> AppError<(DocumentMut, FilePath)> {
+    match source.text.parse::<DocumentMut>() {
+        Ok(doc) => Ok((doc, source.path)),
+        Err(error) => Err(RunError::Config {
+            path: source.path,
             source: Cause(Box::new(error)),
         }),
     }

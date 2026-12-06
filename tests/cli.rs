@@ -686,6 +686,23 @@ fn init_writes_only_the_base_words_in_use() -> Result<()> {
 }
 
 #[gtest]
+fn init_sets_the_presets_of_the_code_it_finds() -> Result<()> {
+    let dir = empty("init-presets")?;
+    fs::write(dir.join("a.rs"), "fn main() {}\n").or_fail()?;
+    fs::write(dir.join("b.py"), "x = 1\n").or_fail()?;
+    fs::write(dir.join("README.md"), "Keep the words.\n").or_fail()?;
+    verify_that!(init(&dir)?.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        contains_substring(
+            "[name]\ncheck = [\"**/*.py\", \"**/*.rs\"]\n\n[path]\ncheck = [\"**\"]\npresets = [\"python\", \"rust\"]\n"
+        )
+    )
+}
+
+#[gtest]
 fn init_writes_nothing_when_a_file_fails() -> Result<()> {
     let dir = empty("init-fails")?;
     fs::write(dir.join("a.md"), [0xff]).or_fail()?;
