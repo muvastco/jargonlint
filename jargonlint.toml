@@ -259,7 +259,7 @@ allowed = [
     "renders", "reserved", "respell", "rotate", "rows", "rule", "runnable", "scopes", "search",
     "seconds", "separator", "shapes", "shorts", "sigil", "sigils", "slash", "slug", "speech",
     "splits", "stems", "stra", "strasse", "style", "styled", "styles", "systems", "tagged",
-    "tags", "tails", "takes", "touched", "trail", "train", "turn", "twice", "untagged",
+    "tags", "tails", "takes", "touched", "trail", "train", "turn", "twice", "unlisted", "untagged",
     "usercard", "users", "utils", "versions", "wants", "work", "wrong", "xyzzy",
 ]
 

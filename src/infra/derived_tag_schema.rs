@@ -7,6 +7,7 @@ use crate::model::{DerivedTag, Str};
 pub(crate) struct DerivedTagSchema {
     base: Box<str>,
     ends: Vec<(Box<str>, Box<str>)>,
+    is: Option<Box<str>>,
 }
 
 impl DerivedTagSchema {
@@ -18,6 +19,7 @@ impl DerivedTagSchema {
                 .iter()
                 .map(|(strip, add)| (Str::lowercase(strip), Str::lowercase(add)))
                 .collect(),
+            is: self.is.as_deref().map(Str::lowercase),
         }
     }
 }

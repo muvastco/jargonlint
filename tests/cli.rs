@@ -821,7 +821,10 @@ fn names_report_the_case_and_a_rename() -> Result<()> {
     let dir = folder("names", NAMES)?;
     fs::create_dir_all(dir.join("src/types")).or_fail()?;
     fs::create_dir_all(dir.join("My_Docs")).or_fail()?;
+    fs::create_dir_all(dir.join(".My_Tools")).or_fail()?;
     for file in [
+        ".My_Tools/home.md",
+        ".userCard.md",
         "Makefile",
         "user-card.md",
         "userCard.md",

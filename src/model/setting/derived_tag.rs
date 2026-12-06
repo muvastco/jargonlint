@@ -4,4 +4,5 @@ use crate::model::Str;
 pub struct DerivedTag {
     pub base: Str,
     pub ends: Vec<(Str, Str)>,
+    pub is: Option<Str>,
 }

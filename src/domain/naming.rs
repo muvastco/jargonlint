@@ -16,6 +16,7 @@ pub struct Naming<'config> {
     root: FilePath,
     rules: &'config NameRuleSet,
     scopes: Vec<(Vec<&'config str>, &'config NameScope, Traversal)>,
+    skip: Traversal,
     text: &'config TextRuleSet,
     words: &'config WordConfig,
 }
@@ -62,9 +63,10 @@ impl<'config> Naming<'config> {
             })
             .collect();
         let named = FilePath::from(name);
-        if chain
-            .iter()
-            .any(|(_prefix, _scope, skip)| skip.matches(&named))
+        if self.skip.matches(&named)
+            || chain
+                .iter()
+                .any(|(_prefix, _scope, skip)| skip.matches(&named))
         {
             return None;
         }
@@ -72,19 +74,13 @@ impl<'config> Naming<'config> {
             return Some(problem);
         }
         let dot = self.rules.dot.as_ref();
-        let lead = if name.starts_with(dot) {
-            dot.len()
-        } else {
-            usize::MIN
-        };
-        let bare = name.get(lead..)?;
         let (rules, end) = if folder {
             let scope = chain
                 .iter()
                 .find(|(_prefix, scope, _skip)| !scope.folders.is_empty())?;
             (&scope.1.folders, <&str>::default())
         } else {
-            match Self::pick(&chain, bare, lead)? {
+            match Self::pick(&chain, name)? {
                 Ok(picked) => picked,
                 Err(end) => {
                     return Some(Self::problem(
@@ -97,9 +93,9 @@ impl<'config> Naming<'config> {
             }
         };
         let stem = if end.is_empty() {
-            bare
+            name
         } else {
-            bare.get(..bare.len().checked_sub(end.len() + dot.len())?)?
+            name.get(..name.len().checked_sub(end.len() + dot.len())?)?
         };
         if stem.is_empty() {
             return None;
@@ -114,15 +110,9 @@ impl<'config> Naming<'config> {
         }
         let rename = self.hint(rules, inner).map(|hint| {
             let mut renamed = StrBuf::new();
-            renamed.push_str(
-                name.get(..lead + start)
-                    .map_or_else(<&str>::default, |head| head),
-            );
+            renamed.push_str(name.get(..start).map_or_else(<&str>::default, |head| head));
             renamed.push_str(&hint);
-            renamed.push_str(
-                name.get(lead + stop..)
-                    .map_or_else(<&str>::default, |tail| tail),
-            );
+            renamed.push_str(name.get(stop..).map_or_else(<&str>::default, |tail| tail));
             renamed.take()
         });
         let mut cases = StrBuf::new();
@@ -215,29 +205,52 @@ impl<'config> Naming<'config> {
     }
 
     fn kinds(&self, word: &str) -> Vec<&'config str> {
+        let rules: &'config NameRuleSet = self.rules;
+        if let Some(kinds) = rules.kinds_of.get(word) {
+            return kinds.iter().map(AsRef::as_ref).collect();
+        }
         let derived: Vec<&'config str> = self
             .derived
             .iter()
             .copied()
             .filter(|(_kind, derived)| {
-                derived.ends.iter().any(|(strip, add)| {
-                    word.strip_suffix(strip.as_ref()).is_some_and(|stem| {
-                        let mut base = StrBuf::new();
-                        base.push_str(stem);
-                        base.push_str(add);
-                        self.is(&base.take(), &derived.base)
+                derived
+                    .is
+                    .as_ref()
+                    .is_none_or(|kind| self.letters(word).is_none() || self.is(word, kind))
+                    && derived.ends.iter().any(|(strip, add)| {
+                        word.strip_suffix(strip.as_ref()).is_some_and(|stem| {
+                            let mut base = StrBuf::new();
+                            base.push_str(stem);
+                            base.push_str(add);
+                            self.is(&base.take(), &derived.base)
+                        })
                     })
-                })
             })
             .map(|(kind, _derived)| kind.as_ref())
             .collect();
         if !derived.is_empty() {
             return derived;
         }
-        self.kinds
+        let tagged: Vec<&'config str> = self
+            .kinds
             .iter()
             .copied()
             .filter(|kind| self.is(word, kind))
+            .map(AsRef::as_ref)
+            .collect();
+        if !tagged.is_empty() {
+            return tagged;
+        }
+        self.kinds
+            .iter()
+            .copied()
+            .filter(|kind| {
+                rules
+                    .word_kinds
+                    .get(*kind)
+                    .is_some_and(|letters| letters.is_empty())
+            })
             .map(AsRef::as_ref)
             .collect()
     }
@@ -275,7 +288,13 @@ impl<'config> Naming<'config> {
     fn misfit(&self, rule: &NameRule, core: &[&str], listed: bool) -> Option<Problem<'static>> {
         let words: Vec<Str> = core
             .iter()
-            .filter(|piece| piece.chars().any(char::is_alphabetic))
+            .filter(|piece| {
+                !self
+                    .rules
+                    .cases
+                    .get(&rule.case)
+                    .is_some_and(|case| Casing::styled(self.rules, &case.numbers, piece))
+            })
             .map(|piece| Str::lowercase(piece))
             .collect();
         let last = words.len().checked_sub(usize::from(true));
@@ -374,6 +393,7 @@ impl<'config> Naming<'config> {
             root: FilePath::from(files.root.as_ref()),
             rules,
             scopes: Vec::new(),
+            skip: Traversal::new(files, &rules.skip, &[])?,
             text: &config.rules.words,
             words: &config.words,
         };
@@ -388,18 +408,14 @@ impl<'config> Naming<'config> {
 
     fn pick<'scope, 'name>(
         chain: &[&'scope (Vec<&str>, &'scope NameScope, Traversal)],
-        bare: &'name str,
-        lead: usize,
+        name: &'name str,
     ) -> Option<Result<(&'scope Vec<NameRule>, &'name str), &'name str>> {
-        let path = FilePath::from(bare);
+        let path = FilePath::from(name);
         let ends: Vec<&str> = path
             .ends()
             .into_iter()
-            .filter_map(|end| bare.get(bare.len().checked_sub(end.len())?..))
+            .filter_map(|end| name.get(name.len().checked_sub(end.len())?..))
             .collect();
-        if lead > usize::MIN && ends.is_empty() {
-            return None;
-        }
         for (_prefix, scope, _skip) in chain {
             for &end in &ends {
                 if scope.forbid.iter().any(|forbid| forbid.as_ref() == end) {

@@ -17,10 +17,12 @@ pub(crate) struct NameRulesSchema {
     derived: HashMap<Box<str>, DerivedTagSchema>,
     dot: Box<str>,
     either: Box<str>,
+    kinds_of: HashMap<Box<str>, Vec<Box<str>>>,
     portable: PortableRulesSchema,
     presets: HashMap<Box<str>, NameSetSchema>,
     probe: Vec<Box<str>>,
     short_words: HashMap<Box<str>, Box<str>>,
+    skip: Vec<Box<str>>,
     slash: Box<str>,
     styles: HashMap<Box<str>, NameStyleSchema>,
     word: PatternSchema,
@@ -44,6 +46,16 @@ impl NameRulesSchema {
                 .collect(),
             dot: Str::from(self.dot),
             either: Str::from(self.either),
+            kinds_of: self
+                .kinds_of
+                .iter()
+                .map(|(word, kinds)| {
+                    (
+                        Str::lowercase(word),
+                        kinds.iter().map(|kind| Str::lowercase(kind)).collect(),
+                    )
+                })
+                .collect(),
             portable: self.portable.into_portable_rules(),
             presets: self
                 .presets
@@ -56,6 +68,7 @@ impl NameRulesSchema {
                 .iter()
                 .map(|(short, full)| (Str::lowercase(short), Str::lowercase(full)))
                 .collect(),
+            skip: self.skip.into_iter().map(Str::from).collect(),
             slash: Str::from(self.slash),
             styles: self
                 .styles

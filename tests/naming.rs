@@ -620,13 +620,43 @@ fn verb_forms_have_their_own_kinds() -> Result<()> {
 }
 
 #[gtest]
+fn kinds_of_and_is_set_word_kinds() -> Result<()> {
+    let text = words("files = [{ case = \"kebab\", last = [\"agent\"] }]");
+    verify_that!(
+        checked(&text, &["builder-2", "error", "longer"], false)?,
+        elements_are![
+            eq(""),
+            eq(misfit("error", "noun").as_ref()),
+            eq(misfit("longer", "adjective").as_ref()),
+        ]
+    )?;
+    let mut fixed = StrBuf::new();
+    fixed.push_str(&text);
+    fixed.push_str("[rules.path.kinds_of]\nerror = [\"agent\"]\n");
+    verify_that!(
+        checked(&fixed.take(), &["error"], false)?,
+        elements_are![eq("")]
+    )?;
+    verify_that!(
+        failure("[rules.path.kinds_of]\nerror = [\"nouns\"]\n")?,
+        some(eq(
+            "no kind in rules.path.word_kinds, rules.path.derived or rules.path.word_sets is named nouns"
+        ))
+    )
+}
+
+#[gtest]
 fn names_word_kinds_apply_to_every_rule() -> Result<()> {
     let text = words(
         "word_kinds = [\"noun\", \"verb\"]\nfiles = \"kebab\"\nfolders = [{ case = \"kebab\", last = [\"plural\"] }]",
     );
     verify_that!(
         checked(&text, &["table-name", "table-names", "num"], false)?,
-        elements_are![eq(""), eq(misfit("names", "plural").as_ref()), eq("")]
+        elements_are![
+            eq(""),
+            eq(misfit("names", "plural").as_ref()),
+            eq(misfit("num", "unlisted").as_ref()),
+        ]
     )?;
     verify_that!(
         checked(&text, &["users"], true)?,

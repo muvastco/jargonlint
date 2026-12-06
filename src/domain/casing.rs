@@ -51,12 +51,27 @@ impl Casing {
         }
         let mut derived: Vec<(&Str, &DerivedTag)> = rules.derived.iter().collect();
         derived.sort_by(|left, right| left.0.cmp(right.0));
-        if let Some((_name, tag)) = derived
+        if let Some(kind) = derived
             .into_iter()
-            .find(|(_name, tag)| !rules.word_kinds.contains_key(&tag.base))
+            .flat_map(|(_name, tag)| [Some(&tag.base), tag.is.as_ref()])
+            .flatten()
+            .find(|kind| !rules.word_kinds.contains_key(*kind))
         {
             return Err(RunError::NameKind {
-                kind: Str::from(tag.base.as_ref()),
+                kind: Str::from(kind.as_ref()),
+            });
+        }
+        let mut words: Vec<(&Str, &Vec<Str>)> = rules.kinds_of.iter().collect();
+        words.sort_by(|left, right| left.0.cmp(right.0));
+        if let Some(kind) = words
+            .into_iter()
+            .flat_map(|(_word, kinds)| kinds)
+            .find(|kind| {
+                !rules.word_kinds.contains_key(*kind) && !rules.derived.contains_key(*kind)
+            })
+        {
+            return Err(RunError::NameKind {
+                kind: Str::from(kind.as_ref()),
             });
         }
         let mut sets: Vec<&Str> = rules.word_sets.keys().collect();
@@ -287,7 +302,7 @@ impl Casing {
         fits.then_some(pieces)
     }
 
-    fn styled(rules: &NameRuleSet, styles: &[Str], word: &str) -> bool {
+    pub fn styled(rules: &NameRuleSet, styles: &[Str], word: &str) -> bool {
         styles.iter().any(|style| {
             rules
                 .styles

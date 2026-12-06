@@ -323,8 +323,15 @@ ends = { java = { case = "pascal", last = ["able"] } }
 This wants `Runnable.java` and `Parsable.java`, but not `Table.java`. The
 `able` kind cuts the end and checks that the base word is a verb. A word can
 be more than one kind, as `test` is a noun and a verb. Each kind of the word
-must be on the list. The kinds come from the 12dicts list. A word with no
-kind passes.
+must be on the list. The kinds come from the 12dicts list. A word not on
+it is `unlisted`. A number, as `2`, has no kind.
+
+To set the kind of one word, add it here. This kind is used first:
+
+```toml
+[rules.path.kinds_of]
+error = ["noun"]
+```
 
 A list can name a set of words too. The sets are in
 `[rules.path.word_sets]`, as `predicate` (`is`, `has`, `can`) or `container`
@@ -348,8 +355,11 @@ are on at the start. To ban a kind, cut it from the list:
 
 ```toml
 [path]
-word_kinds = ["able", "adjective", "adverb", "agent", "gerund", "noun", "verb"]
+word_kinds = ["able", "adjective", "adverb", "agent", "gerund", "noun", "unlisted", "verb"]
 ```
+
+A tool picks a name that starts with a dot, so it is skipped. To check it,
+set `skip = []` in `[rules.path]`.
 
 Each word in the name of a file must be on the `words.allowed` list. The
 same is true for a folder.

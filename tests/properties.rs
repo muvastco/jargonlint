@@ -955,11 +955,16 @@ fn oracle_is(rules: &NameRuleSet, pos: &HashMap<&str, &str>, word: &str, kind: &
 }
 
 fn oracle_kinds(rules: &NameRuleSet, pos: &HashMap<&str, &str>, word: &str) -> Vec<Str> {
+    if let Some(kinds) = rules.kinds_of.get(word) {
+        return kinds.iter().map(|kind| Str::from(kind.as_ref())).collect();
+    }
     let mut derived: Vec<Str> = rules
         .derived
         .iter()
         .filter(|(_kind, tag)| {
-            tag.ends.iter().any(|(strip, add)| {
+            tag.is.as_ref().is_none_or(|kind| {
+                oracle_letters(rules, pos, word).is_none() || oracle_is(rules, pos, word, kind)
+            }) && tag.ends.iter().any(|(strip, add)| {
                 word.strip_suffix(strip.as_ref()).is_some_and(|stem| {
                     let mut base = StrBuf::new();
                     base.push_str(stem);
@@ -980,6 +985,14 @@ fn oracle_kinds(rules: &NameRuleSet, pos: &HashMap<&str, &str>, word: &str) -> V
         .filter(|kind| oracle_is(rules, pos, word, kind))
         .map(|kind| Str::from(kind.as_ref()))
         .collect();
+    if kinds.is_empty() {
+        kinds = rules
+            .word_kinds
+            .iter()
+            .filter(|(_kind, letters)| letters.is_empty())
+            .map(|(kind, _letters)| Str::from(kind.as_ref()))
+            .collect();
+    }
     kinds.sort();
     kinds
 }
