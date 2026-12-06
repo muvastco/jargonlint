@@ -228,6 +228,13 @@ allowed = [
     "secs", "selector", "sender", "sent", "serialization", "serialize", "share", "snap", "snapshot",
     "snapshots", "spare", "spec", "splice", "stays", "stem", "stop", "stress", "strings", "theirs",
     "tokenization", "traversal", "until", "variant", "variants", "watch", "worker", "wrapping",
+    "adoc", "again", "bfour", "blocks", "boolean", "borrowed", "builtins", "change",
+    "chunks", "coded", "counted", "dotted", "drain", "eight", "eleven", "emitted",
+    "failures", "fallback", "fits", "graded", "leaf", "leaves", "lexers", "little",
+    "lone", "longest", "longs", "maps", "memo", "nine", "nomark", "nosuch",
+    "overridden", "pairs", "parsing", "picked", "pool", "recursive", "ruby",
+    "rusty", "seven", "slots", "sniff", "sniffed", "solid", "supported", "tries",
+    "truncate", "units", "unless", "wanted", "watched",
 ]
 
 [rules.text]
