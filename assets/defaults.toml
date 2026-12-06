@@ -383,6 +383,7 @@ libsonnet = "jsonnet"
 liquid = "jinja2"
 lisp = "commonlisp"
 lkml = "yaml"
+ll = "llvm"
 lookml = "yaml"
 lpr = "pascal"
 lsp = "commonlisp"
@@ -420,6 +421,7 @@ mk = "make"
 mkd = "markdown"
 mkdn = "markdown"
 ml = "ocaml"
+mlir = "mlir"
 mm = "objc"
 mmd = "mermaid"
 "module.bazel" = "starlark"
@@ -632,6 +634,8 @@ visualbasic = "vb"
 vue = "vue"
 vy = "python"
 wasm-interface = "wit"
+wast = "wat"
+wat = "wat"
 wit = "wit"
 wlua = "lua"
 workspace = "starlark"
@@ -1767,6 +1771,15 @@ regions = [
     { open = '\\.' },
 ]
 
+[rules.syntax.parsers.llvm]
+keywords = ["add", "align", "alloca", "and", "ashr", "attributes", "br", "call", "constant", "datalayout", "declare", "define", "double", "dso_local", "external", "fadd", "false", "fcmp", "fdiv", "float", "fmul", "fsub", "getelementptr", "global", "half", "icmp", "inbounds", "internal", "label", "load", "lshr", "metadata", "mul", "noundef", "nsw", "null", "nuw", "or", "phi", "private", "ptr", "ret", "sdiv", "select", "sext", "shl", "source_filename", "srem", "store", "sub", "switch", "target", "triple", "true", "trunc", "type", "udiv", "undef", "unnamed_addr", "unreachable", "urem", "void", "xor", "zeroinitializer", "zext"]
+regions = [
+    { open = ';.*', token = "Comment" },
+    { open = 'c?"', close = '"', token = "Quoted", line = true },
+    { open = '[@%!#$]-?([\w.$-]*)', groups = ["Identifier"] },
+    { open = '\bi[0-9]+\b' },
+]
+
 [rules.syntax.parsers.lua]
 keywords = ["and", "break", "do", "else", "elseif", "end", "false", "for", "function", "goto", "if", "in", "local", "nil", "not", "or", "repeat", "return", "then", "true", "until", "while"]
 regions = [
@@ -1882,6 +1895,15 @@ regions = [
     { open = '#[^\n]*', token = "Comment" },
     { open = "f?'''", close = "'''", token = "Quoted" },
     { open = "f?'", close = "'", escape = '\', token = "Quoted" },
+]
+
+[rules.syntax.parsers.mlir]
+keywords = ["affine_map", "affine_set", "attributes", "bf16", "dense", "f16", "f32", "f64", "false", "func", "index", "loc", "memref", "module", "none", "return", "tensor", "true", "tuple", "unit", "vector"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '[%^#!@]([\w.$-]*)', groups = ["Identifier"] },
+    { open = '\b[siu]?i[0-9]+\b' },
 ]
 
 [rules.syntax.parsers.nginx]
@@ -2914,6 +2936,16 @@ regions = [
     { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
     { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
     { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+]
+
+[rules.syntax.parsers.wat]
+keywords = ["block", "br", "br_if", "br_table", "call", "call_indirect", "data", "drop", "elem", "else", "end", "export", "f32", "f64", "func", "funcref", "global", "i32", "i64", "if", "import", "local", "loop", "memory", "module", "mut", "nop", "offset", "param", "result", "return", "select", "start", "table", "then", "type", "unreachable", "v128"]
+regions = [
+    { open = '\(;', close = ";)", nest = true, token = "Comment" },
+    { open = ';;.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\$([\w.!#$%&*+/:<=>?@\\^`|~-]*)', groups = ["Identifier"] },
+    { open = '\b[a-z0-9_]+(?:\.[a-z0-9_]+)+\b' },
 ]
 
 [rules.syntax.parsers.wit]

@@ -1,0 +1,43 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.wat"
+words = """
+1 zork comment
+1 block comment
+2 comment comment
+2 nested comment
+3 module none
+4 zork comment
+4 line comment
+4 comment comment
+5 import none
+5 zork quoted
+5 log quoted
+5 func none
+5 log name
+5 param none
+5 i none
+6 memory none
+7 data none
+7 i none
+7 const none
+7 zork quoted
+7 text quoted
+8 func none
+8 zork name
+8 export none
+8 zork quoted
+8 param none
+8 count name
+8 i none
+8 result none
+8 i none
+9 local none
+9 get none
+9 count name
+10 i none
+10 const none
+11 i none
+11 add none
+"""

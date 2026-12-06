@@ -77,6 +77,7 @@ Each parser and its file ends.
 | `kotlin` | `kotlin kt kts` |
 | `lean` | `lean` |
 | `lex` | `l lex` |
+| `llvm` | `ll` |
 | `lua` | `be lua rockspec wlua` |
 | `make` | `bsdmakefile gnumakefile kbuild mak make makefile makefile.am makefile.in mk` |
 | `mako` | `mako mao` |
@@ -84,6 +85,7 @@ Each parser and its file ends.
 | `matlab` | `m matlab sce sci` |
 | `mermaid` | `mermaid mmd` |
 | `meson` | `meson meson.build meson.options meson_options.txt` |
+| `mlir` | `mlir` |
 | `nginx` | `nginx` |
 | `nim` | `nim nimble nims` |
 | `ninja` | `ninja` |
@@ -142,6 +144,7 @@ Each parser and its file ends.
 | `vhdl` | `vhd vhdl` |
 | `vim` | `vim viml vimscript` |
 | `vue` | `vue` |
+| `wat` | `wast wat` |
 | `wit` | `wasm-interface wit` |
 | `x86asm` | `inc nasm x86 x86asm` |
 | `xml` | `csproj fsproj nuspec plist proj props resx storyboard svg targets vbproj vcxproj wsdl xaml xib xml xsd xsl xslt` |
