@@ -2,6 +2,7 @@ use serde::Deserialize;
 
 use crate::infra::file_rules_schema::FileRulesSchema;
 use crate::infra::formulas_schema::FormulasSchema;
+use crate::infra::name_rules_schema::NameRulesSchema;
 use crate::infra::num_schema::NumSchema;
 use crate::infra::prune_rules_schema::PruneRulesSchema;
 use crate::infra::syllable_rules_schema::SyllableRulesSchema;
@@ -15,6 +16,7 @@ pub(crate) struct RulesSchema<Parser> {
     exit_failed: u8,
     files: FileRulesSchema,
     formulas: FormulasSchema,
+    names: NameRulesSchema,
     prune: PruneRulesSchema,
     rounding_scale: NumSchema,
     syllables: SyllableRulesSchema,
@@ -28,6 +30,7 @@ impl<Parser> RulesSchema<Parser> {
             exit_failed: self.exit_failed,
             files: self.files.into_file_rules(),
             formulas: self.formulas.into_formulas(),
+            names: self.names.into_name_rules(),
             prune: self.prune.into_prune_rules(),
             rounding_scale: self.rounding_scale.into_num(),
             syllables: self.syllables.into_syllable_rules(),

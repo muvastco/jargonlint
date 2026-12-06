@@ -5,6 +5,16 @@ skip_gitignored = true
 skip_larger_than_bytes = 1_048_576
 skip_smaller_than_bytes = 1
 
+[names]
+ends = {}
+exclude = []
+fixed = []
+forbid = []
+include = []
+paths = {}
+presets = []
+sigils = []
+
 [output]
 cut_quotes_longer_than = 60
 format = "stylish"
@@ -70,6 +80,33 @@ polysyllable = 3
 smog_offset = 3.1291
 smog_sample = 30
 smog_weight = 1.043
+
+[rules.names]
+presets = {}
+probe = ["user", "card", "item"]
+
+[rules.names.cases]
+ada = { first = ["title"], rest = ["title"], separator = "_", numbers = ["number", "version", "alnum"] }
+bcp47 = { pattern = '\p{Ll}{2,3}(?:[-_](?:\p{Lu}\p{Ll}{3}|\p{Lu}{2}|\p{Nd}{3}))*' }
+camel = { first = ["lower"], rest = ["title"], numbers = ["number", "version", "alnum"] }
+camel_acronyms = { first = ["lower"], rest = ["title", "upper"], numbers = ["number", "version", "alnum"] }
+cobol = { first = ["upper"], rest = ["upper"], separator = "-", numbers = ["number", "version", "alnum"] }
+dot = { first = ["lower"], rest = ["lower"], separator = ".", numbers = ["number", "alnum"] }
+flat = { first = ["lower"], rest = ["lower"], max_words = 1, numbers = ["number", "alnum"] }
+kebab = { first = ["lower"], rest = ["lower"], separator = "-", numbers = ["number", "version", "alnum"] }
+pascal = { first = ["title"], rest = ["title"], numbers = ["number", "version", "alnum"] }
+pascal_acronyms = { first = ["title", "upper"], rest = ["title", "upper"], numbers = ["number", "version", "alnum"] }
+screaming_snake = { first = ["upper"], rest = ["upper"], separator = "_", numbers = ["number", "version", "alnum"] }
+snake = { first = ["lower"], rest = ["lower"], separator = "_", numbers = ["number", "version", "alnum"] }
+train = { first = ["title"], rest = ["title"], separator = "-", numbers = ["number", "version", "alnum"] }
+
+[rules.names.styles]
+alnum = { pattern = '\p{Nd}+\p{Ll}+', render = "lower" }
+lower = { pattern = '(?:\p{Ll}|\p{Lo})(?:\p{Ll}|\p{Lo}|\p{M}|\p{Nd})*', render = "lower" }
+number = { pattern = '\p{Nd}+', render = "keep" }
+title = { pattern = '(?:\p{Lu}|\p{Lt}|\p{Lo})(?:\p{Ll}|\p{Lo}|\p{M}|\p{Nd})*', render = "title" }
+upper = { pattern = '(?:\p{Lu}|\p{Lo})(?:\p{Lu}|\p{Lo}|\p{M}|\p{Nd})*', render = "upper" }
+version = { pattern = 'v?\p{Nd}+(?:\.\p{Nd}+)+', render = "keep" }
 
 [rules.prune]
 suffixes = ["s", "es", "ed", "d", "ing"]

@@ -1,6 +1,7 @@
 use serde::Deserialize;
 
 use crate::infra::files_schema::FilesSchema;
+use crate::infra::names_schema::NamesSchema;
 use crate::infra::output_schema::OutputSchema;
 use crate::infra::readability_schema::ReadabilitySchema;
 use crate::infra::rules_schema::RulesSchema;
@@ -13,6 +14,7 @@ use crate::models::{Config, Str};
 #[serde(deny_unknown_fields)]
 pub(crate) struct ConfigSchema<Parser> {
     files: FilesSchema,
+    names: NamesSchema,
     output: OutputSchema,
     readability: ReadabilitySchema,
     rules: RulesSchema<Parser>,
@@ -25,6 +27,7 @@ impl<Parser> ConfigSchema<Parser> {
     pub(crate) fn into_config(self, text: fn(&Parser) -> Option<Str>) -> Config {
         Config {
             files: self.files.into_files(),
+            names: self.names.into_names(),
             output: self.output.into_output(),
             readability: self.readability.into_readability(),
             rules: self.rules.into_rules(text),

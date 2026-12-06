@@ -1,0 +1,43 @@
+use std::collections::HashMap;
+
+use serde::Deserialize;
+
+use crate::infra::anchored_schema::AnchoredSchema;
+use crate::infra::name_rule_schema::NameRuleSchema;
+use crate::infra::name_scope_schema::NameScopeSchema;
+use crate::models::{NameSet, Names, Str};
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct NamesSchema {
+    ends: HashMap<Box<str>, NameRuleSchema>,
+    exclude: Vec<Box<str>>,
+    files: Option<NameRuleSchema>,
+    fixed: Vec<Box<str>>,
+    folders: Option<NameRuleSchema>,
+    forbid: Vec<Box<str>>,
+    include: Vec<Box<str>>,
+    paths: HashMap<Box<str>, NameScopeSchema>,
+    presets: Vec<Box<str>>,
+    sigils: Vec<AnchoredSchema>,
+}
+
+impl NamesSchema {
+    pub(crate) fn into_names(self) -> Names {
+        Names {
+            exclude: self.exclude.into_iter().map(Str::from).collect(),
+            include: self.include.into_iter().map(Str::from).collect(),
+            presets: self.presets.into_iter().map(Str::from).collect(),
+            set: NameSet {
+                paths: NameScopeSchema::paths(self.paths),
+                scope: NameScopeSchema::scope(
+                    self.ends,
+                    (self.files, self.folders),
+                    self.fixed,
+                    self.forbid,
+                    self.sigils,
+                ),
+            },
+        }
+    }
+}
