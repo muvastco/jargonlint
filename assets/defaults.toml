@@ -112,7 +112,7 @@ inc = [
 ]
 l = [['(?m)^%%[ \t]*$', "lex"]]
 m = [['(?m)^\s*(?:@(?:interface|implementation|end|import)\b|#import\b)', "objc"]]
-mc = [['(?m)^\s*using\s+Toybox\b|^\s*(?:module|class)\s+\w+\s*(?:extends\s+[\w.]+\s*)?\{', "java"]]
+mc = [['(?m)^\s*using\s+Toybox\b|^\s*(?:module|class)\s+\w+\s*(?:extends\s+[\w.]+\s*)?\{', "java"], ['\bdnl\b|(?m)^\s*(?:divert|define|include|OSTYPE|DOMAIN|FEATURE|MAILER)\(', "m4"]]
 mo = [['(?m)^\s*(?:(?:persistent\s+)?actor\b|import\s+\w+\s+"mo:)', "swift"]]
 pl = [['(?m)^\s*:-|^[a-z]\w*(?:\([^\n]*\))?\s*:-', "prolog"]]
 pp = [
@@ -238,6 +238,7 @@ clojure = "clojure"
 cmake = "cmake"
 "cmakelists.txt" = "cmake"
 cmd = "batch"
+cnc = "gcode"
 cob = "cobol"
 cobol = "cobol"
 code-workspace = "json"
@@ -310,6 +311,8 @@ fsscript = "fsharp"
 fsx = "fsharp"
 ftl = "fluent"
 g4 = "antlr"
+gco = "gcode"
+gcode = "gcode"
 gdb = "bash"
 gdbinit = "bash"
 gemfile = "ruby"
@@ -413,6 +416,7 @@ lsp = "commonlisp"
 ltx = "tex"
 lua = "lua"
 m = "matlab"
+m4 = "m4"
 mak = "make"
 make = "make"
 makefile = "make"
@@ -474,6 +478,7 @@ nomad = "hcl"
 nroff = "roff"
 nsh = "nsis"
 nsi = "nsis"
+nu = "nushell"
 nuspec = "xml"
 nut = "cpp"
 objc = "objc"
@@ -580,6 +585,7 @@ scm = "query"
 sconscript = "python"
 sconstruct = "python"
 scss = "scss"
+sed = "sed"
 service = "ini"
 sh = "bash"
 shell = "bash"
@@ -1434,6 +1440,16 @@ regions = [
 ]
 
 
+[rules.syntax.parsers.gcode]
+keywords = []
+regions = [
+    { open = ';.*', token = "Comment" },
+    { open = '\(', close = ")", token = "Comment" },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = '(?i)\b[A-Z]\s*[+-]?[0-9.]+|%' },
+    { open = '(?i)\b(?:endwhile|endfor|repeat|return|endif|false|until|while|bool|else|goto|real|true|and|def|for|int|not|do|if|or)\b' },
+]
+
 [rules.syntax.parsers.gettext]
 tokens = { Inline = "inline" }
 keywords = ["msgctxt", "msgid", "msgid_plural", "msgstr"]
@@ -1923,6 +1939,16 @@ regions = [
     { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*|\.[0-9][0-9A-Za-z_]*' },
 ]
 
+[rules.syntax.parsers.m4]
+keywords = ["changecom", "changequote", "decr", "define", "defn", "divert", "divnum", "dnl", "dumpdef", "errprint", "esyscmd", "eval", "format", "ifdef", "ifelse", "include", "incr", "index", "indir", "len", "m4exit", "m4wrap", "maketemp", "patsubst", "popdef", "pushdef", "regexp", "shift", "sinclude", "substr", "syscmd", "sysval", "traceoff", "traceon", "translit", "undefine", "undivert"]
+regions = [
+    { open = '\bdnl\b.*', token = "Comment" },
+    { open = '\x23.*', token = "Comment" },
+    { open = '`', close = "'", nest = true, token = "Quoted" },
+    { open = '\[', close = "]", nest = true, token = "Quoted" },
+    { open = '\$[0-9#*@]' },
+]
+
 [rules.syntax.parsers.make]
 tokens = { Args = "none", Name = "name" }
 braces = ["(", ")"]
@@ -2108,6 +2134,20 @@ regions = [
     { open = '`', close = '`', token = "Quoted", line = true, hole = "Inline", holes = '(\$\{[^}\n]*\}|\$\([^)\n]*\)|\$\w+|\$\\.)' },
     { open = '\$\{[^}\n]*\}|\$\w+' },
     { open = '/\w+' },
+]
+
+[rules.syntax.parsers.nushell]
+braces = ["(", ")"]
+keywords = ["alias", "and", "break", "catch", "const", "continue", "def", "do", "each", "else", "export", "extern", "false", "for", "if", "in", "let", "loop", "match", "mod", "module", "mut", "not", "null", "or", "return", "source", "true", "try", "use", "where", "while"]
+regions = [
+    { open = '\x23.*', token = "Comment" },
+    { open = 'r(\x23+)\x27', close = "'${1}", token = "Quoted" },
+    { open = '\$"', close = '"', escape = '\', token = "Quoted", interpolate = '(' },
+    { open = "\\$'", close = "'", token = "Quoted", interpolate = '(' },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = "'", close = "'", token = "Quoted" },
+    { open = '`', close = '`', token = "Quoted" },
+    { open = '\$[\w.-]+|--?[\w-]+' },
 ]
 
 [rules.syntax.parsers.objc]
@@ -2630,6 +2670,21 @@ regions = [
     { open = '@[\w-]+|!\s*important' },
     { open = '\x23[0-9a-fA-F]{3,8}\b', token = "Quoted" },
     { open = '[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?' },
+]
+
+[rules.syntax.parsers.sed]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)^[ \t]*\x23.*', token = "Comment" },
+    { open = '(?m)[aic]\\\n', close = "\n", escapes = ['\'], token = "Text" },
+    { open = '(?m)[aic][ \t]+(?:[^\n\\]|\\.)*$', token = "Text" },
+    { open = 'y([^\w\s\\])', close = "${1}", escape = '\' },
+    { open = 's([^\w\s\\])', close = "${1}", escape = '\' },
+    { open = '/(?:\\.|[^/\\\n])*/I?M?|\\([^\w\s\\])' },
+    { open = '(?m)^[ \t]*:([^\n;]*)', groups = ["Identifier"] },
+    { open = '(?m)(?:^|[;{}!])[ \t]*[btT][ \t]*([\w.-]+)', groups = ["Identifier"] },
+    { open = '\b[gpPlnNdDhHxGwWrqQ=]+\b|\b[0-9]+\b' },
 ]
 
 [rules.syntax.parsers.smarty]

@@ -1,0 +1,26 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.gcode"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 G none
+2 G none
+2 zork comment
+2 paren comment
+2 comment comment
+3 M none
+3 Zork name
+3 ready name
+4 G none
+4 X none
+4 Y none
+4 F none
+5 IF none
+6 G none
+6 Z none
+7 ENDIF none
+8 M none
+"""

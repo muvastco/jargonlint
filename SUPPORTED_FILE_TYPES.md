@@ -53,6 +53,7 @@ Each parser and its file ends.
 | `fortran` | `f03 f08 f18 f90 f95` |
 | `fortran-fixed` | `f f77 for fpp` |
 | `fsharp` | `fs fsi fsscript fsx` |
+| `gcode` | `cnc gco gcode` |
 | `gettext` | `po pot` |
 | `gherkin` | `feature` |
 | `gitattributes` | `gitattributes` |
@@ -88,6 +89,7 @@ Each parser and its file ends.
 | `lex` | `l lex` |
 | `llvm` | `ll` |
 | `lua` | `be lua rockspec wlua` |
+| `m4` | `m4 mc` |
 | `make` | `bsdmakefile gnumakefile kbuild mak make makefile makefile.am makefile.in mk` |
 | `mako` | `mako mao` |
 | `markdown` | `markdown md mdown mdwn mdx mkd mkdn` |
@@ -100,6 +102,7 @@ Each parser and its file ends.
 | `ninja` | `ninja` |
 | `nix` | `nix` |
 | `nsis` | `nsh nsi` |
+| `nushell` | `nu` |
 | `objc` | `h m mm objc objective-c xi xm` |
 | `ocaml` | `ml ocaml` |
 | `odin` | `odin` |
@@ -131,6 +134,7 @@ Each parser and its file ends.
 | `scala` | `mill sbt sc scala` |
 | `scheme` | `rkt scheme sld sls sps ss` |
 | `scss` | `less sass scss styl` |
+| `sed` | `sed` |
 | `smarty` | `latte tpl` |
 | `solidity` | `sol solidity` |
 | `sparql` | `rq sparql` |

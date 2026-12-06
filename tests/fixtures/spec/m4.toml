@@ -1,0 +1,48 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.m4"
+words = """
+1 dnl comment
+1 zork comment
+1 dnl comment
+1 comment comment
+2 zork comment
+2 hash comment
+2 comment comment
+3 define none
+3 zork quoted
+3 zork quoted
+3 quoted quoted
+3 text quoted
+3 dnl comment
+4 define none
+4 zork quoted
+4 total quoted
+5 ifelse none
+5 zork name
+5 empty quoted
+5 full quoted
+6 zork name
+6 total name
+"""
+
+[[fixture]]
+path = "sendmail.mc"
+words = """
+1 divert none
+2 dnl comment
+2 zork comment
+2 mail comment
+2 config comment
+3 OSTYPE name
+3 linux quoted
+3 dnl comment
+4 FEATURE name
+4 zork quoted
+4 feature quoted
+4 dnl comment
+5 MAILER name
+5 smtp name
+5 dnl comment
+"""

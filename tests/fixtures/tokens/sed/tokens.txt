@@ -1,0 +1,8 @@
+Comment	# zork line comment
+Identifier	zork
+Identifier	text
+Identifier	xyz
+Identifier	zork
+Identifier	zork
+Text	a\\\nzork appended text\n
+Text	i zork inserted text

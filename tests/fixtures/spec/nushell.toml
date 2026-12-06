@@ -1,0 +1,40 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.nu"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 def none
+2 zork name
+2 count name
+2 int name
+2 verbose none
+3 let none
+3 zork name
+3 total name
+3 count none
+4 let none
+4 message name
+4 zork quoted
+4 text quoted
+4 zork name
+4 total name
+5 if none
+5 verbose none
+6 print name
+6 message none
+8 ls name
+8 where none
+8 size name
+8 kb name
+8 each none
+8 row name
+8 row none
+8 name none
+9 r quoted
+9 zork quoted
+9 raw quoted
+9 text quoted
+"""
