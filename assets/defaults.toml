@@ -148,7 +148,10 @@ inc = [
   ['(?m)^\s*#\s*(?:define|ifndef|include|pragma)\b', "c"],
 ]
 l = [['(?m)^%%[ \t]*$', "lex"], ['(?m)^\s*\((?:defun|in-package|defpackage|de|class)\s', "commonlisp"], ['(?m)^\.[A-Za-z]{2}(?:\s|$)|^\.\\"', "roff"]]
-m = [['(?m)^\s*(?:@(?:interface|implementation|end|import)\b|#import\b)', "objc"]]
+m = [
+  ['(?m)^\s*(?:@(?:interface|implementation|end|import)\b|#import\b)', "objc"],
+  ['(?m)^:-\s*(?:module|interface|implementation)\b', "prolog"],
+]
 mc = [['(?m)^\s*using\s+Toybox\b|^\s*(?:module|class)\s+\w+\s*(?:extends\s+[\w.]+\s*)?\{', "java"], ['\bdnl\b|(?m)^\s*(?:divert|define|include|OSTYPE|DOMAIN|FEATURE|MAILER)\(', "m4"]]
 mo = [['(?m)^\s*(?:(?:persistent\s+)?actor\b|import\s+\w+\s+"mo:)', "swift"]]
 mod = [
@@ -466,6 +469,7 @@ awk = "awk"
 axaml = "xml"
 axml = "xml"
 bal = "ballerina"
+bas = "vb"
 bash = "bash"
 bash_aliases = "bash"
 bash_logout = "bash"

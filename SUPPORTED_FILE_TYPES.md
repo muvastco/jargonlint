@@ -26,7 +26,7 @@ Each file end it can read.
 
 `a51 abap abbrev_defs ack ackrc ada adb adml admx ado adoc adp ads agc agda ah1 ah2 ahk aidl al alg ampl angelscript anim ant ant.xml apache2.conf apacheconf apex api-extractor.json apib apkbuild app app.config applescript appraisals arr as asax asc asciidoc ascx asd ashx asl asm asmx asp aspx assembly asset astro asy auk aux avsc aw awk axaml axml`
 
-`bal bash bash_aliases bash_logout bash_profile bashrc bat batch bats bazel bb bbx bdy be berksfile bib bibtex bicep bicepparam bigloo blade blade.php bones boot bpl brewfile bro bsdmakefile bsl bsv buck build build.bazel build.xml builder buildfile buildozer.spec builds bun bun.lock bzl`
+`bal bas bash bash_aliases bash_logout bash_profile bashrc bat batch bats bazel bb bbx bdy be berksfile bib bibtex bicep bicepparam bigloo blade blade.php bones boot bpl brewfile bro bsdmakefile bsl bsv buck build build.bazel build.xml builder buildfile buildozer.spec builds bun bun.lock bzl`
 
 `c c++ c++-objdump c++objdump c-objdump c-sharp c3 cabal cabal.config cabal.project caddy caddyfile cairo cake cakefile capfile capnp cargo.lock cargo.toml.orig cask cats cbl cbx cc ccl ccp ccproj ccxml cdc cedar cedarschema cfg cginc chakra chicken chpl chs citation.cff cj cjs cjsx ck cl cl2 clar clingo clisp clixml clj cljc cljs cljscm cljx clojure cls cmake cmakelists.txt cmd cnc cnf cob cobol code-snippets code-workspace codeowners coffee command commit_editmsg commonlisp composer.lock conf config.worktree container containerfile contents.lr cp cpanfile cperl cpp cpp-objdump cppm cppobjdump cproject cps cpy cr creole crontab cs csc cscfg csdef csh csharp cshrc cshtml csi csl cson csproj css csx ct ctl ctp cts cu cue cuh curry cwl cwl-runner cxx cxx-objdump cy cylc cyp cypher`
 

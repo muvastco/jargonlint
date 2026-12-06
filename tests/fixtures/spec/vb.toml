@@ -1,6 +1,24 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.bas"
+words = """
+1 REM comment
+1 zork comment
+1 remark comment
+2 PRINT name
+2 zork quoted
+2 string quoted
+3 zork comment
+3 line comment
+3 comment comment
+4 Dim none
+4 zork name
+4 As none
+4 Integer name
+"""
+
+[[fixture]]
 path = "a.frm"
 words = """
 1 VERSION name
