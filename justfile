@@ -5,17 +5,12 @@ default:
     @just --list
 
 # Each lint on the whole tree
-lint: uncomment ls-lint inline-tests types infra layers shellcheck exemptions literals architecture plugin-version
+lint: uncomment inline-tests types infra layers shellcheck exemptions literals architecture plugin-version
 
 # Fail on comments in code files
 [positional-arguments]
 uncomment *args:
     ./.github/workflows/lint/uncomment.sh "$@"
-
-# Check tracked file names with .github/workflows/lint/ls-lint.yml
-[positional-arguments]
-ls-lint *args:
-    ./.github/workflows/lint/ls-lint.sh "$@"
 
 # Fail on tests outside tests/
 inline-tests:

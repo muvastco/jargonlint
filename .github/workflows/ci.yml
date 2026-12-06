@@ -33,9 +33,6 @@ jobs:
       - name: No comments
         run: ./.github/workflows/lint/uncomment.sh
 
-      - name: File names
-        run: ./.github/workflows/lint/ls-lint.sh
-
       - name: Tests only in tests/
         run: ./.github/workflows/lint/inline-tests.sh
 

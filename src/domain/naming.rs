@@ -363,12 +363,12 @@ impl<'config> Naming<'config> {
                     return Some(Ok((rules, end)));
                 }
             }
-            if !scope.files.is_empty() {
-                let end = ends.first().map_or_else(<&str>::default, |&end| end);
-                return Some(Ok((&scope.files, end)));
-            }
         }
-        None
+        let (_prefix, scope, _fixed) = chain
+            .iter()
+            .find(|(_prefix, scope, _fixed)| !scope.files.is_empty())?;
+        let end = ends.first().map_or_else(<&str>::default, |&end| end);
+        Some(Ok((&scope.files, end)))
     }
 
     fn portable(&self, parts: &[Str], name: &str) -> Option<Problem<'static>> {

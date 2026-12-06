@@ -645,3 +645,26 @@ fn presets_pass_and_fail_their_fixtures() -> Result<()> {
     }
     verify_that!(wrong, is_empty())
 }
+
+#[gtest]
+fn preset_ends_beat_user_files() -> Result<()> {
+    let mut text = StrBuf::new();
+    text.push_str("[rules.names.presets.home]\nends = { md = \"screaming_snake\" }\n");
+    text.push_str(WORDS);
+    text.push_str(
+        "presets = [\"home\"]\nfiles = \"kebab\"\n[names.paths.notes]\nends = { md = \"snake\" }\n",
+    );
+    verify_that!(
+        checked(
+            text.as_str(),
+            &[
+                "README.md",
+                "build-docs.sh",
+                "notes/my_note.md",
+                "Notes.txt"
+            ],
+            false
+        )?,
+        elements_are![eq(""), eq(""), eq(""), starts_with("name is not kebab")]
+    )
+}
