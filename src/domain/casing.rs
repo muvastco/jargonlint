@@ -59,6 +59,16 @@ impl Casing {
                 kind: Str::from(tag.base.as_ref()),
             });
         }
+        let mut sets: Vec<&Str> = rules.word_sets.keys().collect();
+        sets.sort();
+        if let Some(set) = sets
+            .into_iter()
+            .find(|set| rules.word_kinds.contains_key(*set) || rules.derived.contains_key(*set))
+        {
+            return Err(RunError::NameSet {
+                set: Str::from(set.as_ref()),
+            });
+        }
         let mut presets: Vec<(&Str, &NameSet)> = rules.presets.iter().collect();
         presets.sort_by(|left, right| left.0.cmp(right.0));
         for (_name, set) in presets {
@@ -69,7 +79,9 @@ impl Casing {
 
     fn check_kinds(rules: &NameRuleSet, kinds: &[Str]) -> AppError<()> {
         if let Some(kind) = kinds.iter().find(|kind| {
-            !rules.word_kinds.contains_key(*kind) && !rules.derived.contains_key(*kind)
+            !rules.word_kinds.contains_key(*kind)
+                && !rules.derived.contains_key(*kind)
+                && !rules.word_sets.contains_key(*kind)
         }) {
             return Err(RunError::NameKind {
                 kind: Str::from(kind.as_ref()),

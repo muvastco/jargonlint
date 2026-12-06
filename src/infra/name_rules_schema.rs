@@ -26,6 +26,7 @@ pub(crate) struct NameRulesSchema {
     word: PatternSchema,
     word_kinds: HashMap<Box<str>, Box<str>>,
     word_prefixes: Vec<Box<str>>,
+    word_sets: HashMap<Box<str>, Vec<Box<str>>>,
 }
 
 impl NameRulesSchema {
@@ -71,6 +72,16 @@ impl NameRulesSchema {
                 .word_prefixes
                 .iter()
                 .map(|prefix| Str::lowercase(prefix))
+                .collect(),
+            word_sets: self
+                .word_sets
+                .iter()
+                .map(|(name, words)| {
+                    (
+                        Str::lowercase(name),
+                        words.iter().map(|word| Str::lowercase(word)).collect(),
+                    )
+                })
                 .collect(),
         }
     }

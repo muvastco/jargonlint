@@ -635,23 +635,51 @@ fn names_word_kinds_apply_to_every_rule() -> Result<()> {
 }
 
 #[gtest]
+fn word_sets_allow_their_words() -> Result<()> {
+    let text = words("files = [{ case = \"snake\", first = [\"predicate\"] }]");
+    verify_that!(
+        checked(
+            &text,
+            &["is_empty", "has_words", "empty", "check_empty"],
+            false
+        )?,
+        elements_are![
+            eq(""),
+            eq(""),
+            eq(misfit("empty", "adjective").as_ref()),
+            eq(misfit("check", "adjective").as_ref()),
+        ]
+    )
+}
+
+#[gtest]
+fn word_sets_cannot_take_the_name_of_a_kind() -> Result<()> {
+    verify_that!(
+        failure("[rules.path.word_sets]\nnoun = [\"table\"]\n")?,
+        some(eq(
+            "rules.path.word_sets.noun has the name of a kind in rules.path.word_kinds or rules.path.derived"
+        ))
+    )
+}
+
+#[gtest]
 fn unknown_kinds_fail_at_load() -> Result<()> {
     verify_that!(
         failure(&words("files = [{ case = \"kebab\", last = [\"nouns\"] }]"))?,
         some(eq(
-            "no kind in rules.path.word_kinds or rules.path.derived is named nouns"
+            "no kind in rules.path.word_kinds, rules.path.derived or rules.path.word_sets is named nouns"
         ))
     )?;
     verify_that!(
         failure(&words("word_kinds = [\"not_plural\"]"))?,
         some(eq(
-            "no kind in rules.path.word_kinds or rules.path.derived is named not_plural"
+            "no kind in rules.path.word_kinds, rules.path.derived or rules.path.word_sets is named not_plural"
         ))
     )?;
     verify_that!(
         failure("[rules.path.derived.ish]\nbase = \"able\"\nends = []\n")?,
         some(eq(
-            "no kind in rules.path.word_kinds or rules.path.derived is named able"
+            "no kind in rules.path.word_kinds, rules.path.derived or rules.path.word_sets is named able"
         ))
     )
 }

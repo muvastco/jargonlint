@@ -16,6 +16,7 @@ pub enum RunError {
     NameKind { kind: Str },
     NamePreset { preset: Str },
     NameProbe { case: Str },
+    NameSet { set: Str },
     NameStyle { case: Str, style: Str },
     NoParser { language: Str },
     NoWords { path: FilePath },
@@ -48,7 +49,7 @@ impl Display for RunError {
             Self::NameCase { case } => write!(f, "no case in rules.path.cases is named {case}"),
             Self::NameKind { kind } => write!(
                 f,
-                "no kind in rules.path.word_kinds or rules.path.derived is named {kind}"
+                "no kind in rules.path.word_kinds, rules.path.derived or rules.path.word_sets is named {kind}"
             ),
             Self::NamePreset { preset } => {
                 write!(f, "no preset in rules.path.presets is named {preset}")
@@ -56,6 +57,10 @@ impl Display for RunError {
             Self::NameProbe { case } => write!(
                 f,
                 "case {case} does not split back into the words it renders"
+            ),
+            Self::NameSet { set } => write!(
+                f,
+                "rules.path.word_sets.{set} has the name of a kind in rules.path.word_kinds or rules.path.derived"
             ),
             Self::NameStyle { case, style } => write!(
                 f,
@@ -122,6 +127,7 @@ impl Error for RunError {
             | Self::NameProbe { case: _case } => None,
             Self::NameKind { kind: _kind } => None,
             Self::NamePreset { preset: _preset } => None,
+            Self::NameSet { set: _set } => None,
             Self::NameStyle {
                 case: _case,
                 style: _style,

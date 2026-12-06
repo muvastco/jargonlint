@@ -260,6 +260,13 @@ noun = "n"
 plural = "p"
 verb = "v"
 
+[rules.path.word_sets]
+container = ["list", "map", "set", "array", "queue", "stack", "cache", "index"]
+conversion = ["into", "as", "to", "from"]
+predicate = ["is", "has", "can", "should", "will", "did"]
+role = ["provider", "context", "store", "service", "controller", "handler", "factory", "builder", "impl", "exception", "helper", "helpers", "job", "mailer", "utils"]
+unit = ["ms", "sec", "bytes", "px", "kb", "mb"]
+
 [rules.prune]
 suffixes = ["s", "es", "ed", "d", "ing"]
 

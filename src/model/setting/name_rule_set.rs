@@ -17,4 +17,5 @@ pub struct NameRuleSet {
     pub word: Pattern,
     pub word_kinds: HashMap<Str, Str>,
     pub word_prefixes: Vec<Str>,
+    pub word_sets: HashMap<Str, Vec<Str>>,
 }

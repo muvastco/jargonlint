@@ -326,6 +326,23 @@ be more than one kind, as `test` is a noun and a verb. Each kind of the word
 must be on the list. The kinds come from the 12dicts list. A word with no
 kind passes.
 
+A list can name a set of words too. The sets are in
+`[rules.path.word_sets]`, as `predicate` (`is`, `has`, `can`) or `container`
+(`list`, `map`). A word in the set passes, of any kind. This
+wants `is_empty.rs`, but not `empty.rs`:
+
+```toml
+[path]
+ends = { rs = { case = "snake", first = ["predicate"] } }
+```
+
+To add a set, add a key:
+
+```toml
+[rules.path.word_sets]
+unit = ["ms", "px"]
+```
+
 `path.word_kinds` lists the kinds that each word in a name can be. All kinds
 are on at the start. To ban a kind, cut it from the list:
 

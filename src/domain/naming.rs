@@ -297,6 +297,12 @@ impl<'config> Naming<'config> {
                     *applies
                         && !list.is_empty()
                         && !list.iter().any(|allowed| allowed.as_ref() == *kind)
+                        && !list.iter().any(|allowed| {
+                            self.rules
+                                .word_sets
+                                .get(allowed)
+                                .is_some_and(|set| set.contains(word))
+                        })
                 })
             });
             if let Some(kind) = wrong {
