@@ -65,3 +65,18 @@ words = """
 17 Count name
 18 end none
 """
+
+[[fixture]]
+path = "a.pp"
+words = """
+1 program none
+1 Zork name
+2 zork comment
+2 comment comment
+3 begin none
+4 Write name
+4 Ln name
+4 zork quoted
+4 string quoted
+5 end none
+"""

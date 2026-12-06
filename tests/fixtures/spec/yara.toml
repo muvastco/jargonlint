@@ -1,0 +1,16 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.yar"
+words = """
+1 zork comment
+1 comment comment
+2 rule none
+2 zork name
+2 strings none
+2 zork name
+2 zork quoted
+2 string quoted
+2 condition none
+2 zork name
+"""

@@ -115,6 +115,10 @@ m = [['(?m)^\s*(?:@(?:interface|implementation|end|import)\b|#import\b)', "objc"
 mc = [['(?m)^\s*using\s+Toybox\b|^\s*(?:module|class)\s+\w+\s*(?:extends\s+[\w.]+\s*)?\{', "java"]]
 mo = [['(?m)^\s*(?:(?:persistent\s+)?actor\b|import\s+\w+\s+"mo:)', "swift"]]
 pl = [['(?m)^\s*:-|^[a-z]\w*(?:\([^\n]*\))?\s*:-', "prolog"]]
+pp = [
+  ['(?im)^\s*(?:end[\s;]|(?:program|unit|uses|interface|implementation)\b)', "pascal"],
+  ['', "puppet"],
+]
 qs = [
   ['(?m)^(?:///?)?\s*(?:namespace|operation)\b', "c-sharp"],
   ['\w+\.prototype\.\w+|===|\bvar\b', "javascript"],
@@ -192,6 +196,8 @@ batch = "batch"
 bats = "bash"
 bazel = "starlark"
 be = "lua"
+bicep = "bicep"
+bicepparam = "bicep"
 blade = "blade"
 "blade.php" = "blade"
 brewfile = "ruby"
@@ -238,6 +244,7 @@ csproj = "xml"
 css = "css"
 cts = "typescript"
 cu = "cpp"
+cue = "cue"
 cuh = "cpp"
 cxx = "cpp"
 d = "d"
@@ -333,6 +340,8 @@ inl = "cpp"
 ino = "cpp"
 ipp = "cpp"
 ipynb = "json"
+isl = "inno"
+iss = "inno"
 itcl = "tcl"
 j2 = "jinja2"
 jade = "pug"
@@ -349,6 +358,7 @@ jsdoc = "jsdoc"
 json = "json"
 json5 = "json"
 jsonc = "json"
+jsonnet = "jsonnet"
 jsx = "javascript"
 julia = "julia"
 just = "just"
@@ -369,6 +379,7 @@ lds = "c"
 lean = "lean"
 less = "scss"
 lex = "lex"
+libsonnet = "jsonnet"
 liquid = "jinja2"
 lisp = "commonlisp"
 lkml = "yaml"
@@ -412,6 +423,7 @@ ml = "ocaml"
 mm = "objc"
 mmd = "mermaid"
 "module.bazel" = "starlark"
+modulefile = "puppet"
 mount = "ini"
 mq5 = "cpp"
 mqh = "cpp"
@@ -434,6 +446,8 @@ njk = "jinja2"
 node = "javascript"
 nomad = "hcl"
 nroff = "roff"
+nsh = "nsis"
+nsi = "nsis"
 nuspec = "xml"
 nut = "cpp"
 objc = "objc"
@@ -642,6 +656,8 @@ xtend = "java"
 y = "yacc"
 yacc = "yacc"
 yaml = "yaml"
+yar = "yara"
+yara = "yara"
 yml = "yaml"
 yuri = "yuri"
 z3 = "commonlisp"
@@ -821,6 +837,17 @@ regions = [
     { open = '(?m:^)[ \t]*@?(?:::|REM\b|Rem\b|rem\b).*', token = "Comment" },
     { open = '"[^"\n]*"', token = "Quoted" },
     { open = '(?m:^)[ \t]*@?(echo)[ \t]+(off|on)\b', groups = ["Keyword", "Keyword"] },
+]
+
+[rules.syntax.parsers.bicep]
+braces = ["{", "}"]
+keywords = ["as", "existing", "extends", "false", "for", "func", "if", "import", "in", "metadata", "module", "null", "output", "param", "provider", "resource", "targetScope", "true", "type", "using", "var", "with"]
+regions = [
+    { open = '/\*', close = "*/", token = "Comment" },
+    { open = '//.*', token = "Comment" },
+    { open = "'''", close = "'''", token = "Quoted" },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true, interpolate = '${' },
+    { open = '@\w+' },
 ]
 
 [rules.syntax.parsers.blade]
@@ -1016,6 +1043,19 @@ regions = [
     { open = '@[\w-]+|!\s*important' },
     { open = '\x23[0-9a-fA-F]{3,8}\b', token = "Quoted" },
     { open = '[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?' },
+]
+
+[rules.syntax.parsers.cue]
+braces = ["(", ")"]
+keywords = ["_", "bool", "bytes", "false", "float", "for", "if", "import", "in", "int", "let", "null", "number", "package", "string", "top", "true", "uint"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '#*"""', close = '"""', token = "Quoted", interpolate = '\(' },
+    { open = "#*'''", close = "'''", token = "Quoted" },
+    { open = '#*"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '\(' },
+    { open = "#*'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '[#_]+\w*' },
+    { open = '@\w+(?:\([^)\n]*\))?' },
 ]
 
 [rules.syntax.parsers.d]
@@ -1509,6 +1549,21 @@ regions = [
     { open = '[^\s/=](?:[^\n/]|/[^/*\n])*', token = "Text", hole = "Inline", holes = '(\{[^{}\n:|]*(?:\}|:|\|)|\}|\||->[ \t]*[\w.]*|#[^\n#]*|<>)' },
 ]
 
+[rules.syntax.parsers.inno]
+tokens = { Inline = "inline", Text = "text" }
+identifier = "Text"
+keywords = []
+regions = [
+    { open = '(?m)^[ \t]*;.*', token = "Comment" },
+    { open = '(?mi)^\[code\][^\n]*\n', close = "\n[", embed = "pascal" },
+    { open = '(?m)^[ \t]*\[[^\]\n]*\]' },
+    { open = '(?m)^[ \t]*\x23\w+[^\n]*' },
+    { open = '(?m)^[ \t]*[\w.]+[ \t]*=' },
+    { open = '(?:^|;)[ \t]*\w+:', token = "Inline" },
+    { open = '"', close = '"', token = "Quoted", line = true, hole = "Inline", holes = '(\{[^}\n]*\}|%\d)' },
+    { open = '\{[^}\n]*\}|%\d|\$[0-9A-Fa-f]+', token = "Inline" },
+]
+
 [rules.syntax.parsers.java]
 member = ""
 keywords = ["permits", "record", "sealed", "abstract", "assert", "break", "case", "catch", "class", "continue", "default", "do", "else", "enum", "extends", "false", "final", "finally", "for", "if", "implements", "import", "instanceof", "interface", "native", "new", "non", "null", "package", "private", "protected", "public", "return", "static", "strictfp", "switch", "synchronized", "throw", "throws", "transient", "true", "try", "volatile", "while"]
@@ -1583,6 +1638,19 @@ regions = [
     { open = '("(?:[^"\\\n]|\\.)*")\s*:', groups = ["Key"] },
     { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
     { open = '-?\b[0-9][0-9a-zA-Z_.+-]*', token = "Number" },
+]
+
+[rules.syntax.parsers.jsonnet]
+keywords = ["assert", "else", "error", "false", "for", "function", "if", "import", "importbin", "importstr", "in", "local", "null", "self", "super", "tailstrict", "then", "true"]
+regions = [
+    { open = '/\*', close = "*/", token = "Comment" },
+    { open = '(?://|\x23).*', token = "Comment" },
+    { open = '\|\|\|-?[ \t]*\n', close = "|||", token = "Quoted" },
+    { open = '@"', close = '"', token = "Quoted" },
+    { open = "@'", close = "'", token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = "'", close = "'", escape = '\', token = "Quoted" },
+    { open = '\$|std\.\w+' },
 ]
 
 [rules.syntax.parsers.julia]
@@ -1878,6 +1946,20 @@ regions = [
     { open = '\b[0-9][0-9.eE]*' },
 ]
 
+[rules.syntax.parsers.nsis]
+tokens = { Inline = "inline" }
+keywords = []
+regions = [
+    { open = '/\*', close = "*/", token = "Comment" },
+    { open = '[;\x23].*', token = "Comment" },
+    { open = '(?m)^[ \t]*!\w+' },
+    { open = '"', close = '"', escape = '$\', token = "Quoted", line = true, hole = "Inline", holes = '(\$\{[^}\n]*\}|\$\([^)\n]*\)|\$\w+|\$\\.)' },
+    { open = "'", close = "'", escape = '$\', token = "Quoted", line = true, hole = "Inline", holes = '(\$\{[^}\n]*\}|\$\([^)\n]*\)|\$\w+|\$\\.)' },
+    { open = '`', close = '`', token = "Quoted", line = true, hole = "Inline", holes = '(\$\{[^}\n]*\}|\$\([^)\n]*\)|\$\w+|\$\\.)' },
+    { open = '\$\{[^}\n]*\}|\$\w+' },
+    { open = '/\w+' },
+]
+
 [rules.syntax.parsers.objc]
 word = '@?[A-Za-z_$]\w*'
 keywords = ["@autoreleasepool", "@catch", "@class", "@compatibility_alias", "@defs", "@dynamic", "@encode", "@end", "@finally", "@implementation", "@import", "@interface", "@property", "@protocol", "@selector", "@synchronized", "@synthesize", "@throw", "@try", "_Alignas", "_Alignof", "_Atomic", "_Generic", "_Nonnull", "_Noreturn", "__alignof", "__alignof__", "__attribute", "__attribute__", "__based", "__catch", "__cdecl", "__clrcall", "__declspec", "__except", "__extension__", "__fastcall", "__finally", "__forceinline", "__inline", "__inline__", "__leave", "__restrict", "__restrict__", "__sptr", "__stdcall", "__thiscall", "__try", "__typeof", "__typeof__", "__unaligned", "__uptr", "__vectorcall", "__volatile__", "_alignof", "_unaligned", "alignas", "alignof", "auto", "availability", "break", "bycopy", "byref", "case", "const", "constexpr", "continue", "default", "defined", "do", "else", "enum", "extern", "for", "goto", "if", "in", "inline", "inout", "noreturn", "offsetof", "oneway", "register", "restrict", "return", "sizeof", "static", "struct", "switch", "thread_local", "typedef", "typeof", "union", "volatile", "while"]
@@ -2082,6 +2164,19 @@ regions = [
     { open = "'", close = "'", escape = '\', token = "Quoted", scope = "Identifier" },
     { open = '!?=[ \t]*', close = "\n", embed = "javascript" },
     { open = '[ \t]+([^\n]+)', groups = ["Text"], hole = "Inline", holes = '(#\{[^}\n]*\})' },
+]
+
+[rules.syntax.parsers.puppet]
+tokens = { Inline = "inline" }
+braces = ["{", "}"]
+keywords = ["and", "application", "attr", "case", "class", "consumes", "default", "define", "else", "elsif", "false", "function", "if", "import", "in", "inherits", "node", "or", "private", "produces", "site", "true", "type", "undef", "unless"]
+regions = [
+    { open = '/\*', close = "*/", token = "Comment" },
+    { open = '\x23.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", interpolate = '${', hole = "Inline", holes = '(\$[a-z_][\w:]*)' },
+    { open = "'", close = "'", escape = '\', token = "Quoted" },
+    { open = '\$(?:::)?[a-z_][\w:]*' },
+    { open = '(?:[A-Z]\w*::)*[A-Z]\w*\s*[\[{]' },
 ]
 
 [rules.syntax.parsers.python]
@@ -2895,6 +2990,17 @@ regions = [
     { open = '[&*][^\s,\[\]{}]+', token = "Label" },
     { open = '!\S*', token = "Label" },
     { open = '(?m)^%[^\n]*', token = "Label" },
+]
+
+[rules.syntax.parsers.yara]
+keywords = ["all", "and", "any", "ascii", "at", "base64", "base64wide", "condition", "contains", "endswith", "entrypoint", "false", "filesize", "for", "fullword", "global", "icontains", "iendswith", "iequals", "import", "in", "include", "istartswith", "matches", "meta", "nocase", "none", "not", "of", "or", "private", "rule", "startswith", "strings", "them", "true", "wide", "xor"]
+regions = [
+    { open = '/\*', close = "*/", token = "Comment" },
+    { open = '//.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '=[ \t]*\{[^}]*\}' },
+    { open = '=[ \t]*/(?:\\.|[^/\\\n])+/[is]*' },
+    { open = '[$#@!](\w*)\*?', groups = ["Identifier"] },
 ]
 
 [rules.syntax.parsers.yuri]

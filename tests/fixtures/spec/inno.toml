@@ -1,0 +1,27 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.iss"
+words = """
+1 zork comment
+1 comment comment
+2 Messages none
+3 Welcome none
+3 Label none
+3 The text
+3 zork text
+3 waits text
+3 for text
+3 app none
+4 Code none
+5 zork comment
+5 code comment
+5 comment comment
+6 function none
+6 Zork name
+6 Boolean name
+6 begin none
+6 Result name
+6 True name
+6 end none
+"""

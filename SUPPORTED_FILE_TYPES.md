@@ -15,6 +15,7 @@ Each parser and its file ends.
 | `awk` | `awk` |
 | `bash` | `.bash_profile .bashrc .envrc .profile bash bats gdb gdbinit ksh sh shell` |
 | `batch` | `bat batch cmd` |
+| `bicep` | `bicep bicepparam` |
 | `blade` | `blade blade.php` |
 | `c` | `asl c dm h inc ld ld.script lds nc pml scad xs` |
 | `c-sharp` | `c-sharp cs csharp qs vala vapi` |
@@ -28,6 +29,7 @@ Each parser and its file ends.
 | `commonlisp` | `asd cl commonlisp lisp lsp pddl smt smt2 z3` |
 | `cpp` | `angelscript as asy c++ cc cpp cppm cu cuh cxx h h++ hh hpp hxx inl ino ipp metal mq5 mqh nut re swg swig tcc tpp` |
 | `css` | `css` |
+| `cue` | `cue` |
 | `d` | `d dlang` |
 | `dart` | `dart` |
 | `devicetree` | `devicetree` |
@@ -60,12 +62,14 @@ Each parser and its file ends.
 | `idris` | `idr idris` |
 | `ini` | `.editorconfig .gitconfig .npmrc cfg conf desktop gitconfig ini mount properties service socket timer` |
 | `ink` | `ink` |
+| `inno` | `isl iss` |
 | `java` | `aidl cls java mc pde ql qll uc xtend` |
 | `javascript` | `cjs ijm javascript js jsx mjs node qbs qml qs` |
 | `jinja2` | `j2 jinja jinja2 liquid njk twig` |
 | `jq` | `jq` |
 | `jsdoc` | `jsdoc` |
 | `json` | `.babelrc .eslintrc .jshintrc code-workspace ipynb json json5 jsonc maxhelp maxpat maxproj` |
+| `jsonnet` | `jsonnet libsonnet` |
 | `julia` | `jl julia` |
 | `just` | `just justfile` |
 | `kconfig` | `kconfig` |
@@ -84,10 +88,11 @@ Each parser and its file ends.
 | `nim` | `nim nimble nims` |
 | `ninja` | `ninja` |
 | `nix` | `nix` |
+| `nsis` | `nsh nsi` |
 | `objc` | `h m mm objc objective-c xi xm` |
 | `ocaml` | `ml ocaml` |
 | `odin` | `odin` |
-| `pascal` | `al dpr lpr pas` |
+| `pascal` | `al dpr lpr pas pp` |
 | `perl` | `cpanfile pl pm pod psgi` |
 | `php` | `inc php php5 phpt phtml` |
 | `plain` | `txt` |
@@ -96,6 +101,7 @@ Each parser and its file ends.
 | `prolog` | `pl pro prolog` |
 | `proto` | `proto protobuf` |
 | `pug` | `jade pug slim` |
+| `puppet` | `modulefile pp` |
 | `python` | `gd gyp gypi pxd pxi py py3 pyi python python3 pyw pyx rpy sage sagews sconscript sconstruct vy wscript xsh` |
 | `query` | `query scm` |
 | `r` | `.rprofile r rlang rprofile` |
@@ -141,6 +147,7 @@ Each parser and its file ends.
 | `xml` | `csproj fsproj nuspec plist proj props resx storyboard svg targets vbproj vcxproj wsdl xaml xib xml xsd xsl xslt` |
 | `yacc` | `y yacc yy` |
 | `yaml` | `.clang-format .clang-tidy .clangd ksy kv lkml lookml procfile raml sls yaml yml` |
+| `yara` | `yar yara` |
 | `yuri` | `yuri` |
 | `zig` | `zig` |
 | `zsh` | `.zprofile .zshenv .zshrc zsh` |
