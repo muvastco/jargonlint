@@ -2,9 +2,20 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Casing, Config, Deserialization, FilePath, NameRules, SettingsRepo, Source, Str,
-    StrBuf,
+    AppError, Casing, Config, Deserialization, FilePath, NameRule, NameRules, SettingsRepo, Source,
+    Str, StrBuf,
 };
+
+fn core(case: &str, prefix: &[&str], suffix: &[&str], stem: &str) -> Result<Option<Vec<Str>>> {
+    let rules = rules()?;
+    let rule = NameRule {
+        case: Str::from(case),
+        prefix: prefix.iter().map(|word| Str::from(*word)).collect(),
+        suffix: suffix.iter().map(|word| Str::from(*word)).collect(),
+    };
+    Ok(Casing::matched(&rules, &rule, stem)
+        .map(|pieces| pieces.into_iter().map(Str::from).collect()))
+}
 
 fn failure(text: &str) -> Result<Option<Str>> {
     let Err(error) = layered(text) else {
@@ -185,4 +196,71 @@ fn unknown_names_fail_at_load() -> Result<()> {
         some(eq("no case in rules.names.cases is named nope"))
     )?;
     verify_that!(failure("[names]\nfiles = \"kebab\"\n")?, none())
+}
+
+#[gtest]
+fn i_prefix_must_be_its_own_word() -> Result<()> {
+    let interface = ["i"];
+    verify_that!(
+        core("pascal_acronyms", &interface, &[], "IDisposable")?,
+        some(elements_are![eq("Disposable")])
+    )?;
+    verify_that!(
+        core("pascal_acronyms", &interface, &[], "IPAddress")?,
+        none()
+    )?;
+    verify_that!(core("pascal_acronyms", &interface, &[], "Index")?, none())?;
+    verify_that!(core("pascal_acronyms", &interface, &[], "I")?, none())
+}
+
+#[gtest]
+fn affixes_work_in_any_case() -> Result<()> {
+    let controller = ["controller"];
+    verify_that!(
+        core("snake", &[], &controller, "users_controller")?,
+        some(elements_are![eq("users")])
+    )?;
+    verify_that!(
+        core("pascal_acronyms", &[], &controller, "UsersController")?,
+        some(elements_are![eq("Users")])
+    )?;
+    verify_that!(core("snake", &[], &controller, "users")?, none())?;
+    verify_that!(
+        core("snake", &["test"], &["test"], "test_a_test")?,
+        some(elements_are![eq("a")])
+    )?;
+    verify_that!(
+        core(
+            "snake",
+            &[],
+            &["windows_amd64", "linux"],
+            "poll_windows_amd64"
+        )?,
+        some(elements_are![eq("poll")])
+    )
+}
+
+#[gtest]
+fn a_pattern_case_takes_no_affix() -> Result<()> {
+    verify_that!(
+        failure("[names]\nfiles = { case = \"bcp47\", prefix = [\"x\"] }\n")?,
+        some(eq(
+            "case bcp47 is a pattern case, so its rules cannot have a prefix or suffix"
+        ))
+    )
+}
+
+#[gtest]
+fn sigils_unwrap_the_name_inside() -> Result<()> {
+    let config = layered(
+        "[names]\nsigils = ['\\[\\.\\.\\.(.+)\\]', '\\+(.+)', '__(.+)__', '_(.+)', '\\(.+\\)']\n",
+    )
+    .or_fail()?;
+    let sigils = &config.names.set.scope.sigils;
+    verify_that!(Casing::unwrap(sigils, "[...slug]"), some(eq("slug")))?;
+    verify_that!(Casing::unwrap(sigils, "+page"), some(eq("page")))?;
+    verify_that!(Casing::unwrap(sigils, "__init__"), some(eq("init")))?;
+    verify_that!(Casing::unwrap(sigils, "_form"), some(eq("form")))?;
+    verify_that!(Casing::unwrap(sigils, "(marketing)"), none())?;
+    verify_that!(Casing::unwrap(sigils, "home"), some(eq("home")))
 }

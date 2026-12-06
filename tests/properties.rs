@@ -10,9 +10,9 @@ use std::thread;
 use googletest::prelude::*;
 use jargonlint::{
     AppError, Casing, Config, ConfigCheck, Deserialization, FilePath, GradeRules, Hit, Lexer, Lint,
-    LintService, Memo, NameCase, NameRules, Num, ParseService, Parsing, Problem, ReadingLevel,
-    Rules, RunError, Set, SettingsRepo, Source, Span, Str, StrBuf, SyllableRepo, Tokenization,
-    Traversal,
+    LintService, Memo, NameCase, NameRule, NameRules, Num, ParseService, Parsing, Problem,
+    ReadingLevel, Rules, RunError, Set, SettingsRepo, Source, Span, Str, StrBuf, SyllableRepo,
+    Tokenization, Traversal,
 };
 use proptest::collection::vec;
 use proptest::option::weighted;
@@ -845,7 +845,9 @@ fn mutate(text: &str, edits: Vec<Edit>, fixtures: &[(Str, Str)]) -> Option<Str> 
 fn name_error(error: &RunError) -> bool {
     matches!(
         error,
-        RunError::NameCase { case: _case } | RunError::NameProbe { case: _case }
+        RunError::NameAffix { case: _case }
+            | RunError::NameCase { case: _case }
+            | RunError::NameProbe { case: _case }
     ) || matches!(error, RunError::NamePreset { preset: _preset })
         || matches!(
             error,
@@ -1602,6 +1604,40 @@ fn every_split_name_renders_to_a_fixed_point() -> Result<()> {
                 };
                 let twice = respell(&rules, case, &once).or_fail()?;
                 verify_that!((case_name, &name, twice), eq(&(case_name, &name, once)))?;
+            }
+            Ok(())
+        })
+        .or_fail()
+}
+
+#[gtest]
+fn affixes_strip_back_to_the_words_in_every_case() -> Result<()> {
+    let rules = SettingsRepo::rules().or_fail()?.names;
+    let cases = plain_cases(&rules);
+    let input = (name_words(), name_words(), name_words());
+    TestRunner::new(config())
+        .run(&input, |(fronts, words, backs)| {
+            let prefix = fronts.first().or_fail()?;
+            let suffix = backs.first().or_fail()?;
+            for (name, case) in &cases {
+                if case.max_words.is_some_and(|most| most < 3_usize) {
+                    continue;
+                }
+                let mut all: Vec<&str> = vec![prefix.as_ref()];
+                all.extend(words.iter().map(AsRef::as_ref));
+                all.push(suffix.as_ref());
+                let stem = Casing::render(&rules, case, &all).or_fail()?;
+                let rule = NameRule {
+                    case: Str::from(name.as_ref()),
+                    prefix: vec![Str::from(prefix.as_ref())],
+                    suffix: vec![Str::from(suffix.as_ref())],
+                };
+                let core: Vec<Str> = Casing::matched(&rules, &rule, &stem)
+                    .or_fail()?
+                    .iter()
+                    .map(|piece| Str::lowercase(piece))
+                    .collect();
+                verify_that!((name, &core), eq((name, &words)))?;
             }
             Ok(())
         })

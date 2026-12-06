@@ -11,6 +11,7 @@ pub enum RunError {
     Exists { path: FilePath },
     ExitFailed { path: FilePath, code: u8 },
     Invalid { source: Cause },
+    NameAffix { case: Str },
     NameCase { case: Str },
     NamePreset { preset: Str },
     NameProbe { case: Str },
@@ -39,6 +40,10 @@ impl Display for RunError {
                 "{path} sets rules.exit_failed to {code}, which clean or hits use"
             ),
             Self::Invalid { source: _source } => write!(f, "settings have invalid values"),
+            Self::NameAffix { case } => write!(
+                f,
+                "case {case} is a pattern case, so its rules cannot have a prefix or suffix"
+            ),
             Self::NameCase { case } => write!(f, "no case in rules.names.cases is named {case}"),
             Self::NamePreset { preset } => {
                 write!(f, "no preset in rules.names.presets is named {preset}")
@@ -107,7 +112,9 @@ impl Error for RunError {
             Self::NoParser {
                 language: _language,
             } => None,
-            Self::NameCase { case: _case } | Self::NameProbe { case: _case } => None,
+            Self::NameAffix { case: _case }
+            | Self::NameCase { case: _case }
+            | Self::NameProbe { case: _case } => None,
             Self::NamePreset { preset: _preset } => None,
             Self::NameStyle {
                 case: _case,

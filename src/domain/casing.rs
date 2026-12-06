@@ -1,12 +1,31 @@
-use core::iter;
-use core::num::NonZeroUsize;
-
-use crate::models::{AppError, NameCase, NameRules, NameSet, Names, Render, RunError, Str, StrBuf};
+use crate::models::{
+    AppError, NameCase, NameRule, NameRules, NameScope, NameSet, Names, Pattern, Render, RunError,
+    Str, StrBuf,
+};
 
 #[derive(Debug)]
 pub struct Casing;
 
 impl Casing {
+    fn affixed(rules: &NameRules, pieces: &[&str], affixes: &[Str], front: bool) -> Option<usize> {
+        if affixes.is_empty() {
+            return Some(usize::MIN);
+        }
+        affixes.iter().find_map(|affix| {
+            let words = Self::words(rules, affix);
+            let count = words.len();
+            let ends = if front {
+                pieces.get(..count)
+            } else {
+                pieces.get(pieces.len().checked_sub(count)?..)
+            }?;
+            ends.iter()
+                .map(|piece| Str::lowercase(piece))
+                .eq(words)
+                .then_some(count)
+        })
+    }
+
     fn check(rules: &NameRules) -> AppError<()> {
         let mut cases: Vec<(&Str, &NameCase)> = rules.cases.iter().collect();
         cases.sort_by(|left, right| left.0.cmp(right.0));
@@ -47,25 +66,47 @@ impl Casing {
         Self::check_set(rules, &names.set)
     }
 
-    fn check_set(rules: &NameRules, set: &NameSet) -> AppError<()> {
-        let scopes = iter::once(&set.scope).chain(set.paths.iter().map(|(_path, scope)| scope));
-        for scope in scopes {
-            let mut ends: Vec<_> = scope.ends.iter().collect();
-            ends.sort_by(|left, right| left.0.cmp(right.0));
-            let all = ends
-                .into_iter()
-                .flat_map(|(_end, list)| list)
-                .chain(&scope.files)
-                .chain(&scope.folders);
-            for rule in all {
-                if !rules.cases.contains_key(&rule.case) {
-                    return Err(RunError::NameCase {
-                        case: Str::from(rule.case.as_ref()),
-                    });
-                }
+    fn check_scope(rules: &NameRules, scope: &NameScope) -> AppError<()> {
+        let mut ends: Vec<_> = scope.ends.iter().collect();
+        ends.sort_by(|left, right| left.0.cmp(right.0));
+        let all = ends
+            .into_iter()
+            .flat_map(|(_end, list)| list)
+            .chain(&scope.files)
+            .chain(&scope.folders);
+        for rule in all {
+            let Some(case) = rules.cases.get(&rule.case) else {
+                return Err(RunError::NameCase {
+                    case: Str::from(rule.case.as_ref()),
+                });
+            };
+            if case.pattern.is_some() && !(rule.prefix.is_empty() && rule.suffix.is_empty()) {
+                return Err(RunError::NameAffix {
+                    case: Str::from(rule.case.as_ref()),
+                });
             }
         }
         Ok(())
+    }
+
+    fn check_set(rules: &NameRules, set: &NameSet) -> AppError<()> {
+        Self::check_scope(rules, &set.scope)?;
+        set.paths
+            .iter()
+            .try_for_each(|(_path, scope)| Self::check_scope(rules, scope))
+    }
+
+    pub fn matched<'name>(
+        rules: &NameRules,
+        rule: &NameRule,
+        stem: &'name str,
+    ) -> Option<Vec<&'name str>> {
+        let case = rules.cases.get(&rule.case)?;
+        let pieces = Self::split(rules, case, stem)?;
+        let front = Self::affixed(rules, &pieces, &rule.prefix, true)?;
+        let back = Self::affixed(rules, &pieces, &rule.suffix, false)?;
+        let core = pieces.get(front..pieces.len().checked_sub(back)?)?;
+        (!core.is_empty()).then(|| core.to_vec())
     }
 
     pub fn pieces(text: &str) -> Vec<&str> {
@@ -81,7 +122,7 @@ impl Casing {
             if upper && let Some(before) = upper_before {
                 let next_lower = chars
                     .iter()
-                    .skip(index + NonZeroUsize::MIN.get())
+                    .skip(index + usize::from(true))
                     .map(|&(_at, after)| after)
                     .find(|after| after.is_alphanumeric())
                     .is_some_and(char::is_lowercase);
@@ -211,6 +252,16 @@ impl Casing {
                 .get(style)
                 .is_some_and(|style| style.pattern.is_match(word))
         })
+    }
+
+    pub fn unwrap<'name>(sigils: &[Pattern], name: &'name str) -> Option<&'name str> {
+        sigils
+            .iter()
+            .find(|sigil| sigil.is_match(name))
+            .map_or(Some(name), |sigil| {
+                let (start, end) = sigil.first_groups(name).next()?;
+                name.get(start..end)
+            })
     }
 
     fn upper(ch: char) -> bool {
