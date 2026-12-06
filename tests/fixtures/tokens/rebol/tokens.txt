@@ -1,0 +1,10 @@
+Keyword	REBOL
+Identifier	Title
+Quoted	\"zork title\"
+Comment	; zork line comment
+Identifier	zork
+Keyword	func
+Identifier	name
+Keyword	print
+Quoted	{zork ^{braces^} string}
+Identifier	name

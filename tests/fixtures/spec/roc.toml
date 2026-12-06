@@ -1,0 +1,20 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.roc"
+words = """
+1 zork comment
+1 line comment
+1 comment comment
+2 app none
+2 main name
+2 pf name
+2 platform none
+2 zork quoted
+2 string quoted
+4 zork name
+4 ame name
+5 zork quoted
+5 block quoted
+5 name quoted
+"""

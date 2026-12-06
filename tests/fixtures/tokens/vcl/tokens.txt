@@ -1,0 +1,10 @@
+Comment	# zork hash comment
+Comment	// zork line comment
+Comment	/* zork block comment */
+Keyword	sub
+Identifier	vcl_recv
+Keyword	set
+Keyword	req
+Identifier	http
+Identifier	zork
+Quoted	\"zork string\"

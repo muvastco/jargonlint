@@ -1,0 +1,9 @@
+Comment	# zork line comment
+Keyword	app
+Identifier	main
+Identifier	pf
+Keyword	platform
+Quoted	\"zork string\"
+Identifier	zork
+Identifier	name
+Quoted	\"\"\"\n    zork block $(name)\n    \"\"\"

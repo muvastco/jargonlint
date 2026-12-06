@@ -1,0 +1,10 @@
+Comment	-- zork line comment
+Comment	/* zork block comment */
+Identifier	zork
+Keyword	LOAD
+Quoted	\'zork single\'
+Keyword	USING
+Identifier	PigStorage
+Quoted	\',\'
+Keyword	DUMP
+Identifier	zork

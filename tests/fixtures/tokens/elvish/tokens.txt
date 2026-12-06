@@ -1,0 +1,8 @@
+Comment	# zork line comment
+Keyword	fn
+Identifier	zork
+Identifier	name
+Keyword	echo
+Quoted	\"zork string\"
+Quoted	\'zork single\'
+Identifier	$name

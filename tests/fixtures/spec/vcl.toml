@@ -1,0 +1,24 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.vcl"
+words = """
+1 zork comment
+1 hash comment
+1 comment comment
+2 zork comment
+2 line comment
+2 comment comment
+3 zork comment
+3 block comment
+3 comment comment
+4 sub none
+4 vcl name
+4 recv name
+5 set none
+5 req none
+5 http name
+5 zork name
+5 zork quoted
+5 string quoted
+"""

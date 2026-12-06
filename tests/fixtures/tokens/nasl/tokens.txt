@@ -1,0 +1,9 @@
+Comment	# zork line comment
+Keyword	include
+Quoted	\"zork.inc\"
+Identifier	zork
+Quoted	\'zork single\'
+Keyword	if
+Identifier	zork
+Identifier	display
+Quoted	\"zork string\"

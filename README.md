@@ -206,7 +206,7 @@ The negative words are in `rules.text.negative_words`. Set
 
 ### Code
 
-It has 196 parsers, from Ada to Zsh.
+It has 208 parsers, from Ada to Zsh.
 [This list](SUPPORTED_FILE_TYPES.md) has each file end it can read.
 
 In code, it checks three parts:

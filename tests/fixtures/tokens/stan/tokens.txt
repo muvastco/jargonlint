@@ -1,0 +1,10 @@
+Comment	// zork line comment
+Comment	# zork hash comment
+Comment	/* zork block comment */
+Keyword	data
+Keyword	int
+Keyword	lower
+Identifier	zork
+Keyword	model
+Keyword	print
+Quoted	\"zork string\"

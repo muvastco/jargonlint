@@ -490,6 +490,7 @@ bones = "javascript"
 boot = "clojure"
 bpl = "boogie"
 brewfile = "ruby"
+bro = "zeek"
 bsdmakefile = "make"
 bsl = "bsl"
 bsv = "verilog"
@@ -663,6 +664,7 @@ duby = "ruby"
 dune = "commonlisp"
 dune-project = "commonlisp"
 dune-workspace = "commonlisp"
+earthfile = "earthly"
 eask = "elisp"
 eb = "python"
 ebuild = "bash"
@@ -680,6 +682,8 @@ eliomi = "ocaml"
 elisp = "elisp"
 elixir = "elixir"
 elm = "elm"
+elv = "elvish"
+elvish = "elvish"
 em = "coffeescript"
 emacs = "elisp"
 emacs-lisp = "elisp"
@@ -710,11 +714,13 @@ f90 = "fortran"
 f95 = "fortran"
 fastfile = "ruby"
 feature = "gherkin"
+fennel = "fennel"
 filters = "xml"
 fish = "fish"
 "flake.lock" = "json"
 fluent = "fluent"
 fnc = "sql"
+fnl = "fennel"
 for = "fortran-fixed"
 fp = "glsl"
 fp-lib-table = "commonlisp"
@@ -730,9 +736,11 @@ fsscript = "fsharp"
 fsx = "fsharp"
 ftl = "fluent"
 fun = "ocaml"
+fut = "futhark"
 fxh = "hlsl"
 fxml = "xml"
 g4 = "antlr"
+gap = "gap"
 gawk = "awk"
 gco = "gcode"
 gcode = "gcode"
@@ -746,6 +754,7 @@ geo = "glsl"
 geojson = "json"
 geom = "glsl"
 gf = "haskell"
+gi = "gap"
 gitattributes = "gitattributes"
 gitconfig = "ini"
 gitignore = "gitattributes"
@@ -1056,6 +1065,7 @@ mvnw = "bash"
 mxml = "xml"
 mysql = "sql"
 nas = "asm"
+nasl = "nasl"
 nasm = "x86asm"
 natvis = "xml"
 nawk = "awk"
@@ -1151,6 +1161,7 @@ phps = "php"
 phpt = "php"
 phtml = "php"
 picolisp = "commonlisp"
+pig = "pig"
 pil = "commonlisp"
 pipfile = "toml"
 "pipfile.lock" = "json"
@@ -1240,6 +1251,8 @@ qml = "javascript"
 query = "query"
 query-json = "jq"
 r = "r"
+r2 = "rebol"
+r3 = "rebol"
 r6rs = "scheme"
 rabl = "ruby"
 racket = "scheme"
@@ -1262,9 +1275,11 @@ rchit = "glsl"
 rd = "r"
 rdf = "xml"
 rdoc = "rdoc"
+reb = "rebol"
 "rebar.config" = "erlang"
 "rebar.config.lock" = "erlang"
 "rebar.lock" = "erlang"
+rebol = "rebol"
 reek = "yaml"
 reg = "ini"
 regex = "regex"
@@ -1296,6 +1311,7 @@ rmd = "markdown"
 rmiss = "glsl"
 rnw = "tex"
 robot = "robot"
+roc = "roc"
 rockspec = "lua"
 roff = "roff"
 ron = "ron"
@@ -1383,6 +1399,7 @@ sshconfig = "ssh-config"
 sshd-config = "ssh-config"
 sshd_config = "ssh-config"
 ssjs = "javascript"
+stan = "stan"
 star = "starlark"
 starfield = "tcl"
 starlark = "starlark"
@@ -1509,6 +1526,7 @@ vbhtml = "vb"
 vbnet = "vb"
 vbproj = "xml"
 vbs = "vb"
+vcl = "vcl"
 vcxproj = "xml"
 veo = "verilog"
 verilog = "verilog"
@@ -1632,6 +1650,7 @@ yuri = "yuri"
 yyp = "json"
 z3 = "commonlisp"
 zcml = "xml"
+zeek = "zeek"
 zep = "php"
 zig = "zig"
 zlogin = "bash"
@@ -2263,6 +2282,15 @@ regions = [
     { open = '<', close = '>', token = "Html", nest = true },
 ]
 
+[rules.syntax.parsers.earthly]
+keywords = ["ARG", "ARTIFACT", "AS", "BUILD", "CACHE", "CLONE", "CMD", "COPY", "DO", "DOCKER", "ELSE", "END", "ENTRYPOINT", "ENV", "EXPOSE", "FINALLY", "FOR", "FROM", "FUNCTION", "GIT", "HOST", "IF", "IMAGE", "IMPORT", "IN", "LABEL", "LET", "LOCALLY", "PROJECT", "RUN", "SAVE", "SET", "TRY", "USER", "VERSION", "VOLUME", "WAIT", "WITH", "WORKDIR"]
+regions = [
+    { open = '\x23.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]
+
 [rules.syntax.parsers.ejs]
 tokens = { Text = "text" }
 identifier = "Text"
@@ -2343,6 +2371,15 @@ regions = [
     { open = '\b[A-Z]\w*()(?:[^.\w]|\z)', groups = ["Keyword"] },
 ]
 
+[rules.syntax.parsers.elvish]
+keywords = ["and", "break", "catch", "continue", "del", "each", "echo", "elif", "else", "false", "finally", "fn", "for", "if", "nil", "not", "or", "pragma", "put", "return", "set", "tmp", "true", "try", "use", "var", "while"]
+regions = [
+    { open = '\x23.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]
+
 [rules.syntax.parsers.email]
 tokens = { Inline = "inline", Text = "text" }
 keywords = []
@@ -2379,6 +2416,15 @@ regions = [
     { open = '\b[A-Z_][\w@]*', token = "Identifier" },
     { open = '\b[0-9]+\.[0-9]+(?:[eE][+-]?[0-9]+)?', token = "Identifier" },
     { open = '\b[0-9]+\x23[0-9A-Za-z]+|\b[0-9][0-9_]*' },
+]
+
+[rules.syntax.parsers.fennel]
+word = '[A-Za-z_][\w?!*-]*'
+keywords = ["accumulate", "and", "case", "collect", "do", "doto", "each", "faccumulate", "false", "fcollect", "fn", "for", "global", "hashfn", "icollect", "if", "import-macros", "lambda", "let", "local", "macro", "macros", "match", "nil", "not", "or", "quote", "require", "require-macros", "set", "true", "tset", "values", "var", "when", "while"]
+regions = [
+    { open = ';.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
 ]
 
 [rules.syntax.parsers.fish]
@@ -2452,6 +2498,24 @@ regions = [
     { open = '\b0[xob][0-9A-Fa-f_]+[A-Za-z]*|\b[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9]+)?[A-Za-z]*' },
 ]
 
+
+[rules.syntax.parsers.futhark]
+keywords = ["bool", "case", "def", "do", "else", "entry", "f16", "f32", "f64", "false", "for", "fun", "i16", "i32", "i64", "i8", "if", "import", "in", "include", "let", "local", "loop", "match", "module", "open", "then", "true", "type", "u16", "u32", "u64", "u8", "val", "while", "with"]
+regions = [
+    { open = '--.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\x27(?:\\.|[^\x27\\\n])\x27' },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]
+
+[rules.syntax.parsers.gap]
+keywords = ["and", "atomic", "break", "continue", "do", "elif", "else", "end", "fail", "false", "fi", "for", "function", "if", "in", "local", "not", "od", "or", "quit", "readonly", "readwrite", "rec", "repeat", "return", "then", "true", "until", "while"]
+regions = [
+    { open = '\x23.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\x27(?:\\.|[^\x27\\\n])\x27' },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]
 
 [rules.syntax.parsers.gcode]
 keywords = []
@@ -3135,6 +3199,15 @@ regions = [
     { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(=[^=\n]+=|\[\[[^\]\n]*\]\[?|\]\]|<[^>\n]+>|\[\d+\]|\|\|?|\*+)' },
 ]
 
+[rules.syntax.parsers.nasl]
+keywords = ["FALSE", "NULL", "TRUE", "break", "continue", "else", "exit", "for", "foreach", "function", "global_var", "if", "include", "local_var", "repeat", "return", "until", "while", "x"]
+regions = [
+    { open = '\x23.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]
+
 [rules.syntax.parsers.nginx]
 tokens = { Directive = "name", Identifier = "string", Number = "none", Variable = "name" }
 word = '[\p{XID_Start}_][\p{XID_Continue}-]*'
@@ -3382,6 +3455,15 @@ regions = [
     { open = '\b__[A-Z][A-Z0-9_]*__\b' },
 ]
 
+[rules.syntax.parsers.pig]
+keywords = ["ALL", "AND", "AS", "ASC", "BY", "COGROUP", "CROSS", "DEFINE", "DESC", "DESCRIBE", "DISTINCT", "DUMP", "FILTER", "FOREACH", "GENERATE", "GROUP", "IF", "INTO", "JOIN", "LIMIT", "LOAD", "NOT", "OR", "ORDER", "PARALLEL", "REGISTER", "SPLIT", "STORE", "UNION", "USING", "all", "and", "as", "asc", "bag", "by", "bytearray", "chararray", "cogroup", "cross", "define", "desc", "describe", "distinct", "double", "dump", "filter", "float", "foreach", "generate", "group", "if", "int", "into", "join", "limit", "load", "long", "map", "not", "or", "order", "parallel", "register", "split", "store", "tuple", "union", "using"]
+regions = [
+    { open = '--.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "Comment" },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]
+
 [rules.syntax.parsers.plantuml]
 tokens = { Comment = "comment", Identifier = "name", Keyword = "none", Quoted = "string", Text = "text" }
 word = '[A-Za-z_]\w*'
@@ -3588,6 +3670,16 @@ regions = [
     { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(\+[^+\s][^+\n]*\+|<(?:tt|code)>[^<\n]*</(?:tt|code)>|</?[a-z]+>|\{[^}\n]*\}\[\S+\]|\S+\[\S+\]|https?://\S+)' },
 ]
 
+[rules.syntax.parsers.rebol]
+word = '[A-Za-z_][\w?!*-]*'
+keywords = ["REBOL", "all", "any", "compose", "context", "do", "does", "either", "false", "forall", "foreach", "func", "function", "get", "has", "if", "loop", "make", "none", "not", "object", "print", "probe", "reduce", "repeat", "return", "set", "to", "true", "unless", "while"]
+regions = [
+    { open = ';.*', token = "Comment" },
+    { open = '"', close = '"', escape = '^', token = "Quoted", line = true },
+    { open = '\{', close = '}', nest = true, escape = '^', token = "Quoted" },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]
+
 [rules.syntax.parsers.regex]
 tokens = { Identifier = "string", Name = "name" }
 word = '[A-Za-z_]\w*'
@@ -3673,6 +3765,15 @@ regions = [
     { open = '\[(?:Arguments|Return|Setup|Teardown|Template|Timeout|Tags)\][^\n]*', token = "Keyword" },
     { open = '`([^`\n]+)`', token = "Identifier" },
     { open = '(?m)[^\s#][^\n#]*', token = "Text", hole = "Identifier", holes = '([$@&%]\{[^}\n]*\}|\[Documentation\]|^Documentation|^\.\.\.)' },
+]
+
+[rules.syntax.parsers.roc]
+keywords = ["Bool", "Dec", "Dict", "Err", "F32", "F64", "I16", "I32", "I64", "I8", "List", "Ok", "Result", "Set", "Str", "Task", "U16", "U32", "U64", "U8", "app", "as", "crash", "dbg", "effects", "else", "expect", "exposes", "exposing", "generates", "hosted", "if", "import", "imports", "interface", "is", "module", "package", "platform", "provides", "requires", "then", "when"]
+regions = [
+    { open = '\x23.*', token = "Comment" },
+    { open = '"""', close = '"""', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
 ]
 
 [rules.syntax.parsers.roff]
@@ -3968,6 +4069,16 @@ regions = [
     { open = '(?m)(?:^|[ \t=,:])[0-9]+[wWdDhHmMsSkKgG]?(?:[ \t,:]|$)', token = "Parameter" },
     { open = '\bSSH_AUTH_SOCK\b', token = "Host" },
     { open = '"', close = '"', token = "Identifier", line = true },
+]
+
+[rules.syntax.parsers.stan]
+keywords = ["array", "break", "cholesky_factor_corr", "cholesky_factor_cov", "complex", "continue", "corr_matrix", "cov_matrix", "data", "else", "for", "functions", "generated", "if", "in", "int", "lower", "matrix", "model", "multiplier", "offset", "ordered", "parameters", "positive_ordered", "print", "quantities", "real", "reject", "return", "row_vector", "simplex", "target", "transformed", "unit_vector", "upper", "vector", "void", "while"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '\x23.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
 ]
 
 [rules.syntax.parsers.starlark]
@@ -4278,6 +4389,16 @@ regions = [
     { open = '&[hHoObB][0-9A-Fa-f_]+[A-Za-z]*' },
 ]
 
+[rules.syntax.parsers.vcl]
+keywords = ["abandon", "acl", "backend", "ban", "bereq", "beresp", "call", "client", "deliver", "director", "else", "elseif", "elsif", "error", "false", "fetch", "hash", "hash_data", "if", "import", "include", "lookup", "new", "obj", "pass", "pipe", "probe", "purge", "req", "resp", "restart", "retry", "return", "server", "set", "std", "sub", "synthetic", "true", "unset", "vcl"]
+regions = [
+    { open = '\x23.*', token = "Comment" },
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]
+
 [rules.syntax.parsers.verilog]
 word = '[A-Za-z_][\w$]*'
 keywords = ["accept_on", "alias", "always", "always_comb", "always_ff", "always_latch", "and", "assert", "assign", "assume", "automatic", "before", "begin", "bind", "bins", "binsof", "bit", "break", "buf", "bufif0", "bufif1", "byte", "case", "casex", "casez", "cell", "chandle", "checker", "class", "clocking", "cmos", "config", "const", "constraint", "context", "continue", "cover", "covergroup", "coverpoint", "cross", "deassign", "default", "defparam", "design", "disable", "dist", "do", "edge", "else", "end", "endcase", "endchecker", "endclass", "endclocking", "endconfig", "endfunction", "endgenerate", "endgroup", "endinterface", "endmodule", "endpackage", "endprimitive", "endprogram", "endproperty", "endsequence", "endspecify", "endtable", "endtask", "enum", "event", "eventually", "expect", "export", "extends", "extern", "final", "first_match", "for", "force", "foreach", "forever", "fork", "forkjoin", "fs", "function", "generate", "genvar", "global", "highz0", "highz1", "if", "iff", "ifnone", "ignore_bins", "illegal_bins", "implements", "implies", "import", "initial", "inout", "input", "inside", "instance", "int", "integer", "interconnect", "interface", "intersect", "join", "join_any", "join_none", "large", "let", "liblist", "local", "localparam", "logic", "longint", "macromodule", "matches", "medium", "modport", "module", "ms", "nand", "negedge", "nettype", "new", "nexttime", "nmos", "none", "nor", "noshowcancelled", "not", "notif0", "notif1", "ns", "null", "option", "or", "output", "package", "packed", "parameter", "pmos", "posedge", "primitive", "priority", "program", "property", "protected", "ps", "pull0", "pull1", "pulldown", "pullup", "pulsestyle_ondetect", "pulsestyle_onevent", "pure", "rand", "randc", "randcase", "randomize", "rcmos", "real", "realtime", "ref", "reg", "reject_on", "release", "repeat", "restrict", "return", "rnmos", "rpmos", "rtran", "rtranif0", "rtranif1", "s", "s_always", "s_eventually", "s_nexttime", "s_until", "s_until_with", "sample", "scalared", "sequence", "shortint", "shortreal", "showcancelled", "signed", "small", "soft", "solve", "specify", "specparam", "static", "std", "string", "strong", "strong0", "strong1", "struct", "super", "supply0", "supply1", "sync_accept_on", "sync_reject_on", "table", "tagged", "task", "this", "throughout", "time", "timeprecision", "timeunit", "tran", "tranif0", "tranif1", "tri", "tri0", "tri1", "triand", "trior", "trireg", "type", "type_option", "typedef", "union", "unique", "unique0", "unsigned", "until", "until_with", "untyped", "us", "use", "uwire", "var", "vectored", "virtual", "void", "wait", "wait_order", "wand", "weak", "weak0", "weak1", "while", "wildcard", "wire", "with", "within", "wor", "xnor", "xor"]
@@ -4522,6 +4643,14 @@ keywords = ["and", "break", "continue", "else", "export", "false", "fn", "if", "
 regions = [
     { open = '\x23[^\n]*', token = "Comment" },
     { open = '\b[0-9][0-9.eE_]*\w*' },
+]
+
+[rules.syntax.parsers.zeek]
+keywords = ["F", "T", "add", "addr", "any", "bool", "break", "case", "const", "count", "default", "delete", "double", "else", "enum", "event", "export", "fallthrough", "file", "for", "function", "global", "hook", "if", "in", "int", "interval", "local", "module", "next", "of", "opaque", "pattern", "port", "print", "record", "redef", "return", "schedule", "set", "string", "subnet", "switch", "table", "time", "type", "vector", "when", "while"]
+regions = [
+    { open = '\x23.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
 ]
 
 [rules.syntax.parsers.zig]
