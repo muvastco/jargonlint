@@ -1,0 +1,97 @@
+[csharp]
+files = [
+    ["HTTPServer.cs", ""],
+    ["Form1.Designer.cs", ""],
+    ["Interfaces/IDisposable.cs", ""],
+    ["Interfaces/IPAddress.cs", "name is not pascal_acronyms"],
+    ["user_service.cs", "name is not pascal_acronyms"],
+]
+folders = [
+    ["Services", ""],
+    ["user-services", "name is not pascal_acronyms"],
+]
+
+[go]
+files = [
+    ["user_store.go", ""],
+    ["user_store_test.go", ""],
+    ["UserStore.go", "name is not snake"],
+]
+folders = [
+    ["server", ""],
+    ["handlers", "word \"handlers\" does not fit the not_plural rule"],
+    ["http-server", "name is not flat"],
+    ["cmd/my-tool", ""],
+]
+
+[java]
+files = [
+    ["src/main/java/com/UserService.java", ""],
+    ["package-info.java", ""],
+    ["user_service.java", "name is not pascal_acronyms"],
+]
+folders = [
+    ["src/main/java/com", ""],
+    ["src/main/java/userService", "name is not flat"],
+]
+
+[markdown]
+files = [
+    ["README.md", ""],
+    ["CODE_OF_CONDUCT.md", ""],
+    ["docs/0001-use-rust.md", ""],
+    ["docs/README.md", "name is not kebab"],
+    ["notes.md", "name is not screaming_snake"],
+]
+folders = []
+
+[python]
+files = [
+    ["__init__.py", ""],
+    ["_internal.py", ""],
+    ["test_user.py", ""],
+    ["userModel.py", "name is not snake"],
+]
+folders = [
+    ["my_package", ""],
+    ["my-package", "name is not snake"],
+]
+
+[rust]
+files = [
+    ["src/name_rules.rs", ""],
+    ["build.rs", ""],
+    ["src/NameRules.rs", "name is not snake"],
+]
+folders = [
+    ["my-crate", ""],
+    ["src/my_module", ""],
+    ["src/my-module", "name is not snake"],
+]
+
+[shell]
+files = [
+    ["build-docs.sh", ""],
+    ["deploy.bash", ""],
+    ["happy-path.sh", "word \"happy\" does not fit the verb rule"],
+    ["build_docs.sh", "name is not kebab"],
+]
+folders = []
+
+[typescript]
+files = [
+    ["user-store.ts", ""],
+    ["userStore.ts", ""],
+    ["user-store.test.ts", ""],
+    ["types.d.ts", ""],
+    ["UserCard.tsx", ""],
+    ["UserCard.stories.tsx", ""],
+    ["index.tsx", ""],
+    ["src/hooks/useUser.ts", ""],
+    ["src/hooks/user.ts", "name is not camel"],
+    ["user_card.tsx", "name is not pascal"],
+]
+folders = [
+    ["__tests__", ""],
+    ["user-card", ""],
+]

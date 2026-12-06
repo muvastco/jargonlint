@@ -5,6 +5,7 @@ use jargonlint::{
     AppError, Casing, Config, Deserialization, FilePath, NameRule, NameRules, Naming, Pattern,
     PosRepo, SettingsRepo, Source, Str, StrBuf,
 };
+use toml::{Table, Value};
 
 const WORDS: &str = "[names]\ninclude = [\"**\"]\nportable = []\n";
 
@@ -93,6 +94,15 @@ fn portable(names: &[&str]) -> Result<Vec<Str>> {
         out.push(line.take());
     }
     Ok(out)
+}
+
+fn preset(name: &str) -> Str {
+    let mut text = StrBuf::new();
+    text.push_str(WORDS);
+    text.push_str("presets = [\"");
+    text.push_str(name);
+    text.push_str("\"]\n");
+    text.take()
 }
 
 fn render(case: &str, words: &[&str]) -> Result<Option<Str>> {
@@ -592,4 +602,46 @@ fn unknown_tags_fail_at_load() -> Result<()> {
             "no tag in rules.names.tags or rules.names.derived is named able"
         ))
     )
+}
+
+#[gtest]
+fn presets_pass_and_fail_their_fixtures() -> Result<()> {
+    let fixtures: Table = toml::from_str(include_str!("fixtures/presets.toml")).or_fail()?;
+    let mut names: Vec<Str> = rules()?.presets.into_keys().collect();
+    names.sort();
+    let mut listed: Vec<Str> = fixtures
+        .keys()
+        .map(|name| Str::from(name.as_str()))
+        .collect();
+    listed.sort();
+    verify_that!(listed, eq(&names))?;
+    let mut wrong = Vec::new();
+    for (name, cases) in &fixtures {
+        for (key, folder) in [("files", false), ("folders", true)] {
+            let pairs = cases.get(key).and_then(Value::as_array).or_fail()?;
+            let mut paths = Vec::new();
+            let mut wants = Vec::new();
+            for pair in pairs {
+                let pair = pair.as_array().or_fail()?;
+                paths.push(pair.first().and_then(Value::as_str).or_fail()?);
+                wants.push(pair.get(1).and_then(Value::as_str).or_fail()?);
+            }
+            let got = checked(&preset(name), &paths, folder)?;
+            for ((path, want), have) in paths.iter().zip(&wants).zip(&got) {
+                let fits = if want.is_empty() {
+                    have.is_empty()
+                } else {
+                    have.starts_with(want)
+                };
+                if !fits {
+                    wrong.push((
+                        Str::from(name.as_str()),
+                        Str::from(*path),
+                        Str::from(have.as_ref()),
+                    ));
+                }
+            }
+        }
+    }
+    verify_that!(wrong, is_empty())
 }
