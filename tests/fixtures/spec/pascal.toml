@@ -1,6 +1,15 @@
 oracle = "jargonlint"
 
 [[fixture]]
+path = "a.al"
+words = """
+1 zork comment
+1 comment comment
+2 codeunit name
+2 Zork name
+"""
+
+[[fixture]]
 path = "a.pas"
 words = """
 1 zork comment

@@ -44,3 +44,12 @@ words = """
 12 zork text
 12 text text
 """
+
+[[fixture]]
+path = "a.slim"
+words = """
+1 zork comment
+1 comment comment
+2 p none
+2 Zork text
+"""

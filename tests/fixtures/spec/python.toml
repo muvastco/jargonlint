@@ -1,6 +1,15 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.gd"
+words = """
+1 zork comment
+1 comment comment
+2 extends name
+2 Node name
+"""
+
+[[fixture]]
 path = "a.py"
 words = """
 1 zork comment
@@ -39,4 +48,38 @@ words = """
 2 def none
 2 zork name
 2 int name
+"""
+
+[[fixture]]
+path = "a.rpy"
+words = """
+1 zork comment
+1 comment comment
+2 label name
+2 start name
+"""
+
+[[fixture]]
+path = "a.sagews"
+words = """
+1 zork comment
+1 comment comment
+2 x name
+"""
+
+[[fixture]]
+path = "a.vy"
+words = """
+1 zork comment
+1 comment comment
+2 x name
+2 uint name
+"""
+
+[[fixture]]
+path = "a.xsh"
+words = """
+1 zork comment
+1 comment comment
+2 x name
 """

@@ -1,6 +1,10 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.hql"
+words = ""
+
+[[fixture]]
 path = "a.pgsql"
 words = """
 1 zork comment

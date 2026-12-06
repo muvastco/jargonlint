@@ -1,6 +1,16 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.aidl"
+words = """
+1 zork comment
+1 comment comment
+2 interface none
+2 I name
+2 Zork name
+"""
+
+[[fixture]]
 path = "a.java"
 words = """
 1 zork comment
@@ -25,4 +35,51 @@ words = """
 7 return none
 7 zork name
 7 local name
+"""
+
+[[fixture]]
+path = "a.mc"
+words = """
+1 zork comment
+1 comment comment
+2 using name
+2 Toybox name
+2 System name
+"""
+
+[[fixture]]
+path = "a.pde"
+words = """
+1 zork comment
+1 comment comment
+2 void name
+2 setup name
+"""
+
+[[fixture]]
+path = "a.ql"
+words = """
+1 zork comment
+1 comment comment
+2 select name
+"""
+
+[[fixture]]
+path = "a.uc"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Zork name
+2 extends none
+2 Actor name
+"""
+
+[[fixture]]
+path = "a.xtend"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Zork name
 """

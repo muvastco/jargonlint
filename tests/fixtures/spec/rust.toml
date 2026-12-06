@@ -1,6 +1,15 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.cairo"
+words = """
+1 zork comment
+1 comment comment
+2 fn none
+2 main name
+"""
+
+[[fixture]]
 path = "a.rs"
 words = """
 1 zork comment

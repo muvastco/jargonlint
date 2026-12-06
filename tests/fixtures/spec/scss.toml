@@ -37,3 +37,13 @@ words = """
 8 zork quoted
 8 text quoted
 """
+
+[[fixture]]
+path = "a.styl"
+words = """
+1 zork comment
+1 comment comment
+2 body name
+3 color name
+3 red name
+"""

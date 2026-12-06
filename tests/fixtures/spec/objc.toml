@@ -73,3 +73,13 @@ words = """
 10 value name
 12 end none
 """
+
+[[fixture]]
+path = "a.xm"
+words = """
+1 zork comment
+1 comment comment
+2 hook name
+2 Zork name
+3 end name
+"""

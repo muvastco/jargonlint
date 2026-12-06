@@ -10,6 +10,16 @@ words = """
 """
 
 [[fixture]]
+path = "a.gdbinit"
+words = """
+1 zork comment
+1 comment comment
+2 set name
+2 pagination name
+2 off name
+"""
+
+[[fixture]]
 path = "hook"
 words = """
 1 usr comment

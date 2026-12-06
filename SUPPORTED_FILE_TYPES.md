@@ -10,19 +10,19 @@ Each parser and its file ends.
 | `asm` | `a51 asm assembly nas s` |
 | `astro` | `astro` |
 | `awk` | `awk` |
-| `bash` | `.bash_profile .bashrc .envrc .profile bash bats ksh sh shell` |
+| `bash` | `.bash_profile .bashrc .envrc .profile bash bats gdb gdbinit ksh sh shell` |
 | `batch` | `bat batch cmd` |
-| `c` | `c h inc` |
-| `c-sharp` | `c-sharp cs csharp` |
+| `c` | `asl c dm h inc ld ld.script lds nc pml scad xs` |
+| `c-sharp` | `c-sharp cs csharp qs vala vapi` |
 | `caddy` | `caddy` |
 | `capnp` | `capnp` |
 | `cedar` | `cedar` |
 | `cedarschema` | `cedarschema` |
 | `clojure` | `bb clj cljc cljs clojure edn` |
 | `cmake` | `cmake cmakelists.txt` |
-| `coffeescript` | `cakefile coffee cson` |
-| `commonlisp` | `asd cl commonlisp lisp lsp` |
-| `cpp` | `c++ cc cpp cppm cu cuh cxx h h++ hh hpp hxx inl ino ipp tcc tpp` |
+| `coffeescript` | `cakefile coffee cson em emberscript` |
+| `commonlisp` | `asd cl commonlisp lisp lsp pddl smt smt2 z3` |
+| `cpp` | `angelscript as asy c++ cc cpp cppm cu cuh cxx h h++ hh hpp hxx inl ino ipp metal mq5 mqh nut re swg swig tcc tpp` |
 | `css` | `css` |
 | `d` | `d dlang` |
 | `dart` | `dart` |
@@ -46,39 +46,39 @@ Each parser and its file ends.
 | `glsl` | `frag fs glsl vert` |
 | `go` | `go golang` |
 | `graphql` | `gql graphql` |
-| `groovy` | `gradle groovy gsh gvy gy jenkinsfile` |
+| `groovy` | `gradle groovy gsh gvy gy jenkinsfile nextflow.config nf` |
 | `handlebars` | `handlebars hbs mustache` |
-| `haskell` | `haskell hs hs-boot hsc` |
+| `haskell` | `dcl haskell hs hs-boot hsc icl purs` |
 | `hcl` | `hcl nomad terraform tf tfvars tofu` |
 | `hlsl` | `hlsl` |
 | `html` | `htm html xht xhtml` |
 | `idris` | `idr idris` |
 | `ini` | `.editorconfig .gitconfig .npmrc cfg conf desktop gitconfig ini mount properties service socket timer` |
-| `java` | `cls java` |
-| `javascript` | `cjs javascript js jsx mjs node` |
+| `java` | `aidl cls java mc pde ql qll uc xtend` |
+| `javascript` | `cjs ijm javascript js jsx mjs node qbs qml qs` |
 | `jinja2` | `j2 jinja jinja2 liquid njk twig` |
 | `jq` | `jq` |
 | `jsdoc` | `jsdoc` |
-| `json` | `.babelrc .eslintrc .jshintrc code-workspace ipynb json json5 jsonc` |
+| `json` | `.babelrc .eslintrc .jshintrc code-workspace ipynb json json5 jsonc maxhelp maxpat maxproj` |
 | `julia` | `jl julia` |
 | `just` | `just justfile` |
 | `kconfig` | `kconfig` |
 | `kdl` | `kdl` |
 | `kotlin` | `kotlin kt kts` |
 | `lean` | `lean` |
-| `lua` | `lua rockspec wlua` |
+| `lua` | `be lua rockspec wlua` |
 | `make` | `bsdmakefile gnumakefile kbuild mak make makefile makefile.am makefile.in mk` |
 | `markdown` | `markdown md mdown mdwn mdx mkd mkdn` |
-| `matlab` | `m matlab` |
+| `matlab` | `m matlab sce sci` |
 | `meson` | `meson meson.build meson.options meson_options.txt` |
 | `nginx` | `nginx` |
 | `nim` | `nim nimble nims` |
 | `ninja` | `ninja` |
 | `nix` | `nix` |
-| `objc` | `h m mm objc objective-c` |
+| `objc` | `h m mm objc objective-c xi xm` |
 | `ocaml` | `ml ocaml` |
 | `odin` | `odin` |
-| `pascal` | `dpr lpr pas` |
+| `pascal` | `al dpr lpr pas` |
 | `perl` | `cpanfile pl pm pod psgi` |
 | `php` | `inc php php5 phpt phtml` |
 | `plain` | `txt` |
@@ -86,30 +86,30 @@ Each parser and its file ends.
 | `powershell` | `powershell ps1 psd1 psm1 pwsh` |
 | `prolog` | `pl pro prolog` |
 | `proto` | `proto protobuf` |
-| `pug` | `jade pug` |
-| `python` | `gyp gypi pxd pxi py py3 pyi python python3 pyw pyx sconscript sconstruct wscript` |
+| `pug` | `jade pug slim` |
+| `python` | `gd gyp gypi pxd pxi py py3 pyi python python3 pyw pyx rpy sage sagews sconscript sconstruct vy wscript xsh` |
 | `query` | `query scm` |
 | `r` | `.rprofile r rlang rprofile` |
 | `regex` | `regex` |
 | `rego` | `opa rego` |
-| `rescript` | `res rescript` |
+| `rescript` | `re rei res rescript` |
 | `roff` | `1 2 3 4 5 6 7 8 groff man mdoc me ms nroff roff tmac` |
 | `ron` | `ron` |
 | `rst` | `rest rst` |
-| `ruby` | `brewfile fastfile gemfile gemspec guardfile jbuilder podfile podspec rake rakefile rb ru ruby vagrantfile` |
-| `rust` | `rs rust` |
+| `ruby` | `brewfile cr fastfile gemfile gemspec guardfile jbuilder podfile podspec rake rakefile rb ru ruby vagrantfile` |
+| `rust` | `cairo rs rust` |
 | `scala` | `mill sbt sc scala` |
 | `scheme` | `rkt scheme sld sls sps ss` |
-| `scss` | `less sass scss` |
-| `smarty` | `tpl` |
+| `scss` | `less sass scss styl` |
+| `smarty` | `latte tpl` |
 | `solidity` | `sol solidity` |
 | `sparql` | `rq sparql` |
-| `sql` | `mysql pgsql plsql postgres postgresql sql sqlite` |
+| `sql` | `hql mysql pgsql plsql postgres postgresql sql sqlite` |
 | `ssh-config` | `ssh-config` |
 | `starlark` | `bazel buck build build.bazel bzl module.bazel star starlark tiltfile workspace workspace.bazel` |
 | `styx` | `styx` |
 | `svelte` | `svelte` |
-| `swift` | `swift` |
+| `swift` | `cdc mo swift` |
 | `tcl` | `itcl tcl tk tm` |
 | `tex` | `cls ltx sty tex` |
 | `textproto` | `pbtxt textpb textproto` |
@@ -117,10 +117,10 @@ Each parser and its file ends.
 | `tlaplus` | `tla tlaplus` |
 | `toml` | `cargo.lock toml` |
 | `tsx` | `tsx` |
-| `typescript` | `cts mts ts typescript` |
+| `typescript` | `as cts hx hxsl mts ts typescript` |
 | `typst` | `typ typst` |
 | `uiua` | `ua uiua` |
-| `vb` | `cls vb vbnet visualbasic` |
+| `vb` | `cls vb vbnet vbs visualbasic` |
 | `verilog` | `sv svh systemverilog v verilog vh` |
 | `vhdl` | `vhd vhdl` |
 | `vim` | `vim viml vimscript` |
@@ -128,7 +128,7 @@ Each parser and its file ends.
 | `wit` | `wasm-interface wit` |
 | `x86asm` | `inc nasm x86 x86asm` |
 | `xml` | `csproj fsproj nuspec plist proj props resx storyboard svg targets vbproj vcxproj wsdl xaml xib xml xsd xsl xslt` |
-| `yaml` | `.clang-format .clang-tidy .clangd sls yaml yml` |
+| `yaml` | `.clang-format .clang-tidy .clangd ksy kv lkml lookml procfile raml sls yaml yml` |
 | `yuri` | `yuri` |
 | `zig` | `zig` |
 | `zsh` | `.zprofile .zshenv .zshrc zsh` |

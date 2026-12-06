@@ -10,6 +10,14 @@ words = """
 """
 
 [[fixture]]
+path = "a.cr"
+words = """
+1 zork comment
+1 comment comment
+2 puts name
+"""
+
+[[fixture]]
 path = "a.rb"
 words = """
 1 zork comment

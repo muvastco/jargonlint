@@ -1,0 +1,2 @@
+// zork comment
+interface IZork {}

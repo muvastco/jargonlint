@@ -1,6 +1,14 @@
 oracle = "plain text"
 
 [[fixture]]
+path = "a.gd"
+words = """
+1 Declare text
+1 Operation text
+1 zork text
+"""
+
+[[fixture]]
 path = "a.inc"
 words = """
 1 plain text

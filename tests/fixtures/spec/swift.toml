@@ -1,6 +1,26 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.cdc"
+words = """
+1 zork comment
+1 comment comment
+2 access name
+2 all name
+2 contract name
+2 Zork name
+"""
+
+[[fixture]]
+path = "a.mo"
+words = """
+1 zork comment
+1 comment comment
+2 actor none
+2 Zork name
+"""
+
+[[fixture]]
 path = "a.swift"
 words = """
 1 zork comment

@@ -1,6 +1,24 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.as"
+words = """
+1 zork comment
+1 comment comment
+2 package name
+2 zork name
+"""
+
+[[fixture]]
+path = "a.hx"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Main name
+"""
+
+[[fixture]]
 path = "a.ts"
 words = """
 1 zork comment

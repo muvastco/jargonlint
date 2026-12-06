@@ -53,3 +53,11 @@ words = """
 15 zork name
 15 Name name
 """
+
+[[fixture]]
+path = "a.em"
+words = """
+1 zork comment
+1 comment comment
+2 x name
+"""

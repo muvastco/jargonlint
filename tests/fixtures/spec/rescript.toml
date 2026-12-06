@@ -1,6 +1,25 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.re"
+words = """
+1 zork comment
+1 comment comment
+2 open none
+2 Zork name
+"""
+
+[[fixture]]
+path = "a.rei"
+words = """
+1 zork comment
+1 comment comment
+2 let none
+2 x name
+2 int name
+"""
+
+[[fixture]]
 path = "a.res"
 words = """
 1 zork comment

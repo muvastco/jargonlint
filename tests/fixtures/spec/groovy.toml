@@ -27,6 +27,15 @@ words = """
 """
 
 [[fixture]]
+path = "a.nf"
+words = """
+1 zork comment
+1 comment comment
+2 process name
+2 zork name
+"""
+
+[[fixture]]
 path = "build.gradle"
 words = """
 1 zork comment
@@ -34,4 +43,13 @@ words = """
 2 apply name
 2 plugin name
 2 zork quoted
+"""
+
+[[fixture]]
+path = "nextflow.config"
+words = """
+1 zork comment
+1 comment comment
+2 params name
+2 x name
 """

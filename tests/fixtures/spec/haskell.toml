@@ -41,3 +41,16 @@ words = """
 1 comment comment
 2 zork name
 """
+
+[[fixture]]
+path = "a.icl"
+words = """
+1 zork name
+1 comment name
+2 module none
+2 zork name
+"""
+
+[[fixture]]
+path = "a.purs"
+words = ""

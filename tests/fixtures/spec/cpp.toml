@@ -1,6 +1,15 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.as"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Zork name
+"""
+
+[[fixture]]
 path = "a.cc"
 words = """
 1 zork comment
@@ -48,4 +57,52 @@ words = """
 2 a name
 3 class none
 3 B name
+"""
+
+[[fixture]]
+path = "a.metal"
+words = """
+1 zork comment
+1 comment comment
+2 kernel name
+2 void name
+2 k name
+"""
+
+[[fixture]]
+path = "a.mq5"
+words = """
+1 zork comment
+1 comment comment
+2 int name
+2 On name
+2 Init name
+2 return none
+"""
+
+[[fixture]]
+path = "a.nut"
+words = """
+1 zork comment
+1 comment comment
+2 local name
+2 x name
+"""
+
+[[fixture]]
+path = "a.re"
+words = """
+1 zork comment
+1 comment comment
+2 include none
+2 zork quoted
+"""
+
+[[fixture]]
+path = "a.swig"
+words = """
+1 zork comment
+1 comment comment
+2 module name
+2 zork name
 """

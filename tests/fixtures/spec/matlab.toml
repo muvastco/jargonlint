@@ -39,3 +39,11 @@ words = """
 5 string quoted
 6 end none
 """
+
+[[fixture]]
+path = "a.sci"
+words = """
+1 zork name
+1 comment name
+2 x name
+"""
