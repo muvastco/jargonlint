@@ -8,15 +8,14 @@ use std::process::ExitCode;
 use jargonlint::Str;
 
 use crate::agreement::{
-    Fixture, Snapshot, Word, fluent_spans, kind, language, lint, proven, snapshot, snapshot_path,
-    sources, span_words, word_kinds,
+    Fixture, Snapshot, Word, fixtures, fluent_spans, kind, language, lint, proven, snapshot,
+    snapshot_path, sources, span_words, word_kinds,
 };
 
 const FLUENT: &str = "fluent";
 const FLUENT_ORACLE: &str = "fluent-syntax";
 const OWN: &str = "jargonlint";
 const SKIP: &str = "skip";
-const SYNTAX: &str = "tests/fixtures/syntax";
 
 fn main() -> ExitCode {
     match run() {
@@ -28,13 +27,8 @@ fn main() -> ExitCode {
 fn run() -> Option<()> {
     let lint = lint()?;
     let ours = &lint;
-    let mut paths = fs::read_dir(SYNTAX)
-        .ok()?
-        .map(|entry| entry.ok().map(|found| found.path()))
-        .collect::<Option<Vec<_>>>()?;
-    paths.sort();
     let mut snapshots: BTreeMap<Str, Snapshot> = BTreeMap::new();
-    for path in paths {
+    for (_parser, path) in fixtures()? {
         let name = path.to_str()?;
         let file = path.file_name()?.to_str()?;
         let text = Str::from_utf8(fs::read(&path).ok()?).ok()?;

@@ -1,6 +1,17 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "BUILD"
+words = """
+1 zork comment
+1 comment comment
+2 cc name
+2 library name
+2 name name
+2 zork quoted
+"""
+
+[[fixture]]
 path = "a.bzl"
 words = """
 1 zork comment
@@ -27,4 +38,15 @@ words = """
 6 implementation name
 6 zork name
 6 func name
+"""
+
+[[fixture]]
+path = "build.bazel"
+words = """
+1 zork comment
+1 comment comment
+2 cc name
+2 library name
+2 name name
+2 zork quoted
 """

@@ -1,0 +1,4 @@
+# zork comment
+base:
+  '*':
+    - core

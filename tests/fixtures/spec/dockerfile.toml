@@ -1,6 +1,15 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "Containerfile"
+words = """
+1 zork comment
+1 comment comment
+2 FROM none
+2 zork name
+"""
+
+[[fixture]]
 path = "a.dockerfile"
 words = """
 1 zork comment

@@ -2,7 +2,7 @@ use std::fs;
 use std::path::Path;
 
 use googletest::prelude::*;
-use jargonlint::{AppError, Deserialization, Lexeme, Lexer, Parsing, SettingsRepo, Str};
+use jargonlint::{AppError, Deserialization, Lexeme, Lexer, Parsing, SettingsRepo, Str, StrBuf};
 
 fn demo() -> Result<Lexer> {
     load("demo")?.or_fail()
@@ -42,20 +42,22 @@ fn pair(text: &str, label: &str) -> (Str, Str) {
 }
 
 fn source(name: &str) -> Result<Str> {
+    let mut file = StrBuf::new();
+    file.push_str(name);
+    file.push_str(".toml");
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures/lexer")
-        .join(name)
-        .with_extension("toml");
+        .join(file.as_str());
     Str::from_utf8(fs::read(path).or_fail()?).or_fail()
 }
 
 #[gtest]
 fn block_comments_nest() -> Result<()> {
     verify_that!(
-        lexemes("/* a /* b */ c */ d")?,
+        lexemes("/* a /* b */ c */ e")?,
         elements_are![
             eq(&pair("/* a /* b */ c */", "comment")),
-            eq(&pair("d", "identifier")),
+            eq(&pair("e", "identifier")),
         ]
     )
 }
@@ -63,10 +65,10 @@ fn block_comments_nest() -> Result<()> {
 #[gtest]
 fn close_templates_use_the_open_groups() -> Result<()> {
     verify_that!(
-        lexemes("r##\"a \"# b\"## c")?,
+        lexemes("r##\"a \"# b\"## e")?,
         elements_are![
             eq(&pair("r##\"a \"# b\"##", "raw")),
-            eq(&pair("c", "identifier")),
+            eq(&pair("e", "identifier")),
         ]
     )
 }
@@ -76,7 +78,7 @@ fn embeds_hand_the_body_on() -> Result<()> {
     verify_that!(
         lexemes("<<<{\"k\": 1}>>> x")?,
         elements_are![
-            eq(&pair("{\"k\": 1}", "json")),
+            eq(&pair("{\"k\": 1}", "inner")),
             eq(&pair("x", "identifier")),
         ]
     )
@@ -85,10 +87,10 @@ fn embeds_hand_the_body_on() -> Result<()> {
 #[gtest]
 fn escapes_skip_the_closer() -> Result<()> {
     verify_that!(
-        lexemes("\"a \\\" b\" c")?,
+        lexemes("\"a \\\" b\" e")?,
         elements_are![
             eq(&pair("\"a \\\" b\"", "string")),
-            eq(&pair("c", "identifier")),
+            eq(&pair("e", "identifier")),
         ]
     )
 }
@@ -157,10 +159,10 @@ fn indent_regions_end_at_the_outdent() -> Result<()> {
 #[gtest]
 fn interpolation_lexes_up_to_the_brace() -> Result<()> {
     verify_that!(
-        lexemes("\"a ${b {c}} d\" e")?,
+        lexemes("\"a ${b {k}} d\" e")?,
         elements_are![
             eq(&pair("b", "identifier")),
-            eq(&pair("c", "identifier")),
+            eq(&pair("k", "identifier")),
             eq(&pair("\"a ${", "string")),
             eq(&pair("} d\"", "string")),
             eq(&pair("e", "identifier")),
@@ -209,8 +211,8 @@ fn line_comments_end_at_the_newline() -> Result<()> {
 #[gtest]
 fn line_strings_stop_at_the_newline() -> Result<()> {
     verify_that!(
-        lexemes("\"abc\nd")?,
-        elements_are![eq(&pair("abc", "identifier")), eq(&pair("d", "identifier"))]
+        lexemes("\"abc\ne")?,
+        elements_are![eq(&pair("abc", "identifier")), eq(&pair("e", "identifier"))]
     )
 }
 
@@ -225,13 +227,13 @@ fn numbers_are_one_token() -> Result<()> {
 #[gtest]
 fn word_bodies_take_the_region_word_token() -> Result<()> {
     verify_that!(
-        lexemes("${f a {b} c} d")?,
+        lexemes("${f a {b} k} e")?,
         elements_are![
             eq(&pair("a", "raw")),
             eq(&pair("b", "raw")),
-            eq(&pair("c", "raw")),
+            eq(&pair("k", "raw")),
             eq(&pair("f", "keyword")),
-            eq(&pair("d", "identifier")),
+            eq(&pair("e", "identifier")),
         ]
     )
 }

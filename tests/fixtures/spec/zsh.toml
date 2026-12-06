@@ -1,6 +1,15 @@
 oracle = "arborium"
 
 [[fixture]]
+path = ".zprofile"
+words = """
+1 zork comment
+1 comment comment
+2 export quoted
+2 ZORK quoted
+"""
+
+[[fixture]]
 path = "a.zsh"
 words = """
 1 zork comment

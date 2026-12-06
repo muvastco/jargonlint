@@ -1,6 +1,21 @@
 oracle = "jargonlint"
 
 [[fixture]]
+path = "a.cls"
+words = """
+1 eeds none
+1 Te none
+1 X none
+1 Format none
+1 La text
+1 Te text
+1 X text
+1 e text
+2 zork comment
+2 comment comment
+"""
+
+[[fixture]]
 path = "a.tex"
 words = """
 1 ocumentclass none

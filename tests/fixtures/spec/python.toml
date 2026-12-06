@@ -30,3 +30,13 @@ words = """
 7 zork name
 7 param name
 """
+
+[[fixture]]
+path = "a.pyi"
+words = """
+1 zork comment
+1 comment comment
+2 def none
+2 zork name
+2 int name
+"""

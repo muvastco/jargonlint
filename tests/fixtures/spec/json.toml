@@ -1,6 +1,15 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.ipynb"
+words = """
+1 zork name
+1 key name
+1 zork quoted
+1 value quoted
+"""
+
+[[fixture]]
 path = "a.json"
 words = """
 1 zork name

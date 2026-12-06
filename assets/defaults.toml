@@ -493,7 +493,7 @@ tpp = "cpp"
 ts = "typescript"
 tsx = "tsx"
 twig = "jinja2"
-txt = "text"
+txt = "plain"
 typ = "typst"
 typescript = "typescript"
 typst = "typst"
@@ -2273,7 +2273,7 @@ regions = [
     { open = '(?:[^\n%\\$]|\\[^\n\[]|\$[^$\n]+\$)+', token = "Text", hole = "Inline", holes = '(\\(?:begin|end|label|ref|eqref|pageref|autoref|cref|Cref|cite[a-zA-Z]*|usepackage|RequirePackage|documentclass|input|include|includegraphics|bibliography|bibliographystyle|newcommand|renewcommand|providecommand|newenvironment|url|href|hypersetup|setlength|addtolength|setcounter|ProvidesPackage|ProvidesFile)\*?(?:\[[^\]\n]*\])*(?:\{[^}\n]*\})?|\\[a-zA-Z@]+\*?|\\.|\$[^$\n]*\$|\\\([^\n]*?\\\)|[{}\[\]~&#^_])' },
 ]
 
-[rules.syntax.parsers.text]
+[rules.syntax.parsers.plain]
 tokens = { Text = "text" }
 keywords = []
 regions = [

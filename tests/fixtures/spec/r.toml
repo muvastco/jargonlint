@@ -1,6 +1,15 @@
 oracle = "arborium"
 
 [[fixture]]
+path = ".Rprofile"
+words = """
+1 zork comment
+1 comment comment
+2 options name
+2 zork name
+"""
+
+[[fixture]]
 path = "a.r"
 words = """
 1 zork comment

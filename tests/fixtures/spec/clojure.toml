@@ -26,3 +26,12 @@ words = """
 5 zork name
 5 field name
 """
+
+[[fixture]]
+path = "a.cljs"
+words = """
+1 zork comment
+1 comment comment
+2 def name
+2 zork name
+"""

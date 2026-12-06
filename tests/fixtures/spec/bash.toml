@@ -1,6 +1,15 @@
 oracle = "arborium"
 
 [[fixture]]
+path = ".envrc"
+words = """
+1 zork comment
+1 comment comment
+2 export none
+2 ZORK name
+"""
+
+[[fixture]]
 path = "hook"
 words = """
 1 usr comment

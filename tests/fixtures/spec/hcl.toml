@@ -22,3 +22,12 @@ words = """
 7 zork name
 7 var name
 """
+
+[[fixture]]
+path = "a.tfvars"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 one quoted
+"""

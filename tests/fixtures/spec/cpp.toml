@@ -1,6 +1,15 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.cc"
+words = """
+1 zork comment
+1 comment comment
+2 int name
+2 zork name
+"""
+
+[[fixture]]
 path = "a.cpp"
 words = """
 1 zork comment
@@ -28,4 +37,15 @@ words = """
 8 return none
 8 zork name
 8 param name
+"""
+
+[[fixture]]
+path = "a.h"
+words = """
+1 zork comment
+1 comment comment
+2 namespace none
+2 a name
+3 class none
+3 B name
 """

@@ -54,3 +54,13 @@ words = """
 32 zork text
 32 done text
 """
+
+[[fixture]]
+path = "notes.mdx"
+words = """
+1 Heading text
+1 zork text
+3 Some text
+3 zork none
+3 code text
+"""

@@ -1,3 +1,5 @@
+pub mod agreement;
+
 use core::fmt::{Display, Write as _};
 use core::time::Duration;
 use std::collections::BTreeSet;
@@ -46,7 +48,7 @@ const CHARS: [char; 24] = [
 ];
 const EMPTY_STARTS: [&str; 6] = ["", "\\b", "\\B", "(?m)^", "(?m)$", "(?:)"];
 const KINDS: [&str; 6] = ["comment", "name", "none", "string", "text", "quoted"];
-const PATTERNS: [&str; 24] = [
+const PATTERNS: [&str; 22] = [
     "",
     ".*",
     "(?s).*",
@@ -69,8 +71,6 @@ const PATTERNS: [&str; 24] = [
     "Identifier",
     "Keyword",
     "Nope",
-    "rust",
-    "markdown",
 ];
 const REGION_KEYS: [&str; 16] = [
     "close",
@@ -468,12 +468,10 @@ fn fields() -> Vec<Field> {
 
 fn fixtures() -> Result<Vec<(Str, Str)>> {
     let mut found = Vec::new();
-    for entry in fs::read_dir("tests/fixtures/syntax").or_fail()? {
-        let path = entry.or_fail()?.path();
+    for (_parser, path) in agreement::fixtures().or_fail()? {
         let text = Str::from_utf8(fs::read(&path).or_fail()?).or_fail()?;
         found.push((Str::from(path.to_str().or_fail()?), text));
     }
-    found.sort();
     Ok(found)
 }
 
@@ -864,7 +862,8 @@ fn picked(builtins: &[(Str, Table)]) -> BoxedStrategy<Value> {
 
 fn pool(builtins: &[(Str, Table)]) -> Vec<Value> {
     let mut found: BTreeSet<&str> = PATTERNS.into_iter().collect();
-    for (_name, table) in builtins {
+    for (name, table) in builtins {
+        let _added = found.insert(name.as_ref());
         for region in table
             .get("regions")
             .and_then(Value::as_array)

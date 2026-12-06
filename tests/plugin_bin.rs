@@ -88,7 +88,7 @@ fn release(case: &str, bad_sum: bool) -> Result<PathBuf> {
             .status()
             .or_fail()?;
         verify_that!(status.success(), eq(true))?;
-        let sum = Command::new("bash")
+        let sum = Command::new("sh")
             .arg("-c")
             .arg(r#"sha256sum "$1" 2>/dev/null || shasum -a 256 "$1""#)
             .arg("sum")

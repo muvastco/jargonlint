@@ -1,6 +1,14 @@
 oracle = "jargonlint"
 
 [[fixture]]
+path = "a.pl"
+words = """
+1 zork comment
+1 comment comment
+2 print none
+"""
+
+[[fixture]]
 path = "a.pm"
 words = """
 1 usr none

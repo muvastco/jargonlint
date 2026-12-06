@@ -1,6 +1,14 @@
 oracle = "plain text"
 
 [[fixture]]
+path = "a.inc"
+words = """
+1 plain text
+1 zork text
+1 words text
+"""
+
+[[fixture]]
 path = "a.txt"
 words = """
 1 Plain text
@@ -12,4 +20,12 @@ words = """
 1 like text
 1 zork text
 1 bits text
+"""
+
+[[fixture]]
+path = "notes.txt"
+words = """
+1 Plain text
+1 zork text
+1 words text
 """

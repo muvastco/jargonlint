@@ -1,6 +1,15 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.inc"
+words = """
+1 php name
+2 zork comment
+2 comment comment
+3 echo none
+"""
+
+[[fixture]]
 path = "a.php"
 words = """
 1 php name
@@ -28,4 +37,13 @@ words = """
 7 return none
 7 zork name
 7 value name
+"""
+
+[[fixture]]
+path = "a.phtml"
+words = """
+1 php name
+2 zork comment
+2 comment comment
+3 echo none
 """

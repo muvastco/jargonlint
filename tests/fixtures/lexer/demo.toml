@@ -9,7 +9,7 @@ regions = [
     { open = 'r(#*)"', close = '"$1', token = "raw" },
     { open = '"', close = '"', escape = '\', token = "string", line = true, interpolate = '${' },
     { open = "'", close = "'", token = "string", holes = '%\((\w+)\)|%<(\w+)>', hole = "identifier" },
-    { open = '<<<', close = '>>>', embed = "json" },
+    { open = '<<<', close = '>>>', embed = "inner" },
     { open = '(?m)^block:', indent = true, token = "string" },
     { open = '\b[0-9][0-9a-z_.]*', token = "number" },
     { open = '@(\w+)', groups = ["identifier"] },

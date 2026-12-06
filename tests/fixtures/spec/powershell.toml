@@ -22,3 +22,13 @@ words = """
 5 zork name
 5 param name
 """
+
+[[fixture]]
+path = "a.psm1"
+words = """
+1 zork comment
+1 comment comment
+2 function none
+2 Get name
+2 Zork name
+"""

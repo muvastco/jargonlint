@@ -1,6 +1,17 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.m"
+words = """
+1 zork comment
+1 comment comment
+2 function none
+2 a name
+2 f name
+3 end none
+"""
+
+[[fixture]]
 path = "a.matlab"
 words = """
 1 zork comment

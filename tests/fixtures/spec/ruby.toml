@@ -1,6 +1,15 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "Gemfile"
+words = """
+1 zork comment
+1 comment comment
+2 gem name
+2 zork quoted
+"""
+
+[[fixture]]
 path = "a.rb"
 words = """
 1 zork comment

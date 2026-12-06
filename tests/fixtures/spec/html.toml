@@ -18,3 +18,13 @@ words = """
 3 p name
 4 div name
 """
+
+[[fixture]]
+path = "a.xhtml"
+words = """
+1 zork comment
+1 comment comment
+2 p name
+2 zork text
+2 p name
+"""

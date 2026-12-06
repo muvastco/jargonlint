@@ -1,6 +1,26 @@
 oracle = "arborium"
 
 [[fixture]]
+path = ".clang-format"
+words = """
+1 zork comment
+1 comment comment
+2 Based name
+2 On name
+2 Style name
+2 zork quoted
+"""
+
+[[fixture]]
+path = "a.sls"
+words = """
+1 zork comment
+1 comment comment
+2 base name
+4 core quoted
+"""
+
+[[fixture]]
 path = "a.yaml"
 words = """
 1 zork comment

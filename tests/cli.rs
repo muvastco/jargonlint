@@ -667,7 +667,7 @@ fn parser_added_in_config_lints_its_files() -> Result<()> {
 fn broken_parser_config_exits_two_and_names_it() -> Result<()> {
     let args = ["--stdin", "--stdin-filename", "a.rs"];
     for (case, config, named) in [
-        ("parser-regex", BAD_REGEX, "rust"),
+        ("parser-regex", BAD_REGEX, "the rust parser"),
         ("parser-token", BAD_TOKEN, "Nope"),
         ("parser-missing", MISSING, "nope"),
         ("parser-default", NO_DEFAULT, "rules.syntax.default"),

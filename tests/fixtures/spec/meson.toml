@@ -25,3 +25,23 @@ words = """
 5 zork name
 5 value name
 """
+
+[[fixture]]
+path = "meson.build"
+words = """
+1 zork comment
+1 comment comment
+2 project name
+2 zork quoted
+"""
+
+[[fixture]]
+path = "meson.options"
+words = """
+1 zork comment
+1 comment comment
+2 option name
+2 zork quoted
+2 type name
+2 boolean quoted
+"""

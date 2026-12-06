@@ -81,6 +81,7 @@ Each parser and its file ends.
 | `pascal` | `dpr lpr pas` |
 | `perl` | `cpanfile pl pm pod psgi` |
 | `php` | `inc php php5 phpt phtml` |
+| `plain` | `txt` |
 | `postscript` | `postscript ps` |
 | `powershell` | `powershell ps1 psd1 psm1 pwsh` |
 | `prolog` | `pl pro prolog` |
@@ -111,7 +112,6 @@ Each parser and its file ends.
 | `swift` | `swift` |
 | `tcl` | `itcl tcl tk tm` |
 | `tex` | `cls ltx sty tex` |
-| `text` | `txt` |
 | `textproto` | `pbtxt textpb textproto` |
 | `thrift` | `thrift` |
 | `tlaplus` | `tla tlaplus` |

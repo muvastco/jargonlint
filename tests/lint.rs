@@ -478,7 +478,7 @@ fn syllable_counts() -> Result<()> {
         ("fs", 1),
         ("jargonlint", 3),
         ("the", 1),
-        ("make", 1),
+        ("take", 1),
         ("table", 2),
         ("people", 2),
         ("service", 2),

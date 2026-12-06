@@ -73,6 +73,19 @@ spec:
 spec-sources language:
     tests/fixtures/spec/tools/{{language}}.sh
 
-# Write the token snapshots and the README parser table again
+# Write the token snapshots and the file types table again
 bless:
     JARGONLINT_BLESS=1 cargo test --test tokens --test readme
+
+# Write the snapshots of one parser: its tokens input from its first syntax fixture, then each snapshot
+parser name:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tokens=tests/fixtures/tokens/{{name}}
+    if [[ ! -d "$tokens" ]]; then
+        first=$(find "tests/fixtures/syntax/{{name}}" -type f | sort | head -1)
+        file=$(basename "$first")
+        mkdir -p "$tokens"
+        if [[ "$file" == *.* ]]; then cp "$first" "$tokens/input.${file##*.}"; else cp "$first" "$tokens/input"; fi
+    fi
+    just bless spec

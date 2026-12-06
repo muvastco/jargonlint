@@ -33,3 +33,11 @@ words = """
 9 zork name
 9 local name
 """
+
+[[fixture]]
+path = "a.hsc"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+"""

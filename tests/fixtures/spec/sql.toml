@@ -1,6 +1,14 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.pgsql"
+words = """
+1 zork comment
+1 comment comment
+2 SELECT none
+"""
+
+[[fixture]]
 path = "a.sql"
 words = """
 1 zork comment

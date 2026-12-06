@@ -1,6 +1,32 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.h"
+words = """
+1 import none
+1 Foundation quoted
+1 Foundation quoted
+1 h quoted
+2 zork comment
+2 comment comment
+3 interface none
+3 A name
+3 NS name
+3 Object name
+4 end none
+"""
+
+[[fixture]]
+path = "a.m"
+words = """
+1 interface none
+1 A name
+2 end none
+3 zork comment
+3 comment comment
+"""
+
+[[fixture]]
 path = "a.mm"
 words = """
 1 zork comment

@@ -39,3 +39,12 @@ words = """
 11 zork comment
 11 note comment
 """
+
+[[fixture]]
+path = "ls.1"
+words = """
+1 zork comment
+1 comment comment
+2 TH none
+2 LS none
+"""

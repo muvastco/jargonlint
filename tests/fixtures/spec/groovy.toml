@@ -25,3 +25,13 @@ words = """
 8 zork name
 8 local name
 """
+
+[[fixture]]
+path = "build.gradle"
+words = """
+1 zork comment
+1 comment comment
+2 apply name
+2 plugin name
+2 zork quoted
+"""
