@@ -72,14 +72,16 @@ fn run(
     let file_rules = &config.rules.files;
     let mut sources = Vec::new();
     if input.stdin {
-        sources.push(ConsoleRepo::read_stdin(input.stdin_filename.map_or_else(
-            || FilePath::from(file_rules.stdin.as_ref()),
-            FilePath,
-        ))?);
+        sources.push(ConsoleRepo::read_stdin(
+            input
+                .stdin_filename
+                .map_or_else(|| FilePath::from(file_rules.stdin.as_ref()), FilePath),
+            file_rules.byte_order_mark,
+        )?);
     } else {
         for path in walk(input, &config)? {
             if !path.same(&user.path) {
-                sources.push(FileRepo::read(path)?);
+                sources.push(FileRepo::read_text(path, file_rules.byte_order_mark)?);
             }
         }
     }

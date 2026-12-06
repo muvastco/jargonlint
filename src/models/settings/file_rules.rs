@@ -3,6 +3,7 @@ use crate::models::Str;
 #[derive(Debug)]
 pub struct FileRules {
     pub allowed: Str,
+    pub byte_order_mark: char,
     pub config: Str,
     pub files: Str,
     pub include: Str,

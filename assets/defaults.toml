@@ -36,6 +36,7 @@ rounding_scale = 1_000_000_000
 
 [rules.files]
 allowed = "allowed"
+byte_order_mark = "\uFEFF"
 config = "jargonlint.toml"
 files = "files"
 include = "include"

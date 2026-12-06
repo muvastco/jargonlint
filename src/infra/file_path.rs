@@ -89,9 +89,16 @@ impl FilePath {
         }
     }
 
-    pub(crate) fn read_stdin(self) -> AppError<Source> {
+    pub(crate) fn read_stdin(self, bom: char) -> AppError<Source> {
         let mut bytes = Vec::new();
-        let read = io::stdin().read_to_end(&mut bytes).map(|_| bytes);
+        let read = io::stdin()
+            .read_to_end(&mut bytes)
+            .map(|_| Self::utf16(bytes, bom));
+        self.decode(read)
+    }
+
+    pub(crate) fn read_text(self, bom: char) -> AppError<Source> {
+        let read = fs::read(&self.0).map(|bytes| Self::utf16(bytes, bom));
         self.decode(read)
     }
 
@@ -100,6 +107,23 @@ impl FilePath {
             (fs::canonicalize(&self.0), fs::canonicalize(&other.0)),
             (Ok(left), Ok(right)) if left == right
         )
+    }
+
+    fn utf16(bytes: Vec<u8>, bom: char) -> Vec<u8> {
+        [u16::from_le_bytes, u16::from_be_bytes]
+            .into_iter()
+            .find_map(|order| {
+                let (pairs, rest) = bytes.as_chunks::<{ size_of::<u16>() }>();
+                if !rest.is_empty() {
+                    return None;
+                }
+                let mut chars = char::decode_utf16(pairs.iter().copied().map(order));
+                if chars.next()?.ok()? != bom {
+                    return None;
+                }
+                chars.collect::<Result<String, _>>().ok()
+            })
+            .map_or(bytes, String::into_bytes)
     }
 
     pub(crate) fn write<Text>(self, report: &Text) -> AppError<()>

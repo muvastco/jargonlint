@@ -6,6 +6,7 @@ use crate::models::{FileRules, Str};
 #[serde(deny_unknown_fields)]
 pub(crate) struct FileRulesSchema {
     allowed: Box<str>,
+    byte_order_mark: char,
     config: Box<str>,
     files: Box<str>,
     include: Box<str>,
@@ -27,6 +28,7 @@ impl FileRulesSchema {
     pub(crate) fn into_file_rules(self) -> FileRules {
         FileRules {
             allowed: Str::from(self.allowed),
+            byte_order_mark: self.byte_order_mark,
             config: Str::from(self.config),
             files: Str::from(self.files),
             include: Str::from(self.include),

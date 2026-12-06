@@ -17,6 +17,10 @@ impl FileRepo {
         path.read_or_empty()
     }
 
+    pub(crate) fn read_text(path: FilePath, bom: char) -> AppError<Source> {
+        path.read_text(bom)
+    }
+
     pub(crate) fn save(source: Source) -> AppError<()> {
         source.path.write(&source.text)
     }

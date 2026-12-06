@@ -189,6 +189,7 @@ fn run(
             input
                 .stdin_filename
                 .map_or_else(|| FilePath::from(file_rules.stdin.as_ref()), FilePath),
+            file_rules.byte_order_mark,
         )?;
         let lint = build(config)?;
         let found = LintService::check(&lint, &Memo::default(), source.path, &source.text)?;
@@ -199,6 +200,7 @@ fn run(
     }
     let paths = walk(input, &config)?;
     let failed = config.rules.exit_failed;
+    let bom = config.rules.files.byte_order_mark;
     let lint = build(config)?;
     let lexers = Memo::default();
     ParserRepo::fetch_all(
@@ -210,7 +212,7 @@ fn run(
         &lint.rules.syntax,
     )?;
     let checked = Parallelism::map(paths, |path| {
-        let source = FileRepo::read(path)?;
+        let source = FileRepo::read_text(path, bom)?;
         LintService::check(&lint, &lexers, source.path, &source.text)
     });
     let mut broken = false;

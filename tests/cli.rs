@@ -194,6 +194,28 @@ fn skip_bytes_skip_short_and_long_files() -> Result<()> {
 }
 
 #[gtest]
+fn utf16_with_a_byte_order_mark_is_read() -> Result<()> {
+    let dir = folder("utf16", CONFIG)?;
+    let text = "\u{feff}unknown\n";
+    let little: Vec<u8> = text.encode_utf16().flat_map(u16::to_le_bytes).collect();
+    let big: Vec<u8> = text.encode_utf16().flat_map(u16::to_be_bytes).collect();
+    fs::write(dir.join("little.md"), little).or_fail()?;
+    fs::write(dir.join("big.md"), big).or_fail()?;
+    let output = lint_folder(&dir)?;
+    let stdout = Str::from_utf8(output.stdout).or_fail()?;
+    verify_that!(
+        (output.status.code(), stdout.as_ref()),
+        (
+            eq(Some(1)),
+            all!(
+                contains_substring("/little.md\n  1:1  error  unknown word"),
+                contains_substring("/big.md\n  1:1  error  unknown word")
+            )
+        )
+    )
+}
+
+#[gtest]
 fn named_file_outside_include_is_checked() -> Result<()> {
     let dir = folder("named", CONFIG)?;
     let file = dir.join("text.txt");

@@ -41,10 +41,11 @@ fn run(request: InitRequest, rules: &Rules) -> AppError<()> {
         stdin_filename: None,
     };
     let paths = walk(input, &config)?;
+    let bom = config.rules.files.byte_order_mark;
     let lint = build(config)?;
     let mut tally = Tally::new(&lint.words);
     for path in paths {
-        lint.tally(&FileRepo::read(path)?.text, &mut tally);
+        lint.tally(&FileRepo::read_text(path, bom)?.text, &mut tally);
     }
     let drop = tally.matching(
         &PruneFilter::default(),
