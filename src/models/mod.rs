@@ -4,13 +4,13 @@ mod requests;
 mod settings;
 mod structs;
 
-pub use enums::{Command, Format, Lexeme, Render, SpanKind};
+pub use enums::{Command, Format, Lexeme, Portability, Render, SpanKind};
 pub use errors::AppError;
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};
 pub use settings::{
     Builtin, Config, FileRules, Files, Formulas, NameCase, NameRule, NameRules, NameScope, NameSet,
-    NameStyle, Names, Output, PruneRules, Readability, Rules, SyllableRules, Symbols, Syntax,
-    SyntaxRules, TextRules, Words,
+    NameStyle, Names, Output, PortableRules, PruneRules, Readability, Rules, SyllableRules,
+    Symbols, Syntax, SyntaxRules, TextRules, Words,
 };
 pub use structs::{
     Embed, GradeRules, Hit, Lexer, Paragraph, Region, Sentence, Sniff, Source, Span,

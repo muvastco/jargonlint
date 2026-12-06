@@ -1,6 +1,8 @@
 use core::fmt::Write as _;
+use std::ffi::OsStr;
 use std::fs;
 use std::io::Write as _;
+use std::os::unix::ffi::OsStrExt as _;
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
@@ -822,4 +824,14 @@ fn names_stay_off_without_include() -> Result<()> {
     let dir = folder("names_off", CONFIG)?;
     fs::write(dir.join("userCard.md"), "word\n").or_fail()?;
     verify_that!(named(&dir)?, eq(""))
+}
+
+#[gtest]
+fn names_that_are_not_utf8_get_a_hit() -> Result<()> {
+    let dir = folder("names_bytes", NAMES)?;
+    fs::write(dir.join(OsStr::from_bytes(b"bad\xff.md")), "word\n").or_fail()?;
+    verify_that!(
+        named(&dir)?.lines().map(Str::from).collect::<Vec<_>>(),
+        elements_are![ends_with(": name is not UTF-8")]
+    )
 }

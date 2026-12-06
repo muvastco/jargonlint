@@ -1,6 +1,7 @@
 use garde::Validate;
 
 use crate::infra::formulas_check::FormulasCheck;
+use crate::infra::name_rules_check::NameRulesCheck;
 use crate::infra::prune_check::PruneCheck;
 use crate::infra::syllables_check::SyllablesCheck;
 use crate::infra::syntax_check::SyntaxCheck;
@@ -11,6 +12,8 @@ use crate::models::Rules;
 pub(crate) struct RulesCheck {
     #[garde(dive)]
     formulas: FormulasCheck,
+    #[garde(dive)]
+    names: NameRulesCheck,
     #[garde(dive)]
     prune: PruneCheck,
     #[garde(range(min = 1.0_f64))]
@@ -27,6 +30,7 @@ impl RulesCheck {
     pub(crate) fn new(rules: &Rules) -> Self {
         Self {
             formulas: FormulasCheck::new(&rules.formulas),
+            names: NameRulesCheck::new(&rules.names),
             prune: PruneCheck::new(&rules.prune),
             rounding_scale: rules.rounding_scale.0,
             syllables: SyllablesCheck::new(&rules.syllables),

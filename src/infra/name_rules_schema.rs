@@ -6,6 +6,7 @@ use crate::infra::name_case_schema::NameCaseSchema;
 use crate::infra::name_set_schema::NameSetSchema;
 use crate::infra::name_style_schema::NameStyleSchema;
 use crate::infra::pattern_schema::PatternSchema;
+use crate::infra::portable_rules_schema::PortableRulesSchema;
 use crate::models::{NameRules, Str};
 
 #[derive(Deserialize)]
@@ -14,6 +15,7 @@ pub(crate) struct NameRulesSchema {
     cases: HashMap<Box<str>, NameCaseSchema>,
     dot: Box<str>,
     either: Box<str>,
+    portable: PortableRulesSchema,
     presets: HashMap<Box<str>, NameSetSchema>,
     probe: Vec<Box<str>>,
     slash: Box<str>,
@@ -31,6 +33,7 @@ impl NameRulesSchema {
                 .collect(),
             dot: Str::from(self.dot),
             either: Str::from(self.either),
+            portable: self.portable.into_portable_rules(),
             presets: self
                 .presets
                 .into_iter()

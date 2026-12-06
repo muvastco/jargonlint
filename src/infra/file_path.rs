@@ -75,10 +75,13 @@ impl FilePath {
     }
 
     pub fn parts(&self, root: &Self) -> Option<Vec<Str>> {
-        let full = path::absolute(&self.0).ok()?;
-        let base = path::absolute(&root.0).ok()?;
-        full.strip_prefix(&base)
-            .map_or(self.0.as_path(), |inside| inside)
+        let inside = path::absolute(&self.0)
+            .ok()
+            .zip(path::absolute(&root.0).ok())
+            .and_then(|(full, base)| full.strip_prefix(base).map(Path::to_path_buf).ok());
+        inside
+            .as_deref()
+            .map_or_else(|| self.0.as_path(), |inside| inside)
             .components()
             .filter_map(|part| match part {
                 Component::Normal(part) => Some(part.to_str().map(Str::from)),

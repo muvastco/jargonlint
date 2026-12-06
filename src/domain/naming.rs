@@ -1,11 +1,12 @@
 use crate::domain::Casing;
 use crate::models::{
     AppError, FilePath, FileRules, NameFault, NameRule, NameRules, NameScope, NameSet, Names,
-    Problem, Str, StrBuf, Traversal,
+    Portability, Problem, Str, StrBuf, Traversal,
 };
 
 #[derive(Debug)]
 pub struct Naming<'config> {
+    checks: &'config [Portability],
     root: FilePath,
     rules: &'config NameRules,
     scopes: Vec<(Vec<&'config str>, &'config NameScope, Traversal)>,
@@ -36,9 +37,14 @@ impl<'config> Naming<'config> {
     }
 
     pub fn check(&self, path: &FilePath, folder: bool) -> Option<Problem<'static>> {
-        let parts = path.parts(&self.root)?;
+        let Some(parts) = path.parts(&self.root) else {
+            return Some(Self::problem(NameFault::Utf8, None));
+        };
         let (last, parents) = parts.split_last()?;
         let name: &str = last;
+        if let Some(problem) = self.portable(&parts, name) {
+            return Some(problem);
+        }
         let chain: Vec<&(Vec<&str>, &NameScope, Traversal)> = self
             .scopes
             .iter()
@@ -73,12 +79,12 @@ impl<'config> Naming<'config> {
             match Self::pick(&chain, bare, lead)? {
                 Ok(picked) => picked,
                 Err(end) => {
-                    return Some(Problem::Name {
-                        fault: NameFault::Forbidden {
+                    return Some(Self::problem(
+                        NameFault::Forbidden {
                             end: Str::from(end),
                         },
-                        rename: None,
-                    });
+                        None,
+                    ));
                 }
             }
         };
@@ -121,12 +127,46 @@ impl<'config> Naming<'config> {
             }
             cases.push_str(&rule.case);
         }
-        Some(Problem::Name {
-            fault: NameFault::Case {
+        Some(Self::problem(
+            NameFault::Case {
                 cases: cases.take(),
             },
             rename,
-        })
+        ))
+    }
+
+    pub fn clashes(&self, found: &[(FilePath, bool)]) -> Vec<(usize, Problem<'static>)> {
+        if !self.checks.contains(&Portability::Clash) {
+            return Vec::new();
+        }
+        let mut keyed: Vec<(Vec<Str>, Str, Str, usize)> = found
+            .iter()
+            .enumerate()
+            .filter_map(|(index, (path, _folder))| {
+                let mut parts = path.parts(&self.root)?;
+                let name = parts.pop()?;
+                Some((parts, Str::folded(&name), name, index))
+            })
+            .collect();
+        keyed.sort();
+        let mut clashes = Vec::new();
+        for group in keyed.chunk_by(|left, right| left.0 == right.0 && left.1 == right.1) {
+            for (place, (_parts, _folded, _name, index)) in group.iter().enumerate() {
+                let other = if place == usize::MIN {
+                    group.get(usize::from(true))
+                } else {
+                    group.first()
+                };
+                if let Some((_other_parts, _other_folded, other, _other_path)) = other {
+                    let fault = NameFault::Clash {
+                        other: Str::from(other.as_ref()),
+                    };
+                    clashes.push((*index, Self::problem(fault, None)));
+                }
+            }
+        }
+        clashes.sort();
+        clashes
     }
 
     fn hint(&self, rules: &[NameRule], inner: &str) -> Option<Str> {
@@ -161,12 +201,53 @@ impl<'config> Naming<'config> {
         })
     }
 
+    fn length(&self, parts: &[Str], name: &str) -> Option<NameFault> {
+        let rules = &self.rules.portable;
+        if name.len() > rules.max_name_bytes {
+            return Some(NameFault::Long {
+                bytes: name.len(),
+                limit: rules.max_name_bytes,
+            });
+        }
+        let slash = self.rules.slash.len();
+        let bytes = parts.iter().map(|part| part.len() + slash).sum::<usize>() - slash;
+        let parent = bytes.saturating_sub(name.len() + slash);
+        (bytes > rules.max_path_bytes && parent <= rules.max_path_bytes).then_some(
+            NameFault::LongPath {
+                bytes,
+                limit: rules.max_path_bytes,
+            },
+        )
+    }
+
+    fn mixed(&self, name: &str) -> Option<NameFault> {
+        let scripts = &self.rules.portable.scripts;
+        self.rules.word.find_iter(name).find_map(|(_start, word)| {
+            let letters: Vec<&str> = word
+                .char_indices()
+                .filter(|&(_at, ch)| ch.is_alphabetic())
+                .filter_map(|(at, ch)| word.get(at..at + ch.len_utf8()))
+                .collect();
+            let touched = scripts
+                .iter()
+                .filter(|script| letters.iter().any(|letter| script.is_match(letter)))
+                .count();
+            let covered = scripts
+                .iter()
+                .any(|script| letters.iter().all(|letter| script.is_match(letter)));
+            (touched > usize::from(true) && !covered).then(|| NameFault::Scripts {
+                word: Str::from(word),
+            })
+        })
+    }
+
     pub fn new(
         names: &'config Names,
         rules: &'config NameRules,
         files: &FileRules,
     ) -> AppError<Self> {
         let mut naming = Self {
+            checks: &names.portable,
             root: FilePath::from(files.root.as_ref()),
             rules,
             scopes: Vec::new(),
@@ -209,5 +290,52 @@ impl<'config> Naming<'config> {
             }
         }
         None
+    }
+
+    fn portable(&self, parts: &[Str], name: &str) -> Option<Problem<'static>> {
+        let rules = &self.rules.portable;
+        for check in self.checks {
+            let fault = match check {
+                Portability::Chars => {
+                    rules
+                        .chars
+                        .find_iter(name)
+                        .next()
+                        .map(|(_at, part)| NameFault::Chars {
+                            part: Str::from(part),
+                        })
+                }
+                Portability::Clash => None,
+                Portability::Length => self.length(parts, name),
+                Portability::Nfc => {
+                    if let Some(nfc) = Str::nfc(name) {
+                        return Some(Self::problem(NameFault::Nfc, Some(nfc)));
+                    }
+                    None
+                }
+                Portability::Reserved => self.reserved(name),
+                Portability::Scripts => self.mixed(name),
+            };
+            if let Some(fault) = fault {
+                return Some(Self::problem(fault, None));
+            }
+        }
+        None
+    }
+
+    const fn problem(fault: NameFault, rename: Option<Str>) -> Problem<'static> {
+        Problem::Name { fault, rename }
+    }
+
+    fn reserved(&self, name: &str) -> Option<NameFault> {
+        let stem = name.split(self.rules.dot.as_ref()).next()?;
+        let lower = Str::lowercase(stem);
+        self.rules
+            .portable
+            .reserved
+            .contains(&lower)
+            .then(|| NameFault::Reserved {
+                stem: Str::from(stem),
+            })
     }
 }

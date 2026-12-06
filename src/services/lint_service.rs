@@ -4,7 +4,7 @@ use crate::infra::{
 };
 use crate::models::{
     AppError, Builtin, Config, FileHits, FilePath, FileRules, Format, GradeRules, Hit, Input,
-    Lexer, LintRequest, Overrides, Str, Traversal,
+    Lexer, LintRequest, Overrides, Problem, Str, Traversal,
 };
 use crate::repos::{ConsoleRepo, FileRepo, ParserRepo, SettingsRepo, SyllableRepo};
 use crate::services::ParseService;
@@ -185,21 +185,29 @@ fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHits<'static>>
     let naming = Naming::new(names, &config.rules.names, file_rules)?;
     let exclude = Traversal::new(file_rules, &[], &names.exclude)?;
     let include = Traversal::new(file_rules, &names.include, &[])?;
+    let found = FileRepo::names(exclude, &include, file_rules, &config.files, roots)?;
+    let mut clashes = naming.clashes(&found).into_iter().peekable();
     let text = &config.rules.text;
-    Ok(
-        FileRepo::names(exclude, &include, file_rules, &config.files, roots)?
+    let mut files = Vec::new();
+    for (index, (path, folder)) in found.into_iter().enumerate() {
+        let mut problems: Vec<Problem<'static>> = naming.check(&path, folder).into_iter().collect();
+        while let Some((_at, problem)) = clashes.next_if(|(at, _problem)| *at == index) {
+            problems.push(problem);
+        }
+        if problems.is_empty() {
+            continue;
+        }
+        let hits = problems
             .into_iter()
-            .filter_map(|(path, folder)| {
-                let problem = naming.check(&path, folder)?;
-                let hit = Hit {
-                    line: text.first_line,
-                    col: text.first_col,
-                    problem,
-                };
-                Some(FileHits::new(path, vec![hit]))
+            .map(|problem| Hit {
+                line: text.first_line,
+                col: text.first_col,
+                problem,
             })
-            .collect(),
-    )
+            .collect();
+        files.push(FileHits::new(path, hits));
+    }
+    Ok(files)
 }
 
 fn report(

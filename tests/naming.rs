@@ -2,7 +2,7 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Casing, Config, Deserialization, FilePath, NameRule, NameRules, Pattern,
+    AppError, Casing, Config, Deserialization, FilePath, NameRule, NameRules, Naming, Pattern,
     SettingsRepo, Source, Str, StrBuf,
 };
 
@@ -41,6 +41,29 @@ fn layered(text: &str) -> AppError<Config> {
     )?;
     Casing::check_names(&config.rules.names, &config.names)?;
     Ok(config)
+}
+
+fn portable(names: &[&str]) -> Result<Vec<Str>> {
+    let config = layered("[names]\ninclude = [\"**\"]\n").or_fail()?;
+    let naming = Naming::new(&config.names, &config.rules.names, &config.rules.files).or_fail()?;
+    let found: Vec<(FilePath, bool)> = names
+        .iter()
+        .map(|name| (FilePath::from(*name), false))
+        .collect();
+    let mut out = Vec::new();
+    for (path, folder) in &found {
+        let mut line = StrBuf::new();
+        if let Some(problem) = naming.check(path, *folder) {
+            write!(line, "{problem}").or_fail()?;
+        }
+        out.push(line.take());
+    }
+    for (index, problem) in naming.clashes(&found) {
+        let mut line = StrBuf::new();
+        write!(line, "{index}: {problem}").or_fail()?;
+        out.push(line.take());
+    }
+    Ok(out)
 }
 
 fn render(case: &str, words: &[&str]) -> Result<Option<Str>> {
@@ -268,4 +291,127 @@ fn sigils_unwrap_the_name_inside() -> Result<()> {
     verify_that!(inner(sigils, "_form"), some(eq("form")))?;
     verify_that!(inner(sigils, "(marketing)"), none())?;
     verify_that!(inner(sigils, "home"), some(eq("home")))
+}
+
+#[gtest]
+fn reserved_stems_fail_in_any_case_and_end() -> Result<()> {
+    verify_that!(
+        portable(&["aux.c", "Com1.tar.gz", "NUL", "auxiliary.c", "con-fig.md"])?,
+        elements_are![
+            eq("\"aux\" is a reserved name on Windows"),
+            eq("\"Com1\" is a reserved name on Windows"),
+            eq("\"NUL\" is a reserved name on Windows"),
+            eq(""),
+            eq(""),
+        ]
+    )
+}
+
+#[gtest]
+fn unsafe_chars_fail() -> Result<()> {
+    verify_that!(
+        portable(&[
+            "a<b.md",
+            "trail.",
+            "-flag.md",
+            "zero\u{200b}width.md",
+            "evil\u{202e}txt.exe",
+            "tab\there.md",
+        ])?,
+        elements_are![
+            eq("name has \"<\", which breaks on some systems"),
+            eq("name has \".\", which breaks on some systems"),
+            eq("name has \"-\", which breaks on some systems"),
+            eq("name has \"\\u{200b}\", which breaks on some systems"),
+            eq("name has \"\\u{202e}\", which breaks on some systems"),
+            eq("name has \"\\t\", which breaks on some systems"),
+        ]
+    )
+}
+
+#[gtest]
+fn long_names_and_paths_fail_once() -> Result<()> {
+    let mut long = StrBuf::new();
+    let mut folder = StrBuf::new();
+    for _ in 0..200_usize {
+        long.push('a');
+        folder.push('b');
+    }
+    for _ in 0..56_usize {
+        long.push('a');
+    }
+    let long = long.take();
+    let folder = folder.take();
+    let mut deep = StrBuf::new();
+    write!(deep, "{folder}/{folder}.md").or_fail()?;
+    let mut deeper = StrBuf::new();
+    write!(deeper, "{folder}/{folder}/home.md").or_fail()?;
+    verify_that!(
+        portable(&[&long, &deep.take(), &deeper.take()])?,
+        elements_are![
+            eq("name is 256 bytes, over the limit of 255"),
+            eq("path is 404 bytes, over the limit of 260"),
+            eq(""),
+        ]
+    )
+}
+
+#[gtest]
+fn nfd_names_get_their_nfc_form() -> Result<()> {
+    verify_that!(
+        portable(&["cafe\u{301}.md", "caf\u{e9}.md"])?,
+        elements_are![
+            eq("name is not in NFC form (rename to \"caf\u{e9}.md\")"),
+            eq(""),
+            eq("0: name clashes with \"caf\u{e9}.md\" on macOS or Windows"),
+            eq("1: name clashes with \"cafe\u{301}.md\" on macOS or Windows"),
+        ]
+    )
+}
+
+#[gtest]
+fn words_must_keep_to_one_script() -> Result<()> {
+    verify_that!(
+        portable(&[
+            "p\u{430}ckage.json",
+            "\u{6771}\u{4eac}\u{30bf}\u{30ef}\u{30fc}.md",
+            "\u{c11c}\u{c6b8}.md",
+            "\u{43c}\u{435}\u{43d}\u{44e}-menu.md",
+        ])?,
+        elements_are![
+            eq("word \"p\u{430}ckage\" mixes scripts"),
+            eq(""),
+            eq(""),
+            eq(""),
+        ]
+    )
+}
+
+#[gtest]
+fn names_that_differ_only_in_case_clash() -> Result<()> {
+    verify_that!(
+        portable(&["Foo.md", "foo.md", "bar.md", "STRASSE.md", "stra\u{df}e.md"])?,
+        elements_are![
+            eq(""),
+            eq(""),
+            eq(""),
+            eq(""),
+            eq(""),
+            eq("0: name clashes with \"foo.md\" on macOS or Windows"),
+            eq("1: name clashes with \"Foo.md\" on macOS or Windows"),
+            eq("3: name clashes with \"stra\u{df}e.md\" on macOS or Windows"),
+            eq("4: name clashes with \"STRASSE.md\" on macOS or Windows"),
+        ]
+    )
+}
+
+#[gtest]
+fn portable_checks_turn_off() -> Result<()> {
+    let config = layered("[names]\ninclude = [\"**\"]\nportable = [\"clash\"]\n").or_fail()?;
+    let naming = Naming::new(&config.names, &config.rules.names, &config.rules.files).or_fail()?;
+    verify_that!(naming.check(&FilePath::from("aux.c"), false), none())?;
+    verify_that!(
+        failure("[names]\nportable = [\"nope\"]\n")?,
+        some(eq("cannot parse jargonlint.toml"))
+    )
 }

@@ -291,6 +291,18 @@ fn checked(lint: &Lint, lexers: &Memo<Lexer>, text: &str) -> Result<Vec<(usize, 
         .collect())
 }
 
+fn clash_lines(naming: &Naming<'_>, found: &[(FilePath, bool)]) -> Result<Vec<Str>> {
+    let mut lines = Vec::new();
+    for (index, problem) in naming.clashes(found) {
+        let (path, _folder) = found.get(index).or_fail()?;
+        let mut line = StrBuf::new();
+        write!(line, "{path} {problem}").or_fail()?;
+        lines.push(line.take());
+    }
+    lines.sort();
+    Ok(lines)
+}
+
 fn coded() -> Result<Vec<(Str, Str, Str)>> {
     let rules = SettingsRepo::rules().or_fail()?;
     Ok(fixtures()?
@@ -869,6 +881,23 @@ fn name_error(error: &RunError) -> bool {
         )
 }
 
+fn name_fields() -> Vec<Field> {
+    vec![
+        (
+            "rules.names.portable.max_name_bytes",
+            (1..500_i64).prop_map(Value::Integer).boxed(),
+            Just(Value::Integer(0)).boxed(),
+            |config| int(config.rules.names.portable.max_name_bytes),
+        ),
+        (
+            "rules.names.portable.max_path_bytes",
+            (1..5000_i64).prop_map(Value::Integer).boxed(),
+            Just(Value::Integer(0)).boxed(),
+            |config| int(config.rules.names.portable.max_path_bytes),
+        ),
+    ]
+}
+
 fn name_words() -> BoxedStrategy<Vec<Str>> {
     let heads = select(NAME_HEADS.as_slice());
     let seconds = select(NAME_HEADS.as_slice());
@@ -1009,6 +1038,9 @@ fn split_at(before: char, ch: char, next: Option<char>) -> bool {
 fn spoil() -> BoxedStrategy<Spoil> {
     prop_oneof![
         Just(("wrods", Value::Array(Vec::new()))),
+        Just(("names.portable", Value::Array(vec![Value::from("nope")]))),
+        Just(("rules.names.portable.chars", Value::from("("))),
+        Just(("rules.names.word", Value::from("("))),
         Just(("readability.formulas_over_grade", Value::from("3"))),
         Just(("output.cut_quotes_longer_than", Value::Table(Table::new()))),
         (
@@ -1055,6 +1087,7 @@ fn tricky_char() -> BoxedStrategy<char> {
 fn user_config() -> BoxedStrategy<(Vec<Pick>, Option<Spoil>)> {
     let picks: Vec<BoxedStrategy<Option<Pick>>> = fields()
         .into_iter()
+        .chain(name_fields())
         .map(|(path, good, bad, _)| {
             prop_oneof![
                 Just(None),
@@ -1478,7 +1511,7 @@ fn config_never_panics_and_fails_only_as_config_or_invalid() -> Result<()> {
 
 #[gtest]
 fn config_values_are_kept_or_named() -> Result<()> {
-    let fields = fields();
+    let fields: Vec<Field> = fields().into_iter().chain(name_fields()).collect();
     TestRunner::new(few())
         .run(&user_config(), |(set, _)| {
             let mut bad: Vec<&str> = set
@@ -1663,7 +1696,11 @@ fn every_rename_passes_the_check() -> Result<()> {
         .iter()
         .map(|(name, _case)| {
             let mut text = StrBuf::new();
-            write!(text, "[names]\ninclude = [\"**\"]\nfiles = \"{name}\"\n").or_fail()?;
+            write!(
+                text,
+                "[names]\ninclude = [\"**\"]\nportable = []\nfiles = \"{name}\"\n"
+            )
+            .or_fail()?;
             layered(&text.take()).or_fail()
         })
         .collect::<Result<_>>()?;
@@ -1706,7 +1743,7 @@ fn every_rename_passes_the_check() -> Result<()> {
 
 #[gtest]
 fn any_name_checks_without_panic_and_renames_pass() -> Result<()> {
-    let loaded = layered("[names]\ninclude = [\"**\"]\nfiles = \"kebab\"\nfolders = \"pascal_acronyms\"\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] }, \"spec.ts\" = \"camel\" }\nsigils = ['_(.+)', '\\[(.+)\\]']\n").or_fail()?;
+    let loaded = layered("[names]\ninclude = [\"**\"]\nportable = []\nfiles = \"kebab\"\nfolders = \"pascal_acronyms\"\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] }, \"spec.ts\" = \"camel\" }\nsigils = ['_(.+)', '\\[(.+)\\]']\n").or_fail()?;
     let naming = Naming::new(&loaded.names, &loaded.rules.names, &loaded.rules.files).or_fail()?;
     let name = vec(select(NAME_CHARS.as_slice()), 1..16_usize).prop_map(|chars| {
         let mut name = StrBuf::new();
@@ -1732,7 +1769,7 @@ fn any_name_checks_without_panic_and_renames_pass() -> Result<()> {
 fn the_longest_end_picks_the_rule() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?.names;
     let loaded = layered(
-        "[names]\ninclude = [\"**\"]\nends = { \"spec.ts\" = \"camel\", ts = \"kebab\" }\n",
+        "[names]\ninclude = [\"**\"]\nportable = []\nends = { \"spec.ts\" = \"camel\", ts = \"kebab\" }\n",
     )
     .or_fail()?;
     let naming = Naming::new(&loaded.names, &loaded.rules.names, &loaded.rules.files).or_fail()?;
@@ -1764,7 +1801,7 @@ fn the_longest_end_picks_the_rule() -> Result<()> {
 #[gtest]
 fn user_rules_and_deeper_paths_win() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?.names;
-    let loaded = layered("[rules.names.presets.home]\nfiles = \"kebab\"\n[rules.names.presets.home.paths.src]\nfiles = \"kebab\"\n[names]\ninclude = [\"**\"]\npresets = [\"home\"]\nfiles = \"snake\"\n[names.paths.\"src/deep\"]\nfiles = \"camel\"\n").or_fail()?;
+    let loaded = layered("[rules.names.presets.home]\nfiles = \"kebab\"\n[rules.names.presets.home.paths.src]\nfiles = \"kebab\"\n[names]\ninclude = [\"**\"]\nportable = []\npresets = [\"home\"]\nfiles = \"snake\"\n[names.paths.\"src/deep\"]\nfiles = \"camel\"\n").or_fail()?;
     let naming = Naming::new(&loaded.names, &loaded.rules.names, &loaded.rules.files).or_fail()?;
     let words = name_words().prop_filter("two words", |words| words.len() > 1_usize);
     TestRunner::new(config())
@@ -1786,6 +1823,67 @@ fn user_rules_and_deeper_paths_win() -> Result<()> {
                 let passed = name_check(&naming, &file, false).0;
                 verify_that!((&file, passed), eq((&file, passes)))?;
             }
+            Ok(())
+        })
+        .or_fail()
+}
+
+#[gtest]
+fn clashes_do_not_depend_on_name_order() -> Result<()> {
+    let loaded = layered("[names]\ninclude = [\"**\"]\n").or_fail()?;
+    let naming = Naming::new(&loaded.names, &loaded.rules.names, &loaded.rules.files).or_fail()?;
+    let name = vec(select(NAME_CHARS.as_slice()), 1..4_usize).prop_map(|chars| {
+        let mut name = StrBuf::new();
+        for ch in chars {
+            name.push(ch);
+        }
+        name.take()
+    });
+    let input = (vec(name, 0..12_usize), any::<usize>());
+    TestRunner::new(config())
+        .run(&input, |(names, turn)| {
+            let mut found: Vec<(FilePath, bool)> = names
+                .iter()
+                .map(|text| (FilePath::from(text.as_ref()), false))
+                .collect();
+            let first = clash_lines(&naming, &found)?;
+            found.reverse();
+            if let Some(at) = turn.checked_rem(found.len()) {
+                found.rotate_left(at);
+            }
+            verify_that!(clash_lines(&naming, &found)?, eq(&first))?;
+            Ok(())
+        })
+        .or_fail()
+}
+
+#[gtest]
+fn every_reserved_stem_fails_in_any_case_and_end() -> Result<()> {
+    let loaded = layered("[names]\ninclude = [\"**\"]\n").or_fail()?;
+    let naming = Naming::new(&loaded.names, &loaded.rules.names, &loaded.rules.files).or_fail()?;
+    let stems: Vec<Str> = loaded
+        .rules
+        .names
+        .portable
+        .reserved
+        .iter()
+        .map(|stem| Str::from(stem.as_ref()))
+        .collect();
+    let input = (
+        select(stems),
+        vec(any::<bool>(), 4_usize),
+        select(vec!["", ".c", ".tar.gz", ".md", "."]),
+    );
+    TestRunner::new(config())
+        .run(&input, |(stem, upper, end)| {
+            let mut name = StrBuf::new();
+            for (ch, up) in stem.chars().zip(upper.iter().cycle()) {
+                name.push(if *up { ch.to_ascii_uppercase() } else { ch });
+            }
+            name.push_str(end);
+            let name = name.take();
+            let (passed, _rename) = name_check(&naming, &name, false);
+            verify_that!((&name, passed), eq((&name, false)))?;
             Ok(())
         })
         .or_fail()
