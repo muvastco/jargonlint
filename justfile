@@ -63,7 +63,7 @@ architecture:
 
 # Property tests with many cases
 fuzz cases="20000":
-    PROPTEST_CASES={{cases}} cargo test --locked --release --test properties
+    PROPTEST_CASES={{cases}} cargo test --locked --profile ci --test properties
 
 # Write the spec snapshot of each fixture to tests/fixtures/spec
 spec:

@@ -9,7 +9,7 @@ name: rerun
 
 on:
   workflow_run:
-    workflows: [CI, release-plz]
+    workflows: [CI, Commits, release-plz]
     types: [completed]
     branches: [main]
 
