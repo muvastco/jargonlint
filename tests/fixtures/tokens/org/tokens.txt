@@ -1,0 +1,14 @@
+Text	Zork notes
+Comment	# zork comment
+Text	Zork heading
+Identifier	tag
+Text	The zork text has =zork_code= and a [[https://zork.example][zork link]].
+Inline	=zork_code=
+Inline	[[https://zork.example][
+Inline	]]
+Keyword	#+begin_src python\n# zork comment\nzork = \"zork text\"\n#+end_src
+python	# zork comment\nzork = \"zork text\"\n
+Text	| zork | cell |
+Keyword	|
+Keyword	|
+Keyword	|

@@ -1,0 +1,24 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.muse"
+words = """
+1 title none
+1 Zork text
+1 notes text
+2 zork comment
+2 comment comment
+3 Zork text
+3 heading text
+4 The text
+4 zork text
+4 text text
+4 has text
+4 zork none
+4 code none
+4 in text
+4 it text
+5 example none
+6 code none
+7 example none
+"""

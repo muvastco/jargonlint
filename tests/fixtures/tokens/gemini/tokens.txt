@@ -1,0 +1,5 @@
+Text	Zork heading
+Text	The zork text is prose.
+Text	Zork link
+Keyword	```python\n# zork comment\n```
+python	# zork comment\n

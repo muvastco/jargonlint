@@ -1,0 +1,8 @@
+<!-- zork comment -->
+== Zork heading ==
+The zork text has a [[Zork page|zork link]] and '''bold zork'''.
+{{Zork template|arg=1}}
+* zork item
+<syntaxhighlight lang="python">
+# zork comment
+</syntaxhighlight>

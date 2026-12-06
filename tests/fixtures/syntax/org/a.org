@@ -1,0 +1,9 @@
+#+TITLE: Zork notes
+# zork comment
+* TODO Zork heading :tag:
+The zork text has =zork_code= and a [[https://zork.example][zork link]].
+#+begin_src python
+# zork comment
+zork = "zork text"
+#+end_src
+| zork | cell |

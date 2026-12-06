@@ -1,0 +1,8 @@
+Text	\\input texinfo
+Comment	@c zork comment
+Keyword	@setfilename zork.info
+Text	Zork Chapter
+Text	The zork text has @code{zork_code} in it.
+Inline	@code{zork_code}
+Keyword	@example\nzork_code --flag\n@end example
+Keyword	@bye

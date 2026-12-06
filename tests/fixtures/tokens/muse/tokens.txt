@@ -1,0 +1,6 @@
+Text	Zork notes
+Comment	; zork comment
+Text	Zork heading
+Text	The zork text has =zork_code= in it.
+Inline	=zork_code=
+Keyword	<example>\nzork_code\n</example>

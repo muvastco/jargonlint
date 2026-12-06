@@ -1,0 +1,9 @@
+\input texinfo
+@c zork comment
+@setfilename a.info
+@chapter Zork Chapter
+The zork text has @code{zork_code} in it.
+@example
+code --flag
+@end example
+@bye

@@ -34,6 +34,7 @@ Each parser and its file ends.
 | `coffeescript` | `_coffee cake cakefile cjsx coffee cson em emberscript iced` |
 | `commonlisp` | `asd ccl cl clar clisp commonlisp dune dune-project dune-workspace fp-lib-table kicad_mod kicad_pcb kicad_wks l lfe lisp lsp newlisp nl ny pddl picolisp pil podsl sbcl sch sexp smt smt2 z3` |
 | `cpp` | `angelscript as asy c++ c3 cc cl cp cpp cppm cu cuh cxx h h++ hc hexpat hh hip hpp hxx i inl ino ipp ispc ixx metal mq4 mq5 mqh nss nut opencl re swg swig tcc tpp txx upc xc xpm` |
+| `creole` | `creole` |
 | `css` | `css` |
 | `cue` | `cue` |
 | `cypher` | `cyp cypher` |
@@ -54,6 +55,7 @@ Each parser and its file ends.
 | `fortran-fixed` | `f f77 for fpp` |
 | `fsharp` | `fs fsi fsscript fsx` |
 | `gcode` | `cnc gco gcode` |
+| `gemini` | `gmi` |
 | `gettext` | `po pot` |
 | `gherkin` | `feature story` |
 | `gitattributes` | `.agignore .aiexclude .aiignore .atomignore .babelignore .bzrignore .ckignore .clang-format-ignore .coffeelintignore .cursorignore .cvsignore .dockerignore .easignore .eleventyignore .elpaignore .eslint-ignore .eslintignore .gitattributes .gitignore .ignore .markdownlintignore .nodemonignore .npmignore .nxignore .prettierignore .rgignore .stow-local-ignore .stylelintignore .vercelignore .vscodeignore gitattributes gitignore gitignore-global gitignore_global` |
@@ -97,6 +99,7 @@ Each parser and its file ends.
 | `mermaid` | `mermaid mmd` |
 | `meson` | `meson meson.build meson.options meson_options.txt` |
 | `mlir` | `mlir` |
+| `muse` | `muse` |
 | `nginx` | `nginx nginx.conf nginxconf vhost` |
 | `nim` | `nim nimble nimrod nims` |
 | `ninja` | `ninja` |
@@ -106,6 +109,7 @@ Each parser and its file ends.
 | `objc` | `h m mm objc objective-c xi xm` |
 | `ocaml` | `dats eliom eliomi fun hats ml ml4 mli mligo mll mly ocaml ocamlrun ocamlscript sats sig sml` |
 | `odin` | `odin` |
+| `org` | `org` |
 | `pascal` | `al alg cp cps dfm dpr instantfpc ligo lpr mod pas pascal pp` |
 | `perl` | `.latexmkrc 6pl 6pm ack al cpanfile cperl latexmkrc makefile.pl nqp p6 p6l p6m perl perl6 ph pl pl6 plx pm pm6 pod pod6 psgi raku rakudo rakumod rexfile` |
 | `php` | `.php .php_cs .php_cs.dist aw ctp hack hhi inc phakefile php php3 php4 php5 phps phpt phtml zep` |
@@ -120,6 +124,7 @@ Each parser and its file ends.
 | `python` | `.gclient arr deps eb gd gyp gypi lmi lobster mojo numpy numpyw numsc opy pxd pxi py py3 pyde pyi pyp pypy pypy3 pyt python python2 python3 pyw pyx rpy sage sagews sconscript sconstruct smk snakefile tac uv vpy vy wscript wsgi xpy xsh` |
 | `query` | `query scm` |
 | `r` | `.rapp.history .rhistory .rprofile expr-dist r rd rhistory rlang rprofile rscript rsx` |
+| `rdoc` | `rdoc` |
 | `regex` | `regex regexp` |
 | `rego` | `opa rego` |
 | `rescript` | `re rei religo res rescript resi` |
@@ -147,6 +152,8 @@ Each parser and its file ends.
 | `swift` | `cdc cj mo swift` |
 | `tcl` | `adp glf itcl owh sdc starfield tcl tclsh tk tm wish xdc` |
 | `tex` | `aux bbx bib bibtex cbx cls dtx ins lbx ltx mkii mkiv mkvi rnw sty tex toc` |
+| `texinfo` | `texi texinfo txi` |
+| `textile` | `textile` |
 | `textproto` | `pbt pbtxt textpb textproto txtpb` |
 | `thrift` | `thrift` |
 | `tlaplus` | `tla tlaplus` |
@@ -161,6 +168,7 @@ Each parser and its file ends.
 | `vim` | `.exrc .gvimrc .nvimrc .vimrc _vimrc gvimrc nvimrc vba vim vim9 viml vimrc vimscript vmb` |
 | `vue` | `vue` |
 | `wat` | `wast wat` |
+| `wikitext` | `mediawiki wiki wikitext` |
 | `wit` | `wasm-interface wit` |
 | `x86asm` | `inc nasm x86 x86asm` |
 | `xml` | `.classpath .cproject .project adml admx ant ant.xml app.config axaml axml build.xml builds ccproj ccxml clixml cproject cscfg csdef csl csproj ct dae depproj dita ditamap ditaval dotsettings filters fsproj fxml glade gml gmx gpx grxml gst hzp icls iml ivy jelly jsproj kid kml launch mdpolicy meta4 mjml mod mojo mxml natvis ncl ndproj nproj nuget.config nuspec odd osm owl packages.config pkgproj plist pluginspec pom.xml proj props ps1xml psc1 pt pubxml qhelp rbxmx rdf resx rss sch scxml settings.stylecop sfproj shproj slnx srdf storyboard sttheme sublime-snippet svg sw targets tmcommand tml tmlanguage tmpreferences tmsnippet tmtheme ui urdf ux vbproj vcxproj vsixmanifest vssettings vstemplate vxml web.config web.debug.config web.release.config wixproj workflow wsb wsdl wsf wxi wxl wxs x3d xacro xaml xib xlf xliff xmi xml xmp xpl xproc xproj xsd xsl xslt xsp-config xspec xul zcml` |

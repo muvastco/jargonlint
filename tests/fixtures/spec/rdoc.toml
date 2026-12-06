@@ -1,0 +1,20 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.rdoc"
+words = """
+1 Zork text
+1 heading text
+2 The text
+2 zork text
+2 text text
+2 has text
+2 zork none
+2 code none
+2 in text
+2 it text
+4 code none
+4 flag none
+6 zork text
+6 item text
+"""

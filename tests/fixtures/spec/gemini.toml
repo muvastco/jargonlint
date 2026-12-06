@@ -1,0 +1,21 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.gmi"
+words = """
+1 Zork text
+1 heading text
+2 The text
+2 zork text
+2 text text
+2 is text
+2 prose text
+3 gemini none
+3 example none
+3 org none
+3 Zork text
+3 link text
+4 python none
+5 zork comment
+5 comment comment
+"""

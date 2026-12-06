@@ -1,0 +1,40 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.org"
+words = """
+1 TITLE none
+1 Zork text
+1 notes text
+2 zork comment
+2 comment comment
+3 TODO none
+3 Zork text
+3 heading text
+3 tag name
+4 The text
+4 zork text
+4 text text
+4 has text
+4 zork none
+4 code none
+4 and text
+4 a text
+4 https none
+4 zork none
+4 example none
+4 zork text
+4 link text
+5 begin none
+5 src none
+5 python none
+6 zork comment
+6 comment comment
+7 zork name
+7 zork quoted
+7 text quoted
+8 end none
+8 src none
+9 zork text
+9 cell text
+"""

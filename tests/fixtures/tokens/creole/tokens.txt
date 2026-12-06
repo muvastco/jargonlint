@@ -1,0 +1,9 @@
+Keyword	=
+Text	Zork heading
+Text	The zork text has **bold zork** and a [[Zork|zork link]].
+Inline	**
+Inline	**
+Inline	[[Zork|
+Inline	]]
+Keyword	{{{\nzork_code()\n}}}
+Text	zork item

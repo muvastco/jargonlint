@@ -1,0 +1,33 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.wiki"
+words = """
+1 zork comment
+1 comment comment
+2 Zork text
+2 heading text
+3 The text
+3 zork text
+3 text text
+3 has text
+3 a text
+3 Zork none
+3 page none
+3 zork text
+3 link text
+3 and text
+3 bold text
+3 zork text
+4 Zork none
+4 template none
+4 arg none
+5 zork text
+5 item text
+6 syntaxhighlight none
+6 lang none
+6 python none
+7 zork comment
+7 comment comment
+8 syntaxhighlight none
+"""
