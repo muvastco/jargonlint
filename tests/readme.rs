@@ -55,24 +55,23 @@ fn readme(text: &str, count: usize) -> Result<StrBuf> {
 }
 
 fn table(ends: &BTreeMap<&str, BTreeSet<Str>>) -> Result<StrBuf> {
+    let all: BTreeSet<&Str> = ends.values().flatten().collect();
     let mut out = StrBuf::new();
-    writeln!(
-        out,
-        "# File types\n\nEach parser and its file ends.\n\n| Parser | File ends |\n| --- | --- |"
-    )
-    .or_fail()?;
-    for (parser, found) in ends {
-        write!(out, "| `{parser}` |").or_fail()?;
-        let mut list = found.iter();
-        if let Some(first) = list.next() {
-            write!(out, " `{first}").or_fail()?;
-            for end in list {
-                write!(out, " {end}").or_fail()?;
+    write!(out, "# File types\n\nEach file end it can read.\n").or_fail()?;
+    let mut group = None;
+    for end in all {
+        let first = end.chars().next();
+        if first == group {
+            write!(out, " {end}").or_fail()?;
+        } else {
+            if group.is_some() {
+                writeln!(out, "`").or_fail()?;
             }
-            write!(out, "`").or_fail()?;
+            write!(out, "\n`{end}").or_fail()?;
+            group = first;
         }
-        writeln!(out, " |").or_fail()?;
     }
+    writeln!(out, "`").or_fail()?;
     Ok(out)
 }
 
@@ -85,6 +84,6 @@ fn readme_counts_the_parsers() -> Result<()> {
 }
 
 #[gtest]
-fn supported_file_types_lists_each_parser_and_its_file_ends() -> Result<()> {
+fn supported_file_types_lists_each_file_end() -> Result<()> {
     check(&path("SUPPORTED_FILE_TYPES.md"), &table(&ends()?)?)
 }

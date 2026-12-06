@@ -207,7 +207,7 @@ The negative words are in `rules.text.negative_words`. Set
 ### Code
 
 It has 185 parsers, from Ada to Zsh.
-[This list](SUPPORTED_FILE_TYPES.md) has each one and its file ends.
+[This list](SUPPORTED_FILE_TYPES.md) has each file end it can read.
 
 In code, it checks three parts:
 
@@ -240,8 +240,8 @@ Comment = "none"
 A token is `comment`, `name`, `string`, `text`, `inline` or `none`. Words in
 an `inline` token are not checked. The text on both ends is one sentence.
 
-Each parser starts from `[rules.syntax.parser]`, the keys they all share. Set
-a key there to change it for each parser.
+Each parser starts from the keys in `[rules.syntax.parser]`. A key you set
+in it is used by each parser.
 
 To add a parser, add a new table. Then map a file end to it in
 `[rules.syntax.files]`. Copy a table from `assets/defaults.toml` to start.
@@ -256,8 +256,8 @@ A broken parser you set ends the run with code `2`. The error names it.
 
 An end like `.h` can be in more than one language. For it, add a list to
 `[rules.syntax.sniff]`. Each item is `[regex, parser]`. It picks the first
-item found in the file. A third regex, `[regex, parser, not]`, skips the item
-when `not` is found too. If none is found, it uses `rules.syntax.files`.
+item found in the file. An item can add one more regex, `[regex, parser, not]`.
+It skips the item when `not` is found too. If none is found, it uses `rules.syntax.files`.
 
 ### Text patterns
 
