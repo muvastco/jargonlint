@@ -92,8 +92,9 @@ With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
   Words that end in `n't` count too.
 - `name is not kebab (rename to "a-b")`: a file or folder name does not fit
   its case in `[names]`. Rename it to the name given.
-- `word "table" does not fit the able rule`: a word in the name is not the
-  kind the rule wants.
+- `word "table" can be noun, which is not allowed here`: a word in the name
+  can be a kind of word that the rule or `names.word_kinds` leaves out. Pick
+  a word of a kind the rule wants.
 
 The lint checks words in code too. It checks the front matter too. Only the
 grade skips code.
@@ -212,6 +213,7 @@ In `jargonlint.toml`, you are most apt to need:
 | `syntax.check` | Parts of code to check for words: `comment`, `name`, `string`, `text` |
 | `syntax.grade` | Parts of code to grade: `comment`, `string`, `text` by default |
 | `names.files`, `names.folders`, `names.ends`, `names.presets` | The case of file and folder names |
+| `names.word_kinds` | The kinds each word in a name can be, as `noun` or `plural`; all by default |
 
 A flag is used first, then the key, then the default. See `jargonlint --help`
 for each flag.

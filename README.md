@@ -303,7 +303,8 @@ can pass.
 
 A rule can be a table too. `prefix` and `suffix` add a word at one end, so
 `{ case = "pascal", prefix = ["i"] }` wants `IReader.cs`. `first`, `last`
-and `each` test the words, as `verb`, `noun`, `plural` or `not_plural`:
+and `each` list the kinds a word can be, as `noun`, `verb`, `adjective`,
+`plural`, `able` or `adverb`:
 
 ```toml
 [names.paths."src/main/java/api"]
@@ -311,9 +312,18 @@ ends = { java = { case = "pascal", last = ["able"] } }
 ```
 
 This wants `Runnable.java` and `Parsable.java`, but not `Table.java`. The
-`able` tag cuts the end and checks that the base word is a verb. The words
-come from the 12dicts list. A word not on it passes, unless
-`names.known_words_only` is `true`.
+`able` kind cuts the end and checks that the base word is a verb. A word can
+be more than one kind, as `test` is a noun and a verb. Each kind of the word
+must be on the list. The kinds come from the 12dicts list. A word with no
+kind passes.
+
+`names.word_kinds` lists the kinds that each word in a name can be. All kinds
+are on at the start. To ban a kind, cut it from the list:
+
+```toml
+[names]
+word_kinds = ["able", "adjective", "adverb", "noun", "verb"]
+```
 
 A name fails if it can break a checkout:
 

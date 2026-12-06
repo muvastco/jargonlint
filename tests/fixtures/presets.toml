@@ -19,7 +19,7 @@ files = [
 ]
 folders = [
     ["server", ""],
-    ["handlers", "word \"handlers\" does not fit the not_plural rule"],
+    ["handlers", "word \"handlers\" can be plural"],
     ["http-server", "name is not flat"],
     ["cmd/my-tool", ""],
 ]
@@ -63,20 +63,20 @@ files = [
     ["build.rs", ""],
     ["tests/name_rules.rs", ""],
     ["src/NameRules.rs", "name is not snake"],
-    ["src/name_rules.rs", "word \"rules\" does not fit the not_plural rule"],
+    ["src/name_rules.rs", "word \"rules\" can be plural"],
 ]
 folders = [
     ["my-crate", ""],
     ["src/my_module", ""],
     ["src/my-module", "name is not snake"],
-    ["src/services", "word \"services\" does not fit the not_plural rule"],
+    ["src/services", "word \"services\" can be plural"],
 ]
 
 [shell]
 files = [
     ["build-docs.sh", ""],
     ["deploy.bash", ""],
-    ["happy-path.sh", "word \"happy\" does not fit the verb rule"],
+    ["happy-path.sh", ""],
     ["build_docs.sh", "name is not kebab"],
 ]
 folders = []
@@ -145,9 +145,9 @@ files = [
     ["_form.html.erb", ""],
     ["app/controllers/users_controller.rb", ""],
     ["app/controllers/application_controller.rb", ""],
-    ["app/controllers/user_controller.rb", "word \"user\" does not fit the plural rule"],
+    ["app/controllers/user_controller.rb", "word \"user\" can be noun"],
     ["app/models/user.rb", ""],
-    ["app/models/users.rb", "word \"users\" does not fit the singular rule"],
+    ["app/models/users.rb", "word \"users\" can be plural"],
     ["UserStore.rb", "name is not snake"],
 ]
 folders = [

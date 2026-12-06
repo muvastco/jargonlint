@@ -22,9 +22,9 @@ impl NameRuleTableSchema {
     pub(crate) fn into_name_rule(self) -> NameRule {
         NameRule {
             case: Str::from(self.case),
-            each: Self::tags(&self.each),
-            first: Self::tags(&self.first),
-            last: Self::tags(&self.last),
+            each: Self::kinds(&self.each),
+            first: Self::kinds(&self.first),
+            last: Self::kinds(&self.last),
             prefix: self
                 .prefix
                 .iter()
@@ -38,7 +38,7 @@ impl NameRuleTableSchema {
         }
     }
 
-    fn tags(tags: &[Box<str>]) -> Vec<Str> {
-        tags.iter().map(|tag| Str::lowercase(tag)).collect()
+    fn kinds(kinds: &[Box<str>]) -> Vec<Str> {
+        kinds.iter().map(|kind| Str::lowercase(kind)).collect()
     }
 }

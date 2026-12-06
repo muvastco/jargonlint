@@ -4,8 +4,8 @@ use crate::model::{NameSet, Portability, Str};
 pub struct NameConfig {
     pub exclude: Vec<Str>,
     pub include: Vec<Str>,
-    pub known_words_only: bool,
     pub portable: Vec<Portability>,
     pub presets: Vec<Str>,
     pub set: NameSet,
+    pub word_kinds: Vec<Str>,
 }

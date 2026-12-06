@@ -63,13 +63,13 @@ fn layered(text: &str) -> AppError<Config> {
     Ok(config)
 }
 
-fn misfit(word: &str, tag: &str) -> Str {
+fn misfit(word: &str, kind: &str) -> Str {
     let mut line = StrBuf::new();
     line.push_str("word \"");
     line.push_str(word);
-    line.push_str("\" does not fit the ");
-    line.push_str(tag);
-    line.push_str(" rule");
+    line.push_str("\" can be ");
+    line.push_str(kind);
+    line.push_str(", which is not allowed here");
     line.take()
 }
 
@@ -488,25 +488,25 @@ fn able_names_need_a_verb_base() -> Result<()> {
             eq(""),
             eq(""),
             eq(""),
-            eq(misfit("table", "able").as_ref()),
-            eq(misfit("cable", "able").as_ref()),
+            eq(misfit("table", "noun").as_ref()),
+            eq(misfit("cable", "noun").as_ref()),
         ]
     )
 }
 
 #[gtest]
-fn affix_words_are_not_tagged() -> Result<()> {
+fn affix_words_have_no_kind() -> Result<()> {
     let text =
         words("ends = { cs = [{ case = \"pascal\", prefix = [\"i\"], last = [\"able\"] }] }");
     verify_that!(
         checked(&text, &["IDisposable.cs", "IStable.cs", "ITable.cs"], false)?,
-        elements_are![eq(""), eq(""), eq(misfit("table", "able").as_ref())]
+        elements_are![eq(""), eq(""), eq(misfit("table", "noun").as_ref())]
     )
 }
 
 #[gtest]
 fn plural_folders_take_irregular_and_short_forms() -> Result<()> {
-    let text = words("folders = [{ case = \"kebab\", last = [\"plural\"] }]");
+    let text = words("folders = [{ case = \"kebab\", last = [\"plural\", \"verb\"] }]");
     verify_that!(
         checked(
             &text,
@@ -528,78 +528,88 @@ fn plural_folders_take_irregular_and_short_forms() -> Result<()> {
             eq(""),
             eq(""),
             eq(""),
-            eq(misfit("user", "plural").as_ref()),
+            eq(misfit("user", "noun").as_ref()),
         ]
     )
 }
 
 #[gtest]
 fn number_and_prefix_words_are_skipped_for_position() -> Result<()> {
-    let text = words("ends = { sql = [{ case = \"snake\", first = [\"verb\"] }] }");
+    let text = words("ends = { sql = [{ case = \"snake\", first = [\"verb\", \"noun\"] }] }");
     verify_that!(
         checked(
             &text,
             &[
                 "0001_add_users.sql",
                 "0002_uncomment_rows.sql",
-                "0003_happy_rows.sql"
+                "0003_happy_rows.sql",
+                "0004_unreadable_rows.sql"
             ],
             false
         )?,
-        elements_are![eq(""), eq(""), eq(misfit("happy", "verb").as_ref())]
-    )
-}
-
-#[gtest]
-fn not_tags_flip_the_test() -> Result<()> {
-    let text =
-        words("files = [{ case = \"kebab\", each = [\"not_adverb\"], last = [\"not_plural\"] }]");
-    verify_that!(
-        checked(&text, &["user", "users", "quickly-done"], false)?,
         elements_are![
             eq(""),
-            eq(misfit("users", "not_plural").as_ref()),
-            eq(misfit("quickly", "not_adverb").as_ref()),
+            eq(""),
+            eq(misfit("happy", "adjective").as_ref()),
+            eq(misfit("unreadable", "adjective").as_ref())
         ]
     )
 }
 
 #[gtest]
-fn unknown_words_pass_unless_known_words_only() -> Result<()> {
-    let rule = "files = [{ case = \"kebab\", last = [\"noun\"] }]";
+fn every_kind_of_a_word_must_be_allowed() -> Result<()> {
+    let text = words(
+        "files = [{ case = \"kebab\", each = [\"noun\", \"verb\", \"adjective\"], last = [\"noun\", \"verb\"] }]",
+    );
     verify_that!(
-        checked(&words(rule), &["xyzzy"], false)?,
-        elements_are![eq("")]
-    )?;
-    let mut strict = StrBuf::new();
-    strict.push_str("known_words_only = true\n");
-    strict.push_str(rule);
-    let strict = words(&strict.take());
-    verify_that!(
-        checked(&strict, &["xyzzy"], false)?,
-        elements_are![eq(misfit("xyzzy", "noun").as_ref())]
-    )?;
-    let mut allowed = StrBuf::new();
-    allowed.push_str(&strict);
-    allowed.push_str("[words]\nallowed = [\"Xyzzy\"]\n");
-    verify_that!(
-        checked(&allowed.take(), &["xyzzy"], false)?,
-        elements_are![eq("")]
+        checked(
+            &text,
+            &["user", "users", "quickly-run", "big-table", "table-big"],
+            false
+        )?,
+        elements_are![
+            eq(""),
+            eq(misfit("users", "plural").as_ref()),
+            eq(misfit("quickly", "adverb").as_ref()),
+            eq(""),
+            eq(misfit("big", "adjective").as_ref()),
+        ]
     )
 }
 
 #[gtest]
-fn unknown_tags_fail_at_load() -> Result<()> {
+fn names_word_kinds_apply_to_every_rule() -> Result<()> {
+    let text = words(
+        "word_kinds = [\"noun\", \"verb\"]\nfiles = \"kebab\"\nfolders = [{ case = \"kebab\", last = [\"plural\"] }]",
+    );
+    verify_that!(
+        checked(&text, &["user-name", "user-names", "num"], false)?,
+        elements_are![eq(""), eq(misfit("names", "plural").as_ref()), eq("")]
+    )?;
+    verify_that!(
+        checked(&text, &["users"], true)?,
+        elements_are![eq(misfit("users", "plural").as_ref())]
+    )
+}
+
+#[gtest]
+fn unknown_kinds_fail_at_load() -> Result<()> {
     verify_that!(
         failure(&words("files = [{ case = \"kebab\", last = [\"nouns\"] }]"))?,
         some(eq(
-            "no tag in rules.names.tags or rules.names.derived is named nouns"
+            "no kind in rules.names.word_kinds or rules.names.derived is named nouns"
+        ))
+    )?;
+    verify_that!(
+        failure(&words("word_kinds = [\"not_plural\"]"))?,
+        some(eq(
+            "no kind in rules.names.word_kinds or rules.names.derived is named not_plural"
         ))
     )?;
     verify_that!(
         failure("[rules.names.derived.ish]\nbase = \"able\"\nends = []\n")?,
         some(eq(
-            "no tag in rules.names.tags or rules.names.derived is named able"
+            "no kind in rules.names.word_kinds or rules.names.derived is named able"
         ))
     )
 }

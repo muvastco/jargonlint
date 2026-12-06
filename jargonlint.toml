@@ -25,7 +25,7 @@ allowed = [
     "constant", "constructor", "identifier", "injection", "injections", "label",
     "method", "namespace", "parameter", "sudo", "update",
     "available", "mutex", "panic", "parallelism", "resume", "thread", "threads", "unwind",
-    "about", "administration", "above", "after", "agent", "alloc",
+    "about", "adjective", "administration", "above", "after", "agent", "alloc",
     "align", "allow", "href", "html", "nbsp", "allowed", "alphabetic",
     "always", "args", "ascii",
     "assert", "assets", "back", "badge", "base",
@@ -258,7 +258,6 @@ word = '[0-9a-f]{32,}|\\\p{Alphabetic}|\p{Alphabetic}+(?:\x27\p{Alphabetic}+)*'
 
 [names]
 include = ["**"]
-known_words_only = true
 exclude = ["target/**", "tests/fixtures/**", ".githooks/**", ".claude-plugin/**", "plugin/.claude-plugin/**", ".github/**"]
 presets = ["rust", "markdown"]
 files = "kebab"

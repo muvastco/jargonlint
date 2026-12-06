@@ -873,7 +873,7 @@ fn name_error(error: &RunError) -> bool {
             | RunError::NameCase { case: _case }
             | RunError::NameProbe { case: _case }
     ) || matches!(error, RunError::NamePreset { preset: _preset })
-        || matches!(error, RunError::NameTag { tag: _tag })
+        || matches!(error, RunError::NameKind { kind: _kind })
         || matches!(
             error,
             RunError::NameStyle {
@@ -940,28 +940,43 @@ fn named<Value>(result: AppError<Value>, language: Option<&Str>) -> Result<Optio
     Ok(None)
 }
 
-fn oracle_has(
-    rules: &NameRuleSet,
-    pos: &HashMap<&str, &str>,
-    word: &str,
-    tag: &str,
-) -> Option<bool> {
-    if let Some(want) = rules.tags.get(tag) {
-        let letters = oracle_letters(rules, pos, word)?;
-        return Some(letters.chars().any(|letter| want.contains(letter)));
+fn oracle_is(rules: &NameRuleSet, pos: &HashMap<&str, &str>, word: &str, kind: &str) -> bool {
+    let (Some(want), Some(letters)) =
+        (rules.word_kinds.get(kind), oracle_letters(rules, pos, word))
+    else {
+        return false;
+    };
+    letters.chars().any(|letter| want.contains(letter))
+}
+
+fn oracle_kinds(rules: &NameRuleSet, pos: &HashMap<&str, &str>, word: &str) -> Vec<Str> {
+    let mut derived: Vec<Str> = rules
+        .derived
+        .iter()
+        .filter(|(_kind, tag)| {
+            tag.ends.iter().any(|(strip, add)| {
+                word.strip_suffix(strip.as_ref()).is_some_and(|stem| {
+                    let mut base = StrBuf::new();
+                    base.push_str(stem);
+                    base.push_str(add);
+                    oracle_is(rules, pos, &base.take(), &tag.base)
+                })
+            })
+        })
+        .map(|(kind, _tag)| Str::from(kind.as_ref()))
+        .collect();
+    if !derived.is_empty() {
+        derived.sort();
+        return derived;
     }
-    let derived = rules.derived.get(tag)?;
-    for (strip, add) in &derived.ends {
-        if let Some(stem) = word.strip_suffix(strip.as_ref()) {
-            let mut base = StrBuf::new();
-            base.push_str(stem);
-            base.push_str(add);
-            if oracle_has(rules, pos, &base.take(), &derived.base) == Some(true) {
-                return Some(true);
-            }
-        }
-    }
-    oracle_letters(rules, pos, word).map(|_letters| false)
+    let mut kinds: Vec<Str> = rules
+        .word_kinds
+        .keys()
+        .filter(|kind| oracle_is(rules, pos, word, kind))
+        .map(|kind| Str::from(kind.as_ref()))
+        .collect();
+    kinds.sort();
+    kinds
 }
 
 fn oracle_letters<'pos>(
@@ -1086,9 +1101,9 @@ fn spoil() -> BoxedStrategy<Spoil> {
         Just(("wrods", Value::Array(Vec::new()))),
         Just(("names.portable", Value::Array(vec![Value::from("nope")]))),
         Just(("rules.names.portable.chars", Value::from("("))),
-        Just(("names.known_words_only", Value::from("yes"))),
+        Just(("names.word_kinds", Value::from("noun"))),
         Just(("rules.names.derived.able.ends", Value::from("able"))),
-        Just(("rules.names.tags.noun", Value::Integer(1))),
+        Just(("rules.names.word_kinds.noun", Value::Integer(1))),
         Just(("rules.names.word", Value::from("("))),
         Just(("readability.formulas_over_grade", Value::from("3"))),
         Just(("output.cut_quotes_longer_than", Value::Table(Table::new()))),
@@ -1940,7 +1955,7 @@ fn every_reserved_stem_fails_in_any_case_and_end() -> Result<()> {
 }
 
 #[gtest]
-fn word_tags_match_the_raw_list() -> Result<()> {
+fn word_kinds_match_the_raw_list() -> Result<()> {
     let pos: HashMap<&str, &str> = POS
         .lines()
         .filter_map(|line| line.split_once(' '))
@@ -1959,13 +1974,13 @@ fn word_tags_match_the_raw_list() -> Result<()> {
         .iter()
         .map(|prefix| Str::from(prefix.as_ref()))
         .collect();
-    let mut tags: Vec<Str> = defaults
-        .tags
+    let mut kinds: Vec<Str> = defaults
+        .word_kinds
         .keys()
         .chain(defaults.derived.keys())
-        .map(|tag| Str::from(tag.as_ref()))
+        .map(|kind| Str::from(kind.as_ref()))
         .collect();
-    tags.sort();
+    kinds.sort();
     let word = prop_oneof![
         select(words).prop_map(Str::from),
         select(shorts),
@@ -1987,36 +2002,37 @@ fn word_tags_match_the_raw_list() -> Result<()> {
             }),
         "[a-z]{1,9}".prop_map(|word| Str::from(word.as_str())),
     ];
-    let mut namings = Vec::new();
-    for strict in [false, true] {
-        let mut configs = Vec::new();
-        for tag in &tags {
-            for negated in [false, true] {
-                let mut text = StrBuf::new();
-                write!(
-                    text,
-                    "[names]\ninclude = [\"**\"]\nportable = []\nknown_words_only = {strict}\nfiles = [{{ case = \"flat\", last = [\"{}{tag}\"] }}]\n",
-                    if negated { defaults.negate.as_ref() } else { "" }
-                )
-                .or_fail()?;
-                configs.push((tag, negated, layered(&text.take()).or_fail()?));
-            }
+    let mut configs = Vec::new();
+    for kind in &kinds {
+        let mut text = StrBuf::new();
+        write!(
+            text,
+            "[names]\ninclude = [\"**\"]\nportable = []\nfiles = [{{ case = \"flat\", last = [\"{kind}\"] }}]\n"
+        )
+        .or_fail()?;
+        configs.push((kind, true, layered(&text.take()).or_fail()?));
+        let mut global = StrBuf::new();
+        global.push_str(
+            "[names]\ninclude = [\"**\"]\nportable = []\nfiles = \"flat\"\nword_kinds = [",
+        );
+        for other in kinds.iter().filter(|other| *other != kind) {
+            write!(global, "\"{other}\", ").or_fail()?;
         }
-        namings.push((strict, configs));
+        global.push_str("]\n");
+        configs.push((kind, false, layered(&global.take()).or_fail()?));
     }
     TestRunner::new(config())
         .run(&word, |word| {
-            for (strict, configs) in &namings {
-                for (tag, negated, loaded) in configs {
-                    let naming = Naming::new(loaded, PosRepo::parts_of_speech()).or_fail()?;
-                    let (passed, _rename) = name_check(&naming, &word, false);
-                    let want = oracle_has(&defaults, &pos, &word, tag)
-                        .map_or(!strict, |has| has != *negated);
-                    verify_that!(
-                        (&word, tag, negated, strict, passed),
-                        eq((&word, tag, negated, strict, want))
-                    )?;
-                }
+            let found = oracle_kinds(&defaults, &pos, &word);
+            for (kind, only, loaded) in &configs {
+                let naming = Naming::new(loaded, PosRepo::parts_of_speech()).or_fail()?;
+                let (passed, _rename) = name_check(&naming, &word, false);
+                let want = if *only {
+                    found.iter().all(|have| have == *kind)
+                } else {
+                    !found.contains(kind)
+                };
+                verify_that!((&word, kind, only, passed), eq((&word, kind, only, want)))?;
             }
             Ok(())
         })
@@ -2024,7 +2040,7 @@ fn word_tags_match_the_raw_list() -> Result<()> {
 }
 
 #[gtest]
-fn rust_modules_end_in_a_known_word_that_is_not_plural() -> Result<()> {
+fn rust_modules_end_in_a_word_that_is_not_plural() -> Result<()> {
     let pos: HashMap<&str, &str> = POS
         .lines()
         .filter_map(|line| line.split_once(' '))
@@ -2037,10 +2053,8 @@ fn rust_modules_end_in_a_known_word_that_is_not_plural() -> Result<()> {
         .collect();
     words.sort_unstable();
     let words: &'static [&'static str] = words.leak();
-    let loaded = layered(
-        "[names]\ninclude = [\"**\"]\nportable = []\nknown_words_only = true\npresets = [\"rust\"]\n",
-    )
-    .or_fail()?;
+    let loaded =
+        layered("[names]\ninclude = [\"**\"]\nportable = []\npresets = [\"rust\"]\n").or_fail()?;
     let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
     let word = prop_oneof![
         select(words).prop_map(Str::from),
@@ -2050,7 +2064,7 @@ fn rust_modules_end_in_a_known_word_that_is_not_plural() -> Result<()> {
         .run(&vec(word, 1..4_usize), |parts| {
             let name = joined(&parts, "_");
             let last = parts.last().or_fail()?;
-            let want = oracle_has(&defaults, &pos, last, "plural") == Some(false);
+            let want = !oracle_kinds(&defaults, &pos, last).contains(&Str::from("plural"));
             let mut file = StrBuf::new();
             write!(file, "src/{name}.rs").or_fail()?;
             let mut folder = StrBuf::new();

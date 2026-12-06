@@ -13,10 +13,10 @@ pub enum RunError {
     Invalid { source: Cause },
     NameAffix { case: Str },
     NameCase { case: Str },
+    NameKind { kind: Str },
     NamePreset { preset: Str },
     NameProbe { case: Str },
     NameStyle { case: Str, style: Str },
-    NameTag { tag: Str },
     NoParser { language: Str },
     NoWords { path: FilePath },
     NotFinite { text: Str },
@@ -46,6 +46,10 @@ impl Display for RunError {
                 "case {case} is a pattern case, so its rules cannot have a prefix or suffix"
             ),
             Self::NameCase { case } => write!(f, "no case in rules.names.cases is named {case}"),
+            Self::NameKind { kind } => write!(
+                f,
+                "no kind in rules.names.word_kinds or rules.names.derived is named {kind}"
+            ),
             Self::NamePreset { preset } => {
                 write!(f, "no preset in rules.names.presets is named {preset}")
             }
@@ -56,10 +60,6 @@ impl Display for RunError {
             Self::NameStyle { case, style } => write!(
                 f,
                 "case {case} uses style {style}, which is not in rules.names.styles"
-            ),
-            Self::NameTag { tag } => write!(
-                f,
-                "no tag in rules.names.tags or rules.names.derived is named {tag}"
             ),
             Self::NoParser { language } => write!(f, "no parser is named {language}"),
             Self::NoWords { path } => write!(f, "{path} has no words.allowed list"),
@@ -120,8 +120,8 @@ impl Error for RunError {
             Self::NameAffix { case: _case }
             | Self::NameCase { case: _case }
             | Self::NameProbe { case: _case } => None,
+            Self::NameKind { kind: _kind } => None,
             Self::NamePreset { preset: _preset } => None,
-            Self::NameTag { tag: _tag } => None,
             Self::NameStyle {
                 case: _case,
                 style: _style,

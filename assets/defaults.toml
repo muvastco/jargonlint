@@ -11,11 +11,11 @@ exclude = []
 fixed = []
 forbid = []
 include = []
-known_words_only = false
 paths = {}
 portable = ["chars", "clash", "length", "nfc", "reserved", "scripts"]
 presets = []
 sigils = []
+word_kinds = ["able", "adjective", "adverb", "noun", "plural", "verb"]
 
 [output]
 cut_quotes_longer_than = 60
@@ -84,10 +84,8 @@ smog_sample = 30
 smog_weight = 1.043
 
 [rules.names]
-allowed_letters = "n"
 dot = "."
 either = " or "
-negate = "not_"
 probe = ["user", "card", "item"]
 slash = "/"
 word = '(?:\p{L}|\p{M}|\p{Nd})+'
@@ -121,7 +119,7 @@ folders = "snake"
 
 [rules.names.presets.go]
 ends = { go = "snake" }
-folders = { case = "flat", last = ["not_plural"] }
+folders = { case = "flat", last = ["able", "adjective", "adverb", "noun", "verb"] }
 
 [rules.names.presets.go.paths.cmd]
 folders = "kebab"
@@ -166,22 +164,22 @@ folders = "snake"
 sigils = ['_(.+)']
 
 [rules.names.presets.ruby.paths."app/controllers"]
-ends = { rb = { case = "snake", suffix = ["controller"], last = ["plural"] } }
+ends = { rb = { case = "snake", suffix = ["controller"], last = ["plural", "verb"] } }
 fixed = ["application_controller.rb"]
 
 [rules.names.presets.ruby.paths."app/models"]
-ends = { rb = { case = "snake", last = ["singular"] } }
+ends = { rb = { case = "snake", last = ["able", "adjective", "adverb", "noun", "verb"] } }
 
 [rules.names.presets.rust]
 ends = { rs = "snake" }
 folders = "kebab"
 
 [rules.names.presets.rust.paths.src]
-ends = { rs = { case = "snake", last = ["not_plural"] } }
-folders = { case = "snake", last = ["not_plural"] }
+ends = { rs = { case = "snake", last = ["able", "adjective", "adverb", "noun", "verb"] } }
+folders = { case = "snake", last = ["able", "adjective", "adverb", "noun", "verb"] }
 
 [rules.names.presets.shell]
-ends = { bash = { case = "kebab", first = ["verb"] }, sh = { case = "kebab", first = ["verb"] } }
+ends = { bash = "kebab", sh = "kebab" }
 
 [rules.names.presets.swift]
 ends = { swift = "pascal_acronyms" }
@@ -239,11 +237,10 @@ title = { pattern = '(?:\p{Lu}|\p{Lt}|\p{Lo})(?:\p{Ll}|\p{Lo}|\p{M}|\p{Nd})*', r
 upper = { pattern = '(?:\p{Lu}|\p{Lo})(?:\p{Lu}|\p{Lo}|\p{M}|\p{Nd})*', render = "upper" }
 version = { pattern = 'v?\p{Nd}+(?:\.\p{Nd}+)+', render = "keep" }
 
-[rules.names.tags]
+[rules.names.word_kinds]
 adjective = "a"
-noun = "np"
+noun = "n"
 plural = "p"
-singular = "n"
 verb = "v"
 
 [rules.prune]

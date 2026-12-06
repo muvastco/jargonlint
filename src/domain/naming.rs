@@ -1,14 +1,15 @@
 use crate::domain::Casing;
 use crate::model::{
-    AppError, Config, FilePath, FileRuleSet, NameFault, NameRule, NameRuleSet, NameScope, NameSet,
-    PartsOfSpeech, Portability, Problem, Str, StrBuf, Traversal,
+    AppError, Config, DerivedTag, FilePath, FileRuleSet, NameFault, NameRule, NameRuleSet,
+    NameScope, NameSet, PartsOfSpeech, Portability, Problem, Str, StrBuf, Traversal,
 };
 
 #[derive(Debug)]
 pub struct Naming<'config> {
-    allowed: Vec<Str>,
+    allowed_kinds: &'config [Str],
     checks: &'config [Portability],
-    known_only: bool,
+    derived: Vec<(&'config Str, &'config DerivedTag)>,
+    kinds: Vec<&'config Str>,
     pos: &'static PartsOfSpeech,
     root: FilePath,
     rules: &'config NameRuleSet,
@@ -169,26 +170,6 @@ impl<'config> Naming<'config> {
         clashes
     }
 
-    fn has(&self, word: &str, tag: &str) -> Option<bool> {
-        if let Some(want) = self.rules.tags.get(tag) {
-            let letters = self.letters(word)?;
-            return Some(letters.chars().any(|letter| want.contains(letter)));
-        }
-        let derived = self.rules.derived.get(tag)?;
-        let found = derived.ends.iter().any(|(strip, add)| {
-            word.strip_suffix(strip.as_ref()).is_some_and(|stem| {
-                let mut base = StrBuf::new();
-                base.push_str(stem);
-                base.push_str(add);
-                self.has(&base.take(), &derived.base) == Some(true)
-            })
-        });
-        if found {
-            return Some(true);
-        }
-        self.letters(word).map(|_letters| false)
-    }
-
     fn hint(&self, rules: &[NameRule], inner: &str) -> Option<Str> {
         let words = Casing::words(self.rules, inner);
         rules.iter().find_map(|rule| {
@@ -221,6 +202,42 @@ impl<'config> Naming<'config> {
         })
     }
 
+    fn is(&self, word: &str, kind: &str) -> bool {
+        self.rules
+            .word_kinds
+            .get(kind)
+            .zip(self.letters(word))
+            .is_some_and(|(want, letters)| letters.chars().any(|letter| want.contains(letter)))
+    }
+
+    fn kinds(&self, word: &str) -> Vec<&'config str> {
+        let derived: Vec<&'config str> = self
+            .derived
+            .iter()
+            .copied()
+            .filter(|(_kind, derived)| {
+                derived.ends.iter().any(|(strip, add)| {
+                    word.strip_suffix(strip.as_ref()).is_some_and(|stem| {
+                        let mut base = StrBuf::new();
+                        base.push_str(stem);
+                        base.push_str(add);
+                        self.is(&base.take(), &derived.base)
+                    })
+                })
+            })
+            .map(|(kind, _derived)| kind.as_ref())
+            .collect();
+        if !derived.is_empty() {
+            return derived;
+        }
+        self.kinds
+            .iter()
+            .copied()
+            .filter(|kind| self.is(word, kind))
+            .map(AsRef::as_ref)
+            .collect()
+    }
+
     fn length(&self, parts: &[Str], name: &str) -> Option<NameFault> {
         let rules = &self.rules.portable;
         if name.len() > rules.max_name_bytes {
@@ -245,13 +262,6 @@ impl<'config> Naming<'config> {
         if let Some(letters) = self.pos.letters(word) {
             return Some(letters);
         }
-        if self
-            .allowed
-            .binary_search_by(|allowed| allowed.as_ref().cmp(word))
-            .is_ok()
-        {
-            return Some(&self.rules.allowed_letters);
-        }
         self.rules.word_prefixes.iter().find_map(|prefix| {
             let rest = word.strip_prefix(prefix.as_ref())?;
             self.pos.letters(rest).filter(|_letters| !rest.is_empty())
@@ -264,16 +274,25 @@ impl<'config> Naming<'config> {
             .filter(|piece| piece.chars().any(char::is_alphabetic))
             .map(|piece| Str::lowercase(piece))
             .collect();
-        let ends = [(&rule.first, words.first()), (&rule.last, words.last())];
-        let each = words.iter().map(|word| (&rule.each, Some(word)));
-        for (tags, word) in ends.into_iter().chain(each) {
-            let Some(word) = word else {
-                continue;
-            };
-            if let Some(tag) = tags.iter().find(|tag| !self.tagged(word, tag)) {
+        let last = words.len().checked_sub(usize::from(true));
+        for (index, word) in words.iter().enumerate() {
+            let lists = [
+                (rule.first.as_slice(), index == usize::MIN),
+                (rule.last.as_slice(), Some(index) == last),
+                (rule.each.as_slice(), true),
+                (self.allowed_kinds, true),
+            ];
+            let wrong = self.kinds(word).into_iter().find(|kind| {
+                lists.iter().any(|(list, applies)| {
+                    *applies
+                        && !list.is_empty()
+                        && !list.iter().any(|allowed| allowed.as_ref() == *kind)
+                })
+            });
+            if let Some(kind) = wrong {
                 return Some(NameFault::Word {
                     word: Str::from(word.as_ref()),
-                    tag: Str::from(tag.as_ref()),
+                    kind: Str::from(kind),
                 });
             }
         }
@@ -315,17 +334,15 @@ impl<'config> Naming<'config> {
         let names = &config.names;
         let rules = &config.rules.names;
         let files = &config.rules.files;
-        let mut allowed: Vec<Str> = config
-            .words
-            .allowed
-            .iter()
-            .map(|word| Str::lowercase(word))
-            .collect();
-        allowed.sort();
+        let mut derived: Vec<(&Str, &DerivedTag)> = rules.derived.iter().collect();
+        derived.sort_by(|left, right| left.0.cmp(right.0));
+        let mut kinds: Vec<&Str> = rules.word_kinds.keys().collect();
+        kinds.sort();
         let mut naming = Self {
-            allowed,
+            allowed_kinds: &names.word_kinds,
             checks: &names.portable,
-            known_only: names.known_words_only,
+            derived,
+            kinds,
             pos,
             root: FilePath::from(files.root.as_ref()),
             rules,
@@ -416,13 +433,5 @@ impl<'config> Naming<'config> {
             .then(|| NameFault::Reserved {
                 stem: Str::from(stem),
             })
-    }
-
-    fn tagged(&self, word: &str, tag: &str) -> bool {
-        let (negated, bare) = tag
-            .strip_prefix(self.rules.negate.as_ref())
-            .map_or((false, tag), |rest| (true, rest));
-        self.has(word, bare)
-            .map_or(!self.known_only, |has| has != negated)
     }
 }
