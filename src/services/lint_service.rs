@@ -6,7 +6,7 @@ use crate::models::{
     AppError, Builtin, Config, FileHits, FilePath, FileRules, Format, GradeRules, Hit, Input,
     Lexer, LintRequest, Overrides, Problem, Str, Traversal,
 };
-use crate::repos::{ConsoleRepo, FileRepo, ParserRepo, SettingsRepo, SyllableRepo};
+use crate::repos::{ConsoleRepo, FileRepo, ParserRepo, PosRepo, SettingsRepo, SyllableRepo};
 use crate::services::ParseService;
 
 #[derive(Debug)]
@@ -182,7 +182,7 @@ fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHits<'static>>
         return Ok(Vec::new());
     }
     let file_rules = &config.rules.files;
-    let naming = Naming::new(names, &config.rules.names, file_rules)?;
+    let naming = Naming::new(config, PosRepo::parts_of_speech())?;
     let exclude = Traversal::new(file_rules, &[], &names.exclude)?;
     let include = Traversal::new(file_rules, &names.include, &[])?;
     let found = FileRepo::names(exclude, &include, file_rules, &config.files, roots)?;

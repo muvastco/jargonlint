@@ -1,12 +1,15 @@
 use crate::domain::Casing;
 use crate::models::{
-    AppError, FilePath, FileRules, NameFault, NameRule, NameRules, NameScope, NameSet, Names,
-    Portability, Problem, Str, StrBuf, Traversal,
+    AppError, Config, FilePath, FileRules, NameFault, NameRule, NameRules, NameScope, NameSet,
+    PartsOfSpeech, Portability, Problem, Str, StrBuf, Traversal,
 };
 
 #[derive(Debug)]
 pub struct Naming<'config> {
+    allowed: Vec<Str>,
     checks: &'config [Portability],
+    known_only: bool,
+    pos: &'static PartsOfSpeech,
     root: FilePath,
     rules: &'config NameRules,
     scopes: Vec<(Vec<&'config str>, &'config NameScope, Traversal)>,
@@ -101,11 +104,8 @@ impl<'config> Naming<'config> {
             .flat_map(|(_prefix, scope, _fixed)| &scope.sigils);
         let (start, stop) = Casing::unwrap(sigils, stem)?;
         let inner = stem.get(start..stop)?;
-        if rules
-            .iter()
-            .any(|rule| Casing::matched(self.rules, rule, inner).is_some())
-        {
-            return None;
+        if let Some(fault) = self.misfits(rules, inner)?.into_iter().next() {
+            return Some(Self::problem(fault, None));
         }
         let rename = self.hint(rules, inner).map(|hint| {
             let mut renamed = StrBuf::new();
@@ -169,6 +169,26 @@ impl<'config> Naming<'config> {
         clashes
     }
 
+    fn has(&self, word: &str, tag: &str) -> Option<bool> {
+        if let Some(want) = self.rules.tags.get(tag) {
+            let letters = self.letters(word)?;
+            return Some(letters.chars().any(|letter| want.contains(letter)));
+        }
+        let derived = self.rules.derived.get(tag)?;
+        let found = derived.ends.iter().any(|(strip, add)| {
+            word.strip_suffix(strip.as_ref()).is_some_and(|stem| {
+                let mut base = StrBuf::new();
+                base.push_str(stem);
+                base.push_str(add);
+                self.has(&base.take(), &derived.base) == Some(true)
+            })
+        });
+        if found {
+            return Some(true);
+        }
+        self.letters(word).map(|_letters| false)
+    }
+
     fn hint(&self, rules: &[NameRule], inner: &str) -> Option<Str> {
         let words = Casing::words(self.rules, inner);
         rules.iter().find_map(|rule| {
@@ -196,7 +216,7 @@ impl<'config> Naming<'config> {
             let case = self.rules.cases.get(&rule.case)?;
             let hint = Casing::render(self.rules, case, &all)?;
             Casing::matched(self.rules, rule, &hint)
-                .is_some()
+                .is_some_and(|core| self.misfit(rule, &core).is_none())
                 .then_some(hint)
         })
     }
@@ -220,6 +240,56 @@ impl<'config> Naming<'config> {
         )
     }
 
+    fn letters<'word>(&'word self, word: &'word str) -> Option<&'word str> {
+        let word = self.rules.short_words.get(word).map_or(word, AsRef::as_ref);
+        if let Some(letters) = self.pos.letters(word) {
+            return Some(letters);
+        }
+        if self
+            .allowed
+            .binary_search_by(|allowed| allowed.as_ref().cmp(word))
+            .is_ok()
+        {
+            return Some(&self.rules.allowed_letters);
+        }
+        self.rules.word_prefixes.iter().find_map(|prefix| {
+            let rest = word.strip_prefix(prefix.as_ref())?;
+            self.pos.letters(rest).filter(|_letters| !rest.is_empty())
+        })
+    }
+
+    fn misfit(&self, rule: &NameRule, core: &[&str]) -> Option<NameFault> {
+        let words: Vec<Str> = core
+            .iter()
+            .filter(|piece| piece.chars().any(char::is_alphabetic))
+            .map(|piece| Str::lowercase(piece))
+            .collect();
+        let ends = [(&rule.first, words.first()), (&rule.last, words.last())];
+        let each = words.iter().map(|word| (&rule.each, Some(word)));
+        for (tags, word) in ends.into_iter().chain(each) {
+            let Some(word) = word else {
+                continue;
+            };
+            if let Some(tag) = tags.iter().find(|tag| !self.tagged(word, tag)) {
+                return Some(NameFault::Word {
+                    word: Str::from(word.as_ref()),
+                    tag: Str::from(tag.as_ref()),
+                });
+            }
+        }
+        None
+    }
+
+    fn misfits(&self, rules: &[NameRule], inner: &str) -> Option<Vec<NameFault>> {
+        let mut misfits = Vec::new();
+        for rule in rules {
+            if let Some(core) = Casing::matched(self.rules, rule, inner) {
+                misfits.push(self.misfit(rule, &core)?);
+            }
+        }
+        Some(misfits)
+    }
+
     fn mixed(&self, name: &str) -> Option<NameFault> {
         let scripts = &self.rules.portable.scripts;
         self.rules.word.find_iter(name).find_map(|(_start, word)| {
@@ -241,13 +311,22 @@ impl<'config> Naming<'config> {
         })
     }
 
-    pub fn new(
-        names: &'config Names,
-        rules: &'config NameRules,
-        files: &FileRules,
-    ) -> AppError<Self> {
+    pub fn new(config: &'config Config, pos: &'static PartsOfSpeech) -> AppError<Self> {
+        let names = &config.names;
+        let rules = &config.rules.names;
+        let files = &config.rules.files;
+        let mut allowed: Vec<Str> = config
+            .words
+            .allowed
+            .iter()
+            .map(|word| Str::lowercase(word))
+            .collect();
+        allowed.sort();
         let mut naming = Self {
+            allowed,
             checks: &names.portable,
+            known_only: names.known_words_only,
+            pos,
             root: FilePath::from(files.root.as_ref()),
             rules,
             scopes: Vec::new(),
@@ -337,5 +416,13 @@ impl<'config> Naming<'config> {
             .then(|| NameFault::Reserved {
                 stem: Str::from(stem),
             })
+    }
+
+    fn tagged(&self, word: &str, tag: &str) -> bool {
+        let (negated, bare) = tag
+            .strip_prefix(self.rules.negate.as_ref())
+            .map_or((false, tag), |rest| (true, rest));
+        self.has(word, bare)
+            .map_or(!self.known_only, |has| has != negated)
     }
 }

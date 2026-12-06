@@ -14,6 +14,7 @@ pub enum NameFault {
     Reserved { stem: Str },
     Scripts { word: Str },
     Utf8,
+    Word { word: Str, tag: Str },
 }
 
 impl Display for NameFault {
@@ -37,6 +38,7 @@ impl Display for NameFault {
             Self::Reserved { stem } => write!(f, "\"{stem}\" is a reserved name on Windows"),
             Self::Scripts { word } => write!(f, "word \"{word}\" mixes scripts"),
             Self::Utf8 => write!(f, "name is not UTF-8"),
+            Self::Word { word, tag } => write!(f, "word \"{word}\" does not fit the {tag} rule"),
         }
     }
 }

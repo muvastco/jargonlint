@@ -11,6 +11,7 @@ exclude = []
 fixed = []
 forbid = []
 include = []
+known_words_only = false
 paths = {}
 portable = ["chars", "clash", "length", "nfc", "reserved", "scripts"]
 presets = []
@@ -83,12 +84,19 @@ smog_sample = 30
 smog_weight = 1.043
 
 [rules.names]
+allowed_letters = "n"
 dot = "."
 either = " or "
+negate = "not_"
 presets = {}
 probe = ["user", "card", "item"]
 slash = "/"
 word = '(?:\p{L}|\p{M}|\p{Nd})+'
+word_prefixes = ["un", "re", "pre", "de", "dis"]
+
+[rules.names.derived]
+able = { base = "verb", ends = [["able", ""], ["able", "e"], ["able", "ate"], ["ible", ""], ["ible", "e"], ["iable", "y"], ["nnable", "n"], ["ttable", "t"], ["ppable", "p"], ["ggable", "g"], ["mmable", "m"]] }
+adverb = { base = "adjective", ends = [["ly", ""], ["ily", "y"], ["ly", "le"], ["ally", ""]] }
 
 [rules.names.portable]
 chars = '[<>:"/\\|?*\p{Cc}\p{Cf}]|[. ]$|^[-\s]|\s$'
@@ -112,6 +120,23 @@ screaming_snake = { first = ["upper"], rest = ["upper"], separator = "_", number
 snake = { first = ["lower"], rest = ["lower"], separator = "_", numbers = ["number", "version", "alnum"] }
 train = { first = ["title"], rest = ["title"], separator = "-", numbers = ["number", "version", "alnum"] }
 
+[rules.names.short_words]
+args = "arguments"
+auth = "authentication"
+cmd = "command"
+configs = "configurations"
+db = "database"
+deps = "dependencies"
+docs = "documents"
+env = "environment"
+impl = "implementation"
+lib = "library"
+msg = "message"
+pkg = "package"
+repos = "repositories"
+src = "source"
+utils = "utilities"
+
 [rules.names.styles]
 alnum = { pattern = '\p{Nd}+\p{Ll}+', render = "lower" }
 lower = { pattern = '(?:\p{Ll}|\p{Lo})(?:\p{Ll}|\p{Lo}|\p{M}|\p{Nd})*', render = "lower" }
@@ -119,6 +144,13 @@ number = { pattern = '\p{Nd}+', render = "keep" }
 title = { pattern = '(?:\p{Lu}|\p{Lt}|\p{Lo})(?:\p{Ll}|\p{Lo}|\p{M}|\p{Nd})*', render = "title" }
 upper = { pattern = '(?:\p{Lu}|\p{Lo})(?:\p{Lu}|\p{Lo}|\p{M}|\p{Nd})*', render = "upper" }
 version = { pattern = 'v?\p{Nd}+(?:\.\p{Nd}+)+', render = "keep" }
+
+[rules.names.tags]
+adjective = "a"
+noun = "np"
+plural = "p"
+singular = "n"
+verb = "v"
 
 [rules.prune]
 suffixes = ["s", "es", "ed", "d", "ing"]

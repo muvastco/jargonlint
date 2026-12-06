@@ -3,13 +3,32 @@ use core::fmt::Write as _;
 use googletest::prelude::*;
 use jargonlint::{
     AppError, Casing, Config, Deserialization, FilePath, NameRule, NameRules, Naming, Pattern,
-    SettingsRepo, Source, Str, StrBuf,
+    PosRepo, SettingsRepo, Source, Str, StrBuf,
 };
+
+const WORDS: &str = "[names]\ninclude = [\"**\"]\nportable = []\n";
+
+fn checked(text: &str, names: &[&str], folder: bool) -> Result<Vec<Str>> {
+    let config = layered(text).or_fail()?;
+    let naming = Naming::new(&config, PosRepo::parts_of_speech()).or_fail()?;
+    let mut out = Vec::new();
+    for name in names {
+        let mut line = StrBuf::new();
+        if let Some(problem) = naming.check(&FilePath::from(*name), folder) {
+            write!(line, "{problem}").or_fail()?;
+        }
+        out.push(line.take());
+    }
+    Ok(out)
+}
 
 fn core(case: &str, prefix: &[&str], suffix: &[&str], stem: &str) -> Result<Option<Vec<Str>>> {
     let rules = rules()?;
     let rule = NameRule {
         case: Str::from(case),
+        each: Vec::new(),
+        first: Vec::new(),
+        last: Vec::new(),
         prefix: prefix.iter().map(|word| Str::from(*word)).collect(),
         suffix: suffix.iter().map(|word| Str::from(*word)).collect(),
     };
@@ -43,9 +62,19 @@ fn layered(text: &str) -> AppError<Config> {
     Ok(config)
 }
 
+fn misfit(word: &str, tag: &str) -> Str {
+    let mut line = StrBuf::new();
+    line.push_str("word \"");
+    line.push_str(word);
+    line.push_str("\" does not fit the ");
+    line.push_str(tag);
+    line.push_str(" rule");
+    line.take()
+}
+
 fn portable(names: &[&str]) -> Result<Vec<Str>> {
     let config = layered("[names]\ninclude = [\"**\"]\n").or_fail()?;
-    let naming = Naming::new(&config.names, &config.rules.names, &config.rules.files).or_fail()?;
+    let naming = Naming::new(&config, PosRepo::parts_of_speech()).or_fail()?;
     let found: Vec<(FilePath, bool)> = names
         .iter()
         .map(|name| (FilePath::from(*name), false))
@@ -80,6 +109,14 @@ fn split(case: &str, name: &str) -> Result<Option<Vec<Str>>> {
     let rules = rules()?;
     let case = rules.cases.get(case).or_fail()?;
     Ok(Casing::split(&rules, case, name).map(|pieces| pieces.into_iter().map(Str::from).collect()))
+}
+
+fn words(rules: &str) -> Str {
+    let mut text = StrBuf::new();
+    text.push_str(WORDS);
+    text.push_str(rules);
+    text.push('\n');
+    text.take()
 }
 
 #[gtest]
@@ -408,10 +445,151 @@ fn names_that_differ_only_in_case_clash() -> Result<()> {
 #[gtest]
 fn portable_checks_turn_off() -> Result<()> {
     let config = layered("[names]\ninclude = [\"**\"]\nportable = [\"clash\"]\n").or_fail()?;
-    let naming = Naming::new(&config.names, &config.rules.names, &config.rules.files).or_fail()?;
+    let naming = Naming::new(&config, PosRepo::parts_of_speech()).or_fail()?;
     verify_that!(naming.check(&FilePath::from("aux.c"), false), none())?;
     verify_that!(
         failure("[names]\nportable = [\"nope\"]\n")?,
         some(eq("cannot parse jargonlint.toml"))
+    )
+}
+
+#[gtest]
+fn able_names_need_a_verb_base() -> Result<()> {
+    let text = words("ends = { java = [{ case = \"pascal\", last = [\"able\"] }] }");
+    verify_that!(
+        checked(
+            &text,
+            &[
+                "Parsable.java",
+                "Parseable.java",
+                "Runnable.java",
+                "Comparable.java",
+                "Iterable.java",
+                "Closeable.java",
+                "Table.java",
+                "Cable.java",
+            ],
+            false
+        )?,
+        elements_are![
+            eq(""),
+            eq(""),
+            eq(""),
+            eq(""),
+            eq(""),
+            eq(""),
+            eq(misfit("table", "able").as_ref()),
+            eq(misfit("cable", "able").as_ref()),
+        ]
+    )
+}
+
+#[gtest]
+fn affix_words_are_not_tagged() -> Result<()> {
+    let text =
+        words("ends = { cs = [{ case = \"pascal\", prefix = [\"i\"], last = [\"able\"] }] }");
+    verify_that!(
+        checked(&text, &["IDisposable.cs", "IStable.cs", "ITable.cs"], false)?,
+        elements_are![eq(""), eq(""), eq(misfit("table", "able").as_ref())]
+    )
+}
+
+#[gtest]
+fn plural_folders_take_irregular_and_short_forms() -> Result<()> {
+    let text = words("folders = [{ case = \"kebab\", last = [\"plural\"] }]");
+    verify_that!(
+        checked(
+            &text,
+            &[
+                "users",
+                "data",
+                "children",
+                "indices",
+                "utils",
+                "test-cases",
+                "user"
+            ],
+            true
+        )?,
+        elements_are![
+            eq(""),
+            eq(""),
+            eq(""),
+            eq(""),
+            eq(""),
+            eq(""),
+            eq(misfit("user", "plural").as_ref()),
+        ]
+    )
+}
+
+#[gtest]
+fn number_and_prefix_words_are_skipped_for_position() -> Result<()> {
+    let text = words("ends = { sql = [{ case = \"snake\", first = [\"verb\"] }] }");
+    verify_that!(
+        checked(
+            &text,
+            &[
+                "0001_add_users.sql",
+                "0002_uncomment_rows.sql",
+                "0003_happy_rows.sql"
+            ],
+            false
+        )?,
+        elements_are![eq(""), eq(""), eq(misfit("happy", "verb").as_ref())]
+    )
+}
+
+#[gtest]
+fn not_tags_flip_the_test() -> Result<()> {
+    let text =
+        words("files = [{ case = \"kebab\", each = [\"not_adverb\"], last = [\"not_plural\"] }]");
+    verify_that!(
+        checked(&text, &["user", "users", "quickly-done"], false)?,
+        elements_are![
+            eq(""),
+            eq(misfit("users", "not_plural").as_ref()),
+            eq(misfit("quickly", "not_adverb").as_ref()),
+        ]
+    )
+}
+
+#[gtest]
+fn unknown_words_pass_unless_known_words_only() -> Result<()> {
+    let rule = "files = [{ case = \"kebab\", last = [\"noun\"] }]";
+    verify_that!(
+        checked(&words(rule), &["xyzzy"], false)?,
+        elements_are![eq("")]
+    )?;
+    let mut strict = StrBuf::new();
+    strict.push_str("known_words_only = true\n");
+    strict.push_str(rule);
+    let strict = words(&strict.take());
+    verify_that!(
+        checked(&strict, &["xyzzy"], false)?,
+        elements_are![eq(misfit("xyzzy", "noun").as_ref())]
+    )?;
+    let mut allowed = StrBuf::new();
+    allowed.push_str(&strict);
+    allowed.push_str("[words]\nallowed = [\"Xyzzy\"]\n");
+    verify_that!(
+        checked(&allowed.take(), &["xyzzy"], false)?,
+        elements_are![eq("")]
+    )
+}
+
+#[gtest]
+fn unknown_tags_fail_at_load() -> Result<()> {
+    verify_that!(
+        failure(&words("files = [{ case = \"kebab\", last = [\"nouns\"] }]"))?,
+        some(eq(
+            "no tag in rules.names.tags or rules.names.derived is named nouns"
+        ))
+    )?;
+    verify_that!(
+        failure("[rules.names.derived.ish]\nbase = \"able\"\nends = []\n")?,
+        some(eq(
+            "no tag in rules.names.tags or rules.names.derived is named able"
+        ))
     )
 }

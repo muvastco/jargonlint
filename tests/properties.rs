@@ -2,7 +2,7 @@ pub mod agreement;
 
 use core::fmt::{Display, Write as _};
 use core::time::Duration;
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::fs;
 use std::sync::mpsc::{self, Sender};
 use std::thread;
@@ -10,9 +10,9 @@ use std::thread;
 use googletest::prelude::*;
 use jargonlint::{
     AppError, Casing, Config, ConfigCheck, Deserialization, FilePath, GradeRules, Hit, Lexer, Lint,
-    LintService, Memo, NameCase, NameRule, NameRules, Naming, Num, ParseService, Parsing, Problem,
-    ReadingLevel, Rules, RunError, Set, SettingsRepo, Source, Span, Str, StrBuf, SyllableRepo,
-    Tokenization, Traversal,
+    LintService, Memo, NameCase, NameRule, NameRules, Naming, Num, ParseService, Parsing, PosRepo,
+    Problem, ReadingLevel, Rules, RunError, Set, SettingsRepo, Source, Span, Str, StrBuf,
+    SyllableRepo, Tokenization, Traversal,
 };
 use proptest::collection::vec;
 use proptest::option::weighted;
@@ -84,6 +84,7 @@ const PATTERNS: [&str; 22] = [
     "Keyword",
     "Nope",
 ];
+const POS: &str = include_str!("../assets/12dicts/pos.txt");
 const REGION_KEYS: [&str; 16] = [
     "close",
     "embed",
@@ -872,6 +873,7 @@ fn name_error(error: &RunError) -> bool {
             | RunError::NameCase { case: _case }
             | RunError::NameProbe { case: _case }
     ) || matches!(error, RunError::NamePreset { preset: _preset })
+        || matches!(error, RunError::NameTag { tag: _tag })
         || matches!(
             error,
             RunError::NameStyle {
@@ -936,6 +938,45 @@ fn named<Value>(result: AppError<Value>, language: Option<&Str>) -> Result<Optio
     };
     language.map_or(Ok(()), |language| verify_that!(&name, eq(language)))?;
     Ok(None)
+}
+
+fn oracle_has(rules: &NameRules, pos: &HashMap<&str, &str>, word: &str, tag: &str) -> Option<bool> {
+    if let Some(want) = rules.tags.get(tag) {
+        let letters = oracle_letters(rules, pos, word)?;
+        return Some(letters.chars().any(|letter| want.contains(letter)));
+    }
+    let derived = rules.derived.get(tag)?;
+    for (strip, add) in &derived.ends {
+        if let Some(stem) = word.strip_suffix(strip.as_ref()) {
+            let mut base = StrBuf::new();
+            base.push_str(stem);
+            base.push_str(add);
+            if oracle_has(rules, pos, &base.take(), &derived.base) == Some(true) {
+                return Some(true);
+            }
+        }
+    }
+    oracle_letters(rules, pos, word).map(|_letters| false)
+}
+
+fn oracle_letters<'pos>(
+    rules: &NameRules,
+    pos: &HashMap<&str, &'pos str>,
+    word: &str,
+) -> Option<&'pos str> {
+    let word = rules.short_words.get(word).map_or(word, AsRef::as_ref);
+    if let Some(letters) = pos.get(word) {
+        return Some(letters);
+    }
+    for prefix in &rules.word_prefixes {
+        if let Some(rest) = word.strip_prefix(prefix.as_ref())
+            && !rest.is_empty()
+            && let Some(letters) = pos.get(rest)
+        {
+            return Some(letters);
+        }
+    }
+    None
 }
 
 fn overridden(language: &str, table: Table) -> Result<Rules> {
@@ -1040,6 +1081,9 @@ fn spoil() -> BoxedStrategy<Spoil> {
         Just(("wrods", Value::Array(Vec::new()))),
         Just(("names.portable", Value::Array(vec![Value::from("nope")]))),
         Just(("rules.names.portable.chars", Value::from("("))),
+        Just(("names.known_words_only", Value::from("yes"))),
+        Just(("rules.names.derived.able.ends", Value::from("able"))),
+        Just(("rules.names.tags.noun", Value::Integer(1))),
         Just(("rules.names.word", Value::from("("))),
         Just(("readability.formulas_over_grade", Value::from("3"))),
         Just(("output.cut_quotes_longer_than", Value::Table(Table::new()))),
@@ -1673,6 +1717,9 @@ fn affixes_strip_back_to_the_words_in_every_case() -> Result<()> {
                 let stem = Casing::render(&rules, case, &all).or_fail()?;
                 let rule = NameRule {
                     case: Str::from(name.as_ref()),
+                    each: Vec::new(),
+                    first: Vec::new(),
+                    last: Vec::new(),
                     prefix: vec![Str::from(prefix.as_ref())],
                     suffix: vec![Str::from(suffix.as_ref())],
                 };
@@ -1706,9 +1753,7 @@ fn every_rename_passes_the_check() -> Result<()> {
         .collect::<Result<_>>()?;
     let namings: Vec<Naming<'_>> = configs
         .iter()
-        .map(|config| {
-            Naming::new(&config.names, &config.rules.names, &config.rules.files).or_fail()
-        })
+        .map(|config| Naming::new(config, PosRepo::parts_of_speech()).or_fail())
         .collect::<Result<_>>()?;
     TestRunner::new(config())
         .run(&name_words(), |words| {
@@ -1744,7 +1789,7 @@ fn every_rename_passes_the_check() -> Result<()> {
 #[gtest]
 fn any_name_checks_without_panic_and_renames_pass() -> Result<()> {
     let loaded = layered("[names]\ninclude = [\"**\"]\nportable = []\nfiles = \"kebab\"\nfolders = \"pascal_acronyms\"\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] }, \"spec.ts\" = \"camel\" }\nsigils = ['_(.+)', '\\[(.+)\\]']\n").or_fail()?;
-    let naming = Naming::new(&loaded.names, &loaded.rules.names, &loaded.rules.files).or_fail()?;
+    let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
     let name = vec(select(NAME_CHARS.as_slice()), 1..16_usize).prop_map(|chars| {
         let mut name = StrBuf::new();
         for ch in chars {
@@ -1772,7 +1817,7 @@ fn the_longest_end_picks_the_rule() -> Result<()> {
         "[names]\ninclude = [\"**\"]\nportable = []\nends = { \"spec.ts\" = \"camel\", ts = \"kebab\" }\n",
     )
     .or_fail()?;
-    let naming = Naming::new(&loaded.names, &loaded.rules.names, &loaded.rules.files).or_fail()?;
+    let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
     let camel = rules.cases.get("camel").or_fail()?;
     let kebab = rules.cases.get("kebab").or_fail()?;
     let words = name_words().prop_filter("two words", |words| words.len() > 1_usize);
@@ -1802,7 +1847,7 @@ fn the_longest_end_picks_the_rule() -> Result<()> {
 fn user_rules_and_deeper_paths_win() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?.names;
     let loaded = layered("[rules.names.presets.home]\nfiles = \"kebab\"\n[rules.names.presets.home.paths.src]\nfiles = \"kebab\"\n[names]\ninclude = [\"**\"]\nportable = []\npresets = [\"home\"]\nfiles = \"snake\"\n[names.paths.\"src/deep\"]\nfiles = \"camel\"\n").or_fail()?;
-    let naming = Naming::new(&loaded.names, &loaded.rules.names, &loaded.rules.files).or_fail()?;
+    let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
     let words = name_words().prop_filter("two words", |words| words.len() > 1_usize);
     TestRunner::new(config())
         .run(&words, |words| {
@@ -1831,7 +1876,7 @@ fn user_rules_and_deeper_paths_win() -> Result<()> {
 #[gtest]
 fn clashes_do_not_depend_on_name_order() -> Result<()> {
     let loaded = layered("[names]\ninclude = [\"**\"]\n").or_fail()?;
-    let naming = Naming::new(&loaded.names, &loaded.rules.names, &loaded.rules.files).or_fail()?;
+    let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
     let name = vec(select(NAME_CHARS.as_slice()), 1..4_usize).prop_map(|chars| {
         let mut name = StrBuf::new();
         for ch in chars {
@@ -1860,7 +1905,7 @@ fn clashes_do_not_depend_on_name_order() -> Result<()> {
 #[gtest]
 fn every_reserved_stem_fails_in_any_case_and_end() -> Result<()> {
     let loaded = layered("[names]\ninclude = [\"**\"]\n").or_fail()?;
-    let naming = Naming::new(&loaded.names, &loaded.rules.names, &loaded.rules.files).or_fail()?;
+    let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
     let stems: Vec<Str> = loaded
         .rules
         .names
@@ -1884,6 +1929,90 @@ fn every_reserved_stem_fails_in_any_case_and_end() -> Result<()> {
             let name = name.take();
             let (passed, _rename) = name_check(&naming, &name, false);
             verify_that!((&name, passed), eq((&name, false)))?;
+            Ok(())
+        })
+        .or_fail()
+}
+
+#[gtest]
+fn word_tags_match_the_raw_list() -> Result<()> {
+    let pos: HashMap<&str, &str> = POS
+        .lines()
+        .filter_map(|line| line.split_once(' '))
+        .collect();
+    let defaults = SettingsRepo::rules().or_fail()?.names;
+    let mut words: Vec<&'static str> = pos.keys().copied().collect();
+    words.sort_unstable();
+    let words: &'static [&'static str] = words.leak();
+    let shorts: Vec<Str> = defaults
+        .short_words
+        .keys()
+        .map(|word| Str::from(word.as_ref()))
+        .collect();
+    let prefixes: Vec<Str> = defaults
+        .word_prefixes
+        .iter()
+        .map(|prefix| Str::from(prefix.as_ref()))
+        .collect();
+    let mut tags: Vec<Str> = defaults
+        .tags
+        .keys()
+        .chain(defaults.derived.keys())
+        .map(|tag| Str::from(tag.as_ref()))
+        .collect();
+    tags.sort();
+    let word = prop_oneof![
+        select(words).prop_map(Str::from),
+        select(shorts),
+        (select(prefixes), select(words)).prop_map(|(head, tail)| {
+            let mut word = StrBuf::new();
+            word.push_str(&head);
+            word.push_str(tail);
+            word.take()
+        }),
+        (
+            select(words),
+            select(vec!["able", "ible", "ly", "ily", "ally"])
+        )
+            .prop_map(|(head, tail)| {
+                let mut word = StrBuf::new();
+                word.push_str(head);
+                word.push_str(tail);
+                word.take()
+            }),
+        "[a-z]{1,9}".prop_map(|word| Str::from(word.as_str())),
+    ];
+    let mut namings = Vec::new();
+    for strict in [false, true] {
+        let mut configs = Vec::new();
+        for tag in &tags {
+            for negated in [false, true] {
+                let mut text = StrBuf::new();
+                write!(
+                    text,
+                    "[names]\ninclude = [\"**\"]\nportable = []\nknown_words_only = {strict}\nfiles = [{{ case = \"flat\", last = [\"{}{tag}\"] }}]\n",
+                    if negated { defaults.negate.as_ref() } else { "" }
+                )
+                .or_fail()?;
+                configs.push((tag, negated, layered(&text.take()).or_fail()?));
+            }
+        }
+        namings.push((strict, configs));
+    }
+    TestRunner::new(config())
+        .run(&word, |word| {
+            for (strict, configs) in &namings {
+                for (tag, negated, loaded) in configs {
+                    let naming = Naming::new(loaded, PosRepo::parts_of_speech()).or_fail()?;
+                    let (passed, _rename) = name_check(&naming, &word, false);
+                    let want = oracle_has(&defaults, &pos, &word, tag)
+                        .map_or(!strict, |has| has != *negated);
+                    verify_that!(
+                        (&word, tag, negated, strict, passed),
+                        eq((&word, tag, negated, strict, want))
+                    )?;
+                }
+            }
             Ok(())
         })
         .or_fail()

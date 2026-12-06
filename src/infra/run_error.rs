@@ -16,6 +16,7 @@ pub enum RunError {
     NamePreset { preset: Str },
     NameProbe { case: Str },
     NameStyle { case: Str, style: Str },
+    NameTag { tag: Str },
     NoParser { language: Str },
     NoWords { path: FilePath },
     NotFinite { text: Str },
@@ -55,6 +56,10 @@ impl Display for RunError {
             Self::NameStyle { case, style } => write!(
                 f,
                 "case {case} uses style {style}, which is not in rules.names.styles"
+            ),
+            Self::NameTag { tag } => write!(
+                f,
+                "no tag in rules.names.tags or rules.names.derived is named {tag}"
             ),
             Self::NoParser { language } => write!(f, "no parser is named {language}"),
             Self::NoWords { path } => write!(f, "{path} has no words.allowed list"),
@@ -116,6 +121,7 @@ impl Error for RunError {
             | Self::NameCase { case: _case }
             | Self::NameProbe { case: _case } => None,
             Self::NamePreset { preset: _preset } => None,
+            Self::NameTag { tag: _tag } => None,
             Self::NameStyle {
                 case: _case,
                 style: _style,

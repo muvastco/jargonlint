@@ -22,6 +22,9 @@ impl NameRuleSchema {
         match self {
             Self::Case(case) => rules.push(NameRule {
                 case: Str::from(case),
+                each: Vec::new(),
+                first: Vec::new(),
+                last: Vec::new(),
                 prefix: Vec::new(),
                 suffix: Vec::new(),
             }),

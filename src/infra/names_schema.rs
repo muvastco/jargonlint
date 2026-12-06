@@ -18,6 +18,7 @@ pub(crate) struct NamesSchema {
     folders: Option<NameRuleSchema>,
     forbid: Vec<Box<str>>,
     include: Vec<Box<str>>,
+    known_words_only: bool,
     paths: HashMap<Box<str>, NameScopeSchema>,
     portable: Vec<PortabilitySchema>,
     presets: Vec<Box<str>>,
@@ -29,6 +30,7 @@ impl NamesSchema {
         Names {
             exclude: self.exclude.into_iter().map(Str::from).collect(),
             include: self.include.into_iter().map(Str::from).collect(),
+            known_words_only: self.known_words_only,
             portable: self
                 .portable
                 .into_iter()

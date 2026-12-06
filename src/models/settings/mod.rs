@@ -1,5 +1,6 @@
 mod builtin;
 mod config;
+mod derived_tag;
 mod file_rules;
 mod files;
 mod formulas;
@@ -24,6 +25,7 @@ mod words;
 
 pub use builtin::Builtin;
 pub use config::Config;
+pub use derived_tag::DerivedTag;
 pub use file_rules::FileRules;
 pub use files::Files;
 pub use formulas::Formulas;

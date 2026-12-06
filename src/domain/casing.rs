@@ -1,6 +1,6 @@
 use crate::models::{
-    AppError, NameCase, NameRule, NameRules, NameScope, NameSet, Names, Pattern, Render, RunError,
-    Str, StrBuf,
+    AppError, DerivedTag, NameCase, NameRule, NameRules, NameScope, NameSet, Names, Pattern,
+    Render, RunError, Str, StrBuf,
 };
 
 #[derive(Debug)]
@@ -44,6 +44,16 @@ impl Casing {
                 });
             }
         }
+        let mut derived: Vec<(&Str, &DerivedTag)> = rules.derived.iter().collect();
+        derived.sort_by(|left, right| left.0.cmp(right.0));
+        if let Some((_name, tag)) = derived
+            .into_iter()
+            .find(|(_name, tag)| !rules.tags.contains_key(&tag.base))
+        {
+            return Err(RunError::NameTag {
+                tag: Str::from(tag.base.as_ref()),
+            });
+        }
         let mut presets: Vec<(&Str, &NameSet)> = rules.presets.iter().collect();
         presets.sort_by(|left, right| left.0.cmp(right.0));
         for (_name, set) in presets {
@@ -84,6 +94,17 @@ impl Casing {
                 return Err(RunError::NameAffix {
                     case: Str::from(rule.case.as_ref()),
                 });
+            }
+            let tags = rule.first.iter().chain(&rule.last).chain(&rule.each);
+            for tag in tags {
+                let bare = tag
+                    .strip_prefix(rules.negate.as_ref())
+                    .map_or_else(|| tag.as_ref(), |rest| rest);
+                if !rules.tags.contains_key(bare) && !rules.derived.contains_key(bare) {
+                    return Err(RunError::NameTag {
+                        tag: Str::from(tag.as_ref()),
+                    });
+                }
             }
         }
         Ok(())

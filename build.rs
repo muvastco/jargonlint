@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 const CMUDICT: &str = include_str!("assets/cmudict/cmudict.dict");
 const DEFAULTS: &str = include_str!("assets/defaults.toml");
 const PARSER: &str = "[rules.syntax.parsers.";
+const POS: &str = include_str!("assets/12dicts/pos.txt");
 const TABLE: &str = "[rules.syntax.parsers]\n\n";
 
 fn entry(line: &str) -> Option<(&str, usize)> {
@@ -19,11 +20,13 @@ fn entry(line: &str) -> Option<(&str, usize)> {
 }
 
 fn main() -> io::Result<()> {
+    println!("cargo::rerun-if-changed=assets/12dicts/pos.txt");
     println!("cargo::rerun-if-changed=assets/cmudict/cmudict.dict");
     println!("cargo::rerun-if-changed=assets/defaults.toml");
     println!("cargo::rerun-if-changed=build.rs");
     let out = env::var_os("OUT_DIR").ok_or_else(|| io::Error::other("OUT_DIR is not set"))?;
     split_parsers(&PathBuf::from(&out))?;
+    write_pos(&PathBuf::from(&out))?;
     let mut file = BufWriter::new(File::create(PathBuf::from(out).join("cmudict.rs"))?);
     let mut seen = HashSet::new();
     let mut entries = Vec::new();
@@ -35,35 +38,16 @@ fn main() -> io::Result<()> {
             entries.push((word, u8::try_from(count).map_err(io::Error::other)?));
         }
     }
-    let words: Vec<&str> = entries.iter().map(|&(word, _)| word).collect();
-    let state = phf_generator::generate_hash(&words);
-    write!(file, "Dictionary::new(")?;
-    separated(&mut file, state.key)?;
-    writeln!(file, ", &[")?;
-    for &(first, second) in &state.disps {
-        write!(file, "(")?;
-        separated(&mut file, first.into())?;
-        write!(file, ", ")?;
-        separated(&mut file, second.into())?;
-        writeln!(file, "),")?;
-    }
-    writeln!(file, "], &[")?;
-    for &index in &state.map {
-        let &(word, count) = entries
-            .get(index)
-            .ok_or_else(|| io::Error::other("index"))?;
-        writeln!(file, "(\"{word}\", {count}),")?;
-    }
-    writeln!(file, "])")?;
+    write_map(&mut file, &entries)?;
     file.flush()
 }
 
 fn separated(file: &mut impl Write, number: u64) -> io::Result<()> {
-    if number < 1000 {
-        write!(file, "{number}")
+    if number < 0x1_0000 {
+        write!(file, "0x{number:X}")
     } else {
-        separated(file, number.div_euclid(1000))?;
-        write!(file, "_{:03}", number.rem_euclid(1000))
+        separated(file, number >> 16_u32)?;
+        write!(file, "_{:04X}", number & 0xFFFF)
     }
 }
 
@@ -118,5 +102,58 @@ fn write_lines(path: &Path, lines: &[&str]) -> io::Result<()> {
     for line in lines {
         file.write_all(line.as_bytes())?;
     }
+    file.flush()
+}
+
+fn write_map(file: &mut impl Write, entries: &[(&str, u8)]) -> io::Result<()> {
+    let words: Vec<&str> = entries.iter().map(|&(word, _)| word).collect();
+    let state = phf_generator::generate_hash(&words);
+    write!(file, "Dictionary::new(")?;
+    separated(file, state.key)?;
+    writeln!(file, ", &[")?;
+    for &(first, second) in &state.disps {
+        write!(file, "(")?;
+        separated(file, first.into())?;
+        write!(file, ", ")?;
+        separated(file, second.into())?;
+        writeln!(file, "),")?;
+    }
+    writeln!(file, "], &[")?;
+    for &index in &state.map {
+        let &(word, count) = entries
+            .get(index)
+            .ok_or_else(|| io::Error::other("index"))?;
+        writeln!(file, "(\"{word}\", {count}),")?;
+    }
+    write!(file, "])")
+}
+
+fn write_pos(out: &Path) -> io::Result<()> {
+    let mut labels: Vec<&str> = Vec::new();
+    let mut entries = Vec::new();
+    for line in POS.lines() {
+        let (word, tags) = line.split_once(' ').ok_or_else(|| io::Error::other(line))?;
+        if !word.bytes().all(|byte| byte.is_ascii_lowercase())
+            || !tags.bytes().all(|byte| byte.is_ascii_lowercase())
+        {
+            return Err(io::Error::other(line));
+        }
+        if !labels.contains(&tags) {
+            labels.push(tags);
+        }
+        let index = labels
+            .iter()
+            .position(|label| *label == tags)
+            .ok_or_else(|| io::Error::other(line))?;
+        entries.push((word, u8::try_from(index).map_err(io::Error::other)?));
+    }
+    let mut file = BufWriter::new(File::create(out.join("pos.rs"))?);
+    write!(file, "PartsOfSpeech::new(")?;
+    write_map(&mut file, &entries)?;
+    writeln!(file, ", &[")?;
+    for label in &labels {
+        writeln!(file, "\"{label}\",")?;
+    }
+    writeln!(file, "])")?;
     file.flush()
 }
