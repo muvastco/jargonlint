@@ -339,7 +339,7 @@ fn edits(fixtures: usize) -> BoxedStrategy<Vec<Edit>> {
 }
 
 fn expected(line: &str, rules: &RuleSet) -> Vec<(usize, Str)> {
-    let text = &rules.text;
+    let text = &rules.words;
     let mut found = Vec::new();
     let mut current = StrBuf::new();
     let mut start = text.first_col;
@@ -407,44 +407,44 @@ fn fields() -> Vec<Field> {
             |config| int(config.words.skip_longer_than),
         ),
         (
-            "readability.max_words",
+            "grade.max_words",
             (1..500_i64).prop_map(Value::Integer).boxed(),
             Just(Value::Integer(0)).boxed(),
-            |config| int(config.readability.max_words),
+            |config| int(config.grade.max_words),
         ),
         (
-            "readability.max_file_bytes",
+            "grade.max_file_bytes",
             (1..100_000_i64).prop_map(Value::Integer).boxed(),
             Just(Value::Integer(0)).boxed(),
-            |config| int(config.readability.max_file_bytes),
+            |config| int(config.grade.max_file_bytes),
         ),
         (
-            "files.skip_larger_than_bytes",
+            "skip.larger_than_bytes",
             (1..100_000_i64).prop_map(Value::Integer).boxed(),
             Just(Value::Integer(0)).boxed(),
             |config| {
-                i64::try_from(config.files.skip_larger_than_bytes)
+                i64::try_from(config.skip.larger_than_bytes)
                     .ok()
                     .map(Value::Integer)
             },
         ),
         (
-            "files.skip_smaller_than_bytes",
+            "skip.smaller_than_bytes",
             (1..100_000_i64).prop_map(Value::Integer).boxed(),
             Just(Value::Integer(0)).boxed(),
             |config| {
-                i64::try_from(config.files.skip_smaller_than_bytes)
+                i64::try_from(config.skip.smaller_than_bytes)
                     .ok()
                     .map(Value::Integer)
             },
         ),
         (
-            "readability.formulas_over_grade",
+            "grade.formulas_over",
             (1..=5_i64).prop_map(Value::Integer).boxed(),
             prop_oneof![Just(0_i64), 6..i64::MAX]
                 .prop_map(Value::Integer)
                 .boxed(),
-            |config| int(config.readability.formulas_over_grade),
+            |config| int(config.grade.formulas_over),
         ),
         (
             "rules.rounding_scale",
@@ -483,10 +483,10 @@ fn fields() -> Vec<Field> {
             |config| Some(chars(&config.rules.syllables.vowels)),
         ),
         (
-            "rules.text.sentence_ends",
+            "rules.words.sentence_ends",
             "[.?!;:]{1,3}".prop_map(Value::from).boxed(),
             Just(Value::from("")).boxed(),
-            |config| Some(Value::from(config.rules.text.sentence_ends.as_ref())),
+            |config| Some(Value::from(config.rules.words.sentence_ends.as_ref())),
         ),
     ]
 }
@@ -715,7 +715,7 @@ fn layered(text: &str) -> AppError<Config> {
         },
     )?;
     ConfigCheck::run(&config)?;
-    Casing::check_names(&config.rules.names, &config.names)?;
+    Casing::check_names(&config.rules.path, &config.path)?;
     Ok(config)
 }
 
@@ -750,12 +750,15 @@ fn lint(
     words: Set<Str>,
     grade_rules: Option<GradeRuleSet>,
 ) -> Result<Lint> {
+    let rules = SettingsRepo::rules().or_fail()?;
     Ok(Lint {
+        name_pick: Traversal::new(&rules.files, &[], &[]).or_fail()?,
+        text_pick: Traversal::new(&rules.files, &[], &[]).or_fail()?,
         dictionary: SyllableRepo::dictionary(),
         skip_words_shorter_than,
         skip_words_longer_than: 30,
         grade_rules,
-        rules: SettingsRepo::rules().or_fail()?,
+        rules,
         cut_quotes_longer_than: 60,
         symbols: Set::new(),
         syntax: layered("").or_fail()?.syntax,
@@ -784,19 +787,21 @@ fn markdown() -> BoxedStrategy<Vec<Str>> {
 
 fn merged_lint(merged: Config) -> Result<Lint> {
     let rules = merged.rules;
-    let readability = merged.readability;
+    let grade = merged.grade;
     Ok(Lint {
+        name_pick: Traversal::new(&rules.files, &[], &[]).or_fail()?,
+        text_pick: Traversal::new(&rules.files, &[], &[]).or_fail()?,
         dictionary: SyllableRepo::dictionary(),
         skip_words_shorter_than: merged.words.skip_shorter_than,
         skip_words_longer_than: merged.words.skip_longer_than,
         grade_rules: Some(GradeRuleSet {
             include: Traversal::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
-            max_file_bytes: readability.max_file_bytes,
-            max_grade: readability.max_grade,
-            max_negative_words: readability.max_negative_words,
-            max_words: readability.max_words,
-            skip_sentences_shorter_than: readability.skip_sentences_shorter_than,
-            formulas_over_grade: readability.formulas_over_grade,
+            max_file_bytes: grade.max_file_bytes,
+            max_grade: grade.max,
+            max_negative_words: grade.max_negative_words,
+            max_words: grade.max_words,
+            skip_sentences_shorter_than: grade.skip_sentences_shorter_than,
+            formulas_over_grade: grade.formulas_over,
         }),
         rules,
         cut_quotes_longer_than: merged.output.cut_quotes_longer_than,
@@ -886,16 +891,16 @@ fn name_error(error: &RunError) -> bool {
 fn name_fields() -> Vec<Field> {
     vec![
         (
-            "rules.names.portable.max_name_bytes",
+            "rules.path.portable.max_name_bytes",
             (1..500_i64).prop_map(Value::Integer).boxed(),
             Just(Value::Integer(0)).boxed(),
-            |config| int(config.rules.names.portable.max_name_bytes),
+            |config| int(config.rules.path.portable.max_name_bytes),
         ),
         (
-            "rules.names.portable.max_path_bytes",
+            "rules.path.portable.max_path_bytes",
             (1..5000_i64).prop_map(Value::Integer).boxed(),
             Just(Value::Integer(0)).boxed(),
-            |config| int(config.rules.names.portable.max_path_bytes),
+            |config| int(config.rules.path.portable.max_path_bytes),
         ),
     ]
 }
@@ -1100,17 +1105,17 @@ fn spoil() -> BoxedStrategy<Spoil> {
     prop_oneof![
         Just(("wrods", Value::Array(Vec::new()))),
         Just(("names.portable", Value::Array(vec![Value::from("nope")]))),
-        Just(("rules.names.portable.chars", Value::from("("))),
+        Just(("rules.path.portable.chars", Value::from("("))),
         Just(("names.word_kinds", Value::from("noun"))),
-        Just(("rules.names.derived.able.ends", Value::from("able"))),
-        Just(("rules.names.word_kinds.noun", Value::Integer(1))),
-        Just(("rules.names.word", Value::from("("))),
-        Just(("readability.formulas_over_grade", Value::from("3"))),
+        Just(("rules.path.derived.able.ends", Value::from("able"))),
+        Just(("rules.path.word_kinds.noun", Value::Integer(1))),
+        Just(("rules.path.word", Value::from("("))),
+        Just(("grade.formulas_over", Value::from("3"))),
         Just(("output.cut_quotes_longer_than", Value::Table(Table::new()))),
         (
             select(
                 [
-                    "readability.max_grade",
+                    "grade.max",
                     "rules.rounding_scale",
                     "rules.formulas.smog_sample"
                 ]
@@ -1252,7 +1257,7 @@ fn words_match_the_hand_split() -> Result<()> {
     TestRunner::new(config())
         .run(&line(), |text| {
             if text.chars().any(|ch| {
-                ch.is_alphabetic() != rules.text.word.is_match(ch.encode_utf8(&mut [0_u8; 4]))
+                ch.is_alphabetic() != rules.words.word.is_match(ch.encode_utf8(&mut [0_u8; 4]))
             }) {
                 return Err(TestCaseError::reject(
                     "std and regex disagree on Unicode version",
@@ -1273,7 +1278,7 @@ fn words_never_hold_a_split_point() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     TestRunner::new(config())
         .run(&line(), |text| {
-            for (_, piece) in Tokenization::words(&rules.text, &text) {
+            for (_, piece) in Tokenization::words(&rules.words, &text) {
                 let chars: Vec<char> = piece.chars().collect();
                 let split = chars.windows(2).enumerate().any(|(at, pair)| {
                     let next = chars.get(at + 2).copied();
@@ -1289,11 +1294,11 @@ fn words_never_hold_a_split_point() -> Result<()> {
 #[gtest]
 fn words_are_ordered_slices_at_their_columns() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
-    let first = rules.text.first_col;
+    let first = rules.words.first_col;
     TestRunner::new(config())
         .run(&line(), |text| {
             let mut end = first;
-            for (col, piece) in Tokenization::words(&rules.text, &text) {
+            for (col, piece) in Tokenization::words(&rules.words, &text) {
                 let size = piece.chars().count();
                 verify_that!(size, gt(0))?;
                 verify_that!(col, ge(end))?;
@@ -1326,7 +1331,7 @@ fn check_never_panics_and_grades_are_finite() -> Result<()> {
 #[gtest]
 fn check_finds_lines_in_range() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
-    let first = rules.text.first_line;
+    let first = rules.words.first_line;
     let lint = lint(1, Set::new(), Some(grade_rules(&rules)?))?;
     let lexers = Memo::default();
     TestRunner::new(config())
@@ -1378,7 +1383,7 @@ fn check_reports_each_word_as_its_lowercase() -> Result<()> {
         .run(&multi_line(), |text| {
             let mut want: Vec<Str> = text
                 .lines()
-                .flat_map(|row| Tokenization::words(&rules.text, row))
+                .flat_map(|row| Tokenization::words(&rules.words, row))
                 .map(|(_, piece)| Str::lowercase(piece))
                 .collect();
             want.sort();
@@ -1401,8 +1406,8 @@ fn check_reports_each_non_ascii_symbol_once() -> Result<()> {
     TestRunner::new(config())
         .run(&multi_line(), |text| {
             let mut want = Vec::new();
-            for (row, number) in text.lines().zip(rules.text.first_line..) {
-                for (ch, col) in row.chars().zip(rules.text.first_col..) {
+            for (row, number) in text.lines().zip(rules.words.first_line..) {
+                for (ch, col) in row.chars().zip(rules.words.first_col..) {
                     if !ch.is_ascii() {
                         want.push((number, col, ch));
                     }
@@ -1427,12 +1432,12 @@ fn check_reports_each_non_ascii_symbol_once() -> Result<()> {
 #[gtest]
 fn sentences_are_trimmed_and_in_line_order() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
-    let first = rules.text.first_line;
+    let first = rules.words.first_line;
     TestRunner::new(config())
         .run(&multi_line(), |text| {
-            let count = text.split(rules.text.newline).count();
+            let count = text.split(rules.words.newline).count();
             let mut last = first;
-            for sentence in Tokenization::sentences(&text, &rules.text) {
+            for sentence in Tokenization::sentences(&text, &rules.words) {
                 verify_that!(sentence.text.as_ref(), eq(sentence.text.trim()))?;
                 verify_that!(sentence.text.chars().any(char::is_alphabetic), eq(true))?;
                 verify_that!(sentence.line, ge(last))?;
@@ -1450,7 +1455,7 @@ fn sentences_keep_plain_words() -> Result<()> {
     TestRunner::new(config())
         .run(&text_lines(), |lines| {
             let text = joined(&lines, "\n");
-            let sentences = Tokenization::sentences(&text, &rules.text);
+            let sentences = Tokenization::sentences(&text, &rules.words);
             let found: Vec<&str> = sentences
                 .iter()
                 .flat_map(|sentence| sentence.text.split_whitespace())
@@ -1467,8 +1472,8 @@ fn sentences_are_the_same_for_crlf_and_lf() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     TestRunner::new(config())
         .run(&markdown(), |lines| {
-            let lf = Tokenization::sentences(&joined(&lines, "\n"), &rules.text);
-            let crlf = Tokenization::sentences(&joined(&lines, "\r\n"), &rules.text);
+            let lf = Tokenization::sentences(&joined(&lines, "\n"), &rules.words);
+            let crlf = Tokenization::sentences(&joined(&lines, "\r\n"), &rules.words);
             verify_that!(crlf, eq(&lf))?;
             Ok(())
         })
@@ -1478,7 +1483,7 @@ fn sentences_are_the_same_for_crlf_and_lf() -> Result<()> {
 #[gtest]
 fn strip_keeps_the_line_count() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
-    let text_rules = &rules.text;
+    let text_rules = &rules.words;
     TestRunner::new(config())
         .run(&multi_line(), |text| {
             let lines = text.matches(text_rules.newline).count();
@@ -1678,7 +1683,7 @@ fn any_key_and_value_fails_only_as_config() -> Result<()> {
 
 #[gtest]
 fn every_case_splits_back_what_it_renders() -> Result<()> {
-    let rules = SettingsRepo::rules().or_fail()?.names;
+    let rules = SettingsRepo::rules().or_fail()?.path;
     let cases = plain_cases(&rules);
     verify_that!(cases, not(is_empty()))?;
     TestRunner::new(config())
@@ -1701,7 +1706,7 @@ fn every_case_splits_back_what_it_renders() -> Result<()> {
 
 #[gtest]
 fn every_split_name_renders_to_a_fixed_point() -> Result<()> {
-    let rules = SettingsRepo::rules().or_fail()?.names;
+    let rules = SettingsRepo::rules().or_fail()?.path;
     let cases = plain_cases(&rules);
     let name = vec(select(NAME_CHARS.as_slice()), 0..16_usize).prop_map(|chars| {
         let mut name = StrBuf::new();
@@ -1726,7 +1731,7 @@ fn every_split_name_renders_to_a_fixed_point() -> Result<()> {
 
 #[gtest]
 fn affixes_strip_back_to_the_words_in_every_case() -> Result<()> {
-    let rules = SettingsRepo::rules().or_fail()?.names;
+    let rules = SettingsRepo::rules().or_fail()?.path;
     let cases = plain_cases(&rules);
     let input = (name_words(), name_words(), name_words());
     TestRunner::new(config())
@@ -1763,7 +1768,7 @@ fn affixes_strip_back_to_the_words_in_every_case() -> Result<()> {
 
 #[gtest]
 fn every_rename_passes_the_check() -> Result<()> {
-    let rules = SettingsRepo::rules().or_fail()?.names;
+    let rules = SettingsRepo::rules().or_fail()?.path;
     let cases = plain_cases(&rules);
     let configs: Vec<Config> = cases
         .iter()
@@ -1771,7 +1776,7 @@ fn every_rename_passes_the_check() -> Result<()> {
             let mut text = StrBuf::new();
             write!(
                 text,
-                "[names]\ninclude = [\"**\"]\nportable = []\nfiles = \"{name}\"\n"
+                "[path]\ncheck = [\"**\"]\nportable = []\nfiles = \"{name}\"\n"
             )
             .or_fail()?;
             unchecked(&text.take()).or_fail()
@@ -1814,7 +1819,7 @@ fn every_rename_passes_the_check() -> Result<()> {
 
 #[gtest]
 fn any_name_checks_without_panic_and_renames_pass() -> Result<()> {
-    let loaded = unchecked("[names]\ninclude = [\"**\"]\nportable = []\nfiles = \"kebab\"\nfolders = \"pascal_acronyms\"\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] }, \"spec.ts\" = \"camel\" }\nsigils = ['_(.+)', '\\[(.+)\\]']\n").or_fail()?;
+    let loaded = unchecked("[path]\ncheck = [\"**\"]\nportable = []\nfiles = \"kebab\"\nfolders = \"pascal_acronyms\"\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] }, \"spec.ts\" = \"camel\" }\nsigils = ['_(.+)', '\\[(.+)\\]']\n").or_fail()?;
     let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
     let name = vec(select(NAME_CHARS.as_slice()), 1..16_usize).prop_map(|chars| {
         let mut name = StrBuf::new();
@@ -1838,9 +1843,9 @@ fn any_name_checks_without_panic_and_renames_pass() -> Result<()> {
 
 #[gtest]
 fn the_longest_end_picks_the_rule() -> Result<()> {
-    let rules = SettingsRepo::rules().or_fail()?.names;
+    let rules = SettingsRepo::rules().or_fail()?.path;
     let loaded = unchecked(
-        "[names]\ninclude = [\"**\"]\nportable = []\nends = { \"spec.ts\" = \"camel\", ts = \"kebab\" }\n",
+        "[path]\ncheck = [\"**\"]\nportable = []\nends = { \"spec.ts\" = \"camel\", ts = \"kebab\" }\n",
     )
     .or_fail()?;
     let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
@@ -1871,8 +1876,8 @@ fn the_longest_end_picks_the_rule() -> Result<()> {
 
 #[gtest]
 fn user_rules_and_deeper_paths_win() -> Result<()> {
-    let rules = SettingsRepo::rules().or_fail()?.names;
-    let loaded = unchecked("[rules.names.presets.home]\nfiles = \"kebab\"\n[rules.names.presets.home.paths.src]\nfiles = \"kebab\"\n[names]\ninclude = [\"**\"]\nportable = []\npresets = [\"home\"]\nfiles = \"snake\"\n[names.paths.\"src/deep\"]\nfiles = \"camel\"\n").or_fail()?;
+    let rules = SettingsRepo::rules().or_fail()?.path;
+    let loaded = unchecked("[rules.path.presets.home]\nfiles = \"kebab\"\n[rules.path.presets.home.in.src]\nfiles = \"kebab\"\n[path]\ncheck = [\"**\"]\nportable = []\npresets = [\"home\"]\nfiles = \"snake\"\n[path.in.\"src/deep\"]\nfiles = \"camel\"\n").or_fail()?;
     let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
     let words = name_words().prop_filter("two words", |words| words.len() > 1_usize);
     TestRunner::new(config())
@@ -1901,7 +1906,7 @@ fn user_rules_and_deeper_paths_win() -> Result<()> {
 
 #[gtest]
 fn clashes_do_not_depend_on_name_order() -> Result<()> {
-    let loaded = unchecked("[names]\ninclude = [\"**\"]\n").or_fail()?;
+    let loaded = unchecked("[path]\ncheck = [\"**\"]\n").or_fail()?;
     let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
     let name = vec(select(NAME_CHARS.as_slice()), 1..4_usize).prop_map(|chars| {
         let mut name = StrBuf::new();
@@ -1930,11 +1935,11 @@ fn clashes_do_not_depend_on_name_order() -> Result<()> {
 
 #[gtest]
 fn every_reserved_stem_fails_in_any_case_and_end() -> Result<()> {
-    let loaded = unchecked("[names]\ninclude = [\"**\"]\n").or_fail()?;
+    let loaded = unchecked("[path]\ncheck = [\"**\"]\n").or_fail()?;
     let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
     let stems: Vec<Str> = loaded
         .rules
-        .names
+        .path
         .portable
         .reserved
         .iter()
@@ -1966,7 +1971,7 @@ fn word_kinds_match_the_raw_list() -> Result<()> {
         .lines()
         .filter_map(|line| line.split_once(' '))
         .collect();
-    let defaults = SettingsRepo::rules().or_fail()?.names;
+    let defaults = SettingsRepo::rules().or_fail()?.path;
     let mut words: Vec<&'static str> = pos.keys().copied().collect();
     words.sort_unstable();
     let words: &'static [&'static str] = words.leak();
@@ -2013,14 +2018,13 @@ fn word_kinds_match_the_raw_list() -> Result<()> {
         let mut text = StrBuf::new();
         write!(
             text,
-            "[names]\ninclude = [\"**\"]\nportable = []\nfiles = [{{ case = \"flat\", last = [\"{kind}\"] }}]\n"
+            "[path]\ncheck = [\"**\"]\nportable = []\nfiles = [{{ case = \"flat\", last = [\"{kind}\"] }}]\n"
         )
         .or_fail()?;
         configs.push((kind, true, unchecked(&text.take()).or_fail()?));
         let mut global = StrBuf::new();
-        global.push_str(
-            "[names]\ninclude = [\"**\"]\nportable = []\nfiles = \"flat\"\nword_kinds = [",
-        );
+        global
+            .push_str("[path]\ncheck = [\"**\"]\nportable = []\nfiles = \"flat\"\nword_kinds = [");
         for other in kinds.iter().filter(|other| *other != kind) {
             write!(global, "\"{other}\", ").or_fail()?;
         }
@@ -2051,7 +2055,7 @@ fn rust_modules_end_in_a_word_that_is_not_plural() -> Result<()> {
         .lines()
         .filter_map(|line| line.split_once(' '))
         .collect();
-    let defaults = SettingsRepo::rules().or_fail()?.names;
+    let defaults = SettingsRepo::rules().or_fail()?.path;
     let mut words: Vec<&'static str> = POS
         .lines()
         .filter_map(|line| line.split_once(' ').map(|(word, _letters)| word))
@@ -2059,8 +2063,8 @@ fn rust_modules_end_in_a_word_that_is_not_plural() -> Result<()> {
         .collect();
     words.sort_unstable();
     let words: &'static [&'static str] = words.leak();
-    let loaded = unchecked("[names]\ninclude = [\"**\"]\nportable = []\npresets = [\"rust\"]\n")
-        .or_fail()?;
+    let loaded =
+        unchecked("[path]\ncheck = [\"**\"]\nportable = []\npresets = [\"rust\"]\n").or_fail()?;
     let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
     let word = prop_oneof![
         select(words).prop_map(Str::from),

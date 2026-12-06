@@ -1,11 +1,11 @@
 use crate::model::{Num, Str};
 
 #[derive(Debug)]
-pub struct Readability {
-    pub formulas_over_grade: usize,
-    pub include: Vec<Str>,
+pub struct GradeConfig {
+    pub check: Vec<Str>,
+    pub formulas_over: usize,
+    pub max: Num,
     pub max_file_bytes: usize,
-    pub max_grade: Num,
     pub max_negative_words: usize,
     pub max_words: usize,
     pub skip_sentences_shorter_than: usize,

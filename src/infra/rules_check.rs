@@ -13,7 +13,7 @@ pub(crate) struct RulesCheck {
     #[garde(dive)]
     formulas: FormulasCheck,
     #[garde(dive)]
-    names: NameRulesCheck,
+    path: NameRulesCheck,
     #[garde(dive)]
     prune: PruneCheck,
     #[garde(range(min = 1.0_f64))]
@@ -23,19 +23,19 @@ pub(crate) struct RulesCheck {
     #[garde(dive)]
     syntax: SyntaxCheck,
     #[garde(dive)]
-    text: TextCheck,
+    words: TextCheck,
 }
 
 impl RulesCheck {
     pub(crate) fn new(rules: &RuleSet) -> Self {
         Self {
             formulas: FormulasCheck::new(&rules.formulas),
-            names: NameRulesCheck::new(&rules.names),
+            path: NameRulesCheck::new(&rules.path),
             prune: PruneCheck::new(&rules.prune),
             rounding_scale: rules.rounding_scale.0,
             syllables: SyllablesCheck::new(&rules.syllables),
             syntax: SyntaxCheck::new(&rules.syntax),
-            text: TextCheck::new(&rules.text),
+            words: TextCheck::new(&rules.words),
         }
     }
 }

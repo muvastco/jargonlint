@@ -12,13 +12,13 @@ pub(crate) struct NameScopeSchema {
     #[serde(default)]
     ends: HashMap<Box<str>, NameRuleSchema>,
     files: Option<NameRuleSchema>,
-    #[serde(default)]
-    fixed: Vec<Box<str>>,
     folders: Option<NameRuleSchema>,
     #[serde(default)]
     forbid: Vec<Box<str>>,
     #[serde(default)]
     sigils: Vec<AnchoredSchema>,
+    #[serde(default)]
+    skip: Vec<Box<str>>,
 }
 
 impl NameScopeSchema {
@@ -26,7 +26,7 @@ impl NameScopeSchema {
         Self::scope(
             self.ends,
             (self.files, self.folders),
-            self.fixed,
+            self.skip,
             self.forbid,
             self.sigils,
         )
@@ -48,7 +48,7 @@ impl NameScopeSchema {
     pub(crate) fn scope(
         ends: HashMap<Box<str>, NameRuleSchema>,
         (files, folders): (Option<NameRuleSchema>, Option<NameRuleSchema>),
-        fixed: Vec<Box<str>>,
+        skip: Vec<Box<str>>,
         forbid: Vec<Box<str>>,
         sigils: Vec<AnchoredSchema>,
     ) -> NameScope {
@@ -58,13 +58,13 @@ impl NameScopeSchema {
                 .map(|(end, rule)| (Str::from(end), rule.into_name_rules()))
                 .collect(),
             files: Self::rules(files),
-            fixed: fixed.into_iter().map(Str::from).collect(),
             folders: Self::rules(folders),
             forbid: forbid.into_iter().map(Str::from).collect(),
             sigils: sigils
                 .into_iter()
                 .map(AnchoredSchema::into_pattern)
                 .collect(),
+            skip: skip.into_iter().map(Str::from).collect(),
         }
     }
 }

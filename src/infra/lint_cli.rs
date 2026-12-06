@@ -26,7 +26,7 @@ pub struct LintCli {
         long,
         conflicts_with = "stdin",
         conflicts_with = "output_file",
-        help = "List the files to lint, one per line, and lint none"
+        help = "List the files read for text or names, one per line, and lint none"
     )]
     list_files: bool,
     #[arg(

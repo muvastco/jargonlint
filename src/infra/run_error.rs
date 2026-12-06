@@ -45,13 +45,13 @@ impl Display for RunError {
                 f,
                 "case {case} is a pattern case, so its rules cannot have a prefix or suffix"
             ),
-            Self::NameCase { case } => write!(f, "no case in rules.names.cases is named {case}"),
+            Self::NameCase { case } => write!(f, "no case in rules.path.cases is named {case}"),
             Self::NameKind { kind } => write!(
                 f,
-                "no kind in rules.names.word_kinds or rules.names.derived is named {kind}"
+                "no kind in rules.path.word_kinds or rules.path.derived is named {kind}"
             ),
             Self::NamePreset { preset } => {
-                write!(f, "no preset in rules.names.presets is named {preset}")
+                write!(f, "no preset in rules.path.presets is named {preset}")
             }
             Self::NameProbe { case } => write!(
                 f,
@@ -59,7 +59,7 @@ impl Display for RunError {
             ),
             Self::NameStyle { case, style } => write!(
                 f,
-                "case {case} uses style {style}, which is not in rules.names.styles"
+                "case {case} uses style {style}, which is not in rules.path.styles"
             ),
             Self::NoParser { language } => write!(f, "no parser is named {language}"),
             Self::NoWords { path } => write!(f, "{path} has no words.allowed list"),

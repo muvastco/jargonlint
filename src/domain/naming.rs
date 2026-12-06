@@ -38,8 +38,8 @@ impl<'config> Naming<'config> {
         paths.sort_by_key(|(parts, _scope)| usize::MAX - parts.len());
         paths.push((Vec::new(), &set.scope));
         for (parts, scope) in paths {
-            let fixed = Traversal::new(files, &scope.fixed, &[])?;
-            self.scopes.push((parts, scope, fixed));
+            let skip = Traversal::new(files, &scope.skip, &[])?;
+            self.scopes.push((parts, scope, skip));
         }
         Ok(())
     }
@@ -50,13 +50,10 @@ impl<'config> Naming<'config> {
         };
         let (last, parents) = parts.split_last()?;
         let name: &str = last;
-        if let Some(problem) = self.portable(&parts, name) {
-            return Some(problem);
-        }
         let chain: Vec<&(Vec<&str>, &NameScope, Traversal)> = self
             .scopes
             .iter()
-            .filter(|(prefix, _scope, _fixed)| {
+            .filter(|(prefix, _scope, _skip)| {
                 prefix.len() <= parents.len()
                     && prefix
                         .iter()
@@ -67,9 +64,12 @@ impl<'config> Naming<'config> {
         let named = FilePath::from(name);
         if chain
             .iter()
-            .any(|(_prefix, _scope, fixed)| fixed.matches(&named))
+            .any(|(_prefix, _scope, skip)| skip.matches(&named))
         {
             return None;
+        }
+        if let Some(problem) = self.portable(&parts, name) {
+            return Some(problem);
         }
         let dot = self.rules.dot.as_ref();
         let lead = if name.starts_with(dot) {
@@ -81,7 +81,7 @@ impl<'config> Naming<'config> {
         let (rules, end) = if folder {
             let scope = chain
                 .iter()
-                .find(|(_prefix, scope, _fixed)| !scope.folders.is_empty())?;
+                .find(|(_prefix, scope, _skip)| !scope.folders.is_empty())?;
             (&scope.1.folders, <&str>::default())
         } else {
             match Self::pick(&chain, bare, lead)? {
@@ -106,7 +106,7 @@ impl<'config> Naming<'config> {
         }
         let sigils = chain
             .iter()
-            .flat_map(|(_prefix, scope, _fixed)| &scope.sigils);
+            .flat_map(|(_prefix, scope, _skip)| &scope.sigils);
         let (start, stop) = Casing::unwrap(sigils, stem)?;
         let inner = stem.get(start..stop)?;
         if let Some(problem) = self.misfits(rules, inner)?.into_iter().next() {
@@ -344,8 +344,8 @@ impl<'config> Naming<'config> {
     }
 
     pub fn new(config: &'config Config, pos: &'static PartsOfSpeech) -> AppError<Self> {
-        let names = &config.names;
-        let rules = &config.rules.names;
+        let names = &config.path;
+        let rules = &config.rules.path;
         let files = &config.rules.files;
         let mut derived: Vec<(&Str, &DerivedTag)> = rules.derived.iter().collect();
         derived.sort_by(|left, right| left.0.cmp(right.0));
@@ -368,7 +368,7 @@ impl<'config> Naming<'config> {
             root: FilePath::from(files.root.as_ref()),
             rules,
             scopes: Vec::new(),
-            text: &config.rules.text,
+            text: &config.rules.words,
             words: &config.words,
         };
         naming.add(files, &names.set)?;
@@ -394,7 +394,7 @@ impl<'config> Naming<'config> {
         if lead > usize::MIN && ends.is_empty() {
             return None;
         }
-        for (_prefix, scope, _fixed) in chain {
+        for (_prefix, scope, _skip) in chain {
             for &end in &ends {
                 if scope.forbid.iter().any(|forbid| forbid.as_ref() == end) {
                     return Some(Err(end));
@@ -404,9 +404,9 @@ impl<'config> Naming<'config> {
                 }
             }
         }
-        let (_prefix, scope, _fixed) = chain
+        let (_prefix, scope, _skip) = chain
             .iter()
-            .find(|(_prefix, scope, _fixed)| !scope.files.is_empty())?;
+            .find(|(_prefix, scope, _skip)| !scope.files.is_empty())?;
         let end = ends.first().map_or_else(<&str>::default, |&end| end);
         Some(Ok((&scope.files, end)))
     }

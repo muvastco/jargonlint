@@ -16,12 +16,12 @@ pub(crate) struct RulesSchema<Parser> {
     exit_failed: u8,
     files: FileRulesSchema,
     formulas: FormulasSchema,
-    names: NameRulesSchema,
+    path: NameRulesSchema,
     prune: PruneRulesSchema,
     rounding_scale: NumSchema,
     syllables: SyllableRulesSchema,
     syntax: SyntaxRulesSchema<Parser>,
-    text: TextRulesSchema,
+    words: TextRulesSchema,
 }
 
 impl<Parser> RulesSchema<Parser> {
@@ -30,12 +30,12 @@ impl<Parser> RulesSchema<Parser> {
             exit_failed: self.exit_failed,
             files: self.files.into_file_rules(),
             formulas: self.formulas.into_formulas(),
-            names: self.names.into_name_rules(),
+            path: self.path.into_name_rules(),
             prune: self.prune.into_prune_rules(),
             rounding_scale: self.rounding_scale.into_num(),
             syllables: self.syllables.into_syllable_rules(),
             syntax: self.syntax.into_syntax_rules(text),
-            text: self.text.into_text_rules(),
+            words: self.words.into_text_rules(),
         }
     }
 }

@@ -24,7 +24,7 @@ const KNOWN: [&str; 12] = [
 
 const POS: &str = include_str!("../assets/12dicts/pos.txt");
 
-const WORDS: &str = "[names]\ninclude = [\"**\"]\nportable = []\n";
+const WORDS: &str = "[path]\ncheck = [\"**\"]\nportable = []\n";
 
 fn checked(text: &str, names: &[&str], folder: bool) -> Result<Vec<Str>> {
     let config = layered(text).or_fail()?;
@@ -76,7 +76,7 @@ fn layered(text: &str) -> AppError<Config> {
             text: Str::from(text),
         },
     )?;
-    Casing::check_names(&config.rules.names, &config.names)?;
+    Casing::check_names(&config.rules.path, &config.path)?;
     config.words.allowed.extend(
         POS.lines()
             .filter_map(|line| line.split_once(' '))
@@ -97,7 +97,7 @@ fn misfit(word: &str, kind: &str) -> Str {
 }
 
 fn portable(names: &[&str]) -> Result<Vec<Str>> {
-    let config = layered("[names]\ninclude = [\"**\"]\n").or_fail()?;
+    let config = layered("[path]\ncheck = [\"**\"]\n").or_fail()?;
     let naming = Naming::new(&config, PosRepo::parts_of_speech()).or_fail()?;
     let found: Vec<(FilePath, bool)> = names
         .iter()
@@ -135,7 +135,7 @@ fn render(case: &str, words: &[&str]) -> Result<Option<Str>> {
 }
 
 fn rules() -> Result<NameRuleSet> {
-    Ok(SettingsRepo::rules().or_fail()?.names)
+    Ok(SettingsRepo::rules().or_fail()?.path)
 }
 
 fn split(case: &str, name: &str) -> Result<Option<Vec<Str>>> {
@@ -268,7 +268,7 @@ fn words_split_any_name() -> Result<()> {
 #[gtest]
 fn a_case_that_cannot_split_fails_at_load() -> Result<()> {
     verify_that!(
-        failure("[rules.names.cases.glued]\nfirst = [\"lower\"]\nrest = [\"lower\"]\n")?,
+        failure("[rules.path.cases.glued]\nfirst = [\"lower\"]\nrest = [\"lower\"]\n")?,
         some(eq(
             "case glued does not split back into the words it renders"
         ))
@@ -279,21 +279,21 @@ fn a_case_that_cannot_split_fails_at_load() -> Result<()> {
 fn unknown_names_fail_at_load() -> Result<()> {
     verify_that!(
         failure(
-            "[rules.names.cases.odd]\nfirst = [\"nope\"]\nrest = [\"lower\"]\nseparator = \"-\"\n"
+            "[rules.path.cases.odd]\nfirst = [\"nope\"]\nrest = [\"lower\"]\nseparator = \"-\"\n"
         )?,
         some(eq(
-            "case odd uses style nope, which is not in rules.names.styles"
+            "case odd uses style nope, which is not in rules.path.styles"
         ))
     )?;
     verify_that!(
-        failure("[names]\npresets = [\"nope\"]\n")?,
-        some(eq("no preset in rules.names.presets is named nope"))
+        failure("[path]\npresets = [\"nope\"]\n")?,
+        some(eq("no preset in rules.path.presets is named nope"))
     )?;
     verify_that!(
-        failure("[names.paths.src]\nfiles = [\"snake\", { case = \"nope\" }]\n")?,
-        some(eq("no case in rules.names.cases is named nope"))
+        failure("[path.in.src]\nfiles = [\"snake\", { case = \"nope\" }]\n")?,
+        some(eq("no case in rules.path.cases is named nope"))
     )?;
-    verify_that!(failure("[names]\nfiles = \"kebab\"\n")?, none())
+    verify_that!(failure("[path]\nfiles = \"kebab\"\n")?, none())
 }
 
 #[gtest]
@@ -341,7 +341,7 @@ fn affixes_work_in_any_case() -> Result<()> {
 #[gtest]
 fn a_pattern_case_takes_no_affix() -> Result<()> {
     verify_that!(
-        failure("[names]\nfiles = { case = \"bcp47\", prefix = [\"x\"] }\n")?,
+        failure("[path]\nfiles = { case = \"bcp47\", prefix = [\"x\"] }\n")?,
         some(eq(
             "case bcp47 is a pattern case, so its rules cannot have a prefix or suffix"
         ))
@@ -351,10 +351,10 @@ fn a_pattern_case_takes_no_affix() -> Result<()> {
 #[gtest]
 fn sigils_unwrap_the_name_inside() -> Result<()> {
     let config = layered(
-        "[names]\nsigils = ['\\[\\.\\.\\.(.+)\\]', '\\+(.+)', '__(.+)__', '_(.+)', '\\(.+\\)']\n",
+        "[path]\nsigils = ['\\[\\.\\.\\.(.+)\\]', '\\+(.+)', '__(.+)__', '_(.+)', '\\(.+\\)']\n",
     )
     .or_fail()?;
-    let sigils = &config.names.set.scope.sigils;
+    let sigils = &config.path.set.scope.sigils;
     verify_that!(inner(sigils, "[...slug]"), some(eq("slug")))?;
     verify_that!(inner(sigils, "+page"), some(eq("page")))?;
     verify_that!(inner(sigils, "__init__"), some(eq("init")))?;
@@ -477,11 +477,11 @@ fn names_that_differ_only_in_case_clash() -> Result<()> {
 
 #[gtest]
 fn portable_checks_turn_off() -> Result<()> {
-    let config = layered("[names]\ninclude = [\"**\"]\nportable = [\"clash\"]\n").or_fail()?;
+    let config = layered("[path]\ncheck = [\"**\"]\nportable = [\"clash\"]\n").or_fail()?;
     let naming = Naming::new(&config, PosRepo::parts_of_speech()).or_fail()?;
     verify_that!(naming.check(&FilePath::from("aux.c"), false), none())?;
     verify_that!(
-        failure("[names]\nportable = [\"nope\"]\n")?,
+        failure("[path]\nportable = [\"nope\"]\n")?,
         some(eq("cannot parse jargonlint.toml"))
     )
 }
@@ -620,19 +620,19 @@ fn unknown_kinds_fail_at_load() -> Result<()> {
     verify_that!(
         failure(&words("files = [{ case = \"kebab\", last = [\"nouns\"] }]"))?,
         some(eq(
-            "no kind in rules.names.word_kinds or rules.names.derived is named nouns"
+            "no kind in rules.path.word_kinds or rules.path.derived is named nouns"
         ))
     )?;
     verify_that!(
         failure(&words("word_kinds = [\"not_plural\"]"))?,
         some(eq(
-            "no kind in rules.names.word_kinds or rules.names.derived is named not_plural"
+            "no kind in rules.path.word_kinds or rules.path.derived is named not_plural"
         ))
     )?;
     verify_that!(
-        failure("[rules.names.derived.ish]\nbase = \"able\"\nends = []\n")?,
+        failure("[rules.path.derived.ish]\nbase = \"able\"\nends = []\n")?,
         some(eq(
-            "no kind in rules.names.word_kinds or rules.names.derived is named able"
+            "no kind in rules.path.word_kinds or rules.path.derived is named able"
         ))
     )
 }
@@ -682,10 +682,10 @@ fn presets_pass_and_fail_their_fixtures() -> Result<()> {
 #[gtest]
 fn preset_ends_beat_user_files() -> Result<()> {
     let mut text = StrBuf::new();
-    text.push_str("[rules.names.presets.home]\nends = { md = \"screaming_snake\" }\n");
+    text.push_str("[rules.path.presets.home]\nends = { md = \"screaming_snake\" }\n");
     text.push_str(WORDS);
     text.push_str(
-        "presets = [\"home\"]\nfiles = \"kebab\"\n[names.paths.notes]\nends = { md = \"snake\" }\n",
+        "presets = [\"home\"]\nfiles = \"kebab\"\n[path.in.notes]\nends = { md = \"snake\" }\n",
     );
     verify_that!(
         checked(

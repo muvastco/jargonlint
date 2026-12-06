@@ -1,7 +1,7 @@
 use crate::domain::{ReadingLevel, Tokenization};
 use crate::model::{
     Dictionary, FileHitSet, FilePath, GradeRuleSet, Hit, Num, Problem, RuleSet, Sentence, Set,
-    Span, SpanKind, Str, StrBuf, Syntax, Tally, UseKind,
+    Span, SpanKind, Str, StrBuf, Syntax, Tally, Traversal, UseKind,
 };
 
 #[derive(Debug)]
@@ -10,16 +10,19 @@ pub struct Lint {
     pub skip_words_shorter_than: usize,
     pub skip_words_longer_than: usize,
     pub grade_rules: Option<GradeRuleSet>,
+    pub name_pick: Traversal,
     pub rules: RuleSet,
     pub cut_quotes_longer_than: usize,
     pub symbols: Set<char>,
     pub syntax: Syntax,
+    pub text_pick: Traversal,
     pub words: Set<Str>,
 }
 
 impl Lint {
     pub fn check(&self, path: FilePath, text: &str, spans: &[Span]) -> FileHitSet<'_> {
-        let rules = &self.rules.text;
+        let rules = &self.rules.words;
+        let picks = self.picks(&path);
         let mut hits = Vec::new();
         let mut lower = StrBuf::new();
         let (mut word_spans, mut symbol_spans) = (spans, spans);
@@ -30,7 +33,7 @@ impl Lint {
                 if length >= self.skip_words_shorter_than
                     && length <= self.skip_words_longer_than
                     && !self.words.contains(word)
-                    && let Some(kind) = self.kind(&mut word_spans, Str::offset(text, piece))
+                    && let Some(kind) = self.kind(&mut word_spans, Str::offset(text, piece), picks)
                 {
                     hits.push(Hit {
                         line: number,
@@ -46,7 +49,7 @@ impl Lint {
             for ((at, symbol), col) in line.char_indices().zip(rules.first_col..) {
                 if !symbol.is_ascii()
                     && !self.symbols.contains(&symbol)
-                    && self.kind(&mut symbol_spans, start + at).is_some()
+                    && self.kind(&mut symbol_spans, start + at, picks).is_some()
                 {
                     hits.push(Hit {
                         line: number,
@@ -64,16 +67,17 @@ impl Lint {
         FileHitSet::new(path, hits)
     }
 
-    fn each_use<Apply>(&self, text: &str, spans: &[Span], mut apply: Apply)
+    fn each_use<Apply>(&self, path: &FilePath, text: &str, spans: &[Span], mut apply: Apply)
     where
         Apply: FnMut(usize, usize, &str, UseKind),
     {
-        let rules = &self.rules.text;
+        let rules = &self.rules.words;
+        let picks = self.picks(path);
         let mut rest = spans;
         let mut lower = StrBuf::new();
         for (line, number) in text.lines().zip(rules.first_line..) {
             for (col, piece) in Tokenization::words(rules, line) {
-                if let Some(kind) = self.kind(&mut rest, Str::offset(text, piece)) {
+                if let Some(kind) = self.kind(&mut rest, Str::offset(text, piece), picks) {
                     apply(number, col, lowered(piece, &mut lower), kind);
                 }
             }
@@ -87,7 +91,7 @@ impl Lint {
         grade_rules: &'lint GradeRuleSet,
         hits: &mut Vec<Hit<'lint>>,
     ) {
-        let rules = &self.rules.text;
+        let rules = &self.rules.words;
         let kept: Vec<&Span> = spans
             .iter()
             .filter(|span| self.syntax.grade.contains(&span.kind))
@@ -109,7 +113,7 @@ impl Lint {
     }
 
     pub fn graded(&self, text: &str, spans: &[Span]) -> Vec<Sentence> {
-        let rules = &self.rules.text;
+        let rules = &self.rules.words;
         let mut bodies: Vec<(Span, StrBuf)> = Vec::new();
         for span in spans {
             let graded = self.syntax.grade.contains(&span.kind);
@@ -158,7 +162,7 @@ impl Lint {
         sentences
     }
 
-    fn kind(&self, spans: &mut &[Span], at: usize) -> Option<UseKind> {
+    fn kind(&self, spans: &mut &[Span], at: usize, (text, name): (bool, bool)) -> Option<UseKind> {
         while let Some((first, rest)) = spans.split_first()
             && first.end <= at
         {
@@ -167,19 +171,28 @@ impl Lint {
         let span = spans
             .first()
             .filter(|span| span.start <= at && self.syntax.check.contains(&span.kind))?;
-        Some(if span.kind == SpanKind::Name {
-            UseKind::Name
+        if span.kind == SpanKind::Name {
+            name.then_some(UseKind::Name)
         } else {
-            UseKind::Text
-        })
+            text.then_some(UseKind::Text)
+        }
     }
 
-    pub fn names(&self, text: &str, spans: &[Span], tally: &mut Tally<'_>) {
-        self.each_use(text, spans, |_, _, word, kind| {
+    pub fn names(&self, path: &FilePath, text: &str, spans: &[Span], tally: &mut Tally<'_>) {
+        self.each_use(path, text, spans, |_, _, word, kind| {
             if kind == UseKind::Name {
                 tally.add(word);
             }
         });
+    }
+
+    fn picks(&self, path: &FilePath) -> (bool, bool) {
+        let picks = (self.text_pick.matches(path), self.name_pick.matches(path));
+        if picks == (false, false) {
+            (true, true)
+        } else {
+            picks
+        }
     }
 
     fn sentence<'lint>(
@@ -188,7 +201,7 @@ impl Lint {
         grade_rules: &'lint GradeRuleSet,
         hits: &mut Vec<Hit<'lint>>,
     ) {
-        let rules = &self.rules.text;
+        let rules = &self.rules.words;
         let words = sentence.text.split_whitespace().count();
         if words < grade_rules.skip_sentences_shorter_than {
             return;
@@ -243,7 +256,7 @@ impl Lint {
     pub fn tally(&self, text: &str, tally: &mut Tally<'_>) {
         let mut lower = StrBuf::new();
         for line in text.lines() {
-            for (_, piece) in Tokenization::words(&self.rules.text, line) {
+            for (_, piece) in Tokenization::words(&self.rules.words, line) {
                 tally.add(lowered(piece, &mut lower));
             }
         }
@@ -257,7 +270,7 @@ impl Lint {
         drop: &Set<&str>,
     ) -> FileHitSet<'_> {
         let mut hits = Vec::new();
-        self.each_use(text, spans, |line, col, word, kind| {
+        self.each_use(&path, text, spans, |line, col, word, kind| {
             if drop.contains(word) {
                 hits.push(Hit {
                     line,

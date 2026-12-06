@@ -2,7 +2,7 @@ use core::fmt::Write as _;
 
 use jargonlint::{
     FilePath, Lint, Memo, ParseService, Parsing, Set, SettingsRepo, Span, SpanKind, Str, StrBuf,
-    SyllableRepo, Syntax, Tokenization,
+    SyllableRepo, Syntax, Tokenization, Traversal,
 };
 
 use super::{Divergence, Divergences, Miss};
@@ -29,12 +29,15 @@ pub fn language<'lint>(lint: &'lint Lint, path: &str, text: &str) -> Option<&'li
 }
 
 pub fn lint() -> Option<Lint> {
+    let rules = SettingsRepo::rules().ok()?;
     Some(Lint {
+        name_pick: Traversal::new(&rules.files, &[], &[]).ok()?,
+        text_pick: Traversal::new(&rules.files, &[], &[]).ok()?,
         dictionary: SyllableRepo::dictionary(),
         skip_words_shorter_than: 1,
         skip_words_longer_than: usize::MAX,
         grade_rules: None,
-        rules: SettingsRepo::rules().ok()?,
+        rules,
         cut_quotes_longer_than: usize::MAX,
         symbols: Set::new(),
         syntax: Syntax {
@@ -70,8 +73,8 @@ pub fn span_words<'text>(
 ) -> Vec<(usize, &'text str, Option<SpanKind>)> {
     let mut rest = spans;
     let mut found = Vec::new();
-    for (line, number) in text.lines().zip(lint.rules.text.first_line..) {
-        for (_col, piece) in Tokenization::words(&lint.rules.text, line) {
+    for (line, number) in text.lines().zip(lint.rules.words.first_line..) {
+        for (_col, piece) in Tokenization::words(&lint.rules.words, line) {
             let at = Str::offset(text, piece);
             while let Some((first, after)) = rest.split_first()
                 && first.end <= at

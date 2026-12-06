@@ -1,15 +1,18 @@
 use crate::model::{
-    FileConfig, NameConfig, Output, Readability, RuleSet, SymbolConfig, Syntax, WordConfig,
+    GradeConfig, Output, PathConfig, PickConfig, RuleSet, SkipConfig, SymbolConfig, Syntax,
+    WordConfig,
 };
 
 #[derive(Debug)]
 pub struct Config {
-    pub files: FileConfig,
-    pub names: NameConfig,
+    pub grade: GradeConfig,
+    pub name: PickConfig,
     pub output: Output,
-    pub readability: Readability,
+    pub path: PathConfig,
     pub rules: RuleSet,
+    pub skip: SkipConfig,
     pub symbols: SymbolConfig,
     pub syntax: Syntax,
+    pub text: PickConfig,
     pub words: WordConfig,
 }

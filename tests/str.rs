@@ -38,10 +38,10 @@ fn str_from_toml() -> Result<()> {
         jargonlint::SettingsRepo::defaults(),
         jargonlint::Source {
             path: jargonlint::FilePath::from("jargonlint.toml"),
-            text: Str::from("[files]\ninclude = [\"*.md\"]\n[words]\nallowed = [\"Word\"]\n"),
+            text: Str::from("[text]\ncheck = [\"*.md\"]\n[words]\nallowed = [\"Word\"]\n"),
         },
     )
     .or_fail()?;
-    verify_that!(config.files.include.first(), some(eq("*.md")))?;
+    verify_that!(config.text.check.first(), some(eq("*.md")))?;
     verify_that!(config.words.allowed.first(), some(eq("Word")))
 }

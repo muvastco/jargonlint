@@ -75,15 +75,15 @@ const fn apply(config: &mut Config, overrides: OverrideSet) {
         cut_quotes_longer_than,
         formulas_over_grade,
     } = overrides;
-    let readability = &mut config.readability;
+    let grade = &mut config.grade;
     if let Some(max_grade) = max_grade {
-        readability.max_grade = max_grade;
+        grade.max = max_grade;
     }
     if let Some(skip_sentences_shorter_than) = skip_sentences_shorter_than {
-        readability.skip_sentences_shorter_than = skip_sentences_shorter_than;
+        grade.skip_sentences_shorter_than = skip_sentences_shorter_than;
     }
     if let Some(formulas_over_grade) = formulas_over_grade {
-        readability.formulas_over_grade = formulas_over_grade;
+        grade.formulas_over = formulas_over_grade;
     }
     if let Some(skip_words_shorter_than) = skip_words_shorter_than {
         config.words.skip_shorter_than = skip_words_shorter_than;
@@ -97,30 +97,34 @@ const fn apply(config: &mut Config, overrides: OverrideSet) {
 }
 
 pub(crate) fn build(config: Config) -> AppError<Lint> {
-    let readability = config.readability;
+    let grade = config.grade;
     let rules = config.rules;
-    let grade_rules = if readability.include.is_empty() {
+    let grade_rules = if grade.check.is_empty() {
         None
     } else {
         Some(GradeRuleSet {
-            include: Traversal::new(&rules.files, &readability.include, &[])?,
-            max_file_bytes: readability.max_file_bytes,
-            max_grade: readability.max_grade,
-            max_negative_words: readability.max_negative_words,
-            max_words: readability.max_words,
-            skip_sentences_shorter_than: readability.skip_sentences_shorter_than,
-            formulas_over_grade: readability.formulas_over_grade,
+            include: Traversal::new(&rules.files, &grade.check, &[])?,
+            max_file_bytes: grade.max_file_bytes,
+            max_grade: grade.max,
+            max_negative_words: grade.max_negative_words,
+            max_words: grade.max_words,
+            skip_sentences_shorter_than: grade.skip_sentences_shorter_than,
+            formulas_over_grade: grade.formulas_over,
         })
     };
+    let name_pick = Traversal::new(&rules.files, &config.name.check, &config.name.skip)?;
+    let text_pick = Traversal::new(&rules.files, &config.text.check, &config.text.skip)?;
     Ok(Lint {
         dictionary: SyllableRepo::dictionary(),
         skip_words_shorter_than: config.words.skip_shorter_than,
         skip_words_longer_than: config.words.skip_longer_than,
         grade_rules,
+        name_pick,
         rules,
         cut_quotes_longer_than: config.output.cut_quotes_longer_than,
         symbols: config.symbols.allowed.into_iter().collect(),
         syntax: config.syntax,
+        text_pick,
         words: config
             .words
             .allowed
@@ -138,16 +142,19 @@ fn config(input: &mut Input, overrides: OverrideSet, builtin: &Builtin) -> AppEr
     let (mut config, _) = Deserialization::layered(SettingsRepo::defaults(), user)?;
     apply(&mut config, overrides);
     ConfigCheck::run(&config)?;
-    Casing::check_names(&config.rules.names, &config.names)?;
-    config.files.exclude.append(&mut input.ignore_patterns);
+    Casing::check_names(&config.rules.path, &config.path)?;
+    config.skip.paths.append(&mut input.ignore_patterns);
     Ok(config)
 }
 
 fn content(roots: &[FilePath], config: &Config) -> AppError<Vec<FilePath>> {
     let file_rules = &config.rules.files;
-    let exclude = Traversal::new(file_rules, &[], &config.files.exclude)?;
-    let include = Traversal::new(file_rules, &config.files.include, &[])?;
-    FileRepo::walk(exclude, &include, file_rules, &config.files, roots)
+    let exclude = Traversal::new(file_rules, &[], &config.skip.paths)?;
+    let picks = [
+        Traversal::new(file_rules, &config.text.check, &config.text.skip)?,
+        Traversal::new(file_rules, &config.name.check, &config.name.skip)?,
+    ];
+    FileRepo::walk(exclude, &picks, file_rules, &config.skip, roots)
 }
 
 const fn exit(clean: bool) -> LintResponse {
@@ -177,17 +184,24 @@ fn merge<'lint>(files: &mut Vec<FileHitSet<'lint>>, named: Vec<FileHitSet<'lint>
 }
 
 fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static>>> {
-    let names = &config.names;
-    if names.include.is_empty() {
+    let rules = &config.path;
+    if rules.check.is_empty() {
         return Ok(Vec::new());
     }
     let file_rules = &config.rules.files;
     let naming = Naming::new(config, PosRepo::parts_of_speech())?;
-    let exclude = Traversal::new(file_rules, &[], &names.exclude)?;
-    let include = Traversal::new(file_rules, &names.include, &[])?;
-    let found = FileRepo::names(exclude, &include, file_rules, &config.files, roots)?;
+    let skip: Vec<Str> = config
+        .skip
+        .paths
+        .iter()
+        .chain(&rules.skip)
+        .map(|glob| Str::from(glob.as_ref()))
+        .collect();
+    let exclude = Traversal::new(file_rules, &[], &skip)?;
+    let include = Traversal::new(file_rules, &rules.check, &[])?;
+    let found = FileRepo::names(exclude, &include, file_rules, &config.skip, roots)?;
     let mut clashes = naming.clashes(&found).into_iter().peekable();
-    let text = &config.rules.text;
+    let text = &config.rules.words;
     let mut files = Vec::new();
     for (index, (path, folder)) in found.into_iter().enumerate() {
         let mut problems: Vec<Problem<'static>> = naming.check(&path, folder).into_iter().collect();

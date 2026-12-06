@@ -1,16 +1,26 @@
-[files]
-include = [
+[skip]
+paths = ["target/**", "tests/fixtures/**"]
+smaller_than_bytes = 1
+larger_than_bytes = 1_048_576
+
+[text]
+check = [
     "**/*.rs", "**/*.md", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
     ".githooks/*", ".gitignore", ".shellcheckrc", "justfile",
 ]
-exclude = ["target/**", "CHANGELOG.md", "Cargo.toml", "tests/fixtures/**", "assets/defaults.toml"]
-skip_smaller_than_bytes = 1
-skip_larger_than_bytes = 1_048_576
+skip = ["CHANGELOG.md", "Cargo.toml", "assets/defaults.toml"]
 
-[readability]
-formulas_over_grade = 3
-include = ["**/*.md"]
-max_grade = 3
+[name]
+check = [
+    "**/*.rs", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
+    ".githooks/*", "justfile",
+]
+skip = ["Cargo.toml", "assets/defaults.toml"]
+
+[grade]
+check = ["**/*.md"]
+formulas_over = 3
+max = 3
 max_words = 25
 max_negative_words = 1
 max_file_bytes = 15_000
@@ -253,15 +263,17 @@ allowed = [
     "usercard", "users", "utils", "versions", "wants", "work", "wrong", "xyzzy",
 ]
 
-[rules.text]
+[rules.words]
 word = '[0-9a-f]{32,}|\\\p{Alphabetic}|\p{Alphabetic}+(?:\x27\p{Alphabetic}+)*'
 
-[names]
-include = ["**"]
-exclude = ["target/**", "tests/fixtures/**", ".githooks/**", ".claude-plugin/**", "plugin/.claude-plugin/**", ".github/**"]
+[path]
+check = ["**"]
+skip = [
+    ".githooks/**", ".claude-plugin/**", "plugin/.claude-plugin/**", ".github/**",
+    "Cargo.toml", "Cargo.lock", "LICENSE",
+]
 presets = ["rust", "markdown"]
 files = "kebab"
-fixed = ["Cargo.toml", "Cargo.lock", "LICENSE"]
 
-[names.paths."plugin/commands"]
+[path.in."plugin/commands"]
 ends = { md = "kebab" }

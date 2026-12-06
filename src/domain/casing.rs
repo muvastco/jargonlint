@@ -1,5 +1,5 @@
 use crate::model::{
-    AppError, DerivedTag, NameCase, NameConfig, NameRule, NameRuleSet, NameScope, NameSet, Pattern,
+    AppError, DerivedTag, NameCase, NameRule, NameRuleSet, NameScope, NameSet, PathConfig, Pattern,
     Render, RunError, Str, StrBuf,
 };
 
@@ -78,7 +78,7 @@ impl Casing {
         Ok(())
     }
 
-    pub fn check_names(rules: &NameRuleSet, names: &NameConfig) -> AppError<()> {
+    pub fn check_names(rules: &NameRuleSet, names: &PathConfig) -> AppError<()> {
         Self::check(rules)?;
         if let Some(preset) = names
             .presets

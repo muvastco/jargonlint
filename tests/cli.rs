@@ -13,15 +13,16 @@ use jargonlint::{Str, StrBuf};
 const ADDED: &str = "[words]\nallowed = [\"word\"]\n[rules.syntax.files]\ndemo = \"demo\"\n[rules.syntax.parsers.demo]\ntokens = { Code = \"none\", Comment = \"comment\", Name = \"name\" }\nidentifier = \"Name\"\nkeyword = \"Code\"\nkeywords = [\"hidden\"]\nregions = [{ open = '#[^\\n]*', token = \"Comment\" }]\n";
 const BAD_REGEX: &str = "[rules.syntax.parsers.rust]\nword = '('\n";
 const BAD_TOKEN: &str = "[rules.syntax.parsers.rust]\nidentifier = \"Nope\"\n";
-const CONFIG: &str = "[words]\nallowed = [\"word\"]\n[files]\ninclude = [\"**/*.md\"]\n";
+const CONFIG: &str = "[words]\nallowed = [\"word\"]\n[text]\ncheck = [\"**/*.md\"]\n";
 const KIND: &str =
     "[words]\nallowed = [\"word\"]\n[rules.syntax.parsers.rust.tokens]\nKeyword = \"name\"\n";
-const LONG: &str = "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"allowed\", \"used\", \"unknown\"]\n";
+const LONG: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"allowed\", \"used\", \"unknown\"]\n";
 const MISSING: &str = "[rules.syntax.files]\nrs = \"nope\"\n";
-const NAMES: &str = "[words]\nallowed = [\"card\", \"docs\", \"home\", \"types\", \"user\", \"word\"]\n[files]\ninclude = [\"**/*.md\"]\n[names]\ninclude = [\"**\"]\nfiles = \"kebab\"\nfolders = \"kebab\"\nfixed = [\"jargonlint.toml\", \"Makefile\"]\n[names.paths.src]\nforbid = [\"js\"]\n[names.paths.\"src/types\"]\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] } }\n";
+const NAMES: &str = "[words]\nallowed = [\"card\", \"docs\", \"home\", \"types\", \"user\", \"word\"]\n[text]\ncheck = [\"**/*.md\"]\n[path]\ncheck = [\"**\"]\nfiles = \"kebab\"\nfolders = \"kebab\"\nskip = [\"jargonlint.toml\", \"Makefile\"]\n[path.in.src]\nforbid = [\"js\"]\n[path.in.\"src/types\"]\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] } }\n";
 const NO_DEFAULT: &str = "[rules.syntax]\ndefault = \"md2\"\n";
-const RARE: &str = "# keep\n[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"rare\", \"unused\"]\n";
-const SYLLABLES: &str = "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"syllable\", \"unused\", \"used\"]\n";
+const RARE: &str =
+    "# keep\n[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"rare\", \"unused\"]\n";
+const SYLLABLES: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"syllable\", \"unused\", \"used\"]\n";
 
 fn empty(case: &str) -> Result<PathBuf> {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(case);
@@ -144,7 +145,7 @@ fn exclude_applies_to_absolute_paths() -> Result<()> {
         .join("skip");
     let mut config = StrBuf::new();
     config.push_str(CONFIG);
-    config.push_str("exclude = [\"");
+    config.push_str("[skip]\npaths = [\"");
     config.push_str(skip.strip_prefix(root).or_fail()?.to_str().or_fail()?);
     config.push_str("/**\"]\n");
     let dir = folder("exclude", config.as_str())?;
@@ -172,7 +173,7 @@ fn skip_gitignored_true_skips_files_and_folders() -> Result<()> {
 fn skip_gitignored_false_lints_each_path() -> Result<()> {
     let mut config = StrBuf::new();
     config.push_str(CONFIG);
-    config.push_str("skip_gitignored = false\n");
+    config.push_str("[skip]\ngitignored = false\n");
     let stdout = skipped_tree("no-gitignore", config.as_str())?;
     verify_that!(
         stdout.as_ref(),
@@ -189,7 +190,7 @@ fn skip_gitignored_false_lints_each_path() -> Result<()> {
 fn skip_bytes_skip_short_and_long_files() -> Result<()> {
     let mut config = StrBuf::new();
     config.push_str(CONFIG);
-    config.push_str("skip_smaller_than_bytes = 4\nskip_larger_than_bytes = 10\n");
+    config.push_str("[skip]\nsmaller_than_bytes = 4\nlarger_than_bytes = 10\n");
     let dir = folder("skip-bytes", config.as_str())?;
     fs::write(dir.join("short.md"), "\u{e9}\n").or_fail()?;
     fs::write(dir.join("mid.md"), "unknown\n").or_fail()?;
@@ -201,6 +202,27 @@ fn skip_bytes_skip_short_and_long_files() -> Result<()> {
             contains_substring("/mid.md"),
             not(contains_substring("short.md")),
             not(contains_substring("long.md"))
+        )
+    )
+}
+
+#[gtest]
+fn name_and_text_checks_pick_their_files() -> Result<()> {
+    let dir = folder(
+        "picks",
+        "[words]\nallowed = []\n[text]\ncheck = [\"**/*.md\"]\n[name]\ncheck = [\"**/*.rs\"]\n",
+    )?;
+    fs::write(dir.join("a.rs"), "fn rare(){} // gone\n").or_fail()?;
+    fs::write(dir.join("b.md"), "unknown\n").or_fail()?;
+    fs::write(dir.join("c.txt"), "skipped\n").or_fail()?;
+    let stdout = Str::from_utf8(lint_folder(&dir)?.stdout).or_fail()?;
+    verify_that!(
+        stdout.as_ref(),
+        all!(
+            contains_substring("rare"),
+            contains_substring("unknown"),
+            not(contains_substring("gone")),
+            not(contains_substring("skipped"))
         )
     )
 }
@@ -312,7 +334,7 @@ fn formulas_over_grade_flag_out_of_range_exits_two() -> Result<()> {
         stderr.as_ref(),
         all!(
             contains_substring("settings have invalid values"),
-            contains_substring("readability.formulas_over_grade")
+            contains_substring("grade.formulas_over")
         )
     )
 }
@@ -353,7 +375,7 @@ fn prune_lists_fewest_first_and_drops_unused_words() -> Result<()> {
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq("# keep\n[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"rare\"]\n")
+        eq("# keep\n[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"rare\"]\n")
     )
 }
 
@@ -369,7 +391,7 @@ fn prune_max_count_drops_rare_words() -> Result<()> {
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq("# keep\n[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"Used\"]\n")
+        eq("# keep\n[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"Used\"]\n")
     )
 }
 
@@ -385,7 +407,7 @@ fn prune_longer_than_drops_long_words() -> Result<()> {
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq("[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"used\"]\n")
+        eq("[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"used\"]\n")
     )
 }
 
@@ -404,7 +426,7 @@ fn prune_longer_than_with_max_count_drops_matches_of_both() -> Result<()> {
             .or_fail()?
             .as_ref(),
         eq(
-            "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"allowed\", \"used\"]\n"
+            "[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"allowed\", \"used\"]\n"
         )
     )
 }
@@ -421,9 +443,7 @@ fn prune_more_syllables_than_drops_polysyllables() -> Result<()> {
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq(
-            "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"unused\", \"used\"]\n"
-        )
+        eq("[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"unused\", \"used\"]\n")
     )
 }
 
@@ -442,7 +462,7 @@ fn prune_more_syllables_than_with_max_count_drops_matches_of_both() -> Result<()
             .or_fail()?
             .as_ref(),
         eq(
-            "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"syllable\", \"used\"]\n"
+            "[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"syllable\", \"used\"]\n"
         )
     )
 }
@@ -488,7 +508,7 @@ fn prune_word_drops_only_that_word() -> Result<()> {
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq("# keep\n[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"unused\"]\n")
+        eq("# keep\n[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"unused\"]\n")
     )
 }
 
@@ -524,7 +544,7 @@ fn prune_only_in_drops_words_used_only_in_matches() -> Result<()> {
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq("# keep\n[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"unused\"]\n")
+        eq("# keep\n[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"unused\"]\n")
     )
 }
 
@@ -532,7 +552,7 @@ fn prune_only_in_drops_words_used_only_in_matches() -> Result<()> {
 fn prune_has_base_drops_words_with_an_allowed_base() -> Result<()> {
     let dir = folder(
         "prune-base",
-        "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"exit\", \"exits\", \"tests\"]\n",
+        "[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"exit\", \"exits\", \"tests\"]\n",
     )?;
     fs::write(dir.join("a.md"), "exit exits tests\n").or_fail()?;
     verify_that!(prune(&dir, &["--has-base"])?.status.code(), some(eq(0)))?;
@@ -540,7 +560,7 @@ fn prune_has_base_drops_words_with_an_allowed_base() -> Result<()> {
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq("[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"exit\", \"tests\"]\n")
+        eq("[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"exit\", \"tests\"]\n")
     )
 }
 
@@ -548,7 +568,7 @@ fn prune_has_base_drops_words_with_an_allowed_base() -> Result<()> {
 fn prune_uses_marks_names_and_text() -> Result<()> {
     let dir = folder(
         "prune-kind",
-        "[files]\ninclude = [\"**/*.rs\"]\n[words]\nallowed = [\"rare\", \"used\", \"word\"]\n",
+        "[text]\ncheck = [\"**/*.rs\"]\n[name]\ncheck = [\"**/*.rs\"]\n[words]\nallowed = [\"rare\", \"used\", \"word\"]\n",
     )?;
     fs::write(dir.join("a.rs"), "fn rare(){\"used\";} // word\n").or_fail()?;
     let output = prune(
@@ -570,7 +590,7 @@ fn prune_uses_marks_names_and_text() -> Result<()> {
 fn prune_only_text_keeps_words_used_as_names() -> Result<()> {
     let dir = folder(
         "prune-text",
-        "[files]\ninclude = [\"**/*.rs\"]\n[words]\nallowed = [\"rare\", \"used\"]\n",
+        "[text]\ncheck = [\"**/*.rs\"]\n[name]\ncheck = [\"**/*.rs\"]\n[words]\nallowed = [\"rare\", \"used\"]\n",
     )?;
     fs::write(dir.join("a.rs"), "fn rare(){\"used\";}\n").or_fail()?;
     verify_that!(prune(&dir, &["--only-text"])?.status.code(), some(eq(0)))?;
@@ -578,7 +598,9 @@ fn prune_only_text_keeps_words_used_as_names() -> Result<()> {
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq("[files]\ninclude = [\"**/*.rs\"]\n[words]\nallowed = [\"rare\"]\n")
+        eq(
+            "[text]\ncheck = [\"**/*.rs\"]\n[name]\ncheck = [\"**/*.rs\"]\n[words]\nallowed = [\"rare\"]\n"
+        )
     )
 }
 
@@ -586,14 +608,14 @@ fn prune_only_text_keeps_words_used_as_names() -> Result<()> {
 fn prune_skips_the_config_words_list() -> Result<()> {
     let dir = folder(
         "prune-self",
-        "[files]\ninclude = [\"**/*.toml\"]\n[words]\nallowed = [\"word\"]\n",
+        "[text]\ncheck = [\"**/*.toml\"]\n[words]\nallowed = [\"word\"]\n",
     )?;
     verify_that!(prune(&dir, &[])?.status.code(), some(eq(0)))?;
     verify_that!(
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq("[files]\ninclude = [\"**/*.toml\"]\n[words]\nallowed = []\n")
+        eq("[text]\ncheck = [\"**/*.toml\"]\n[words]\nallowed = []\n")
     )
 }
 
@@ -601,7 +623,7 @@ fn prune_skips_the_config_words_list() -> Result<()> {
 fn prune_finds_words_allowed_on_one_line() -> Result<()> {
     let dir = folder(
         "prune-one-line",
-        "words.allowed = [\"used\", \"gone\"]\n[files]\ninclude = [\"**/*.md\"]\n",
+        "words.allowed = [\"used\", \"gone\"]\n[text]\ncheck = [\"**/*.md\"]\n",
     )?;
     fs::write(dir.join("a.md"), "used\n").or_fail()?;
     verify_that!(prune(&dir, &[])?.status.code(), some(eq(0)))?;
@@ -609,13 +631,13 @@ fn prune_finds_words_allowed_on_one_line() -> Result<()> {
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq("words.allowed = [\"used\"]\n[files]\ninclude = [\"**/*.md\"]\n")
+        eq("words.allowed = [\"used\"]\n[text]\ncheck = [\"**/*.md\"]\n")
     )
 }
 
 #[gtest]
 fn prune_without_words_fails() -> Result<()> {
-    let dir = folder("prune-none", "[files]\ninclude = [\"**/*.md\"]\n")?;
+    let dir = folder("prune-none", "[text]\ncheck = [\"**/*.md\"]\n")?;
     let output = prune(&dir, &[])?;
     verify_that!(output.status.code(), some(eq(2)))?;
     verify_that!(
@@ -628,7 +650,7 @@ fn prune_without_words_fails() -> Result<()> {
 fn prune_keeps_each_line_of_the_list() -> Result<()> {
     let dir = folder(
         "prune-lines",
-        "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\n    \"gone\", \"used\",\n    \"dead\",\n    \"left\",\n]\n",
+        "[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\n    \"gone\", \"used\",\n    \"dead\",\n    \"left\",\n]\n",
     )?;
     fs::write(dir.join("a.md"), "used left\n").or_fail()?;
     verify_that!(prune(&dir, &[])?.status.code(), some(eq(0)))?;
@@ -637,7 +659,7 @@ fn prune_keeps_each_line_of_the_list() -> Result<()> {
             .or_fail()?
             .as_ref(),
         eq(
-            "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\n    \"used\",\n    \"left\",\n]\n"
+            "[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\n    \"used\",\n    \"left\",\n]\n"
         )
     )
 }
@@ -657,7 +679,7 @@ fn init_writes_only_the_base_words_in_use() -> Result<()> {
             .or_fail()?
             .as_ref(),
         eq(
-            "[files]\ninclude = [\"**/*.md\"]\nexclude = []\nskip_smaller_than_bytes = 1\nskip_larger_than_bytes = 1_048_576\n\n[readability]\ninclude = [\"**/*.md\"]\nmax_grade = 9\nmax_words = 25\nmax_negative_words = 1\nmax_file_bytes = 15_000\n\n[symbols]\nallowed = []\n\n[words]\nskip_longer_than = 30\nskip_shorter_than = 4\nallowed = [\n    \"keep\",\n    \"the\",\n    \"words\",\n]\n"
+            "[skip]\npaths = []\nsmaller_than_bytes = 1\nlarger_than_bytes = 1_048_576\n\n[text]\ncheck = [\"**/*.md\"]\nskip = []\n\n[grade]\ncheck = [\"**/*.md\"]\nmax = 9\nmax_words = 25\nmax_negative_words = 1\nmax_file_bytes = 15_000\n\n[symbols]\nallowed = []\n\n[words]\nskip_longer_than = 30\nskip_shorter_than = 4\nallowed = [\n    \"keep\",\n    \"the\",\n    \"words\",\n]\n"
         )
     )?;
     verify_that!(lint_folder(&dir)?.status.code(), some(eq(1)))

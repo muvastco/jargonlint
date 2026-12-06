@@ -1,34 +1,36 @@
-[files]
-exclude = []
-include = ["**/*.md"]
-skip_gitignored = true
-skip_larger_than_bytes = 1_048_576
-skip_smaller_than_bytes = 1
+[grade]
+check = []
+formulas_over = 3
+max = 9
+max_file_bytes = 15_000
+max_negative_words = 1
+max_words = 25
+skip_sentences_shorter_than = 5
 
-[names]
-ends = {}
-exclude = []
-fixed = []
-forbid = []
-include = []
-paths = {}
-portable = ["chars", "clash", "length", "nfc", "reserved", "scripts"]
-presets = []
-sigils = []
-word_kinds = ["able", "adjective", "adverb", "noun", "plural", "verb"]
+[name]
+check = []
+skip = []
 
 [output]
 cut_quotes_longer_than = 60
 format = "stylish"
 
-[readability]
-formulas_over_grade = 3
-include = []
-max_file_bytes = 15_000
-max_grade = 9
-max_negative_words = 1
-max_words = 25
-skip_sentences_shorter_than = 5
+[path]
+check = []
+ends = {}
+forbid = []
+in = {}
+portable = ["chars", "clash", "length", "nfc", "reserved", "scripts"]
+presets = []
+sigils = []
+skip = []
+word_kinds = ["able", "adjective", "adverb", "noun", "plural", "verb"]
+
+[skip]
+gitignored = true
+larger_than_bytes = 1_048_576
+paths = []
+smaller_than_bytes = 1
 
 [symbols]
 allowed = []
@@ -36,6 +38,10 @@ allowed = []
 [syntax]
 check = ["comment", "name", "string", "text"]
 grade = ["comment", "string", "text"]
+
+[text]
+check = ["**/*.md"]
+skip = []
 
 [words]
 allowed = []
@@ -49,20 +55,22 @@ rounding_scale = 1_000_000_000
 [rules.files]
 allowed = "allowed"
 byte_order_mark = "\uFEFF"
+check = "check"
 config = "jargonlint.toml"
-files = "files"
-include = "include"
-init_files = ["include", "exclude", "skip_smaller_than_bytes", "skip_larger_than_bytes"]
-init_readability = ["max_grade", "max_words", "max_negative_words", "max_file_bytes"]
+git = ".git"
+grade = "grade"
+init_grade = ["max", "max_words", "max_negative_words", "max_file_bytes"]
+init_skip = ["paths", "smaller_than_bytes", "larger_than_bytes"]
 init_symbols = ["allowed"]
+init_text = ["check", "skip"]
 negate = "!"
 paths = ["."]
-readability = "readability"
 root = "."
-skip = ".git"
+skip = "skip"
 stdin = "<text>"
 stdout = "-"
 symbols = "symbols"
+text = "text"
 words = "words"
 
 [rules.formulas]
@@ -83,7 +91,7 @@ smog_offset = 3.1291
 smog_sample = 30
 smog_weight = 1.043
 
-[rules.names]
+[rules.path]
 dot = "."
 either = " or "
 probe = ["user", "card", "item"]
@@ -91,113 +99,113 @@ slash = "/"
 word = '(?:\p{L}|\p{M}|\p{Nd})+'
 word_prefixes = ["un", "re", "pre", "de", "dis"]
 
-[rules.names.derived]
+[rules.path.derived]
 able = { base = "verb", ends = [["able", ""], ["able", "e"], ["able", "ate"], ["ible", ""], ["ible", "e"], ["iable", "y"], ["nnable", "n"], ["ttable", "t"], ["ppable", "p"], ["ggable", "g"], ["mmable", "m"]] }
 adverb = { base = "adjective", ends = [["ly", ""], ["ily", "y"], ["ly", "le"], ["ally", ""]] }
 
-[rules.names.portable]
+[rules.path.portable]
 chars = '[<>:"/\\|?*\p{Cc}\p{Cf}]|[. ]$|^[-\s]|\s$'
 max_name_bytes = 255
 max_path_bytes = 260
 reserved = ["aux", "con", "nul", "prn", "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8", "com9", "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9"]
 scripts = ['\p{scx=Latin}', '\p{scx=Greek}', '\p{scx=Cyrillic}', '\p{scx=Armenian}', '\p{scx=Georgian}', '\p{scx=Cherokee}', '[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}]', '[\p{scx=Han}\p{scx=Hangul}]', '[\p{scx=Han}\p{scx=Bopomofo}]']
 
-[rules.names.presets.csharp]
+[rules.path.presets.csharp]
 ends = { cs = "pascal_acronyms", "Designer.cs" = "pascal_acronyms", "g.cs" = "pascal_acronyms", "xaml.cs" = "pascal_acronyms" }
 folders = "pascal_acronyms"
 
-[rules.names.presets.csharp.paths.Interfaces]
+[rules.path.presets.csharp.in.Interfaces]
 ends = { cs = { case = "pascal_acronyms", prefix = ["i"] } }
 
-[rules.names.presets.dart]
+[rules.path.presets.dart]
 ends = { dart = "snake" }
 folders = "snake"
 
-[rules.names.presets.elixir]
+[rules.path.presets.elixir]
 ends = { ex = "snake", exs = "snake" }
 folders = "snake"
 
-[rules.names.presets.go]
+[rules.path.presets.go]
 ends = { go = "snake" }
 folders = { case = "flat", last = ["able", "adjective", "adverb", "noun", "verb"] }
 
-[rules.names.presets.go.paths.cmd]
+[rules.path.presets.go.in.cmd]
 folders = "kebab"
 
-[rules.names.presets.java]
+[rules.path.presets.java]
 ends = { java = "pascal_acronyms" }
-fixed = ["package-info.java", "module-info.java"]
+skip = ["package-info.java", "module-info.java"]
 
-[rules.names.presets.java.paths."src/main/java"]
+[rules.path.presets.java.in."src/main/java"]
 folders = "flat"
 
-[rules.names.presets.java.paths."src/test/java"]
+[rules.path.presets.java.in."src/test/java"]
 folders = "flat"
 
-[rules.names.presets.kotlin]
+[rules.path.presets.kotlin]
 ends = { kt = "pascal_acronyms", "android.kt" = "pascal_acronyms", "ios.kt" = "pascal_acronyms", "jvm.kt" = "pascal_acronyms" }
 
-[rules.names.presets.kotlin.paths."src/main/kotlin"]
+[rules.path.presets.kotlin.in."src/main/kotlin"]
 folders = "flat"
 
-[rules.names.presets.markdown]
+[rules.path.presets.markdown]
 ends = { md = "screaming_snake" }
 
-[rules.names.presets.markdown.paths.docs]
+[rules.path.presets.markdown.in.docs]
 ends = { md = "kebab" }
 
-[rules.names.presets.php.paths.src]
+[rules.path.presets.php.in.src]
 ends = { php = "pascal_acronyms" }
 folders = "pascal_acronyms"
 
-[rules.names.presets.php.paths."resources/views"]
+[rules.path.presets.php.in."resources/views"]
 ends = { "blade.php" = "kebab" }
 
-[rules.names.presets.python]
+[rules.path.presets.python]
 ends = { py = "snake" }
 folders = "snake"
 sigils = ['__(.+)__', '_(.+)']
 
-[rules.names.presets.ruby]
+[rules.path.presets.ruby]
 ends = { rb = "snake", "html.erb" = "snake" }
 folders = "snake"
 sigils = ['_(.+)']
 
-[rules.names.presets.ruby.paths."app/controllers"]
+[rules.path.presets.ruby.in."app/controllers"]
 ends = { rb = { case = "snake", suffix = ["controller"], last = ["plural", "verb"] } }
-fixed = ["application_controller.rb"]
+skip = ["application_controller.rb"]
 
-[rules.names.presets.ruby.paths."app/models"]
+[rules.path.presets.ruby.in."app/models"]
 ends = { rb = { case = "snake", last = ["able", "adjective", "adverb", "noun", "verb"] } }
 
-[rules.names.presets.rust]
+[rules.path.presets.rust]
 ends = { rs = "snake" }
 folders = "kebab"
 
-[rules.names.presets.rust.paths.src]
+[rules.path.presets.rust.in.src]
 ends = { rs = { case = "snake", last = ["able", "adjective", "adverb", "noun", "verb"] } }
 folders = { case = "snake", last = ["able", "adjective", "adverb", "noun", "verb"] }
 
-[rules.names.presets.shell]
+[rules.path.presets.shell]
 ends = { bash = "kebab", sh = "kebab" }
 
-[rules.names.presets.swift]
+[rules.path.presets.swift]
 ends = { swift = "pascal_acronyms" }
 folders = "pascal_acronyms"
 
-[rules.names.presets.terraform]
+[rules.path.presets.terraform]
 ends = { tf = "snake", tfvars = "snake" }
 
-[rules.names.presets.typescript]
+[rules.path.presets.typescript]
 ends = { "d.ts" = ["kebab", "camel"], "spec.ts" = ["kebab", "camel"], "spec.tsx" = "pascal", "stories.tsx" = "pascal", "test.ts" = ["kebab", "camel"], "test.tsx" = "pascal", ts = ["kebab", "camel"], tsx = "pascal" }
-fixed = ["index.ts", "index.tsx"]
+skip = ["index.ts", "index.tsx"]
 folders = "kebab"
 sigils = ['__(.+)__']
 
-[rules.names.presets.typescript.paths."src/hooks"]
+[rules.path.presets.typescript.in."src/hooks"]
 ends = { ts = { case = "camel", prefix = ["use"] }, tsx = { case = "camel", prefix = ["use"] } }
 
-[rules.names.cases]
+[rules.path.cases]
 ada = { first = ["title"], rest = ["title"], separator = "_", numbers = ["number", "version", "alnum"] }
 bcp47 = { pattern = '\p{Ll}{2,3}(?:[-_](?:\p{Lu}\p{Ll}{3}|\p{Lu}{2}|\p{Nd}{3}))*' }
 camel = { first = ["lower"], rest = ["title"], numbers = ["number", "version", "alnum"] }
@@ -212,7 +220,7 @@ screaming_snake = { first = ["upper"], rest = ["upper"], separator = "_", number
 snake = { first = ["lower"], rest = ["lower"], separator = "_", numbers = ["number", "version", "alnum"] }
 train = { first = ["title"], rest = ["title"], separator = "-", numbers = ["number", "version", "alnum"] }
 
-[rules.names.short_words]
+[rules.path.short_words]
 args = "arguments"
 auth = "authentication"
 cmd = "command"
@@ -229,7 +237,7 @@ repos = "repositories"
 src = "source"
 utils = "utilities"
 
-[rules.names.styles]
+[rules.path.styles]
 alnum = { pattern = '\p{Nd}+\p{Ll}+', render = "lower" }
 lower = { pattern = '(?:\p{Ll}|\p{Lo})(?:\p{Ll}|\p{Lo}|\p{M}|\p{Nd})*', render = "lower" }
 number = { pattern = '\p{Nd}+', render = "keep" }
@@ -237,7 +245,7 @@ title = { pattern = '(?:\p{Lu}|\p{Lt}|\p{Lo})(?:\p{Ll}|\p{Lo}|\p{M}|\p{Nd})*', r
 upper = { pattern = '(?:\p{Lu}|\p{Lo})(?:\p{Lu}|\p{Lo}|\p{M}|\p{Nd})*', render = "upper" }
 version = { pattern = 'v?\p{Nd}+(?:\.\p{Nd}+)+', render = "keep" }
 
-[rules.names.word_kinds]
+[rules.path.word_kinds]
 adjective = "a"
 noun = "n"
 plural = "p"
@@ -5022,7 +5030,7 @@ regions = [
     { open = '\b[0-9]+\b', token = "Identifier" },
 ]
 
-[rules.text]
+[rules.words]
 ellipsis = "\u2026"
 escape = "\\"
 first_col = 1

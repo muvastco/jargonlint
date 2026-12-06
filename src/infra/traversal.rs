@@ -6,20 +6,20 @@ use ignore::overrides::{Override, OverrideBuilder};
 use ignore::{Walk, WalkBuilder};
 
 use crate::infra::Cause;
-use crate::model::{AppError, FileConfig, FilePath, FileRuleSet, RunError, Str, StrBuf};
+use crate::model::{AppError, FilePath, FileRuleSet, RunError, SkipConfig, Str, StrBuf};
 
 #[derive(Debug)]
 pub struct Traversal(Override);
 
 impl Traversal {
-    fn entries(self, files: &FileRuleSet, config: &FileConfig, paths: &[FilePath]) -> Option<Walk> {
+    fn entries(self, files: &FileRuleSet, config: &SkipConfig, paths: &[FilePath]) -> Option<Walk> {
         let (first, rest) = paths.split_first()?;
         let mut walk = WalkBuilder::new(&first.0);
         for path in rest {
             let _: &mut WalkBuilder = walk.add(&path.0);
         }
-        let gitignore = config.skip_gitignored;
-        let skip = Str::from(files.skip.as_ref());
+        let gitignore = config.gitignored;
+        let skip = Str::from(files.git.as_ref());
         Some(
             walk.hidden(false)
                 .git_ignore(gitignore)
@@ -45,7 +45,7 @@ impl Traversal {
         self,
         include: &Self,
         files: &FileRuleSet,
-        config: &FileConfig,
+        config: &SkipConfig,
         paths: &[FilePath],
     ) -> AppError<Vec<(FilePath, bool)>> {
         let mut found = Vec::new();
@@ -86,9 +86,9 @@ impl Traversal {
 
     pub(crate) fn walk(
         self,
-        include: &Self,
+        picks: &[Self],
         files: &FileRuleSet,
-        config: &FileConfig,
+        config: &SkipConfig,
         paths: &[FilePath],
     ) -> AppError<Vec<FilePath>> {
         let mut found = Vec::new();
@@ -100,11 +100,11 @@ impl Traversal {
             let named = entry.depth() == usize::MIN;
             if entry.path().is_file() {
                 let bytes = entry.metadata().map_err(Self::error)?.len();
-                if bytes < config.skip_smaller_than_bytes || bytes > config.skip_larger_than_bytes {
+                if bytes < config.smaller_than_bytes || bytes > config.larger_than_bytes {
                     continue;
                 }
                 let path = FilePath(entry.into_path());
-                if named || include.matches(&path) {
+                if named || picks.iter().any(|pick| pick.matches(&path)) {
                     found.push((bytes, path));
                 }
             }

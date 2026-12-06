@@ -24,12 +24,12 @@ impl Serialization {
                 });
             }
         };
-        let newline = rules.text.newline;
+        let newline = rules.words.newline;
         let mut end = StrBuf::new();
         end.push(newline);
         let mut line_start = StrBuf::new();
         line_start.push_str(end.as_str());
-        line_start.push_str(&rules.text.indent);
+        line_start.push_str(&rules.words.indent);
         let mut array = Array::new();
         for word in words.split(newline).filter(|word| !word.is_empty()) {
             let mut value = Value::from(word);
@@ -39,9 +39,9 @@ impl Serialization {
         array.set_trailing_comma(true);
         array.set_trailing(end.as_str());
         let count = array.len();
-        let include: Option<Array> = defaults
-            .get(&rules.files.files)
-            .and_then(|files| files.get(rules.files.include.as_ref()))
+        let check: Option<Array> = defaults
+            .get(&rules.files.text)
+            .and_then(|text| text.get(rules.files.check.as_ref()))
             .and_then(Item::as_array)
             .map(|globs| globs.iter().filter_map(Value::as_str).collect());
         let Some(Item::Table(mut table)) = defaults.remove(&rules.files.words) else {
@@ -51,25 +51,33 @@ impl Serialization {
         drop(table.remove(&rules.files.allowed));
         drop(table.insert(&rules.files.allowed, Item::Value(Value::Array(array))));
         let mut doc = DocumentMut::new();
-        let mut files = Table::new();
+        let mut skip = Table::new();
         take(
             &mut defaults,
-            &rules.files.files,
-            &rules.files.init_files,
-            &mut files,
+            &rules.files.skip,
+            &rules.files.init_skip,
+            &mut skip,
         );
-        drop(doc.insert(&rules.files.files, Item::Table(files)));
-        let mut readability = Table::new();
-        if let Some(include) = include {
-            drop(readability.insert(&rules.files.include, Item::Value(Value::Array(include))));
+        drop(doc.insert(&rules.files.skip, Item::Table(skip)));
+        let mut text = Table::new();
+        take(
+            &mut defaults,
+            &rules.files.text,
+            &rules.files.init_text,
+            &mut text,
+        );
+        drop(doc.insert(&rules.files.text, Item::Table(text)));
+        let mut grade = Table::new();
+        if let Some(check) = check {
+            drop(grade.insert(&rules.files.check, Item::Value(Value::Array(check))));
         }
         take(
             &mut defaults,
-            &rules.files.readability,
-            &rules.files.init_readability,
-            &mut readability,
+            &rules.files.grade,
+            &rules.files.init_grade,
+            &mut grade,
         );
-        drop(doc.insert(&rules.files.readability, Item::Table(readability)));
+        drop(doc.insert(&rules.files.grade, Item::Table(grade)));
         let mut symbols = Table::new();
         take(
             &mut defaults,
@@ -104,7 +112,7 @@ impl Serialization {
         else {
             return Err(RunError::NoWords { path: source.path });
         };
-        let removed = retain(words, rules.text.newline, drop);
+        let removed = retain(words, rules.words.newline, drop);
         Ok((output(&doc, source.path)?, removed))
     }
 }

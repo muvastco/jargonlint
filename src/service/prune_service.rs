@@ -52,7 +52,7 @@ fn config(input: &mut Input, builtin: &Builtin) -> AppError<(Config, Source)> {
         .map_or_else(|| FilePath::from(builtin.files.config.as_ref()), FilePath);
     let (mut config, user) =
         Deserialization::layered(SettingsRepo::defaults(), FileRepo::read(path)?)?;
-    config.files.exclude.append(&mut input.ignore_patterns);
+    config.skip.paths.append(&mut input.ignore_patterns);
     Ok((config, user))
 }
 
@@ -107,7 +107,7 @@ fn run(
             .is_some_and(|globs| !globs.matches(&source.path));
         match (other_file, filter.only_text) {
             (true, _) => lint.tally(&source.text, &mut outside),
-            (false, true) => lint.names(&source.text, &found, &mut outside),
+            (false, true) => lint.names(&source.path, &source.text, &found, &mut outside),
             (false, false) => {}
         }
         if list_uses {

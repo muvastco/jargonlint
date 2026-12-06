@@ -8,10 +8,10 @@ pub struct RuleSet {
     pub exit_failed: u8,
     pub files: FileRuleSet,
     pub formulas: FormulaConfig,
-    pub names: NameRuleSet,
+    pub path: NameRuleSet,
     pub prune: PruneRuleSet,
     pub rounding_scale: Num,
     pub syllables: SyllableRuleSet,
     pub syntax: SyntaxRuleSet,
-    pub text: TextRuleSet,
+    pub words: TextRuleSet,
 }

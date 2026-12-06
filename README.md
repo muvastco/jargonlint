@@ -73,7 +73,7 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 ## Run it
 
 ```sh
-jargonlint                        # lint the files in include
+jargonlint                        # lint the files in each check list
 jargonlint docs/ src/main.rs      # lint only the paths you name
 jargonlint --stdin < file.md      # lint text from stdin
 jargonlint --list-files           # list the files to lint, and lint none
@@ -114,8 +114,9 @@ jargonlint init [-c PATH]
 
 | Table | Key |
 | --- | --- |
-| `[files]` | `include`, `exclude` and the two byte skip settings |
-| `[readability]` | `include`, set to the files it lints; `max_grade`, `max_words`, `max_negative_words` and `max_file_bytes` |
+| `[skip]` | `paths` and the two byte settings |
+| `[text]` | `check` and `skip` |
+| `[grade]` | `check`, set to the files in `text.check`; `max`, `max_words`, `max_negative_words` and `max_file_bytes` |
 | `[symbols]` | an empty `allowed` list |
 | `[words]` | the two skip settings; an `allowed` list of the common words in the files |
 
@@ -173,22 +174,25 @@ is used in place of the default. A flag is used in place of both. With no
 
 | Key | Default | Range | Flag |
 | --- | --- | --- | --- |
-| `files.include` | `**/*.md` | | |
-| `files.exclude` | none | | |
-| `files.skip_gitignored` | `true` | | |
-| `files.skip_smaller_than_bytes` | `1` | 1 or more | |
-| `files.skip_larger_than_bytes` | `1_048_576` | 1 or more | |
+| `skip.paths` | none | | |
+| `skip.gitignored` | `true` | | |
+| `skip.smaller_than_bytes` | `1` | 1 or more | |
+| `skip.larger_than_bytes` | `1_048_576` | 1 or more | |
+| `text.check` | `**/*.md` | | |
+| `text.skip` | none | | |
+| `name.check` | none | | |
+| `name.skip` | none | | |
 | `words.allowed` | none | | |
 | `words.skip_shorter_than` | `4` | | `--skip-words-shorter-than` |
 | `words.skip_longer_than` | `30` | 1 or more | `--skip-words-longer-than` |
 | `symbols.allowed` | none | | |
-| `readability.include` | none | | |
-| `readability.max_grade` | `9` | | `--max-grade` |
-| `readability.formulas_over_grade` | `3` | 1 to 5 | `--formulas-over-grade` |
-| `readability.max_file_bytes` | `15_000` | 1 or more | |
-| `readability.max_words` | `25` | 1 or more | |
-| `readability.max_negative_words` | `1` | 0 means none | |
-| `readability.skip_sentences_shorter_than` | `5` | | `--skip-sentences-shorter-than` |
+| `grade.check` | none | | |
+| `grade.max` | `9` | | `--max-grade` |
+| `grade.formulas_over` | `3` | 1 to 5 | `--formulas-over-grade` |
+| `grade.max_file_bytes` | `15_000` | 1 or more | |
+| `grade.max_words` | `25` | 1 or more | |
+| `grade.max_negative_words` | `1` | 0 means none | |
+| `grade.skip_sentences_shorter_than` | `5` | | `--skip-sentences-shorter-than` |
 | `output.format` | `stylish` | | `-f, --format` |
 | `output.cut_quotes_longer_than` | `60` | 1 or more | `--cut-quotes-longer-than` |
 | `rules.rounding_scale` | | 1 or more | |
@@ -199,10 +203,11 @@ is used in place of the default. A flag is used in place of both. With no
 | `rules.syllables.vowels` | | not empty | |
 | `rules.syntax.default` | `txt` | a key of `rules.syntax.files` | |
 | `rules.syntax.nesting` | | 0 to 1,024 | |
-| `rules.text.sentence_ends` | | not empty | |
+| `rules.words.sentence_ends` | | not empty | |
 
-The negative words are in `rules.text.negative_words`. Set
-`files.skip_gitignored = false` to lint what git ignores.
+The negative words are in `rules.words.negative_words`. Set
+`skip.gitignored = false` to lint what git ignores. Each check skips the
+globs in `skip.paths`.
 
 ### Code
 
@@ -215,17 +220,18 @@ In code, it checks three parts:
 - text in quotes
 - comments
 
-Code words like `fn` are not checked. If the end of a file is not in
+It checks text in the files in `text.check`. It checks names in the files in
+`name.check`. Code words like `fn` are not checked. If the end of a file is not in
 `rules.syntax.files`, it uses the end in `rules.syntax.default`. That end is
 `txt`, so the whole file is text.
 
 | Key | Default | Use |
 | --- | --- | --- |
 | `syntax.check` | `comment`, `name`, `string`, `text` | Parts to check for words |
-| `syntax.grade` | `comment`, `string`, `text` | Parts to grade in `readability.include` |
+| `syntax.grade` | `comment`, `string`, `text` | Parts to grade in `grade.check` |
 
 In a JSON file, the grade is for quotes, not for names. Add `**/*.json` to
-`readability.include` to grade them.
+`grade.check` to grade them.
 
 ### Parsers
 
@@ -261,7 +267,7 @@ It skips the item when `not` is found too. If none is found, it uses `rules.synt
 
 ### Text patterns
 
-In `[rules.text]`, a regex finds the words, and the text to grade. They apply to
+In `[rules.words]`, a regex finds the words, and the text to grade. They apply to
 the text of each file. The `markdown` parser finds code in `.md` files.
 
 | Key | Use |
@@ -272,18 +278,17 @@ the text of each file. The `markdown` parser finds code in `.md` files.
 
 ## Names
 
-To lint the name of each file and folder, add a `[names]` table:
+To lint the name of each file and folder, add a `[path]` table:
 
 ```toml
-[names]
-include = ["**"]
-exclude = ["target/**"]
+[path]
+check = ["**"]
+skip = ["target/**", "LICENSE"]
 presets = ["rust", "markdown"]
 files = "kebab"
 folders = "kebab"
-fixed = ["LICENSE"]
 
-[names.paths."src/hooks"]
+[path.in."src/hooks"]
 ends = { ts = { case = "camel", prefix = ["use"] } }
 ```
 
@@ -292,12 +297,12 @@ With it, each name is checked.
 - `files` and `folders` set the case of each name.
 - `ends` sets the case for a file end, as `rs` or `d.ts`. An end is used first, then
   `files`.
-- `paths` sets keys for one folder and all below it.
-- `fixed` lists globs of names to skip.
+- `in` sets keys for one folder and all below it.
+- `skip` lists globs of names to skip. In `in`, it is for that folder.
 - `forbid` lists file ends to fail.
 - `presets` picks a set of keys for a language. The keys you set are used first.
 
-A case is a key of `[rules.names.cases]`, as `snake`, `kebab`, `camel` or
+A case is a key of `[rules.path.cases]`, as `snake`, `kebab`, `camel` or
 `pascal`. To add a case, add a key, with no code. In a list of cases, any one
 can pass.
 
@@ -307,7 +312,7 @@ and `each` list the kinds a word can be, as `noun`, `verb`, `adjective`,
 `plural`, `able` or `adverb`:
 
 ```toml
-[names.paths."src/main/java/api"]
+[path.in."src/main/java/api"]
 ends = { java = { case = "pascal", last = ["able"] } }
 ```
 
@@ -317,11 +322,11 @@ be more than one kind, as `test` is a noun and a verb. Each kind of the word
 must be on the list. The kinds come from the 12dicts list. A word with no
 kind passes.
 
-`names.word_kinds` lists the kinds that each word in a name can be. All kinds
+`path.word_kinds` lists the kinds that each word in a name can be. All kinds
 are on at the start. To ban a kind, cut it from the list:
 
 ```toml
-[names]
+[path]
 word_kinds = ["able", "adjective", "adverb", "noun", "verb"]
 ```
 
@@ -334,4 +339,4 @@ A name fails if it can break a checkout:
 - `Foo.md` and `foo.md` in one folder
 - chars like `:` or `?`, and names or paths that are too long
 
-To skip one of the checks, cut it from the `names.portable` list.
+To skip one of the checks, cut it from the `path.portable` list.

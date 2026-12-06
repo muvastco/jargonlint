@@ -12,13 +12,14 @@ pub use infra::{
     Report, Serialization,
 };
 pub use model::{
-    AppError, Builtin, Command, Config, DerivedTag, Dictionary, Embed, FileConfig, FileHitSet,
-    FilePath, FileRuleSet, Format, FormulaConfig, GradeRuleSet, Hit, InitRequest, Input, Lexeme,
-    Lexer, LintRequest, NameCase, NameConfig, NameRule, NameRuleSet, NameScope, NameSet, NameStyle,
-    Num, Output, OverrideSet, Paragraph, PartsOfSpeech, Pattern, Portability, PortableRuleSet,
-    Problem, PruneFilter, PruneRequest, PruneRuleSet, Readability, Region, Render, RuleSet,
-    RunError, Sentence, Set, Sniff, Source, Span, SpanKind, Str, StrBuf, SyllableRuleSet,
-    SymbolConfig, Syntax, SyntaxRuleSet, Tally, TextRuleSet, Traversal, UseKind, WordConfig,
+    AppError, Builtin, Command, Config, DerivedTag, Dictionary, Embed, FileHitSet, FilePath,
+    FileRuleSet, Format, FormulaConfig, GradeConfig, GradeRuleSet, Hit, InitRequest, Input, Lexeme,
+    Lexer, LintRequest, NameCase, NameRule, NameRuleSet, NameScope, NameSet, NameStyle, Num,
+    Output, OverrideSet, Paragraph, PartsOfSpeech, PathConfig, Pattern, PickConfig, Portability,
+    PortableRuleSet, Problem, PruneFilter, PruneRequest, PruneRuleSet, Region, Render, RuleSet,
+    RunError, Sentence, Set, SkipConfig, Sniff, Source, Span, SpanKind, Str, StrBuf,
+    SyllableRuleSet, SymbolConfig, Syntax, SyntaxRuleSet, Tally, TextRuleSet, Traversal, UseKind,
+    WordConfig,
 };
 pub use repo::{ConsoleRepo, FileRepo, ParserRepo, PosRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use service::{InitService, LintService, ParseService, PruneService};

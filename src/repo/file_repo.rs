@@ -1,5 +1,5 @@
 use crate::infra::Report;
-use crate::model::{AppError, FileConfig, FilePath, FileRuleSet, Source, Traversal};
+use crate::model::{AppError, FilePath, FileRuleSet, SkipConfig, Source, Traversal};
 
 #[derive(Debug)]
 pub struct FileRepo;
@@ -13,7 +13,7 @@ impl FileRepo {
         exclude: Traversal,
         include: &Traversal,
         files: &FileRuleSet,
-        config: &FileConfig,
+        config: &SkipConfig,
         paths: &[FilePath],
     ) -> AppError<Vec<(FilePath, bool)>> {
         exclude.names(include, files, config, paths)
@@ -37,12 +37,12 @@ impl FileRepo {
 
     pub(crate) fn walk(
         exclude: Traversal,
-        include: &Traversal,
+        picks: &[Traversal],
         files: &FileRuleSet,
-        config: &FileConfig,
+        config: &SkipConfig,
         paths: &[FilePath],
     ) -> AppError<Vec<FilePath>> {
-        exclude.walk(include, files, config, paths)
+        exclude.walk(picks, files, config, paths)
     }
 
     pub(crate) fn write(path: FilePath, report: &Report<'_>) -> AppError<()> {

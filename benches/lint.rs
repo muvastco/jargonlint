@@ -14,6 +14,12 @@ fn bench(criterion: &mut Criterion) {
         return;
     };
     let dictionary = SyllableRepo::dictionary();
+    let Ok(name_pick) = Traversal::new(&rules.files, &[], &[]) else {
+        return;
+    };
+    let Ok(text_pick) = Traversal::new(&rules.files, &[], &[]) else {
+        return;
+    };
     let mut lint = Lint {
         dictionary,
         skip_words_shorter_than: 4,
@@ -29,6 +35,7 @@ fn bench(criterion: &mut Criterion) {
                 skip_sentences_shorter_than: 5,
                 formulas_over_grade: 3,
             }),
+        name_pick,
         rules,
         cut_quotes_longer_than: 60,
         symbols: Set::new(),
@@ -41,12 +48,13 @@ fn bench(criterion: &mut Criterion) {
             ],
             grade: vec![SpanKind::Comment, SpanKind::Quoted, SpanKind::Text],
         },
+        text_pick,
         words: Set::new(),
     };
     lint.words = [CODE, README]
         .iter()
         .flat_map(|text| text.lines())
-        .flat_map(|line| Tokenization::words(&lint.rules.text, line))
+        .flat_map(|line| Tokenization::words(&lint.rules.words, line))
         .map(|(_, word)| Str::lowercase(word))
         .collect();
     let lexers = Memo::default();
@@ -67,7 +75,7 @@ fn bench(criterion: &mut Criterion) {
             });
         })
         .bench_function("sentences", |bencher| {
-            bencher.iter(|| Tokenization::sentences(black_box(README), &lint.rules.text));
+            bencher.iter(|| Tokenization::sentences(black_box(README), &lint.rules.words));
         })
         .bench_function("grades", |bencher| {
             bencher.iter(|| {
