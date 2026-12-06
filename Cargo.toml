@@ -1,6 +1,6 @@
 [package]
 name = "jargonlint"
-version = "0.3.9"
+version = "0.3.10"
 edition = "2024"
 description = "A fast lint for the words, symbols and grade of a file."
 license = "MIT"
