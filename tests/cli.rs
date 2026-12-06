@@ -216,6 +216,50 @@ fn utf16_with_a_byte_order_mark_is_read() -> Result<()> {
 }
 
 #[gtest]
+fn utf16_stdin_with_a_byte_order_mark_is_read() -> Result<()> {
+    let dir = folder("utf16-stdin", CONFIG)?;
+    let text: Vec<u8> = "\u{feff}unknown\n"
+        .encode_utf16()
+        .flat_map(u16::to_le_bytes)
+        .collect();
+    let output = run(&dir, &["--stdin"], &text)?;
+    let stdout = Str::from_utf8(output.stdout).or_fail()?;
+    verify_that!(
+        (output.status.code(), stdout.as_ref()),
+        (eq(Some(1)), contains_substring("unknown word \"unknown\""))
+    )
+}
+
+#[gtest]
+fn utf16_without_a_byte_order_mark_or_whole_units_fails() -> Result<()> {
+    let dir = folder("utf16-broken", CONFIG)?;
+    let units =
+        |text: &[u16]| -> Vec<u8> { text.iter().flat_map(|unit| unit.to_le_bytes()).collect() };
+    let plain: Vec<u16> = "caf\u{e9}\n".encode_utf16().collect();
+    let mut odd = units(&[0xfeff, 0x61]);
+    odd.push(0x62);
+    fs::write(dir.join("nomark.md"), units(&plain)).or_fail()?;
+    fs::write(dir.join("odd.md"), odd).or_fail()?;
+    fs::write(dir.join("lone.md"), units(&[0xfeff, 0xd800, 0x61])).or_fail()?;
+    fs::write(dir.join("good.md"), "unknown\n").or_fail()?;
+    let output = lint_folder(&dir)?;
+    let stdout = Str::from_utf8(output.stdout).or_fail()?;
+    let stderr = Str::from_utf8(output.stderr).or_fail()?;
+    verify_that!(
+        (output.status.code(), stdout.as_ref(), stderr.as_ref()),
+        (
+            eq(Some(2)),
+            contains_substring("/good.md"),
+            all!(
+                contains_substring("nomark.md"),
+                contains_substring("odd.md"),
+                contains_substring("lone.md")
+            )
+        )
+    )
+}
+
+#[gtest]
 fn named_file_outside_include_is_checked() -> Result<()> {
     let dir = folder("named", CONFIG)?;
     let file = dir.join("text.txt");
