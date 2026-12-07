@@ -176,13 +176,27 @@ fn write_map(file: &mut impl Write, entries: &[(&str, u8)]) -> io::Result<()> {
         writeln!(file, "),")?;
     }
     writeln!(file, "], &[")?;
+    let mut start = usize::MIN;
     for &index in &state.map {
         let &(word, count) = entries
             .get(index)
             .ok_or_else(|| io::Error::other("index"))?;
-        writeln!(file, "(\"{word}\", {count}),")?;
+        write!(file, "(")?;
+        separated(file, start.try_into().map_err(io::Error::other)?)?;
+        writeln!(
+            file,
+            ", {}, {count}),",
+            u8::try_from(word.len()).map_err(io::Error::other)?
+        )?;
+        start += word.len();
     }
-    write!(file, "])")
+    write!(file, "], \"")?;
+    for &index in &state.map {
+        if let Some(&(word, _)) = entries.get(index) {
+            write!(file, "{word}")?;
+        }
+    }
+    write!(file, "\")")
 }
 
 fn write_pos(out: &Path) -> io::Result<()> {

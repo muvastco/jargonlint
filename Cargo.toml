@@ -28,7 +28,7 @@ harness = false
 clap = { version = "4.6.10", features = ["derive"] }
 garde = { version = "0.23.0", default-features = false, features = ["derive"] }
 ignore = "0.4.35"
-phf = { version = "0.14.0", default-features = false }
+phf_shared = { version = "0.14.0", default-features = false }
 regex = { version = "1.13.2", default-features = false, features = ["std", "unicode"] }
 regex-syntax = { version = "0.8.12", default-features = false, features = ["std", "unicode"] }
 serde = { version = "1.0.229", features = ["derive"] }

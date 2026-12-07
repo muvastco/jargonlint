@@ -184,7 +184,7 @@ allowed = [
     "quoted", "quotes", "readers", "reject", "repeat", "replacen",
     "repository", "requests", "requires", "rerun", "responses",
     "retain", "rewrite", "rhys", "roots", "rustfmt", "safety", "save", "second",
-    "send", "shadow", "shell", "simple",
+    "send", "shadow", "shared", "shell", "simple",
     "sink", "sized", "skill", "skills", "skips", "slices", "slot", "smile", "sophisticated",
     "span", "spawn", "special", "spoiled", "stable", "stanbul", "stay", "step", "still",
     "subcommands", "subject", "subscriber", "success", "successors", "suffix", "suffixes", "super",

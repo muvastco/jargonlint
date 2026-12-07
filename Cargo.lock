@@ -774,8 +774,8 @@ dependencies = [
  "googletest",
  "ignore",
  "inferno",
- "phf",
  "phf_generator",
+ "phf_shared",
  "pprof",
  "proc-macro2",
  "proptest",
@@ -951,15 +951,6 @@ dependencies = [
  "redox_syscall",
  "smallvec",
  "windows-link",
-]
-
-[[package]]
-name = "phf"
-version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "010378780309880b08997fae13be7834dba947d36393bd372f2b1556deb2a2f6"
-dependencies = [
- "phf_shared",
 ]
 
 [[package]]
