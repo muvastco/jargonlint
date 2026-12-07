@@ -14,7 +14,7 @@ static ALLOC: dhat::Alloc = dhat::Alloc;
 
 fn blocks(lint: &Lint, lexers: &Memo<Lexer>, path: &Path, text: &str) -> Result<u64> {
     let check = || LintService::check(lint, lexers, FilePath(path.to_path_buf()), text);
-    let _warm = check().or_fail()?;
+    let _first = check().or_fail()?;
     let before = dhat::HeapStats::get().total_blocks;
     let _hits = check().or_fail()?;
     Ok(dhat::HeapStats::get().total_blocks - before)

@@ -113,9 +113,9 @@ impl Pattern {
         let mut kept = Cow::Borrowed(text);
         for pattern in patterns {
             if pattern.is_match(&kept)
-                && let Cow::Owned(stripped) = pattern.strip(&kept, rules)
+                && let Cow::Owned(cut) = pattern.strip(&kept, rules)
             {
-                kept = Cow::Owned(stripped);
+                kept = Cow::Owned(cut);
             }
         }
         Str(kept.into_owned())
