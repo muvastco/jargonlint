@@ -328,7 +328,7 @@ cp = [
   ['', "cpp"],
 ]
 csl = [['\A\s*<', "xml"]]
-dsc = [['', "yaml"]]
+dsc = [['(?m)^(?:Source|Format|Binary):', "fields"], ['', "yaml"]]
 dsp = [['\x23 Microsoft Developer Studio', "requirements"], ['', "c"]]
 e = [['(?m)^\s*(?:def|pragma\.)\s', "ruby"], ['', "ada"]]
 ec = [['(?m)^\s*(?:import|\x23include|class\s+\w+\s*:)', "c"], ['', "ocaml"]]
@@ -394,7 +394,7 @@ pbt = [
   ['(?m)^\s*(?:forward|global\s+type|\$PBExportHeader)', "plain"],
   ['', "textproto"],
 ]
-pc = [['', "c"]]
+pc = [['(?m)^(?:Name|Version|Libs|Cflags|Requires)\s*:', "fields"], ['', "c"]]
 pl = [['(?m)^\s*:-|^[a-z]\w*(?:\([^\n]*\))?\s*:-', "prolog", '(?m)^\s*(?:use\s+(?:strict|warnings)\b|my\s+[$@%]|sub\s+\w+\s*\{)']]
 plt = [
   ['(?m)^\s*:-', "prolog"],
@@ -462,6 +462,7 @@ vba = [
   ['(?m)^\s*(?:UseVimball|" Vimball)', "vim"],
   ['', "vb"],
 ]
+vcf = [['BEGIN:VCARD', "fields"], ['', "csv"]]
 vhost = [['(?m)^\s*(?:server|location)\s*\{|^\s*listen\s+\d', "nginx"], ['', "apacheconf"]]
 workflow = [
   ['\A\s*<', "xml"],
@@ -653,6 +654,7 @@ _vimrc = "vim"
 a51 = "asm"
 abap = "abap"
 abbrev_defs = "elisp"
+abnf = "abnf"
 ack = "perl"
 ackrc = "bash"
 ada = "ada"
@@ -692,6 +694,7 @@ app = "erlang"
 applescript = "applescript"
 appraisals = "ruby"
 arc = "scheme"
+arpa = "zone"
 arr = "python"
 asax = "aspnet"
 asciidoc = "asciidoc"
@@ -730,6 +733,7 @@ bat = "batch"
 batch = "batch"
 bats = "bash"
 bazel = "starlark"
+bbcode = "bbcode"
 bbx = "tex"
 bdy = "sql"
 be = "lua"
@@ -838,6 +842,7 @@ code-snippets = "json"
 code-workspace = "json"
 codeowners = "gitattributes"
 coffee = "coffeescript"
+com = "dcl"
 command = "bash"
 commit_editmsg = "gitcommit"
 commonlisp = "commonlisp"
@@ -872,6 +877,7 @@ csi = "scheme"
 cson = "coffeescript"
 csproj = "xml"
 css = "css"
+csv = "csv"
 csx = "c-sharp"
 ct = "xml"
 ctl = "vb"
@@ -900,6 +906,7 @@ dart = "dart"
 das = "c"
 dash = "bash"
 dats = "ocaml"
+dax = "dax"
 db2 = "sql"
 dcl = "haskell"
 deliverfile = "ruby"
@@ -948,6 +955,7 @@ dzn = "prolog"
 earthfile = "earthly"
 eask = "elisp"
 eb = "python"
+ebnf = "ebnf"
 ebuild = "bash"
 eclass = "bash"
 eclxml = "javascript"
@@ -1147,6 +1155,7 @@ hsc = "haskell"
 hta = "html"
 htm = "html"
 html = "html"
+http = "http-request"
 "httpd.conf" = "apacheconf"
 hujson = "json"
 hx = "typescript"
@@ -1264,6 +1273,7 @@ kts = "kotlin"
 kv = "yaml"
 langium = "typescript"
 "language-configuration.json" = "json"
+"language-subtag-registry.txt" = "fields"
 lark = "antlr"
 latexmkrc = "perl"
 latte = "smarty"
@@ -1329,6 +1339,7 @@ makefile = "make"
 "makefile.wat" = "make"
 mako = "mako"
 man = "roff"
+"manifest.mf" = "fields"
 mao = "mako"
 maple = "python"
 markdown = "markdown"
@@ -1510,6 +1521,7 @@ patch = "diff"
 pb = "purebasic"
 pbi = "purebasic"
 pbtxt = "textproto"
+"pc.in" = "fields"
 pcbdoc = "ini"
 pck = "sql"
 pcss = "css"
@@ -1839,6 +1851,7 @@ sublime-workspace = "json"
 sublime_metrics = "json"
 sublime_session = "json"
 "suite.rc" = "ini"
+surql = "surrealql"
 sv = "verilog"
 svelte = "svelte"
 svg = "xml"
@@ -1917,6 +1930,7 @@ tscn = "ini"
 "tslint.json" = "json"
 tsp = "typescript"
 tsrx = "tsx"
+tsv = "csv"
 tsx = "tsx"
 ttl = "sparql"
 twig = "jinja2"
@@ -2100,6 +2114,7 @@ zlogin = "bash"
 zlogout = "bash"
 zmodel = "prisma"
 zmpl = "ampl"
+zone = "zone"
 zpl = "ampl"
 zprofile = "bash"
 zs = "zenscript"
@@ -2117,6 +2132,18 @@ regions = [
     { open = '`(?:[^`\n]|``)*`', token = "Quoted" },
     { open = '\|', close = "|", escape = '\', token = "Quoted", hole = "Identifier", holes = '\{[ \t]*([\w>-]+)[^}]*\}' },
     { open = '(?i)\b(?:implementation|field-symbols|definition|constants|endmethod|exporting|importing|protected|returning|abstract|changing|endclass|endcase|endloop|methods|private|raising|section|append|create|elseif|endtry|method|public|select|begin|catch|class|clear|enddo|endif|final|raise|table|types|value|where|write|call|case|data|else|form|into|loop|read|type|when|and|end|not|ref|try|as|at|do|if|is|of|or|to)\b' },
+]
+
+[rules.syntax.parsers.abnf]
+word = '[A-Za-z][\w-]*'
+keywords = []
+regions = [
+    { open = ';[^\n]*', token = "Comment" },
+    { open = '%[sSiI]?"', close = '"', token = "Quoted", line = true },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = '<', close = ">", token = "Quoted", line = true },
+    { open = '%[bdxBDX][0-9A-Fa-f]+(?:[.-][0-9A-Fa-f]+)*' },
+    { open = '\b[0-9]+' },
 ]
 
 [rules.syntax.parsers.ada]
@@ -2361,6 +2388,15 @@ regions = [
     { open = '(?m:^)[ \t]*@?(?:::|REM\b|Rem\b|rem\b).*', token = "Comment" },
     { open = '"[^"\n]*"', token = "Quoted" },
     { open = '(?m:^)[ \t]*@?(echo)[ \t]+(off|on)\b', groups = ["Keyword", "Keyword"] },
+]
+
+[rules.syntax.parsers.bbcode]
+tokens = { Inline = "inline", Text = "text" }
+keywords = []
+regions = [
+    { open = '\[/?[\w*]+(?:=[^\]\n]*)?\]', token = "Inline" },
+    { open = '[^\[]+', token = "Text" },
+    { open = '\[', token = "Text" },
 ]
 
 [rules.syntax.parsers.bicep]
@@ -2662,6 +2698,14 @@ regions = [
     { open = '[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?' },
 ]
 
+[rules.syntax.parsers.csv]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '"', close = '"', escapes = ['""'], token = "Quoted" },
+    { open = '[^,;\t"\n]+', token = "Text" },
+]
+
 [rules.syntax.parsers.cue]
 braces = ["(", ")"]
 keywords = ["_", "bool", "bytes", "false", "float", "for", "if", "import", "in", "int", "let", "null", "number", "package", "string", "top", "true", "uint"]
@@ -2733,6 +2777,29 @@ regions = [
     { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9A-Za-z_])*' },
 ]
 
+[rules.syntax.parsers.dax]
+word = '[A-Za-z_][\w.]*'
+keywords = []
+regions = [
+    { open = '(?:--|//)[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '"', close = '"', escapes = ['""'], token = "Quoted" },
+    { open = '\x27(?:[^\x27\n]|\x27\x27)*\x27', token = "Identifier" },
+    { open = '\[[^\]\n]*\]', token = "Identifier" },
+    { open = '(?i)\b(?:and|asc|by|column|define|desc|evaluate|false|in|measure|not|or|order|return|start|table|true|var)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]
+
+[rules.syntax.parsers.dcl]
+word = '[A-Za-z_$][\w$]*'
+keywords = []
+regions = [
+    { open = '![^\n]*', token = "Comment" },
+    { open = '"', close = '"', escapes = ['""'], token = "Quoted", line = true },
+    { open = '(?i)\b(?:call|close|define|delete|else|endif|endsubroutine|exit|gosub|goto|if|inquire|on|open|read|return|set|show|subroutine|then|write)\b' },
+    { open = '\b[0-9]+' },
+]
+
 [rules.syntax.parsers.devicetree]
 tokens = { Fixed = "none", Name = "name" }
 word = '[A-Za-z_][\w-]*'
@@ -2794,6 +2861,16 @@ regions = [
     { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
     { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
     { open = '\b[0-9][0-9A-Za-z_.]*' },
+]
+
+[rules.syntax.parsers.ebnf]
+word = '[A-Za-z_][\w-]*'
+keywords = []
+regions = [
+    { open = '\(\*', close = "*)", token = "BlockComment" },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = "\x27", close = "\x27", token = "Quoted", line = true },
+    { open = '\?', close = "?", token = "Quoted", line = true },
 ]
 
 [rules.syntax.parsers.ejs]
@@ -2931,6 +3008,16 @@ regions = [
     { open = ';.*', token = "Comment" },
     { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
     { open = '\b[0-9][0-9A-Za-z_.]*' },
+]
+
+[rules.syntax.parsers.fields]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)^\x23[^\n]*', token = "Comment" },
+    { open = '(?m)^%%[^\n]*', token = "Keyword" },
+    { open = '(?m)^([\w.;,=-]+?)[ \t]*[:=][ \t]*([^\n]*)', groups = ["Identifier", "Text"] },
+    { open = '(?m)^[ \t]+[^\n]+', token = "Text" },
 ]
 
 [rules.syntax.parsers.fish]
@@ -3295,6 +3382,16 @@ regions = [
     { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
     { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
     { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+]
+
+[rules.syntax.parsers.http-request]
+keywords = []
+regions = [
+    { open = '(?m)^(?:\x23|//)[^\n]*', token = "Comment" },
+    { open = '(?m)^(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|CONNECT|TRACE|HTTP/)[^\n]*', token = "Keyword" },
+    { open = '(?m)^[\w-]+:[^\n]*', token = "Keyword" },
+    { open = '(?m)^@[\w-]+[ \t]*=[^\n]*', token = "Keyword" },
+    { open = '(?ms)^([\[{].*?^[\]}])', embed = "json" },
 ]
 
 [rules.syntax.parsers.idris]
@@ -4729,6 +4826,18 @@ regions = [
     { open = '\(()', close = ")", words = "Item" },
 ]
 
+[rules.syntax.parsers.surrealql]
+word = '[A-Za-z_]\w*'
+keywords = []
+regions = [
+    { open = '(?:--|//|\x23)[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '[rdsu]?"', close = '"', escape = '\', token = "Quoted" },
+    { open = "[rdsu]?\x27", close = "\x27", escape = '\', token = "Quoted" },
+    { open = '(?i)\b(?:and|as|by|content|create|define|delete|fetch|field|for|from|group|if|in|insert|into|let|limit|merge|none|not|null|on|or|order|relate|remove|return|select|set|start|table|then|type|update|upsert|use|value|where)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]
+
 [rules.syntax.parsers.svelte]
 tokens = { Text = "text" }
 identifier = "Text"
@@ -5323,6 +5432,16 @@ regions = [
     { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
     { open = '\x27(?:\\.|[^\x27\\\n])*\x27' },
     { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9A-Za-z_])*' },
+]
+
+[rules.syntax.parsers.zone]
+word = '[A-Za-z_][\w-]*'
+keywords = ["A", "AAAA", "CAA", "CNAME", "DNSKEY", "DS", "HINFO", "IN", "MX", "NS", "PTR", "SOA", "SRV", "TXT"]
+regions = [
+    { open = ';[^\n]*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\$[A-Z]+' },
+    { open = '\b[0-9][\w.:]*' },
 ]
 
 [rules.syntax.parsers.zsh]

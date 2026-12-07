@@ -1,0 +1,5 @@
+# zork comment
+prefix=/usr
+Name: zork
+Description: The zork library for zork things
+Version: 1.0

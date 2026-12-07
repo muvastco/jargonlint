@@ -1,0 +1,3 @@
+; zork comment
+zork = "zork string" 1*zork-char
+zork-char = %x41-5A / <zork prose>

@@ -1,0 +1,11 @@
+Comment	-- zork comment
+Comment	# zork hash
+Comment	// zork slashes
+Identifier	zork
+Identifier	SCHEMAFULL
+BlockComment	/* zork block */
+Identifier	zork
+Identifier	name
+Quoted	\'zork string\'
+Identifier	note
+Quoted	\"zork note\"

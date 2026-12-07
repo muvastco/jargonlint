@@ -1,0 +1,6 @@
+# zork comment
+prefix=/usr
+libdir=${prefix}/lib
+Name: zork
+Description: The zork library
+Libs: -L${libdir} -lzork

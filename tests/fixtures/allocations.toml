@@ -1,6 +1,7 @@
 "README.md" = 3945
 "src/lib.rs" = 111
 "tests/fixtures/tokens/abap/input.abap" = 69
+"tests/fixtures/tokens/abnf/input.abnf" = 32
 "tests/fixtures/tokens/ada/input.ada" = 45
 "tests/fixtures/tokens/agda/input.agda" = 38
 "tests/fixtures/tokens/alloy/input.als" = 32
@@ -19,6 +20,7 @@
 "tests/fixtures/tokens/ballerina/input.bal" = 30
 "tests/fixtures/tokens/bash/input" = 25
 "tests/fixtures/tokens/batch/input.bat" = 26
+"tests/fixtures/tokens/bbcode/input.bbcode" = 34
 "tests/fixtures/tokens/bicep/input.bicep" = 24
 "tests/fixtures/tokens/blade/input.php" = 25
 "tests/fixtures/tokens/boogie/input.bpl" = 27
@@ -41,16 +43,20 @@
 "tests/fixtures/tokens/cpp/input.cpp" = 37
 "tests/fixtures/tokens/creole/input.creole" = 37
 "tests/fixtures/tokens/css/input.css" = 27
+"tests/fixtures/tokens/csv/input.csv" = 19
 "tests/fixtures/tokens/cue/input.cue" = 22
 "tests/fixtures/tokens/cypher/input.cypher" = 44
 "tests/fixtures/tokens/d/input.d" = 32
 "tests/fixtures/tokens/dafny/input.dfy" = 32
 "tests/fixtures/tokens/dart/input.dart" = 35
+"tests/fixtures/tokens/dax/input.dax" = 42
+"tests/fixtures/tokens/dcl/input.com" = 28
 "tests/fixtures/tokens/devicetree/input.devicetree" = 24
 "tests/fixtures/tokens/diff/input.diff" = 20
 "tests/fixtures/tokens/dockerfile/input.dockerfile" = 51
 "tests/fixtures/tokens/dot/input.dot" = 24
 "tests/fixtures/tokens/earthly/input" = 20
+"tests/fixtures/tokens/ebnf/input.ebnf" = 32
 "tests/fixtures/tokens/ejs/input.ejs" = 64
 "tests/fixtures/tokens/elisp/input.el" = 36
 "tests/fixtures/tokens/elixir/input.ex" = 39
@@ -59,6 +65,7 @@
 "tests/fixtures/tokens/email/input.eml" = 28
 "tests/fixtures/tokens/erlang/input.erl" = 56
 "tests/fixtures/tokens/fennel/input.fnl" = 21
+"tests/fixtures/tokens/fields/input.dsc" = 31
 "tests/fixtures/tokens/fish/input.fish" = 28
 "tests/fixtures/tokens/fluent/input.ftl" = 48
 "tests/fixtures/tokens/fortran-fixed/input.f" = 53
@@ -87,6 +94,7 @@
 "tests/fixtures/tokens/hlsl/input.hlsl" = 44
 "tests/fixtures/tokens/hocon/input.hocon" = 21
 "tests/fixtures/tokens/html/input.html" = 37
+"tests/fixtures/tokens/http-request/input.http" = 35
 "tests/fixtures/tokens/idris/input.idr" = 36
 "tests/fixtures/tokens/ini/input.ini" = 25
 "tests/fixtures/tokens/ink/input.ink" = 30
@@ -183,6 +191,7 @@
 "tests/fixtures/tokens/starlark/input.bzl" = 37
 "tests/fixtures/tokens/stata/input.do" = 40
 "tests/fixtures/tokens/styx/input.styx" = 28
+"tests/fixtures/tokens/surrealql/input.surql" = 45
 "tests/fixtures/tokens/svelte/input.svelte" = 50
 "tests/fixtures/tokens/swift/input.swift" = 35
 "tests/fixtures/tokens/tcl/input.tcl" = 50
@@ -222,4 +231,5 @@
 "tests/fixtures/tokens/zeek/input.bro" = 22
 "tests/fixtures/tokens/zenscript/input.zs" = 33
 "tests/fixtures/tokens/zig/input.zig" = 36
+"tests/fixtures/tokens/zone/input.arpa" = 32
 "tests/fixtures/tokens/zsh/input.zsh" = 45

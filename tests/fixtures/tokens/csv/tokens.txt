@@ -1,0 +1,4 @@
+Text	name
+Text	note
+Text	zork
+Quoted	\"a zork note, with \"\"quotes\"\"\"\n

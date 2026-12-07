@@ -1,0 +1,5 @@
+$ORIGIN example.com.
+$TTL 3600
+; zork comment
+@   IN SOA ns1 admin ( 2024010101 7200 3600 1209600 3600 )
+zork IN TXT "zork string"

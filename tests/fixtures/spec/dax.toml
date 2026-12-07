@@ -1,0 +1,26 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.dax"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 dash comment
+3 DEFINE none
+3 MEASURE none
+3 Sales name
+3 Zork name
+3 Total name
+3 SUM name
+3 Sales name
+3 Amount name
+4 zork comment
+4 block comment
+5 EVALUATE none
+5 ROW name
+5 zork quoted
+5 string quoted
+5 Zork name
+5 Total name
+"""
