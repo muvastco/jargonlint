@@ -64,6 +64,23 @@ architecture:
 fuzz cases="20000" jobs=`nproc` filter="":
     ./.github/workflows/lint/fuzz.sh {{cases}} {{jobs}} {{filter}}
 
+# Time each bench and save it as the named baseline in target/criterion
+bench name="main" filter="":
+    cargo bench --bench lint -- --save-baseline {{name}} {{filter}}
+
+# Time each bench and compare it with the named baseline
+bench-diff name="main" filter="":
+    cargo bench --bench lint -- --baseline {{name}} {{filter}}
+
+# Sample each bench for some seconds and write a flamegraph.svg beside its report
+bench-profile seconds="10" filter="":
+    cargo bench --bench lint -- --profile-time {{seconds}} {{filter}}
+
+# Sample many fresh runs of the lint on the paths, then write target/profile/flamegraph.svg and tables.txt
+profile runs="200" *paths=".":
+    cargo build --release --example profile
+    JARGONLINT_PROFILE_RUNS={{runs}} ./target/release/examples/profile {{paths}}
+
 # Write the spec snapshot of each fixture to tests/fixtures/spec
 spec:
     cargo run --release --example spec

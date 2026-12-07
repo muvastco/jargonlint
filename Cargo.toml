@@ -45,11 +45,13 @@ overflow-checks = true
 
 [dev-dependencies]
 dhat = "0.3.3"
-criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
+criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support", "html_reports"] }
 fluent-syntax = "0.12.0"
 googletest = { version = "0.14.4", features = ["proptest"] }
 proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
 proptest = { version = "1.12.0", default-features = false, features = ["std"] }
+pprof = { version = "0.15.0", features = ["flamegraph"] }
+inferno = { version = "0.11.21", default-features = false }
 
 [lints.rust]
 let_underscore_drop = "deny"

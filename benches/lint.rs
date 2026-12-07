@@ -1,13 +1,41 @@
+use core::fmt::Write as _;
 use core::hint::black_box;
+use std::fs::{self, File};
+use std::path::Path;
+use std::process::Command;
 
-use criterion::{Criterion, criterion_group, criterion_main};
+use criterion::profiler::Profiler;
+use criterion::{BenchmarkId, Criterion, Throughput, criterion_group, criterion_main};
 use jargonlint::{
     FilePath, GradeRuleSet, Lint, LintService, Memo, Num, ReadingLevel, Set, SettingsRepo,
-    SpanKind, Str, SyllableRepo, Syntax, Tokenization, Traversal,
+    SpanKind, Str, StrBuf, SyllableRepo, Syntax, Tokenization, Traversal,
 };
+use pprof::ProfilerGuard;
 
 const CODE: &str = include_str!("../src/lib.rs");
+const HERTZ: i32 = 999;
 const README: &str = include_str!("../README.md");
+const ROOT: &str = env!("CARGO_MANIFEST_DIR");
+const THREADS: [usize; 6] = [1, 2, 4, 8, 16, 32];
+
+#[derive(Default)]
+struct Profile(Option<ProfilerGuard<'static>>);
+
+impl Profiler for Profile {
+    fn start_profiling(&mut self, _benchmark_id: &str, _benchmark_dir: &Path) {
+        self.0 = ProfilerGuard::new(HERTZ).ok();
+    }
+
+    fn stop_profiling(&mut self, _benchmark_id: &str, benchmark_dir: &Path) {
+        let report = self.0.take().and_then(|guard| guard.report().build().ok());
+        let file = fs::create_dir_all(benchmark_dir)
+            .ok()
+            .and_then(|()| File::create(benchmark_dir.join("flamegraph.svg")).ok());
+        if let (Some(report), Some(file)) = (report, file) {
+            let _written: Option<()> = report.flamegraph(file).ok();
+        }
+    }
+}
 
 fn bench(criterion: &mut Criterion) {
     let Ok(rules) = SettingsRepo::rules() else {
@@ -61,21 +89,6 @@ fn bench(criterion: &mut Criterion) {
         .collect();
     let lexers = Memo::default();
     let _: &mut Criterion = criterion
-        .bench_function("check code", |bencher| {
-            bencher.iter(|| {
-                LintService::check(&lint, &lexers, FilePath::from("lib.rs"), black_box(CODE))
-            });
-        })
-        .bench_function("check readme", |bencher| {
-            bencher.iter(|| {
-                LintService::check(
-                    &lint,
-                    &lexers,
-                    FilePath::from("README.md"),
-                    black_box(README),
-                )
-            });
-        })
         .bench_function("sentences", |bencher| {
             bencher.iter(|| Tokenization::sentences(black_box(README), &lint.rules.words));
         })
@@ -88,7 +101,82 @@ fn bench(criterion: &mut Criterion) {
                 )
             });
         });
+    let mut group = criterion.benchmark_group("check");
+    if let Some(size) = bytes(CODE) {
+        let _: &mut _ = group.throughput(size);
+    }
+    let _: &mut _ = group.bench_function("code", |bencher| {
+        bencher
+            .iter(|| LintService::check(&lint, &lexers, FilePath::from("lib.rs"), black_box(CODE)));
+    });
+    if let Some(size) = bytes(README) {
+        let _: &mut _ = group.throughput(size);
+    }
+    let _: &mut _ = group.bench_function("readme", |bencher| {
+        bencher.iter(|| {
+            LintService::check(
+                &lint,
+                &lexers,
+                FilePath::from("README.md"),
+                black_box(README),
+            )
+        });
+    });
+    group.finish();
 }
 
-criterion_group!(benches, bench);
+fn bytes(text: &str) -> Option<Throughput> {
+    u64::try_from(text.len()).ok().map(Throughput::Bytes)
+}
+
+fn run(args: &[&str]) {
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .args(args)
+        .current_dir(ROOT)
+        .output();
+    let _size: Option<usize> = black_box(output.ok().map(|done| done.stdout.len()));
+}
+
+fn runs(criterion: &mut Criterion) {
+    let mut group = criterion.benchmark_group("run");
+    let _: &mut _ = group.sample_size(20);
+    for (name, path) in [("repo", "."), ("fixtures", "tests/fixtures")] {
+        let _: &mut _ = group.bench_function(name, |bencher| bencher.iter(|| run(&[path])));
+    }
+    let config = fs::read(Path::new(ROOT).join("jargonlint.toml"))
+        .ok()
+        .and_then(|bytes| Str::from_utf8(bytes).ok());
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"));
+    for threads in THREADS {
+        let mut text = StrBuf::new();
+        let mut name = StrBuf::new();
+        if writeln!(text.0, "threads = {threads}").is_err()
+            || write!(name.0, "threads-{threads}.toml").is_err()
+        {
+            continue;
+        }
+        text.push_str(config.as_deref().map_or("", |config| config));
+        let path = dir.join(name.as_str());
+        if fs::write(&path, text.as_str()).is_err() {
+            continue;
+        }
+        let Some(path) = path.to_str() else {
+            continue;
+        };
+        let _: &mut _ = group.bench_with_input(
+            BenchmarkId::new("threads", threads),
+            &path,
+            |bencher, path| {
+                bencher.iter(|| run(&["--config", path, "."]));
+            },
+        );
+    }
+    group.finish();
+}
+
+criterion_group! {
+    name = benches;
+    config = Criterion::default().with_profiler(Profile::default());
+    targets = bench, runs
+}
 criterion_main!(benches);
