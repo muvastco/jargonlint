@@ -9,6 +9,7 @@ pub struct Naming<'config> {
     allowed: Vec<Str>,
     allowed_kinds: &'config [Str],
     checks: &'config [Portability],
+    here: FilePath,
     kinds: Vec<&'config Str>,
     pos: &'static PartsOfSpeech,
     root: FilePath,
@@ -44,7 +45,7 @@ impl<'config> Naming<'config> {
     }
 
     pub fn check(&self, path: &FilePath, folder: bool) -> Option<Problem<'static>> {
-        let Some(parts) = path.parts(&self.root) else {
+        let Some(parts) = path.parts(&self.here, &self.root) else {
             return Some(Self::problem(NameFault::Utf8, None));
         };
         let (last, parents) = parts.split_last()?;
@@ -136,7 +137,7 @@ impl<'config> Naming<'config> {
             .iter()
             .enumerate()
             .filter_map(|(index, (path, _folder))| {
-                let mut parts = path.parts(&self.root)?;
+                let mut parts = path.parts(&self.here, &self.root)?;
                 let name = parts.pop()?;
                 Some((parts, Str::folded(&name), name, index))
             })
@@ -335,13 +336,16 @@ impl<'config> Naming<'config> {
             .map(|word| Str::lowercase(word))
             .collect();
         allowed.sort();
+        let here = FilePath::here();
+        let root = FilePath(here.0.join(files.root.as_ref()));
         let mut naming = Self {
             allowed,
             allowed_kinds: &names.word_kinds,
             checks: &names.portable,
+            here,
             kinds,
             pos,
-            root: FilePath::from(files.root.as_ref()),
+            root,
             rules,
             scopes: Vec::with_capacity(usize::MIN),
             skip: Traversal::new(files, &rules.skip, &[])?,

@@ -1,9 +1,10 @@
 use core::fmt::{self, Display, Formatter, Write as _};
 use core::iter;
+use std::env;
 use std::ffi::{OsStr, OsString};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufWriter, Read as _, Write as _};
-use std::path::{self, Component, Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::process;
 
 use crate::infra::{Cause, Log};
@@ -71,17 +72,21 @@ impl FilePath {
         ends.iter().any(|end| path.ends_with(end.as_bytes()))
     }
 
+    pub fn here() -> Self {
+        match env::current_dir() {
+            Ok(here) => Self(here),
+            Err(_gone) => Self(PathBuf::default()),
+        }
+    }
+
     pub fn name(&self) -> Option<&str> {
         self.0.file_name().and_then(OsStr::to_str)
     }
 
-    pub fn parts(&self, root: &Self) -> Option<Vec<Str>> {
-        let inside = path::absolute(&self.0)
+    pub fn parts(&self, here: &Self, root: &Self) -> Option<Vec<Str>> {
+        let full = here.0.join(&self.0);
+        full.strip_prefix(&root.0)
             .ok()
-            .zip(path::absolute(&root.0).ok())
-            .and_then(|(full, base)| full.strip_prefix(base).map(Path::to_path_buf).ok());
-        inside
-            .as_deref()
             .map_or_else(|| self.0.as_path(), |inside| inside)
             .components()
             .filter_map(|part| match part {
