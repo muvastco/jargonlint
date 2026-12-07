@@ -2,7 +2,6 @@ use std::collections::HashMap;
 
 use serde::Deserialize;
 
-use crate::infra::derived_tag_schema::DerivedTagSchema;
 use crate::infra::name_case_schema::NameCaseSchema;
 use crate::infra::name_set_schema::NameSetSchema;
 use crate::infra::name_style_schema::NameStyleSchema;
@@ -14,7 +13,6 @@ use crate::model::{NameRuleSet, Str};
 #[serde(deny_unknown_fields)]
 pub(crate) struct NameRulesSchema {
     cases: HashMap<Box<str>, NameCaseSchema>,
-    derived: HashMap<Box<str>, DerivedTagSchema>,
     dot: Box<str>,
     either: Box<str>,
     kinds_of: HashMap<Box<str>, Vec<Box<str>>>,
@@ -27,7 +25,6 @@ pub(crate) struct NameRulesSchema {
     styles: HashMap<Box<str>, NameStyleSchema>,
     word: PatternSchema,
     word_kinds: HashMap<Box<str>, Box<str>>,
-    word_prefixes: Vec<Box<str>>,
     word_sets: HashMap<Box<str>, Vec<Box<str>>>,
 }
 
@@ -38,11 +35,6 @@ impl NameRulesSchema {
                 .cases
                 .into_iter()
                 .map(|(name, case)| (Str::from(name), case.into_name_case()))
-                .collect(),
-            derived: self
-                .derived
-                .into_iter()
-                .map(|(name, tag)| (Str::lowercase(&name), tag.into_derived_tag()))
                 .collect(),
             dot: Str::from(self.dot),
             either: Str::from(self.either),
@@ -80,11 +72,6 @@ impl NameRulesSchema {
                 .word_kinds
                 .iter()
                 .map(|(name, letters)| (Str::lowercase(name), Str::lowercase(letters)))
-                .collect(),
-            word_prefixes: self
-                .word_prefixes
-                .iter()
-                .map(|prefix| Str::lowercase(prefix))
                 .collect(),
             word_sets: self
                 .word_sets

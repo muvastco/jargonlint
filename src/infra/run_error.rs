@@ -49,7 +49,7 @@ impl Display for RunError {
             Self::NameCase { case } => write!(f, "no case in rules.path.cases is named {case}"),
             Self::NameKind { kind } => write!(
                 f,
-                "no kind in rules.path.word_kinds, rules.path.derived or rules.path.word_sets is named {kind}"
+                "no kind in rules.path.word_kinds or rules.path.word_sets is named {kind}"
             ),
             Self::NamePreset { preset } => {
                 write!(f, "no preset in rules.path.presets is named {preset}")
@@ -60,7 +60,7 @@ impl Display for RunError {
             ),
             Self::NameSet { set } => write!(
                 f,
-                "rules.path.word_sets.{set} has the name of a kind in rules.path.word_kinds or rules.path.derived"
+                "rules.path.word_sets.{set} has the name of a kind in rules.path.word_kinds"
             ),
             Self::NameStyle { case, style } => write!(
                 f,

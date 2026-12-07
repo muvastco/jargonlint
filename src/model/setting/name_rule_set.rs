@@ -1,11 +1,10 @@
 use std::collections::HashMap;
 
-use crate::model::{DerivedTag, NameCase, NameSet, NameStyle, Pattern, PortableRuleSet, Str};
+use crate::model::{NameCase, NameSet, NameStyle, Pattern, PortableRuleSet, Str};
 
 #[derive(Debug)]
 pub struct NameRuleSet {
     pub cases: HashMap<Str, NameCase>,
-    pub derived: HashMap<Str, DerivedTag>,
     pub dot: Str,
     pub either: Str,
     pub kinds_of: HashMap<Str, Vec<Str>>,
@@ -18,6 +17,5 @@ pub struct NameRuleSet {
     pub styles: HashMap<Str, NameStyle>,
     pub word: Pattern,
     pub word_kinds: HashMap<Str, Str>,
-    pub word_prefixes: Vec<Str>,
     pub word_sets: HashMap<Str, Vec<Str>>,
 }

@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::env;
 use std::fs::{File, create_dir_all};
 use std::io::{self, BufWriter, Write};
@@ -6,8 +6,9 @@ use std::path::{Path, PathBuf};
 
 const CMUDICT: &str = include_str!("assets/cmudict/cmudict.dict");
 const DEFAULTS: &str = include_str!("assets/defaults.toml");
+const FORMS: &str = include_str!("assets/12dicts/forms.txt");
+const KNOWN: &str = include_str!("assets/12dicts/known.txt");
 const PARSER: &str = "[rules.syntax.parsers.";
-const POS: &str = include_str!("assets/12dicts/pos.txt");
 const TABLE: &str = "[rules.syntax.parsers]\n\n";
 
 fn entry(line: &str) -> Option<(&str, usize)> {
@@ -19,8 +20,58 @@ fn entry(line: &str) -> Option<(&str, usize)> {
     Some((word, count))
 }
 
+fn letters() -> BTreeMap<Box<str>, BTreeSet<char>> {
+    let known: HashSet<Box<str>> = KNOWN
+        .lines()
+        .filter_map(|line| lowercase(line.trim().trim_end_matches(['%', '!'])))
+        .collect();
+    let mut tags: BTreeMap<Box<str>, BTreeSet<char>> = BTreeMap::new();
+    let mut add = |word: Option<Box<str>>, tag: char| {
+        if let Some(word) = word.filter(|word| known.contains(word)) {
+            let _new = tags.entry(word).or_default().insert(tag);
+        }
+    };
+    for line in FORMS.lines() {
+        let Some((base, rest)) = line.split_once(' ') else {
+            continue;
+        };
+        let Some((head, form)) = rest
+            .strip_prefix('N')
+            .map(|rest| (('n', 'p'), rest))
+            .or_else(|| rest.strip_prefix('V').map(|rest| (('v', 'v'), rest)))
+            .or_else(|| rest.strip_prefix('A').map(|rest| (('a', 'a'), rest)))
+        else {
+            continue;
+        };
+        let Some(forms) = form.strip_prefix(": ").filter(|_forms| !base.is_empty()) else {
+            continue;
+        };
+        add(lowercase(base), head.0);
+        for part in forms.split(['|', ',']) {
+            let Some(part) = part.trim().split(' ').next() else {
+                continue;
+            };
+            if part.is_empty() || part.ends_with(['!', '?']) {
+                continue;
+            }
+            let part: Box<str> = part
+                .chars()
+                .filter(|ch| !matches!(ch, '~' | '<' | '{' | '}') && !ch.is_ascii_digit())
+                .collect();
+            add(lowercase(part.trim()), head.1);
+        }
+    }
+    tags
+}
+
+fn lowercase(word: &str) -> Option<Box<str>> {
+    let word: Box<str> = word.chars().map(|ch| ch.to_ascii_lowercase()).collect();
+    (!word.is_empty() && word.bytes().all(|byte| byte.is_ascii_lowercase())).then_some(word)
+}
+
 fn main() -> io::Result<()> {
-    println!("cargo::rerun-if-changed=assets/12dicts/pos.txt");
+    println!("cargo::rerun-if-changed=assets/12dicts/forms.txt");
+    println!("cargo::rerun-if-changed=assets/12dicts/known.txt");
     println!("cargo::rerun-if-changed=assets/cmudict/cmudict.dict");
     println!("cargo::rerun-if-changed=assets/defaults.toml");
     println!("cargo::rerun-if-changed=build.rs");
@@ -129,23 +180,24 @@ fn write_map(file: &mut impl Write, entries: &[(&str, u8)]) -> io::Result<()> {
 }
 
 fn write_pos(out: &Path) -> io::Result<()> {
+    let table: Vec<(Box<str>, Box<str>)> = letters()
+        .into_iter()
+        .map(|(word, tags)| (word, tags.into_iter().collect()))
+        .collect();
     let mut labels: Vec<&str> = Vec::new();
     let mut entries = Vec::new();
-    for line in POS.lines() {
-        let (word, tags) = line.split_once(' ').ok_or_else(|| io::Error::other(line))?;
-        if !word.bytes().all(|byte| byte.is_ascii_lowercase())
-            || !tags.bytes().all(|byte| byte.is_ascii_lowercase())
-        {
-            return Err(io::Error::other(line));
-        }
-        if !labels.contains(&tags) {
-            labels.push(tags);
+    for (word, tags) in &table {
+        if !labels.contains(&tags.as_ref()) {
+            labels.push(tags.as_ref());
         }
         let index = labels
             .iter()
-            .position(|label| *label == tags)
-            .ok_or_else(|| io::Error::other(line))?;
-        entries.push((word, u8::try_from(index).map_err(io::Error::other)?));
+            .position(|label| *label == tags.as_ref())
+            .ok_or_else(|| io::Error::other(word.as_ref()))?;
+        entries.push((
+            word.as_ref(),
+            u8::try_from(index).map_err(io::Error::other)?,
+        ));
     }
     let mut file = BufWriter::new(File::create(out.join("pos.rs"))?);
     write!(file, "PartsOfSpeech::new(")?;

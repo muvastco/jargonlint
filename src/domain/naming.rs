@@ -1,8 +1,7 @@
 use crate::domain::{Casing, Tokenization};
 use crate::model::{
-    AppError, Config, DerivedTag, FilePath, FileRuleSet, NameFault, NameRule, NameRuleSet,
-    NameScope, NameSet, PartsOfSpeech, Portability, Problem, Str, StrBuf, TextRuleSet, Traversal,
-    UseKind, WordConfig,
+    AppError, Config, FilePath, FileRuleSet, NameFault, NameRule, NameRuleSet, NameScope, NameSet,
+    PartsOfSpeech, Portability, Problem, Str, StrBuf, TextRuleSet, Traversal, UseKind, WordConfig,
 };
 
 #[derive(Debug)]
@@ -10,7 +9,6 @@ pub struct Naming<'config> {
     allowed: Vec<Str>,
     allowed_kinds: &'config [Str],
     checks: &'config [Portability],
-    derived: Vec<(&'config Str, &'config DerivedTag)>,
     kinds: Vec<&'config Str>,
     pos: &'static PartsOfSpeech,
     root: FilePath,
@@ -209,48 +207,10 @@ impl<'config> Naming<'config> {
         if let Some(kinds) = rules.kinds_of.get(word) {
             return kinds.iter().map(AsRef::as_ref).collect();
         }
-        let derived: Vec<&'config str> = self
-            .derived
-            .iter()
-            .copied()
-            .filter(|(_kind, derived)| {
-                derived
-                    .is
-                    .as_ref()
-                    .is_none_or(|kind| self.letters(word).is_none() || self.is(word, kind))
-                    && derived.ends.iter().any(|(strip, add)| {
-                        word.strip_suffix(strip.as_ref()).is_some_and(|stem| {
-                            let mut base = StrBuf::new();
-                            base.push_str(stem);
-                            base.push_str(add);
-                            self.is(&base.take(), &derived.base)
-                        })
-                    })
-            })
-            .map(|(kind, _derived)| kind.as_ref())
-            .collect();
-        if !derived.is_empty() {
-            return derived;
-        }
-        let tagged: Vec<&'config str> = self
-            .kinds
-            .iter()
-            .copied()
-            .filter(|kind| self.is(word, kind))
-            .map(AsRef::as_ref)
-            .collect();
-        if !tagged.is_empty() {
-            return tagged;
-        }
         self.kinds
             .iter()
             .copied()
-            .filter(|kind| {
-                rules
-                    .word_kinds
-                    .get(*kind)
-                    .is_some_and(|letters| letters.is_empty())
-            })
+            .filter(|kind| self.is(word, kind))
             .map(AsRef::as_ref)
             .collect()
     }
@@ -276,13 +236,7 @@ impl<'config> Naming<'config> {
 
     fn letters<'word>(&'word self, word: &'word str) -> Option<&'word str> {
         let word = self.rules.short_words.get(word).map_or(word, AsRef::as_ref);
-        if let Some(letters) = self.pos.letters(word) {
-            return Some(letters);
-        }
-        self.rules.word_prefixes.iter().find_map(|prefix| {
-            let rest = word.strip_prefix(prefix.as_ref())?;
-            self.pos.letters(rest).filter(|_letters| !rest.is_empty())
-        })
+        self.pos.letters(word)
     }
 
     fn misfit(&self, rule: &NameRule, core: &[&str], listed: bool) -> Option<Problem<'static>> {
@@ -372,8 +326,6 @@ impl<'config> Naming<'config> {
         let names = &config.path;
         let rules = &config.rules.path;
         let files = &config.rules.files;
-        let mut derived: Vec<(&Str, &DerivedTag)> = rules.derived.iter().collect();
-        derived.sort_by(|left, right| left.0.cmp(right.0));
         let mut kinds: Vec<&Str> = rules.word_kinds.keys().collect();
         kinds.sort();
         let mut allowed: Vec<Str> = config
@@ -387,7 +339,6 @@ impl<'config> Naming<'config> {
             allowed,
             allowed_kinds: &names.word_kinds,
             checks: &names.portable,
-            derived,
             kinds,
             pos,
             root: FilePath::from(files.root.as_ref()),

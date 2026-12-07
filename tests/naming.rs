@@ -22,8 +22,6 @@ const KNOWN: [&str; 12] = [
     "utils",
 ];
 
-const POS: &str = include_str!("../assets/12dicts/pos.txt");
-
 const WORDS: &str = "[path]\ncheck = [\"**\"]\nportable = []\n";
 
 fn checked(text: &str, names: &[&str], folder: bool) -> Result<Vec<Str>> {
@@ -78,8 +76,8 @@ fn layered(text: &str) -> AppError<Config> {
     )?;
     Casing::check_names(&config.rules.path, &config.path)?;
     config.words.allowed.extend(
-        POS.lines()
-            .filter_map(|line| line.split_once(' '))
+        PosRepo::parts_of_speech()
+            .entries()
             .map(|(word, _letters)| Str::from(word)),
     );
     config.words.allowed.extend(KNOWN.map(Str::from));
@@ -487,8 +485,10 @@ fn portable_checks_turn_off() -> Result<()> {
 }
 
 #[gtest]
-fn able_names_need_a_verb_base() -> Result<()> {
-    let text = words("ends = { java = [{ case = \"pascal\", last = [\"able\"] }] }");
+fn word_sets_name_able_words() -> Result<()> {
+    let text = words(
+        "ends = { java = [{ case = \"pascal\", last = [\"able\"] }] }\n[rules.path.word_sets]\nable = [\"parsable\", \"parseable\", \"runnable\", \"comparable\", \"iterable\", \"closeable\"]",
+    );
     verify_that!(
         checked(
             &text,
@@ -519,11 +519,16 @@ fn able_names_need_a_verb_base() -> Result<()> {
 
 #[gtest]
 fn affix_words_have_no_kind() -> Result<()> {
-    let text =
-        words("ends = { cs = [{ case = \"pascal\", prefix = [\"i\"], last = [\"able\"] }] }");
+    let text = words(
+        "ends = { cs = [{ case = \"pascal\", prefix = [\"i\"], last = [\"able\"] }] }\n[rules.path.word_sets]\nable = [\"disposable\"]",
+    );
     verify_that!(
         checked(&text, &["IDisposable.cs", "IStable.cs", "ITable.cs"], false)?,
-        elements_are![eq(""), eq(""), eq(misfit("table", "noun").as_ref())]
+        elements_are![
+            eq(""),
+            eq(misfit("stable", "adjective").as_ref()),
+            eq(misfit("table", "noun").as_ref())
+        ]
     )
 }
 
@@ -574,7 +579,7 @@ fn number_and_prefix_words_are_skipped_for_position() -> Result<()> {
             eq(""),
             eq(""),
             eq(misfit("happy", "adjective").as_ref()),
-            eq(misfit("unreadable", "adjective").as_ref())
+            eq("")
         ]
     )
 }
@@ -593,7 +598,7 @@ fn every_kind_of_a_word_must_be_allowed() -> Result<()> {
         elements_are![
             eq(""),
             eq(misfit("users", "plural").as_ref()),
-            eq(misfit("quickly", "adverb").as_ref()),
+            eq(""),
             eq(""),
             eq(misfit("big", "adjective").as_ref()),
         ]
@@ -601,38 +606,34 @@ fn every_kind_of_a_word_must_be_allowed() -> Result<()> {
 }
 
 #[gtest]
-fn verb_forms_have_their_own_kinds() -> Result<()> {
+fn verb_forms_have_the_verb_kind() -> Result<()> {
     let text = words("files = [{ case = \"kebab\", last = [\"verb\"] }]");
     verify_that!(
         checked(
             &text,
-            &["parse", "parsed", "parsing", "builder", "checked"],
+            &["parse", "parsed", "parsing", "builder", "longer"],
             false
         )?,
         elements_are![
             eq(""),
-            eq(misfit("parsed", "past").as_ref()),
-            eq(misfit("parsing", "gerund").as_ref()),
-            eq(misfit("builder", "agent").as_ref()),
-            eq(misfit("checked", "past").as_ref()),
+            eq(""),
+            eq(""),
+            eq(misfit("builder", "noun").as_ref()),
+            eq(misfit("longer", "adjective").as_ref()),
         ]
     )
 }
 
 #[gtest]
-fn kinds_of_and_is_set_word_kinds() -> Result<()> {
-    let text = words("files = [{ case = \"kebab\", last = [\"agent\"] }]");
+fn kinds_of_sets_word_kinds() -> Result<()> {
+    let text = words("files = [{ case = \"kebab\", last = [\"verb\"] }]");
     verify_that!(
-        checked(&text, &["builder-2", "error", "longer"], false)?,
-        elements_are![
-            eq(""),
-            eq(misfit("error", "noun").as_ref()),
-            eq(misfit("longer", "adjective").as_ref()),
-        ]
+        checked(&text, &["parse-2", "error"], false)?,
+        elements_are![eq(""), eq(misfit("error", "noun").as_ref())]
     )?;
     let mut fixed = StrBuf::new();
     fixed.push_str(&text);
-    fixed.push_str("[rules.path.kinds_of]\nerror = [\"agent\"]\n");
+    fixed.push_str("[rules.path.kinds_of]\nerror = [\"verb\"]\n");
     verify_that!(
         checked(&fixed.take(), &["error"], false)?,
         elements_are![eq("")]
@@ -640,7 +641,7 @@ fn kinds_of_and_is_set_word_kinds() -> Result<()> {
     verify_that!(
         failure("[rules.path.kinds_of]\nerror = [\"nouns\"]\n")?,
         some(eq(
-            "no kind in rules.path.word_kinds, rules.path.derived or rules.path.word_sets is named nouns"
+            "no kind in rules.path.word_kinds or rules.path.word_sets is named nouns"
         ))
     )
 }
@@ -652,11 +653,7 @@ fn names_word_kinds_apply_to_every_rule() -> Result<()> {
     );
     verify_that!(
         checked(&text, &["table-name", "table-names", "num"], false)?,
-        elements_are![
-            eq(""),
-            eq(misfit("names", "plural").as_ref()),
-            eq(misfit("num", "unlisted").as_ref()),
-        ]
+        elements_are![eq(""), eq(misfit("names", "plural").as_ref()), eq(""),]
     )?;
     verify_that!(
         checked(&text, &["users"], true)?,
@@ -687,7 +684,7 @@ fn word_sets_cannot_take_the_name_of_a_kind() -> Result<()> {
     verify_that!(
         failure("[rules.path.word_sets]\nnoun = [\"table\"]\n")?,
         some(eq(
-            "rules.path.word_sets.noun has the name of a kind in rules.path.word_kinds or rules.path.derived"
+            "rules.path.word_sets.noun has the name of a kind in rules.path.word_kinds"
         ))
     )
 }
@@ -697,19 +694,13 @@ fn unknown_kinds_fail_at_load() -> Result<()> {
     verify_that!(
         failure(&words("files = [{ case = \"kebab\", last = [\"nouns\"] }]"))?,
         some(eq(
-            "no kind in rules.path.word_kinds, rules.path.derived or rules.path.word_sets is named nouns"
+            "no kind in rules.path.word_kinds or rules.path.word_sets is named nouns"
         ))
     )?;
     verify_that!(
         failure(&words("word_kinds = [\"not_plural\"]"))?,
         some(eq(
-            "no kind in rules.path.word_kinds, rules.path.derived or rules.path.word_sets is named not_plural"
-        ))
-    )?;
-    verify_that!(
-        failure("[rules.path.derived.ish]\nbase = \"able\"\nends = []\n")?,
-        some(eq(
-            "no kind in rules.path.word_kinds, rules.path.derived or rules.path.word_sets is named able"
+            "no kind in rules.path.word_kinds or rules.path.word_sets is named not_plural"
         ))
     )
 }

@@ -1,6 +1,5 @@
 mod builtin;
 mod config;
-mod derived_tag;
 mod file_rule_set;
 mod formula_config;
 mod grade_config;
@@ -26,7 +25,6 @@ mod word_config;
 
 pub use builtin::Builtin;
 pub use config::Config;
-pub use derived_tag::DerivedTag;
 pub use file_rule_set::FileRuleSet;
 pub use formula_config::FormulaConfig;
 pub use grade_config::GradeConfig;

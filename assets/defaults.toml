@@ -24,7 +24,7 @@ portable = ["chars", "clash", "length", "nfc", "reserved", "scripts"]
 presets = []
 sigils = []
 skip = []
-word_kinds = ["able", "adjective", "adverb", "agent", "gerund", "noun", "past", "plural", "unlisted", "verb"]
+word_kinds = ["adjective", "noun", "plural", "verb"]
 
 [skip]
 gitignored = true
@@ -104,51 +104,8 @@ probe = ["user", "card", "item"]
 skip = [".*"]
 slash = "/"
 word = '(?:\p{L}|\p{M}|\p{Nd})+'
-word_prefixes = ["un", "re", "pre", "de", "dis"]
-
-[rules.path.derived]
-able = { base = "verb", ends = [["able", ""], ["able", "e"], ["able", "ate"], ["ible", ""], ["ible", "e"], ["iable", "y"], ["nnable", "n"], ["ttable", "t"], ["ppable", "p"], ["ggable", "g"], ["mmable", "m"]] }
-adverb = { base = "adjective", ends = [["ly", ""], ["ily", "y"], ["ly", "le"], ["ally", ""]] }
-agent = { base = "verb", is = "noun", ends = [["er", ""], ["er", "e"], ["ier", "y"], ["or", ""], ["or", "e"]] }
-gerund = { base = "verb", is = "verb", ends = [["ing", ""], ["ing", "e"], ["ying", "ie"], ["bbing", "b"], ["dding", "d"], ["gging", "g"], ["lling", "l"], ["mming", "m"], ["nning", "n"], ["pping", "p"], ["rring", "r"], ["tting", "t"]] }
-past = { base = "verb", is = "verb", ends = [["ed", ""], ["ed", "e"], ["ied", "y"], ["bbed", "b"], ["dded", "d"], ["gged", "g"], ["lled", "l"], ["mmed", "m"], ["nned", "n"], ["pped", "p"], ["rred", "r"], ["tted", "t"]] }
 
 [rules.path.kinds_of]
-bed = ["noun", "verb"]
-beer = ["noun"]
-butter = ["noun", "verb"]
-career = ["noun", "verb"]
-chapter = ["noun"]
-corner = ["noun", "verb"]
-counter = ["noun", "verb"]
-cover = ["noun", "verb"]
-danger = ["noun"]
-door = ["noun"]
-error = ["noun"]
-evening = ["noun"]
-feed = ["noun", "verb"]
-fiber = ["noun"]
-flower = ["noun", "verb"]
-former = ["adjective"]
-honor = ["noun", "verb"]
-layer = ["noun", "verb"]
-liver = ["noun"]
-lower = ["adjective", "verb"]
-master = ["noun", "verb"]
-matter = ["noun", "verb"]
-meter = ["noun", "verb"]
-minor = ["adjective", "noun"]
-number = ["noun", "verb"]
-offer = ["noun", "verb"]
-peer = ["noun", "verb"]
-proper = ["adjective"]
-river = ["noun"]
-seed = ["noun", "verb"]
-shoulder = ["noun", "verb"]
-shower = ["noun", "verb"]
-super = ["adjective"]
-tower = ["noun", "verb"]
-wedding = ["noun"]
 
 [rules.path.portable]
 chars = '[<>:"/\\|?*\p{Cc}\p{Cf}]|[. ]$|^[-\s]|\s$'
@@ -174,7 +131,7 @@ folders = "snake"
 
 [rules.path.presets.go]
 ends = { go = "snake" }
-folders = { case = "flat", last = ["able", "adjective", "adverb", "agent", "gerund", "noun", "past", "unlisted", "verb"] }
+folders = { case = "flat", last = ["adjective", "noun", "verb"] }
 
 [rules.path.presets.go.in.cmd]
 folders = "kebab"
@@ -219,19 +176,19 @@ folders = "snake"
 sigils = ['_(.+)']
 
 [rules.path.presets.ruby.in."app/controllers"]
-ends = { rb = { case = "snake", suffix = ["controller"], last = ["gerund", "past", "plural", "unlisted", "verb"] } }
+ends = { rb = { case = "snake", suffix = ["controller"], last = ["plural", "verb"] } }
 skip = ["application_controller.rb"]
 
 [rules.path.presets.ruby.in."app/models"]
-ends = { rb = { case = "snake", last = ["able", "adjective", "adverb", "agent", "gerund", "noun", "past", "unlisted", "verb"] } }
+ends = { rb = { case = "snake", last = ["adjective", "noun", "verb"] } }
 
 [rules.path.presets.rust]
 ends = { rs = "snake" }
 folders = "kebab"
 
 [rules.path.presets.rust.in.src]
-ends = { rs = { case = "snake", last = ["able", "adjective", "adverb", "agent", "gerund", "noun", "past", "unlisted", "verb"] } }
-folders = { case = "snake", last = ["able", "adjective", "adverb", "agent", "gerund", "noun", "past", "unlisted", "verb"] }
+ends = { rs = { case = "snake", last = ["adjective", "noun", "verb"] } }
+folders = { case = "snake", last = ["adjective", "noun", "verb"] }
 
 [rules.path.presets.shell]
 ends = { bash = "kebab", sh = "kebab" }
@@ -296,7 +253,6 @@ version = { pattern = 'v?\p{Nd}+(?:\.\p{Nd}+)+', render = "keep" }
 adjective = "a"
 noun = "n"
 plural = "p"
-unlisted = ""
 verb = "v"
 
 [rules.path.word_sets]

@@ -1,6 +1,6 @@
 use crate::model::{
-    AppError, DerivedTag, NameCase, NameRule, NameRuleSet, NameScope, NameSet, PathConfig, Pattern,
-    Render, RunError, Str, StrBuf,
+    AppError, NameCase, NameRule, NameRuleSet, NameScope, NameSet, PathConfig, Pattern, Render,
+    RunError, Str, StrBuf,
 };
 
 #[derive(Debug)]
@@ -49,26 +49,12 @@ impl Casing {
                 });
             }
         }
-        let mut derived: Vec<(&Str, &DerivedTag)> = rules.derived.iter().collect();
-        derived.sort_by(|left, right| left.0.cmp(right.0));
-        if let Some(kind) = derived
-            .into_iter()
-            .flat_map(|(_name, tag)| [Some(&tag.base), tag.is.as_ref()])
-            .flatten()
-            .find(|kind| !rules.word_kinds.contains_key(*kind))
-        {
-            return Err(RunError::NameKind {
-                kind: Str::from(kind.as_ref()),
-            });
-        }
         let mut words: Vec<(&Str, &Vec<Str>)> = rules.kinds_of.iter().collect();
         words.sort_by(|left, right| left.0.cmp(right.0));
         if let Some(kind) = words
             .into_iter()
             .flat_map(|(_word, kinds)| kinds)
-            .find(|kind| {
-                !rules.word_kinds.contains_key(*kind) && !rules.derived.contains_key(*kind)
-            })
+            .find(|kind| !rules.word_kinds.contains_key(*kind))
         {
             return Err(RunError::NameKind {
                 kind: Str::from(kind.as_ref()),
@@ -78,7 +64,7 @@ impl Casing {
         sets.sort();
         if let Some(set) = sets
             .into_iter()
-            .find(|set| rules.word_kinds.contains_key(*set) || rules.derived.contains_key(*set))
+            .find(|set| rules.word_kinds.contains_key(*set))
         {
             return Err(RunError::NameSet {
                 set: Str::from(set.as_ref()),
@@ -94,9 +80,7 @@ impl Casing {
 
     fn check_kinds(rules: &NameRuleSet, kinds: &[Str]) -> AppError<()> {
         if let Some(kind) = kinds.iter().find(|kind| {
-            !rules.word_kinds.contains_key(*kind)
-                && !rules.derived.contains_key(*kind)
-                && !rules.word_sets.contains_key(*kind)
+            !rules.word_kinds.contains_key(*kind) && !rules.word_sets.contains_key(*kind)
         }) {
             return Err(RunError::NameKind {
                 kind: Str::from(kind.as_ref()),

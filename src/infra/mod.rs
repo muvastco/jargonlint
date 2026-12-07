@@ -5,7 +5,6 @@ mod command_cli;
 mod config_check;
 mod config_schema;
 mod defaults_schema;
-mod derived_tag_schema;
 mod deserialization;
 mod dictionary;
 mod file_hit_set;

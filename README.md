@@ -311,20 +311,18 @@ can pass.
 
 A rule can be a table too. `prefix` and `suffix` add a word at one end, so
 `{ case = "pascal", prefix = ["i"] }` wants `IReader.cs`. `first`, `last`
-and `each` list the kinds a word can be, as `noun`, `verb`, `adjective`,
-`plural`, `able`, `adverb`, `past` (`saved`), `gerund` (`saving`) or `agent`
-(`saver`):
+and `each` list the kinds a word can be: `noun`, `verb`, `adjective` or
+`plural`. This wants `UserCard.java`, but not `Users.java`:
 
 ```toml
-[path.in."src/main/java/api"]
-ends = { java = { case = "pascal", last = ["able"] } }
+[path.in."src/main/java"]
+ends = { java = { case = "pascal", last = ["noun", "verb"] } }
 ```
 
-This wants `Runnable.java` and `Parsable.java`, but not `Table.java`. The
-`able` kind cuts the end and checks that the base word is a verb. A word can
-be more than one kind, as `test` is a noun and a verb. Each kind of the word
-must be on the list. The kinds come from the 12dicts list. A word not on
-it is `unlisted`. A number, as `2`, has no kind.
+A word can be more than one kind, as `test` is a noun and a verb. Each kind
+of the word must be on the list. The kinds come from the 12dicts list. So
+`parsed` and `parsing` are each a verb. A word off the list, or a number, has
+no kind. It can pass any list.
 
 To set the kind of one word, add it here. This kind is used first:
 
@@ -343,11 +341,14 @@ wants `is_empty.rs`, but not `empty.rs`:
 ends = { rs = { case = "snake", first = ["predicate"] } }
 ```
 
-To add a set, add a key:
+To add a set, add a key. This wants `Runnable.java`, but not `Table.java`:
 
 ```toml
 [rules.path.word_sets]
-unit = ["ms", "px"]
+able = ["runnable", "parsable", "comparable"]
+
+[path.in."src/main/java/api"]
+ends = { java = { case = "pascal", last = ["able"] } }
 ```
 
 `path.word_kinds` lists the kinds that each word in a name can be. All kinds
@@ -355,7 +356,7 @@ are on at the start. To ban a kind, cut it from the list:
 
 ```toml
 [path]
-word_kinds = ["able", "adjective", "adverb", "agent", "gerund", "noun", "unlisted", "verb"]
+word_kinds = ["adjective", "noun", "verb"]
 ```
 
 A tool picks a name that starts with a dot, so it is skipped. To check it,

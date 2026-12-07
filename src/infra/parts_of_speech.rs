@@ -7,6 +7,12 @@ pub struct PartsOfSpeech {
 }
 
 impl PartsOfSpeech {
+    pub fn entries(&self) -> impl Iterator<Item = (&'static str, &'static str)> + '_ {
+        self.dictionary
+            .entries()
+            .filter_map(|(word, index)| Some((word, *self.labels.get(index)?)))
+    }
+
     pub fn letters(&self, word: &str) -> Option<&'static str> {
         self.labels.get(self.dictionary.lookup(word)?).copied()
     }

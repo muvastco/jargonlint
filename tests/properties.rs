@@ -84,7 +84,6 @@ const PATTERNS: [&str; 22] = [
     "Keyword",
     "Nope",
 ];
-const POS: &str = include_str!("../assets/12dicts/pos.txt");
 const REGION_KEYS: [&str; 16] = [
     "close",
     "embed",
@@ -945,76 +944,22 @@ fn named<Value>(result: AppError<Value>, language: Option<&Str>) -> Result<Optio
     Ok(None)
 }
 
-fn oracle_is(rules: &NameRuleSet, pos: &HashMap<&str, &str>, word: &str, kind: &str) -> bool {
-    let (Some(want), Some(letters)) =
-        (rules.word_kinds.get(kind), oracle_letters(rules, pos, word))
-    else {
-        return false;
-    };
-    letters.chars().any(|letter| want.contains(letter))
-}
-
 fn oracle_kinds(rules: &NameRuleSet, pos: &HashMap<&str, &str>, word: &str) -> Vec<Str> {
     if let Some(kinds) = rules.kinds_of.get(word) {
         return kinds.iter().map(|kind| Str::from(kind.as_ref())).collect();
     }
-    let mut derived: Vec<Str> = rules
-        .derived
-        .iter()
-        .filter(|(_kind, tag)| {
-            tag.is.as_ref().is_none_or(|kind| {
-                oracle_letters(rules, pos, word).is_none() || oracle_is(rules, pos, word, kind)
-            }) && tag.ends.iter().any(|(strip, add)| {
-                word.strip_suffix(strip.as_ref()).is_some_and(|stem| {
-                    let mut base = StrBuf::new();
-                    base.push_str(stem);
-                    base.push_str(add);
-                    oracle_is(rules, pos, &base.take(), &tag.base)
-                })
-            })
-        })
-        .map(|(kind, _tag)| Str::from(kind.as_ref()))
-        .collect();
-    if !derived.is_empty() {
-        derived.sort();
-        return derived;
-    }
+    let word = rules.short_words.get(word).map_or(word, AsRef::as_ref);
+    let Some(letters) = pos.get(word) else {
+        return Vec::new();
+    };
     let mut kinds: Vec<Str> = rules
         .word_kinds
-        .keys()
-        .filter(|kind| oracle_is(rules, pos, word, kind))
-        .map(|kind| Str::from(kind.as_ref()))
+        .iter()
+        .filter(|(_kind, want)| letters.chars().any(|letter| want.contains(letter)))
+        .map(|(kind, _want)| Str::from(kind.as_ref()))
         .collect();
-    if kinds.is_empty() {
-        kinds = rules
-            .word_kinds
-            .iter()
-            .filter(|(_kind, letters)| letters.is_empty())
-            .map(|(kind, _letters)| Str::from(kind.as_ref()))
-            .collect();
-    }
     kinds.sort();
     kinds
-}
-
-fn oracle_letters<'pos>(
-    rules: &NameRuleSet,
-    pos: &HashMap<&str, &'pos str>,
-    word: &str,
-) -> Option<&'pos str> {
-    let word = rules.short_words.get(word).map_or(word, AsRef::as_ref);
-    if let Some(letters) = pos.get(word) {
-        return Some(letters);
-    }
-    for prefix in &rules.word_prefixes {
-        if let Some(rest) = word.strip_prefix(prefix.as_ref())
-            && !rest.is_empty()
-            && let Some(letters) = pos.get(rest)
-        {
-            return Some(letters);
-        }
-    }
-    None
 }
 
 fn overridden(language: &str, table: Table) -> Result<RuleSet> {
@@ -1120,7 +1065,7 @@ fn spoil() -> BoxedStrategy<Spoil> {
         Just(("names.portable", Value::Array(vec![Value::from("nope")]))),
         Just(("rules.path.portable.chars", Value::from("("))),
         Just(("names.word_kinds", Value::from("noun"))),
-        Just(("rules.path.derived.able.ends", Value::from("able"))),
+        Just(("rules.path.kinds_of.error", Value::from("noun"))),
         Just(("rules.path.word_kinds.noun", Value::Integer(1))),
         Just(("rules.path.word", Value::from("("))),
         Just(("grade.formulas_over", Value::from("3"))),
@@ -1979,11 +1924,8 @@ fn every_reserved_stem_fails_in_any_case_and_end() -> Result<()> {
 }
 
 #[gtest]
-fn word_kinds_match_the_raw_list() -> Result<()> {
-    let pos: HashMap<&str, &str> = POS
-        .lines()
-        .filter_map(|line| line.split_once(' '))
-        .collect();
+fn word_kinds_match_the_table() -> Result<()> {
+    let pos: HashMap<&str, &str> = PosRepo::parts_of_speech().entries().collect();
     let defaults = SettingsRepo::rules().or_fail()?.path;
     let mut words: Vec<&'static str> = pos.keys().copied().collect();
     words.sort_unstable();
@@ -1993,27 +1935,15 @@ fn word_kinds_match_the_raw_list() -> Result<()> {
         .keys()
         .map(|word| Str::from(word.as_ref()))
         .collect();
-    let prefixes: Vec<Str> = defaults
-        .word_prefixes
-        .iter()
-        .map(|prefix| Str::from(prefix.as_ref()))
-        .collect();
     let mut kinds: Vec<Str> = defaults
         .word_kinds
         .keys()
-        .chain(defaults.derived.keys())
         .map(|kind| Str::from(kind.as_ref()))
         .collect();
     kinds.sort();
     let word = prop_oneof![
         select(words).prop_map(Str::from),
         select(shorts),
-        (select(prefixes), select(words)).prop_map(|(head, tail)| {
-            let mut word = StrBuf::new();
-            word.push_str(&head);
-            word.push_str(tail);
-            word.take()
-        }),
         (
             select(words),
             select(vec![
@@ -2066,16 +1996,9 @@ fn word_kinds_match_the_raw_list() -> Result<()> {
 
 #[gtest]
 fn rust_modules_end_in_a_word_that_is_not_plural() -> Result<()> {
-    let pos: HashMap<&str, &str> = POS
-        .lines()
-        .filter_map(|line| line.split_once(' '))
-        .collect();
+    let pos: HashMap<&str, &str> = PosRepo::parts_of_speech().entries().collect();
     let defaults = SettingsRepo::rules().or_fail()?.path;
-    let mut words: Vec<&'static str> = POS
-        .lines()
-        .filter_map(|line| line.split_once(' ').map(|(word, _letters)| word))
-        .filter(|word| word.bytes().all(|byte| byte.is_ascii_lowercase()))
-        .collect();
+    let mut words: Vec<&'static str> = pos.keys().copied().collect();
     words.sort_unstable();
     let words: &'static [&'static str] = words.leak();
     let loaded =
