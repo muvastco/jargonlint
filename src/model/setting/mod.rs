@@ -1,4 +1,7 @@
 mod builtin;
+mod comment_config;
+mod comment_rule_set;
+mod comment_target;
 mod config;
 mod file_rule_set;
 mod formula_config;
@@ -24,6 +27,9 @@ mod text_rule_set;
 mod word_config;
 
 pub use builtin::Builtin;
+pub use comment_config::CommentConfig;
+pub use comment_rule_set::CommentRuleSet;
+pub use comment_target::CommentTarget;
 pub use config::Config;
 pub use file_rule_set::FileRuleSet;
 pub use formula_config::FormulaConfig;

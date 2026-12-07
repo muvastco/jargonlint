@@ -1,4 +1,4 @@
-Comment	<%# zork comment %>
+BlockComment	<%# zork comment %>
 Identifier	title
 Quoted	=\"zork title\"
 Identifier	h1

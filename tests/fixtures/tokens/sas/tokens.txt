@@ -1,5 +1,5 @@
-Comment	/* zork block comment */
-Comment	* zork statement comment;
+BlockComment	/* zork block comment */
+BlockComment	* zork statement comment;
 Keyword	libname
 Identifier	zork
 Quoted	\'/data/zork\'

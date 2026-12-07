@@ -11,6 +11,7 @@ pub struct Region {
     pub hole: Option<usize>,
     pub holes: Option<Pattern>,
     pub indent: bool,
+    pub inner: Option<Pattern>,
     pub interpolate: Option<Str>,
     pub line: bool,
     pub nest: bool,

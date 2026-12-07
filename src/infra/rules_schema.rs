@@ -1,5 +1,6 @@
 use serde::Deserialize;
 
+use crate::infra::comment_rules_schema::CommentRulesSchema;
 use crate::infra::file_rules_schema::FileRulesSchema;
 use crate::infra::formulas_schema::FormulasSchema;
 use crate::infra::name_rules_schema::NameRulesSchema;
@@ -13,6 +14,7 @@ use crate::model::{RuleSet, Str};
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct RulesSchema<Parser> {
+    comments: CommentRulesSchema,
     exit_failed: u8,
     files: FileRulesSchema,
     formulas: FormulasSchema,
@@ -27,6 +29,7 @@ pub(crate) struct RulesSchema<Parser> {
 impl<Parser> RulesSchema<Parser> {
     pub(crate) fn into_rules(self, text: fn(&Parser) -> Option<Str>) -> RuleSet {
         RuleSet {
+            comments: self.comments.into_comment_rules(),
             exit_failed: self.exit_failed,
             files: self.files.into_file_rules(),
             formulas: self.formulas.into_formulas(),

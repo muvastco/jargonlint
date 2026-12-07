@@ -1,0 +1,4 @@
+a: > # head
+  text # not a comment
+  more
+b: 1 # tail

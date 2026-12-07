@@ -1,5 +1,6 @@
 use serde::Deserialize;
 
+use crate::infra::comments_schema::CommentsSchema;
 use crate::infra::grade_schema::GradeSchema;
 use crate::infra::output_schema::OutputSchema;
 use crate::infra::path_schema::PathSchema;
@@ -14,6 +15,7 @@ use crate::model::{Config, Str};
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct ConfigSchema<Parser> {
+    comments: CommentsSchema,
     grade: GradeSchema,
     name: PickSchema,
     output: OutputSchema,
@@ -29,6 +31,7 @@ pub(crate) struct ConfigSchema<Parser> {
 impl<Parser> ConfigSchema<Parser> {
     pub(crate) fn into_config(self, text: fn(&Parser) -> Option<Str>) -> Config {
         Config {
+            comments: self.comments.into_comments(),
             grade: self.grade.into_grade(),
             name: self.name.into_pick(),
             output: self.output.into_output(),

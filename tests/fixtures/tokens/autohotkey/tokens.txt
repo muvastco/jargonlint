@@ -1,5 +1,5 @@
 Comment	; zork line comment
-Comment	/*\nzork block comment\n*/
+BlockComment	/*\nzork block comment\n*/
 Identifier	AutoHotkey
 Identifier	v2
 Identifier	zorkCount

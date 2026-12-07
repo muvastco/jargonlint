@@ -1,11 +1,16 @@
 use core::num::NonZeroUsize;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 use regex::{Captures, Regex};
 
+use crate::infra::pattern_schema::PatternSchema;
 use crate::model::{Str, StrBuf, TextRuleSet};
 
+static COMPILED: OnceLock<Mutex<HashMap<Str, Weak<Regex>>>> = OnceLock::new();
+
 #[derive(Debug)]
-pub struct Pattern(Regex);
+pub struct Pattern(Arc<Regex>);
 
 impl Pattern {
     pub fn captures_at(
@@ -59,7 +64,17 @@ impl Pattern {
     }
 
     pub(crate) fn new(text: &str) -> Result<Self, regex::Error> {
-        Regex::new(text).map(Self)
+        let compiled = COMPILED.get_or_init(Mutex::default);
+        if let Ok(known) = compiled.lock()
+            && let Some(regex) = known.get(text).and_then(Weak::upgrade)
+        {
+            return Ok(Self(regex));
+        }
+        let regex = Arc::new(Regex::new(text)?);
+        if let Ok(mut known) = compiled.lock() {
+            known.extend([(Str::from(text), Arc::downgrade(&regex))]);
+        }
+        Ok(Self(regex))
     }
 
     pub fn strip(&self, text: &str, rules: &TextRuleSet) -> Str {
@@ -78,5 +93,11 @@ impl Pattern {
             out
         });
         Str::from(kept.as_ref())
+    }
+}
+
+impl From<PatternSchema> for Pattern {
+    fn from(schema: PatternSchema) -> Self {
+        schema.0
     }
 }

@@ -4,6 +4,7 @@ mod lint_request;
 mod override_set;
 mod prune_filter;
 mod prune_request;
+mod strip_request;
 
 pub use init_request::InitRequest;
 pub use input::Input;
@@ -11,3 +12,4 @@ pub use lint_request::LintRequest;
 pub use override_set::OverrideSet;
 pub use prune_filter::PruneFilter;
 pub use prune_request::PruneRequest;
+pub use strip_request::StripRequest;

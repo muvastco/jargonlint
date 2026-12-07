@@ -5,13 +5,15 @@ use serde::Deserialize;
 use crate::infra::pattern_schema::PatternSchema;
 use crate::infra::region_schema::RegionSchema;
 use crate::infra::token_kind_schema::TokenKindSchema;
-use crate::model::{Lexer, Set, Str};
+use crate::model::{Lexer, Pattern, Set, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct LanguageSchema {
     braces: Option<(Box<str>, Box<str>)>,
     identifier: Box<str>,
+    #[serde(default)]
+    keep: BTreeMap<Box<str>, PatternSchema>,
     keyword: Box<str>,
     #[serde(default)]
     keywords: Vec<Box<str>>,
@@ -42,14 +44,15 @@ impl LanguageSchema {
                 .braces
                 .map(|(open, close)| (Str::from(open), Str::from(close))),
             identifier,
+            keep: self.keep.into_values().map(Pattern::from).collect(),
             keyword,
             kinds,
             keywords: Set(self.keywords.into_iter().map(Str::from).collect()),
             member: Str::from(self.member),
             regions,
-            require: self.require.map(PatternSchema::into_pattern),
+            require: self.require.map(Pattern::from),
             tokens: tokens.into_iter().map(Str::from).collect(),
-            word: self.word.into_pattern(),
+            word: Pattern::from(self.word),
         })
     }
 }

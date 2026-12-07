@@ -168,6 +168,59 @@ Then run `jargonlint` to find each use of a word you cut.
 
 To lint a folder named `prune`, pass it as `./prune`.
 
+## Strip
+
+```sh
+jargonlint strip [-f FORMAT] [--dry-run] [-c PATH] [PATH...]
+```
+
+No comment is cut by default. To cut some, add a target:
+
+```toml
+[[comments.strip]]
+check = ["src/**/*.rs"]
+skip = ["src/gen/**"]
+form = ["line", "block"]
+kind = ["plain"]
+place = ["own_line", "trailing"]
+keep = ['^// SAFETY:']
+```
+
+You can leave out each key but `check`. A list left out has each value.
+
+| Key | Values |
+| --- | --- |
+| `form` | `line` (`// x`) or `block` (`/* x */`) |
+| `kind` | `doc` (`/// x`) or `plain` |
+| `place` | `own_line`, or `trailing` after code |
+| `keep` | Regex for the comments to keep |
+
+The first target to fit a file is the one used. A comment is cut when its
+form, kind and place are on the lists. And `comments.keep` is a list of
+regex to keep in each file.
+
+Then `jargonlint` lists each comment to cut as a hit, in the files it lints.
+`jargonlint strip` opens the files a target names. It cuts the comments:
+
+- A comment on its own line is cut with its line.
+- One after code is cut with the space in front of it.
+- A cut that changes the code leaves the file as it was. Then strip
+  exits 1.
+- A file that is not UTF-8 text is skipped.
+- A file it fails to open is skipped. Then strip exits 2.
+- `--dry-run` lists them and does not write.
+- With `--stdin`, it prints the new text.
+
+A parser names its comments, like `Comment` or `BlockDocComment`.
+`rules.comments.tokens` sets the form and kind for each name. For doc
+comments, add a region with a doc name.
+
+A tool needs some comments, like `#!`, `//go:build` or `# noqa`. Each
+parser keeps them. Its `keep` table has a regex for each one. Code in a
+string keeps its comments. See `rules.comments.keep_inside`.
+
+To lint a folder named `strip`, pass it as `./strip`.
+
 ## Config
 
 Each key has a default in `assets/defaults.toml`. A key in `jargonlint.toml`

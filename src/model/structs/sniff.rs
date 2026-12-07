@@ -1,8 +1,8 @@
-use crate::model::{Pattern, Str};
+use crate::model::{SniffPattern, Str};
 
 #[derive(Debug)]
 pub struct Sniff {
-    pub find: Pattern,
+    pub find: SniffPattern,
     pub parser: Str,
-    pub unless: Option<Pattern>,
+    pub unless: Option<SniffPattern>,
 }

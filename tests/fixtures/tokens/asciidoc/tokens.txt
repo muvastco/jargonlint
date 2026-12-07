@@ -17,7 +17,7 @@ Text	. Fill it with compost
 Text	Trowel:: small hand blade
 Text	Hoe:: for the weeds
 Text	NOTE: Wear gloves near the nettles.
-Comment	////\nold plan for the orchard\ndropped last spring\n////
+BlockComment	////\nold plan for the orchard\ndropped last spring\n////
 Keyword	....\nplain literal block\nwith no language\n....
 Identifier	[source,python]\n----\ndef harvest(bed):\n    return bed.yield\n----
 Identifier	source,python

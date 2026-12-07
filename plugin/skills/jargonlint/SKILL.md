@@ -199,7 +199,13 @@ each use. Each use ends in `(text)` or `(name)`. It keeps the config as it is.
 `-f` sets the format of the uses. Check the list with the user, then run it
 with no `--dry-run`.
 
-To lint a folder named `init` or `prune`, pass `./init` or `./prune`.
+To cut comments, add a `[[comments.strip]]` target. Give it `check` globs.
+Add `form`, `kind` or `place` lists to pick some comments. Then `jargonlint` lists
+each comment to cut as a hit. Run `jargonlint strip --dry-run` first, then
+`jargonlint strip`.
+
+To lint a folder named `init`, `prune` or `strip`, pass `./init`, `./prune`
+or `./strip`.
 
 ## Config
 

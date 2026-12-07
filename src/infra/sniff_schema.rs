@@ -1,22 +1,22 @@
 use serde::Deserialize;
 
-use crate::infra::pattern_schema::PatternSchema;
+use crate::infra::sniff_pattern_schema::SniffPatternSchema;
 use crate::model::{Sniff, Str};
 
 #[derive(Deserialize)]
 pub(crate) struct SniffSchema(
-    PatternSchema,
+    SniffPatternSchema,
     Box<str>,
-    #[serde(default)] Option<PatternSchema>,
+    #[serde(default)] Option<SniffPatternSchema>,
 );
 
 impl SniffSchema {
     pub(crate) fn into_sniff(self) -> Sniff {
         let Self(find, parser, unless) = self;
         Sniff {
-            find: find.into_pattern(),
+            find: find.into_sniff_pattern(),
             parser: Str::from(parser),
-            unless: unless.map(PatternSchema::into_pattern),
+            unless: unless.map(SniffPatternSchema::into_sniff_pattern),
         }
     }
 }

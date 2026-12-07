@@ -30,7 +30,7 @@ Inline	](cat.png)
 Text	> Quoted zork line.
 Inline	> 
 Keyword	<div>\nhtml\n</div>
-Comment	<!-- zork comment -->
+BlockComment	<!-- zork comment -->
 Keyword	    indented code\n\n
 Text	Text **zork** and _zork_ done.
 Inline	**

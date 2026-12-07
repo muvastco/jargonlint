@@ -13,7 +13,7 @@ pub(crate) struct OverridesCli {
     #[arg(
         long,
         value_name = "COUNT",
-        help = "Formulas over the grade that make a hit"
+        help = "FormulaConfig over the grade that make a hit"
     )]
     formulas_over_grade: Option<usize>,
     #[arg(

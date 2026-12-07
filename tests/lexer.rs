@@ -24,6 +24,7 @@ fn lexemes(text: &str) -> Result<Vec<(Str, Str)>> {
                     start,
                     end,
                     holes: _holes,
+                    token: _token,
                     language,
                 } => (start, end, language),
             };

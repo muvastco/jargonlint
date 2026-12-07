@@ -1,7 +1,7 @@
 Comment	// zork line comment
 Keyword	#include
 Quoted	\"zork.inc\"
-Comment	/* zork block comment */
+BlockComment	/* zork block comment */
 Keyword	#declare
 Identifier	Zork
 Keyword	sphere

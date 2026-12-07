@@ -1,6 +1,6 @@
 Comment	# zork hash comment
 Comment	// zork line comment
-Comment	/* zork block comment */
+BlockComment	/* zork block comment */
 Keyword	sub
 Identifier	vcl_recv
 Keyword	set

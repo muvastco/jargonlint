@@ -1,9 +1,9 @@
 use core::fmt::Write as _;
 use std::ffi::OsStr;
-use std::fs;
+use std::fs::{self, Permissions};
 use std::io::Write as _;
 use std::os::unix::ffi::OsStrExt as _;
-use std::os::unix::fs::symlink;
+use std::os::unix::fs::{PermissionsExt as _, symlink};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
@@ -12,8 +12,12 @@ use jargonlint::{Str, StrBuf};
 
 const ADDED: &str = "[words]\nallowed = [\"word\"]\n[rules.syntax.files]\ndemo = \"demo\"\n[rules.syntax.parsers.demo]\ntokens = { Code = \"none\", Comment = \"comment\", Name = \"name\" }\nidentifier = \"Name\"\nkeyword = \"Code\"\nkeywords = [\"hidden\"]\nregions = [{ open = '#[^\\n]*', token = \"Comment\" }]\n";
 const BAD_REGEX: &str = "[rules.syntax.parsers.rust]\nword = '('\n";
+const BAD_SNIFF: &str = "[rules.syntax.sniff]\nrs = [['(', \"rust\"]]\n";
 const BAD_TOKEN: &str = "[rules.syntax.parsers.rust]\nidentifier = \"Nope\"\n";
+const BIG_SNIFF: &str = "[rules.syntax.sniff]\nrs = [['\\w{500}{500}', \"rust\"]]\n";
+const COMMENTS: &str = "[words]\nallowed = [\"main\"]\n[[comments.strip]]\ncheck = [\"**/*.rs\"]\n";
 const CONFIG: &str = "[words]\nallowed = [\"word\"]\n[text]\ncheck = [\"**/*.md\"]\n";
+const EMPTY_PLACE: &str = "[[comments.strip]]\ncheck = [\"**/*.rs\"]\nplace = []\n";
 const KIND: &str =
     "[words]\nallowed = [\"word\"]\n[rules.syntax.parsers.rust.tokens]\nKeyword = \"name\"\n";
 const LONG: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"allowed\", \"used\", \"unknown\"]\n";
@@ -358,6 +362,126 @@ fn unreadable_file_still_reports_the_rest() -> Result<()> {
     verify_that!(
         output.stdout.windows(4).any(|part| part == b"b.md"),
         eq(true)
+    )
+}
+
+#[gtest]
+fn strip_lists_then_cuts_comments() -> Result<()> {
+    let dir = folder("strip", COMMENTS)?;
+    let file = dir.join("a.rs");
+    fs::write(&file, "// gone\nfn main() {} // gone\n").or_fail()?;
+    let jargonlint = |args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+            .args(args)
+            .current_dir(&dir)
+            .output()
+            .or_fail()
+    };
+    let output = jargonlint(&["-f", "unix", "a.rs"])?;
+    verify_that!(output.status.code(), some(eq(1_i32)))?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        contains_substring("plain comment to strip (line, after code)")
+    )?;
+    verify_that!(
+        jargonlint(&["strip", "--dry-run"])?.status.code(),
+        some(eq(1_i32))
+    )?;
+    verify_that!(
+        fs::read(&file).or_fail()?,
+        eq(b"// gone\nfn main() {} // gone\n")
+    )?;
+    verify_that!(jargonlint(&["strip"])?.status.code(), some(eq(0_i32)))?;
+    verify_that!(fs::read(&file).or_fail()?, eq(b"fn main() {}\n"))?;
+    verify_that!(
+        jargonlint(&["strip", "--dry-run"])?.status.code(),
+        some(eq(0_i32))
+    )?;
+    verify_that!(jargonlint(&["a.rs"])?.status.code(), some(eq(0_i32)))
+}
+
+#[gtest]
+fn strip_skips_bad_files_and_fails() -> Result<()> {
+    let dir = folder("strip-bad", COMMENTS)?;
+    let (raw, good) = (dir.join("a.rs"), dir.join("b.rs"));
+    let locked = dir.join("c.rs");
+    fs::write(&locked, "// kept\n").or_fail()?;
+    fs::set_permissions(&locked, Permissions::from_mode(u32::MIN)).or_fail()?;
+    fs::write(&raw, b"// \xff\n").or_fail()?;
+    fs::write(&good, "// gone\nfn main() {}\n").or_fail()?;
+    fs::set_permissions(&good, Permissions::from_mode(0o640)).or_fail()?;
+    let encoded = dir.join("d.rs");
+    let utf16: Vec<u8> = "\u{feff}// kept\n"
+        .encode_utf16()
+        .flat_map(u16::to_le_bytes)
+        .collect();
+    fs::write(&encoded, &utf16).or_fail()?;
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .arg("strip")
+        .current_dir(&dir)
+        .output()
+        .or_fail()?;
+    verify_that!(output.status.code(), some(eq(2_i32)))?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        all![
+            contains_substring("c.rs"),
+            contains_substring("d.rs is UTF-16"),
+            not(contains_substring("a.rs"))
+        ]
+    )?;
+    verify_that!(fs::read(&raw).or_fail()?, eq(b"// \xff\n"))?;
+    verify_that!(fs::read(&encoded).or_fail()?, eq(&utf16))?;
+    verify_that!(
+        fs::metadata(&good).or_fail()?.permissions().mode() & 0o777,
+        eq(0o640)
+    )?;
+    verify_that!(fs::read(&good).or_fail()?, eq(b"fn main() {}\n"))
+}
+
+#[gtest]
+fn strip_kept_file_exits_one() -> Result<()> {
+    let case = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/strip/code-change-kept");
+    let dir = folder(
+        "strip-kept",
+        &Str::from_utf8(fs::read(case.join("config.toml")).or_fail()?).or_fail()?,
+    )?;
+    let mut copied = Vec::new();
+    for entry in fs::read_dir(&case).or_fail()? {
+        let from = entry.or_fail()?.path();
+        if from.file_stem().is_some_and(|stem| stem == "input") {
+            let (to, text) = (
+                dir.join(from.file_name().or_fail()?),
+                fs::read(&from).or_fail()?,
+            );
+            fs::write(&to, &text).or_fail()?;
+            copied.push((to, text));
+        }
+    }
+    verify_that!(copied, len(eq(1)))?;
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .arg("strip")
+        .current_dir(&dir)
+        .output()
+        .or_fail()?;
+    verify_that!(output.status.code(), some(eq(1_i32)))?;
+    for (file, text) in &copied {
+        verify_that!(fs::read(file).or_fail()?, eq(text))?;
+    }
+    let (file, text) = copied.first().or_fail()?;
+    let mut child = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .args(["strip", "--dry-run", "--stdin", "--stdin-filename"])
+        .arg(file.file_name().or_fail()?)
+        .current_dir(&dir)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .or_fail()?;
+    child.stdin.take().or_fail()?.write_all(text).or_fail()?;
+    verify_that!(
+        child.wait_with_output().or_fail()?.status.code(),
+        some(eq(1_i32))
     )
 }
 
@@ -785,6 +909,9 @@ fn broken_parser_config_exits_two_and_names_it() -> Result<()> {
     let args = ["--stdin", "--stdin-filename", "a.rs"];
     for (case, config, named) in [
         ("parser-regex", BAD_REGEX, "the rust parser"),
+        ("parser-sniff", BAD_SNIFF, "rules.syntax.sniff"),
+        ("parser-sniff-size", BIG_SNIFF, "rules.syntax.sniff"),
+        ("comments-empty", EMPTY_PLACE, "place"),
         ("parser-token", BAD_TOKEN, "Nope"),
         ("parser-missing", MISSING, "nope"),
         ("parser-default", NO_DEFAULT, "rules.syntax.default"),

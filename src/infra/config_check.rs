@@ -1,6 +1,7 @@
 use garde::Validate;
 
 use crate::infra::Cause;
+use crate::infra::comments_check::CommentsCheck;
 use crate::infra::grade_check::GradeCheck;
 use crate::infra::output_check::OutputCheck;
 use crate::infra::rules_check::RulesCheck;
@@ -10,6 +11,8 @@ use crate::model::{AppError, Config, RunError};
 
 #[derive(Debug, Validate)]
 pub struct ConfigCheck {
+    #[garde(dive)]
+    comments: CommentsCheck,
     #[garde(dive)]
     grade: GradeCheck,
     #[garde(dive)]
@@ -25,6 +28,7 @@ pub struct ConfigCheck {
 impl ConfigCheck {
     pub fn run(config: &Config) -> AppError<()> {
         Self {
+            comments: CommentsCheck::new(&config.comments),
             grade: GradeCheck::new(&config.grade),
             output: OutputCheck::new(&config.output),
             rules: RulesCheck::new(&config.rules),

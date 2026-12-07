@@ -8,6 +8,10 @@ use crate::model::{FilePath, RunError};
 pub struct Log;
 
 impl Log {
+    pub(crate) fn cut(comments: usize, files: usize) {
+        tracing::info!("jargonlint: cut {comments} comments from {files} files");
+    }
+
     pub(crate) fn failed(error: &RunError) {
         tracing::error!("jargonlint: {error}");
         for inner in iter::successors(error.source(), |&inner| inner.source()) {
@@ -23,6 +27,10 @@ impl Log {
             .with_level(false)
             .try_init()
             .ok();
+    }
+
+    pub(crate) fn kept(path: &FilePath) {
+        tracing::warn!("jargonlint: left {path} as it was, as a cut changes its code");
     }
 
     pub(crate) fn no_config(path: &FilePath) {

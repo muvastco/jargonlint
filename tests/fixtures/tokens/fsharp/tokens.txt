@@ -2,7 +2,7 @@ Comment	// zork comment here
 Keyword	module
 Identifier	Zork
 Identifier	Main
-Comment	(* zork block (* nested *) comment *)
+BlockComment	(* zork block (* nested *) comment *)
 Comment	/// zork doc comment
 Keyword	let
 Identifier	zorkCount

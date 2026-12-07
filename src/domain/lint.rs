@@ -1,7 +1,7 @@
 use crate::domain::{ReadingLevel, Tokenization};
 use crate::model::{
-    Dictionary, FileHitSet, FilePath, GradeRuleSet, Hit, Num, Problem, RuleSet, Sentence, Set,
-    Span, SpanKind, Str, StrBuf, Syntax, Tally, Traversal, UseKind,
+    Cut, Dictionary, FileHitSet, FilePath, GradeRuleSet, Hit, Num, Pattern, Problem, RuleSet,
+    Sentence, Set, Span, SpanKind, Str, StrBuf, StripTarget, Syntax, Tally, Traversal, UseKind,
 };
 
 #[derive(Debug)]
@@ -10,8 +10,10 @@ pub struct Lint {
     pub skip_words_shorter_than: usize,
     pub skip_words_longer_than: usize,
     pub grade_rules: Option<GradeRuleSet>,
+    pub keep: Vec<Pattern>,
     pub name_pick: Traversal,
     pub rules: RuleSet,
+    pub strip: Vec<StripTarget>,
     pub cut_quotes_longer_than: usize,
     pub symbols: Set<char>,
     pub syntax: Syntax,
@@ -20,10 +22,17 @@ pub struct Lint {
 }
 
 impl Lint {
-    pub fn check(&self, path: FilePath, text: &str, spans: &[Span]) -> FileHitSet<'_> {
+    pub fn check(
+        &self,
+        path: FilePath,
+        text: &str,
+        spans: &[Span],
+        cuts: &[Cut],
+    ) -> FileHitSet<'_> {
         let rules = &self.rules.words;
         let picks = self.picks(&path);
         let mut hits = Vec::new();
+        self.comments(text, cuts, &mut hits);
         let mut lower = StrBuf::new();
         let (mut word_spans, mut symbol_spans) = (spans, spans);
         for (line, number) in text.lines().zip(rules.first_line..) {
@@ -65,6 +74,29 @@ impl Lint {
             self.grade(text, spans, grade_rules, &mut hits);
         }
         FileHitSet::new(path, hits)
+    }
+
+    pub fn comments<'lint>(&'lint self, text: &str, cuts: &[Cut], hits: &mut Vec<Hit<'lint>>) {
+        let rules = &self.rules.words;
+        for cut in cuts {
+            let Some(head) = text.get(..cut.comment.start) else {
+                continue;
+            };
+            hits.push(Hit {
+                line: rules.first_line + head.matches(rules.newline).count(),
+                col: rules.first_col
+                    + head
+                        .chars()
+                        .rev()
+                        .take_while(|&symbol| symbol != rules.newline)
+                        .count(),
+                problem: Problem::Comment {
+                    place: cut.place,
+                    kind: cut.comment.token.kind,
+                    form: cut.comment.token.form,
+                },
+            });
+        }
     }
 
     fn each_use<Apply>(&self, path: &FilePath, text: &str, spans: &[Span], mut apply: Apply)
@@ -260,6 +292,10 @@ impl Lint {
                 tally.add(lowered(piece, &mut lower));
             }
         }
+    }
+
+    pub fn target(&self, path: &FilePath) -> Option<&StripTarget> {
+        self.strip.iter().find(|target| target.files.matches(path))
     }
 
     pub fn uses(

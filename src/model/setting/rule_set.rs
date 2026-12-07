@@ -1,10 +1,11 @@
 use crate::model::{
-    FileRuleSet, FormulaConfig, NameRuleSet, Num, PruneRuleSet, SyllableRuleSet, SyntaxRuleSet,
-    TextRuleSet,
+    CommentRuleSet, FileRuleSet, FormulaConfig, NameRuleSet, Num, PruneRuleSet, SyllableRuleSet,
+    SyntaxRuleSet, TextRuleSet,
 };
 
 #[derive(Debug)]
 pub struct RuleSet {
+    pub comments: CommentRuleSet,
     pub exit_failed: u8,
     pub files: FileRuleSet,
     pub formulas: FormulaConfig,

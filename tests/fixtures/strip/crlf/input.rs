@@ -1,0 +1,3 @@
+// own
+let a = 1; // trailing
+let b = 2;

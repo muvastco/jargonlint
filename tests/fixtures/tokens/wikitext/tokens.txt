@@ -1,4 +1,4 @@
-Comment	<!-- zork comment -->
+BlockComment	<!-- zork comment -->
 Keyword	==
 Text	Zork heading
 Text	The zork text has a [[Zork page|zork link]] and \'\'\'bold zork\'\'\'.

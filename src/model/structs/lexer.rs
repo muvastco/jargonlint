@@ -4,6 +4,7 @@ use crate::model::{Pattern, Region, Set, SpanKind, Str};
 pub struct Lexer {
     pub braces: Option<(Str, Str)>,
     pub identifier: usize,
+    pub keep: Vec<Pattern>,
     pub keyword: usize,
     pub keywords: Set<Str>,
     pub kinds: Vec<SpanKind>,

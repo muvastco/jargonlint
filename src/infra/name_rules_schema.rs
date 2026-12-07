@@ -7,7 +7,7 @@ use crate::infra::name_set_schema::NameSetSchema;
 use crate::infra::name_style_schema::NameStyleSchema;
 use crate::infra::pattern_schema::PatternSchema;
 use crate::infra::portable_rules_schema::PortableRulesSchema;
-use crate::model::{NameRuleSet, Str};
+use crate::model::{NameRuleSet, Pattern, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -67,7 +67,7 @@ impl NameRulesSchema {
                 .into_iter()
                 .map(|(name, style)| (Str::from(name), style.into_name_style()))
                 .collect(),
-            word: self.word.into_pattern(),
+            word: Pattern::from(self.word),
             word_kinds: self
                 .word_kinds
                 .iter()

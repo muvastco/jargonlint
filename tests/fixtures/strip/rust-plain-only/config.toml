@@ -1,0 +1,3 @@
+[[comments.strip]]
+check = ["**"]
+kind = ["plain"]

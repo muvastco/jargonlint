@@ -1,6 +1,6 @@
 Comment	// zork line comment
 Comment	-- zork dash comment
-Comment	/* zork block comment */
+BlockComment	/* zork block comment */
 Keyword	sig
 Identifier	Zork
 Identifier	zork

@@ -1,10 +1,11 @@
 use crate::model::{
-    GradeConfig, Output, PathConfig, PickConfig, RuleSet, SkipConfig, SymbolConfig, Syntax,
-    WordConfig,
+    CommentConfig, GradeConfig, Output, PathConfig, PickConfig, RuleSet, SkipConfig, SymbolConfig,
+    Syntax, WordConfig,
 };
 
 #[derive(Debug)]
 pub struct Config {
+    pub comments: CommentConfig,
     pub grade: GradeConfig,
     pub name: PickConfig,
     pub output: Output,

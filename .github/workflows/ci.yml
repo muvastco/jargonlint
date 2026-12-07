@@ -77,5 +77,8 @@ jobs:
       - name: Lint own repo
         run: cargo run --locked --profile ci
 
-      - name: Tests, with 20000 property cases
-        run: PROPTEST_CASES=20000 cargo test --locked --profile ci
+      - name: Tests
+        run: cargo test --locked --profile ci
+
+      - name: Property tests, 20000 cases over each CPU (parsers, config, strip)
+        run: ./.github/workflows/lint/fuzz.sh 20000

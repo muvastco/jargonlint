@@ -33,10 +33,10 @@ skip_shorter_than = 4
 skip_longer_than = 30
 allowed = [
     "constant", "constructor", "identifier", "injection", "injections", "label",
-    "method", "namespace", "parameter", "sudo", "update",
+    "method", "namespace", "parameter", "nproc", "sudo", "update",
     "available", "mutex", "panic", "parallelism", "resume", "thread", "threads", "unwind",
     "about", "adjective", "examples", "predicate", "icon", "notice", "parity", "administration", "above", "after", "agent", "alloc",
-    "align", "allow", "href", "html", "nbsp", "allowed", "alphabetic",
+    "align", "allow", "downgrade", "upgrade", "weak", "href", "html", "nbsp", "allowed", "alphabetic",
     "always", "args", "ascii",
     "assert", "assets", "back", "badge", "base",
     "before", "below", "bench", "bencher",

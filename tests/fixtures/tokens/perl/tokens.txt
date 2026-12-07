@@ -3,7 +3,7 @@ Keyword	package
 Identifier	Zork::Thing
 Keyword	use
 Identifier	strict
-Comment	=head1 NAME\n\nZork thing for the docs.\n\n=cut
+BlockComment	=head1 NAME\n\nZork thing for the docs.\n\n=cut
 Keyword	my
 Identifier	$zork_count
 Keyword	my
@@ -30,4 +30,4 @@ Identifier	$self
 Identifier	@_
 Keyword	return
 Identifier	zork_list
-Comment	__END__\nzork data after end\n
+Data	__END__\nzork data after end\n

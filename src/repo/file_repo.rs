@@ -23,6 +23,10 @@ impl FileRepo {
         path.read()
     }
 
+    pub(crate) fn read_if_text(path: FilePath, bom: char) -> AppError<Option<Source>> {
+        path.read_if_text(bom)
+    }
+
     pub(crate) fn read_or_empty(path: FilePath) -> AppError<Source> {
         path.read_or_empty()
     }
@@ -32,7 +36,7 @@ impl FileRepo {
     }
 
     pub(crate) fn save(source: Source) -> AppError<()> {
-        source.path.write(&source.text)
+        source.path.save(&source.text)
     }
 
     pub(crate) fn walk(

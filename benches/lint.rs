@@ -35,8 +35,10 @@ fn bench(criterion: &mut Criterion) {
                 skip_sentences_shorter_than: 5,
                 formulas_over_grade: 3,
             }),
+        keep: Vec::new(),
         name_pick,
         rules,
+        strip: Vec::new(),
         cut_quotes_longer_than: 60,
         symbols: Set::new(),
         syntax: Syntax {

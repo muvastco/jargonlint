@@ -1,0 +1,4 @@
+node /-"off" "on" // note
+/-gone {
+  child
+}

@@ -1,4 +1,4 @@
-Comment	{# zork comment #}
+BlockComment	{# zork comment #}
 Identifier	{% set zork_local = \"zork string\" %}
 Quoted	zork string
 Identifier	{% macro zork_function(zork_param) %}
