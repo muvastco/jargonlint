@@ -197,18 +197,22 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 
 Run on 2026-12-07.
 
-| Tool | Version | Language | Word allowlist | Names | Comments | Docs | File name case | Grade | Cut comments | Time | Time × | Size | Size × |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: |
-| [`jargonlint`](https://github.com/muvastco/jargonlint) | 0.3.11 | ![Rust](assets/img/rust.svg "Rust") | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 28 ms | 1× | 12.6 MB | 1× |
-| [`vale`](https://github.com/errata-ai/vale) | 3.24.0 | ![Go](assets/img/go.svg "Go") | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ | 205 ms | 7.3× | 56.0 MB | 4.4× |
-| [`cspell`](https://github.com/streetsidesoftware/cspell) | 9.8.0 | ![TypeScript](assets/img/ts.svg "TypeScript") | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | 1,506 ms | 54× | 9.8 MB | 0.8× |
-| [`typos`](https://github.com/crate-ci/typos) | 1.29.4 | ![Rust](assets/img/rust.svg "Rust") | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | 37 ms | 1.3× | 15.4 MB | 1.2× |
-| [`ls-lint`](https://github.com/loeffel-io/ls-lint) | 2.3.2 | ![Go](assets/img/go.svg "Go") | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | 22 ms | 0.8× | 3.4 MB | 0.3× |
-| [`uncomment`](https://github.com/polylint/uncomment) | 3.12.2 | ![Rust](assets/img/rust.svg "Rust") | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | 130 ms | 4.6× | 7.0 MB | 0.6× |
-| [`eslint`](https://github.com/eslint/eslint) | 9.39.5 | ![JavaScript](assets/img/js.svg "JavaScript") | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 590 ms | 21× | 11.3 MB | 0.9× |
+| Tool | Version | Language | File types | Word allowlist | Names | Comments | Docs | File name case | Grade | Cut comments | Time | Time × | Size | Size × |
+| --- | --- | --- | ---: | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: |
+| [`jargonlint`](https://github.com/muvastco/jargonlint) | 0.3.11 | ![Rust](assets/img/rust.svg "Rust") | 223 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 28 ms | 1× | 12.6 MB | 1× |
+| [`vale`](https://github.com/errata-ai/vale) | 3.24.0 | ![Go](assets/img/go.svg "Go") | 45 | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ | 205 ms | 7.3× | 56.0 MB | 4.4× |
+| [`cspell`](https://github.com/streetsidesoftware/cspell) | 9.8.0 | ![TypeScript](assets/img/ts.svg "TypeScript") | 125 | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | 1,506 ms | 54× | 9.8 MB | 0.8× |
+| [`typos`](https://github.com/crate-ci/typos) | 1.29.4 | ![Rust](assets/img/rust.svg "Rust") | 189 | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | 37 ms | 1.3× | 15.4 MB | 1.2× |
+| [`ls-lint`](https://github.com/loeffel-io/ls-lint) | 2.3.2 | ![Go](assets/img/go.svg "Go") | any | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | 22 ms | 0.8× | 3.4 MB | 0.3× |
+| [`uncomment`](https://github.com/polylint/uncomment) | 3.12.2 | ![Rust](assets/img/rust.svg "Rust") | 306 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | 130 ms | 4.6× | 7.0 MB | 0.6× |
+| [`eslint`](https://github.com/eslint/eslint) | 9.39.5 | ![JavaScript](assets/img/js.svg "JavaScript") | 1 | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 590 ms | 21× | 11.3 MB | 0.9× |
 
 The × columns give the time or size over that of `jargonlint`, so 2× is
 twice the time or size.
+
+File types are the ones each tool can parse, from its docs. `ls-lint`
+checks only names, so it takes any file. `eslint` takes JavaScript. A
+plugin can add more.
 
 Each tool ran on the 225 files of `express` 5.1.0, with a short config.
 Time is the mean of 10 runs in `hyperfine`. Each run used Linux 6.12,
