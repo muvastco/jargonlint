@@ -1,11 +1,18 @@
 use core::num::NonZeroUsize;
+use std::borrow::Cow;
+use std::collections::BTreeMap;
+use std::sync::Mutex;
 
 use regex::{Captures, Regex};
 
-use crate::models::{Str, StrBuf, TextRules};
+use crate::infra::pattern_schema::PatternSchema;
+use crate::model::{Str, StrBuf, TextRuleSet};
+
+static COMPILED: Mutex<BTreeMap<Str, &'static Mutex<Option<&'static Regex>>>> =
+    Mutex::new(BTreeMap::new());
 
 #[derive(Debug)]
-pub struct Pattern(Regex);
+pub struct Pattern(&'static Regex);
 
 impl Pattern {
     pub fn captures_at(
@@ -13,19 +20,21 @@ impl Pattern {
         text: &str,
         at: usize,
         (close, embed): (&str, &str),
-        (closer, language): (&mut StrBuf, &mut StrBuf),
-    ) -> Option<Vec<Option<(usize, usize)>>> {
-        let found = self.0.captures_at(text, at)?;
-        let groups = found
-            .iter()
-            .map(|group| group.map(|group| (group.start(), group.end())))
-            .collect();
+        (closer, language, groups): (&mut StrBuf, &mut StrBuf, &mut Vec<Option<(usize, usize)>>),
+    ) -> bool {
+        groups.clear();
+        let Some(found) = self.0.captures_at(text, at) else {
+            return false;
+        };
+        groups.extend(
+            found
+                .iter()
+                .map(|group| group.map(|group| (group.start(), group.end()))),
+        );
         for (template, out) in [(close, closer), (embed, language)] {
-            let mut expanded = String::new();
-            found.expand(template, &mut expanded);
-            out.push_str(&expanded);
+            found.expand(template, &mut out.0);
         }
-        Some(groups)
+        true
     }
 
     pub fn find_at(&self, text: &str, at: usize) -> Option<(usize, usize)> {
@@ -59,24 +68,62 @@ impl Pattern {
     }
 
     pub(crate) fn new(text: &str) -> Result<Self, regex::Error> {
-        Regex::new(text).map(Self)
+        let slot: &'static Mutex<Option<&'static Regex>> = match COMPILED.lock() {
+            Ok(mut known) => known
+                .entry(Str::from(text))
+                .or_insert_with(|| Box::leak(Box::default())),
+            Err(_broken) => return Ok(Self(Box::leak(Box::new(Regex::new(text)?)))),
+        };
+        let Ok(mut compiled) = slot.lock() else {
+            return Ok(Self(Box::leak(Box::new(Regex::new(text)?))));
+        };
+        if let Some(regex) = *compiled {
+            return Ok(Self(regex));
+        }
+        let regex: &'static Regex = Box::leak(Box::new(Regex::new(text)?));
+        *compiled = Some(regex);
+        Ok(Self(regex))
     }
 
-    pub fn strip(&self, text: &str, rules: &TextRules) -> Str {
-        let kept = self.0.replace_all(text, |found: &Captures<'_>| -> String {
-            let mut out: String = found
-                .iter()
-                .skip(NonZeroUsize::MIN.get())
-                .flatten()
-                .map(|group| group.as_str())
-                .collect();
-            let lines = found.get(usize::MIN).map_or(usize::MIN, |whole| {
-                whole.as_str().matches(rules.newline).count()
-            });
-            let kept_lines = out.matches(rules.newline).count();
-            (kept_lines..lines).for_each(|_| out.push(rules.newline));
-            out
-        });
-        Str::from(kept.as_ref())
+    fn strip<'text>(&self, text: &'text str, rules: &TextRuleSet) -> Cow<'text, str> {
+        let newline = rules.newline;
+        self.0
+            .replace_all(text, |found: &Captures<'_>| -> Cow<'text, str> {
+                let lines = found
+                    .get(usize::MIN)
+                    .map_or(usize::MIN, |whole| whole.as_str().matches(newline).count());
+                let mut groups = found
+                    .iter()
+                    .skip(NonZeroUsize::MIN.get())
+                    .flatten()
+                    .filter_map(|group| text.get(group.range()));
+                let (first, second) = (groups.next(), groups.next());
+                if let (Some(only), None) = (first, second)
+                    && only.matches(newline).count() == lines
+                {
+                    return Cow::Borrowed(only);
+                }
+                let mut out: String = first.into_iter().chain(second).chain(groups).collect();
+                (out.matches(newline).count()..lines).for_each(|_| out.push(newline));
+                Cow::Owned(out)
+            })
+    }
+
+    pub fn strip_all(patterns: &[Self], text: &str, rules: &TextRuleSet) -> Str {
+        let mut kept = Cow::Borrowed(text);
+        for pattern in patterns {
+            if pattern.is_match(&kept)
+                && let Cow::Owned(cut) = pattern.strip(&kept, rules)
+            {
+                kept = Cow::Owned(cut);
+            }
+        }
+        Str(kept.into_owned())
+    }
+}
+
+impl From<PatternSchema> for Pattern {
+    fn from(schema: PatternSchema) -> Self {
+        schema.0
     }
 }

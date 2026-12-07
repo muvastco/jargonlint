@@ -1,5 +1,5 @@
 typescript	\n// zork frontmatter note\nconst zorkTitle = \"zork title\";
-Comment	<!-- zork comment -->
+BlockComment	<!-- zork comment -->
 Identifier	class
 Quoted	=\"zork-class\"
 Identifier	h1

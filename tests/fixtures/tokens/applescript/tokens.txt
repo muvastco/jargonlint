@@ -1,6 +1,6 @@
 Comment	-- zork line comment
 Comment	# zork hash comment
-Comment	(* zork block (* nested *) comment *)
+BlockComment	(* zork block (* nested *) comment *)
 Keyword	property
 Identifier	zorkName
 Quoted	\"zork text\"

@@ -8,7 +8,7 @@ use crate::agreement::{divergences, lint};
 #[gtest]
 fn each_divergence_is_proven() -> Result<()> {
     let ours = lint().or_fail()?;
-    let mut failed = Vec::new();
+    let mut failed = Vec::with_capacity(usize::MIN);
     for each in divergences().or_fail()? {
         if each.proven(&ours) != Some(true) {
             failed.push(Str::from(each.word()));

@@ -1,7 +1,7 @@
 use serde::Deserialize;
 
 use crate::infra::span_kind_schema::SpanKindSchema;
-use crate::models::Syntax;
+use crate::model::Syntax;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

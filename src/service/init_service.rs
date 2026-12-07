@@ -1,0 +1,118 @@
+use crate::domain::ReadingLevel;
+use crate::infra::{Deserialization, LintResponse, Log, Serialization, Traversal};
+use crate::model::{
+    AppError, Config, FilePath, InitRequest, Input, PruneFilter, RuleSet, Str, StrBuf, Tally,
+};
+use crate::repo::{FileRepo, SettingsRepo, WordRepo};
+use crate::service::lint_service::{build, walk};
+
+#[derive(Debug)]
+pub struct InitService;
+
+impl InitService {
+    pub(crate) fn init(request: InitRequest) -> LintResponse {
+        let rules = match SettingsRepo::rules() {
+            Ok(rules) => rules,
+            Err(error) => {
+                Log::failed(&error);
+                return LintResponse::Broken;
+            }
+        };
+        match run(request, &rules) {
+            Ok(()) => LintResponse::Clean,
+            Err(error) => {
+                Log::failed(&error);
+                LintResponse::Failed(rules.exit_failed)
+            }
+        }
+    }
+}
+
+fn presets(config: &Config) -> AppError<(Vec<Str>, Vec<Str>)> {
+    let files = &config.rules.files;
+    let exclude = Traversal::new(files, &[], &config.skip.paths)?;
+    let every = Traversal::new(files, &files.every, &[])?;
+    let roots: Vec<FilePath> = files
+        .paths
+        .iter()
+        .map(|path| FilePath::from(path.as_ref()))
+        .collect();
+    let found = FileRepo::walk(
+        exclude,
+        &[every],
+        (files, &config.skip, config.threads),
+        &roots,
+    )?;
+    let mut sets: Vec<_> = config
+        .rules
+        .path
+        .presets
+        .iter()
+        .filter(|(name, _set)| !files.init_presets_skip.contains(name))
+        .collect();
+    sets.sort_by(|left, right| left.0.cmp(right.0));
+    let mut presets = Vec::with_capacity(usize::MIN);
+    let mut globs = Vec::with_capacity(usize::MIN);
+    for (name, set) in sets {
+        let mut ends: Vec<&Str> = set.scope.ends.keys().collect();
+        let used = found.iter().any(|path| {
+            path.ends()
+                .iter()
+                .any(|end| ends.iter().any(|known| known.as_ref() == *end))
+        });
+        if !used {
+            continue;
+        }
+        presets.push(Str::from(name.as_ref()));
+        ends.sort();
+        for end in ends {
+            let mut glob = StrBuf::new();
+            glob.push_str(&files.end_glob);
+            glob.push_str(end);
+            let glob = glob.take();
+            if !globs.contains(&glob) {
+                globs.push(glob);
+            }
+        }
+    }
+    globs.sort();
+    Ok((presets, globs))
+}
+
+fn run(request: InitRequest, rules: &RuleSet) -> AppError<()> {
+    let target = request
+        .config
+        .map_or_else(|| FilePath::from(rules.files.config.as_ref()), FilePath);
+    let (source, count) =
+        Serialization::init(target, rules, SettingsRepo::defaults(), WordRepo::base())?;
+    let (mut config, mut source) = Deserialization::layered(SettingsRepo::defaults(), source)?;
+    let (presets, globs) = presets(&config)?;
+    if !presets.is_empty() {
+        let found = Serialization::path(source, rules, &presets, &globs)?;
+        (config, source) = Deserialization::layered(SettingsRepo::defaults(), found)?;
+    }
+    let input = Input {
+        config: None,
+        ignore_patterns: Vec::with_capacity(usize::MIN),
+        paths: Vec::with_capacity(usize::MIN),
+        stdin: false,
+        stdin_filename: None,
+    };
+    let paths = walk(input, &config)?;
+    let bom = config.rules.files.byte_order_mark;
+    let lint = build(config)?;
+    let mut tally = Tally::new(&lint.words);
+    for path in paths {
+        lint.tally(&FileRepo::read_text(path, bom)?.text, &mut tally);
+    }
+    let drop = tally.matching(
+        &PruneFilter::default(),
+        &Tally::new(&lint.words),
+        &lint.rules.prune,
+        |word| ReadingLevel::syllables(word, lint.dictionary, &lint.rules.syllables),
+    );
+    let (source, unused) = Serialization::prune(source, &lint.rules, &drop)?;
+    let path = FileRepo::create(source)?;
+    Log::wrote(count - unused, unused, &path);
+    Ok(())
+}

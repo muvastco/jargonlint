@@ -1,6 +1,6 @@
 use serde::Deserialize;
 
-use crate::models::SpanKind;
+use crate::model::SpanKind;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "lowercase")]

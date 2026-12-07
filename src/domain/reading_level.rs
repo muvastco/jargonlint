@@ -1,4 +1,4 @@
-use crate::models::{Dictionary, Formulas, Num, Rules, SyllableRules};
+use crate::model::{Dictionary, FormulaConfig, Num, RuleSet, SyllableRuleSet};
 
 #[derive(Debug)]
 pub struct ReadingLevel {
@@ -9,24 +9,24 @@ pub struct ReadingLevel {
 }
 
 impl ReadingLevel {
-    fn automated_readability(&self, rules: &Formulas) -> Num {
+    fn automated_readability(&self, rules: &FormulaConfig) -> Num {
         &rules.ari_letters * (&self.letters / &self.words) + &rules.ari_words * &self.words
             - &rules.ari_offset
     }
 
-    fn coleman_liau(&self, rules: &Formulas) -> Num {
+    fn coleman_liau(&self, rules: &FormulaConfig) -> Num {
         &rules.coleman_letters * (&rules.percent * (&self.letters / &self.words))
             - &rules.coleman_words * (&rules.percent / &self.words)
             - &rules.coleman_offset
     }
 
-    fn flesch_kincaid(&self, rules: &Formulas) -> Num {
+    fn flesch_kincaid(&self, rules: &FormulaConfig) -> Num {
         &rules.kincaid_words * &self.words
             + &rules.kincaid_syllables * (&self.syllables / &self.words)
             - &rules.kincaid_offset
     }
 
-    pub fn grades(sentence: &str, dictionary: &Dictionary, rules: &Rules) -> Vec<Num> {
+    pub fn grades(sentence: &str, dictionary: &Dictionary, rules: &RuleSet) -> Vec<Num> {
         let level = Self::measure(sentence, dictionary, rules);
         let formulas = &rules.formulas;
         [
@@ -41,11 +41,11 @@ impl ReadingLevel {
         .collect()
     }
 
-    fn gunning_fog(&self, rules: &Formulas) -> Num {
+    fn gunning_fog(&self, rules: &FormulaConfig) -> Num {
         &rules.fog_weight * (&rules.percent * (&self.polysyllables / &self.words) + &self.words)
     }
 
-    pub fn measure(sentence: &str, dictionary: &Dictionary, rules: &Rules) -> Self {
+    pub fn measure(sentence: &str, dictionary: &Dictionary, rules: &RuleSet) -> Self {
         let count = Num::from;
         let words: Vec<&str> = sentence
             .split_whitespace()
@@ -73,11 +73,11 @@ impl ReadingLevel {
         }
     }
 
-    fn smog(&self, rules: &Formulas) -> Num {
+    fn smog(&self, rules: &FormulaConfig) -> Num {
         &rules.smog_weight * (&self.polysyllables * &rules.smog_sample).sqrt() + &rules.smog_offset
     }
 
-    pub fn syllables(word: &str, dictionary: &Dictionary, rules: &SyllableRules) -> usize {
+    pub fn syllables(word: &str, dictionary: &Dictionary, rules: &SyllableRuleSet) -> usize {
         let word = word.trim_matches(|ch: char| !ch.is_alphabetic());
         dictionary.lookup(word).map_or_else(
             || estimate(word, rules),
@@ -86,7 +86,7 @@ impl ReadingLevel {
     }
 }
 
-fn estimate(word: &str, rules: &SyllableRules) -> usize {
+fn estimate(word: &str, rules: &SyllableRuleSet) -> usize {
     let letters: Vec<char> = word
         .chars()
         .filter(char::is_ascii_alphabetic)

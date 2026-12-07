@@ -9,7 +9,7 @@ use crate::infra::config_schema::ConfigSchema;
 use crate::infra::defaults_schema::DefaultsSchema;
 use crate::infra::language_schema::LanguageSchema;
 use crate::infra::rules_schema::RulesSchema;
-use crate::models::{AppError, Builtin, Config, Lexer, Rules, RunError, Source, Str};
+use crate::model::{AppError, Builtin, Config, Lexer, RuleSet, RunError, Source, Str};
 
 #[derive(Debug)]
 pub struct Deserialization;
@@ -80,7 +80,7 @@ impl Deserialization {
         }
     }
 
-    pub fn rules(defaults: &str) -> AppError<Rules> {
+    pub fn rules(defaults: &str) -> AppError<RuleSet> {
         toml::from_str::<DefaultsSchema<RulesSchema<Table>>>(defaults)
             .map(|defaults| defaults.into_section().into_rules(Self::text))
             .map_err(Self::builtin_error)

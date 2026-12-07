@@ -15,7 +15,7 @@ impl<Item: Eq + Hash> Set<Item> {
     }
 
     pub fn new() -> Self {
-        Self(HashSet::new())
+        Self(HashSet::with_capacity(usize::MIN))
     }
 }
 

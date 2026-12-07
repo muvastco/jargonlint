@@ -1,12 +1,17 @@
 use core::fmt::{self, Display, Formatter};
 
-use crate::models::{Num, Str, UseKind};
+use crate::model::{CommentForm, CommentKind, CommentPlace, NameFault, Num, Str, UseKind};
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Problem<'lint> {
     Big {
         bytes: usize,
         limit: usize,
+    },
+    Comment {
+        place: CommentPlace,
+        kind: CommentKind,
+        form: CommentForm,
     },
     Grade {
         mean: Num,
@@ -19,6 +24,10 @@ pub enum Problem<'lint> {
         words: usize,
         limit: usize,
         sentence: Str,
+    },
+    Name {
+        fault: NameFault,
+        rename: Option<Str>,
     },
     NegativeWords {
         count: usize,
@@ -40,6 +49,9 @@ impl Display for Problem<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self {
             Self::Big { bytes, limit } => write!(f, "too big ({bytes}/{limit} bytes)"),
+            Self::Comment { place, kind, form } => {
+                write!(f, "{kind} to strip ({form}, {place})")
+            }
             Self::Grade {
                 mean,
                 over,
@@ -55,6 +67,14 @@ impl Display for Problem<'_> {
                 limit,
                 sentence,
             } => write!(f, "too long ({words}/{limit} words): \"{sentence}\""),
+            Self::Name {
+                fault,
+                rename: Some(rename),
+            } => write!(f, "{fault} (rename to \"{rename}\")"),
+            Self::Name {
+                fault,
+                rename: None,
+            } => write!(f, "{fault}"),
             Self::NegativeWords {
                 count,
                 limit,

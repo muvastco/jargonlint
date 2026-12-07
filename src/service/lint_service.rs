@@ -1,0 +1,386 @@
+use crate::domain::{Casing, Lint, Naming, Parsing, Strip};
+use crate::infra::{
+    ConfigCheck, Deserialization, FileList, LintResponse, Log, Memo, Parallelism, Report,
+};
+use crate::model::{
+    AppError, Builtin, Config, Cut, FileHitSet, FilePath, FileRuleSet, Format, GradeRuleSet, Hit,
+    Input, Lexer, LintRequest, OverrideSet, Problem, Str, StripTarget, Traversal,
+};
+use crate::repo::{ConsoleRepo, FileRepo, ParserRepo, PosRepo, SettingsRepo, SyllableRepo};
+use crate::service::ParseService;
+
+#[derive(Debug)]
+pub struct LintService;
+
+impl LintService {
+    pub fn check<'lint>(
+        lint: &'lint Lint,
+        lexers: &Memo<Lexer>,
+        path: FilePath,
+        text: &str,
+    ) -> AppError<FileHitSet<'lint>> {
+        let spans = ParseService::spans(lexers, &path, text, &lint.rules.syntax)?;
+        let cuts = Self::cuts(lint, lexers, &path, text)?;
+        Ok(lint.check(path, text, &spans, &cuts))
+    }
+
+    pub fn cuts(
+        lint: &Lint,
+        lexers: &Memo<Lexer>,
+        path: &FilePath,
+        text: &str,
+    ) -> AppError<Vec<Cut>> {
+        let Some(target) = lint.target(path) else {
+            return Ok(Vec::with_capacity(usize::MIN));
+        };
+        let rules = &lint.rules;
+        let comments = ParseService::comments(lexers, path, text, &rules.syntax, &rules.comments)?;
+        Ok(Strip::select(
+            text,
+            comments,
+            target,
+            &lint.keep,
+            rules.words.newline,
+        ))
+    }
+
+    pub(crate) fn lint(request: LintRequest) -> LintResponse {
+        let builtin = match SettingsRepo::builtin() {
+            Ok(builtin) => builtin,
+            Err(error) => {
+                Log::failed(&error);
+                return LintResponse::Broken;
+            }
+        };
+        let LintRequest {
+            format,
+            mut input,
+            list_files,
+            output_file,
+            overrides,
+            command: _unused,
+        } = request;
+        let config = match config(&mut input, overrides, &builtin) {
+            Ok(config) => config,
+            Err(error) => {
+                Log::failed(&error);
+                return LintResponse::Failed(builtin.exit_failed);
+            }
+        };
+        let failed = config.rules.exit_failed;
+        if list_files {
+            return match list(input, &config) {
+                Ok(()) => LintResponse::Clean,
+                Err(error) => {
+                    Log::failed(&error);
+                    LintResponse::Failed(failed)
+                }
+            };
+        }
+        match run(format, input, output_file.map(FilePath), config) {
+            Ok(response) => response,
+            Err(error) => {
+                Log::failed(&error);
+                LintResponse::Failed(failed)
+            }
+        }
+    }
+}
+
+const fn apply(config: &mut Config, overrides: OverrideSet) {
+    let OverrideSet {
+        max_grade,
+        skip_sentences_shorter_than,
+        skip_words_shorter_than,
+        skip_words_longer_than,
+        cut_quotes_longer_than,
+        formulas_over_grade,
+    } = overrides;
+    let grade = &mut config.grade;
+    if let Some(max_grade) = max_grade {
+        grade.max = max_grade;
+    }
+    if let Some(skip_sentences_shorter_than) = skip_sentences_shorter_than {
+        grade.skip_sentences_shorter_than = skip_sentences_shorter_than;
+    }
+    if let Some(formulas_over_grade) = formulas_over_grade {
+        grade.formulas_over = formulas_over_grade;
+    }
+    if let Some(skip_words_shorter_than) = skip_words_shorter_than {
+        config.words.skip_shorter_than = skip_words_shorter_than;
+    }
+    if let Some(skip_words_longer_than) = skip_words_longer_than {
+        config.words.skip_longer_than = skip_words_longer_than;
+    }
+    if let Some(cut_quotes_longer_than) = cut_quotes_longer_than {
+        config.output.cut_quotes_longer_than = cut_quotes_longer_than;
+    }
+}
+
+pub(crate) fn build(config: Config) -> AppError<Lint> {
+    let grade = config.grade;
+    let rules = config.rules;
+    let grade_rules = if grade.check.is_empty() {
+        None
+    } else {
+        Some(GradeRuleSet {
+            include: Traversal::new(&rules.files, &grade.check, &[])?,
+            max_file_bytes: grade.max_file_bytes,
+            max_grade: grade.max,
+            max_negative_words: grade.max_negative_words,
+            max_words: grade.max_words,
+            skip_sentences_shorter_than: grade.skip_sentences_shorter_than,
+            formulas_over_grade: grade.formulas_over,
+        })
+    };
+    let name_pick = Traversal::new(&rules.files, &config.name.check, &config.name.skip)?;
+    let text_pick = Traversal::new(&rules.files, &config.text.check, &config.text.skip)?;
+    let strip = config
+        .comments
+        .strip
+        .into_iter()
+        .map(|target| {
+            Ok(StripTarget {
+                files: Traversal::new(&rules.files, &target.check, &target.skip)?,
+                keep: target.keep,
+                place: target.place,
+                kind: target.kind,
+                form: target.form,
+            })
+        })
+        .collect::<AppError<_>>()?;
+    Ok(Lint {
+        dictionary: SyllableRepo::dictionary(),
+        skip_words_shorter_than: config.words.skip_shorter_than,
+        skip_words_longer_than: config.words.skip_longer_than,
+        grade_rules,
+        keep: config.comments.keep,
+        name_pick,
+        rules,
+        strip,
+        cut_quotes_longer_than: config.output.cut_quotes_longer_than,
+        symbols: config.symbols.allowed.into_iter().collect(),
+        syntax: config.syntax,
+        text_pick,
+        words: config
+            .words
+            .allowed
+            .iter()
+            .map(|word| Str::lowercase(word))
+            .collect(),
+    })
+}
+
+pub(crate) fn config(
+    input: &mut Input,
+    overrides: OverrideSet,
+    builtin: &Builtin,
+) -> AppError<Config> {
+    let user = match input.config.take() {
+        Some(path) => FileRepo::read(FilePath(path))?,
+        None => FileRepo::read_or_empty(FilePath::from(builtin.files.config.as_ref()))?,
+    };
+    let (mut config, _) = Deserialization::layered(SettingsRepo::defaults(), user)?;
+    apply(&mut config, overrides);
+    ConfigCheck::run(&config)?;
+    Casing::check_names(&config.rules.path, &config.path)?;
+    config.skip.paths.append(&mut input.ignore_patterns);
+    Ok(config)
+}
+
+fn content(roots: &[FilePath], config: &Config) -> AppError<Vec<FilePath>> {
+    let file_rules = &config.rules.files;
+    let exclude = Traversal::new(file_rules, &[], &config.skip.paths)?;
+    let picks = [
+        Traversal::new(file_rules, &config.text.check, &config.text.skip)?,
+        Traversal::new(file_rules, &config.name.check, &config.name.skip)?,
+    ];
+    FileRepo::walk(
+        exclude,
+        &picks,
+        (file_rules, &config.skip, config.threads),
+        roots,
+    )
+}
+
+const fn exit(clean: bool) -> LintResponse {
+    if clean {
+        LintResponse::Clean
+    } else {
+        LintResponse::Hits
+    }
+}
+
+fn list(input: Input, config: &Config) -> AppError<()> {
+    let mut paths = walk(input, config)?;
+    paths.sort();
+    let stdout = FilePath::from(config.rules.files.stdout.as_ref());
+    ConsoleRepo::files(stdout, &FileList(&paths))
+}
+
+fn merge<'lint>(files: &mut Vec<FileHitSet<'lint>>, named: Vec<FileHitSet<'lint>>) {
+    files.extend(named);
+    files.sort_by(|left, right| left.path.order(&right.path));
+    files.dedup_by(|next, kept| {
+        let same = next.path == kept.path;
+        if same {
+            kept.hits.append(&mut next.hits);
+            kept.hits.sort();
+        }
+        same
+    });
+}
+
+fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static>>> {
+    let rules = &config.path;
+    if rules.check.is_empty() {
+        return Ok(Vec::with_capacity(usize::MIN));
+    }
+    let file_rules = &config.rules.files;
+    let naming = Naming::new(config, PosRepo::parts_of_speech())?;
+    let skip: Vec<Str> = config
+        .skip
+        .paths
+        .iter()
+        .chain(&rules.skip)
+        .map(|glob| Str::from(glob.as_ref()))
+        .collect();
+    let exclude = Traversal::new(file_rules, &[], &skip)?;
+    let include = Traversal::new(file_rules, &rules.check, &[])?;
+    let found = FileRepo::names(
+        exclude,
+        &include,
+        (file_rules, &config.skip, config.threads),
+        roots,
+    )?;
+    let (checked, keys): (Vec<_>, Vec<_>) =
+        Parallelism::map(config.threads, found.iter().collect(), |(path, folder)| {
+            (naming.check(path, *folder), naming.key(path))
+        })
+        .into_iter()
+        .unzip();
+    let clashes = Naming::clashes(keys);
+    let mut clashes = clashes.into_iter().peekable();
+    let text = &config.rules.words;
+    let mut files = Vec::with_capacity(usize::MIN);
+    for (index, ((path, _folder), named)) in found.into_iter().zip(checked).enumerate() {
+        let mut problems: Vec<Problem<'static>> = named.into_iter().collect();
+        while let Some((_at, problem)) = clashes.next_if(|(at, _problem)| *at == index) {
+            problems.push(problem);
+        }
+        if problems.is_empty() {
+            continue;
+        }
+        let hits = problems
+            .into_iter()
+            .map(|problem| Hit {
+                line: text.first_line,
+                col: text.first_col,
+                problem,
+            })
+            .collect();
+        files.push(FileHitSet::new(path, hits));
+    }
+    Ok(files)
+}
+
+fn report(
+    files: &[FileHitSet<'_>],
+    format: Format,
+    output: Option<FilePath>,
+    stdout: FilePath,
+) -> AppError<bool> {
+    let report = Report { files, format };
+    match output {
+        Some(path) => FileRepo::write(path, &report)?,
+        None => ConsoleRepo::stdout(stdout, &report)?,
+    }
+    Ok(files.is_empty())
+}
+
+fn roots(input: Input, file_rules: &FileRuleSet) -> Vec<FilePath> {
+    if input.paths.is_empty() {
+        file_rules
+            .paths
+            .iter()
+            .map(|path| FilePath::from(path.as_ref()))
+            .collect()
+    } else {
+        input.paths.into_iter().map(FilePath).collect()
+    }
+}
+
+fn run(
+    format: Option<Format>,
+    input: Input,
+    output: Option<FilePath>,
+    config: Config,
+) -> AppError<LintResponse> {
+    let format = match format {
+        Some(format) => format,
+        None => config.output.format,
+    };
+    let file_rules = &config.rules.files;
+    let stdout = FilePath::from(file_rules.stdout.as_ref());
+    let mut files = Vec::with_capacity(usize::MIN);
+    if input.stdin {
+        let source = ConsoleRepo::read_stdin(
+            input
+                .stdin_filename
+                .map_or_else(|| FilePath::from(file_rules.stdin.as_ref()), FilePath),
+            file_rules.byte_order_mark,
+        )?;
+        let lint = build(config)?;
+        let found = LintService::check(&lint, &Memo::default(), source.path, &source.text)?;
+        if !found.hits.is_empty() {
+            files.push(found);
+        }
+        return Ok(exit(report(&files, format, output, stdout)?));
+    }
+    let roots = roots(input, &config.rules.files);
+    let (named, paths) = Parallelism::both(|| names(&roots, &config), || content(&roots, &config));
+    let (named, paths) = (named?, paths?);
+    let failed = config.rules.exit_failed;
+    let bom = config.rules.files.byte_order_mark;
+    let threads = config.threads;
+    let lint = build(config)?;
+    let lexers = Memo::default();
+    ParserRepo::fetch_all(
+        &lexers,
+        paths
+            .iter()
+            .map(|path| Parsing::language(path, <&str>::default(), &lint.rules.syntax))
+            .collect::<AppError<Vec<_>>>()?
+            .into_iter()
+            .flatten()
+            .collect(),
+        &lint.rules.syntax,
+        threads,
+    )?;
+    let checked = Parallelism::map(threads, paths, |path| {
+        let source = FileRepo::read_text(path, bom)?;
+        LintService::check(&lint, &lexers, source.path, &source.text)
+    });
+    let mut broken = false;
+    for found in checked {
+        match found {
+            Ok(found) if !found.hits.is_empty() => files.push(found),
+            Ok(_clean) => {}
+            Err(error) => {
+                Log::failed(&error);
+                broken = true;
+            }
+        }
+    }
+    merge(&mut files, named);
+    let clean = report(&files, format, output, stdout)?;
+    Ok(if broken {
+        LintResponse::Failed(failed)
+    } else {
+        exit(clean)
+    })
+}
+
+pub(crate) fn walk(input: Input, config: &Config) -> AppError<Vec<FilePath>> {
+    content(&roots(input, &config.rules.files), config)
+}

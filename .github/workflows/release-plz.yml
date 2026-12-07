@@ -2,7 +2,7 @@ name: release-plz
 
 # Each push to main runs `release-pr`. Its job is to open one release PR, or to
 # set the open PR to the new state. The PR changes the version in Cargo.toml
-# and Cargo.lock, and has a new entry in CHANGELOG.md. Then the job sets the
+# and Cargo.lock, and has a new entry in docs/CHANGELOG.md. Then the job sets the
 # same version in both plugin.json files and in the marketplace entry. A merge
 # of that PR is the release. Then the `release` job has three steps: put the
 # crate on crates.io, push the v* tag and make the GitHub release. Next the

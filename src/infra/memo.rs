@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-use crate::models::Str;
+use crate::model::Str;
 
 #[derive(Debug)]
 pub struct Memo<Value> {

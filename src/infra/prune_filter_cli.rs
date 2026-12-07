@@ -1,6 +1,6 @@
 use clap::Args;
 
-use crate::models::{PruneFilter, Str};
+use crate::model::{PruneFilter, Str};
 
 #[derive(Debug, Args)]
 pub(crate) struct PruneFilterCli {

@@ -1,7 +1,7 @@
 use crate::domain::{ReadingLevel, Tokenization};
-use crate::models::{
-    Dictionary, FileHits, FilePath, GradeRules, Hit, Num, Problem, Rules, Sentence, Set, Span,
-    SpanKind, Str, StrBuf, Syntax, Tally, UseKind,
+use crate::model::{
+    Cut, Dictionary, FileHitSet, FilePath, GradeRuleSet, Hit, Num, Pattern, Problem, RuleSet,
+    Sentence, Set, Span, SpanKind, Str, StrBuf, StripTarget, Syntax, Tally, Traversal, UseKind,
 };
 
 #[derive(Debug)]
@@ -9,18 +9,30 @@ pub struct Lint {
     pub dictionary: &'static Dictionary,
     pub skip_words_shorter_than: usize,
     pub skip_words_longer_than: usize,
-    pub grade_rules: Option<GradeRules>,
-    pub rules: Rules,
+    pub grade_rules: Option<GradeRuleSet>,
+    pub keep: Vec<Pattern>,
+    pub name_pick: Traversal,
+    pub rules: RuleSet,
+    pub strip: Vec<StripTarget>,
     pub cut_quotes_longer_than: usize,
     pub symbols: Set<char>,
     pub syntax: Syntax,
+    pub text_pick: Traversal,
     pub words: Set<Str>,
 }
 
 impl Lint {
-    pub fn check(&self, path: FilePath, text: &str, spans: &[Span]) -> FileHits<'_> {
-        let rules = &self.rules.text;
-        let mut hits = Vec::new();
+    pub fn check(
+        &self,
+        path: FilePath,
+        text: &str,
+        spans: &[Span],
+        cuts: &[Cut],
+    ) -> FileHitSet<'_> {
+        let rules = &self.rules.words;
+        let picks = self.picks(&path);
+        let mut hits = Vec::with_capacity(usize::MIN);
+        self.comments(text, cuts, &mut hits);
         let mut lower = StrBuf::new();
         let (mut word_spans, mut symbol_spans) = (spans, spans);
         for (line, number) in text.lines().zip(rules.first_line..) {
@@ -30,7 +42,7 @@ impl Lint {
                 if length >= self.skip_words_shorter_than
                     && length <= self.skip_words_longer_than
                     && !self.words.contains(word)
-                    && let Some(kind) = self.kind(&mut word_spans, Str::offset(text, piece))
+                    && let Some(kind) = self.kind(&mut word_spans, Str::offset(text, piece), picks)
                 {
                     hits.push(Hit {
                         line: number,
@@ -46,7 +58,7 @@ impl Lint {
             for ((at, symbol), col) in line.char_indices().zip(rules.first_col..) {
                 if !symbol.is_ascii()
                     && !self.symbols.contains(&symbol)
-                    && self.kind(&mut symbol_spans, start + at).is_some()
+                    && self.kind(&mut symbol_spans, start + at, picks).is_some()
                 {
                     hits.push(Hit {
                         line: number,
@@ -61,19 +73,43 @@ impl Lint {
         {
             self.grade(text, spans, grade_rules, &mut hits);
         }
-        FileHits::new(path, hits)
+        FileHitSet::new(path, hits)
     }
 
-    fn each_use<Apply>(&self, text: &str, spans: &[Span], mut apply: Apply)
+    pub fn comments<'lint>(&'lint self, text: &str, cuts: &[Cut], hits: &mut Vec<Hit<'lint>>) {
+        let rules = &self.rules.words;
+        for cut in cuts {
+            let Some(head) = text.get(..cut.comment.start) else {
+                continue;
+            };
+            hits.push(Hit {
+                line: rules.first_line + head.matches(rules.newline).count(),
+                col: rules.first_col
+                    + head
+                        .chars()
+                        .rev()
+                        .take_while(|&symbol| symbol != rules.newline)
+                        .count(),
+                problem: Problem::Comment {
+                    place: cut.place,
+                    kind: cut.comment.token.kind,
+                    form: cut.comment.token.form,
+                },
+            });
+        }
+    }
+
+    fn each_use<Apply>(&self, path: &FilePath, text: &str, spans: &[Span], mut apply: Apply)
     where
         Apply: FnMut(usize, usize, &str, UseKind),
     {
-        let rules = &self.rules.text;
+        let rules = &self.rules.words;
+        let picks = self.picks(path);
         let mut rest = spans;
         let mut lower = StrBuf::new();
         for (line, number) in text.lines().zip(rules.first_line..) {
             for (col, piece) in Tokenization::words(rules, line) {
-                if let Some(kind) = self.kind(&mut rest, Str::offset(text, piece)) {
+                if let Some(kind) = self.kind(&mut rest, Str::offset(text, piece), picks) {
                     apply(number, col, lowered(piece, &mut lower), kind);
                 }
             }
@@ -84,10 +120,10 @@ impl Lint {
         &'lint self,
         text: &str,
         spans: &[Span],
-        grade_rules: &'lint GradeRules,
+        grade_rules: &'lint GradeRuleSet,
         hits: &mut Vec<Hit<'lint>>,
     ) {
-        let rules = &self.rules.text;
+        let rules = &self.rules.words;
         let kept: Vec<&Span> = spans
             .iter()
             .filter(|span| self.syntax.grade.contains(&span.kind))
@@ -109,8 +145,8 @@ impl Lint {
     }
 
     pub fn graded(&self, text: &str, spans: &[Span]) -> Vec<Sentence> {
-        let rules = &self.rules.text;
-        let mut bodies: Vec<(Span, StrBuf)> = Vec::new();
+        let rules = &self.rules.words;
+        let mut bodies: Vec<(Span, StrBuf)> = Vec::with_capacity(spans.len());
         for span in spans {
             let graded = self.syntax.grade.contains(&span.kind);
             let (Some(part), last) = (text.get(span.start..span.end), bodies.last_mut()) else {
@@ -140,7 +176,7 @@ impl Lint {
             }
         }
         let (mut lines, mut seen) = (usize::MIN, usize::MIN);
-        let mut sentences = Vec::new();
+        let mut sentences = Vec::with_capacity(usize::MIN);
         for (span, body) in &bodies {
             lines += text
                 .get(seen..span.start)
@@ -158,7 +194,7 @@ impl Lint {
         sentences
     }
 
-    fn kind(&self, spans: &mut &[Span], at: usize) -> Option<UseKind> {
+    fn kind(&self, spans: &mut &[Span], at: usize, (text, name): (bool, bool)) -> Option<UseKind> {
         while let Some((first, rest)) = spans.split_first()
             && first.end <= at
         {
@@ -167,28 +203,37 @@ impl Lint {
         let span = spans
             .first()
             .filter(|span| span.start <= at && self.syntax.check.contains(&span.kind))?;
-        Some(if span.kind == SpanKind::Name {
-            UseKind::Name
+        if span.kind == SpanKind::Name {
+            name.then_some(UseKind::Name)
         } else {
-            UseKind::Text
-        })
+            text.then_some(UseKind::Text)
+        }
     }
 
-    pub fn names(&self, text: &str, spans: &[Span], tally: &mut Tally<'_>) {
-        self.each_use(text, spans, |_, _, word, kind| {
+    pub fn names(&self, path: &FilePath, text: &str, spans: &[Span], tally: &mut Tally<'_>) {
+        self.each_use(path, text, spans, |_, _, word, kind| {
             if kind == UseKind::Name {
                 tally.add(word);
             }
         });
     }
 
+    fn picks(&self, path: &FilePath) -> (bool, bool) {
+        let picks = (self.text_pick.matches(path), self.name_pick.matches(path));
+        if picks == (false, false) {
+            (true, true)
+        } else {
+            picks
+        }
+    }
+
     fn sentence<'lint>(
         &'lint self,
         sentence: &Sentence,
-        grade_rules: &'lint GradeRules,
+        grade_rules: &'lint GradeRuleSet,
         hits: &mut Vec<Hit<'lint>>,
     ) {
-        let rules = &self.rules.text;
+        let rules = &self.rules.words;
         let words = sentence.text.split_whitespace().count();
         if words < grade_rules.skip_sentences_shorter_than {
             return;
@@ -243,10 +288,14 @@ impl Lint {
     pub fn tally(&self, text: &str, tally: &mut Tally<'_>) {
         let mut lower = StrBuf::new();
         for line in text.lines() {
-            for (_, piece) in Tokenization::words(&self.rules.text, line) {
+            for (_, piece) in Tokenization::words(&self.rules.words, line) {
                 tally.add(lowered(piece, &mut lower));
             }
         }
+    }
+
+    pub fn target(&self, path: &FilePath) -> Option<&StripTarget> {
+        self.strip.iter().find(|target| target.files.matches(path))
     }
 
     pub fn uses(
@@ -255,9 +304,9 @@ impl Lint {
         text: &str,
         spans: &[Span],
         drop: &Set<&str>,
-    ) -> FileHits<'_> {
-        let mut hits = Vec::new();
-        self.each_use(text, spans, |line, col, word, kind| {
+    ) -> FileHitSet<'_> {
+        let mut hits = Vec::with_capacity(usize::MIN);
+        self.each_use(&path, text, spans, |line, col, word, kind| {
             if drop.contains(word) {
                 hits.push(Hit {
                     line,
@@ -269,7 +318,7 @@ impl Lint {
                 });
             }
         });
-        FileHits::new(path, hits)
+        FileHitSet::new(path, hits)
     }
 }
 

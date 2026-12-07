@@ -1,22 +1,26 @@
-mod controllers;
+mod controller;
 mod domain;
 mod infra;
-mod models;
-mod repos;
-mod services;
+mod model;
+mod repo;
+mod service;
 
-pub use controllers::LintController;
-pub use domain::{Lint, Parsing, ReadingLevel, Tokenization};
+pub use controller::LintController;
+pub use domain::{Casing, Lint, Naming, Parsing, ReadingLevel, Strip, Tokenization};
 pub use infra::{
-    Cause, ConfigCheck, Deserialization, FileList, LintCli, LintResponse, Log, Memo, Report,
-    Serialization,
+    Cause, ConfigCheck, Deserialization, FileList, LintCli, LintResponse, Log, Memo, NameFault,
+    Report, Serialization,
 };
-pub use models::{
-    AppError, Builtin, Command, Config, Dictionary, Embed, FileHits, FilePath, FileRules, Files,
-    Format, Formulas, GradeRules, Hit, InitRequest, Input, Lexeme, Lexer, LintRequest, Num, Output,
-    Overrides, Paragraph, Pattern, Problem, PruneFilter, PruneRequest, PruneRules, Readability,
-    Region, Rules, RunError, Sentence, Set, Sniff, Source, Span, SpanKind, Str, StrBuf,
-    SyllableRules, Symbols, Syntax, SyntaxRules, Tally, TextRules, Traversal, UseKind, Words,
+pub use model::{
+    AppError, Builtin, Command, Comment, CommentConfig, CommentForm, CommentKind, CommentPlace,
+    CommentRuleSet, CommentTarget, CommentToken, Config, Cut, Dictionary, Embed, FileHitSet,
+    FilePath, FileRuleSet, Format, FormulaConfig, GradeConfig, GradeRuleSet, Hit, InitRequest,
+    Input, Lexeme, Lexer, LintRequest, NameCase, NameRule, NameRuleSet, NameScope, NameSet,
+    NameStyle, Num, Output, OverrideSet, Paragraph, PartsOfSpeech, PathConfig, Pattern, PickConfig,
+    Portability, PortableRuleSet, Problem, PruneFilter, PruneRequest, PruneRuleSet, Region, Render,
+    RuleSet, RunError, Sentence, Set, SkipConfig, Sniff, SniffPattern, Source, Span, SpanKind, Str,
+    StrBuf, StripFile, StripRequest, StripTarget, SyllableRuleSet, SymbolConfig, Syntax,
+    SyntaxRuleSet, Tally, TextRuleSet, Traversal, UseKind, WordConfig,
 };
-pub use repos::{ConsoleRepo, FileRepo, ParserRepo, SettingsRepo, SyllableRepo, WordRepo};
-pub use services::{InitService, LintService, ParseService, PruneService};
+pub use repo::{ConsoleRepo, FileRepo, ParserRepo, PosRepo, SettingsRepo, SyllableRepo, WordRepo};
+pub use service::{InitService, LintService, ParseService, PruneService, StripService};

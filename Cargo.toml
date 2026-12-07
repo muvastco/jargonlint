@@ -28,13 +28,15 @@ harness = false
 clap = { version = "4.6.10", features = ["derive"] }
 garde = { version = "0.23.0", default-features = false, features = ["derive"] }
 ignore = "0.4.35"
-phf = { version = "0.14.0", default-features = false }
+phf_shared = { version = "0.14.0", default-features = false }
 regex = { version = "1.13.2", default-features = false, features = ["std", "unicode"] }
+regex-syntax = { version = "0.8.12", default-features = false, features = ["std", "unicode"] }
 serde = { version = "1.0.229", features = ["derive"] }
 toml = "1.2.3"
 toml_edit = { version = "0.25.21", default-features = false, features = ["parse", "display"] }
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt", "std"] }
+unicode-normalization = { version = "0.1.26", default-features = false }
 
 [profile.ci]
 inherits = "release"
@@ -42,11 +44,14 @@ debug-assertions = true
 overflow-checks = true
 
 [dev-dependencies]
-criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
+dhat = "0.3.3"
+criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support", "html_reports"] }
 fluent-syntax = "0.12.0"
 googletest = { version = "0.14.4", features = ["proptest"] }
 proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
 proptest = { version = "1.12.0", default-features = false, features = ["std"] }
+pprof = { version = "0.15.0", features = ["flamegraph"] }
+inferno = { version = "0.11.21", default-features = false }
 
 [lints.rust]
 let_underscore_drop = "deny"

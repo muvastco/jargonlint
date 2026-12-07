@@ -1,7 +1,7 @@
 Comment	// zork line comment
 Keyword	#include
 Identifier	sourcemod
-Comment	/* zork block comment */
+BlockComment	/* zork block comment */
 Keyword	public
 Keyword	void
 Identifier	OnPluginStart

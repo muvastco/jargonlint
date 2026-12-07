@@ -1,7 +1,7 @@
 use core::fmt;
 use core::mem;
 
-use crate::models::Str;
+use crate::model::Str;
 
 #[derive(Debug, Default)]
 pub struct StrBuf(pub String);
@@ -19,8 +19,8 @@ impl StrBuf {
         self.0.is_empty()
     }
 
-    pub const fn new() -> Self {
-        Self(String::new())
+    pub fn new() -> Self {
+        Self::with_capacity(usize::MIN)
     }
 
     pub fn push(&mut self, ch: char) {
@@ -33,6 +33,10 @@ impl StrBuf {
 
     pub fn take(&mut self) -> Str {
         Str(mem::take(&mut self.0))
+    }
+
+    pub fn with_capacity(bytes: usize) -> Self {
+        Self(String::with_capacity(bytes))
     }
 }
 

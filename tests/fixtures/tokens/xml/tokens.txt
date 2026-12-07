@@ -1,6 +1,6 @@
 Identifier	version
 Keyword	\"1.0\"
-Comment	<!-- zork comment -->
+BlockComment	<!-- zork comment -->
 Identifier	attr
 Quoted	=\"zork text\"
 Identifier	root

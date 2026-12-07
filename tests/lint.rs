@@ -3,12 +3,12 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    Config, ConfigCheck, Deserialization, FileHits, FilePath, Format, GradeRules, Hit, Lint,
-    LintService, Memo, Num, ParseService, Problem, ReadingLevel, Report, Rules, RunError, Set,
+    Config, ConfigCheck, Deserialization, FileHitSet, FilePath, Format, GradeRuleSet, Hit, Lint,
+    LintService, Memo, Num, ParseService, Problem, ReadingLevel, Report, RuleSet, RunError, Set,
     SettingsRepo, Source, Str, StrBuf, SyllableRepo, Tokenization, Traversal, UseKind,
 };
 
-fn check<'lint>(lint: &'lint Lint, path: &str, text: &str) -> Result<FileHits<'lint>> {
+fn check<'lint>(lint: &'lint Lint, path: &str, text: &str) -> Result<FileHitSet<'lint>> {
     LintService::check(lint, &Memo::default(), FilePath::from(path), text).or_fail()
 }
 
@@ -23,14 +23,18 @@ fn config(text: &str) -> jargonlint::AppError<Config> {
     .map(|(config, _)| config)
 }
 
-fn lint(grade_rules: Option<GradeRules>, symbols: Set<char>, words: Set<Str>) -> Result<Lint> {
+fn lint(grade_rules: Option<GradeRuleSet>, symbols: Set<char>, words: Set<Str>) -> Result<Lint> {
     let rules = rules()?;
     Ok(Lint {
+        name_pick: Traversal::new(&rules.files, &[], &[]).or_fail()?,
+        text_pick: Traversal::new(&rules.files, &[], &[]).or_fail()?,
         dictionary: SyllableRepo::dictionary(),
         skip_words_shorter_than: 4,
         skip_words_longer_than: 30,
         grade_rules,
+        keep: Vec::with_capacity(usize::MIN),
         rules,
+        strip: Vec::with_capacity(usize::MIN),
         cut_quotes_longer_than: 60,
         symbols,
         syntax: config("").or_fail()?.syntax,
@@ -58,13 +62,13 @@ fn num(text: &str) -> Result<Num> {
     text.parse().or_fail()
 }
 
-fn report(files: &[FileHits<'_>], format: Format) -> Result<Str> {
+fn report(files: &[FileHitSet<'_>], format: Format) -> Result<Str> {
     let mut text = StrBuf::new();
     write!(text, "{}", Report { files, format }).or_fail()?;
     Ok(text.take())
 }
 
-fn rules() -> Result<Rules> {
+fn rules() -> Result<RuleSet> {
     SettingsRepo::rules().or_fail()
 }
 
@@ -127,7 +131,7 @@ fn words_over_max_length_are_skipped() -> Result<()> {
 #[gtest]
 fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
     let mut lint = lint(
-        Some(GradeRules {
+        Some(GradeRuleSet {
             include: Traversal::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(8),
@@ -153,12 +157,10 @@ fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
 fn readability_grade_parse() -> Result<()> {
     let grade = |value: &str| {
         let mut text = StrBuf::new();
-        text.push_str("[files]\ninclude = []\n[words]\nallowed = []\n[readability]\nmax_grade = ");
+        text.push_str("[text]\ncheck = []\n[words]\nallowed = []\n[grade]\nmax = ");
         text.push_str(value);
         text.push_str("\n");
-        config(text.as_str())
-            .map(|config| config.readability.max_grade)
-            .ok()
+        config(text.as_str()).map(|config| config.grade.max).ok()
     };
     verify_that!(grade("9"), eq(&Some(Num::from(9))))?;
     verify_that!(grade("8.5"), eq(&Some(num("8.5")?)))?;
@@ -170,7 +172,7 @@ fn readability_grade_parse() -> Result<()> {
 fn report_formats() -> Result<()> {
     let limit = Num::from(9);
     let files = [
-        FileHits {
+        FileHitSet {
             path: FilePath::from("a.md"),
             hits: vec![
                 Hit {
@@ -188,7 +190,7 @@ fn report_formats() -> Result<()> {
                 },
             ],
         },
-        FileHits {
+        FileHitSet {
             path: FilePath::from("b.rs"),
             hits: vec![Hit {
                 line: 4,
@@ -231,7 +233,7 @@ fn words_format_lists_most_used_first() -> Result<()> {
         },
     };
     let files = [
-        FileHits::new(
+        FileHitSet::new(
             FilePath::from("a.md"),
             vec![
                 hit(2, "used", UseKind::Text),
@@ -243,7 +245,7 @@ fn words_format_lists_most_used_first() -> Result<()> {
                 },
             ],
         ),
-        FileHits::new(
+        FileHitSet::new(
             FilePath::from("b.rs"),
             vec![
                 hit(1, "used", UseKind::Name),
@@ -289,7 +291,7 @@ fn grade_hits_cut_long_sentences() -> Result<()> {
     (0..12).for_each(|_| expected.push_str("word "));
     expected.push_str("\u{2026}");
     let lint = lint(
-        Some(GradeRules {
+        Some(GradeRuleSet {
             include: Traversal::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(9),
@@ -312,7 +314,7 @@ fn grade_hits_cut_long_sentences() -> Result<()> {
 #[gtest]
 fn inline_holes_keep_a_sentence_whole() -> Result<()> {
     let lint = lint(
-        Some(GradeRules {
+        Some(GradeRuleSet {
             include: Traversal::new(&rules()?.files, &[Str::from("*")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(99),
@@ -366,7 +368,7 @@ fn inline_holes_keep_a_sentence_whole() -> Result<()> {
 fn split_words_handles_case_and_apostrophes() -> Result<()> {
     verify_that!(
         Tokenization::words(
-            &rules()?.text,
+            &rules()?.words,
             "parseHTTPServer don't snake_case \\nname \u{130}stanbulCity"
         )
         .collect::<Vec<_>>(),
@@ -400,7 +402,7 @@ fn sentences_drop_code_links_and_list_marks() -> Result<()> {
 
 #[gtest]
 fn sentences_need_a_letter() -> Result<()> {
-    let texts: Vec<(usize, Str)> = Tokenization::sentences(". Done. ?! 42.\n", &rules()?.text)
+    let texts: Vec<(usize, Str)> = Tokenization::sentences(". Done. ?! 42.\n", &rules()?.words)
         .into_iter()
         .map(|found| (found.line, found.text))
         .collect();
@@ -454,7 +456,7 @@ fn sentences_skip_markdown_edge_cases() -> Result<()> {
 #[gtest]
 fn sentences_come_from_any_file() -> Result<()> {
     let code = "fn main() {}\n\n// Comment one. Comment\n// two!\n";
-    let texts: Vec<(usize, Str)> = Tokenization::sentences(code, &rules()?.text)
+    let texts: Vec<(usize, Str)> = Tokenization::sentences(code, &rules()?.words)
         .into_iter()
         .map(|found| (found.line, found.text))
         .collect();
@@ -515,7 +517,7 @@ fn symbols_outside_list_are_hits() -> Result<()> {
 
 #[gtest]
 fn unknown_config_key_fails() -> Result<()> {
-    let error = config("wrods = []\n[files]\ninclude = []\n[words]\nallowed = []\n")
+    let error = config("wrods = []\n[text]\ncheck = []\n[words]\nallowed = []\n")
         .err()
         .or_fail()?;
     let mut text = StrBuf::new();
@@ -526,20 +528,18 @@ fn unknown_config_key_fails() -> Result<()> {
 
 #[gtest]
 fn user_config_overrides_rules() -> Result<()> {
-    let config = config(
-        "[files]\ninclude = []\n[words]\nallowed = []\n[rules.text]\nsentence_ends = \".\"\n",
-    )
-    .or_fail()?;
-    verify_that!(config.rules.text.sentence_ends.as_ref(), eq("."))?;
+    let config =
+        config("[text]\ncheck = []\n[words]\nallowed = []\n[rules.words]\nsentence_ends = \".\"\n")
+            .or_fail()?;
+    verify_that!(config.rules.words.sentence_ends.as_ref(), eq("."))?;
     verify_that!(config.rules.formulas.fog_weight, eq(&num("0.4")?))
 }
 
 #[gtest]
 fn unknown_rules_key_fails() -> Result<()> {
-    let error =
-        config("[files]\ninclude = []\n[words]\nallowed = []\n[rules.formulas]\nsilent = 1\n")
-            .err()
-            .or_fail()?;
+    let error = config("[text]\ncheck = []\n[words]\nallowed = []\n[rules.formulas]\nsilent = 1\n")
+        .err()
+        .or_fail()?;
     let mut text = StrBuf::new();
     let source = Error::source(&error).or_fail()?;
     write!(text, "{source}").or_fail()?;
@@ -549,18 +549,18 @@ fn unknown_rules_key_fails() -> Result<()> {
 #[gtest]
 fn user_config_sets_text_patterns() -> Result<()> {
     let custom = config(
-        "[files]\ninclude = []\n[words]\nallowed = []\n[rules.text]\nhide = ['(?m)^NOTE.*$']\n",
+        "[text]\ncheck = []\n[words]\nallowed = []\n[rules.words]\nhide = ['(?m)^NOTE.*$']\n",
     )
     .or_fail()?;
-    let texts: Vec<Str> = Tokenization::sentences("NOTE: skip me.\nKeep me.\n", &custom.rules.text)
-        .into_iter()
-        .map(|found| found.text)
-        .collect();
+    let texts: Vec<Str> =
+        Tokenization::sentences("NOTE: skip me.\nKeep me.\n", &custom.rules.words)
+            .into_iter()
+            .map(|found| found.text)
+            .collect();
     verify_that!(texts, eq(&vec![Str::from("Keep me.")]))?;
-    let error =
-        config("[files]\ninclude = []\n[words]\nallowed = []\n[rules.text]\nhide = ['(']\n")
-            .err()
-            .or_fail()?;
+    let error = config("[text]\ncheck = []\n[words]\nallowed = []\n[rules.words]\nhide = ['(']\n")
+        .err()
+        .or_fail()?;
     let mut text = StrBuf::new();
     let source = Error::source(&error).or_fail()?;
     write!(text, "{source}").or_fail()?;
@@ -579,14 +579,8 @@ fn values_out_of_range_are_invalid() -> Result<()> {
             "[output]\ncut_quotes_longer_than = 0",
             "output.cut_quotes_longer_than",
         ),
-        (
-            "[readability]\nformulas_over_grade = 0",
-            "readability.formulas_over_grade",
-        ),
-        (
-            "[readability]\nformulas_over_grade = 6",
-            "readability.formulas_over_grade",
-        ),
+        ("[grade]\nformulas_over = 0", "grade.formulas_over"),
+        ("[grade]\nformulas_over = 6", "grade.formulas_over"),
         ("[rules]\nrounding_scale = 0.5", "rules.rounding_scale"),
         (
             "[rules.formulas]\nsmog_sample = -1.0",
@@ -603,8 +597,8 @@ fn values_out_of_range_are_invalid() -> Result<()> {
         ("[rules.syllables]\nvowels = []", "rules.syllables.vowels"),
         ("[rules.syntax]\nnesting = 1025", "rules.syntax.nesting"),
         (
-            "[rules.text]\nsentence_ends = \"\"",
-            "rules.text.sentence_ends",
+            "[rules.words]\nsentence_ends = \"\"",
+            "rules.words.sentence_ends",
         ),
     ];
     for (toml, key) in cases {
@@ -631,7 +625,7 @@ fn syntax_kind_must_be_valid() -> Result<()> {
 fn exit_failed_must_not_shadow_clean_or_hits() -> Result<()> {
     let code = |value: &str| {
         let mut text = StrBuf::new();
-        text.push_str("[files]\ninclude = []\n[words]\nallowed = []\n[rules]\nexit_failed = ");
+        text.push_str("[text]\ncheck = []\n[words]\nallowed = []\n[rules]\nexit_failed = ");
         text.push_str(value);
         text.push_str("\n");
         config(text.as_str())
@@ -695,8 +689,8 @@ fn yaml_key_is_a_name() -> Result<()> {
 
 #[gtest]
 fn long_sentences_and_negative_words_are_hits() -> Result<()> {
-    let grade_rules = |max_words: usize, max_negative_words: usize| -> Result<GradeRules> {
-        Ok(GradeRules {
+    let grade_rules = |max_words: usize, max_negative_words: usize| -> Result<GradeRuleSet> {
+        Ok(GradeRuleSet {
             include: Traversal::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(100),
@@ -746,7 +740,7 @@ fn negative_words_match() -> Result<()> {
     ];
     let counts: Vec<(&str, usize)> = cases
         .iter()
-        .map(|(text, _)| (*text, rules.text.negative_words.find_iter(text).count()))
+        .map(|(text, _)| (*text, rules.words.negative_words.find_iter(text).count()))
         .collect();
     verify_that!(counts, eq(&cases.to_vec()))
 }
@@ -756,7 +750,7 @@ fn big_files_are_hits() -> Result<()> {
     let text = "One two.\n";
     let problems = |path: &str, max_file_bytes: usize| -> Result<Str> {
         let mut lint = lint(
-            Some(GradeRules {
+            Some(GradeRuleSet {
                 include: Traversal::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
                 max_file_bytes,
                 max_grade: Num::from(100),
@@ -779,7 +773,7 @@ fn big_files_are_hits() -> Result<()> {
 #[gtest]
 fn json_grades_values_only() -> Result<()> {
     let mut lint = lint(
-        Some(GradeRules {
+        Some(GradeRuleSet {
             include: Traversal::new(&rules()?.files, &[Str::from("*.json")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(100),

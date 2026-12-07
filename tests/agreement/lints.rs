@@ -2,7 +2,7 @@ use core::fmt::Write as _;
 
 use jargonlint::{
     FilePath, Lint, Memo, ParseService, Parsing, Set, SettingsRepo, Span, SpanKind, Str, StrBuf,
-    SyllableRepo, Syntax, Tokenization,
+    SyllableRepo, Syntax, Tokenization, Traversal,
 };
 
 use super::{Divergence, Divergences, Miss};
@@ -26,20 +26,27 @@ pub fn kind(name: &str) -> Option<Option<SpanKind>> {
 
 pub fn language<'lint>(lint: &'lint Lint, path: &str, text: &str) -> Option<&'lint str> {
     Parsing::language(&FilePath::from(path), text, &lint.rules.syntax)
+        .ok()
+        .flatten()
 }
 
 pub fn lint() -> Option<Lint> {
+    let rules = SettingsRepo::rules().ok()?;
     Some(Lint {
+        name_pick: Traversal::new(&rules.files, &[], &[]).ok()?,
+        text_pick: Traversal::new(&rules.files, &[], &[]).ok()?,
         dictionary: SyllableRepo::dictionary(),
         skip_words_shorter_than: 1,
         skip_words_longer_than: usize::MAX,
         grade_rules: None,
-        rules: SettingsRepo::rules().ok()?,
+        keep: Vec::with_capacity(usize::MIN),
+        rules,
+        strip: Vec::with_capacity(usize::MIN),
         cut_quotes_longer_than: usize::MAX,
         symbols: Set::new(),
         syntax: Syntax {
             check: vec![SpanKind::Comment, SpanKind::Name, SpanKind::Quoted],
-            grade: Vec::new(),
+            grade: Vec::with_capacity(usize::MIN),
         },
         words: Set::new(),
     })
@@ -69,9 +76,9 @@ pub fn span_words<'text>(
     spans: &[Span],
 ) -> Vec<(usize, &'text str, Option<SpanKind>)> {
     let mut rest = spans;
-    let mut found = Vec::new();
-    for (line, number) in text.lines().zip(lint.rules.text.first_line..) {
-        for (_col, piece) in Tokenization::words(&lint.rules.text, line) {
+    let mut found = Vec::with_capacity(usize::MIN);
+    for (line, number) in text.lines().zip(lint.rules.words.first_line..) {
+        for (_col, piece) in Tokenization::words(&lint.rules.words, line) {
             let at = Str::offset(text, piece);
             while let Some((first, after)) = rest.split_first()
                 && first.end <= at

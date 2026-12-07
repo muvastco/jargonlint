@@ -91,7 +91,7 @@ fn an_unknown_end_uses_the_default_parser() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     let plain = rules.syntax.files.get(&rules.syntax.default).or_fail()?;
     verify_that!(
-        Parsing::language(&FilePath::from("a.unknown"), "", &rules.syntax),
+        Parsing::language(&FilePath::from("a.unknown"), "", &rules.syntax)?,
         some(eq(plain.as_ref()))
     )
 }
@@ -118,7 +118,7 @@ fn a_dotted_key_maps_as_an_end() -> Result<()> {
         verify_that!(
             (
                 key,
-                Parsing::language(&FilePath::from(path.as_str()), "", &rules.syntax)
+                Parsing::language(&FilePath::from(path.as_str()), "", &rules.syntax)?
             ),
             eq((key, Some(parser.as_ref())))
         )?;
@@ -179,7 +179,7 @@ fn each_fixture_has_each_zork_in_a_span() -> Result<()> {
         .get(&rules.syntax.default)
         .or_fail()?
         .as_ref();
-    let mut failed = Vec::new();
+    let mut failed = Vec::with_capacity(usize::MIN);
     for (parser, path) in fixtures().or_fail()? {
         let name = path.to_str().or_fail()?;
         let text = Str::from_utf8(fs::read(&path).or_fail()?).or_fail()?;
@@ -201,11 +201,11 @@ fn each_fixture_has_each_zork_in_a_span() -> Result<()> {
 #[gtest]
 fn each_fixture_picks_the_parser_of_its_folder() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
-    let mut failed = Vec::new();
+    let mut failed = Vec::with_capacity(usize::MIN);
     for (parser, path) in fixtures().or_fail()? {
         let name = path.to_str().or_fail()?;
         let text = Str::from_utf8(fs::read(&path).or_fail()?).or_fail()?;
-        let picked = Parsing::language(&FilePath::from(name), &text, &rules.syntax);
+        let picked = Parsing::language(&FilePath::from(name), &text, &rules.syntax)?;
         if picked != Some(parser.as_ref()) {
             failed.push(Str::from(name));
         }
@@ -217,7 +217,7 @@ fn each_fixture_picks_the_parser_of_its_folder() -> Result<()> {
 fn detection_ignores_case() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     let mut known = 0;
-    let mut failed = Vec::new();
+    let mut failed = Vec::with_capacity(usize::MIN);
     let keys: BTreeSet<&Str> = rules.syntax.files.keys().collect();
     for key in keys {
         let mut upper = StrBuf::new();
@@ -225,7 +225,7 @@ fn detection_ignores_case() -> Result<()> {
             .flat_map(char::to_uppercase)
             .for_each(|ch| upper.push(ch));
         let [lower, upper] = [path_for(key), path_for(&upper.take())]
-            .map(|path| Parsing::language(&FilePath::from(path.as_ref()), "", &rules.syntax));
+            .map(|path| Parsing::language(&FilePath::from(path.as_ref()), "", &rules.syntax).ok());
         if lower != upper {
             failed.push(Str::from(key.as_ref()));
         }

@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use clap::Args;
 
-use crate::models::{Input, Str};
+use crate::model::{Input, Str};
 
 #[derive(Debug, Args)]
 pub(crate) struct InputCli {
@@ -11,7 +11,7 @@ pub(crate) struct InputCli {
     #[arg(
         long = "ignore-pattern",
         value_name = "GLOB",
-        help = "Skip files matching this glob, on top of the config exclude list"
+        help = "Skip paths matching this glob, on top of skip.paths"
     )]
     ignore_patterns: Vec<Str>,
     #[arg(conflicts_with = "stdin", help = "Files and folders to lint")]
@@ -22,7 +22,7 @@ pub(crate) struct InputCli {
         long,
         value_name = "PATH",
         requires = "stdin",
-        help = "Path to report for stdin text; readability.include globs match it"
+        help = "Path to report for stdin text; the check globs match it"
     )]
     stdin_filename: Option<PathBuf>,
 }

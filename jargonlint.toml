@@ -1,16 +1,33 @@
-[files]
-include = [
+[skip]
+paths = ["target/**", "tests/fixtures/**"]
+smaller_than_bytes = 1
+larger_than_bytes = 1_048_576
+
+[text]
+check = [
     "**/*.rs", "**/*.md", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
     ".githooks/*", ".gitignore", ".shellcheckrc", "justfile",
 ]
-exclude = ["target/**", "CHANGELOG.md", "Cargo.toml", "tests/fixtures/**", "assets/defaults.toml"]
-skip_smaller_than_bytes = 1
-skip_larger_than_bytes = 1_048_576
+skip = ["docs/CHANGELOG.md", "Cargo.toml", "assets/defaults.toml"]
 
-[readability]
-formulas_over_grade = 3
-include = ["**/*.md"]
-max_grade = 3
+[comments]
+keep = ['SAFETY: ', 'shellcheck (enable|shell|source)=']
+
+[[comments.strip]]
+check = ["**/*.rs", "**/*.sh", "**/*.toml"]
+skip = ["tests/fixtures/**"]
+
+[name]
+check = [
+    "**/*.rs", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
+    ".githooks/*", "justfile",
+]
+skip = ["Cargo.toml", "assets/defaults.toml"]
+
+[grade]
+check = ["**/*.md"]
+formulas_over = 3
+max = 3
 max_words = 25
 max_negative_words = 1
 max_file_bytes = 15_000
@@ -23,16 +40,17 @@ skip_shorter_than = 4
 skip_longer_than = 30
 allowed = [
     "constant", "constructor", "identifier", "injection", "injections", "label",
-    "method", "namespace", "parameter", "sudo", "update",
-    "available", "mutex", "panic", "parallelism", "resume", "thread", "threads", "unwind",
-    "about", "administration", "above", "after", "agent", "alloc",
-    "align", "allow", "href", "html", "nbsp", "allowed", "alphabetic",
+    "method", "namespace", "parameter", "nproc", "sudo", "update",
+    "baseline", "benchmark", "closure", "flamegraph", "frame", "frames", "guard", "hertz", "inferno", "isize", "pprof", "profiling", "throughput",
+    "available", "mutex", "panic", "parallel", "parallelism", "quit", "resume", "thread", "threads", "unwind",
+    "about", "adjective", "examples", "predicate", "icon", "notice", "parity", "administration", "above", "after", "agent", "alloc",
+    "align", "allocation", "allocations", "allocator", "allow", "downgrade", "upgrade", "weak", "href", "html", "nbsp", "allowed", "alphabetic",
     "always", "args", "ascii",
     "assert", "assets", "back", "badge", "base",
     "before", "below", "bench", "bencher",
     "black",
     "bool", "borrow", "build", "builder",
-    "bytes", "cannot", "cargo",
+    "bytes", "cannot", "capacity", "cargo",
     "case", "cases", "cause", "center", "changelog", "changes",
     "char", "chars", "check", "checked",
     "chore", "clap", "claude", "clause", "clean", "clear", "clippy", "clone", "copilot",
@@ -41,9 +59,9 @@ allowed = [
     "config", "console", "const", "contains", "continue", "controller",
     "core", "count",
     "counts", "crate", "create", "criterion", "current", "custom", "debug", "deps",
-    "decode", "default", "defaults",
+    "decode", "dedup", "default", "defaults",
     "deny", "depth", "deref", "derive",
-    "deserialize", "deserializer", "dictionary", "dicts", "display", "disps", "docs",
+    "deserialize", "deserializer", "dhat", "dictionary", "dicts", "display", "disps", "docs",
     "drop", "drops", "each", "edge",
     "else",
     "empty", "ends", "entries", "entry",
@@ -57,7 +75,7 @@ allowed = [
     "formulas", "found", "four", "from", "function",
     "gitignore", "gitignored", "glob", "global", "globs", "good", "googletest", "grade",
     "grades", "group", "gtest", "hand",
-    "hard", "hash", "heading", "help", "here", "hit", "hits",
+    "hard", "hash", "heading", "heap", "help", "here", "hit", "hits",
     "hide", "http", "https", "ignore", "impl",
     "include", "indent",
     "index", "init", "inner", "input", "insert",
@@ -94,7 +112,7 @@ allowed = [
     "silent", "size", "skip",
     "skipped", "slice", "smog", "snake", "snippet",
     "some", "sort", "source", "split",
-    "sqrt", "start", "starts", "state", "static", "stderr", "stdin",
+    "sqrt", "start", "starts", "state", "static", "stats", "stderr", "stdin",
     "stdout", "string", "strip", "struct", "structs", "stylish", "substring",
     "syllable", "syllables",
     "symbol", "symbols", "table", "take",
@@ -169,11 +187,11 @@ allowed = [
     "need", "negative", "neither", "nesting", "nobody", "note", "nothing", "noun", "nowhere", "numbers", "object", "ordered",
     "overwhelms", "package", "packages", "parts", "pascal", "persistence",
     "phone", "point", "preserve", "println", "prints", "private", "problems",
-    "proc", "process", "profile",
+    "proc", "process", "profile", "profiler",
     "quoted", "quotes", "readers", "reject", "repeat", "replacen",
     "repository", "requests", "requires", "rerun", "responses",
     "retain", "rewrite", "rhys", "roots", "rustfmt", "safety", "save", "second",
-    "send", "shadow", "shell", "simple",
+    "send", "shadow", "shared", "shell", "simple",
     "sink", "sized", "skill", "skills", "skips", "slices", "slot", "smile", "sophisticated",
     "span", "spawn", "special", "spoiled", "stable", "stanbul", "stay", "step", "still",
     "subcommands", "subject", "subscriber", "success", "successors", "suffix", "suffixes", "super",
@@ -234,8 +252,41 @@ allowed = [
     "lone", "longest", "longs", "maps", "memo", "nine", "nomark", "nosuch",
     "overridden", "pairs", "parsing", "picked", "pool", "recursive", "ruby",
     "rusty", "seven", "slots", "sniff", "sniffed", "solid", "supported", "tries",
-    "truncate", "units", "unless", "wanted", "watched",
+    "truncate", "units", "unless", "wanted", "watched", "cli", "num", "str", "buf", "model", "formula", "setting",
+    "able", "acronyms", "address", "affix", "affixed", "affixes", "ally", "anchored",
+    "auxiliary", "backs", "bare", "beat", "binary", "breaks", "cable", "cafe", "camel",
+    "capital", "card", "casing", "children", "ckage", "clash", "clashes", "closeable",
+    "comparable", "component", "configs", "covered", "cycle", "deeper", "depend", 
+    "differ", "digits", "disposable", "either", "encoder", "every", "evil", "fault", "fixed",
+    "flip", "folded", "forbid", "forbidden", "forms", "fronts", "full", "given", "glued",
+    "hant", "happy", "ible", "interface", "irregular", "iterable", "java", "jquery", "keyed",
+    "lead", "leak", "listed", "loaded", "marketing", "menu", "misfit", "misfits", "mixed",
+    "mixes", "naming", "namings", "negated", "normal", "normalization", "notes", "nouns",
+    "page", "parents", "parsable", "parseable", "passed", "poll", "portability", "portable",
+    "preset", "presets", "probe", "quickly", "renamed", "renames", "rendered",
+    "renders", "reserved", "respell", "rotate", "rows", "rule", "runnable", "scopes", "search",
+    "seconds", "separator", "shapes", "shorts", "sigil", "sigils", "slash", "slug", "speech",
+    "splits", "stems", "stra", "strasse", "style", "styled", "styles", "systems", 
+    "tags", "tails", "takes", "touched", "trail", "train", "turn", "twice", "untagged",
+    "usercard", "users", "utils", "versions", "wants", "work", "wrong", "xyzzy",
+    "breaking", "date", "deprecate", "deprecated", "endfor", "endif",
+    "security", "striptags", "timestamp",
 ]
 
-[rules.text]
+[rules.words]
 word = '[0-9a-f]{32,}|\\\p{Alphabetic}|\p{Alphabetic}+(?:\x27\p{Alphabetic}+)*'
+
+[path]
+check = ["**"]
+skip = [
+    ".githooks/**", ".claude-plugin/**", "plugin/.claude-plugin/**", ".github/**",
+    "Cargo.toml", "Cargo.lock", "LICENSE",
+]
+presets = ["rust", "markdown"]
+files = "kebab"
+
+[path.in."plugin/commands"]
+ends = { md = "kebab" }
+
+[path.in.docs]
+ends = { md = "screaming_snake" }

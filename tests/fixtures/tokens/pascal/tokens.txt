@@ -1,9 +1,9 @@
-Comment	{ zork comment here }
+BlockComment	{ zork comment here }
 Keyword	program
 Identifier	ZorkMain
 Keyword	uses
 Identifier	SysUtils
-Comment	(* zork block comment *)
+BlockComment	(* zork block comment *)
 Keyword	var
 Identifier	ZorkCount
 Identifier	Integer

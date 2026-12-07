@@ -1,6 +1,6 @@
 use garde::Validate;
 
-use crate::models::SyntaxRules;
+use crate::model::SyntaxRuleSet;
 
 #[derive(Debug, Validate)]
 pub(crate) struct SyntaxCheck {
@@ -15,7 +15,7 @@ pub(crate) struct SyntaxCheck {
 }
 
 impl SyntaxCheck {
-    pub(crate) fn new(syntax_rules: &SyntaxRules) -> Self {
+    pub(crate) fn new(syntax_rules: &SyntaxRuleSet) -> Self {
         Self {
             default: syntax_rules.files.contains_key(&syntax_rules.default),
             nesting: syntax_rules.nesting,

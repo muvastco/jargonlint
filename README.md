@@ -73,7 +73,7 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 ## Run it
 
 ```sh
-jargonlint                        # lint the files in include
+jargonlint                        # lint the files in each check list
 jargonlint docs/ src/main.rs      # lint only the paths you name
 jargonlint --stdin < file.md      # lint text from stdin
 jargonlint --list-files           # list the files to lint, and lint none
@@ -90,8 +90,8 @@ jargonlint -f words               # one line per unknown word
 | `--stdin` | Lint text from stdin |
 | `--stdin-filename PATH` | Name for stdin text in the report |
 
-An unknown word ends in `(name)` if code uses it as a name. If not, it ends
-in `(text)`. In the `-f words` form, the line has the count, the word,
+An unknown word ends in `(name)` if code uses it as a name. It ends in
+`(path)` if it is in the name of a file. If not, it ends in `(text)`. In the `-f words` form, the line has the count, the word,
 `name` or `text`, and the first use. The most used words come first. The rest
 of the hits come next, in `unix` form.
 
@@ -110,13 +110,17 @@ A value out of range is an error too. The message is
 jargonlint init [-c PATH]
 ```
 
-`init` writes a config. It has each key below, at its default:
+`init` writes a config. It has each key below, at its default. It writes
+`[name]` and `[path]` only if it finds code.
 
 | Table | Key |
 | --- | --- |
-| `[files]` | `include`, `exclude` and the two byte skip settings |
-| `[readability]` | `include`, set to the files it lints; `max_grade`, `max_words`, `max_negative_words` and `max_file_bytes` |
+| `[skip]` | `paths` and the two byte settings |
+| `[text]` | `check` and `skip` |
+| `[grade]` | `check`, set to the files in `text.check`; `max`, `max_words`, `max_negative_words` and `max_file_bytes` |
 | `[symbols]` | an empty `allowed` list |
+| `[name]` | `check`, set to the ends of the code it finds |
+| `[path]` | `check` and the `presets` of the code it finds, but not `markdown` |
 | `[words]` | the two skip settings; an `allowed` list of the common words in the files |
 
 If the file exists, `init` fails and keeps it as it was. If it fails to read a
@@ -164,6 +168,59 @@ Then run `jargonlint` to find each use of a word you cut.
 
 To lint a folder named `prune`, pass it as `./prune`.
 
+## Strip
+
+```sh
+jargonlint strip [-f FORMAT] [--dry-run] [-c PATH] [PATH...]
+```
+
+No comment is cut by default. To cut some, add a target:
+
+```toml
+[[comments.strip]]
+check = ["src/**/*.rs"]
+skip = ["src/gen/**"]
+form = ["line", "block"]
+kind = ["plain"]
+place = ["own_line", "trailing"]
+keep = ['^// SAFETY:']
+```
+
+You can leave out each key but `check`. A list left out has each value.
+
+| Key | Values |
+| --- | --- |
+| `form` | `line` (`// x`) or `block` (`/* x */`) |
+| `kind` | `doc` (`/// x`) or `plain` |
+| `place` | `own_line`, or `trailing` after code |
+| `keep` | Regex for the comments to keep |
+
+The first target to fit a file is the one used. A comment is cut when its
+form, kind and place are on the lists. And `comments.keep` is a list of
+regex to keep in each file.
+
+Then `jargonlint` lists each comment to cut as a hit, in the files it lints.
+`jargonlint strip` opens the files a target names. It cuts the comments:
+
+- A comment on its own line is cut with its line.
+- One after code is cut with the space in front of it.
+- A cut that changes the code leaves the file as it was. Then strip
+  exits 1.
+- A file that is not UTF-8 text is skipped.
+- A file it fails to open is skipped. Then strip exits 2.
+- `--dry-run` lists them and does not write.
+- With `--stdin`, it prints the new text.
+
+A parser names its comments, like `Comment` or `BlockDocComment`.
+`rules.comments.tokens` sets the form and kind for each name. For doc
+comments, add a region with a doc name.
+
+A tool needs some comments, like `#!`, `//go:build` or `# noqa`. Each
+parser keeps them. Its `keep` table has a regex for each one. Code in a
+string keeps its comments. See `rules.comments.keep_inside`.
+
+To lint a folder named `strip`, pass it as `./strip`.
+
 ## Config
 
 Each key has a default in `assets/defaults.toml`. A key in `jargonlint.toml`
@@ -173,22 +230,26 @@ is used in place of the default. A flag is used in place of both. With no
 
 | Key | Default | Range | Flag |
 | --- | --- | --- | --- |
-| `files.include` | `**/*.md` | | |
-| `files.exclude` | none | | |
-| `files.skip_gitignored` | `true` | | |
-| `files.skip_smaller_than_bytes` | `1` | 1 or more | |
-| `files.skip_larger_than_bytes` | `1_048_576` | 1 or more | |
+| `threads` | `8` | 1 or more | |
+| `skip.paths` | none | | |
+| `skip.gitignored` | `true` | | |
+| `skip.smaller_than_bytes` | `1` | 1 or more | |
+| `skip.larger_than_bytes` | `1_048_576` | 1 or more | |
+| `text.check` | `**/*.md` | | |
+| `text.skip` | none | | |
+| `name.check` | none | | |
+| `name.skip` | none | | |
 | `words.allowed` | none | | |
 | `words.skip_shorter_than` | `4` | | `--skip-words-shorter-than` |
 | `words.skip_longer_than` | `30` | 1 or more | `--skip-words-longer-than` |
 | `symbols.allowed` | none | | |
-| `readability.include` | none | | |
-| `readability.max_grade` | `9` | | `--max-grade` |
-| `readability.formulas_over_grade` | `3` | 1 to 5 | `--formulas-over-grade` |
-| `readability.max_file_bytes` | `15_000` | 1 or more | |
-| `readability.max_words` | `25` | 1 or more | |
-| `readability.max_negative_words` | `1` | 0 means none | |
-| `readability.skip_sentences_shorter_than` | `5` | | `--skip-sentences-shorter-than` |
+| `grade.check` | none | | |
+| `grade.max` | `9` | | `--max-grade` |
+| `grade.formulas_over` | `3` | 1 to 5 | `--formulas-over-grade` |
+| `grade.max_file_bytes` | `15_000` | 1 or more | |
+| `grade.max_words` | `25` | 1 or more | |
+| `grade.max_negative_words` | `1` | 0 means none | |
+| `grade.skip_sentences_shorter_than` | `5` | | `--skip-sentences-shorter-than` |
 | `output.format` | `stylish` | | `-f, --format` |
 | `output.cut_quotes_longer_than` | `60` | 1 or more | `--cut-quotes-longer-than` |
 | `rules.rounding_scale` | | 1 or more | |
@@ -199,15 +260,16 @@ is used in place of the default. A flag is used in place of both. With no
 | `rules.syllables.vowels` | | not empty | |
 | `rules.syntax.default` | `txt` | a key of `rules.syntax.files` | |
 | `rules.syntax.nesting` | | 0 to 1,024 | |
-| `rules.text.sentence_ends` | | not empty | |
+| `rules.words.sentence_ends` | | not empty | |
 
-The negative words are in `rules.text.negative_words`. Set
-`files.skip_gitignored = false` to lint what git ignores.
+The negative words are in `rules.words.negative_words`. Set
+`skip.gitignored = false` to lint what git ignores. Each check skips the
+globs in `skip.paths`.
 
 ### Code
 
 It has 223 parsers, from Ada to Zsh.
-[This list](SUPPORTED_FILE_TYPES.md) has each file end it can read.
+[This list](docs/SUPPORTED_FILE_TYPES.md) has each file end it can read.
 
 In code, it checks three parts:
 
@@ -215,17 +277,18 @@ In code, it checks three parts:
 - text in quotes
 - comments
 
-Code words like `fn` are not checked. If the end of a file is not in
+It checks text in the files in `text.check`. It checks names in the files in
+`name.check`. Code words like `fn` are not checked. If the end of a file is not in
 `rules.syntax.files`, it uses the end in `rules.syntax.default`. That end is
 `txt`, so the whole file is text.
 
 | Key | Default | Use |
 | --- | --- | --- |
 | `syntax.check` | `comment`, `name`, `string`, `text` | Parts to check for words |
-| `syntax.grade` | `comment`, `string`, `text` | Parts to grade in `readability.include` |
+| `syntax.grade` | `comment`, `string`, `text` | Parts to grade in `grade.check` |
 
 In a JSON file, the grade is for quotes, not for names. Add `**/*.json` to
-`readability.include` to grade them.
+`grade.check` to grade them.
 
 ### Parsers
 
@@ -261,7 +324,7 @@ It skips the item when `not` is found too. If none is found, it uses `rules.synt
 
 ### Text patterns
 
-In `[rules.text]`, a regex finds the words, and the text to grade. They apply to
+In `[rules.words]`, a regex finds the words, and the text to grade. They apply to
 the text of each file. The `markdown` parser finds code in `.md` files.
 
 | Key | Use |
@@ -269,3 +332,97 @@ the text of each file. The `markdown` parser finds code in `.md` files.
 | `hide` | Text to drop first |
 | `markup` | Text to drop from each line; text in `()` is kept |
 | `word` | One word; a match that starts with `\` is skipped |
+
+## Names
+
+To lint the name of each file and folder, add a `[path]` table:
+
+```toml
+[path]
+check = ["**"]
+skip = ["target/**", "LICENSE"]
+presets = ["rust", "markdown"]
+files = "kebab"
+folders = "kebab"
+
+[path.in."src/hooks"]
+ends = { ts = { case = "camel", prefix = ["use"] } }
+```
+
+With it, each name is checked.
+
+- `files` and `folders` set the case of each name.
+- `ends` sets the case for a file end, as `rs` or `d.ts`. An end is used first, then
+  `files`.
+- `in` sets keys for one folder and all below it.
+- `skip` lists globs of names to skip. In `in`, it is for that folder.
+- `forbid` lists file ends to fail.
+- `presets` picks a set of keys for a language. The keys you set are used first.
+
+A case is a key of `[rules.path.cases]`, as `snake`, `kebab`, `camel` or
+`pascal`. To add a case, add a key, with no code. In a list of cases, any one
+can pass.
+
+A rule can be a table too. `prefix` and `suffix` add a word at one end, so
+`{ case = "pascal", prefix = ["i"] }` wants `IReader.cs`. `first`, `last`
+and `each` list the kinds a word can be: `noun`, `verb`, `adjective` or
+`plural`. This wants `UserCard.java`, but not `Users.java`:
+
+```toml
+[path.in."src/main/java"]
+ends = { java = { case = "pascal", last = ["noun", "verb"] } }
+```
+
+A word can be more than one kind, as `test` is a noun and a verb. Each kind
+of the word must be on the list. The kinds come from the 12dicts list. So
+`parsed` and `parsing` are each a verb. A word off the list, or a number, has
+no kind. It can pass any list.
+
+To set the kind of one word, add it here. This kind is used first:
+
+```toml
+[rules.path.kinds_of]
+error = ["noun"]
+```
+
+A list can name a set of words too. The sets are in
+`[rules.path.word_sets]`, as `predicate` (`is`, `has`, `can`) or `container`
+(`list`, `map`). A word in the set passes, of any kind. This
+wants `is_empty.rs`, but not `empty.rs`:
+
+```toml
+[path]
+ends = { rs = { case = "snake", first = ["predicate"] } }
+```
+
+To add a set, add a key. This wants `Runnable.java`, but not `Table.java`:
+
+```toml
+[rules.path.word_sets]
+able = ["runnable", "parsable", "comparable"]
+
+[path.in."src/main/java/api"]
+ends = { java = { case = "pascal", last = ["able"] } }
+```
+
+`path.word_kinds` lists the kinds that each word in a name can be. All kinds
+are on at the start. To ban a kind, cut it from the list:
+
+```toml
+[path]
+word_kinds = ["adjective", "noun", "verb"]
+```
+
+A tool picks a name that starts with a dot, so it is skipped. To check it,
+set `skip = []` in `[rules.path]`.
+
+Each word in the name of a file must be on the `words.allowed` list. The
+same is true for a folder.
+
+A name fails if it can break a checkout:
+
+- `aux.c`, as Windows can not use it
+- `Foo.md` and `foo.md` in one folder
+- chars like `:` or `?`, and names or paths that are too long
+
+To skip one of the checks, cut it from the `path.portable` list.

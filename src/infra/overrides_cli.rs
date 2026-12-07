@@ -1,6 +1,6 @@
 use clap::Args;
 
-use crate::models::{Num, Overrides};
+use crate::model::{Num, OverrideSet};
 
 #[derive(Debug, Args)]
 pub(crate) struct OverridesCli {
@@ -13,7 +13,7 @@ pub(crate) struct OverridesCli {
     #[arg(
         long,
         value_name = "COUNT",
-        help = "Formulas over the grade that make a hit"
+        help = "FormulaConfig over the grade that make a hit"
     )]
     formulas_over_grade: Option<usize>,
     #[arg(
@@ -31,8 +31,8 @@ pub(crate) struct OverridesCli {
 }
 
 impl OverridesCli {
-    pub(crate) const fn into_overrides(self) -> Overrides {
-        Overrides {
+    pub(crate) const fn into_overrides(self) -> OverrideSet {
+        OverrideSet {
             cut_quotes_longer_than: self.cut_quotes_longer_than,
             formulas_over_grade: self.formulas_over_grade,
             max_grade: self.max_grade,

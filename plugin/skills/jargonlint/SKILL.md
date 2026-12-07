@@ -17,40 +17,47 @@ Do each step in order. If the user names paths, pass them to each run.
    for you. If it fails, ask the user to run `cargo install jargonlint`,
    and end the run.
 2. If the repo has no `jargonlint.toml`, run `jargonlint init`. Its list is
-   the common words in the files. It sets the grade to run on Markdown. Say to the user that it wrote the file.
+   the common words in the files. It sets the grade to run on Markdown. For the code it finds, it sets
+   `path.presets` and `name.check`. Say to the user that it wrote the file.
 3. See which files the lint checks. Run `jargonlint --list-files` and
    `git ls-files`. Find the text files that only `git` lists.
    Group them by type, as in `*.sh` or `*.yml`.
    Run `jargonlint -f words PATHS` on each group to count its new words.
    Give the user a table with a row for each group. Show its count of files
-   and of new words. Ask which globs to put in `files.include`. Ask the same of
-   `readability.include` for files of plain text, as in `*.txt`.
-4. Run `jargonlint -f words`. Each line is the count, the word, `name` or
+   and of new words. Ask which globs to put in `text.check`, and which code to put in
+   `name.check`. Ask the same of `grade.check` for files of plain text, as
+   in `*.txt`.
+4. If `init` set `path.presets`, run `jargonlint -f unix` and count the
+   hits that end in `(path)`. Give the user a table. Each row is a preset,
+   with its count of files and of hits. Ask which presets to keep.
+   Ask if they want `markdown` too, as it is not set at the start. Put the
+   name words in the list of step 5.
+5. Run `jargonlint -f words`. Each line is the count, the word, `name` or
    `text`, and its first use. A `name` word can go on the list. List those
    for the user and ask which to put in `words.allowed`. Each other hit is
-   text to rewrite in step 7.
-5. Run `jargonlint prune --dry-run --uses -f words --max-count 3 --only-text`.
+   text to rewrite in step 8.
+6. Run `jargonlint prune --dry-run --uses -f words --max-count 3 --only-text`.
    It lists the rare words in text only. Each has its count and first use.
    Give the user a table of those words. Put a common word to use in place
    of each one. Ask which words to cut. Pass each one with `--word`, and run
    it once more with no `--dry-run`.
-6. Run `jargonlint -f unix`. The words you cut are now hits.
-7. Fix each hit. First see if you can cut it, as in "Cut first".
+7. Run `jargonlint -f unix`. The words you cut are now hits.
+8. Fix each hit. First see if you can cut it, as in "Cut first".
    Then use the plain English rules. Check new text
    with `--stdin --stdin-filename PATH` before you put it in the file.
    Do not drop any point from the old text. If no word on the list can do,
    ask the user to add it.
-8. Check if the text can pass a lower grade. Take `readability.max_grade` from
+9. Check if the text can pass a lower grade. Take `grade.max` from
    `jargonlint.toml`, and run `jargonlint -f unix --max-grade N` with `N`
    one below it. Show the user the count of grade hits and a few of them.
    Ask if you can set the grade to `N`. If yes, set
-   `readability.max_grade` to `N`, and ask the same for one grade lower.
-   End at the first no. The new grade hits are text to fix in step 9.
-9. Run `jargonlint` once more, and fix hits while it exits 1. At the end,
+   `grade.max` to `N`, and ask the same for one grade lower.
+   End at the first no. The new grade hits are text to fix in step 10.
+10. Run `jargonlint` once more, and fix hits while it exits 1. At the end,
    list for the user:
    - the words you cut with `--word`
    - the words you put on the list
-   - the globs you put in `files.include` or `readability.include`
+   - the globs you put in `text.check`, `name.check` or `grade.check`
    - the grade at the start and at the end
    - the count of lines you changed
    - each hit left, and the reason for it
@@ -58,7 +65,7 @@ Do each step in order. If the user names paths, pass them to each run.
 ## Run it
 
 ```sh
-jargonlint                     # the files in include
+jargonlint                     # the files in each check list
 jargonlint docs/ src/main.rs   # only the paths you name
 jargonlint -f unix             # one hit per line
 jargonlint -f words            # one line per word, most used first
@@ -77,19 +84,25 @@ error.
 With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
 
 - `unknown word "foo" (name)`: the word is not in the `words.allowed` list.
-  It ends in `(name)` for a name in code, or `(text)` for text.
+  It ends in `(name)` for a name in code, or `(text)` for text. It ends in
+  `(path)` for a file or folder name.
 - `symbol 'x' not allowed`: the char is not ASCII or in
   `symbols.allowed`.
 - `grade 9.2 (3/5 formulas over 7): "..."`: the sentence at this place is
   too hard to read.
 - `too big (9120/8500 bytes)`: the file has more bytes than
-  `readability.max_file_bytes`.
+  `grade.max_file_bytes`.
 - `too long (31/25 words): "..."`: the sentence has more words than
-  `readability.max_words`.
+  `grade.max_words`.
 - `too many negative words (3/1): "..."`: the count of the words below is
-  over `readability.max_negative_words`. They are `not`, `no`, `never`,
+  over `grade.max_negative_words`. They are `not`, `no`, `never`,
   `none`, `nothing`, `nobody`, `nowhere`, `neither`, `nor` and `cannot`.
   Words that end in `n't` count too.
+- `name is not kebab (rename to "a-b")`: a file or folder name does not fit
+  its case in `[path]`. Rename it to the name given.
+- `word "table" can be noun, which is not allowed here`: a word in the name
+  can be a kind of word that the rule or `path.word_kinds` leaves out. Pick
+  a word of a kind the rule wants.
 
 The lint checks words in code too. It checks the front matter too. Only the
 grade skips code.
@@ -105,7 +118,7 @@ Fix the text, not the config.
 
 Add a word to `words.allowed` if no other word can do. This is most apt for
 a name.
-Name each word you put in to the user. Do not add paths to `files.exclude`, or
+Name each word you put in to the user. Do not add paths to `skip.paths`, or
 set a new grade, to hide a hit. Only the user can make that call.
 
 ## Cut first
@@ -186,7 +199,13 @@ each use. Each use ends in `(text)` or `(name)`. It keeps the config as it is.
 `-f` sets the format of the uses. Check the list with the user, then run it
 with no `--dry-run`.
 
-To lint a folder named `init` or `prune`, pass `./init` or `./prune`.
+To cut comments, add a `[[comments.strip]]` target. Give it `check` globs.
+Add `form`, `kind` or `place` lists to pick some comments. Then `jargonlint` lists
+each comment to cut as a hit. Run `jargonlint strip --dry-run` first, then
+`jargonlint strip`.
+
+To lint a folder named `init`, `prune` or `strip`, pass `./init`, `./prune`
+or `./strip`.
 
 ## Config
 
@@ -198,15 +217,19 @@ In `jargonlint.toml`, you are most apt to need:
 | `words.skip_longer_than` | Skip words longer than this |
 | `words.skip_shorter_than` | Shorter words are skipped |
 | `symbols.allowed` | Chars to let pass |
-| `files.include`, `files.exclude` | Globs of the files to lint |
-| `files.skip_smaller_than_bytes`, `files.skip_larger_than_bytes` | The size range of files to lint |
-| `readability.include` | Globs of the files to grade |
-| `readability.max_grade` | The top grade a sentence can have |
-| `readability.max_file_bytes` | The most bytes a file in `readability.include` can have; 15,000 by default |
-| `readability.max_words` | The most words in a sentence |
-| `readability.max_negative_words` | The most `no` words in a sentence |
+| `skip.paths` | Globs of the files to skip |
+| `skip.smaller_than_bytes`, `skip.larger_than_bytes` | The size range of files to lint |
+| `text.check`, `text.skip` | Globs of the files to check for text |
+| `name.check`, `name.skip` | Globs of the code to check for names |
+| `grade.check` | Globs of the files to grade |
+| `grade.max` | The top grade a sentence can have |
+| `grade.max_file_bytes` | The most bytes a file in `grade.check` can have; 15,000 by default |
+| `grade.max_words` | The most words in a sentence |
+| `grade.max_negative_words` | The most `no` words in a sentence |
 | `syntax.check` | Parts of code to check for words: `comment`, `name`, `string`, `text` |
 | `syntax.grade` | Parts of code to grade: `comment`, `string`, `text` by default |
+| `path.files`, `path.folders`, `path.ends`, `path.presets` | The case of file and folder names |
+| `path.word_kinds` | The kinds each word in a name can be, as `noun` or `plural`; all by default |
 
 A flag is used first, then the key, then the default. See `jargonlint --help`
 for each flag.

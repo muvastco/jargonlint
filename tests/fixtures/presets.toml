@@ -1,0 +1,182 @@
+[csharp]
+files = [
+    ["HTTPServer.cs", ""],
+    ["Form1.Designer.cs", ""],
+    ["Interfaces/IDisposable.cs", ""],
+    ["Interfaces/IPAddress.cs", "name is not pascal_acronyms"],
+    ["user_service.cs", "name is not pascal_acronyms"],
+]
+folders = [
+    ["Services", ""],
+    ["user-services", "name is not pascal_acronyms"],
+]
+
+[go]
+files = [
+    ["user_store.go", ""],
+    ["user_store_test.go", ""],
+    ["UserStore.go", "name is not snake"],
+]
+folders = [
+    ["server", ""],
+    ["reader", ""],
+    ["handlers", "word \"handlers\" can be plural"],
+    ["docs", ""],
+    ["tools", ""],
+    ["http-server", "name is not flat"],
+    ["cmd/my-tool", ""],
+]
+
+[java]
+files = [
+    ["src/main/java/com/UserService.java", ""],
+    ["package-info.java", ""],
+    ["user_service.java", "name is not pascal_acronyms"],
+]
+folders = [
+    ["src/main/java/com", ""],
+    ["src/main/java/userService", "name is not flat"],
+]
+
+[markdown]
+files = [
+    ["README.md", ""],
+    ["CODE_OF_CONDUCT.md", ""],
+    ["docs/0001-use-rust.md", ""],
+    ["docs/README.md", "name is not kebab"],
+    ["notes.md", "name is not screaming_snake"],
+]
+folders = []
+
+[python]
+files = [
+    ["__init__.py", ""],
+    ["_internal.py", ""],
+    ["test_user.py", ""],
+    ["userModel.py", "name is not snake"],
+]
+folders = [
+    ["my_package", ""],
+    ["my-package", "name is not snake"],
+]
+
+[rust]
+files = [
+    ["src/name_rule_set.rs", ""],
+    ["build.rs", ""],
+    ["tests/name_rules.rs", ""],
+    ["src/NameRules.rs", "name is not snake"],
+    ["src/name_rules.rs", "word \"rules\" can be plural"],
+    ["src/tests.rs", ""],
+]
+folders = [
+    ["my-crate", ""],
+    ["src/my_module", ""],
+    ["src/my-module", "name is not snake"],
+    ["src/services", "word \"services\" can be plural"],
+    ["src/tests", ""],
+]
+
+[shell]
+files = [
+    ["build-docs.sh", ""],
+    ["deploy.bash", ""],
+    ["happy-path.sh", ""],
+    ["build_docs.sh", "name is not kebab"],
+]
+folders = []
+
+[typescript]
+files = [
+    ["user-store.ts", ""],
+    ["userStore.ts", ""],
+    ["user-store.test.ts", ""],
+    ["types.d.ts", ""],
+    ["UserCard.tsx", ""],
+    ["UserCard.stories.tsx", ""],
+    ["index.tsx", ""],
+    ["src/hooks/useUser.ts", ""],
+    ["src/hooks/user.ts", "name is not camel"],
+    ["user_card.tsx", "name is not pascal"],
+]
+folders = [
+    ["__tests__", ""],
+    ["user-card", ""],
+]
+
+[dart]
+files = [
+    ["user_card.dart", ""],
+    ["UserCard.dart", "name is not snake"],
+]
+folders = [
+    ["models", ""],
+    ["my-models", "name is not snake"],
+]
+
+[elixir]
+files = [
+    ["user_store.ex", ""],
+    ["user_store_test.exs", ""],
+    ["UserStore.ex", "name is not snake"],
+]
+folders = []
+
+[kotlin]
+files = [
+    ["UserStore.kt", ""],
+    ["Platform.android.kt", ""],
+    ["user_store.kt", "name is not pascal_acronyms"],
+]
+folders = [
+    ["src/main/kotlin/com", ""],
+    ["src/main/kotlin/myApp", "name is not flat"],
+]
+
+[php]
+files = [
+    ["src/UserController.php", ""],
+    ["resources/views/user-card.blade.php", ""],
+    ["src/user_controller.php", "name is not pascal_acronyms"],
+]
+folders = [
+    ["src/Http", ""],
+    ["src/http_kernel", "name is not pascal_acronyms"],
+]
+
+[ruby]
+files = [
+    ["user_store.rb", ""],
+    ["_form.html.erb", ""],
+    ["app/controllers/users_controller.rb", ""],
+    ["app/controllers/application_controller.rb", ""],
+    ["app/controllers/news_controller.rb", ""],
+    ["app/controllers/table_controller.rb", "word \"table\" can be noun"],
+    ["app/models/user.rb", ""],
+    ["app/models/users.rb", "word \"users\" can be plural"],
+    ["app/models/news.rb", ""],
+    ["app/models/series.rb", ""],
+    ["UserStore.rb", "name is not snake"],
+]
+folders = [
+    ["concerns", ""],
+    ["my-lib", "name is not snake"],
+]
+
+[swift]
+files = [
+    ["UserStore.swift", ""],
+    ["user_store.swift", "name is not pascal_acronyms"],
+]
+folders = [
+    ["Sources", ""],
+    ["my-lib", "name is not pascal_acronyms"],
+]
+
+[terraform]
+files = [
+    ["main.tf", ""],
+    ["prod.tfvars", ""],
+    ["my-module.tf", "name is not snake"],
+]
+folders = []

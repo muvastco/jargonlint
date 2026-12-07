@@ -1,48 +1,64 @@
 use serde::Deserialize;
 
-use crate::models::{FileRules, Str};
+use crate::model::{FileRuleSet, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct FileRulesSchema {
     allowed: Box<str>,
     byte_order_mark: char,
+    check: Box<str>,
     config: Box<str>,
-    files: Box<str>,
-    include: Box<str>,
-    init_files: Vec<Box<str>>,
-    init_readability: Vec<Box<str>>,
+    end_glob: Box<str>,
+    every: Vec<Box<str>>,
+    git: Box<str>,
+    grade: Box<str>,
+    init_grade: Vec<Box<str>>,
+    init_presets_skip: Vec<Box<str>>,
+    init_skip: Vec<Box<str>>,
     init_symbols: Vec<Box<str>>,
+    init_text: Vec<Box<str>>,
+    name: Box<str>,
     negate: char,
+    path: Box<str>,
     paths: Vec<Box<str>>,
-    readability: Box<str>,
+    presets: Box<str>,
     root: Box<str>,
     skip: Box<str>,
     stdin: Box<str>,
     stdout: Box<str>,
     symbols: Box<str>,
+    text: Box<str>,
     words: Box<str>,
 }
 
 impl FileRulesSchema {
-    pub(crate) fn into_file_rules(self) -> FileRules {
-        FileRules {
+    pub(crate) fn into_file_rules(self) -> FileRuleSet {
+        FileRuleSet {
             allowed: Str::from(self.allowed),
             byte_order_mark: self.byte_order_mark,
+            check: Str::from(self.check),
             config: Str::from(self.config),
-            files: Str::from(self.files),
-            include: Str::from(self.include),
-            init_files: self.init_files.into_iter().map(Str::from).collect(),
-            init_readability: self.init_readability.into_iter().map(Str::from).collect(),
+            end_glob: Str::from(self.end_glob),
+            every: self.every.into_iter().map(Str::from).collect(),
+            git: Str::from(self.git),
+            grade: Str::from(self.grade),
+            init_grade: self.init_grade.into_iter().map(Str::from).collect(),
+            init_presets_skip: self.init_presets_skip.into_iter().map(Str::from).collect(),
+            init_skip: self.init_skip.into_iter().map(Str::from).collect(),
             init_symbols: self.init_symbols.into_iter().map(Str::from).collect(),
+            init_text: self.init_text.into_iter().map(Str::from).collect(),
+            name: Str::from(self.name),
             negate: self.negate,
+            path: Str::from(self.path),
             paths: self.paths.into_iter().map(Str::from).collect(),
-            readability: Str::from(self.readability),
+            presets: Str::from(self.presets),
             root: Str::from(self.root),
             skip: Str::from(self.skip),
             stdin: Str::from(self.stdin),
             stdout: Str::from(self.stdout),
             symbols: Str::from(self.symbols),
+            text: Str::from(self.text),
             words: Str::from(self.words),
         }
     }

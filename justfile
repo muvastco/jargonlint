@@ -5,23 +5,17 @@ default:
     @just --list
 
 # Each lint on the whole tree
-lint: uncomment ls-lint inline-tests types infra layers shellcheck exemptions literals architecture plugin-version
+lint: comments inline-tests types infra layers shellcheck exemptions literals architecture plugin-version
 
-# Fail on comments in code files
-[positional-arguments]
-uncomment *args:
-    ./.github/workflows/lint/uncomment.sh "$@"
-
-# Check tracked file names with .github/workflows/lint/ls-lint.yml
-[positional-arguments]
-ls-lint *args:
-    ./.github/workflows/lint/ls-lint.sh "$@"
+# Fail on comments in code files; `jargonlint strip` cuts them
+comments:
+    cargo run -q --locked --release -- strip --dry-run
 
 # Fail on tests outside tests/
 inline-tests:
     ./.github/workflows/lint/inline-tests.sh
 
-# Enums only in src/models/enums, src/models/errors or src/models/responses, one per file
+# Enums only in src/model/enums, src/model/error or src/model/response, one per file
 types:
     ./.github/workflows/lint/types.sh
 
@@ -33,7 +27,7 @@ commits range="HEAD":
 infra:
     ./.github/workflows/lint/infra.sh
 
-# Domain and infra use only models; repos, services and controllers only the layers below them
+# Domain and infra use only model; repo, service and controller only the layers below them
 layers:
     ./.github/workflows/lint/layers.sh
 
@@ -57,13 +51,34 @@ plugin-validate:
 literals:
     cargo test --test literals
 
-# One type per src file, named for it, with its impls; no impls in src/models
+# Heap blocks of a second lint pass over each source must match tests/fixtures/allocations.toml
+allocations:
+    cargo test --test allocations
+
+# One type per src file, named for it, with its impls; no impls in src/model
 architecture:
     cargo test --test architecture
 
-# Property tests with many cases
-fuzz cases="20000":
-    PROPTEST_CASES={{cases}} cargo test --locked --profile ci --test properties
+# Property tests with many cases, split into one part per CPU
+fuzz cases="20000" jobs=`nproc` filter="":
+    ./.github/workflows/lint/fuzz.sh {{cases}} {{jobs}} {{filter}}
+
+# Time each bench and save it as the named baseline in target/criterion
+bench name="main" filter="":
+    cargo bench --bench lint -- --save-baseline {{name}} {{filter}}
+
+# Time each bench and compare it with the named baseline
+bench-diff name="main" filter="":
+    cargo bench --bench lint -- --baseline {{name}} {{filter}}
+
+# Sample each bench for some seconds and write a flamegraph.svg beside its report
+bench-profile seconds="10" filter="":
+    cargo bench --bench lint -- --profile-time {{seconds}} {{filter}}
+
+# Sample many fresh runs of the lint on the paths, then write target/profile/flamegraph.svg and tables.txt
+profile runs="200" *paths=".":
+    cargo build --release --example profile
+    JARGONLINT_PROFILE_RUNS={{runs}} ./target/release/examples/profile {{paths}}
 
 # Write the spec snapshot of each fixture to tests/fixtures/spec
 spec:
@@ -73,9 +88,9 @@ spec:
 spec-sources language:
     tests/fixtures/spec/tools/{{language}}.sh
 
-# Write the token snapshots and the file types table again
+# Write the token snapshots, the file types table and the heap block counts again
 bless:
-    JARGONLINT_BLESS=1 cargo test --test tokens --test readme
+    JARGONLINT_BLESS=1 cargo test --test tokens --test readme --test allocations
 
 # Write the snapshots of one parser: its tokens input from its first syntax fixture, then each snapshot
 parser name:

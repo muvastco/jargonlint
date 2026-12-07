@@ -1,0 +1,6 @@
+[[comments.strip]]
+check = ["*.rs"]
+kind = ["doc"]
+
+[[comments.strip]]
+check = ["**"]

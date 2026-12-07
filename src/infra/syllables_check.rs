@@ -1,7 +1,7 @@
 use garde::Validate;
 
 use crate::infra::length_check::LengthCheck;
-use crate::models::SyllableRules;
+use crate::model::SyllableRuleSet;
 
 #[derive(Debug, Validate)]
 pub(crate) struct SyllablesCheck {
@@ -12,7 +12,7 @@ pub(crate) struct SyllablesCheck {
 }
 
 impl SyllablesCheck {
-    pub(crate) const fn new(syllable_rules: &SyllableRules) -> Self {
+    pub(crate) const fn new(syllable_rules: &SyllableRuleSet) -> Self {
         Self {
             min_per_word: syllable_rules.min_per_word,
             vowels: LengthCheck::new(syllable_rules.vowels.len()),

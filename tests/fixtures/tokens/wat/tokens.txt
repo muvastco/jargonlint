@@ -1,4 +1,4 @@
-Comment	(; zork block\n   comment (; nested ;) ;)
+BlockComment	(; zork block\n   comment (; nested ;) ;)
 Keyword	module
 Comment	;; zork line comment
 Keyword	import

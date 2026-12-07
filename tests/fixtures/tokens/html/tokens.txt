@@ -1,4 +1,4 @@
-Comment	<!-- zork comment -->
+BlockComment	<!-- zork comment -->
 Identifier	class
 Quoted	=\"zork_class\"
 Identifier	id

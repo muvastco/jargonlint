@@ -1,7 +1,9 @@
 use core::fmt::Write as _;
-use std::fs;
+use std::ffi::OsStr;
+use std::fs::{self, Permissions};
 use std::io::Write as _;
-use std::os::unix::fs::symlink;
+use std::os::unix::ffi::OsStrExt as _;
+use std::os::unix::fs::{PermissionsExt as _, symlink};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
@@ -10,15 +12,21 @@ use jargonlint::{Str, StrBuf};
 
 const ADDED: &str = "[words]\nallowed = [\"word\"]\n[rules.syntax.files]\ndemo = \"demo\"\n[rules.syntax.parsers.demo]\ntokens = { Code = \"none\", Comment = \"comment\", Name = \"name\" }\nidentifier = \"Name\"\nkeyword = \"Code\"\nkeywords = [\"hidden\"]\nregions = [{ open = '#[^\\n]*', token = \"Comment\" }]\n";
 const BAD_REGEX: &str = "[rules.syntax.parsers.rust]\nword = '('\n";
+const BAD_SNIFF: &str = "[rules.syntax.sniff]\nrs = [['(', \"rust\"]]\n";
 const BAD_TOKEN: &str = "[rules.syntax.parsers.rust]\nidentifier = \"Nope\"\n";
-const CONFIG: &str = "[words]\nallowed = [\"word\"]\n[files]\ninclude = [\"**/*.md\"]\n";
+const BIG_SNIFF: &str = "[rules.syntax.sniff]\nrs = [['\\w{500}{500}', \"rust\"]]\n";
+const COMMENTS: &str = "[words]\nallowed = [\"main\"]\n[[comments.strip]]\ncheck = [\"**/*.rs\"]\n";
+const CONFIG: &str = "[words]\nallowed = [\"word\"]\n[text]\ncheck = [\"**/*.md\"]\n";
+const EMPTY_PLACE: &str = "[[comments.strip]]\ncheck = [\"**/*.rs\"]\nplace = []\n";
 const KIND: &str =
     "[words]\nallowed = [\"word\"]\n[rules.syntax.parsers.rust.tokens]\nKeyword = \"name\"\n";
-const LONG: &str = "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"allowed\", \"used\", \"unknown\"]\n";
+const LONG: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"allowed\", \"used\", \"unknown\"]\n";
 const MISSING: &str = "[rules.syntax.files]\nrs = \"nope\"\n";
+const NAMES: &str = "[words]\nallowed = [\"card\", \"docs\", \"home\", \"types\", \"user\", \"word\"]\n[text]\ncheck = [\"**/*.md\"]\n[path]\ncheck = [\"**\"]\nfiles = \"kebab\"\nfolders = \"kebab\"\nskip = [\"jargonlint.toml\", \"Makefile\"]\n[path.in.src]\nforbid = [\"js\"]\n[path.in.\"src/types\"]\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] } }\n";
 const NO_DEFAULT: &str = "[rules.syntax]\ndefault = \"md2\"\n";
-const RARE: &str = "# keep\n[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"rare\", \"unused\"]\n";
-const SYLLABLES: &str = "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"syllable\", \"unused\", \"used\"]\n";
+const RARE: &str =
+    "# keep\n[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"rare\", \"unused\"]\n";
+const SYLLABLES: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"syllable\", \"unused\", \"used\"]\n";
 
 fn empty(case: &str) -> Result<PathBuf> {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(case);
@@ -49,6 +57,15 @@ fn init(dir: &Path) -> Result<Output> {
 
 fn lint_folder(dir: &Path) -> Result<Output> {
     run(dir, &[dir.to_str().or_fail()?], &[])
+}
+
+fn named(dir: &Path) -> Result<Str> {
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .args(["-f", "unix"])
+        .current_dir(dir)
+        .output()
+        .or_fail()?;
+    Str::from_utf8(output.stdout).or_fail()
 }
 
 fn prune(dir: &Path, args: &[&str]) -> Result<Output> {
@@ -132,7 +149,7 @@ fn exclude_applies_to_absolute_paths() -> Result<()> {
         .join("skip");
     let mut config = StrBuf::new();
     config.push_str(CONFIG);
-    config.push_str("exclude = [\"");
+    config.push_str("[skip]\npaths = [\"");
     config.push_str(skip.strip_prefix(root).or_fail()?.to_str().or_fail()?);
     config.push_str("/**\"]\n");
     let dir = folder("exclude", config.as_str())?;
@@ -160,7 +177,7 @@ fn skip_gitignored_true_skips_files_and_folders() -> Result<()> {
 fn skip_gitignored_false_lints_each_path() -> Result<()> {
     let mut config = StrBuf::new();
     config.push_str(CONFIG);
-    config.push_str("skip_gitignored = false\n");
+    config.push_str("[skip]\ngitignored = false\n");
     let stdout = skipped_tree("no-gitignore", config.as_str())?;
     verify_that!(
         stdout.as_ref(),
@@ -174,10 +191,41 @@ fn skip_gitignored_false_lints_each_path() -> Result<()> {
 }
 
 #[gtest]
+fn threads_one_finds_what_many_threads_find() -> Result<()> {
+    let mut one = StrBuf::new();
+    one.push_str("threads = 1\n");
+    one.push_str(CONFIG);
+    let mut many = StrBuf::new();
+    many.push_str("threads = 64\n");
+    many.push_str(CONFIG);
+    let lines = |stdout: Str| -> Vec<Str> {
+        stdout
+            .lines()
+            .map(|line| Str::from(line.rsplit_once('/').map_or(line, |(_dir, name)| name)))
+            .collect()
+    };
+    verify_that!(
+        lines(skipped_tree("threads-one", one.as_str())?),
+        eq(&lines(skipped_tree("threads-many", many.as_str())?))
+    )
+}
+
+#[gtest]
+fn threads_zero_fails() -> Result<()> {
+    let dir = folder("threads-zero", "threads = 0\n")?;
+    let output = run(&dir, &[dir.to_str().or_fail()?], &[])?;
+    verify_that!(output.status.code(), some(eq(2_i32)))?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        contains_substring("threads")
+    )
+}
+
+#[gtest]
 fn skip_bytes_skip_short_and_long_files() -> Result<()> {
     let mut config = StrBuf::new();
     config.push_str(CONFIG);
-    config.push_str("skip_smaller_than_bytes = 4\nskip_larger_than_bytes = 10\n");
+    config.push_str("[skip]\nsmaller_than_bytes = 4\nlarger_than_bytes = 10\n");
     let dir = folder("skip-bytes", config.as_str())?;
     fs::write(dir.join("short.md"), "\u{e9}\n").or_fail()?;
     fs::write(dir.join("mid.md"), "unknown\n").or_fail()?;
@@ -189,6 +237,27 @@ fn skip_bytes_skip_short_and_long_files() -> Result<()> {
             contains_substring("/mid.md"),
             not(contains_substring("short.md")),
             not(contains_substring("long.md"))
+        )
+    )
+}
+
+#[gtest]
+fn name_and_text_checks_pick_their_files() -> Result<()> {
+    let dir = folder(
+        "picks",
+        "[words]\nallowed = []\n[text]\ncheck = [\"**/*.md\"]\n[name]\ncheck = [\"**/*.rs\"]\n",
+    )?;
+    fs::write(dir.join("a.rs"), "fn rare(){} // gone\n").or_fail()?;
+    fs::write(dir.join("b.md"), "unknown\n").or_fail()?;
+    fs::write(dir.join("c.txt"), "skipped\n").or_fail()?;
+    let stdout = Str::from_utf8(lint_folder(&dir)?.stdout).or_fail()?;
+    verify_that!(
+        stdout.as_ref(),
+        all!(
+            contains_substring("rare"),
+            contains_substring("unknown"),
+            not(contains_substring("gone")),
+            not(contains_substring("skipped"))
         )
     )
 }
@@ -300,7 +369,7 @@ fn formulas_over_grade_flag_out_of_range_exits_two() -> Result<()> {
         stderr.as_ref(),
         all!(
             contains_substring("settings have invalid values"),
-            contains_substring("readability.formulas_over_grade")
+            contains_substring("grade.formulas_over")
         )
     )
 }
@@ -328,6 +397,126 @@ fn unreadable_file_still_reports_the_rest() -> Result<()> {
 }
 
 #[gtest]
+fn strip_lists_then_cuts_comments() -> Result<()> {
+    let dir = folder("strip", COMMENTS)?;
+    let file = dir.join("a.rs");
+    fs::write(&file, "// gone\nfn main() {} // gone\n").or_fail()?;
+    let jargonlint = |args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+            .args(args)
+            .current_dir(&dir)
+            .output()
+            .or_fail()
+    };
+    let output = jargonlint(&["-f", "unix", "a.rs"])?;
+    verify_that!(output.status.code(), some(eq(1_i32)))?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        contains_substring("plain comment to strip (line, after code)")
+    )?;
+    verify_that!(
+        jargonlint(&["strip", "--dry-run"])?.status.code(),
+        some(eq(1_i32))
+    )?;
+    verify_that!(
+        fs::read(&file).or_fail()?,
+        eq(b"// gone\nfn main() {} // gone\n")
+    )?;
+    verify_that!(jargonlint(&["strip"])?.status.code(), some(eq(0_i32)))?;
+    verify_that!(fs::read(&file).or_fail()?, eq(b"fn main() {}\n"))?;
+    verify_that!(
+        jargonlint(&["strip", "--dry-run"])?.status.code(),
+        some(eq(0_i32))
+    )?;
+    verify_that!(jargonlint(&["a.rs"])?.status.code(), some(eq(0_i32)))
+}
+
+#[gtest]
+fn strip_skips_bad_files_and_fails() -> Result<()> {
+    let dir = folder("strip-bad", COMMENTS)?;
+    let (raw, good) = (dir.join("a.rs"), dir.join("b.rs"));
+    let locked = dir.join("c.rs");
+    fs::write(&locked, "// kept\n").or_fail()?;
+    fs::set_permissions(&locked, Permissions::from_mode(u32::MIN)).or_fail()?;
+    fs::write(&raw, b"// \xff\n").or_fail()?;
+    fs::write(&good, "// gone\nfn main() {}\n").or_fail()?;
+    fs::set_permissions(&good, Permissions::from_mode(0o640)).or_fail()?;
+    let encoded = dir.join("d.rs");
+    let utf16: Vec<u8> = "\u{feff}// kept\n"
+        .encode_utf16()
+        .flat_map(u16::to_le_bytes)
+        .collect();
+    fs::write(&encoded, &utf16).or_fail()?;
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .arg("strip")
+        .current_dir(&dir)
+        .output()
+        .or_fail()?;
+    verify_that!(output.status.code(), some(eq(2_i32)))?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        all![
+            contains_substring("c.rs"),
+            contains_substring("d.rs is UTF-16"),
+            not(contains_substring("a.rs"))
+        ]
+    )?;
+    verify_that!(fs::read(&raw).or_fail()?, eq(b"// \xff\n"))?;
+    verify_that!(fs::read(&encoded).or_fail()?, eq(&utf16))?;
+    verify_that!(
+        fs::metadata(&good).or_fail()?.permissions().mode() & 0o777,
+        eq(0o640)
+    )?;
+    verify_that!(fs::read(&good).or_fail()?, eq(b"fn main() {}\n"))
+}
+
+#[gtest]
+fn strip_kept_file_exits_one() -> Result<()> {
+    let case = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/strip/code-change-kept");
+    let dir = folder(
+        "strip-kept",
+        &Str::from_utf8(fs::read(case.join("config.toml")).or_fail()?).or_fail()?,
+    )?;
+    let mut copied = Vec::with_capacity(usize::MIN);
+    for entry in fs::read_dir(&case).or_fail()? {
+        let from = entry.or_fail()?.path();
+        if from.file_stem().is_some_and(|stem| stem == "input") {
+            let (to, text) = (
+                dir.join(from.file_name().or_fail()?),
+                fs::read(&from).or_fail()?,
+            );
+            fs::write(&to, &text).or_fail()?;
+            copied.push((to, text));
+        }
+    }
+    verify_that!(copied, len(eq(1)))?;
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .arg("strip")
+        .current_dir(&dir)
+        .output()
+        .or_fail()?;
+    verify_that!(output.status.code(), some(eq(1_i32)))?;
+    for (file, text) in &copied {
+        verify_that!(fs::read(file).or_fail()?, eq(text))?;
+    }
+    let (file, text) = copied.first().or_fail()?;
+    let mut child = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .args(["strip", "--dry-run", "--stdin", "--stdin-filename"])
+        .arg(file.file_name().or_fail()?)
+        .current_dir(&dir)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .or_fail()?;
+    child.stdin.take().or_fail()?.write_all(text).or_fail()?;
+    verify_that!(
+        child.wait_with_output().or_fail()?.status.code(),
+        some(eq(1_i32))
+    )
+}
+
+#[gtest]
 fn prune_lists_fewest_first_and_drops_unused_words() -> Result<()> {
     let dir = folder("prune", RARE)?;
     fs::write(dir.join("a.md"), "used USED rare\n").or_fail()?;
@@ -341,7 +530,7 @@ fn prune_lists_fewest_first_and_drops_unused_words() -> Result<()> {
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq("# keep\n[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"rare\"]\n")
+        eq("# keep\n[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"rare\"]\n")
     )
 }
 
@@ -357,7 +546,7 @@ fn prune_max_count_drops_rare_words() -> Result<()> {
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq("# keep\n[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"Used\"]\n")
+        eq("# keep\n[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"Used\"]\n")
     )
 }
 
@@ -373,7 +562,7 @@ fn prune_longer_than_drops_long_words() -> Result<()> {
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq("[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"used\"]\n")
+        eq("[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"used\"]\n")
     )
 }
 
@@ -392,7 +581,7 @@ fn prune_longer_than_with_max_count_drops_matches_of_both() -> Result<()> {
             .or_fail()?
             .as_ref(),
         eq(
-            "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"allowed\", \"used\"]\n"
+            "[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"allowed\", \"used\"]\n"
         )
     )
 }
@@ -409,9 +598,7 @@ fn prune_more_syllables_than_drops_polysyllables() -> Result<()> {
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq(
-            "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"unused\", \"used\"]\n"
-        )
+        eq("[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"unused\", \"used\"]\n")
     )
 }
 
@@ -430,7 +617,7 @@ fn prune_more_syllables_than_with_max_count_drops_matches_of_both() -> Result<()
             .or_fail()?
             .as_ref(),
         eq(
-            "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"syllable\", \"used\"]\n"
+            "[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"syllable\", \"used\"]\n"
         )
     )
 }
@@ -476,7 +663,7 @@ fn prune_word_drops_only_that_word() -> Result<()> {
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq("# keep\n[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"unused\"]\n")
+        eq("# keep\n[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"unused\"]\n")
     )
 }
 
@@ -512,7 +699,7 @@ fn prune_only_in_drops_words_used_only_in_matches() -> Result<()> {
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq("# keep\n[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"unused\"]\n")
+        eq("# keep\n[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"unused\"]\n")
     )
 }
 
@@ -520,7 +707,7 @@ fn prune_only_in_drops_words_used_only_in_matches() -> Result<()> {
 fn prune_has_base_drops_words_with_an_allowed_base() -> Result<()> {
     let dir = folder(
         "prune-base",
-        "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"exit\", \"exits\", \"tests\"]\n",
+        "[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"exit\", \"exits\", \"tests\"]\n",
     )?;
     fs::write(dir.join("a.md"), "exit exits tests\n").or_fail()?;
     verify_that!(prune(&dir, &["--has-base"])?.status.code(), some(eq(0)))?;
@@ -528,7 +715,7 @@ fn prune_has_base_drops_words_with_an_allowed_base() -> Result<()> {
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq("[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"exit\", \"tests\"]\n")
+        eq("[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"exit\", \"tests\"]\n")
     )
 }
 
@@ -536,7 +723,7 @@ fn prune_has_base_drops_words_with_an_allowed_base() -> Result<()> {
 fn prune_uses_marks_names_and_text() -> Result<()> {
     let dir = folder(
         "prune-kind",
-        "[files]\ninclude = [\"**/*.rs\"]\n[words]\nallowed = [\"rare\", \"used\", \"word\"]\n",
+        "[text]\ncheck = [\"**/*.rs\"]\n[name]\ncheck = [\"**/*.rs\"]\n[words]\nallowed = [\"rare\", \"used\", \"word\"]\n",
     )?;
     fs::write(dir.join("a.rs"), "fn rare(){\"used\";} // word\n").or_fail()?;
     let output = prune(
@@ -558,7 +745,7 @@ fn prune_uses_marks_names_and_text() -> Result<()> {
 fn prune_only_text_keeps_words_used_as_names() -> Result<()> {
     let dir = folder(
         "prune-text",
-        "[files]\ninclude = [\"**/*.rs\"]\n[words]\nallowed = [\"rare\", \"used\"]\n",
+        "[text]\ncheck = [\"**/*.rs\"]\n[name]\ncheck = [\"**/*.rs\"]\n[words]\nallowed = [\"rare\", \"used\"]\n",
     )?;
     fs::write(dir.join("a.rs"), "fn rare(){\"used\";}\n").or_fail()?;
     verify_that!(prune(&dir, &["--only-text"])?.status.code(), some(eq(0)))?;
@@ -566,7 +753,9 @@ fn prune_only_text_keeps_words_used_as_names() -> Result<()> {
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq("[files]\ninclude = [\"**/*.rs\"]\n[words]\nallowed = [\"rare\"]\n")
+        eq(
+            "[text]\ncheck = [\"**/*.rs\"]\n[name]\ncheck = [\"**/*.rs\"]\n[words]\nallowed = [\"rare\"]\n"
+        )
     )
 }
 
@@ -574,14 +763,14 @@ fn prune_only_text_keeps_words_used_as_names() -> Result<()> {
 fn prune_skips_the_config_words_list() -> Result<()> {
     let dir = folder(
         "prune-self",
-        "[files]\ninclude = [\"**/*.toml\"]\n[words]\nallowed = [\"word\"]\n",
+        "[text]\ncheck = [\"**/*.toml\"]\n[words]\nallowed = [\"word\"]\n",
     )?;
     verify_that!(prune(&dir, &[])?.status.code(), some(eq(0)))?;
     verify_that!(
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq("[files]\ninclude = [\"**/*.toml\"]\n[words]\nallowed = []\n")
+        eq("[text]\ncheck = [\"**/*.toml\"]\n[words]\nallowed = []\n")
     )
 }
 
@@ -589,7 +778,7 @@ fn prune_skips_the_config_words_list() -> Result<()> {
 fn prune_finds_words_allowed_on_one_line() -> Result<()> {
     let dir = folder(
         "prune-one-line",
-        "words.allowed = [\"used\", \"gone\"]\n[files]\ninclude = [\"**/*.md\"]\n",
+        "words.allowed = [\"used\", \"gone\"]\n[text]\ncheck = [\"**/*.md\"]\n",
     )?;
     fs::write(dir.join("a.md"), "used\n").or_fail()?;
     verify_that!(prune(&dir, &[])?.status.code(), some(eq(0)))?;
@@ -597,13 +786,13 @@ fn prune_finds_words_allowed_on_one_line() -> Result<()> {
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq("words.allowed = [\"used\"]\n[files]\ninclude = [\"**/*.md\"]\n")
+        eq("words.allowed = [\"used\"]\n[text]\ncheck = [\"**/*.md\"]\n")
     )
 }
 
 #[gtest]
 fn prune_without_words_fails() -> Result<()> {
-    let dir = folder("prune-none", "[files]\ninclude = [\"**/*.md\"]\n")?;
+    let dir = folder("prune-none", "[text]\ncheck = [\"**/*.md\"]\n")?;
     let output = prune(&dir, &[])?;
     verify_that!(output.status.code(), some(eq(2)))?;
     verify_that!(
@@ -616,7 +805,7 @@ fn prune_without_words_fails() -> Result<()> {
 fn prune_keeps_each_line_of_the_list() -> Result<()> {
     let dir = folder(
         "prune-lines",
-        "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\n    \"gone\", \"used\",\n    \"dead\",\n    \"left\",\n]\n",
+        "[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\n    \"gone\", \"used\",\n    \"dead\",\n    \"left\",\n]\n",
     )?;
     fs::write(dir.join("a.md"), "used left\n").or_fail()?;
     verify_that!(prune(&dir, &[])?.status.code(), some(eq(0)))?;
@@ -625,7 +814,7 @@ fn prune_keeps_each_line_of_the_list() -> Result<()> {
             .or_fail()?
             .as_ref(),
         eq(
-            "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\n    \"used\",\n    \"left\",\n]\n"
+            "[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\n    \"used\",\n    \"left\",\n]\n"
         )
     )
 }
@@ -645,10 +834,27 @@ fn init_writes_only_the_base_words_in_use() -> Result<()> {
             .or_fail()?
             .as_ref(),
         eq(
-            "[files]\ninclude = [\"**/*.md\"]\nexclude = []\nskip_smaller_than_bytes = 1\nskip_larger_than_bytes = 1_048_576\n\n[readability]\ninclude = [\"**/*.md\"]\nmax_grade = 9\nmax_words = 25\nmax_negative_words = 1\nmax_file_bytes = 15_000\n\n[symbols]\nallowed = []\n\n[words]\nskip_longer_than = 30\nskip_shorter_than = 4\nallowed = [\n    \"keep\",\n    \"the\",\n    \"words\",\n]\n"
+            "[skip]\npaths = []\nsmaller_than_bytes = 1\nlarger_than_bytes = 1_048_576\n\n[text]\ncheck = [\"**/*.md\"]\nskip = []\n\n[grade]\ncheck = [\"**/*.md\"]\nmax = 9\nmax_words = 25\nmax_negative_words = 1\nmax_file_bytes = 15_000\n\n[symbols]\nallowed = []\n\n[words]\nskip_longer_than = 30\nskip_shorter_than = 4\nallowed = [\n    \"keep\",\n    \"the\",\n    \"words\",\n]\n"
         )
     )?;
     verify_that!(lint_folder(&dir)?.status.code(), some(eq(1)))
+}
+
+#[gtest]
+fn init_sets_the_presets_of_the_code_it_finds() -> Result<()> {
+    let dir = empty("init-presets")?;
+    fs::write(dir.join("a.rs"), "fn main() {}\n").or_fail()?;
+    fs::write(dir.join("b.py"), "x = 1\n").or_fail()?;
+    fs::write(dir.join("README.md"), "Keep the words.\n").or_fail()?;
+    verify_that!(init(&dir)?.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        contains_substring(
+            "[name]\ncheck = [\"**/*.py\", \"**/*.rs\"]\n\n[path]\ncheck = [\"**\"]\npresets = [\"python\", \"rust\"]\n"
+        )
+    )
 }
 
 #[gtest]
@@ -734,6 +940,9 @@ fn broken_parser_config_exits_two_and_names_it() -> Result<()> {
     let args = ["--stdin", "--stdin-filename", "a.rs"];
     for (case, config, named) in [
         ("parser-regex", BAD_REGEX, "the rust parser"),
+        ("parser-sniff", BAD_SNIFF, "rules.syntax.sniff"),
+        ("parser-sniff-size", BIG_SNIFF, "rules.syntax.sniff"),
+        ("comments-empty", EMPTY_PLACE, "place"),
         ("parser-token", BAD_TOKEN, "Nope"),
         ("parser-missing", MISSING, "nope"),
         ("parser-default", NO_DEFAULT, "rules.syntax.default"),
@@ -763,4 +972,66 @@ fn deep_nesting_does_not_crash() -> Result<()> {
         text.as_str().as_bytes(),
     )?;
     verify_that!(output.status.code(), some(eq(0)))
+}
+
+#[gtest]
+fn names_report_the_case_and_a_rename() -> Result<()> {
+    let dir = folder("names", NAMES)?;
+    fs::create_dir_all(dir.join("src/types")).or_fail()?;
+    fs::create_dir_all(dir.join("My_Docs")).or_fail()?;
+    fs::create_dir_all(dir.join(".My_Tools")).or_fail()?;
+    for file in [
+        ".My_Tools/home.md",
+        ".userCard.md",
+        "Makefile",
+        "user-card.md",
+        "userCard.md",
+        "My_Docs/home.md",
+        "src/old.js",
+        "src/types/Disposable.cs",
+        "src/types/IHome.cs",
+    ] {
+        fs::write(dir.join(file), "word\n").or_fail()?;
+    }
+    verify_that!(
+        named(&dir)?.lines().map(Str::from).collect::<Vec<_>>(),
+        elements_are![
+            eq("./My_Docs:1:1: name is not kebab (rename to \"my-docs\")"),
+            eq("./src/old.js:1:1: end \".js\" is not allowed here"),
+            eq(
+                "./src/types/Disposable.cs:1:1: name is not pascal_acronyms (rename to \"IDisposable.cs\")"
+            ),
+            eq("./userCard.md:1:1: name is not kebab (rename to \"user-card.md\")"),
+        ]
+    )
+}
+
+#[gtest]
+fn name_and_text_hits_share_one_file() -> Result<()> {
+    let dir = folder("names_merge", NAMES)?;
+    fs::write(dir.join("userCard.md"), "unknown\n").or_fail()?;
+    verify_that!(
+        named(&dir)?.lines().map(Str::from).collect::<Vec<_>>(),
+        elements_are![
+            eq("./userCard.md:1:1: name is not kebab (rename to \"user-card.md\")"),
+            eq("./userCard.md:1:1: unknown word \"unknown\" (text)"),
+        ]
+    )
+}
+
+#[gtest]
+fn names_stay_off_without_include() -> Result<()> {
+    let dir = folder("names_off", CONFIG)?;
+    fs::write(dir.join("userCard.md"), "word\n").or_fail()?;
+    verify_that!(named(&dir)?, eq(""))
+}
+
+#[gtest]
+fn names_that_are_not_utf8_get_a_hit() -> Result<()> {
+    let dir = folder("names_bytes", NAMES)?;
+    fs::write(dir.join(OsStr::from_bytes(b"bad\xff.md")), "word\n").or_fail()?;
+    verify_that!(
+        named(&dir)?.lines().map(Str::from).collect::<Vec<_>>(),
+        elements_are![ends_with(": name is not UTF-8")]
+    )
 }

@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use serde::Deserialize;
 
 use crate::infra::sniff_schema::SniffSchema;
-use crate::models::{Str, SyntaxRules};
+use crate::model::{Str, SyntaxRuleSet};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -21,8 +21,8 @@ pub(crate) struct SyntaxRulesSchema<Parser> {
 }
 
 impl<Parser> SyntaxRulesSchema<Parser> {
-    pub(crate) fn into_syntax_rules(self, text: fn(&Parser) -> Option<Str>) -> SyntaxRules {
-        SyntaxRules {
+    pub(crate) fn into_syntax_rules(self, text: fn(&Parser) -> Option<Str>) -> SyntaxRuleSet {
+        SyntaxRuleSet {
             default: Str::lowercase(&self.default),
             depth: self.depth,
             files: self

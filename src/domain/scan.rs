@@ -1,9 +1,10 @@
-use crate::models::{Lexeme, Lexer, Pattern, Region, Str, StrBuf, SyntaxRules};
+use crate::model::{Lexeme, Lexer, Pattern, Region, Str, StrBuf, SyntaxRuleSet};
 
 #[derive(Debug)]
 pub(crate) struct Scan<'run> {
     cache: Vec<Option<usize>>,
     gap: Option<usize>,
+    groups: Option<Vec<Option<(usize, usize)>>>,
     stop: Option<(Str, Option<&'run str>)>,
     lexer: &'run Lexer,
     member: &'run str,
@@ -61,7 +62,9 @@ impl<'run> Scan<'run> {
             if region.nest && self.opens_at(region, at, &mut next_open) {
                 nested += usize::from(true);
                 at = region
-                    .open
+                    .inner
+                    .as_ref()
+                    .map_or(&region.open, |inner| inner)
                     .find_at(self.text, at)
                     .map_or(limit, |(_start, end)| end)
                     .max(self.next_char(at));
@@ -158,6 +161,7 @@ impl<'run> Scan<'run> {
                 .map(|&(hole_start, hole_end)| (hole_start - skip, (hole_end + close).min(end)))
                 .collect(),
             language,
+            token: region.token,
         });
     }
 
@@ -276,16 +280,17 @@ impl<'run> Scan<'run> {
         used
     }
 
-    pub(crate) fn new(lexer: &'run Lexer, text: &'run str, rules: &'run SyntaxRules) -> Self {
+    pub(crate) fn new(lexer: &'run Lexer, text: &'run str, rules: &'run SyntaxRuleSet) -> Self {
         Self {
             cache: lexer.regions.iter().map(|_region| None).collect(),
             gap: None,
+            groups: None,
             stop: None,
             lexer,
             member: lexer.member.as_ref(),
             nesting: rules.nesting,
             newline: rules.newline.as_ref(),
-            out: Vec::new(),
+            out: Vec::with_capacity(usize::MIN),
             text,
             word: &lexer.word,
         }
@@ -304,7 +309,9 @@ impl<'run> Scan<'run> {
             Some(found) if found >= at => found,
             Some(_) | None => {
                 let found = region
-                    .open
+                    .inner
+                    .as_ref()
+                    .map_or(&region.open, |inner| inner)
                     .find_at(self.text, at)
                     .map_or(usize::MAX, |(start, _end)| start);
                 *next_open = Some(found);
@@ -315,15 +322,30 @@ impl<'run> Scan<'run> {
     }
 
     fn region(&mut self, region: &'run Region, start: usize) -> usize {
+        let mut groups = self.groups.take().map_or_else(
+            || Vec::with_capacity(region.groups.len() + usize::from(true)),
+            Vec::from,
+        );
+        let used = self.region_with(region, start, &mut groups);
+        self.groups = Some(groups);
+        used
+    }
+
+    fn region_with(
+        &mut self,
+        region: &'run Region,
+        start: usize,
+        groups: &mut Vec<Option<(usize, usize)>>,
+    ) -> usize {
         let (mut closer, mut language) = (StrBuf::new(), StrBuf::new());
-        let Some(groups) = region.open.captures_at(
+        if !region.open.captures_at(
             self.text,
             start,
             (&region.close, &region.embed),
-            (&mut closer, &mut language),
-        ) else {
+            (&mut closer, &mut language, groups),
+        ) {
             return self.next_char(start);
-        };
+        }
         let Some(&Some((_start, open_end))) = groups.first() else {
             return self.next_char(start);
         };
@@ -359,10 +381,10 @@ impl<'run> Scan<'run> {
             };
             let end = (used + skip).min(self.text.len());
             self.emit(used, end, region.token);
-            self.emit_groups(region, &groups);
+            self.emit_groups(region, groups);
             return end;
         }
-        let mut holes = Vec::new();
+        let mut holes = Vec::with_capacity(usize::MIN);
         let (body_end, end) = if region.indent {
             let limit = self.indent_end(start, open_end);
             match self.body(region, open_end, limit, None, &mut holes) {
@@ -394,7 +416,7 @@ impl<'run> Scan<'run> {
             self.emit(from, hole_start.min(fill_end), region.token);
             from = from.max(hole_end);
         }
-        self.emit_groups(region, &groups);
+        self.emit_groups(region, groups);
         let (embed_start, embed_end) = if region.close.is_empty() && !region.indent {
             (fill_start, fill_end)
         } else {

@@ -7,7 +7,7 @@ use jargonlint::{Span, SpanKind, Str};
 
 pub fn fluent_spans(text: &str) -> Vec<Span> {
     let (Ok(resource) | Err((resource, _))) = parse(text);
-    let mut spans = Vec::new();
+    let mut spans = Vec::with_capacity(usize::MIN);
     for entry in &resource.body {
         match entry {
             Entry::Message(message) => {

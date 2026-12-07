@@ -2,7 +2,7 @@ Comment	// zork line comment
 Keyword	#include
 Identifier	core
 Identifier	p4
-Comment	/* zork block comment */
+BlockComment	/* zork block comment */
 Keyword	header
 Identifier	zork_t
 Keyword	bit

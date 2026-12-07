@@ -1,6 +1,6 @@
 use serde::Deserialize;
 
-use crate::models::{PruneRules, Str};
+use crate::model::{PruneRuleSet, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -9,8 +9,8 @@ pub(crate) struct PruneRulesSchema {
 }
 
 impl PruneRulesSchema {
-    pub(crate) fn into_prune_rules(self) -> PruneRules {
-        PruneRules {
+    pub(crate) fn into_prune_rules(self) -> PruneRuleSet {
+        PruneRuleSet {
             suffixes: self.suffixes.into_iter().map(Str::from).collect(),
         }
     }

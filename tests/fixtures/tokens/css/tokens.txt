@@ -1,4 +1,4 @@
-Comment	/* zork comment */
+BlockComment	/* zork comment */
 Identifier	zork-class
 Identifier	content
 Quoted	\"zork text\"

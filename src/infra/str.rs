@@ -6,12 +6,23 @@ use core::ops::Deref;
 use core::str::FromStr;
 use std::string::FromUtf8Error;
 
-use crate::models::StrBuf;
+use unicode_normalization::{UnicodeNormalization as _, is_nfc};
+
+use crate::model::StrBuf;
 
 #[derive(Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct Str(pub String);
 
 impl Str {
+    pub fn folded(text: &str) -> Self {
+        Self(
+            text.nfc()
+                .flat_map(char::to_uppercase)
+                .flat_map(char::to_lowercase)
+                .collect(),
+        )
+    }
+
     pub fn from_utf8(bytes: Vec<u8>) -> Result<Self, FromUtf8Error> {
         String::from_utf8(bytes).map(Self)
     }
@@ -23,6 +34,10 @@ impl Str {
         let mut lower = String::from(text);
         lower.make_ascii_lowercase();
         Self(lower)
+    }
+
+    pub fn nfc(text: &str) -> Option<Self> {
+        (!is_nfc(text)).then(|| Self(text.nfc().collect()))
     }
 
     pub fn offset(whole: &str, part: &str) -> usize {

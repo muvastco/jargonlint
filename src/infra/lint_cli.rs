@@ -6,7 +6,7 @@ use crate::infra::command_cli::CommandCli;
 use crate::infra::format_cli::FormatCli;
 use crate::infra::input_cli::InputCli;
 use crate::infra::overrides_cli::OverridesCli;
-use crate::models::LintRequest;
+use crate::model::LintRequest;
 
 #[derive(Debug, Parser)]
 #[command(
@@ -26,7 +26,7 @@ pub struct LintCli {
         long,
         conflicts_with = "stdin",
         conflicts_with = "output_file",
-        help = "List the files to lint, one per line, and lint none"
+        help = "List the files read for text or names, one per line, and lint none"
     )]
     list_files: bool,
     #[arg(

@@ -1,5 +1,5 @@
 Comment	// zork line comment
-Comment	/* zork /* nested */ block comment */
+BlockComment	/* zork /* nested */ block comment */
 Keyword	procedure
 Identifier	Zork
 Identifier	x

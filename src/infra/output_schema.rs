@@ -1,7 +1,7 @@
 use serde::Deserialize;
 
 use crate::infra::format_schema::FormatSchema;
-use crate::models::Output;
+use crate::model::Output;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

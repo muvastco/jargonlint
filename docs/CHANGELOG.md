@@ -1,0 +1,150 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.3.10](https://github.com/muvastco/jargonlint/compare/v0.3.9...v0.3.10) - 2026-12-06
+
+### Added
+
+- *(syntax)* own parsers and 223 supported file types ([#29](https://github.com/muvastco/jargonlint/pull/29))
+
+## [0.3.9](https://github.com/muvastco/jargonlint/compare/v0.3.8...v0.3.9) - 2026-12-02
+
+### Added
+
+- *(syntax)* lint code by its tree-sitter spans ([#26](https://github.com/muvastco/jargonlint/pull/26))
+
+## [0.3.8](https://github.com/muvastco/jargonlint/compare/v0.3.7...v0.3.8) - 2026-12-02
+
+### Changed
+
+- *(repo)* point GitHub paths at muvastco/jargonlint ([#22](https://github.com/muvastco/jargonlint/pull/22))
+
+## [0.3.7](https://github.com/MitchellRhysHall/jargonlint/compare/v0.3.6...v0.3.7) - 2026-12-01
+
+### Changed
+
+- *(readme)* add CI and release-plz status badges ([#20](https://github.com/MitchellRhysHall/jargonlint/pull/20))
+
+## [0.3.6](https://github.com/MitchellRhysHall/jargonlint/compare/v0.3.5...v0.3.6) - 2026-12-01
+
+### Changed
+
+- *(readme)* say the plugin gets the tool, restyle the header" ([#18](https://github.com/MitchellRhysHall/jargonlint/pull/18))
+
+## [0.3.5](https://github.com/MitchellRhysHall/jargonlint/compare/v0.3.4...v0.3.5) - 2026-12-01
+
+### Added
+
+- *(plugin)* fetch a prebuilt jargonlint on first run ([#16](https://github.com/MitchellRhysHall/jargonlint/pull/16))
+
+## [0.3.4](https://github.com/MitchellRhysHall/jargonlint/compare/v0.3.3...v0.3.4) - 2026-12-01
+
+### Added
+
+- *(cli)* add --list-files and plugin commands, rewrite README ([#14](https://github.com/MitchellRhysHall/jargonlint/pull/14))
+
+## [0.3.3](https://github.com/MitchellRhysHall/jargonlint/compare/v0.3.2...v0.3.3) - 2026-12-01
+
+### Changed
+
+- *(readme)* center the banner and drop the PNG renders ([#12](https://github.com/MitchellRhysHall/jargonlint/pull/12))
+
+## [0.3.2](https://github.com/MitchellRhysHall/jargonlint/compare/v0.3.1...v0.3.2) - 2026-12-01
+
+### Changed
+
+- *(readme)* add a banner and the release bot avatar ([#10](https://github.com/MitchellRhysHall/jargonlint/pull/10))
+
+## [0.3.1](https://github.com/MitchellRhysHall/jargonlint/compare/v0.3.0...v0.3.1) - 2026-11-30
+
+### Fixed
+
+- *(plugin)* move the plugin into its own folder
+
+## [0.3.0](https://github.com/MitchellRhysHall/jargonlint/compare/v0.2.1...v0.3.0) - 2026-11-30
+
+### Added
+
+- *(readability)* count every explicit negative word
+- *(init)* write the most used settings at their defaults
+- *(readability)* [**breaking**] rename max_nots to max_negative_words
+- *(config)* give the byte settings real defaults
+- *(init)* write the byte settings at their defaults
+- *(config)* add max_file_bytes and file size skips
+- *(readability)* flag long sentences and too many nots
+- *(init)* [**breaking**] write only the base words that some file uses
+- *(output)* add -f words to list each word hit once
+- *(lint)* [**breaking**] tag unknown words as a name or as text
+- *(skill)* ship /jargonlint as a Claude Code plugin
+- *(config)* [**breaking**] group settings into one table per job
+- *(config)* [**breaking**] rename config keys and flags to say what they do
+- *(config)* [**breaking**] rename word length keys to skip_words_*
+- *(init)* write max_word_length to new configs
+- *(config)* default max_word_length to 30
+- *(config)* add max_word_length setting
+
+### Changed
+
+- *(readme)* add install lines for other agents
+- *(skill)* use -f words, init and the new sentence checks
+- *(assets)* add plain English sources and notice
+- *(cli)* cover the word length flags and finish the renames
+
+### Fixed
+
+- *(init)* turn on the sentence checks for the files it lints
+
+## [0.2.1](https://github.com/MitchellRhysHall/jargonlint/compare/v0.2.0...v0.2.1) - 2026-11-30
+
+### Changed
+
+- *(crate)* reword crates.io description
+
+## [0.2.0](https://github.com/MitchellRhysHall/jargonlint/compare/v0.1.1...v0.2.0) - 2026-11-30
+
+### Added
+
+- *(prune)* rename --places to --uses
+- *(prune)* mark each use as text or a name
+- *(prune)* drop words whose base form is allowed
+- *(prune)* drop words used only in matching files
+- *(prune)* add a dry run that keeps the config
+- *(prune)* list the places that use each word to drop
+- *(walk)* add a gitignore config key
+- *(init)* write a starter config with the base words
+- *(assets)* add the 12dicts base word list
+- *(prune)* drop words by syllable count
+- *(config)* validate config values with garde
+- *(cli)* add --longer-than filter to prune
+- *(cli)* add prune subcommand to cull rare allowed words
+
+### Changed
+
+- *(readme)* drop the build failure sentence
+- *(readme)* say what fails the build
+- *(readme)* smooth clunky wording
+- *(readme)* say how to install the agent skill
+- *(readme)* document the gitignore key
+- *(words)* drop prose and stray from the allowed list
+- *(readme)* lower the reading grade to 7
+- *(words)* prune words used at most twice
+- *(words)* prune rare words of three or more syllables
+- *(readme)* document init and the 12dicts list
+- *(models)* rename findings to hits
+- *(readme)* say jargonlint lints any text file
+- *(properties)* add proptest and fold the random word test into it
+- *(words)* split case by hand with no allocation, drop heck
+- *(config)* read only exit and file rules before the user config
+- *(text)* swap pulldown-cmark for regex, split words with heck
+
+### Fixed
+
+- *(text)* drop sentences with no letter at a sentence end
+- *(syllables)* keep the least count for dictionary words
+- *(text)* harden the regex prose pass for any file type
