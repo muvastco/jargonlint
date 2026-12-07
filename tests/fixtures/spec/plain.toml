@@ -321,6 +321,21 @@ words = """
 """
 
 [[fixture]]
+path = "a.md2"
+words = """
+1 d text
+1 d text
+1 cd text
+1 f text
+1 b text
+1 e text
+1 ecf text
+1 e text
+1 zork text
+1 txt text
+"""
+
+[[fixture]]
 path = "a.md4"
 words = """
 1 d text
