@@ -253,11 +253,19 @@ fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static
         (file_rules, &config.skip, config.threads),
         roots,
     )?;
-    let mut clashes = naming.clashes(&found).into_iter().peekable();
+    let (clashes, checked) = Parallelism::both(
+        || naming.clashes(&found),
+        || {
+            Parallelism::map(config.threads, found.iter().collect(), |(path, folder)| {
+                naming.check(path, *folder)
+            })
+        },
+    );
+    let mut clashes = clashes.into_iter().peekable();
     let text = &config.rules.words;
     let mut files = Vec::with_capacity(usize::MIN);
-    for (index, (path, folder)) in found.into_iter().enumerate() {
-        let mut problems: Vec<Problem<'static>> = naming.check(&path, folder).into_iter().collect();
+    for (index, ((path, _folder), named)) in found.into_iter().zip(checked).enumerate() {
+        let mut problems: Vec<Problem<'static>> = named.into_iter().collect();
         while let Some((_at, problem)) = clashes.next_if(|(at, _problem)| *at == index) {
             problems.push(problem);
         }
