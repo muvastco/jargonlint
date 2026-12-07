@@ -200,7 +200,9 @@ enum Step {
 
 fn any_path() -> BoxedStrategy<FilePath> {
     let part = vec(select(['a', 'b', '.', '-', ' ', '\u{e9}'].as_slice()), 1..4)
-        .prop_filter("no . or .. parts", |chars| chars.iter().any(|ch| *ch != '.'));
+        .prop_filter("no . or .. parts", |chars| {
+            chars.iter().any(|ch| *ch != '.')
+        });
     vec(part, 1..4)
         .prop_map(|parts| {
             let mut path = StrBuf::new();
