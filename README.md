@@ -268,7 +268,7 @@ globs in `skip.paths`.
 ### Code
 
 It has 223 parsers, from Ada to Zsh.
-[This list](SUPPORTED_FILE_TYPES.md) has each file end it can read.
+[This list](docs/SUPPORTED_FILE_TYPES.md) has each file end it can read.
 
 In code, it checks three parts:
 

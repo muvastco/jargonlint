@@ -4,3 +4,33 @@ pr_labels = ["release"]
 pr_name = "chore(release): v{{ version }}"
 release_always = false
 semver_check = false
+
+[[package]]
+name = "jargonlint"
+changelog_path = "docs/CHANGELOG.md"
+
+[changelog]
+commit_parsers = [
+  { message = '(?i)\b(security|cve-\d+)\b', group = "<!-- 5 -->Security" },
+  { message = '(?i)\bdeprecate', group = "<!-- 2 -->Deprecated" },
+  { message = '^(feat|refactor)(\([^)]*\))?!?: (remove|drop)\b', group = "<!-- 3 -->Removed" },
+  { message = '^feat', group = "<!-- 0 -->Added" },
+  { message = '^fix', group = "<!-- 4 -->Fixed" },
+  { message = '^(perf|docs)', group = "<!-- 1 -->Changed" },
+  { message = '(?i)^revert', group = "<!-- 1 -->Changed" },
+  { message = '.*', skip = true },
+]
+body = """
+
+## [{{ version }}]{%- if release_link -%}({{ release_link }}){% endif %} - {{ timestamp | date(format="%Y-%m-%d") }}
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim }}
+
+{% for commit in commits %}
+{%- if commit.scope -%}
+- *({{commit.scope}})* {% if commit.breaking %}[**breaking**] {% endif %}{{ commit.message }}{%- if commit.links %} ({% for link in commit.links %}[{{link.text}}]({{link.href}}) {% endfor -%}){% endif %}
+{% else -%}
+- {% if commit.breaking %}[**breaking**] {% endif %}{{ commit.message }}
+{% endif -%}
+{% endfor -%}
+{% endfor %}"""

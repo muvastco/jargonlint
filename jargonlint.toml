@@ -8,7 +8,7 @@ check = [
     "**/*.rs", "**/*.md", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
     ".githooks/*", ".gitignore", ".shellcheckrc", "justfile",
 ]
-skip = ["CHANGELOG.md", "Cargo.toml", "assets/defaults.toml"]
+skip = ["docs/CHANGELOG.md", "Cargo.toml", "assets/defaults.toml"]
 
 [name]
 check = [
@@ -261,6 +261,8 @@ allowed = [
     "splits", "stems", "stra", "strasse", "style", "styled", "styles", "systems", 
     "tags", "tails", "takes", "touched", "trail", "train", "turn", "twice", "untagged",
     "usercard", "users", "utils", "versions", "wants", "work", "wrong", "xyzzy",
+    "breaking", "date", "deprecate", "deprecated", "endfor", "endif",
+    "security", "striptags", "timestamp",
 ]
 
 [rules.words]
@@ -277,3 +279,6 @@ files = "kebab"
 
 [path.in."plugin/commands"]
 ends = { md = "kebab" }
+
+[path.in.docs]
+ends = { md = "screaming_snake" }

@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
@@ -15,19 +15,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.3.8](https://github.com/muvastco/jargonlint/compare/v0.3.7...v0.3.8) - 2026-12-02
 
-### Other
+### Changed
 
 - *(repo)* point GitHub paths at muvastco/jargonlint ([#22](https://github.com/muvastco/jargonlint/pull/22))
 
 ## [0.3.7](https://github.com/MitchellRhysHall/jargonlint/compare/v0.3.6...v0.3.7) - 2026-12-01
 
-### Other
+### Changed
 
 - *(readme)* add CI and release-plz status badges ([#20](https://github.com/MitchellRhysHall/jargonlint/pull/20))
 
 ## [0.3.6](https://github.com/MitchellRhysHall/jargonlint/compare/v0.3.5...v0.3.6) - 2026-12-01
 
-### Other
+### Changed
 
 - *(readme)* say the plugin gets the tool, restyle the header" ([#18](https://github.com/MitchellRhysHall/jargonlint/pull/18))
 
@@ -45,13 +45,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.3.3](https://github.com/MitchellRhysHall/jargonlint/compare/v0.3.2...v0.3.3) - 2026-12-01
 
-### Other
+### Changed
 
 - *(readme)* center the banner and drop the PNG renders ([#12](https://github.com/MitchellRhysHall/jargonlint/pull/12))
 
 ## [0.3.2](https://github.com/MitchellRhysHall/jargonlint/compare/v0.3.1...v0.3.2) - 2026-12-01
 
-### Other
+### Changed
 
 - *(readme)* add a banner and the release bot avatar ([#10](https://github.com/MitchellRhysHall/jargonlint/pull/10))
 
@@ -83,20 +83,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - *(config)* default max_word_length to 30
 - *(config)* add max_word_length setting
 
-### Fixed
-
-- *(init)* turn on the sentence checks for the files it lints
-
-### Other
+### Changed
 
 - *(readme)* add install lines for other agents
 - *(skill)* use -f words, init and the new sentence checks
 - *(assets)* add plain English sources and notice
 - *(cli)* cover the word length flags and finish the renames
 
+### Fixed
+
+- *(init)* turn on the sentence checks for the files it lints
+
 ## [0.2.1](https://github.com/MitchellRhysHall/jargonlint/compare/v0.2.0...v0.2.1) - 2026-11-30
 
-### Other
+### Changed
 
 - *(crate)* reword crates.io description
 
@@ -118,13 +118,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - *(cli)* add --longer-than filter to prune
 - *(cli)* add prune subcommand to cull rare allowed words
 
-### Fixed
-
-- *(text)* drop sentences with no letter at a sentence end
-- *(syllables)* keep the least count for dictionary words
-- *(text)* harden the regex prose pass for any file type
-
-### Other
+### Changed
 
 - *(readme)* drop the build failure sentence
 - *(readme)* say what fails the build
@@ -142,3 +136,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - *(words)* split case by hand with no allocation, drop heck
 - *(config)* read only exit and file rules before the user config
 - *(text)* swap pulldown-cmark for regex, split words with heck
+
+### Fixed
+
+- *(text)* drop sentences with no letter at a sentence end
+- *(syllables)* keep the least count for dictionary words
+- *(text)* harden the regex prose pass for any file type
