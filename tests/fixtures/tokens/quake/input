@@ -1,0 +1,5 @@
+% zork comment
+/* zork block */
+import("libm3")
+program("zork")
+write("zork string", CR)

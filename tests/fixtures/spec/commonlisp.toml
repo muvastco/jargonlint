@@ -266,3 +266,16 @@ words = """
 3 string quoted
 3 CR name
 """
+
+[[fixture]]
+path = "nukefile"
+words = """
+1 zork comment
+1 comment comment
+2 task name
+2 zork quoted
+2 is name
+3 puts name
+3 zork quoted
+3 string quoted
+"""

@@ -146,6 +146,19 @@ words = """
 """
 
 [[fixture]]
+path = "a.lsf"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 name name
+2 zork quoted
+2 string quoted
+3 zork name
+3 name name
+"""
+
+[[fixture]]
 path = "a.maple"
 words = """
 1 zork comment
@@ -236,6 +249,17 @@ words = """
 """
 
 [[fixture]]
+path = "a.parrot"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 name name
+2 zork quoted
+2 string quoted
+"""
+
+[[fixture]]
 path = "a.py"
 words = """
 1 zork comment
@@ -312,6 +336,20 @@ words = """
 3 string quoted
 4 zork name
 4 ego name
+"""
+
+[[fixture]]
+path = "a.sk"
+words = """
+1 on name
+1 join name
+2 zork comment
+2 comment comment
+3 send name
+3 zork quoted
+3 string quoted
+3 to name
+3 player name
 """
 
 [[fixture]]

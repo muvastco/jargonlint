@@ -1,6 +1,70 @@
 oracle = "plain text"
 
 [[fixture]]
+path = "a.2da"
+words = """
+1 DA text
+1 V text
+3 Label text
+3 Name text
+4 zork text
+"""
+
+[[fixture]]
+path = "a.afm"
+words = """
+1 Start text
+1 Font text
+1 Metrics text
+2 Comment text
+2 zork text
+2 comment text
+3 Font text
+3 Name text
+3 Zork text
+3 Regular text
+4 End text
+4 Font text
+4 Metrics text
+"""
+
+[[fixture]]
+path = "a.bdf"
+words = """
+1 STARTFONT text
+2 COMMENT text
+2 zork text
+2 comment text
+3 FONT text
+3 zork text
+3 fixed text
+4 ENDFONT text
+"""
+
+[[fixture]]
+path = "a.befunge"
+words = """
+1 kroz text
+2 The text
+2 zork text
+2 program text
+"""
+
+[[fixture]]
+path = "a.cmp"
+words = """
+1 G text
+1 zork text
+1 comment text
+2 FSLAX text
+2 Y text
+3 X text
+3 Y text
+3 D text
+4 M text
+"""
+
+[[fixture]]
 path = "a.coq"
 words = """
 1 zork text
@@ -14,11 +78,163 @@ words = """
 """
 
 [[fixture]]
+path = "a.crc32"
+words = """
+1 d text
+1 d text
+1 cd text
+1 f text
+1 b text
+1 e text
+1 ecf text
+1 e text
+1 zork text
+1 txt text
+"""
+
+[[fixture]]
+path = "a.flf"
+words = """
+1 flf text
+1 a text
+2 zork text
+2 comment text
+2 line text
+3 zork text
+3 author text
+3 line text
+"""
+
+[[fixture]]
+path = "a.gbl"
+words = """
+1 G text
+1 zork text
+1 comment text
+2 FSLAX text
+2 Y text
+3 X text
+3 Y text
+3 D text
+4 M text
+"""
+
+[[fixture]]
+path = "a.gbo"
+words = """
+1 G text
+1 zork text
+1 comment text
+2 FSLAX text
+2 Y text
+3 X text
+3 Y text
+3 D text
+4 M text
+"""
+
+[[fixture]]
+path = "a.gbp"
+words = """
+1 G text
+1 zork text
+1 comment text
+2 FSLAX text
+2 Y text
+3 X text
+3 Y text
+3 D text
+4 M text
+"""
+
+[[fixture]]
+path = "a.gbr"
+words = """
+1 G text
+1 zork text
+1 comment text
+2 FSLAX text
+2 Y text
+3 X text
+3 Y text
+3 D text
+4 M text
+"""
+
+[[fixture]]
+path = "a.gbs"
+words = """
+1 G text
+1 zork text
+1 comment text
+2 FSLAX text
+2 Y text
+3 X text
+3 Y text
+3 D text
+4 M text
+"""
+
+[[fixture]]
 path = "a.gd"
 words = """
 1 Declare text
 1 Operation text
 1 zork text
+"""
+
+[[fixture]]
+path = "a.ged"
+words = """
+1 HEAD text
+2 NOTE text
+2 The text
+2 zork text
+2 family text
+2 tree text
+3 TRLR text
+"""
+
+[[fixture]]
+path = "a.gko"
+words = """
+1 G text
+1 zork text
+1 comment text
+2 FSLAX text
+2 Y text
+3 X text
+3 Y text
+3 D text
+4 M text
+"""
+
+[[fixture]]
+path = "a.gpb"
+words = """
+1 G text
+1 zork text
+1 comment text
+2 FSLAX text
+2 Y text
+3 X text
+3 Y text
+3 D text
+4 M text
+"""
+
+[[fixture]]
+path = "a.gpt"
+words = """
+1 G text
+1 zork text
+1 comment text
+2 FSLAX text
+2 Y text
+3 X text
+3 Y text
+3 D text
+4 M text
 """
 
 [[fixture]]
@@ -32,11 +248,106 @@ words = """
 """
 
 [[fixture]]
+path = "a.gtl"
+words = """
+1 G text
+1 zork text
+1 comment text
+2 FSLAX text
+2 Y text
+3 X text
+3 Y text
+3 D text
+4 M text
+"""
+
+[[fixture]]
+path = "a.gto"
+words = """
+1 G text
+1 zork text
+1 comment text
+2 FSLAX text
+2 Y text
+3 X text
+3 Y text
+3 D text
+4 M text
+"""
+
+[[fixture]]
+path = "a.gtp"
+words = """
+1 G text
+1 zork text
+1 comment text
+2 FSLAX text
+2 Y text
+3 X text
+3 Y text
+3 D text
+4 M text
+"""
+
+[[fixture]]
+path = "a.ifc"
+words = """
+1 ISO text
+2 HEADER text
+3 FILE text
+3 NAME text
+3 zork text
+3 ifc text
+4 ENDSEC text
+"""
+
+[[fixture]]
 path = "a.inc"
 words = """
 1 plain text
 1 zork text
 1 words text
+"""
+
+[[fixture]]
+path = "a.irclog"
+words = """
+1 demo text
+1 The text
+1 zork text
+1 channel text
+1 says text
+1 hello text
+"""
+
+[[fixture]]
+path = "a.md4"
+words = """
+1 d text
+1 d text
+1 cd text
+1 f text
+1 b text
+1 e text
+1 ecf text
+1 e text
+1 zork text
+1 txt text
+"""
+
+[[fixture]]
+path = "a.md5"
+words = """
+1 d text
+1 d text
+1 cd text
+1 f text
+1 b text
+1 e text
+1 ecf text
+1 e text
+1 zork text
+1 txt text
 """
 
 [[fixture]]
@@ -62,6 +373,18 @@ words = """
 """
 
 [[fixture]]
+path = "a.omgrofl"
+words = """
+1 lol text
+1 iz text
+2 rofl text
+2 lol text
+3 The text
+3 zork text
+3 program text
+"""
+
+[[fixture]]
 path = "a.pbt"
 words = """
 1 PB text
@@ -80,12 +403,182 @@ words = """
 """
 
 [[fixture]]
+path = "a.pd"
+words = """
+1 N text
+1 canvas text
+2 X text
+2 text text
+2 zork text
+2 comment text
+"""
+
+[[fixture]]
 path = "a.pro"
 words = """
 1 keep text
 1 class text
 1 com text
 1 zork text
+"""
+
+[[fixture]]
+path = "a.pytb"
+words = """
+1 Traceback text
+1 most text
+1 recent text
+1 call text
+1 last text
+2 File text
+2 zork text
+2 py text
+2 line text
+3 Zork text
+3 Error text
+3 zork text
+3 failed text
+"""
+
+[[fixture]]
+path = "a.raw"
+words = """
+1 zork text
+1 demo text
+"""
+
+[[fixture]]
+path = "a.sfd"
+words = """
+1 Spline text
+1 Font text
+1 DB text
+2 Font text
+2 Name text
+2 Zork text
+3 Comments text
+3 zork text
+3 comment text
+"""
+
+[[fixture]]
+path = "a.sha1"
+words = """
+1 d text
+1 d text
+1 cd text
+1 f text
+1 b text
+1 e text
+1 ecf text
+1 e text
+1 zork text
+1 txt text
+"""
+
+[[fixture]]
+path = "a.sha2"
+words = """
+1 d text
+1 d text
+1 cd text
+1 f text
+1 b text
+1 e text
+1 ecf text
+1 e text
+1 zork text
+1 txt text
+"""
+
+[[fixture]]
+path = "a.sha224"
+words = """
+1 d text
+1 d text
+1 cd text
+1 f text
+1 b text
+1 e text
+1 ecf text
+1 e text
+1 zork text
+1 txt text
+"""
+
+[[fixture]]
+path = "a.sha256"
+words = """
+1 d text
+1 d text
+1 cd text
+1 f text
+1 b text
+1 e text
+1 ecf text
+1 e text
+1 zork text
+1 txt text
+"""
+
+[[fixture]]
+path = "a.sha256sum"
+words = """
+1 d text
+1 d text
+1 cd text
+1 f text
+1 b text
+1 e text
+1 ecf text
+1 e text
+1 zork text
+1 txt text
+"""
+
+[[fixture]]
+path = "a.sha3"
+words = """
+1 d text
+1 d text
+1 cd text
+1 f text
+1 b text
+1 e text
+1 ecf text
+1 e text
+1 zork text
+1 txt text
+"""
+
+[[fixture]]
+path = "a.sha384"
+words = """
+1 d text
+1 d text
+1 cd text
+1 f text
+1 b text
+1 e text
+1 ecf text
+1 e text
+1 zork text
+1 txt text
+"""
+
+[[fixture]]
+path = "a.sha512"
+words = """
+1 d text
+1 d text
+1 cd text
+1 f text
+1 b text
+1 e text
+1 ecf text
+1 e text
+1 zork text
+1 txt text
 """
 
 [[fixture]]
@@ -169,6 +662,56 @@ words = """
 """
 
 [[fixture]]
+path = "a.step"
+words = """
+1 ISO text
+2 HEADER text
+3 FILE text
+3 DESCRIPTION text
+3 zork text
+3 string text
+4 ENDSEC text
+"""
+
+[[fixture]]
+path = "a.stl"
+words = """
+1 solid text
+1 zork text
+2 facet text
+2 normal text
+3 endfacet text
+4 endsolid text
+4 zork text
+"""
+
+[[fixture]]
+path = "a.stp"
+words = """
+1 ISO text
+2 HEADER text
+3 FILE text
+3 DESCRIPTION text
+3 zork text
+3 string text
+4 ENDSEC text
+"""
+
+[[fixture]]
+path = "a.textgrid"
+words = """
+1 File text
+1 type text
+1 oo text
+1 Text text
+1 File text
+2 item text
+3 text text
+3 zork text
+3 words text
+"""
+
+[[fixture]]
 path = "a.txt"
 words = """
 1 Plain text
@@ -197,6 +740,17 @@ words = """
 """
 
 [[fixture]]
+path = "a.weechatlog"
+words = """
+1 demo text
+1 The text
+1 zork text
+1 channel text
+1 says text
+1 hello text
+"""
+
+[[fixture]]
 path = "citation"
 words = """
 1 The text
@@ -219,6 +773,21 @@ words = """
 """
 
 [[fixture]]
+path = "cksums"
+words = """
+1 d text
+1 d text
+1 cd text
+1 f text
+1 b text
+1 e text
+1 ecf text
+1 e text
+1 zork text
+1 txt text
+"""
+
+[[fixture]]
 path = "copying"
 words = """
 1 The text
@@ -230,6 +799,20 @@ words = """
 """
 
 [[fixture]]
+path = "encodings.dir"
+words = """
+2 zork text
+2 pcf text
+2 misc text
+2 zork text
+2 medium text
+2 r text
+2 normal text
+2 c text
+2 iso text
+"""
+
+[[fixture]]
 path = "fontlog"
 words = """
 1 The text
@@ -238,6 +821,60 @@ words = """
 1 are text
 1 plain text
 1 text text
+"""
+
+[[fixture]]
+path = "fonts.alias"
+words = """
+2 zork text
+2 pcf text
+2 misc text
+2 zork text
+2 medium text
+2 r text
+2 normal text
+2 c text
+2 iso text
+"""
+
+[[fixture]]
+path = "fonts.dir"
+words = """
+2 zork text
+2 pcf text
+2 misc text
+2 zork text
+2 medium text
+2 r text
+2 normal text
+2 c text
+2 iso text
+"""
+
+[[fixture]]
+path = "fonts.scale"
+words = """
+2 zork text
+2 pcf text
+2 misc text
+2 zork text
+2 medium text
+2 r text
+2 normal text
+2 c text
+2 iso text
+"""
+
+[[fixture]]
+path = "gemfile.lock"
+words = """
+1 GEM text
+2 remote text
+2 https text
+2 rubygems text
+2 org text
+3 specs text
+4 zork text
 """
 
 [[fixture]]
@@ -260,6 +897,21 @@ words = """
 1 are text
 1 plain text
 1 text text
+"""
+
+[[fixture]]
+path = "md5sums"
+words = """
+1 d text
+1 d text
+1 cd text
+1 f text
+1 b text
+1 e text
+1 ecf text
+1 e text
+1 zork text
+1 txt text
 """
 
 [[fixture]]
@@ -290,4 +942,49 @@ words = """
 1 are text
 1 plain text
 1 text text
+"""
+
+[[fixture]]
+path = "sha1sums"
+words = """
+1 d text
+1 d text
+1 cd text
+1 f text
+1 b text
+1 e text
+1 ecf text
+1 e text
+1 zork text
+1 txt text
+"""
+
+[[fixture]]
+path = "sha256sums"
+words = """
+1 d text
+1 d text
+1 cd text
+1 f text
+1 b text
+1 e text
+1 ecf text
+1 e text
+1 zork text
+1 txt text
+"""
+
+[[fixture]]
+path = "sha512sums"
+words = """
+1 d text
+1 d text
+1 cd text
+1 f text
+1 b text
+1 e text
+1 ecf text
+1 e text
+1 zork text
+1 txt text
 """

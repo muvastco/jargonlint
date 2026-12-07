@@ -1,0 +1,7 @@
+Comment	# zork comment
+Comment	-- zork dashes
+BlockComment	{ zork block }
+Identifier	zork_name
+Identifier	zork_name
+Quoted	\"zork string\"
+Quoted	\'zork other\'

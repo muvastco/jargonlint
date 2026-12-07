@@ -1,0 +1,16 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.hoon"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 name name
+2 t name
+3 tape name
+4 zork quoted
+4 string quoted
+4 zork quoted
+4 name quoted
+"""

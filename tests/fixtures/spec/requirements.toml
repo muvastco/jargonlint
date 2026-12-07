@@ -173,6 +173,17 @@ words = """
 """
 
 [[fixture]]
+path = "a.dlm"
+words = """
+1 zork comment
+1 comment comment
+2 MODULE none
+2 demo none
+3 DESCRIPTION none
+3 Demo none
+"""
+
+[[fixture]]
 path = "a.dsp"
 words = """
 1 zork comment
@@ -265,6 +276,15 @@ words = """
 2 newmtl none
 2 demo none
 3 Kd none
+"""
+
+[[fixture]]
+path = "a.obj"
+words = """
+1 zork comment
+1 comment comment
+2 v none
+3 f none
 """
 
 [[fixture]]

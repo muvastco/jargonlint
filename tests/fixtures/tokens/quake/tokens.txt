@@ -1,0 +1,9 @@
+Comment	% zork comment
+BlockComment	/* zork block */
+Identifier	import
+Quoted	\"libm3\"
+Identifier	program
+Quoted	\"zork\"
+Identifier	write
+Quoted	\"zork string\"
+Identifier	CR

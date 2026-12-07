@@ -1,0 +1,19 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.tea"
+words = """
+1 template name
+1 zork name
+1 String name
+1 name name
+1 zork comment
+1 comment comment
+3 p none
+3 The text
+3 zork text
+3 page text
+3 greets text
+3 name name
+3 p none
+"""

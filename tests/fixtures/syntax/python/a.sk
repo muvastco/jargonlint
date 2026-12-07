@@ -1,0 +1,3 @@
+on join:
+    # zork comment
+    send "zork string" to player

@@ -1,0 +1,18 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.vto"
+words = """
+1 zork comment
+1 comment comment
+2 h none
+2 title none
+2 h none
+3 p none
+3 The text
+3 zork text
+3 page text
+3 says text
+3 hello text
+3 p none
+"""

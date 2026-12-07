@@ -1,0 +1,6 @@
+Comment	// zork comment
+Identifier	zork
+Comment	# zork hash
+Quoted	\'zork string\'
+Identifier	puts
+Quoted	\"zork other\"

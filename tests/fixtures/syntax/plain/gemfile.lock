@@ -1,0 +1,4 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    zork (1.0.0)

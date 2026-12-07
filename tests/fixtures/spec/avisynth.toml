@@ -1,0 +1,47 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.avs"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 zork comment
+3 nested comment
+4 zork name
+4 clip name
+4 Avi name
+4 Source name
+4 zork quoted
+4 string quoted
+4 avi quoted
+5 Subtitle name
+5 zork name
+5 clip name
+5 zork quoted
+5 triple quoted
+"""
+
+[[fixture]]
+path = "a.avsi"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 zork comment
+3 nested comment
+4 zork name
+4 clip name
+4 Avi name
+4 Source name
+4 zork quoted
+4 string quoted
+4 avi quoted
+5 Subtitle name
+5 zork name
+5 clip name
+5 zork quoted
+5 triple quoted
+"""

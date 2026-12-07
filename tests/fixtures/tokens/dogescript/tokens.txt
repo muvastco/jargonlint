@@ -1,0 +1,11 @@
+Comment	shh zork comment
+BlockComment	quiet\nzork block\nloud
+Keyword	very
+Identifier	zork
+Identifier	is
+Quoted	\'zork string\'
+Keyword	plz
+Identifier	console
+Identifier	loge
+Identifier	with
+Identifier	zork

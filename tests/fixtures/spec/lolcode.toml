@@ -1,0 +1,24 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.lol"
+words = """
+1 HAI none
+2 BTW comment
+2 zork comment
+2 comment comment
+3 OBTW comment
+3 zork comment
+3 block comment
+4 TLDR comment
+5 I none
+5 HAS none
+5 A none
+5 zork name
+5 ITZ none
+5 zork quoted
+5 string quoted
+6 VISIBLE none
+6 zork name
+7 KTHXBYE none
+"""

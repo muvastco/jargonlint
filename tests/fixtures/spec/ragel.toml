@@ -1,0 +1,21 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.rl"
+words = """
+1 include none
+1 stdio none
+1 h none
+2 zork comment
+2 comment comment
+4 machine none
+4 zork name
+5 zork comment
+5 hash comment
+6 main none
+6 zork quoted
+6 string quoted
+6 puts name
+6 zork quoted
+6 other quoted
+"""

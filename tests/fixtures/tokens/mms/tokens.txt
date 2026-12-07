@@ -1,0 +1,12 @@
+Comment	! zork comment
+Identifier	zork
+Identifier	exe
+Identifier	zork
+Identifier	obj
+Identifier	link
+Identifier	zork
+Identifier	obj
+Comment	! zork trailing
+Identifier	write
+Identifier	sys$output
+Quoted	\"zork string\"

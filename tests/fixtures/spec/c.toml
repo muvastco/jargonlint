@@ -110,6 +110,19 @@ words = """
 """
 
 [[fixture]]
+path = "a.clle"
+words = """
+1 zork comment
+1 block comment
+2 PGM name
+3 SNDPGMMSG name
+3 MSG name
+3 demo none
+3 text none
+4 ENDPGM name
+"""
+
+[[fixture]]
 path = "a.das"
 words = """
 1 zork comment
@@ -287,6 +300,17 @@ words = """
 3 comment comment
 4 int name
 4 zork name
+"""
+
+[[fixture]]
+path = "a.glyphs"
+words = """
+2 zork comment
+2 comment comment
+3 family name
+3 Name name
+3 zork quoted
+3 string quoted
 """
 
 [[fixture]]

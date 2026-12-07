@@ -11,6 +11,21 @@ words = """
 """
 
 [[fixture]]
+path = "a.decls"
+words = """
+1 zork comment
+1 comment comment
+2 lib name
+2 zork name
+2 dll name
+3 Zork name
+3 Main name
+3 name name
+3 Zork name
+3 Main name
+"""
+
+[[fixture]]
 path = "a.desktop.in"
 words = """
 1 zork comment

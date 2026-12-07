@@ -1,0 +1,23 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.ring"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 slashes comment
+3 zork comment
+3 block comment
+4 zork name
+4 Name name
+4 zork quoted
+4 string quoted
+5 see none
+5 zork quoted
+5 other quoted
+5 nl name
+6 see none
+6 zork quoted
+6 tick quoted
+"""

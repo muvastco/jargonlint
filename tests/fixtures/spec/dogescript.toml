@@ -1,0 +1,23 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.djs"
+words = """
+1 shh comment
+1 zork comment
+1 comment comment
+2 quiet comment
+3 zork comment
+3 block comment
+4 loud comment
+5 very none
+5 zork name
+5 is name
+5 zork quoted
+5 string quoted
+6 plz none
+6 console name
+6 loge name
+6 with name
+6 zork name
+"""

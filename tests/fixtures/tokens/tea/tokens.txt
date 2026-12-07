@@ -1,0 +1,6 @@
+javascript	 template zork(String name) // zork comment\n
+Text	The
+Text	zork
+Text	page
+Text	greets
+javascript	 name 

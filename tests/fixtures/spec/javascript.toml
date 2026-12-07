@@ -254,6 +254,20 @@ words = """
 """
 
 [[fixture]]
+path = "a.kql"
+words = """
+1 zork comment
+1 comment comment
+2 Storm name
+2 Events name
+3 where name
+3 State name
+3 zork quoted
+3 string quoted
+4 take name
+"""
+
+[[fixture]]
 path = "a.mask"
 words = """
 1 zork comment
@@ -371,6 +385,21 @@ words = """
 7 zork quoted
 7 string quoted
 8 end name
+"""
+
+[[fixture]]
+path = "a.sk"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 fun name
+3 zork name
+3 Name name
+3 String name
+4 zork quoted
+4 string quoted
 """
 
 [[fixture]]

@@ -1,0 +1,4 @@
+/* zork block */
+PGM
+  SNDPGMMSG MSG('demo text')
+ENDPGM

@@ -1,0 +1,19 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.praat"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 semicolon comment
+3 zork name
+3 name name
+3 zork quoted
+3 string quoted
+4 write name
+4 Info name
+4 Line name
+4 zork name
+4 name name
+"""

@@ -1,0 +1,5 @@
+/// zork description
+table Zork
+    // zork comment
+    measure 'Zork Total' = SUM(Zork[Amount])
+        formatString: "zork string"

@@ -1,0 +1,8 @@
+Comment	-- zork comment
+BlockComment	/* zork block */
+Keyword	macroScript
+Identifier	ZorkTool
+Identifier	category
+Quoted	\"zork string\"
+Identifier	print
+Quoted	@\"zork verbatim\"

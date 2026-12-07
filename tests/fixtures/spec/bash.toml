@@ -33,6 +33,48 @@ words = """
 """
 
 [[fixture]]
+path = "a.bb"
+words = """
+1 zork comment
+1 comment comment
+2 SUMMARY name
+2 zork quoted
+2 string quoted
+3 LICENSE name
+3 MIT quoted
+"""
+
+[[fixture]]
+path = "a.bbappend"
+words = """
+1 zork comment
+1 comment comment
+2 SUMMARY name
+2 zork quoted
+2 string quoted
+3 do name
+3 install name
+4 echo name
+4 zork quoted
+4 other quoted
+"""
+
+[[fixture]]
+path = "a.bbclass"
+words = """
+1 zork comment
+1 comment comment
+2 SUMMARY name
+2 zork quoted
+2 string quoted
+3 do name
+3 install name
+4 echo name
+4 zork quoted
+4 other quoted
+"""
+
+[[fixture]]
 path = "a.cgi"
 words = """
 1 bin comment

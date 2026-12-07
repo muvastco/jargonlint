@@ -1,0 +1,6 @@
+BlockComment	\"zork comment\"
+Identifier	parent
+Identifier	traits
+Identifier	clonable
+Identifier	zorkName
+Quoted	\'zork string\'

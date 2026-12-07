@@ -1,0 +1,22 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.tmdl"
+words = """
+1 zork comment
+1 description comment
+2 table none
+2 Zork name
+3 zork comment
+3 comment comment
+4 measure none
+4 Zork name
+4 Total name
+4 SUM name
+4 Zork name
+4 Amount name
+5 format none
+5 String none
+5 zork quoted
+5 string quoted
+"""

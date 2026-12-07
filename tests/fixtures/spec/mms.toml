@@ -1,0 +1,85 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.mmk"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 exe name
+2 zork name
+2 obj name
+3 link name
+3 zork name
+3 obj name
+3 zork comment
+3 trailing comment
+4 write name
+4 sys name
+4 output name
+4 zork quoted
+4 string quoted
+"""
+
+[[fixture]]
+path = "a.mms"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 exe name
+2 zork name
+2 obj name
+3 link name
+3 zork name
+3 obj name
+3 zork comment
+3 trailing comment
+4 write name
+4 sys name
+4 output name
+4 zork quoted
+4 string quoted
+"""
+
+[[fixture]]
+path = "descrip.mmk"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 exe name
+2 zork name
+2 obj name
+3 link name
+3 zork name
+3 obj name
+3 zork comment
+3 trailing comment
+4 write name
+4 sys name
+4 output name
+4 zork quoted
+4 string quoted
+"""
+
+[[fixture]]
+path = "descrip.mms"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 exe name
+2 zork name
+2 obj name
+3 link name
+3 zork name
+3 obj name
+3 zork comment
+3 trailing comment
+4 write name
+4 sys name
+4 output name
+4 zork quoted
+4 string quoted
+"""

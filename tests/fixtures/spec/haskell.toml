@@ -90,3 +90,17 @@ words = """
 [[fixture]]
 path = "a.purs"
 words = ""
+
+[[fixture]]
+path = "a.uplc"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 program name
+3 con name
+3 string name
+3 zork quoted
+3 string quoted
+"""

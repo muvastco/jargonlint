@@ -1,0 +1,15 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.shen"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 define none
+3 zork name
+3 name name
+4 zork quoted
+4 string quoted
+"""

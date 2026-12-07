@@ -1,0 +1,69 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.gohtml"
+words = """
+1 zork comment
+1 comment comment
+2 h none
+2 Title none
+2 h none
+3 p none
+3 The text
+3 zork text
+3 page text
+3 says text
+3 hello text
+3 p none
+"""
+
+[[fixture]]
+path = "a.gotmpl"
+words = """
+1 zork comment
+1 comment comment
+2 h none
+2 Title none
+2 h none
+3 p none
+3 The text
+3 zork text
+3 page text
+3 says text
+3 hello text
+3 p none
+"""
+
+[[fixture]]
+path = "a.html.tmpl"
+words = """
+1 zork comment
+1 comment comment
+2 h none
+2 Title none
+2 h none
+3 p none
+3 The text
+3 zork text
+3 page text
+3 says text
+3 hello text
+3 p none
+"""
+
+[[fixture]]
+path = "a.tmpl"
+words = """
+1 zork comment
+1 comment comment
+2 h none
+2 Title none
+2 h none
+3 p none
+3 The text
+3 zork text
+3 page text
+3 says text
+3 hello text
+3 p none
+"""

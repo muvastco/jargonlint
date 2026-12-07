@@ -1,0 +1,26 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.spin"
+words = """
+1 zork comment
+1 doc comment
+1 block comment
+2 zork comment
+2 block comment
+3 CON none
+4 clkmode name
+4 xtal name
+5 zork comment
+5 doc comment
+5 line comment
+6 PUB none
+6 Main name
+7 zork comment
+7 comment comment
+8 zork name
+8 text name
+8 string name
+8 zork quoted
+8 string quoted
+"""

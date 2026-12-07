@@ -1,0 +1,35 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "m3makefile"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 import name
+3 libm quoted
+4 program name
+4 zork quoted
+5 write name
+5 zork quoted
+5 string quoted
+5 CR name
+"""
+
+[[fixture]]
+path = "m3overrides"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 import name
+3 libm quoted
+4 program name
+4 zork quoted
+5 write name
+5 zork quoted
+5 string quoted
+5 CR name
+"""

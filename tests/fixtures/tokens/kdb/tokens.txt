@@ -1,0 +1,5 @@
+Comment	/ zork comment
+BlockComment	/\nzork block\n\\
+Identifier	zork
+Identifier	x
+Quoted	\"zork string\"

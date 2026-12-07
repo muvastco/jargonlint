@@ -1,0 +1,48 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.4gl"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 dashes comment
+3 zork comment
+3 block comment
+4 MAIN none
+5 DEFINE none
+5 zork name
+5 name name
+5 STRING none
+6 LET none
+6 zork name
+6 name name
+6 zork quoted
+6 string quoted
+7 DISPLAY none
+7 zork quoted
+7 other quoted
+8 END none
+8 MAIN none
+"""
+
+[[fixture]]
+path = "a.per"
+words = """
+1 zork comment
+1 comment comment
+2 LAYOUT none
+3 GRID name
+5 f comment
+7 END none
+8 END none
+9 ATTRIBUTES none
+10 f name
+10 formonly name
+10 zork name
+10 name name
+10 COMMENT name
+10 zork quoted
+10 string quoted
+11 END none
+"""

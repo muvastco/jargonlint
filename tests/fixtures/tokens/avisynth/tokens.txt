@@ -1,0 +1,9 @@
+Comment	# zork comment
+BlockComment	/* zork block */
+BlockComment	[* zork nested *]
+Identifier	zork_clip
+Identifier	AviSource
+Quoted	\"zork string.avi\"
+Identifier	Subtitle
+Identifier	zork_clip
+Quoted	\"\"\"zork triple\"\"\"

@@ -1,0 +1,10 @@
+BlockDocComment	{{ zork doc block }}
+BlockComment	{ zork block }
+Identifier	_clkmode
+Identifier	xtal1
+DocComment	\'\' zork doc line
+Identifier	Main
+Comment	\' zork comment
+Identifier	zork_text
+Identifier	string
+Quoted	\"zork string\"

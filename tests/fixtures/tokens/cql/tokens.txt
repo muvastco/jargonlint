@@ -1,0 +1,8 @@
+Comment	-- zork comment
+Comment	// zork slashes
+BlockComment	/* zork block */
+Identifier	ZorkLibrary
+Identifier	version
+Quoted	\'1.0\'
+Quoted	\"Zork Name\"
+Quoted	\'zork string\'

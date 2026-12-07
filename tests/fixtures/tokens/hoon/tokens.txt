@@ -1,0 +1,6 @@
+Comment	::  zork comment
+Identifier	zork
+Identifier	name
+Identifier	t
+Identifier	tape
+Quoted	\"zork string {<zork-name>}\"

@@ -1,0 +1,2 @@
+"zork comment"
+Zork { #name : 'zork string', #size : 3 }

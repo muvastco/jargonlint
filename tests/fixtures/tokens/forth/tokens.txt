@@ -1,0 +1,8 @@
+Comment	\\ zork comment
+Identifier	zork
+Identifier	stack
+Identifier	comment
+Identifier	zork-hello
+BlockComment	 ( -- )
+Quoted	\" zork string\"
+Identifier	cr

@@ -1,0 +1,17 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.opal"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 IMPLEMENTATION none
+3 Zork name
+4 DEF none
+4 zork name
+4 Name name
+4 zork quoted
+4 string quoted
+"""

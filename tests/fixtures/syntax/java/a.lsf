@@ -1,0 +1,4 @@
+MODULE Zork;
+// zork comment
+/* zork block */
+CLASS Zork 'zork string';

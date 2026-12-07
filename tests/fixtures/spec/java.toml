@@ -134,6 +134,21 @@ words = """
 """
 
 [[fixture]]
+path = "a.lsf"
+words = """
+1 MODULE name
+1 Zork name
+2 zork comment
+2 comment comment
+3 zork comment
+3 block comment
+4 CLASS name
+4 Zork name
+4 zork quoted
+4 string quoted
+"""
+
+[[fixture]]
 path = "a.mc"
 words = """
 1 zork comment
