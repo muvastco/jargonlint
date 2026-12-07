@@ -43,28 +43,43 @@ export async function getWithRetry(url, tries = 3) {
 The model added new words: `orchestrate`, `resilient`, `execute` and
 `endpoint`. The file name is in the wrong case. The comment is one you did
 not want. None of it is big. But they add up, job by job. In time, the
-code is full of words that no one picked.
+code is full of words you do not use.
 
-Then the words come back to you. On the next job, the model uses its own
-code. So it uses the same words with you:
+Then the words come back to you. On the next job, the model opens its own
+code. So it uses the new words with you:
 
 ```
 The orchestrator's resilient fetch layer drops the endpoint on retry.
 ```
 
-You did not ask for it. By now you can not link the word to the
-prompt that led to it. Then you start to use it too. Now the bad part starts:
+It is not wrong. But what does the `orchestrator` do? Who wrote it? You
+did, with one prompt, long ago. Now the problems start:
 
-- **Your check fails.** You read code in words you did not pick. You can not
-  follow the steps it runs, so you pass it as is. You still check each
-  change. The check does nothing.
+- **Your review fails.** You read code in words you do not use. You can not
+  follow how it runs, so you pass it as is. To follow the new steps, you
+  must read each line. In AI work, no step takes more time.
 - **You ask for the wrong features.** You take `orchestrator` as a true part
-  of the code. So you ask the model to add to it. The model writes more code
-  on a name that means nothing.
+  of the code. So you ask the model to add to it. The model writes more and
+  more code that does not fit. Some of it is already in the code, with a
+  name you use. Each job uses more tokens than the last. The work takes
+  longer, and you pay more.
 - **Your team splits.** One of you writes "get". The next writes `resilientFetch`.
   Each bug report starts with: what does this word mean?
 
-## Fix 1: write a spec
+## Fix 1: review each line
+
+You can read each line the model writes, and rename by hand:
+
+```
+- export async function executeResilientFetch(endpoint, maxRetries = 3) {
++ export async function getWithRetry(url, tries = 3) {
+```
+
+This can work for one file. But the model writes ten files in the time you
+read one. Each review takes back the time you set out to save. And after ten
+files, you miss `handleEndpointHydration`.
+
+## Fix 2: write a spec
 
 You can put your rules in a `SPEC.md` or `CLAUDE.md`:
 
@@ -78,7 +93,7 @@ This is good on short jobs. On a long job, the spec is one part of a big
 context. A model can miss rules in the middle of a long prompt. Ten files
 in, it writes `handleEndpointHydration`. A spec can ask. It can not check.
 
-## Fix 2: add a lint
+## Fix 3: add a lint
 
 ESLint checks the code each time it runs. Its `id-denylist` rule blocks whole
 names:
@@ -92,7 +107,7 @@ But `executeResilientFetch` is not the name `execute`, so it passes. No
 ESLint rule checks the words in a comment or a doc. No tool checks one word
 list in code, comments, docs and file names.
 
-## Fix 3: lint the words
+## The real solution
 
 You keep a list of the words your code may use. Each word off the
 list is a hit. It checks names, comments, text in quotes, docs and file
@@ -172,3 +187,7 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 | [Names](docs/NAMES.md) | Rules for the names of files and folders |
 | [File types](docs/SUPPORTED_FILE_TYPES.md) | Each file end it can read |
 | [Changelog](docs/CHANGELOG.md) | What is new in each release |
+
+## License
+
+MIT. See [LICENSE](LICENSE).
