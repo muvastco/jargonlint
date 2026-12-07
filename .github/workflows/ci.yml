@@ -71,14 +71,87 @@ jobs:
       - name: Clippy
         run: cargo clippy --all-targets --locked -- -D warnings
 
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the Rust version set in the toolchain file
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+        with:
+          tool: nextest@0.9.152
+
+      - name: Build the tests into one archive
+        run: cargo nextest archive --locked --cargo-profile ci --archive-file tests.tar.zst
+
       - name: Lint own repo
         run: cargo run --locked --profile ci
 
       - name: No comments in code files
         run: cargo run --locked --profile ci -- strip --dry-run
 
-      - name: Tests
-        run: cargo test --locked --profile ci
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tests
+          path: tests.tar.zst
+          if-no-files-found: error
 
-      - name: Property tests, 20000 cases over each CPU (parsers, config, strip)
-        run: ./.github/workflows/lint/fuzz.sh 20000
+  # Each shard runs its share of the tests and of the property cases. For more
+  # tests, add shards: set SHARDS and the matrix to the new count.
+  test:
+    name: Test shard ${{ matrix.shard }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      SHARD: ${{ matrix.shard }}
+      SHARDS: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+        with:
+          tool: nextest@0.9.152
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tests
+
+      - name: Tests, split by hash
+        run: >-
+          cargo-nextest nextest run --archive-file tests.tar.zst
+          --workspace-remap . --extract-to . --extract-overwrite
+          --partition "hash:${SHARD}/${SHARDS}" --no-tests=warn
+          -E 'not binary(properties)'
+
+      - name: Property tests, 20000 cases split over the shards
+        run: >-
+          PROPTEST_CASES="$((20000 / SHARDS))"
+          cargo-nextest nextest run --archive-file tests.tar.zst
+          --workspace-remap . --extract-to . --extract-overwrite
+          -E 'binary(properties)'
+
+  tests:
+    name: Tests
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every shard passed
+        env:
+          RESULT: ${{ needs.test.result }}
+        run: '[[ "${RESULT}" == success ]]'
