@@ -18,7 +18,7 @@ impl Parallelism {
             let run = scope.spawn(left);
             let right = right();
             match run.join() {
-                Ok(left) => (left, right),
+                Ok(done) => (done, right),
                 Err(cause) => panic::resume_unwind(cause),
             }
         })

@@ -55,8 +55,8 @@ impl Traversal {
                             }
                         }
                         Err(error) => {
-                            if let Ok(mut first) = failed.lock() {
-                                let _: &mut RunError = first.get_or_insert(error);
+                            if let Ok(mut kept) = failed.lock() {
+                                let _: &mut RunError = kept.get_or_insert(error);
                             }
                             return WalkState::Quit;
                         }
@@ -67,7 +67,10 @@ impl Traversal {
         if let Some(error) = failed.into_inner().ok().flatten() {
             return Err(error);
         }
-        Ok(found.into_inner().unwrap_or_default())
+        Ok(match found.into_inner() {
+            Ok(all) => all,
+            Err(broken) => broken.into_inner(),
+        })
     }
 
     pub(crate) fn error(source: ignore::Error) -> RunError {
@@ -124,12 +127,16 @@ impl Traversal {
         let (_files, config, _threads) = settings;
         let mut found = self.entries(settings, paths, |entry| {
             let named = entry.depth() == usize::MIN;
-            let file = entry.file_type().is_some_and(|kind| kind.is_file())
-                || (entry.path_is_symlink() && entry.path().is_file());
+            let metadata = entry.metadata().map_err(Self::error)?;
+            let file = if entry.path_is_symlink() {
+                entry.path().is_file()
+            } else {
+                metadata.is_file()
+            };
             if !file {
                 return Ok(None);
             }
-            let bytes = entry.metadata().map_err(Self::error)?.len();
+            let bytes = metadata.len();
             if bytes < config.smaller_than_bytes || bytes > config.larger_than_bytes {
                 return Ok(None);
             }

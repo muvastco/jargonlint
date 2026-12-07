@@ -1,17 +1,18 @@
 use core::num::NonZeroUsize;
 use std::borrow::Cow;
-use std::collections::HashMap;
-use std::sync::{Arc, Mutex, OnceLock};
+use std::collections::BTreeMap;
+use std::sync::Mutex;
 
 use regex::{Captures, Regex};
 
 use crate::infra::pattern_schema::PatternSchema;
 use crate::model::{Str, StrBuf, TextRuleSet};
 
-static COMPILED: OnceLock<Mutex<HashMap<Str, Arc<Mutex<Option<Arc<Regex>>>>>>> = OnceLock::new();
+static COMPILED: Mutex<BTreeMap<Str, &'static Mutex<Option<&'static Regex>>>> =
+    Mutex::new(BTreeMap::new());
 
 #[derive(Debug)]
-pub struct Pattern(Arc<Regex>);
+pub struct Pattern(&'static Regex);
 
 impl Pattern {
     pub fn captures_at(
@@ -67,21 +68,20 @@ impl Pattern {
     }
 
     pub(crate) fn new(text: &str) -> Result<Self, regex::Error> {
-        let slot = COMPILED
-            .get_or_init(Mutex::default)
-            .lock()
-            .map(|mut known| Arc::clone(known.entry(Str::from(text)).or_default()));
-        let Ok(slot) = slot else {
-            return Ok(Self(Arc::new(Regex::new(text)?)));
+        let slot: &'static Mutex<Option<&'static Regex>> = match COMPILED.lock() {
+            Ok(mut known) => known
+                .entry(Str::from(text))
+                .or_insert_with(|| Box::leak(Box::default())),
+            Err(_broken) => return Ok(Self(Box::leak(Box::new(Regex::new(text)?)))),
         };
         let Ok(mut compiled) = slot.lock() else {
-            return Ok(Self(Arc::new(Regex::new(text)?)));
+            return Ok(Self(Box::leak(Box::new(Regex::new(text)?))));
         };
-        if let Some(regex) = compiled.as_ref() {
-            return Ok(Self(Arc::clone(regex)));
+        if let Some(regex) = *compiled {
+            return Ok(Self(regex));
         }
-        let regex = Arc::new(Regex::new(text)?);
-        *compiled = Some(Arc::clone(&regex));
+        let regex: &'static Regex = Box::leak(Box::new(Regex::new(text)?));
+        *compiled = Some(regex);
         Ok(Self(regex))
     }
 

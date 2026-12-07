@@ -8,7 +8,7 @@ use crate::model::{Pattern, StrBuf};
 pub(crate) struct AnchoredSchema(Pattern);
 
 impl AnchoredSchema {
-    pub(crate) fn into_pattern(self) -> Pattern {
+    pub(crate) const fn into_pattern(self) -> Pattern {
         self.0
     }
 }

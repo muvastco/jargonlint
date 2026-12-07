@@ -12,7 +12,7 @@ pub(crate) struct NameStyleSchema {
 }
 
 impl NameStyleSchema {
-    pub(crate) fn into_name_style(self) -> NameStyle {
+    pub(crate) const fn into_name_style(self) -> NameStyle {
         NameStyle {
             pattern: self.pattern.into_pattern(),
             render: self.render.into_render(),

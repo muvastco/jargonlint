@@ -322,10 +322,10 @@ impl<'run> Scan<'run> {
     }
 
     fn region(&mut self, region: &'run Region, start: usize) -> usize {
-        let mut groups = self
-            .groups
-            .take()
-            .unwrap_or_else(|| Vec::with_capacity(region.groups.len() + usize::from(true)));
+        let mut groups = self.groups.take().map_or_else(
+            || Vec::with_capacity(region.groups.len() + usize::from(true)),
+            Vec::from,
+        );
         let used = self.region_with(region, start, &mut groups);
         self.groups = Some(groups);
         used

@@ -201,7 +201,7 @@ fn threads_one_finds_what_many_threads_find() -> Result<()> {
     let lines = |stdout: Str| -> Vec<Str> {
         stdout
             .lines()
-            .map(|line| Str::from(line.rsplit('/').next().unwrap_or(line)))
+            .map(|line| Str::from(line.rsplit_once('/').map_or(line, |(_dir, name)| name)))
             .collect()
     };
     verify_that!(

@@ -1,5 +1,7 @@
 use std::sync::OnceLock;
 
+use regex_syntax::ast::parse::Parser;
+
 use crate::infra::{Cause, Pattern, RunError};
 use crate::model::{AppError, Str};
 
@@ -29,7 +31,7 @@ impl SniffPattern {
     }
 
     pub(crate) fn new(text: &str) -> Result<Self, Box<regex_syntax::Error>> {
-        let _checked = regex_syntax::ast::parse::Parser::new()
+        let _checked = Parser::new()
             .parse(text)
             .map_err(|error| Box::new(regex_syntax::Error::Parse(error)))?;
         Ok(Self {
