@@ -1,6 +1,6 @@
 # Code
 
-[This list](SUPPORTED_FILE_TYPES.md) has each file end it can read.
+It can read each file end in [this list](FILE_TYPES.md).
 
 In code, it checks three parts:
 

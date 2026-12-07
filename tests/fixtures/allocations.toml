@@ -1,5 +1,5 @@
-"README.md" = 1534
-"src/lib.rs" = 115
+"README.md" = 1613
+"src/lib.rs" = 112
 "tests/fixtures/tokens/abap/input.abap" = 71
 "tests/fixtures/tokens/ada/input.ada" = 47
 "tests/fixtures/tokens/agda/input.agda" = 44
@@ -109,7 +109,7 @@
 "tests/fixtures/tokens/lsl/input.lsl" = 25
 "tests/fixtures/tokens/lua/input.lua" = 35
 "tests/fixtures/tokens/m4/input.m4" = 45
-"tests/fixtures/tokens/make/input.mk" = 143
+"tests/fixtures/tokens/make/input.mk" = 144
 "tests/fixtures/tokens/mako/input.mako" = 64
 "tests/fixtures/tokens/markdown/input.mdx" = 103
 "tests/fixtures/tokens/matlab/input.matlab" = 38
@@ -160,7 +160,7 @@
 "tests/fixtures/tokens/rescript/input.res" = 43
 "tests/fixtures/tokens/robot/input.robot" = 26
 "tests/fixtures/tokens/roc/input.roc" = 26
-"tests/fixtures/tokens/roff/input.1" = 52
+"tests/fixtures/tokens/roff/input.1" = 54
 "tests/fixtures/tokens/ron/input.ron" = 20
 "tests/fixtures/tokens/rst/input.rst" = 53
 "tests/fixtures/tokens/rtf/input.rtf" = 31

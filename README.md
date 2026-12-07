@@ -104,12 +104,17 @@ export default [{ rules: { "id-denylist": ["error", "execute"] } }];
 ```
 
 But `executeResilientFetch` is not the name `execute`, so it passes. No
-ESLint rule checks the words in a comment or a doc. No tool checks one word
-list in code, comments, docs and file names.
+ESLint rule checks the words in a comment or a doc. Some word lints can use
+your own list. But they only check words. They do not check:
+
+- the case of a file or folder name
+- the kind of word in a file name, like a noun at the end
+- the [grade](https://en.wikipedia.org/wiki/Readability) of a doc
+- the comments you want gone
 
 ## The real solution
 
-You keep a list of the words your code may use. Each word off the
+Add jargonlint. You keep a list of the words your code may use. Each word off the
 list is a hit. It checks names, comments, text in quotes, docs and file
 names. It has 223 parsers, from Ada to Zsh.
 
@@ -185,7 +190,7 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 | [Config](docs/CONFIG.md) | Each key, its default and its range |
 | [Code](docs/CODE.md) | The parsers, and the parts of code it checks |
 | [Names](docs/NAMES.md) | Rules for the names of files and folders |
-| [File types](docs/SUPPORTED_FILE_TYPES.md) | Each file end it can read |
+| [File types](docs/FILE_TYPES.md) | Each file end it can read |
 | [Changelog](docs/CHANGELOG.md) | What is new in each release |
 
 ## License
