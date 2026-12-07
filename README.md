@@ -157,18 +157,19 @@ The model can fix each hit. The rules are in a file, so a long
 job keeps them. The lint can [grade](https://en.wikipedia.org/wiki/Readability) your docs too, and cut the comments you
 do not want.
 
-## Other tools
+## Partial tools
 
 Run on 2026-12-07.
 
-| Tool | Version | Your word list | Names | Comments | Docs | File name case | Grade | Time | Size |
-| --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: |
-| `jargonlint` | 0.3.11 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 28 ms | 12.6 MB |
-| `ls-lint` | 2.3.2 | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | 22 ms | 3.4 MB |
-| `typos` | 1.29.4 | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | 37 ms | 15.4 MB |
-| `vale` | 3.24.0 | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | 205 ms | 56.0 MB |
-| `eslint` | 9.39.5 | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | 590 ms | 11.3 MB |
-| `cspell` | 9.8.0 | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | 1,506 ms | 9.8 MB |
+| Tool | Version | Your word list | Names | Comments | Docs | File name case | Grade | Cut comments | Time | Size |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: |
+| `jargonlint` | 0.3.11 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 28 ms | 12.6 MB |
+| `ls-lint` | 2.3.2 | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | 22 ms | 3.4 MB |
+| `typos` | 1.29.4 | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | 37 ms | 15.4 MB |
+| `uncomment` | 3.12.2 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | 130 ms | 7.0 MB |
+| `vale` | 3.24.0 | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ | 205 ms | 56.0 MB |
+| `eslint` | 9.39.5 | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 590 ms | 11.3 MB |
+| `cspell` | 9.8.0 | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | 1,506 ms | 9.8 MB |
 
 Each tool ran on the 225 files of `express` 5.1.0, with a short config.
 Time is the mean of 10 runs in `hyperfine`. Each run used Linux 6.12,
