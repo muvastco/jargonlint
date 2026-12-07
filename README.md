@@ -222,7 +222,7 @@ A ✅ means the tool can do this:
 `eslint` has a ❌ for names. Its `id-denylist` rule blocks a whole name, not
 a word in it.
 
-### Run
+### Performance
 
 | Tool | Version | C dependency | File types | Time | Time × | Size | Size × |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
