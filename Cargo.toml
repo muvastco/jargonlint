@@ -42,6 +42,7 @@ unicode-normalization = { version = "0.1.26", default-features = false }
 inherits = "release"
 debug-assertions = true
 overflow-checks = true
+opt-level = 1
 
 [dev-dependencies]
 dhat = "0.3.3"
