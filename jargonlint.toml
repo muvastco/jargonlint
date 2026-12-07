@@ -271,7 +271,7 @@ allowed = [
     "usercard", "users", "utils", "versions", "wants", "work", "wrong", "xyzzy",
     "breaking", "date", "deprecate", "deprecated", "endfor", "endif",
     "security", "striptags", "timestamp",
-    "eslint", "prompt", "real", "retry", "review", "solution", "team", "your",
+    "comparing", "eslint", "prompt", "real", "retry", "review", "solution", "team", "your",
 ]
 
 [rules.words]

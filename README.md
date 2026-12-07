@@ -181,7 +181,7 @@ Put this in `CLAUDE.md` or `AGENTS.md`, so the model runs it each time:
 Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 ```
 
-## Partial tools
+## Comparing tools
 
 Run on 2026-12-07.
 
