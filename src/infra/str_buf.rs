@@ -20,7 +20,7 @@ impl StrBuf {
     }
 
     pub fn new() -> Self {
-        Self(String::with_capacity(usize::MIN))
+        Self::with_capacity(usize::MIN)
     }
 
     pub fn push(&mut self, ch: char) {
@@ -33,6 +33,10 @@ impl StrBuf {
 
     pub fn take(&mut self) -> Str {
         Str(mem::take(&mut self.0))
+    }
+
+    pub fn with_capacity(bytes: usize) -> Self {
+        Self(String::with_capacity(bytes))
     }
 }
 

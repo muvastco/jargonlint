@@ -5,14 +5,14 @@ pub struct Tokenization;
 
 impl Tokenization {
     pub fn paragraphs(text: &str, rules: &TextRuleSet) -> Vec<Paragraph> {
-        let kept = strip_all(&rules.hide, text, rules);
+        let kept = Pattern::strip_all(&rules.hide, text, rules);
         let mut found = Vec::with_capacity(usize::MIN);
         let mut lines: Vec<(usize, Str)> = Vec::with_capacity(usize::MIN);
         for (line, number) in kept.split(rules.newline).zip(rules.first_line..) {
             if line.trim().is_empty() {
                 flush(&mut lines, &mut found, rules);
             }
-            let plain = strip_all(&rules.markup, line, rules);
+            let plain = Pattern::strip_all(&rules.markup, line, rules);
             if !plain.trim().is_empty() {
                 lines.push((number, plain));
             }
@@ -95,7 +95,7 @@ fn flush(lines: &mut Vec<(usize, Str)>, found: &mut Vec<Paragraph>, rules: &Text
 }
 
 fn one_line(text: &str, rules: &TextRuleSet) -> Str {
-    let mut out = StrBuf::new();
+    let mut out = StrBuf::with_capacity(text.len());
     for word in text.split_whitespace() {
         if !out.is_empty() {
             out.push(rules.joiner);
@@ -116,7 +116,8 @@ fn push_sentence(current: &mut StrBuf, line: usize, found: &mut Vec<Sentence>) {
 }
 
 fn split_paragraph(paragraph: Paragraph, found: &mut Vec<Sentence>, rules: &TextRuleSet) {
-    let mut current = StrBuf::new();
+    let longest = paragraph.0.iter().map(|(_line, text)| text.len()).sum();
+    let mut current = StrBuf::with_capacity(longest);
     let mut start = usize::MIN;
     for (line, text) in paragraph.0 {
         let mut chars = text.chars().peekable();
@@ -139,10 +140,4 @@ fn split_paragraph(paragraph: Paragraph, found: &mut Vec<Sentence>, rules: &Text
         }
     }
     push_sentence(&mut current, start, found);
-}
-
-fn strip_all(patterns: &[Pattern], text: &str, rules: &TextRuleSet) -> Str {
-    patterns
-        .iter()
-        .fold(Str::from(text), |kept, pattern| pattern.strip(&kept, rules))
 }

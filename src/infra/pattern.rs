@@ -1,4 +1,5 @@
 use core::num::NonZeroUsize;
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
@@ -75,22 +76,40 @@ impl Pattern {
         Ok(Self(regex))
     }
 
-    pub fn strip(&self, text: &str, rules: &TextRuleSet) -> Str {
-        let kept = self.0.replace_all(text, |found: &Captures<'_>| -> String {
-            let mut out: String = found
-                .iter()
-                .skip(NonZeroUsize::MIN.get())
-                .flatten()
-                .map(|group| group.as_str())
-                .collect();
-            let lines = found.get(usize::MIN).map_or(usize::MIN, |whole| {
-                whole.as_str().matches(rules.newline).count()
-            });
-            let kept_lines = out.matches(rules.newline).count();
-            (kept_lines..lines).for_each(|_| out.push(rules.newline));
-            out
-        });
-        Str::from(kept.as_ref())
+    fn strip<'text>(&self, text: &'text str, rules: &TextRuleSet) -> Cow<'text, str> {
+        let newline = rules.newline;
+        self.0
+            .replace_all(text, |found: &Captures<'_>| -> Cow<'text, str> {
+                let lines = found
+                    .get(usize::MIN)
+                    .map_or(usize::MIN, |whole| whole.as_str().matches(newline).count());
+                let mut groups = found
+                    .iter()
+                    .skip(NonZeroUsize::MIN.get())
+                    .flatten()
+                    .filter_map(|group| text.get(group.range()));
+                let (first, second) = (groups.next(), groups.next());
+                if let (Some(only), None) = (first, second)
+                    && only.matches(newline).count() == lines
+                {
+                    return Cow::Borrowed(only);
+                }
+                let mut out: String = first.into_iter().chain(second).chain(groups).collect();
+                (out.matches(newline).count()..lines).for_each(|_| out.push(newline));
+                Cow::Owned(out)
+            })
+    }
+
+    pub fn strip_all(patterns: &[Self], text: &str, rules: &TextRuleSet) -> Str {
+        let mut kept = Cow::Borrowed(text);
+        for pattern in patterns {
+            if pattern.is_match(&kept)
+                && let Cow::Owned(stripped) = pattern.strip(&kept, rules)
+            {
+                kept = Cow::Owned(stripped);
+            }
+        }
+        Str(kept.into_owned())
     }
 }
 

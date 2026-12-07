@@ -1,6 +1,7 @@
 pub mod agreement;
 
 use core::fmt::{Display, Write as _};
+use core::slice;
 use core::time::Duration;
 use std::collections::{BTreeSet, HashMap};
 use std::fs;
@@ -12,8 +13,8 @@ use googletest::prelude::*;
 use jargonlint::{
     AppError, Casing, CommentForm, CommentKind, CommentPlace, Config, ConfigCheck, Cut,
     Deserialization, FilePath, GradeRuleSet, Hit, Lexeme, Lexer, Lint, LintService, Memo, NameCase,
-    NameRule, NameRuleSet, Naming, Num, ParseService, ParserRepo, Parsing, PosRepo, Problem,
-    ReadingLevel, RuleSet, RunError, Set, SettingsRepo, Source, Span, Str, StrBuf, Strip,
+    NameRule, NameRuleSet, Naming, Num, ParseService, ParserRepo, Parsing, Pattern, PosRepo,
+    Problem, ReadingLevel, RuleSet, RunError, Set, SettingsRepo, Source, Span, Str, StrBuf, Strip,
     StripService, StripTarget, SyllableRepo, Tokenization, Traversal,
 };
 use proptest::collection::vec;
@@ -1739,7 +1740,7 @@ fn strip_keeps_the_line_count() -> Result<()> {
         .run(&multi_line(), |text| {
             let lines = text.matches(text_rules.newline).count();
             for pattern in text_rules.hide.iter().chain(&text_rules.markup) {
-                let kept = pattern.strip(&text, text_rules);
+                let kept = Pattern::strip_all(slice::from_ref(pattern), &text, text_rules);
                 verify_that!(kept.matches(text_rules.newline).count(), eq(lines))?;
             }
             Ok(())
