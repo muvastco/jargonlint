@@ -197,7 +197,7 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 
 Run on 2026-12-07.
 
-| Tool | Version | Language | Your word list | Names | Comments | Docs | File name case | Grade | Cut comments | Time | Time × | Size | Size × |
+| Tool | Version | Language | Word allowlist | Names | Comments | Docs | File name case | Grade | Cut comments | Time | Time × | Size | Size × |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: |
 | [`jargonlint`](https://github.com/muvastco/jargonlint) | 0.3.11 | ![Rust](assets/img/rust.svg "Rust") | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 28 ms | 1× | 12.6 MB | 1× |
 | [`vale`](https://github.com/errata-ai/vale) | 3.24.0 | ![Go](assets/img/go.svg "Go") | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ | 205 ms | 7.3× | 56.0 MB | 4.4× |
