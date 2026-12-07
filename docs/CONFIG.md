@@ -20,7 +20,7 @@ is used in place of the default. A flag is used in place of both. With no
 | `words.skip_shorter_than` | `4` | | `--skip-words-shorter-than` |
 | `words.skip_longer_than` | `30` | 1 or more | `--skip-words-longer-than` |
 | `symbols.allowed` | none | | |
-| `grade.check` | none | | |
+| `grade.check` | `**` | | |
 | `grade.max` | `9` | | `--max-grade` |
 | `grade.formulas_over` | `3` | 1 to 5 | `--formulas-over-grade` |
 | `grade.max_file_bytes` | `15_000` | 1 or more | |

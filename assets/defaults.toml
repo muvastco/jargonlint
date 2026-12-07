@@ -5,7 +5,7 @@ keep = ['SPDX-License-Identifier', '(?i)\bcopyright\b']
 strip = []
 
 [grade]
-check = []
+check = ["**"]
 formulas_over = 3
 max = 9
 max_file_bytes = 15_000
