@@ -33,7 +33,7 @@ max_negative_words = 1
 max_file_bytes = 15_000
 
 [symbols]
-allowed = ["✅", "❌", "×", "🟢", "🟡", "🔴", "🦀", "🐹", "🟦", "🟨"]
+allowed = ["✅", "❌", "×", "🟢", "🟡", "🔴"]
 
 [words]
 skip_shorter_than = 4

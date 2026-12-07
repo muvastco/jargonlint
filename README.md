@@ -187,13 +187,13 @@ Run on 2026-12-07.
 
 | Tool | Version | Language | Your word list | Names | Comments | Docs | File name case | Grade | Cut comments | Time | Size |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: |
-| `jargonlint` | 0.3.11 | 🦀 Rust | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟢 28 ms (1×) | 🟢 12.6 MB (1×) |
-| `vale` | 3.24.0 | 🐹 Go | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ | 🔴 205 ms (7.3×) | 🔴 56.0 MB (4.4×) |
-| `cspell` | 9.8.0 | 🟦 TypeScript | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | 🔴 1,506 ms (54×) | 🟢 9.8 MB (0.8×) |
-| `typos` | 1.29.4 | 🦀 Rust | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | 🟡 37 ms (1.3×) | 🟡 15.4 MB (1.2×) |
-| `ls-lint` | 2.3.2 | 🐹 Go | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | 🟢 22 ms (0.8×) | 🟢 3.4 MB (0.3×) |
-| `uncomment` | 3.12.2 | 🦀 Rust | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | 🔴 130 ms (4.6×) | 🟢 7.0 MB (0.6×) |
-| `eslint` | 9.39.5 | 🟨 JavaScript | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 🔴 590 ms (21×) | 🟢 11.3 MB (0.9×) |
+| [`jargonlint`](https://github.com/muvastco/jargonlint) | 0.3.11 | ![Rust](assets/img/rust.svg) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟢 28 ms (1×) | 🟢 12.6 MB (1×) |
+| [`vale`](https://github.com/errata-ai/vale) | 3.24.0 | ![Go](assets/img/go.svg) | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ | 🔴 205 ms (7.3×) | 🔴 56.0 MB (4.4×) |
+| [`cspell`](https://github.com/streetsidesoftware/cspell) | 9.8.0 | ![TypeScript](assets/img/ts.svg) | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | 🔴 1,506 ms (54×) | 🟢 9.8 MB (0.8×) |
+| [`typos`](https://github.com/crate-ci/typos) | 1.29.4 | ![Rust](assets/img/rust.svg) | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | 🟡 37 ms (1.3×) | 🟡 15.4 MB (1.2×) |
+| [`ls-lint`](https://github.com/loeffel-io/ls-lint) | 2.3.2 | ![Go](assets/img/go.svg) | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | 🟢 22 ms (0.8×) | 🟢 3.4 MB (0.3×) |
+| [`uncomment`](https://github.com/polylint/uncomment) | 3.12.2 | ![Rust](assets/img/rust.svg) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | 🔴 130 ms (4.6×) | 🟢 7.0 MB (0.6×) |
+| [`eslint`](https://github.com/eslint/eslint) | 9.39.5 | ![JavaScript](assets/img/js.svg) | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 🔴 590 ms (21×) | 🟢 11.3 MB (0.9×) |
 
 The × number is the time or size over that of `jargonlint`, so 2× is
 twice the time or size.
