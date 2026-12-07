@@ -771,6 +771,17 @@ fn preset_ends_beat_user_files() -> Result<()> {
 }
 
 #[gtest]
+fn deeper_rules_beat_preset_order() -> Result<()> {
+    let mut text = StrBuf::new();
+    text.push_str(WORDS);
+    text.push_str("presets = [\"go\", \"rust\"]\n");
+    verify_that!(
+        checked(text.as_str(), &["src/my_mod", "my-crate"], true)?,
+        elements_are![eq(""), starts_with("name is not flat")]
+    )
+}
+
+#[gtest]
 fn name_words_must_be_on_the_word_list() -> Result<()> {
     let text = words("files = \"kebab\"\nfolders = \"kebab\"\n[words]\nallowed = [\"Clippy\"]");
     verify_that!(

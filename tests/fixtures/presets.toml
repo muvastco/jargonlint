@@ -21,6 +21,8 @@ folders = [
     ["server", ""],
     ["reader", ""],
     ["handlers", "word \"handlers\" can be plural"],
+    ["docs", ""],
+    ["tools", ""],
     ["http-server", "name is not flat"],
     ["cmd/my-tool", ""],
 ]
@@ -65,12 +67,14 @@ files = [
     ["tests/name_rules.rs", ""],
     ["src/NameRules.rs", "name is not snake"],
     ["src/name_rules.rs", "word \"rules\" can be plural"],
+    ["src/tests.rs", ""],
 ]
 folders = [
     ["my-crate", ""],
     ["src/my_module", ""],
     ["src/my-module", "name is not snake"],
     ["src/services", "word \"services\" can be plural"],
+    ["src/tests", ""],
 ]
 
 [shell]
@@ -146,9 +150,12 @@ files = [
     ["_form.html.erb", ""],
     ["app/controllers/users_controller.rb", ""],
     ["app/controllers/application_controller.rb", ""],
+    ["app/controllers/news_controller.rb", ""],
     ["app/controllers/table_controller.rb", "word \"table\" can be noun"],
     ["app/models/user.rb", ""],
     ["app/models/users.rb", "word \"users\" can be plural"],
+    ["app/models/news.rb", ""],
+    ["app/models/series.rb", ""],
     ["UserStore.rb", "name is not snake"],
 ]
 folders = [

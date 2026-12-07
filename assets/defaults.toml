@@ -132,6 +132,7 @@ folders = "snake"
 [rules.path.presets.go]
 ends = { go = "snake" }
 folders = { case = "flat", last = ["adjective", "noun", "verb"] }
+skip = ["docs", "examples", "scripts", "tools"]
 
 [rules.path.presets.go.in.cmd]
 folders = "kebab"
@@ -176,11 +177,11 @@ folders = "snake"
 sigils = ['_(.+)']
 
 [rules.path.presets.ruby.in."app/controllers"]
-ends = { rb = { case = "snake", suffix = ["controller"], last = ["plural", "verb"] } }
+ends = { rb = { case = "snake", suffix = ["controller"], last = ["plural", "uncountable", "verb"] } }
 skip = ["application_controller.rb"]
 
 [rules.path.presets.ruby.in."app/models"]
-ends = { rb = { case = "snake", last = ["adjective", "noun", "verb"] } }
+ends = { rb = { case = "snake", last = ["adjective", "noun", "uncountable", "verb"] } }
 
 [rules.path.presets.rust]
 ends = { rs = "snake" }
@@ -189,6 +190,7 @@ folders = "kebab"
 [rules.path.presets.rust.in.src]
 ends = { rs = { case = "snake", last = ["adjective", "noun", "verb"] } }
 folders = { case = "snake", last = ["adjective", "noun", "verb"] }
+skip = ["tests", "tests.rs"]
 
 [rules.path.presets.shell]
 ends = { bash = "kebab", sh = "kebab" }
@@ -260,6 +262,7 @@ container = ["list", "map", "set", "array", "queue", "stack", "cache", "index"]
 conversion = ["into", "as", "to", "from"]
 predicate = ["is", "has", "can", "should", "will", "did"]
 role = ["provider", "context", "store", "service", "controller", "handler", "factory", "builder", "impl", "exception", "helper", "helpers", "job", "mailer", "utils"]
+uncountable = ["equipment", "information", "news", "series"]
 unit = ["ms", "sec", "bytes", "px", "kb", "mb"]
 
 [rules.prune]

@@ -349,10 +349,14 @@ impl<'config> Naming<'config> {
             words: &config.words,
         };
         naming.add(files, &names.set)?;
+        let mine = naming.scopes.len();
         for preset in &names.presets {
             if let Some(set) = rules.presets.get(preset) {
                 naming.add(files, set)?;
             }
+        }
+        if let Some(presets) = naming.scopes.get_mut(mine..) {
+            presets.sort_by_key(|(parts, _scope, _skip)| usize::MAX - parts.len());
         }
         Ok(naming)
     }
