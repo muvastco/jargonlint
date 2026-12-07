@@ -1,0 +1,15 @@
+Keyword	>> servings: 2
+Comment	-- zork comment
+BlockComment	[- zork block -]
+Text	Crack
+Text	the
+Identifier	@zork egg{2}
+Text	into
+Text	a
+Identifier	#zork bowl{}
+Text	and
+Text	wait
+Identifier	~{5%minutes}
+Text	for
+Text	the
+Text	zork

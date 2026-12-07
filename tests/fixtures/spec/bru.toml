@@ -1,0 +1,32 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.bru"
+words = """
+1 meta name
+2 name none
+2 Get quoted
+2 zork quoted
+2 things quoted
+3 type none
+3 http quoted
+6 get name
+7 url none
+7 https quoted
+7 example quoted
+7 com quoted
+7 zork quoted
+10 docs none
+11 The text
+11 zork text
+11 endpoint text
+11 lists text
+11 zork text
+11 things text
+14 body none
+14 json none
+15 zork name
+15 Name name
+15 zork quoted
+15 string quoted
+"""

@@ -1,0 +1,30 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.soy"
+words = """
+1 namespace none
+1 zork name
+1 demo name
+3 zork comment
+3 doc comment
+4 template none
+4 zork name
+4 Hello name
+5 zork comment
+5 comment comment
+6 param none
+6 zork name
+6 Name name
+6 string name
+7 msg none
+7 desc name
+7 zork quoted
+7 string quoted
+7 The text
+7 zork text
+7 says text
+7 hello text
+7 msg none
+8 template none
+"""

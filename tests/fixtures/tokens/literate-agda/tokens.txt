@@ -1,0 +1,9 @@
+Keyword	\\section
+Text	Zork
+Text	The
+Text	zork
+Text	module
+Text	proves
+Text	zork
+Text	things
+agda	\nmodule Zork where\n-- zork comment\ndata ZorkBool : Set where\n  zorkTrue : ZorkBool\n

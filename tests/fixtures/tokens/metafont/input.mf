@@ -1,0 +1,5 @@
+% zork comment
+beginchar("A", 10pt, 10pt, 0);
+  zork_width := 3;
+  message "zork string";
+endchar;

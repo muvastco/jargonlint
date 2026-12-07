@@ -1,0 +1,19 @@
+Keyword	namespace
+Identifier	zork
+Identifier	demo
+BlockDocComment	/** zork doc */
+Keyword	template
+Identifier	zorkHello
+Comment	 // zork comment
+Keyword	param
+Identifier	zorkName
+Identifier	string
+Keyword	msg
+Identifier	desc
+Quoted	\"zork string\"
+Text	The
+Text	zork
+Text	says
+Text	hello
+Keyword	msg
+Keyword	template

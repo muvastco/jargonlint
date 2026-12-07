@@ -1,0 +1,7 @@
+Identifier	meta
+Quoted	Get zork things
+Quoted	http
+Identifier	get
+Quoted	https://example.com/zork
+markdown	  The zork endpoint lists zork things.
+json	  { \"zorkName\": \"zork string\" }

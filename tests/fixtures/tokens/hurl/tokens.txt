@@ -1,0 +1,8 @@
+Comment	# zork comment
+Keyword	POST https://example.com/api
+json	{\n  \"zorkName\": \"zork string\"\n}
+Keyword	HTTP 200
+Keyword	[Asserts]
+Identifier	jsonpath
+Quoted	\"$.zorkName\"
+Quoted	\"zork other\"

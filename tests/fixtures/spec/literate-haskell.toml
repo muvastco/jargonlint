@@ -1,0 +1,27 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.lhs"
+words = """
+1 The text
+1 zork text
+1 module text
+1 counts text
+1 zork text
+1 things text
+3 zork comment
+3 comment comment
+4 zork name
+4 Int name
+5 zork name
+7 egin none
+7 code none
+8 zork name
+8 Text name
+8 zork quoted
+8 string quoted
+8 zork comment
+8 trailing comment
+9 nd none
+9 code none
+"""

@@ -1,0 +1,24 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.hurl"
+words = """
+1 zork comment
+1 comment comment
+2 POST none
+2 https none
+2 example none
+2 com none
+2 api none
+4 zork name
+4 Name name
+4 zork quoted
+4 string quoted
+6 HTTP none
+7 Asserts none
+8 jsonpath name
+8 zork quoted
+8 Name quoted
+8 zork quoted
+8 other quoted
+"""

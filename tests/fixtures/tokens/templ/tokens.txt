@@ -1,0 +1,9 @@
+Keyword	package
+Identifier	main
+Comment	// zork comment
+html	\t<p class=\"zork-class\">The zork says hello.</p>
+Keyword	func
+Identifier	zorkText
+Identifier	string
+Keyword	return
+Quoted	\"zork string\"

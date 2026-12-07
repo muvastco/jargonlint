@@ -1,0 +1,69 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.snip"
+words = """
+1 zork comment
+1 comment comment
+2 snippet none
+2 zork name
+2 zork quoted
+2 snippet quoted
+3 The text
+3 zork text
+3 says text
+3 zork text
+3 default text
+3 here text
+"""
+
+[[fixture]]
+path = "a.snippet"
+words = """
+1 zork comment
+1 comment comment
+2 snippet none
+2 zork name
+2 zork quoted
+2 snippet quoted
+3 The text
+3 zork text
+3 says text
+3 zork text
+3 default text
+3 here text
+"""
+
+[[fixture]]
+path = "a.snippets"
+words = """
+1 zork comment
+1 comment comment
+2 snippet none
+2 zork name
+2 zork quoted
+2 snippet quoted
+3 The text
+3 zork text
+3 says text
+3 zork text
+3 default text
+3 here text
+"""
+
+[[fixture]]
+path = "a.yasnippet"
+words = """
+1 mode comment
+1 snippet comment
+2 name comment
+2 zork comment
+3 key comment
+3 zork comment
+5 The text
+5 zork text
+5 says text
+5 zork text
+5 default text
+5 here text
+"""
