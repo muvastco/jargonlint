@@ -187,13 +187,17 @@ Run on 2026-12-07.
 
 | Tool | Version | Your word list | Names | Comments | Docs | File name case | Grade | Cut comments | Time | Size |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: |
-| `jargonlint` | 0.3.11 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 28 ms | 12.6 MB |
-| `vale` | 3.24.0 | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ | 205 ms | 56.0 MB |
-| `cspell` | 9.8.0 | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | 1,506 ms | 9.8 MB |
-| `typos` | 1.29.4 | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | 37 ms | 15.4 MB |
-| `ls-lint` | 2.3.2 | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | 22 ms | 3.4 MB |
-| `uncomment` | 3.12.2 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | 130 ms | 7.0 MB |
-| `eslint` | 9.39.5 | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 590 ms | 11.3 MB |
+| `jargonlint` | 0.3.11 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟢 28 ms (1×) | 🟢 12.6 MB (1×) |
+| `vale` | 3.24.0 | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ | 🔴 205 ms (7.3×) | 🔴 56.0 MB (4.4×) |
+| `cspell` | 9.8.0 | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | 🔴 1,506 ms (54×) | 🟢 9.8 MB (0.8×) |
+| `typos` | 1.29.4 | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | 🟡 37 ms (1.3×) | 🟡 15.4 MB (1.2×) |
+| `ls-lint` | 2.3.2 | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | 🟢 22 ms (0.8×) | 🟢 3.4 MB (0.3×) |
+| `uncomment` | 3.12.2 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | 🔴 130 ms (4.6×) | 🟢 7.0 MB (0.6×) |
+| `eslint` | 9.39.5 | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 🔴 590 ms (21×) | 🟢 11.3 MB (0.9×) |
+
+The × number is the time or size over that of `jargonlint`, so 2× is
+twice the time or size.
+🟢 is at most 1×, 🟡 is up to 2×, and 🔴 is over 2×.
 
 Each tool ran on the 225 files of `express` 5.1.0, with a short config.
 Time is the mean of 10 runs in `hyperfine`. Each run used Linux 6.12,
