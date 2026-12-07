@@ -268,6 +268,24 @@ words = """
 """
 
 [[fixture]]
+path = "a.pub"
+words = """
+1 zork comment
+1 comment comment
+2 ssh none
+2 ed none
+2 AAAAC none
+2 Nza none
+2 C none
+2 l none
+2 ZDI none
+2 NTE none
+2 AAAAIA none
+2 demo none
+2 host none
+"""
+
+[[fixture]]
 path = "a.sln"
 words = """
 1 zork comment

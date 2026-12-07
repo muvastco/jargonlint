@@ -143,6 +143,21 @@ words = """
 """
 
 [[fixture]]
+path = "a.dsl"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 const none
+3 char name
+3 zork name
+3 name name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
 path = "a.dsp"
 words = """
 1 zork comment
@@ -282,6 +297,21 @@ words = """
 2 int name
 2 a name
 2 void name
+"""
+
+[[fixture]]
+path = "a.h.in"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 const none
+3 char name
+3 zork name
+3 name name
+3 zork quoted
+3 string quoted
 """
 
 [[fixture]]

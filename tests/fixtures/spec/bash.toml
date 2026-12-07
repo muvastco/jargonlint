@@ -100,6 +100,17 @@ words = """
 """
 
 [[fixture]]
+path = "a.sh.in"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 name name
+2 zork quoted
+2 string quoted
+"""
+
+[[fixture]]
 path = "a.singularity"
 words = """
 1 Bootstrap name

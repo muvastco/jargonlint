@@ -37,6 +37,18 @@ words = """
 """
 
 [[fixture]]
+path = "a.cljs.hl"
+words = """
+1 zork comment
+1 comment comment
+2 defn name
+2 zork name
+2 name name
+2 zork quoted
+2 string quoted
+"""
+
+[[fixture]]
 path = "a.hy"
 words = """
 1 zork comment

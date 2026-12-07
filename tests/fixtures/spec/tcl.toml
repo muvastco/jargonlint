@@ -69,3 +69,15 @@ words = """
 9 zork quoted
 9 text quoted
 """
+
+[[fixture]]
+path = "a.tcl.in"
+words = """
+1 zork comment
+1 comment comment
+2 set none
+2 zork name
+2 name name
+2 zork quoted
+2 string quoted
+"""

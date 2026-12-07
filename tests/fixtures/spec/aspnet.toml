@@ -25,3 +25,21 @@ words = """
 5 zork quoted
 5 string quoted
 """
+
+[[fixture]]
+path = "a.axd"
+words = """
+1 zork comment
+1 comment comment
+2 Web none
+2 Handler none
+2 Language none
+2 C none
+2 Class none
+2 Zork none
+3 p name
+3 The text
+3 zork text
+3 handler text
+3 p name
+"""

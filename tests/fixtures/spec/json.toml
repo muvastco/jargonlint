@@ -40,6 +40,14 @@ words = """
 """
 
 [[fixture]]
+path = "a.json.example"
+words = """
+1 zork name
+1 zork quoted
+1 string quoted
+"""
+
+[[fixture]]
 path = "a.maxpat"
 words = """
 1 zork name
@@ -48,11 +56,35 @@ words = """
 """
 
 [[fixture]]
+path = "a.mxt"
+words = """
+1 zork name
+1 zork quoted
+1 string quoted
+"""
+
+[[fixture]]
+path = "a.pat"
+words = """
+1 zork name
+1 zork quoted
+1 string quoted
+"""
+
+[[fixture]]
 path = "a.tact"
 words = """
 1 zork name
 1 zork quoted
 1 text quoted
+"""
+
+[[fixture]]
+path = "a.tfstate.backup"
+words = """
+1 zork name
+1 zork quoted
+1 string quoted
 """
 
 [[fixture]]

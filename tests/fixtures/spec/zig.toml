@@ -31,3 +31,13 @@ words = """
 8 zork name
 8 param name
 """
+
+[[fixture]]
+path = "a.zig.zon"
+words = """
+1 zork comment
+1 comment comment
+2 name name
+2 zork quoted
+2 string quoted
+"""

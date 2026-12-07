@@ -27,6 +27,17 @@ words = """
 """
 
 [[fixture]]
+path = "a.no"
+words = """
+1 The text
+1 zork text
+1 notes text
+1 are text
+1 plain text
+1 text text
+"""
+
+[[fixture]]
 path = "a.pbt"
 words = """
 1 PB text
@@ -108,9 +119,97 @@ words = """
 """
 
 [[fixture]]
+path = "citation"
+words = """
+1 The text
+1 zork text
+1 notes text
+1 are text
+1 plain text
+1 text text
+"""
+
+[[fixture]]
+path = "citations"
+words = """
+1 The text
+1 zork text
+1 notes text
+1 are text
+1 plain text
+1 text text
+"""
+
+[[fixture]]
+path = "copying"
+words = """
+1 The text
+1 zork text
+1 notes text
+1 are text
+1 plain text
+1 text text
+"""
+
+[[fixture]]
+path = "fontlog"
+words = """
+1 The text
+1 zork text
+1 notes text
+1 are text
+1 plain text
+1 text text
+"""
+
+[[fixture]]
+path = "install"
+words = """
+1 The text
+1 zork text
+1 notes text
+1 are text
+1 plain text
+1 text text
+"""
+
+[[fixture]]
+path = "license"
+words = """
+1 The text
+1 zork text
+1 notes text
+1 are text
+1 plain text
+1 text text
+"""
+
+[[fixture]]
+path = "news"
+words = """
+1 The text
+1 zork text
+1 notes text
+1 are text
+1 plain text
+1 text text
+"""
+
+[[fixture]]
 path = "notes.txt"
 words = """
 1 Plain text
 1 zork text
 1 words text
+"""
+
+[[fixture]]
+path = "readme.1st"
+words = """
+1 The text
+1 zork text
+1 notes text
+1 are text
+1 plain text
+1 text text
 """

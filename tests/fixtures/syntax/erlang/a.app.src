@@ -1,0 +1,2 @@
+% zork comment
+{application, zork, [{description, "zork string"}]}.

@@ -44,6 +44,17 @@ words = """
 """
 
 [[fixture]]
+path = "a.ahkl"
+words = """
+1 zork comment
+1 comment comment
+2 Msg none
+2 Box none
+2 zork name
+2 string name
+"""
+
+[[fixture]]
 path = "a.au3"
 words = """
 1 zork comment

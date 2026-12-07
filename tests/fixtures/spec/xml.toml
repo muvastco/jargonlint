@@ -26,6 +26,20 @@ words = """
 """
 
 [[fixture]]
+path = "a.dll.config"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 name name
+2 zork quoted
+2 string quoted
+2 zork text
+2 text text
+2 zork name
+"""
+
+[[fixture]]
 path = "a.gml"
 words = """
 1 xml none
@@ -287,4 +301,32 @@ words = """
 4 text text
 4 child name
 5 root name
+"""
+
+[[fixture]]
+path = "a.xml.dist"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 name name
+2 zork quoted
+2 string quoted
+2 zork text
+2 text text
+2 zork name
+"""
+
+[[fixture]]
+path = "a.xsp.metadata"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 name name
+2 zork quoted
+2 string quoted
+2 zork text
+2 text text
+2 zork name
 """

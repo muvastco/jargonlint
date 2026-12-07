@@ -41,6 +41,156 @@ words = """
 """
 
 [[fixture]]
+path = "a.1in"
+words = """
+1 zork comment
+1 comment comment
+2 TH none
+2 ZORK none
+3 SH none
+3 NAME text
+4 zork text
+4 the text
+4 zork text
+4 tool text
+"""
+
+[[fixture]]
+path = "a.1m"
+words = """
+1 zork comment
+1 comment comment
+2 TH none
+2 ZORK none
+3 SH none
+3 NAME text
+4 zork text
+4 the text
+4 zork text
+4 tool text
+"""
+
+[[fixture]]
+path = "a.1x"
+words = """
+1 zork comment
+1 comment comment
+2 TH none
+2 ZORK none
+3 SH none
+3 NAME text
+4 zork text
+4 the text
+4 zork text
+4 tool text
+"""
+
+[[fixture]]
+path = "a.3in"
+words = """
+1 zork comment
+1 comment comment
+2 TH none
+2 ZORK none
+3 SH none
+3 NAME text
+4 zork text
+4 the text
+4 zork text
+4 tool text
+"""
+
+[[fixture]]
+path = "a.3m"
+words = """
+1 zork comment
+1 comment comment
+2 TH none
+2 ZORK none
+3 SH none
+3 NAME text
+4 zork text
+4 the text
+4 zork text
+4 tool text
+"""
+
+[[fixture]]
+path = "a.3p"
+words = """
+1 zork comment
+1 comment comment
+2 TH none
+2 ZORK none
+3 SH none
+3 NAME text
+4 zork text
+4 the text
+4 zork text
+4 tool text
+"""
+
+[[fixture]]
+path = "a.3pm"
+words = """
+1 zork comment
+1 comment comment
+2 TH none
+2 ZORK none
+3 SH none
+3 NAME text
+4 zork text
+4 the text
+4 zork text
+4 tool text
+"""
+
+[[fixture]]
+path = "a.3qt"
+words = """
+1 zork comment
+1 comment comment
+2 TH none
+2 ZORK none
+3 SH none
+3 NAME text
+4 zork text
+4 the text
+4 zork text
+4 tool text
+"""
+
+[[fixture]]
+path = "a.3x"
+words = """
+1 zork comment
+1 comment comment
+2 TH none
+2 ZORK none
+3 SH none
+3 NAME text
+4 zork text
+4 the text
+4 zork text
+4 tool text
+"""
+
+[[fixture]]
+path = "a.9"
+words = """
+1 zork comment
+1 comment comment
+2 TH none
+2 ZORK none
+3 SH none
+3 NAME text
+4 zork text
+4 the text
+4 zork text
+4 tool text
+"""
+
+[[fixture]]
 path = "a.chem"
 words = """
 1 zork comment
@@ -103,6 +253,21 @@ words = """
 3 string text
 4 arrow text
 5 PE none
+"""
+
+[[fixture]]
+path = "a.rnh"
+words = """
+1 zork comment
+1 comment comment
+2 TH none
+2 ZORK none
+3 SH none
+3 NAME text
+4 zork text
+4 the text
+4 zork text
+4 tool text
 """
 
 [[fixture]]

@@ -19,6 +19,22 @@ words = """
 """
 
 [[fixture]]
+path = "a.bi"
+words = """
+1 zork comment
+1 comment comment
+2 Declare name
+2 Sub none
+2 Zork name
+2 Main name
+3 Const none
+3 ZORK name
+3 NAME name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
 path = "a.bmx"
 words = """
 1 zork comment
