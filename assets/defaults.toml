@@ -311,7 +311,7 @@ as = [
   ['(?m)^\s*(?:(?:shared|abstract|final)\s+)*(?:class|interface|funcdef|namespace|enum)\s+\w|^\s*(?:void|int|uint|bool|float|double|string|array<\w+>|dictionary)\s+\w+\s*\(', "cpp"],
 ]
 asc = [['(?m)^=+\s+\S|^:[\w-]+:|^\[source', "asciidoc"]]
-bb = [['(?m)^\s*\((?:ns|require|defn?)\s', "clojure"], ['', "bash"]]
+bb = [['\A#!.*\bbb\b', "clojure"], ['(?m)^\s*\((?:ns|require|defn?)\s', "clojure"], ['', "bash"]]
 brd = [['\A\s*<', "xml"], ['', "commonlisp"]]
 bs = [['(?m)^<pre class=|^(?:Title|Shortname):', "markdown"], ['(?mi)^\s*(?:sub|function|import)\s', "vb"], ['', "haskell"]]
 bst = [['(?m)^kind:', "yaml"], ['', "metafont"]]
@@ -345,7 +345,7 @@ fr = [['(?m)^\s*(?:import|module|package|data|type)\s', "haskell"]]
 frm = [['(?m)^VERSION\s|^Attribute VB_|^Begin VB\.', "vb"], ['(?m)^\s*\[[^\]\n]+\][ \t]*$', "ini"]]
 fs = [['(?m)^\s*\x23version\b|\bgl_Frag', "glsl"], ['(?m)^\s*#pragma\s+rs\b', "c"]]
 fx = [['\b(?:technique1?[01]?|cbuffer|float[234](?:x[234])?|SV_\w+)\b', "hlsl"]]
-g = [['(?m)^\s*[GMT][0-9]', "gcode"], ['', "gap"]]
+g = [['(?m)^[GMT][0-9]+[ \t]*(?:[A-Z;(]|$)', "gcode"], ['', "gap"]]
 gd = [['(?m)^(?:extends|func|class_name|signal|@?onready|@?tool)\b', "python"]]
 gml = [['\A\s*<', "xml"]]
 gs = [
@@ -423,7 +423,7 @@ pro = [
   ['(?m)^\s*(?:QT|TARGET|TEMPLATE|SOURCES|HEADERS|CONFIG)\s*[+*-]?=', "make"],
   ['(?m)^\s*\[[^\]\n]+\][ \t]*$', "ini", ':-'],
 ]
-q = [['(?i)\b(?:select|insert|create)\b[\s\S]*?\b(?:from|table|into)\b', "sql"], ['', "kdb"]]
+q = [['(?m)^/(?:[ \t]|$)|\w:\{|\(\[\]|^\\[cdlpt][ \t]', "kdb"], ['(?i)\b(?:SELECT|INSERT|CREATE|ALTER|DROP)\b[^;]*;', "sql"], ['', "kdb"]]
 qs = [
   ['(?m)^(?:///?)?\s*(?:namespace|operation)\b', "c-sharp"],
   ['\w+\.prototype\.\w+|===|\bvar\b', "javascript"],

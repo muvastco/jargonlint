@@ -96,3 +96,17 @@ words = """
 3 string quoted
 3 name name
 """
+
+[[fixture]]
+path = "b.bb"
+words = """
+1 usr name
+1 bin name
+1 env name
+1 bb name
+2 zork comment
+2 comment comment
+3 println name
+3 zork quoted
+3 string quoted
+"""

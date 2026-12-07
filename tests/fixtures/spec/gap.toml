@@ -59,3 +59,18 @@ words = """
 3 zork name
 3 string name
 """
+
+[[fixture]]
+path = "b.g"
+words = """
+1 zork comment
+1 comment comment
+2 G name
+2 Symmetric name
+2 Group name
+3 M name
+3 Group name
+4 Print name
+4 zork quoted
+4 string quoted
+"""
