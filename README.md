@@ -149,7 +149,7 @@ src/fetchOrchestrator.js
 ```
 
 The model can fix each hit. The rules are in a file, so a long
-job keeps them. The lint can grade your docs too, and cut the comments you
+job keeps them. The lint can [grade](https://en.wikipedia.org/wiki/Readability) your docs too, and cut the comments you
 do not want.
 
 ## Start
