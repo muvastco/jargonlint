@@ -199,15 +199,15 @@ Run on 2026-12-07.
 
 ### Features
 
-| Tool | Version | Language | Word allowlist | Names | Comments | Docs | File name case | Grade | Cut comments |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [`jargonlint`](https://github.com/muvastco/jargonlint) | 0.3.11 | ![Rust](assets/img/rust.svg "Rust") | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [`vale`](https://github.com/errata-ai/vale) | 3.24.0 | ![Go](assets/img/go.svg "Go") | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ |
-| [`cspell`](https://github.com/streetsidesoftware/cspell) | 9.8.0 | ![TypeScript](assets/img/ts.svg "TypeScript") | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| [`typos`](https://github.com/crate-ci/typos) | 1.29.4 | ![Rust](assets/img/rust.svg "Rust") | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| [`ls-lint`](https://github.com/loeffel-io/ls-lint) | 2.3.2 | ![Go](assets/img/go.svg "Go") | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ |
-| [`uncomment`](https://github.com/polylint/uncomment) | 3.12.2 | ![Rust](assets/img/rust.svg "Rust") | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| [`eslint`](https://github.com/eslint/eslint) | 9.39.5 | ![JavaScript](assets/img/js.svg "JavaScript") | ❌ |❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Tool | Version | File types | Word allowlist | Names | Comments | Docs | File name case | Grade | Cut comments |
+| --- | --- | ---: | --- | --- | --- | --- | --- | --- | --- |
+| [`jargonlint`](https://github.com/muvastco/jargonlint) | 0.3.11 | 223 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [`vale`](https://github.com/errata-ai/vale) | 3.24.0 | 45 | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ |
+| [`cspell`](https://github.com/streetsidesoftware/cspell) | 9.8.0 | 125 | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| [`typos`](https://github.com/crate-ci/typos) | 1.29.4 | 189 | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| [`ls-lint`](https://github.com/loeffel-io/ls-lint) | 2.3.2 | any | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ |
+| [`uncomment`](https://github.com/polylint/uncomment) | 3.12.2 | 306 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| [`eslint`](https://github.com/eslint/eslint) | 9.39.5 | 1 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 
 A ✅ means the tool can do this:
 
@@ -222,17 +222,21 @@ A ✅ means the tool can do this:
 `eslint` has a ❌ for names. Its `id-denylist` rule blocks a whole name, not
 a word in it.
 
+File types are the ones each tool can parse, from its docs. `ls-lint`
+checks only names, so it takes any file. `eslint` takes JavaScript. A
+plugin can add more.
+
 ### Performance
 
-| Tool | Version | C dependency | File types | Time | Time × | Size | Size × |
-| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| [`ls-lint`](https://github.com/loeffel-io/ls-lint) | 2.3.2 | none | any | 22 ms | 0.8× | 3.4 MB | 0.3× |
-| [`jargonlint`](https://github.com/muvastco/jargonlint) | 0.3.11 | none | 223 | 28 ms | 1× | 12.6 MB | 1× |
-| [`typos`](https://github.com/crate-ci/typos) | 1.29.4 | none | 189 | 37 ms | 1.3× | 15.4 MB | 1.2× |
-| [`uncomment`](https://github.com/polylint/uncomment) | 3.12.2 | [`tree-sitter`](https://github.com/tree-sitter/tree-sitter) | 306 | 130 ms | 4.6× | 7.0 MB | 0.6× |
-| [`vale`](https://github.com/errata-ai/vale) | 3.24.0 | [`tree-sitter`](https://github.com/tree-sitter/tree-sitter) | 45 | 205 ms | 7.3× | 56.0 MB | 4.4× |
-| [`eslint`](https://github.com/eslint/eslint) | 9.39.5 | [`node`](https://github.com/nodejs/node) | 1 | 590 ms | 21× | 11.3 MB | 0.9× |
-| [`cspell`](https://github.com/streetsidesoftware/cspell) | 9.8.0 | [`node`](https://github.com/nodejs/node) | 125 | 1,506 ms | 54× | 9.8 MB | 0.8× |
+| Tool | Version | Language | C dependency | Time | Time × | Size | Size × |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: |
+| [`ls-lint`](https://github.com/loeffel-io/ls-lint) | 2.3.2 | ![Go](assets/img/go.svg "Go") | none | 22 ms | 0.8× | 3.4 MB | 0.3× |
+| [`jargonlint`](https://github.com/muvastco/jargonlint) | 0.3.11 | ![Rust](assets/img/rust.svg "Rust") | none | 28 ms | 1× | 12.6 MB | 1× |
+| [`typos`](https://github.com/crate-ci/typos) | 1.29.4 | ![Rust](assets/img/rust.svg "Rust") | none | 37 ms | 1.3× | 15.4 MB | 1.2× |
+| [`uncomment`](https://github.com/polylint/uncomment) | 3.12.2 | ![Rust](assets/img/rust.svg "Rust") | [`tree-sitter`](https://github.com/tree-sitter/tree-sitter) | 130 ms | 4.6× | 7.0 MB | 0.6× |
+| [`vale`](https://github.com/errata-ai/vale) | 3.24.0 | ![Go](assets/img/go.svg "Go") | [`tree-sitter`](https://github.com/tree-sitter/tree-sitter) | 205 ms | 7.3× | 56.0 MB | 4.4× |
+| [`eslint`](https://github.com/eslint/eslint) | 9.39.5 | ![JavaScript](assets/img/js.svg "JavaScript") | [`node`](https://github.com/nodejs/node) | 590 ms | 21× | 11.3 MB | 0.9× |
+| [`cspell`](https://github.com/streetsidesoftware/cspell) | 9.8.0 | ![TypeScript](assets/img/ts.svg "TypeScript") | [`node`](https://github.com/nodejs/node) | 1,506 ms | 54× | 9.8 MB | 0.8× |
 
 The × columns give the time or size over that of `jargonlint`, so 2× is
 twice the time or size.
@@ -240,10 +244,6 @@ twice the time or size.
 The C dependency is C code in the tool, or C code it needs to run. `node`
 runs `eslint` and `cspell`, and is in C and C++. It does not count `libc`,
 the C code of the OS that most tools on Linux use.
-
-File types are the ones each tool can parse, from its docs. `ls-lint`
-checks only names, so it takes any file. `eslint` takes JavaScript. A
-plugin can add more.
 
 Each tool ran on the 225 files of `express` 5.1.0, with a short config.
 Time is the mean of 10 runs in `hyperfine`. Each run used Linux 6.12,
