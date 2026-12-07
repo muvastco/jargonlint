@@ -207,9 +207,22 @@ Run on 2026-12-07.
 | [`typos`](https://github.com/crate-ci/typos) | 1.29.4 | ![Rust](assets/img/rust.svg "Rust") | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
 | [`ls-lint`](https://github.com/loeffel-io/ls-lint) | 2.3.2 | ![Go](assets/img/go.svg "Go") | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ |
 | [`uncomment`](https://github.com/polylint/uncomment) | 3.12.2 | ![Rust](assets/img/rust.svg "Rust") | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| [`eslint`](https://github.com/eslint/eslint) | 9.39.5 | ![JavaScript](assets/img/js.svg "JavaScript") | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| [`eslint`](https://github.com/eslint/eslint) | 9.39.5 | ![JavaScript](assets/img/js.svg "JavaScript") | ❌ |❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 
-### Time and size
+A ✅ means the tool can do this:
+
+- **Word allowlist**: you keep a list of words, and it flags each word not in it
+- **Names**: check each word in a name, like `with` in `getWithRetry`
+- **Comments**: check the words in a comment
+- **Docs**: check the words in a doc, like a `.md` file
+- **File name case**: check the case of a file or folder name
+- **Grade**: [grade](https://en.wikipedia.org/wiki/Readability) the text of a doc
+- **Cut comments**: find or cut the comments you do not want
+
+`eslint` has a ❌ for names. Its `id-denylist` rule blocks a whole name, not
+a word in it.
+
+### Run
 
 | Tool | Version | C dependency | File types | Time | Time × | Size | Size × |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -236,7 +249,8 @@ Each tool ran on the 225 files of `express` 5.1.0, with a short config.
 Time is the mean of 10 runs in `hyperfine`. Each run used Linux 6.12,
 on `AMD Ryzen 9 5950X, 16 cores`. Each tool does its own job, so the times
 are not like for like. Size is the binary on Linux. For `eslint` and
-`cspell`, it is the npm install, and they need Node too.
+`cspell`, it is the npm install. For `jargonlint`, time and size are of
+the `cargo install` build.
 
 ## License
 
