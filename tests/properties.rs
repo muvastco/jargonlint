@@ -4,6 +4,7 @@ use core::fmt::{Display, Write as _};
 use core::time::Duration;
 use std::collections::BTreeSet;
 use std::fs;
+use std::sync::RwLock;
 use std::sync::mpsc::{self, Sender};
 use std::thread;
 
@@ -316,6 +317,14 @@ fn code_tokens(
             }
             embeds.push((Str::from(inner.as_ref()), part.take()));
         }
+        if let &Lexeme::Token { start, end, index } = lexeme
+            && rules
+                .comments
+                .tokens
+                .contains_key(lexer.tokens.get(index).or_fail()?)
+        {
+            inside.get_mut(start..end).or_fail()?.fill(true);
+        }
     }
     for lexeme in lexemes {
         let Lexeme::Token { start, end, index } = lexeme else {
@@ -331,9 +340,16 @@ fn code_tokens(
                 part.push(ch);
             }
         }
-        let part = part.as_str().trim();
+        let part = joined(
+            &part
+                .as_str()
+                .split_whitespace()
+                .map(Str::from)
+                .collect::<Vec<_>>(),
+            " ",
+        );
         if !part.is_empty() {
-            found.push(Str::from(part));
+            found.push(part);
         }
     }
     if let Some(next) = depth.checked_sub(1) {
@@ -599,6 +615,7 @@ fn fuzz_config(steps: &Sender<Step>) -> Result<Vec<Str>> {
 
 fn fuzz_empty_starts(steps: &Sender<Step>) -> Result<Vec<Str>> {
     let rules = SettingsRepo::rules().or_fail()?;
+    let mut changed = layered("").or_fail()?.rules;
     let base = Memo::default();
     let mut failed = Vec::new();
     for (path, text, language) in coded()? {
@@ -615,8 +632,8 @@ fn fuzz_empty_starts(steps: &Sender<Step>) -> Result<Vec<Str>> {
                 list.insert(0, Value::Table(start));
             }
             let lexers = Memo::default();
-            let got =
-                ParseService::spans(&lexers, &file, &text, &overridden(&language, table)?.syntax);
+            overridden(&mut changed, &language, &table)?;
+            let got = ParseService::spans(&lexers, &file, &text, &changed.syntax);
             if got.ok().as_ref() != Some(&want) {
                 failed.push(case.take());
             }
@@ -665,6 +682,7 @@ fn fuzz_fixtures(steps: &Sender<Step>) -> Result<Vec<Str>> {
 fn fuzz_parsers(steps: &Sender<Step>) -> Result<Vec<Str>> {
     let coded = coded()?;
     let changes = vec(change(&builtins()?), 1..4_usize);
+    let state = RwLock::new(layered("").or_fail()?.rules);
     let run = TestRunner::new(config()).run(&(0..coded.len(), changes), |(pick, changes)| {
         let (path, text, language) = coded.get(pick).or_fail()?;
         let mut table = builtin(language)?;
@@ -674,10 +692,12 @@ fn fuzz_parsers(steps: &Sender<Step>) -> Result<Vec<Str>> {
         let mut case = StrBuf::new();
         write!(case, "{path}\n{}", toml::to_string(&table).or_fail()?).or_fail()?;
         steps.send(Step::Case(case.take())).or_fail()?;
-        let rules = overridden(language, table)?;
+        let mut rules = state.try_write().or_fail()?;
+        overridden(&mut rules, language, &table)?;
         let lexers = Memo::default();
         let spans =
             ParseService::spans(&lexers, &FilePath::from(path.as_ref()), text, &rules.syntax);
+        drop(rules);
         if let Some(found) = named(spans, Some(language))? {
             spans_ok(text, &found)?;
         }
@@ -694,6 +714,7 @@ fn fuzz_strip_fixtures(steps: &Sender<Step>) -> Result<Vec<Str>> {
         .div_ceil(u32::try_from(coded.len()).or_fail()?)
         .max(2);
     let mut failed = Vec::new();
+    let (state, lexers) = strip_setup()?;
     for (path, original, _language) in &coded {
         let run = TestRunner::new(Cases {
             cases: each,
@@ -701,7 +722,7 @@ fn fuzz_strip_fixtures(steps: &Sender<Step>) -> Result<Vec<Str>> {
         })
         .run(&(edits(fixtures.len()), picks()), |(edits, picks)| {
             let text = mutate(original, edits, &fixtures).or_fail()?;
-            strip_ok(steps, path, &text, picks)
+            strip_ok(steps, (&state, &lexers), (path, &text), picks)
         });
         if let Err(error) = run {
             let mut message = StrBuf::new();
@@ -724,10 +745,11 @@ fn fuzz_strip_text(steps: &Sender<Step>) -> Result<Vec<Str>> {
         0..24_usize,
     )
     .prop_map(|parts| joined(&parts, ""));
+    let (state, lexers) = strip_setup()?;
     let run =
         TestRunner::new(config()).run(&(0..coded.len(), text, picks()), |(pick, text, picks)| {
             let (path, _original, _language) = coded.get(pick).or_fail()?;
-            strip_ok(steps, path, &text, picks)
+            strip_ok(steps, (&state, &lexers), (path, &text), picks)
         });
     failures(run.err())
 }
@@ -976,14 +998,13 @@ fn named<Value>(result: AppError<Value>, language: Option<&Str>) -> Result<Optio
     Ok(None)
 }
 
-fn overridden(language: &str, table: Table) -> Result<Rules> {
-    let mut parsers = Table::new();
-    parsers.extend([(language.into(), Value::Table(table))]);
-    let mut root = Table::new();
-    put(&mut root, "rules.syntax.parsers", Value::Table(parsers));
-    Ok(layered(toml::to_string(&root).or_fail()?.as_str())
-        .or_fail()?
-        .rules)
+fn overridden(rules: &mut Rules, language: &str, table: &Table) -> Result<()> {
+    rules.syntax.parsers.clear();
+    rules.syntax.parsers.extend([(
+        Str::from(language),
+        Str::from(toml::to_string(table).or_fail()?.as_str()),
+    )]);
+    Ok(())
 }
 
 fn picked(builtins: &[(Str, Table)]) -> BoxedStrategy<Value> {
@@ -1107,37 +1128,35 @@ fn strip_all() -> Value {
 
 fn strip_ok(
     steps: &Sender<Step>,
-    path: &str,
-    text: &str,
+    (state, lexers): (&RwLock<Lint>, &Memo<Lexer>),
+    (path, text): (&str, &str),
     (form, kind, place): (Vec<CommentForm>, Vec<CommentKind>, Vec<CommentPlace>),
 ) -> TestCaseResult {
     let mut case = StrBuf::new();
     write!(case, "{path}\n{text}").or_fail()?;
     steps.send(Step::Case(case.take())).or_fail()?;
-    let mut lint = lint(1, Set::new(), None)?;
-    lint.keep = layered("").or_fail()?.comments.keep;
-    let files = Traversal::new(&lint.rules.files, &[Str::from("**")], &[]).or_fail()?;
-    lint.strip.push(StripTarget {
-        files,
-        keep: Vec::new(),
-        place,
-        kind,
-        form,
-    });
-    let lexers = Memo::default();
+    {
+        let mut lint = state.try_write().or_fail()?;
+        let target = lint.strip.first_mut().or_fail()?;
+        target.form = form;
+        target.kind = kind;
+        target.place = place;
+        drop(lint);
+    }
+    let read = state.try_read().or_fail()?;
+    let lint = &*read;
     let file = FilePath::from(path);
     let strip = |input: &str| -> Result<(Vec<Cut>, Str)> {
         let rules = &lint.rules;
-        let comments =
-            ParseService::comments(&lexers, &file, input, &rules.syntax, &rules.comments)
-                .or_fail()?;
+        let comments = ParseService::comments(lexers, &file, input, &rules.syntax, &rules.comments)
+            .or_fail()?;
         let target = lint.strip.first().or_fail()?;
         let cuts = Strip::select(input, comments, target, &lint.keep, rules.text.newline);
         let mut out = Strip::apply(input, &cuts, rules.text.newline, &rules.comments.space);
         Ok((cuts, out.take()))
     };
     let (cuts, out) = strip(text)?;
-    let done = StripService::until_done(&lint, &lexers, &file, text, &cuts).or_fail()?;
+    let done = StripService::until_done(lint, lexers, &file, text, &cuts).or_fail()?;
     if let Some((_count, done)) = &done {
         let (again, second) = strip(done)?;
         verify_that!(again, is_empty())?;
@@ -1147,16 +1166,16 @@ fn strip_ok(
     let language = Parsing::language(&file, text, &lint.rules.syntax).or_fail()?;
     let (mut before, mut space_tokens, mut after) = (Vec::new(), Vec::new(), Vec::new());
     let depth = lint.rules.syntax.depth;
-    code_tokens(&lexers, language, text, &lint.rules, depth, &mut before)?;
+    code_tokens(lexers, language, text, &lint.rules, depth, &mut before)?;
     code_tokens(
-        &lexers,
+        lexers,
         language,
         space_text.as_str(),
         &lint.rules,
         depth,
         &mut space_tokens,
     )?;
-    code_tokens(&lexers, language, &out, &lint.rules, depth, &mut after)?;
+    code_tokens(lexers, language, &out, &lint.rules, depth, &mut after)?;
     let between = cuts.iter().any(|cut| {
         let code = |part: Option<&str>| part.is_some_and(|part| !part.trim().is_empty());
         let head = text
@@ -1185,7 +1204,7 @@ fn strip_ok(
         found.take()
     };
     verify_that!(solid(&out), eq(&solid(kept.as_str())))?;
-    let hits = LintService::check(&lint, &lexers, FilePath::from(path), text).or_fail()?;
+    let hits = LintService::check(lint, lexers, FilePath::from(path), text).or_fail()?;
     let comments = hits
         .hits
         .iter()
@@ -1200,8 +1219,23 @@ fn strip_ok(
             )
         })
         .count();
+    drop(read);
     verify_that!(comments, eq(cuts.len()))?;
     Ok(())
+}
+
+fn strip_setup() -> Result<(RwLock<Lint>, Memo<Lexer>)> {
+    let mut lint = lint(1, Set::new(), None)?;
+    lint.keep = layered("").or_fail()?.comments.keep;
+    let files = Traversal::new(&lint.rules.files, &[Str::from("**")], &[]).or_fail()?;
+    lint.strip.push(StripTarget {
+        files,
+        keep: Vec::new(),
+        place: Vec::new(),
+        kind: Vec::new(),
+        form: Vec::new(),
+    });
+    Ok((RwLock::new(lint), Memo::default()))
 }
 
 fn take(current: &mut StrBuf, start: usize, found: &mut Vec<(usize, Str)>) {

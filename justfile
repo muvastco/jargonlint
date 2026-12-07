@@ -61,9 +61,9 @@ literals:
 architecture:
     cargo test --test architecture
 
-# Property tests with many cases, strip ones too
-fuzz cases="20000":
-    PROPTEST_CASES={{cases}} cargo test --locked --profile ci --test properties
+# Property tests with many cases, split into one part per CPU
+fuzz cases="20000" jobs=`nproc` filter="":
+    ./.github/workflows/lint/fuzz.sh {{cases}} {{jobs}} {{filter}}
 
 # Write the spec snapshot of each fixture to tests/fixtures/spec
 spec:
