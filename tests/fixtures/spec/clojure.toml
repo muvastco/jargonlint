@@ -51,6 +51,22 @@ words = """
 """
 
 [[fixture]]
+path = "a.ik"
+words = """
+1 zork comment
+1 comment comment
+2 Zork name
+2 Origin name
+2 mimic name
+3 Zork name
+3 greet name
+3 method name
+3 zork quoted
+3 string quoted
+3 println name
+"""
+
+[[fixture]]
 path = "a.pact"
 words = """
 1 zork comment

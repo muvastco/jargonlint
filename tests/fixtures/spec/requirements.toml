@@ -126,6 +126,53 @@ words = """
 """
 
 [[fixture]]
+path = "a.action"
+words = """
+1 zork comment
+1 comment comment
+2 string none
+2 demo none
+2 name none
+3 int none
+3 demo none
+3 count none
+"""
+
+[[fixture]]
+path = "a.conll"
+words = """
+1 text comment
+1 The comment
+1 zork comment
+1 sleeps comment
+2 The none
+2 the none
+2 DET none
+2 det none
+3 demo none
+3 demo none
+3 NOUN none
+3 nsubj none
+"""
+
+[[fixture]]
+path = "a.conllu"
+words = """
+1 text comment
+1 The comment
+1 zork comment
+1 sleeps comment
+2 The none
+2 the none
+2 DET none
+2 det none
+3 demo none
+3 demo none
+3 NOUN none
+3 nsubj none
+"""
+
+[[fixture]]
 path = "a.dsp"
 words = """
 1 zork comment
@@ -198,6 +245,19 @@ words = """
 """
 
 [[fixture]]
+path = "a.msg"
+words = """
+1 zork comment
+1 comment comment
+2 string none
+2 demo none
+2 name none
+3 int none
+3 demo none
+3 count none
+"""
+
+[[fixture]]
 path = "a.mtl"
 words = """
 1 zork comment
@@ -219,6 +279,19 @@ words = """
 2 File none
 2 Format none
 2 Version none
+"""
+
+[[fixture]]
+path = "a.srv"
+words = """
+1 zork comment
+1 comment comment
+2 string none
+2 demo none
+2 name none
+3 int none
+3 demo none
+3 count none
 """
 
 [[fixture]]

@@ -123,3 +123,27 @@ words = """
 3 string quoted
 4 end name
 """
+
+[[fixture]]
+path = "a.xzap"
+words = """
+1 zork comment
+1 comment comment
+2 ZORK name
+2 PRINTI name
+2 zork quoted
+2 string quoted
+3 RTRUE name
+"""
+
+[[fixture]]
+path = "a.zap"
+words = """
+1 zork comment
+1 comment comment
+2 ZORK name
+2 PRINTI name
+2 zork quoted
+2 string quoted
+3 RTRUE name
+"""

@@ -1,0 +1,5 @@
+/* zork block */
+ZORK: PROCEDURE OPTIONS(MAIN);
+  DECLARE ZORK_NAME CHAR(20) INIT('zork string');
+  PUT LIST("zork other");
+END ZORK;

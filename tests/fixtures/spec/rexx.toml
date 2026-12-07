@@ -1,6 +1,54 @@
 oracle = "jargonlint"
 
 [[fixture]]
+path = "a.pl1"
+words = """
+1 zork comment
+1 block comment
+2 ZORK name
+2 PROCEDURE none
+2 OPTIONS name
+2 MAIN name
+3 DECLARE name
+3 ZORK name
+3 NAME name
+3 CHAR name
+3 INIT name
+3 zork quoted
+3 string quoted
+4 PUT name
+4 LIST name
+4 zork quoted
+4 other quoted
+5 END none
+5 ZORK name
+"""
+
+[[fixture]]
+path = "a.pli"
+words = """
+1 zork comment
+1 block comment
+2 ZORK name
+2 PROCEDURE none
+2 OPTIONS name
+2 MAIN name
+3 DECLARE name
+3 ZORK name
+3 NAME name
+3 CHAR name
+3 INIT name
+3 zork quoted
+3 string quoted
+4 PUT name
+4 LIST name
+4 zork quoted
+4 other quoted
+5 END none
+5 ZORK name
+"""
+
+[[fixture]]
 path = "a.pprx"
 words = """
 1 zork comment

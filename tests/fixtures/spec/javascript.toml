@@ -237,6 +237,23 @@ words = """
 """
 
 [[fixture]]
+path = "a.mask"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 section name
+3 zork name
+4 h name
+4 zork quoted
+4 string quoted
+5 p name
+5 zork quoted
+5 other quoted
+"""
+
+[[fixture]]
 path = "a.mint"
 words = """
 1 zork comment

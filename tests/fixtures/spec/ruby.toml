@@ -31,6 +31,34 @@ words = """
 """
 
 [[fixture]]
+path = "a.fancypack"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Zork name
+3 def none
+3 greet name
+4 zork quoted
+4 string quoted
+4 println name
+"""
+
+[[fixture]]
+path = "a.fy"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Zork name
+3 def none
+3 greet name
+4 zork quoted
+4 string quoted
+4 println name
+"""
+
+[[fixture]]
 path = "a.liq"
 words = """
 1 zork comment
@@ -163,4 +191,18 @@ words = """
 4 do none
 5 end none
 6 end none
+"""
+
+[[fixture]]
+path = "fakefile"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Zork name
+3 def none
+3 greet name
+4 zork quoted
+4 string quoted
+4 println name
 """

@@ -35,6 +35,54 @@ words = """
 """
 
 [[fixture]]
+path = "a.asn"
+words = """
+1 zork comment
+1 comment comment
+2 Zork name
+2 Module name
+2 DEFINITIONS name
+2 BEGIN none
+3 Zork name
+3 Record name
+3 SEQUENCE name
+4 zork name
+4 Name name
+4 UTF name
+4 String name
+4 DEFAULT name
+4 zork quoted
+4 string quoted
+4 zork comment
+4 trailing comment
+6 END none
+"""
+
+[[fixture]]
+path = "a.asn1"
+words = """
+1 zork comment
+1 comment comment
+2 Zork name
+2 Module name
+2 DEFINITIONS name
+2 BEGIN none
+3 Zork name
+3 Record name
+3 SEQUENCE name
+4 zork name
+4 Name name
+4 UTF name
+4 String name
+4 DEFAULT name
+4 zork quoted
+4 string quoted
+4 zork comment
+4 trailing comment
+6 END none
+"""
+
+[[fixture]]
 path = "a.e"
 words = """
 1 zork comment

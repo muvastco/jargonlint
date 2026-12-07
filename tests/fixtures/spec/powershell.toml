@@ -32,3 +32,25 @@ words = """
 2 Get name
 2 Zork name
 """
+
+[[fixture]]
+path = "a.verse"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 zork name
+3 device name
+3 class none
+3 creative name
+3 device name
+4 On name
+4 Begin name
+4 override name
+4 suspends name
+4 void name
+5 Print name
+5 zork quoted
+5 string quoted
+"""

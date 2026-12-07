@@ -10,6 +10,28 @@ words = """
 """
 
 [[fixture]]
+path = "a.cil"
+words = """
+1 zork comment
+1 comment comment
+2 type name
+2 zork name
+2 t name
+3 allow name
+3 zork name
+3 t name
+3 self name
+3 file name
+3 read name
+3 write name
+4 typeattributeset name
+4 zork name
+4 attr name
+4 zork quoted
+4 string quoted
+"""
+
+[[fixture]]
 path = "a.clp"
 words = """
 1 zork comment
@@ -22,6 +44,47 @@ words = """
 2 default name
 2 zork quoted
 2 string quoted
+"""
+
+[[fixture]]
+path = "a.fir"
+words = """
+1 zork comment
+1 comment comment
+2 circuit name
+2 Zork name
+3 module name
+3 Zork name
+4 input name
+4 zork name
+4 in name
+4 U name
+4 Int name
+5 printf name
+5 clock name
+5 U name
+5 Int name
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
+path = "a.krl"
+words = """
+1 zork comment
+1 comment comment
+2 DEF name
+2 zork name
+2 main name
+3 DECL name
+3 CHAR name
+3 zork name
+3 name name
+4 zork name
+4 name name
+4 zork quoted
+4 string quoted
+5 END name
 """
 
 [[fixture]]
@@ -63,6 +126,20 @@ words = """
 """
 
 [[fixture]]
+path = "a.mud"
+words = """
+1 zork comment
+1 comment comment
+2 ROUTINE name
+2 ZORK name
+2 MAIN name
+3 TELL name
+3 zork quoted
+3 string quoted
+3 CR name
+"""
+
+[[fixture]]
 path = "a.nl"
 words = """
 1 zork comment
@@ -73,6 +150,22 @@ words = """
 2 println name
 2 zork quoted
 2 text quoted
+"""
+
+[[fixture]]
+path = "a.nlogo"
+words = """
+1 zork comment
+1 comment comment
+2 to name
+2 zork name
+2 setup name
+3 clear name
+3 all name
+4 show name
+4 zork quoted
+4 string quoted
+5 end name
 """
 
 [[fixture]]
@@ -103,4 +196,18 @@ words = """
 1 comment comment
 2 check name
 2 sat name
+"""
+
+[[fixture]]
+path = "a.zil"
+words = """
+1 zork comment
+1 comment comment
+2 ROUTINE name
+2 ZORK name
+2 MAIN name
+3 TELL name
+3 zork quoted
+3 string quoted
+3 CR name
 """

@@ -148,6 +148,38 @@ words = """
 """
 
 [[fixture]]
+path = "a.ne"
+words = """
+1 zork comment
+1 comment comment
+2 main name
+2 zork quoted
+2 zork name
+2 word name
+2 id name
+3 zork name
+3 word name
+3 a name
+3 z name
+"""
+
+[[fixture]]
+path = "a.nearley"
+words = """
+1 zork comment
+1 comment comment
+2 main name
+2 zork quoted
+2 zork name
+2 word name
+2 id name
+3 zork name
+3 word name
+3 a name
+3 z name
+"""
+
+[[fixture]]
 path = "a.pan"
 words = """
 1 zork comment

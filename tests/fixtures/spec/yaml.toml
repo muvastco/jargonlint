@@ -24,6 +24,21 @@ words = """
 """
 
 [[fixture]]
+path = "a.bst"
+words = """
+1 zork comment
+1 comment comment
+2 kind name
+2 autotools quoted
+3 description name
+3 zork quoted
+3 string quoted
+4 depends name
+5 base quoted
+5 bst quoted
+"""
+
+[[fixture]]
 path = "a.dsc"
 words = """
 1 zork comment

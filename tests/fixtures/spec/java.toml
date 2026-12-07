@@ -69,6 +69,24 @@ words = """
 """
 
 [[fixture]]
+path = "a.gaml"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 model name
+3 zork name
+3 model name
+4 global name
+5 string name
+5 zork name
+5 name name
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
 path = "a.java"
 words = """
 1 zork comment

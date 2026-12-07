@@ -11,6 +11,26 @@ words = """
 """
 
 [[fixture]]
+path = "a.4dm"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 C name
+3 TEXT name
+3 zork name
+3 Name name
+4 zork name
+4 Name name
+4 zork quoted
+4 string quoted
+5 ALERT name
+5 zork name
+5 Name name
+"""
+
+[[fixture]]
 path = "a.android.bp"
 words = """
 1 zork comment
@@ -25,6 +45,20 @@ words = """
 4 c quoted
 6 zork comment
 6 block comment
+"""
+
+[[fixture]]
+path = "a.b"
+words = """
+1 zork comment
+1 block comment
+2 main name
+3 extrn name
+3 putchar name
+4 zork name
+4 print name
+4 zork quoted
+4 string quoted
 """
 
 [[fixture]]
@@ -53,6 +87,26 @@ words = """
 8 return none
 8 zork name
 8 param name
+"""
+
+[[fixture]]
+path = "a.click"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 zork name
+3 src name
+3 From name
+3 Device name
+3 eth name
+4 zork name
+4 src name
+4 Print name
+4 zork quoted
+4 string quoted
+4 Discard name
 """
 
 [[fixture]]
@@ -353,6 +407,29 @@ words = """
 """
 
 [[fixture]]
+path = "a.mch"
+words = """
+1 zork comment
+1 block comment
+2 MACHINE name
+2 Zork name
+2 Machine name
+3 zork comment
+3 comment comment
+4 VARIABLES name
+4 zork name
+4 Count name
+5 INVARIANT name
+5 zork name
+5 Count name
+5 NAT name
+6 INITIALISATION name
+6 zork name
+6 Count name
+7 END name
+"""
+
+[[fixture]]
 path = "a.moo"
 words = """
 1 zork quoted
@@ -361,6 +438,21 @@ words = """
 2 count name
 3 player name
 3 tell name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.msg"
+words = """
+1 zork comment
+1 comment comment
+2 message name
+2 Zork name
+2 Packet name
+3 string name
+3 zork name
+3 Name name
 3 zork quoted
 3 string quoted
 """
@@ -381,6 +473,21 @@ words = """
 2 proc name
 3 zork comment
 3 block comment
+"""
+
+[[fixture]]
+path = "a.ned"
+words = """
+1 zork comment
+1 comment comment
+2 simple name
+2 Zork name
+4 parameters name
+5 string name
+5 zork name
+5 Name name
+5 zork quoted
+5 string quoted
 """
 
 [[fixture]]
@@ -501,6 +608,31 @@ words = """
 6 printf name
 6 zork quoted
 6 string quoted
+"""
+
+[[fixture]]
+path = "a.pkg"
+words = """
+1 zork comment
+1 comment comment
+2 Object name
+2 o name
+2 Zork name
+2 is name
+2 a name
+2 c name
+2 Object name
+3 Property name
+3 String name
+3 ps name
+3 Zork name
+3 Name name
+3 zork quoted
+3 string quoted
+4 zork comment
+4 block comment
+5 End name
+5 Object name
 """
 
 [[fixture]]
