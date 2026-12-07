@@ -159,19 +159,22 @@ do not want.
 
 ## Other tools
 
-| Tool | Version | Your word list | Names | Comments | Docs | File name case | Grade | Time | Run on |
-| --- | --- | --- | --- | --- | --- | --- | --- | ---: | --- |
-| `jargonlint` | 0.3.10 | yes | yes | yes | yes | yes | yes | 28 ms | 2026-12-07 |
-| `ls-lint` | 2.3.2 | no | no | no | no | yes | no | 22 ms | 2026-12-07 |
-| `typos` | 1.29.4 | no | yes | yes | yes | no | no | 37 ms | 2026-12-07 |
-| `vale` | 3.24.0 | yes | no | yes | yes | no | yes | 205 ms | 2026-12-07 |
-| `eslint` | 9.39.5 | no | yes | no | no | no | no | 590 ms | 2026-12-07 |
-| `cspell` | 9.8.0 | yes | yes | yes | yes | no | no | 1,506 ms | 2026-12-07 |
+Run on 2026-12-07.
+
+| Tool | Version | Your word list | Names | Comments | Docs | File name case | Grade | Time | Size |
+| --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: |
+| `jargonlint` | 0.3.11 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 28 ms | 12.6 MB |
+| `ls-lint` | 2.3.2 | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | 22 ms | 3.4 MB |
+| `typos` | 1.29.4 | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | 37 ms | 15.4 MB |
+| `vale` | 3.24.0 | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | 205 ms | 56.0 MB |
+| `eslint` | 9.39.5 | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | 590 ms | 11.3 MB |
+| `cspell` | 9.8.0 | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | 1,506 ms | 9.8 MB |
 
 Each tool ran on the 225 files of `express` 5.1.0, with a short config.
 Time is the mean of 10 runs in `hyperfine`. Each run used Linux 6.12,
 on `AMD Ryzen 9 5950X, 16 cores`. Each tool does its own job, so the times
-are not like for like.
+are not like for like. Size is the binary on Linux. For `eslint` and
+`cspell`, it is the npm install, and they need Node too.
 
 ## Start
 

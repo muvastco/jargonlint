@@ -1,4 +1,4 @@
-"README.md" = 2598
+"README.md" = 2620
 "src/lib.rs" = 112
 "tests/fixtures/tokens/abap/input.abap" = 71
 "tests/fixtures/tokens/ada/input.ada" = 47
@@ -46,7 +46,7 @@
 "tests/fixtures/tokens/d/input.d" = 33
 "tests/fixtures/tokens/dafny/input.dfy" = 32
 "tests/fixtures/tokens/dart/input.dart" = 36
-"tests/fixtures/tokens/devicetree/input.devicetree" = 25
+"tests/fixtures/tokens/devicetree/input.devicetree" = 24
 "tests/fixtures/tokens/diff/input.diff" = 20
 "tests/fixtures/tokens/dockerfile/input.dockerfile" = 51
 "tests/fixtures/tokens/dot/input.dot" = 24
@@ -70,7 +70,7 @@
 "tests/fixtures/tokens/gemini/input.gmi" = 35
 "tests/fixtures/tokens/gettext/input.po" = 52
 "tests/fixtures/tokens/gherkin/input.feature" = 51
-"tests/fixtures/tokens/gitattributes/input.gitattributes" = 19
+"tests/fixtures/tokens/gitattributes/input.gitattributes" = 18
 "tests/fixtures/tokens/gitcommit/input" = 20
 "tests/fixtures/tokens/gleam/input.gleam" = 39
 "tests/fixtures/tokens/glsl/input.glsl" = 49
@@ -101,7 +101,7 @@
 "tests/fixtures/tokens/julia/input.jl" = 35
 "tests/fixtures/tokens/just/input.just" = 37
 "tests/fixtures/tokens/kconfig/input.kconfig" = 29
-"tests/fixtures/tokens/kdl/input.kdl" = 31
+"tests/fixtures/tokens/kdl/input.kdl" = 30
 "tests/fixtures/tokens/kotlin/input.kt" = 37
 "tests/fixtures/tokens/lean/input.lean" = 35
 "tests/fixtures/tokens/lex/input.l" = 45
@@ -124,7 +124,7 @@
 "tests/fixtures/tokens/ninja/input.ninja" = 33
 "tests/fixtures/tokens/nix/input.nix" = 33
 "tests/fixtures/tokens/nsis/input.nsi" = 29
-"tests/fixtures/tokens/nushell/input.nu" = 42
+"tests/fixtures/tokens/nushell/input.nu" = 41
 "tests/fixtures/tokens/objc/input.mm" = 56
 "tests/fixtures/tokens/ocaml/input.ml" = 41
 "tests/fixtures/tokens/odin/input.odin" = 45
