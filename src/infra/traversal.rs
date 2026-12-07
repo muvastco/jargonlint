@@ -89,7 +89,7 @@ impl Traversal {
         settings: (&FileRuleSet, &SkipConfig, NonZeroUsize),
         paths: &[FilePath],
     ) -> AppError<Vec<(FilePath, bool)>> {
-        let mut found = self.entries(settings, paths, |entry| {
+        let found = self.entries(settings, paths, |entry| {
             if entry.depth() == usize::MIN {
                 return Ok(None);
             }
@@ -97,7 +97,6 @@ impl Traversal {
             let path = FilePath(entry.into_path());
             Ok(include.matches(&path).then_some((path, folder)))
         })?;
-        found.sort();
         Ok(found)
     }
 
