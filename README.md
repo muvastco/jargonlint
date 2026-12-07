@@ -201,7 +201,7 @@ Run on 2026-12-07.
 
 | Tool | Version | File types | Word allowlist | Names | Comments | Docs | File name case | Grade | Cut comments |
 | --- | --- | ---: | --- | --- | --- | --- | --- | --- | --- |
-| [`jargonlint`](https://github.com/muvastco/jargonlint) | 0.3.11 | 223 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [`jargonlint`](https://github.com/muvastco/jargonlint) | 0.3.11 | 269 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [`vale`](https://github.com/errata-ai/vale) | 3.24.0 | 45 | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ |
 | [`cspell`](https://github.com/streetsidesoftware/cspell) | 9.8.0 | 125 | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
 | [`typos`](https://github.com/crate-ci/typos) | 1.29.4 | 189 | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
