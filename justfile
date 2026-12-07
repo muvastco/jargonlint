@@ -52,6 +52,10 @@ plugin-validate:
 literals:
     cargo test --test literals
 
+# Heap blocks of a second lint pass over each source must match tests/fixtures/allocations.toml
+allocations:
+    cargo test --test allocations
+
 # One type per src file, named for it, with its impls; no impls in src/model
 architecture:
     cargo test --test architecture
@@ -68,9 +72,9 @@ spec:
 spec-sources language:
     tests/fixtures/spec/tools/{{language}}.sh
 
-# Write the token snapshots and the file types table again
+# Write the token snapshots, the file types table and the heap block counts again
 bless:
-    JARGONLINT_BLESS=1 cargo test --test tokens --test readme
+    JARGONLINT_BLESS=1 cargo test --test tokens --test readme --test allocations
 
 # Write the snapshots of one parser: its tokens input from its first syntax fixture, then each snapshot
 parser name:

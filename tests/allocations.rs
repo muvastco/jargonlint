@@ -1,0 +1,108 @@
+use std::collections::BTreeMap;
+use std::env;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use googletest::prelude::*;
+use jargonlint::{
+    FilePath, GradeRuleSet, Lexer, Lint, LintService, Memo, Num, Set, SettingsRepo, SpanKind, Str,
+    SyllableRepo, Syntax, Tokenization, Traversal,
+};
+
+#[global_allocator]
+static ALLOC: dhat::Alloc = dhat::Alloc;
+
+fn blocks(lint: &Lint, lexers: &Memo<Lexer>, path: &Path, text: &str) -> Result<u64> {
+    let check = || LintService::check(lint, lexers, FilePath(path.to_path_buf()), text);
+    let _warm = check().or_fail()?;
+    let before = dhat::HeapStats::get().total_blocks;
+    let _hits = check().or_fail()?;
+    Ok(dhat::HeapStats::get().total_blocks - before)
+}
+
+#[gtest]
+fn each_source_keeps_its_allocation_count() -> Result<()> {
+    let _profiler = dhat::Profiler::builder()
+        .file_name(PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("dhat-heap.json"))
+        .build();
+    let lint = lint()?;
+    let lexers = Memo::default();
+    let mut got = BTreeMap::new();
+    for path in sources()? {
+        let text = Str::from_utf8(fs::read(root().join(&path)).or_fail()?).or_fail()?;
+        let count = blocks(&lint, &lexers, &path, &text)?;
+        let _old = got.insert(path.to_string_lossy().into_owned(), count);
+    }
+    let golden = root().join("tests/fixtures/allocations.toml");
+    if env::var_os("JARGONLINT_BLESS").is_some() {
+        fs::write(&golden, toml::to_string(&got).or_fail()?).or_fail()?;
+    }
+    let want: BTreeMap<String, u64> =
+        toml::from_str(&Str::from_utf8(fs::read(golden).or_fail()?).or_fail()?).or_fail()?;
+    verify_that!(got, eq(&want))
+}
+
+fn lint() -> Result<Lint> {
+    let rules = SettingsRepo::rules().or_fail()?;
+    let name_pick = Traversal::new(&rules.files, &[], &[]).or_fail()?;
+    let text_pick = Traversal::new(&rules.files, &[], &[]).or_fail()?;
+    let grade_pick = Traversal::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?;
+    let mut lint = Lint {
+        dictionary: SyllableRepo::dictionary(),
+        skip_words_shorter_than: 4,
+        skip_words_longer_than: 30,
+        grade_rules: Some(GradeRuleSet {
+            include: grade_pick,
+            max_file_bytes: usize::MAX,
+            max_grade: Num::from(9),
+            max_negative_words: usize::MAX,
+            max_words: usize::MAX,
+            skip_sentences_shorter_than: 5,
+            formulas_over_grade: 3,
+        }),
+        keep: Vec::new(),
+        name_pick,
+        rules,
+        strip: Vec::new(),
+        cut_quotes_longer_than: 60,
+        symbols: Set::new(),
+        syntax: Syntax {
+            check: vec![
+                SpanKind::Comment,
+                SpanKind::Name,
+                SpanKind::Quoted,
+                SpanKind::Text,
+            ],
+            grade: vec![SpanKind::Comment, SpanKind::Quoted, SpanKind::Text],
+        },
+        text_pick,
+        words: Set::new(),
+    };
+    let readme = Str::from_utf8(fs::read(root().join("README.md")).or_fail()?).or_fail()?;
+    lint.words = readme
+        .lines()
+        .flat_map(|line| Tokenization::words(&lint.rules.words, line))
+        .map(|(_, word)| Str::lowercase(word))
+        .collect();
+    Ok(lint)
+}
+
+fn root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
+fn sources() -> Result<Vec<PathBuf>> {
+    let tokens = root().join("tests/fixtures/tokens");
+    let mut found = vec![PathBuf::from("README.md"), PathBuf::from("src/lib.rs")];
+    for dir in fs::read_dir(&tokens).or_fail()? {
+        let dir = dir.or_fail()?.path();
+        for file in fs::read_dir(&dir).or_fail()? {
+            let file = file.or_fail()?.path();
+            if file.file_stem().is_some_and(|stem| stem == "input") {
+                found.push(file.strip_prefix(root()).or_fail()?.to_path_buf());
+            }
+        }
+    }
+    found.sort();
+    Ok(found)
+}
