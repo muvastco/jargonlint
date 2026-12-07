@@ -84,6 +84,6 @@ fn readme_counts_the_parsers() -> Result<()> {
 }
 
 #[gtest]
-fn supported_file_types_lists_each_file_end() -> Result<()> {
-    check(&path("docs/SUPPORTED_FILE_TYPES.md"), &table(&ends()?)?)
+fn file_types_lists_each_file_end() -> Result<()> {
+    check(&path("docs/FILE_TYPES.md"), &table(&ends()?)?)
 }

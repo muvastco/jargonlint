@@ -24,4 +24,4 @@ cargo install jargonlint
 ```
 
 The plugin is at the same version as the crate. See the
-[main README](https://github.com/muvastco/jargonlint) for the rest.
+[docs](https://github.com/muvastco/jargonlint/tree/main/docs) for the rest.
