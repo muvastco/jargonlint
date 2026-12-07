@@ -20,6 +20,20 @@ words = """
 """
 
 [[fixture]]
+path = "a.cdf"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 Name name
+2 zork quoted
+2 string quoted
+3 Print name
+3 zork name
+3 Name name
+"""
+
+[[fixture]]
 path = "a.ec"
 words = """
 1 zork comment
@@ -102,6 +116,34 @@ words = """
 """
 
 [[fixture]]
+path = "a.ma"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 Name name
+2 zork quoted
+2 string quoted
+3 Print name
+3 zork name
+3 Name name
+"""
+
+[[fixture]]
+path = "a.mathematica"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 Name name
+2 zork quoted
+2 string quoted
+3 Print name
+3 zork name
+3 Name name
+"""
+
+[[fixture]]
 path = "a.mg"
 words = """
 1 zork comment
@@ -152,6 +194,54 @@ words = """
 5 other name
 5 zork name
 5 value name
+"""
+
+[[fixture]]
+path = "a.mt"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 Name name
+2 zork quoted
+2 string quoted
+3 Print name
+3 zork name
+3 Name name
+"""
+
+[[fixture]]
+path = "a.nb"
+words = """
+1 Content comment
+1 type comment
+1 application comment
+1 vnd comment
+1 wolfram comment
+1 mathematica comment
+2 zork comment
+2 comment comment
+3 zork name
+3 Name name
+3 zork quoted
+3 string quoted
+4 Print name
+4 zork name
+4 Name name
+"""
+
+[[fixture]]
+path = "a.nbp"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 Name name
+2 zork quoted
+2 string quoted
+3 Print name
+3 zork name
+3 Name name
 """
 
 [[fixture]]
@@ -220,4 +310,46 @@ words = """
 3 return name
 3 zork name
 3 text name
+"""
+
+[[fixture]]
+path = "a.wl"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 Name name
+2 zork quoted
+2 string quoted
+3 Print name
+3 zork name
+3 Name name
+"""
+
+[[fixture]]
+path = "a.wls"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 Name name
+2 zork quoted
+2 string quoted
+3 Print name
+3 zork name
+3 Name name
+"""
+
+[[fixture]]
+path = "a.wlt"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 Name name
+2 zork quoted
+2 string quoted
+3 Print name
+3 zork name
+3 Name name
 """

@@ -1,6 +1,20 @@
 oracle = "jargonlint"
 
 [[fixture]]
+path = "a.g"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 function none
+2 n name
+3 return none
+3 zork quoted
+3 string quoted
+4 end none
+"""
+
+[[fixture]]
 path = "a.gap"
 words = """
 1 zork comment
@@ -30,4 +44,18 @@ words = """
 3 string quoted
 3 zork name
 4 end none
+"""
+
+[[fixture]]
+path = "a.tst"
+words = """
+1 gap name
+1 zork comment
+1 comment comment
+2 gap name
+2 Print name
+2 zork quoted
+2 string quoted
+3 zork name
+3 string name
 """

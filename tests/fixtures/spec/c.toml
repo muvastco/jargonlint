@@ -408,6 +408,20 @@ words = """
 """
 
 [[fixture]]
+path = "a.k"
+words = """
+1 zork comment
+1 comment comment
+2 module name
+2 ZORK name
+3 syntax name
+3 Zork name
+3 zork quoted
+3 string quoted
+4 endmodule name
+"""
+
+[[fixture]]
 path = "a.lds"
 words = """
 1 zork comment
@@ -619,6 +633,25 @@ words = """
 """
 
 [[fixture]]
+path = "a.p"
+words = """
+1 zork comment
+1 block comment
+2 DEFINE name
+2 VARIABLE name
+2 zork name
+2 Name name
+2 AS name
+2 CHARACTER name
+2 INITIAL name
+2 zork quoted
+2 string quoted
+3 DISPLAY name
+3 zork name
+3 Name name
+"""
+
+[[fixture]]
 path = "a.pc"
 words = """
 1 zork comment
@@ -785,6 +818,16 @@ words = """
 4 name quoted
 4 zork quoted
 4 string quoted
+"""
+
+[[fixture]]
+path = "a.x"
+words = """
+1 zork comment
+1 block comment
+2 SECTIONS name
+4 text name
+4 text name
 """
 
 [[fixture]]

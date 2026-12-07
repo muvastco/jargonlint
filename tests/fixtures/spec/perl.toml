@@ -18,6 +18,32 @@ words = """
 """
 
 [[fixture]]
+path = "a.cgi"
+words = """
+1 usr none
+1 bin none
+1 perl none
+2 zork comment
+2 comment comment
+3 print none
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.fcgi"
+words = """
+1 usr none
+1 bin none
+1 perl none
+2 zork comment
+2 comment comment
+3 print none
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
 path = "a.pl"
 words = """
 1 zork comment

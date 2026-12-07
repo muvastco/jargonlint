@@ -1,6 +1,21 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.brd"
+words = """
+1 xml none
+1 version name
+2 zork comment
+2 comment comment
+3 eagle name
+3 board name
+3 name name
+3 zork quoted
+3 string quoted
+3 eagle name
+"""
+
+[[fixture]]
 path = "a.csl"
 words = """
 1 xml none

@@ -28,6 +28,20 @@ words = """
 """
 
 [[fixture]]
+path = "a.cgi"
+words = """
+1 usr comment
+1 bin comment
+1 env comment
+1 python comment
+2 zork comment
+2 comment comment
+3 print name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
 path = "a.edgeql"
 words = """
 1 zork comment
@@ -59,6 +73,20 @@ words = """
 3 name name
 3 str name
 3 default name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.fcgi"
+words = """
+1 usr comment
+1 bin comment
+1 env comment
+1 python comment
+2 zork comment
+2 comment comment
+3 print name
 3 zork quoted
 3 string quoted
 """
@@ -100,6 +128,19 @@ words = """
 3 with none
 3 entry name
 3 print name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.k"
+words = """
+1 zork comment
+1 comment comment
+2 schema name
+2 Zork name
+3 name name
+3 str name
 3 zork quoted
 3 string quoted
 """

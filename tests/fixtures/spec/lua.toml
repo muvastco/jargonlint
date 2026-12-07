@@ -9,6 +9,34 @@ words = """
 """
 
 [[fixture]]
+path = "a.cgi"
+words = """
+1 usr none
+1 bin none
+1 env none
+1 lua none
+2 zork comment
+2 comment comment
+3 print name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.fcgi"
+words = """
+1 usr none
+1 bin none
+1 env none
+1 lua none
+2 zork comment
+2 comment comment
+3 print name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
 path = "a.lua"
 words = """
 1 zork comment

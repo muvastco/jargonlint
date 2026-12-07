@@ -47,3 +47,17 @@ words = """
 1 comment name
 2 x name
 """
+
+[[fixture]]
+path = "a.tst"
+words = """
+1 zork name
+1 comment name
+2 zork name
+2 name name
+2 zork quoted
+2 string quoted
+3 disp name
+3 zork name
+3 name name
+"""

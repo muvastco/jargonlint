@@ -168,6 +168,23 @@ words = """
 """
 
 [[fixture]]
+path = "a.gsx"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 var none
+3 zork name
+3 Name name
+3 zork quoted
+3 string quoted
+4 print name
+4 zork name
+4 Name name
+"""
+
+[[fixture]]
 path = "a.ijm"
 words = """
 1 zork comment
@@ -388,6 +405,23 @@ words = """
 5 print name
 5 zork quoted
 5 string quoted
+"""
+
+[[fixture]]
+path = "a.vark"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 var none
+3 zork name
+3 Name name
+3 zork quoted
+3 string quoted
+4 print name
+4 zork name
+4 Name name
 """
 
 [[fixture]]

@@ -104,6 +104,17 @@ words = """
 """
 
 [[fixture]]
+path = "a.wlt"
+words = """
+1 YAML name
+2 zork comment
+2 comment comment
+3 name name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
 path = "a.yaml"
 words = """
 1 zork comment

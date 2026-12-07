@@ -323,6 +323,16 @@ words = """
 """
 
 [[fixture]]
+path = "a.x"
+words = """
+1 xof none
+1 txt none
+2 zork comment
+2 comment comment
+3 Header none
+"""
+
+[[fixture]]
 path = "browserslist"
 words = """
 1 zork comment

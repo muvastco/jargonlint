@@ -33,6 +33,30 @@ words = """
 """
 
 [[fixture]]
+path = "a.cgi"
+words = """
+1 bin comment
+1 sh comment
+2 zork comment
+2 comment comment
+3 echo name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.fcgi"
+words = """
+1 bin comment
+1 sh comment
+2 zork comment
+2 comment comment
+3 echo name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
 path = "a.gdbinit"
 words = """
 1 zork comment

@@ -77,6 +77,20 @@ words = """
 """
 
 [[fixture]]
+path = "a.mbt"
+words = """
+1 zork comment
+1 comment comment
+2 pub none
+2 fn none
+2 zork name
+2 name name
+2 String name
+2 zork quoted
+2 string quoted
+"""
+
+[[fixture]]
 path = "a.nr"
 words = """
 1 zork comment
@@ -217,4 +231,18 @@ words = """
 2 f name
 3 return none
 3 input name
+"""
+
+[[fixture]]
+path = "pkg.generated.mbti"
+words = """
+1 zork comment
+1 comment comment
+2 pub none
+2 fn none
+2 zork name
+2 name name
+2 String name
+2 zork quoted
+2 string quoted
 """

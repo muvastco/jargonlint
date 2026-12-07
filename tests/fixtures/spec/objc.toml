@@ -75,6 +75,24 @@ words = """
 """
 
 [[fixture]]
+path = "a.x"
+words = """
+1 zork comment
+1 comment comment
+2 hook name
+2 Zork name
+2 View name
+3 void name
+3 layout name
+3 NS name
+3 Log name
+3 zork quoted
+3 string quoted
+3 orig name
+4 end name
+"""
+
+[[fixture]]
 path = "a.xm"
 words = """
 1 zork comment

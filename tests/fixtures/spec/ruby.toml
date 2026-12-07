@@ -10,6 +10,20 @@ words = """
 """
 
 [[fixture]]
+path = "a.cgi"
+words = """
+1 usr comment
+1 bin comment
+1 env comment
+1 ruby comment
+2 zork comment
+2 comment comment
+3 puts name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
 path = "a.cr"
 words = """
 1 zork comment
@@ -42,6 +56,20 @@ words = """
 4 zork quoted
 4 string quoted
 4 println name
+"""
+
+[[fixture]]
+path = "a.fcgi"
+words = """
+1 usr comment
+1 bin comment
+1 env comment
+1 ruby comment
+2 zork comment
+2 comment comment
+3 puts name
+3 zork quoted
+3 string quoted
 """
 
 [[fixture]]

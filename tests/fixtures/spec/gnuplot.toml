@@ -47,6 +47,20 @@ words = """
 """
 
 [[fixture]]
+path = "a.p"
+words = """
+1 zork comment
+1 comment comment
+2 set none
+2 title none
+2 zork quoted
+2 string quoted
+3 plot none
+3 sin name
+3 x name
+"""
+
+[[fixture]]
 path = "a.plot"
 words = """
 1 zork comment
