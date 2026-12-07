@@ -42,22 +42,6 @@ fn lint(grade_rules: Option<GradeRuleSet>, symbols: Set<char>, words: Set<Str>) 
     })
 }
 
-fn md_sentences(text: &str) -> Result<Vec<(usize, Str)>> {
-    let lint = lint(None, Set::new(), Set::new())?;
-    let spans = ParseService::spans(
-        &Memo::default(),
-        &FilePath::from("a.md"),
-        text,
-        &lint.rules.syntax,
-    )
-    .or_fail()?;
-    Ok(lint
-        .graded(text, &spans)
-        .into_iter()
-        .map(|found| (found.line, found.text))
-        .collect())
-}
-
 fn num(text: &str) -> Result<Num> {
     text.parse().or_fail()
 }
@@ -70,6 +54,22 @@ fn report(files: &[FileHitSet<'_>], format: Format) -> Result<Str> {
 
 fn rules() -> Result<RuleSet> {
     SettingsRepo::rules().or_fail()
+}
+
+fn sentences(path: &str, text: &str) -> Result<Vec<(usize, Str)>> {
+    let lint = lint(None, Set::new(), Set::new())?;
+    let spans = ParseService::spans(
+        &Memo::default(),
+        &FilePath::from(path),
+        text,
+        &lint.rules.syntax,
+    )
+    .or_fail()?;
+    Ok(lint
+        .graded(text, &spans)
+        .into_iter()
+        .map(|found| (found.line, found.text))
+        .collect())
 }
 
 fn uses(path: &str, text: &str) -> Result<Vec<UseKind>> {
@@ -269,7 +269,7 @@ fn words_format_lists_most_used_first() -> Result<()> {
 #[gtest]
 fn sentences_skip_code_and_front_matter() -> Result<()> {
     let markdown = "---\ntitle: x\n---\n# Heading\n\nOne two. Three\nfour!\n\n```\nnot text.\n```\n| a | b |\n|---|---|\n| 1 | 2 |\n\nUse `cargo run` and [the docs](https://example.com).\n";
-    let texts = md_sentences(markdown)?;
+    let texts = sentences("a.md", markdown)?;
     verify_that!(
         texts,
         eq(&vec![
@@ -309,6 +309,49 @@ fn grade_hits_cut_long_sentences() -> Result<()> {
         report(&[found], Format::Unix)?.as_ref(),
         contains_substring(expected.as_str())
     )
+}
+
+#[gtest]
+fn punctuation_between_text_words_keeps_a_sentence_whole() -> Result<()> {
+    verify_that!(
+        sentences(
+            "a.html",
+            "<p>Hello, my friend; the cat sat (on the mat).</p>\n"
+        )?,
+        elements_are![eq(&(
+            1,
+            Str::from("Hello, my friend; the cat sat (on the mat")
+        ))]
+    )
+}
+
+#[gtest]
+fn an_interpolation_keeps_a_sentence_whole() -> Result<()> {
+    verify_that!(
+        sentences(
+            "a.pp",
+            "notify { \"Your total is ${sum} dollars today.\": }\n"
+        )?,
+        elements_are![eq(&(1, Str::from("Your total is dollars today")))]
+    )
+}
+
+#[gtest]
+fn markers_do_not_count_as_words() -> Result<()> {
+    let lint = lint(
+        Some(GradeRuleSet {
+            include: Traversal::new(&rules()?.files, &[Str::from("*")], &[]).or_fail()?,
+            max_file_bytes: usize::MAX,
+            max_grade: Num::from(99),
+            max_negative_words: usize::MAX,
+            max_words: 3,
+            skip_sentences_shorter_than: 1,
+            formulas_over_grade: usize::MAX,
+        }),
+        Set::new(),
+        Set::new(),
+    )?;
+    verify_that!(check(&lint, "a.lua", "-- one two six\n")?.hits, is_empty())
 }
 
 #[gtest]
@@ -389,7 +432,7 @@ fn split_words_handles_case_and_apostrophes() -> Result<()> {
 #[gtest]
 fn sentences_drop_code_links_and_list_marks() -> Result<()> {
     let markdown = "Run `x` see [docs](a.md) at https://x.io **now**.\n\n1. First item here\n2. [ ] See ![a cat](cat.png) too\n\n<div>\nhidden.\n</div>\n";
-    let texts = md_sentences(markdown)?;
+    let texts = sentences("a.md", markdown)?;
     verify_that!(
         texts,
         eq(&vec![
@@ -443,7 +486,7 @@ fn sentences_skip_markdown_edge_cases() -> Result<()> {
         ("Set max_words now.\n", vec![(1, "Set max_words now.")]),
     ];
     for (text, expected) in cases {
-        let found = md_sentences(text)?;
+        let found = sentences("a.md", text)?;
         let expected: Vec<(usize, Str)> = expected
             .into_iter()
             .map(|(line, sentence)| (line, Str::from(sentence)))

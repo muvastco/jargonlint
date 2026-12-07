@@ -185,6 +185,17 @@ impl<'run> Scan<'run> {
         }
     }
 
+    fn emit_holes(&mut self, region: &Region, holes: &[(usize, usize)]) {
+        if let Some(open) = &region.interpolate
+            && let Some((_open, close)) = &self.lexer.braces
+        {
+            for &(hole_start, hole_end) in holes {
+                let end = (hole_end + close.len()).min(self.text.len());
+                self.emit(hole_start - open.len(), end, region.hole);
+            }
+        }
+    }
+
     fn indent(line: &str) -> usize {
         line.len() - line.trim_start().len()
     }
@@ -416,6 +427,7 @@ impl<'run> Scan<'run> {
             self.emit(from, hole_start.min(fill_end), region.token);
             from = from.max(hole_end);
         }
+        self.emit_holes(region, &holes);
         self.emit_groups(region, groups);
         let (embed_start, embed_end) = if region.close.is_empty() && !region.indent {
             (fill_start, fill_end)

@@ -1,4 +1,4 @@
-"README.md" = 3945
+"README.md" = 3798
 "src/lib.rs" = 111
 "tests/fixtures/tokens/abap/input.abap" = 69
 "tests/fixtures/tokens/abnf/input.abnf" = 32
@@ -200,7 +200,7 @@
 "tests/fixtures/tokens/prolog/input.pro" = 31
 "tests/fixtures/tokens/proto/input.proto" = 47
 "tests/fixtures/tokens/pug/input.pug" = 93
-"tests/fixtures/tokens/puppet/input.pp" = 24
+"tests/fixtures/tokens/puppet/input.pp" = 23
 "tests/fixtures/tokens/purebasic/input.pb" = 43
 "tests/fixtures/tokens/python/input.py" = 42
 "tests/fixtures/tokens/quake/input" = 22

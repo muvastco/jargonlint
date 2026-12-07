@@ -5,3 +5,4 @@ Identifier	notify
 Identifier	zork
 Quoted	\"zork ${
 Quoted	} string\"
+Inline	${zork}

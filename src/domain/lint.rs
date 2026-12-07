@@ -152,10 +152,15 @@ impl Lint {
             let (Some(part), last) = (text.get(span.start..span.end), bodies.last_mut()) else {
                 continue;
             };
-            let gap = last
-                .as_ref()
-                .and_then(|(joined, _body)| text.get(joined.end..span.start));
-            match (last, gap.filter(|found| found.trim().is_empty())) {
+            let gap = last.as_ref().and_then(|(joined, _body)| {
+                text.get(joined.end..span.start).filter(|found| {
+                    found.trim().is_empty()
+                        || (joined.kind == SpanKind::Text
+                            && span.kind != SpanKind::Skip
+                            && !found.chars().any(char::is_alphanumeric))
+                })
+            });
+            match (last, gap) {
                 (Some((joined, body)), Some(gap)) if span.kind == SpanKind::Inline => {
                     joined.end = span.end;
                     body.push_str(gap);
@@ -234,7 +239,11 @@ impl Lint {
         hits: &mut Vec<Hit<'lint>>,
     ) {
         let rules = &self.rules.words;
-        let words = sentence.text.split_whitespace().count();
+        let words = sentence
+            .text
+            .split_whitespace()
+            .filter(|word| word.chars().any(char::is_alphabetic))
+            .count();
         if words < grade_rules.skip_sentences_shorter_than {
             return;
         }
