@@ -1,3 +1,5 @@
+use core::num::NonZeroUsize;
+
 use crate::model::{
     CommentConfig, GradeConfig, Output, PathConfig, PickConfig, RuleSet, SkipConfig, SymbolConfig,
     Syntax, WordConfig,
@@ -15,5 +17,6 @@ pub struct Config {
     pub symbols: SymbolConfig,
     pub syntax: Syntax,
     pub text: PickConfig,
+    pub threads: NonZeroUsize,
     pub words: WordConfig,
 }

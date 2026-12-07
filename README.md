@@ -230,6 +230,7 @@ is used in place of the default. A flag is used in place of both. With no
 
 | Key | Default | Range | Flag |
 | --- | --- | --- | --- |
+| `threads` | `8` | 1 or more | |
 | `skip.paths` | none | | |
 | `skip.gitignored` | `true` | | |
 | `skip.smaller_than_bytes` | `1` | 1 or more | |

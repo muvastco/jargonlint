@@ -154,6 +154,7 @@ fn run(
             .collect();
         (None, walk(input, &config)?)
     };
+    let threads = config.threads;
     let lint = build(config)?;
     let lexers = Memo::default();
     if let Some(source) = stdin {
@@ -173,7 +174,7 @@ fn run(
         return Ok(LintResponse::Clean);
     }
     let bom = lint.rules.files.byte_order_mark;
-    let checked = Parallelism::map(paths, |path| file(&lint, &lexers, path, bom));
+    let checked = Parallelism::map(threads, paths, |path| file(&lint, &lexers, path, bom));
     let (mut broken, mut kept) = (false, false);
     let mut found = Vec::with_capacity(usize::MIN);
     for one in checked {

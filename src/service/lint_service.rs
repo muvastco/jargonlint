@@ -195,7 +195,12 @@ fn content(roots: &[FilePath], config: &Config) -> AppError<Vec<FilePath>> {
         Traversal::new(file_rules, &config.text.check, &config.text.skip)?,
         Traversal::new(file_rules, &config.name.check, &config.name.skip)?,
     ];
-    FileRepo::walk(exclude, &picks, file_rules, &config.skip, roots)
+    FileRepo::walk(
+        exclude,
+        &picks,
+        (file_rules, &config.skip, config.threads),
+        roots,
+    )
 }
 
 const fn exit(clean: bool) -> LintResponse {
@@ -242,7 +247,12 @@ fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static
         .collect();
     let exclude = Traversal::new(file_rules, &[], &skip)?;
     let include = Traversal::new(file_rules, &rules.check, &[])?;
-    let found = FileRepo::names(exclude, &include, file_rules, &config.skip, roots)?;
+    let found = FileRepo::names(
+        exclude,
+        &include,
+        (file_rules, &config.skip, config.threads),
+        roots,
+    )?;
     let mut clashes = naming.clashes(&found).into_iter().peekable();
     let text = &config.rules.words;
     let mut files = Vec::with_capacity(usize::MIN);
@@ -321,10 +331,11 @@ fn run(
         return Ok(exit(report(&files, format, output, stdout)?));
     }
     let roots = roots(input, &config.rules.files);
-    let named = names(&roots, &config)?;
-    let paths = content(&roots, &config)?;
+    let (named, paths) = Parallelism::both(|| names(&roots, &config), || content(&roots, &config));
+    let (named, paths) = (named?, paths?);
     let failed = config.rules.exit_failed;
     let bom = config.rules.files.byte_order_mark;
+    let threads = config.threads;
     let lint = build(config)?;
     let lexers = Memo::default();
     ParserRepo::fetch_all(
@@ -337,8 +348,9 @@ fn run(
             .flatten()
             .collect(),
         &lint.rules.syntax,
+        threads,
     )?;
-    let checked = Parallelism::map(paths, |path| {
+    let checked = Parallelism::map(threads, paths, |path| {
         let source = FileRepo::read_text(path, bom)?;
         LintService::check(&lint, &lexers, source.path, &source.text)
     });

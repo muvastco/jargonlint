@@ -1,3 +1,5 @@
+use core::num::NonZeroUsize;
+
 use serde::Deserialize;
 
 use crate::infra::comments_schema::CommentsSchema;
@@ -25,6 +27,7 @@ pub(crate) struct ConfigSchema<Parser> {
     symbols: SymbolsSchema,
     syntax: SyntaxSchema,
     text: PickSchema,
+    threads: NonZeroUsize,
     words: WordsSchema,
 }
 
@@ -41,6 +44,7 @@ impl<Parser> ConfigSchema<Parser> {
             symbols: self.symbols.into_symbols(),
             syntax: self.syntax.into_syntax(),
             text: self.text.into_pick(),
+            threads: self.threads,
             words: self.words.into_words(),
         }
     }

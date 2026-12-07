@@ -191,6 +191,37 @@ fn skip_gitignored_false_lints_each_path() -> Result<()> {
 }
 
 #[gtest]
+fn threads_one_finds_what_many_threads_find() -> Result<()> {
+    let mut one = StrBuf::new();
+    one.push_str("threads = 1\n");
+    one.push_str(CONFIG);
+    let mut many = StrBuf::new();
+    many.push_str("threads = 64\n");
+    many.push_str(CONFIG);
+    let lines = |stdout: Str| -> Vec<Str> {
+        stdout
+            .lines()
+            .map(|line| Str::from(line.rsplit('/').next().unwrap_or(line)))
+            .collect()
+    };
+    verify_that!(
+        lines(skipped_tree("threads-one", one.as_str())?),
+        eq(&lines(skipped_tree("threads-many", many.as_str())?))
+    )
+}
+
+#[gtest]
+fn threads_zero_fails() -> Result<()> {
+    let dir = folder("threads-zero", "threads = 0\n")?;
+    let output = run(&dir, &[dir.to_str().or_fail()?], &[])?;
+    verify_that!(output.status.code(), some(eq(2_i32)))?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        contains_substring("threads")
+    )
+}
+
+#[gtest]
 fn skip_bytes_skip_short_and_long_files() -> Result<()> {
     let mut config = StrBuf::new();
     config.push_str(CONFIG);

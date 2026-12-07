@@ -1,3 +1,5 @@
+threads = 8
+
 [comments]
 keep = ['SPDX-License-Identifier', '(?i)\bcopyright\b']
 strip = []

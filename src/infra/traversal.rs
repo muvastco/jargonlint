@@ -1,9 +1,12 @@
 use core::cmp::Reverse;
 
+use core::num::NonZeroUsize;
+
 use std::path;
+use std::sync::Mutex;
 
 use ignore::overrides::{Override, OverrideBuilder};
-use ignore::{Walk, WalkBuilder};
+use ignore::{DirEntry, WalkBuilder, WalkState};
 
 use crate::infra::Cause;
 use crate::model::{AppError, FilePath, FileRuleSet, RunError, SkipConfig, Str, StrBuf};
@@ -12,23 +15,59 @@ use crate::model::{AppError, FilePath, FileRuleSet, RunError, SkipConfig, Str, S
 pub struct Traversal(Override);
 
 impl Traversal {
-    fn entries(self, files: &FileRuleSet, config: &SkipConfig, paths: &[FilePath]) -> Option<Walk> {
-        let (first, rest) = paths.split_first()?;
+    fn entries<Found, Pick>(
+        self,
+        (files, config, threads): (&FileRuleSet, &SkipConfig, NonZeroUsize),
+        paths: &[FilePath],
+        pick: Pick,
+    ) -> AppError<Vec<Found>>
+    where
+        Found: Send,
+        Pick: Fn(DirEntry) -> AppError<Option<Found>> + Sync,
+    {
+        let Some((first, rest)) = paths.split_first() else {
+            return Ok(Vec::with_capacity(usize::MIN));
+        };
         let mut walk = WalkBuilder::new(&first.0);
         for path in rest {
             let _: &mut WalkBuilder = walk.add(&path.0);
         }
         let gitignore = config.gitignored;
         let skip = Str::from(files.git.as_ref());
-        Some(
-            walk.hidden(false)
-                .git_ignore(gitignore)
-                .git_global(gitignore)
-                .git_exclude(gitignore)
-                .filter_entry(move |entry| entry.file_name() != skip.as_ref())
-                .overrides(self.0)
-                .build(),
-        )
+        let found = Mutex::new(Vec::with_capacity(usize::MIN));
+        let failed = Mutex::new(None);
+        walk.hidden(false)
+            .git_ignore(gitignore)
+            .git_global(gitignore)
+            .git_exclude(gitignore)
+            .filter_entry(move |entry| entry.file_name() != skip.as_ref())
+            .overrides(self.0)
+            .threads(threads.get())
+            .build_parallel()
+            .run(|| {
+                let (pick, found, failed) = (&pick, &found, &failed);
+                Box::new(move |entry| {
+                    match entry.map_err(Self::error).and_then(pick) {
+                        Ok(None) => {}
+                        Ok(Some(one)) => {
+                            if let Ok(mut all) = found.lock() {
+                                all.push(one);
+                            }
+                        }
+                        Err(error) => {
+                            if let Ok(mut first) = failed.lock() {
+                                let _: &mut RunError = first.get_or_insert(error);
+                            }
+                            return WalkState::Quit;
+                        }
+                    }
+                    WalkState::Continue
+                })
+            });
+        if let Some(error) = failed.into_inner().ok().flatten() {
+            return Err(error);
+        }
+        Ok(found.into_inner().unwrap_or_default())
     }
 
     pub(crate) fn error(source: ignore::Error) -> RunError {
@@ -44,25 +83,17 @@ impl Traversal {
     pub(crate) fn names(
         self,
         include: &Self,
-        files: &FileRuleSet,
-        config: &SkipConfig,
+        settings: (&FileRuleSet, &SkipConfig, NonZeroUsize),
         paths: &[FilePath],
     ) -> AppError<Vec<(FilePath, bool)>> {
-        let mut found = Vec::with_capacity(usize::MIN);
-        let Some(entries) = self.entries(files, config, paths) else {
-            return Ok(Vec::with_capacity(usize::MIN));
-        };
-        for entry in entries {
-            let entry = entry.map_err(Self::error)?;
+        let mut found = self.entries(settings, paths, |entry| {
             if entry.depth() == usize::MIN {
-                continue;
+                return Ok(None);
             }
             let folder = entry.file_type().is_some_and(|kind| kind.is_dir());
             let path = FilePath(entry.into_path());
-            if include.matches(&path) {
-                found.push((path, folder));
-            }
-        }
+            Ok(include.matches(&path).then_some((path, folder)))
+        })?;
         found.sort();
         Ok(found)
     }
@@ -87,31 +118,26 @@ impl Traversal {
     pub(crate) fn walk(
         self,
         picks: &[Self],
-        files: &FileRuleSet,
-        config: &SkipConfig,
+        settings: (&FileRuleSet, &SkipConfig, NonZeroUsize),
         paths: &[FilePath],
     ) -> AppError<Vec<FilePath>> {
-        let mut found = Vec::with_capacity(usize::MIN);
-        let Some(entries) = self.entries(files, config, paths) else {
-            return Ok(Vec::with_capacity(usize::MIN));
-        };
-        for entry in entries {
-            let entry = entry.map_err(Self::error)?;
+        let (_files, config, _threads) = settings;
+        let mut found = self.entries(settings, paths, |entry| {
             let named = entry.depth() == usize::MIN;
             let file = entry.file_type().is_some_and(|kind| kind.is_file())
                 || (entry.path_is_symlink() && entry.path().is_file());
-            if file {
-                let bytes = entry.metadata().map_err(Self::error)?.len();
-                if bytes < config.smaller_than_bytes || bytes > config.larger_than_bytes {
-                    continue;
-                }
-                let path = FilePath(entry.into_path());
-                if named || picks.iter().any(|pick| pick.matches(&path)) {
-                    found.push((bytes, path));
-                }
+            if !file {
+                return Ok(None);
             }
-        }
-        found.sort_by_key(|&(bytes, _)| Reverse(bytes));
+            let bytes = entry.metadata().map_err(Self::error)?.len();
+            if bytes < config.smaller_than_bytes || bytes > config.larger_than_bytes {
+                return Ok(None);
+            }
+            let path = FilePath(entry.into_path());
+            Ok((named || picks.iter().any(|pick| pick.matches(&path)))
+                .then_some((Reverse(bytes), path)))
+        })?;
+        found.sort();
         Ok(found.into_iter().map(|(_bytes, path)| path).collect())
     }
 }

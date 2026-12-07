@@ -1,4 +1,4 @@
-use crate::infra::{Deserialization, Memo, Parallelism};
+use crate::infra::{Deserialization, Memo, NonZeroUsize, Parallelism};
 use crate::model::{AppError, Lexer, RunError, Set, Str, SyntaxRuleSet};
 use crate::repo::SettingsRepo;
 
@@ -59,8 +59,9 @@ impl ParserRepo {
         lexers: &Memo<Lexer>,
         languages: Set<&str>,
         rules: &SyntaxRuleSet,
+        threads: NonZeroUsize,
     ) -> AppError<()> {
-        Parallelism::map(languages.0.into_iter().collect(), |language| {
+        Parallelism::map(threads, languages.0.into_iter().collect(), |language| {
             Self::fetch(lexers, language, rules).map(|_lexer| ())
         })
         .into_iter()

@@ -7,7 +7,24 @@ use std::thread;
 pub(crate) struct Parallelism;
 
 impl Parallelism {
-    pub(crate) fn map<Item, Out, Job>(items: Vec<Item>, job: Job) -> Vec<Out>
+    pub(crate) fn both<Left, Right>(
+        left: impl FnOnce() -> Left + Send,
+        right: impl FnOnce() -> Right,
+    ) -> (Left, Right)
+    where
+        Left: Send,
+    {
+        thread::scope(|scope| {
+            let run = scope.spawn(left);
+            let right = right();
+            match run.join() {
+                Ok(left) => (left, right),
+                Err(cause) => panic::resume_unwind(cause),
+            }
+        })
+    }
+
+    pub(crate) fn map<Item, Out, Job>(threads: NonZeroUsize, items: Vec<Item>, job: Job) -> Vec<Out>
     where
         Item: Send,
         Out: Send,
@@ -15,7 +32,8 @@ impl Parallelism {
     {
         let total = items.len();
         let count = thread::available_parallelism()
-            .map_or(NonZeroUsize::MIN.get(), NonZeroUsize::get)
+            .map_or(NonZeroUsize::MIN, |available| available.min(threads))
+            .get()
             .min(items.len());
         let rest = Mutex::new(items.into_iter().enumerate());
         let (job, rest) = (&job, &rest);

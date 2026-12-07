@@ -37,7 +37,12 @@ fn presets(config: &Config) -> AppError<(Vec<Str>, Vec<Str>)> {
         .iter()
         .map(|path| FilePath::from(path.as_ref()))
         .collect();
-    let found = FileRepo::walk(exclude, &[every], files, &config.skip, &roots)?;
+    let found = FileRepo::walk(
+        exclude,
+        &[every],
+        (files, &config.skip, config.threads),
+        &roots,
+    )?;
     let mut sets: Vec<_> = config
         .rules
         .path

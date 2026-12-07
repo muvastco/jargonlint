@@ -97,6 +97,8 @@ mod use_kind;
 mod words_check;
 mod words_schema;
 
+pub(crate) use core::num::NonZeroUsize;
+
 pub use cause::Cause;
 pub use comment_form::CommentForm;
 pub use comment_kind::CommentKind;
