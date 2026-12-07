@@ -98,7 +98,9 @@ impl Traversal {
         for entry in entries {
             let entry = entry.map_err(Self::error)?;
             let named = entry.depth() == usize::MIN;
-            if entry.path().is_file() {
+            let file = entry.file_type().is_some_and(|kind| kind.is_file())
+                || (entry.path_is_symlink() && entry.path().is_file());
+            if file {
                 let bytes = entry.metadata().map_err(Self::error)?.len();
                 if bytes < config.smaller_than_bytes || bytes > config.larger_than_bytes {
                     continue;
