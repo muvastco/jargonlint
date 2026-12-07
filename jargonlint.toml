@@ -10,6 +10,13 @@ check = [
 ]
 skip = ["docs/CHANGELOG.md", "Cargo.toml", "assets/defaults.toml"]
 
+[comments]
+keep = ['SAFETY: ', 'shellcheck (enable|shell|source)=']
+
+[[comments.strip]]
+check = ["**/*.rs", "**/*.sh", "**/*.toml"]
+skip = ["tests/fixtures/**"]
+
 [name]
 check = [
     "**/*.rs", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",

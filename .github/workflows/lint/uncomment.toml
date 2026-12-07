@@ -1,6 +1,0 @@
-[global]
-preserve_patterns = ["SAFETY: ", "shellcheck enable=", "shellcheck shell=", "shellcheck source="]
-remove_docs = true
-remove_fixme = true
-remove_todos = true
-use_default_ignores = false

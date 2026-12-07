@@ -30,9 +30,6 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
-      - name: No comments
-        run: ./.github/workflows/lint/uncomment.sh
-
       - name: Tests only in tests/
         run: ./.github/workflows/lint/inline-tests.sh
 
@@ -76,6 +73,9 @@ jobs:
 
       - name: Lint own repo
         run: cargo run --locked --profile ci
+
+      - name: No comments in code files
+        run: cargo run --locked --profile ci -- strip --dry-run
 
       - name: Tests
         run: cargo test --locked --profile ci

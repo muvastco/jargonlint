@@ -5,12 +5,11 @@ default:
     @just --list
 
 # Each lint on the whole tree
-lint: uncomment inline-tests types infra layers shellcheck exemptions literals architecture plugin-version
+lint: comments inline-tests types infra layers shellcheck exemptions literals architecture plugin-version
 
-# Fail on comments in code files
-[positional-arguments]
-uncomment *args:
-    ./.github/workflows/lint/uncomment.sh "$@"
+# Fail on comments in code files; `jargonlint strip` cuts them
+comments:
+    cargo run -q --locked --release -- strip --dry-run
 
 # Fail on tests outside tests/
 inline-tests:
