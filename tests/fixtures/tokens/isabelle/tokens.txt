@@ -1,0 +1,14 @@
+Keyword	theory
+Identifier	Zork
+Keyword	imports
+Identifier	Main
+Keyword	begin
+BlockComment	(* zork comment (* nested zork *) *)
+Keyword	text
+Text	‹The zork theory proves zork things.›
+Keyword	definition
+Identifier	zork_value
+Identifier	nat
+Keyword	where
+Quoted	\"zork_value = 3\"
+Keyword	end

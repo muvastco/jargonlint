@@ -1,6 +1,20 @@
 oracle = "jargonlint"
 
 [[fixture]]
+path = "a.srt"
+words = """
+3 The text
+3 zork text
+3 walks text
+3 in text
+7 i none
+7 A text
+7 zork text
+7 line text
+7 i none
+"""
+
+[[fixture]]
 path = "a.vtt"
 words = """
 1 WEBVTT none

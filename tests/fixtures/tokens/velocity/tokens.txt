@@ -1,0 +1,12 @@
+Comment	## zork comment
+BlockComment	#* zork block *#
+Identifier	$zorkName
+Quoted	\"zork string\"
+Text	p
+Text	The
+Text	zork
+Text	says
+Identifier	$zorkName
+Text	here
+Text	p
+Text	#[[ zork raw text ]]#

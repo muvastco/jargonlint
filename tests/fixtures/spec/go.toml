@@ -31,6 +31,24 @@ words = """
 """
 
 [[fixture]]
+path = "a.goose"
+words = """
+1 zork comment
+1 comment comment
+2 package none
+2 zork name
+4 zork comment
+4 block comment
+5 func none
+5 Zork name
+5 Name name
+5 string name
+5 return none
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
 path = "a.v"
 words = """
 1 zork comment

@@ -1,0 +1,7 @@
+---
+title: demo
+---
+
+# Zork
+
+The zork page with `zork_code`.

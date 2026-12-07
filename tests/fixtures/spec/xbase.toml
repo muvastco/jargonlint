@@ -1,0 +1,92 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.ch"
+words = """
+1 zork comment
+1 star comment
+1 comment comment
+2 zork comment
+2 comment comment
+3 FUNCTION none
+3 Zork name
+3 Main name
+4 LOCAL none
+4 c name
+4 Zork name
+4 zork quoted
+4 string quoted
+4 zork comment
+4 trailing comment
+5 zork comment
+5 block comment
+6 c name
+6 Zork name
+7 RETURN none
+7 NIL none
+"""
+
+[[fixture]]
+path = "a.hb"
+words = """
+1 zork comment
+1 comment comment
+2 PROCEDURE none
+2 Zork name
+2 Main name
+3 zork quoted
+3 string quoted
+4 RETURN none
+"""
+
+[[fixture]]
+path = "a.prg"
+words = """
+1 zork comment
+1 star comment
+1 comment comment
+2 zork comment
+2 comment comment
+3 FUNCTION none
+3 Zork name
+3 Main name
+4 LOCAL none
+4 c name
+4 Zork name
+4 zork quoted
+4 string quoted
+4 zork comment
+4 trailing comment
+5 zork comment
+5 block comment
+6 c name
+6 Zork name
+7 RETURN none
+7 NIL none
+"""
+
+[[fixture]]
+path = "a.prw"
+words = """
+1 zork comment
+1 star comment
+1 comment comment
+2 zork comment
+2 comment comment
+3 FUNCTION none
+3 Zork name
+3 Main name
+4 LOCAL none
+4 c name
+4 Zork name
+4 zork quoted
+4 string quoted
+4 zork comment
+4 trailing comment
+5 zork comment
+5 block comment
+6 c name
+6 Zork name
+7 RETURN none
+7 NIL none
+"""

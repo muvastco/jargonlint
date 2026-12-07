@@ -34,3 +34,26 @@ words = """
 9 zork quoted
 9 string quoted
 """
+
+[[fixture]]
+path = "a.myt"
+words = """
+1 doc comment
+1 zork comment
+1 doc comment
+1 block comment
+1 doc comment
+2 zork comment
+2 comment comment
+3 p name
+3 The text
+3 zork text
+3 page text
+3 says text
+3 hello text
+3 p name
+4 zork none
+4 value none
+4 zork none
+4 string none
+"""

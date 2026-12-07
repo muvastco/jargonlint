@@ -1,0 +1,43 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.rpgle"
+words = """
+1 FREE none
+2 zork comment
+2 comment comment
+3 dcl none
+3 s none
+3 zork name
+3 Name name
+3 varchar name
+3 inz none
+3 zork quoted
+3 string quoted
+4 dsply name
+4 zork name
+4 Name name
+5 inlr none
+5 on none
+"""
+
+[[fixture]]
+path = "a.sqlrpgle"
+words = """
+1 FREE none
+2 zork comment
+2 comment comment
+3 dcl none
+3 s none
+3 zork name
+3 Name name
+3 varchar name
+3 inz none
+3 zork quoted
+3 string quoted
+4 dsply name
+4 zork name
+4 Name name
+5 inlr none
+5 on none
+"""

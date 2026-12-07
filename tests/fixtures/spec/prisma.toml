@@ -1,6 +1,26 @@
 oracle = "jargonlint"
 
 [[fixture]]
+path = "a.zmodel"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 doc comment
+3 model none
+3 Zork name
+4 id name
+4 Int none
+4 id none
+5 zork name
+5 name name
+5 String none
+5 default none
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
 path = "schema.prisma"
 words = """
 1 zork comment

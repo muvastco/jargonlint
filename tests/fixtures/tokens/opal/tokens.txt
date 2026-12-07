@@ -1,0 +1,7 @@
+Comment	-- zork comment
+BlockComment	/* zork block */
+Keyword	IMPLEMENTATION
+Identifier	Zork
+Keyword	DEF
+Identifier	zorkName
+Quoted	\"zork string\"

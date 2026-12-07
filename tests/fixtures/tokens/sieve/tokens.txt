@@ -1,0 +1,13 @@
+Keyword	require
+Quoted	\"fileinto\"
+Quoted	\"vacation\"
+Comment	# zork comment
+BlockComment	/* zork block */
+Keyword	if
+Keyword	header
+Quoted	\"subject\"
+Quoted	\"zork string\"
+Keyword	fileinto
+Quoted	\"Zork\"
+Keyword	vacation
+Quoted	text:\nThe zork is away.\n.\n

@@ -1,0 +1,38 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.csv"
+words = """
+1 name text
+1 note text
+2 zork text
+2 a quoted
+2 zork quoted
+2 note quoted
+2 with quoted
+2 quotes quoted
+"""
+
+[[fixture]]
+path = "a.tsv"
+words = """
+1 name text
+1 note text
+2 zork text
+2 a quoted
+2 zork quoted
+2 note quoted
+"""
+
+[[fixture]]
+path = "a.vcf"
+words = """
+1 fileformat text
+1 VC text
+1 Fv text
+2 CHROM text
+2 POS text
+2 ID text
+3 zork quoted
+3 id quoted
+"""

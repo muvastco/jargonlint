@@ -116,7 +116,7 @@ your own list. But they only check words. They do not check:
 
 Add jargonlint. You keep a list of the words your code may use. Each word off the
 list is a hit. It checks names, comments, text in quotes, docs and file
-names. It has 223 parsers, from Ada to Zsh.
+names. It has 303 parsers, from Ada to Zsh.
 
 ```toml
 # jargonlint.toml
@@ -201,7 +201,7 @@ Run on 2026-12-07.
 
 | Tool | Version | File types | Word allowlist | Names | Comments | Docs | File name case | Grade | Cut comments |
 | --- | --- | ---: | --- | --- | --- | --- | --- | --- | --- |
-| [`jargonlint`](https://github.com/muvastco/jargonlint) | 0.3.11 | 223 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [`jargonlint`](https://github.com/muvastco/jargonlint) | 0.3.11 | 303 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [`vale`](https://github.com/errata-ai/vale) | 3.24.0 | 45 | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ |
 | [`cspell`](https://github.com/streetsidesoftware/cspell) | 9.8.0 | 125 | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
 | [`typos`](https://github.com/crate-ci/typos) | 1.29.4 | 189 | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |

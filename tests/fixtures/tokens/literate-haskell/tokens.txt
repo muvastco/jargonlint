@@ -1,0 +1,10 @@
+Text	The
+Text	zork
+Text	module
+Text	counts
+Text	zork
+Text	things
+haskell	-- zork comment
+haskell	zork :: Int
+haskell	zork = 3
+haskell	\nzorkText = \"zork string\" -- zork trailing\n

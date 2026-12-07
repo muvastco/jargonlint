@@ -1,0 +1,11 @@
+Comment	; zork comment
+BlockComment	/* zork block\n*/
+Keyword	alias demo 
+Identifier	%zork_name
+Identifier	$1
+Text	The
+Text	zork
+Text	says
+Text	hello
+Text	to
+Identifier	%zork_name

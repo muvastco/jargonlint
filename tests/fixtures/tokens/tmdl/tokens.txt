@@ -1,0 +1,8 @@
+DocComment	/// zork description
+Identifier	Zork
+Comment	// zork comment
+Identifier	\'Zork Total\'
+Identifier	SUM
+Identifier	Zork
+Identifier	Amount
+Quoted	\"zork string\"

@@ -1,0 +1,25 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.cook"
+words = """
+1 servings none
+2 zork comment
+2 comment comment
+3 zork comment
+3 block comment
+4 Crack text
+4 the text
+4 zork name
+4 egg name
+4 into text
+4 a text
+4 zork name
+4 bowl name
+4 and text
+4 wait text
+4 minutes name
+4 for text
+4 the text
+4 zork text
+"""

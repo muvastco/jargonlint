@@ -1,0 +1,25 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.gms"
+words = """
+1 zork comment
+1 comment comment
+2 on comment
+2 Text comment
+3 zork comment
+3 block comment
+4 off comment
+4 Text comment
+5 Set none
+5 zork name
+5 zork quoted
+5 string quoted
+5 a name
+5 b name
+6 Scalar none
+6 zork name
+6 size name
+6 zork quoted
+6 other quoted
+"""

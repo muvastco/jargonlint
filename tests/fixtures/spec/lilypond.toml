@@ -1,0 +1,45 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.ily"
+words = """
+1 ersion none
+2 zork comment
+2 comment comment
+3 zork comment
+3 block comment
+4 eader none
+4 title name
+4 zork quoted
+4 string quoted
+5 zork name
+5 Melody name
+5 elative none
+5 c name
+5 c name
+5 d name
+5 e name
+5 f name
+"""
+
+[[fixture]]
+path = "a.ly"
+words = """
+1 ersion none
+2 zork comment
+2 comment comment
+3 zork comment
+3 block comment
+4 eader none
+4 title name
+4 zork quoted
+4 string quoted
+5 zork name
+5 Melody name
+5 elative none
+5 c name
+5 c name
+5 d name
+5 e name
+5 f name
+"""

@@ -1,0 +1,6 @@
+Comment	-- zork comment
+BlockComment	-* zork block *-
+Identifier	zorkName
+Quoted	\"zork string\"
+Identifier	zorkText
+Quoted	/// zork triple ///

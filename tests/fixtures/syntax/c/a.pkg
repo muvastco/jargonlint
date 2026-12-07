@@ -1,0 +1,5 @@
+// zork comment
+Object oZork is a cObject
+    Property String psZorkName "zork string"
+    /* zork block */
+End_Object

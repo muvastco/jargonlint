@@ -1,0 +1,7 @@
+Comment	! zork comment
+Identifier	io
+Identifier	kernel
+Identifier	zork
+Identifier	zork-hello
+Quoted	\"zork string\"
+Identifier	print

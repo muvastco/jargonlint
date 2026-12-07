@@ -1,0 +1,18 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.ftlh"
+words = """
+1 zork comment
+1 comment comment
+2 if none
+2 user none
+3 p none
+3 The text
+3 zork text
+3 page text
+3 greets text
+3 user none
+3 p none
+4 if none
+"""

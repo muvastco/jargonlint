@@ -1,12 +1,93 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.aleo"
+words = """
+1 zork comment
+1 comment comment
+2 program name
+2 zork name
+2 aleo name
+3 function name
+3 zork name
+3 add name
+4 input name
+4 r name
+4 as none
+4 u name
+4 public name
+5 add name
+5 r name
+5 r name
+5 into name
+5 r name
+6 output name
+6 r name
+6 as none
+6 u name
+6 private name
+"""
+
+[[fixture]]
 path = "a.cairo"
 words = """
 1 zork comment
 1 comment comment
 2 fn none
 2 main name
+"""
+
+[[fixture]]
+path = "a.kk"
+words = """
+1 zork comment
+1 comment comment
+2 fun name
+2 zork name
+2 main name
+2 console name
+3 println name
+3 zork quoted
+3 string quoted
+4 zork comment
+4 block comment
+"""
+
+[[fixture]]
+path = "a.leo"
+words = """
+1 zork comment
+1 comment comment
+2 program name
+2 zork name
+2 aleo name
+3 transition name
+3 zork name
+3 add name
+3 a name
+3 u name
+3 b name
+3 u name
+3 u name
+3 return none
+3 a name
+3 b name
+5 zork comment
+5 block comment
+"""
+
+[[fixture]]
+path = "a.mbt"
+words = """
+1 zork comment
+1 comment comment
+2 pub none
+2 fn none
+2 zork name
+2 name name
+2 String name
+2 zork quoted
+2 string quoted
 """
 
 [[fixture]]
@@ -23,6 +104,24 @@ words = """
 3 Field name
 3 assert name
 3 x name
+"""
+
+[[fixture]]
+path = "a.rhai"
+words = """
+1 zork comment
+1 comment comment
+2 let none
+2 zork name
+2 zork quoted
+2 string quoted
+3 fn none
+3 zork name
+3 fn name
+3 x name
+3 x name
+4 zork comment
+4 block comment
 """
 
 [[fixture]]
@@ -53,6 +152,44 @@ words = """
 """
 
 [[fixture]]
+path = "a.rs.in"
+words = """
+1 zork comment
+1 comment comment
+2 const none
+2 ZORK name
+2 NAME name
+2 str name
+2 zork quoted
+2 string quoted
+"""
+
+[[fixture]]
+path = "a.sail"
+words = """
+1 zork comment
+1 comment comment
+2 val name
+2 zork name
+2 fn name
+2 bits name
+2 bits name
+3 function name
+3 zork name
+3 fn name
+3 x name
+3 x name
+4 zork comment
+4 block comment
+5 let none
+5 zork name
+5 text name
+5 string name
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
 path = "a.sw"
 words = """
 1 contract name
@@ -61,6 +198,23 @@ words = """
 3 fn none
 3 zork name
 3 u name
+"""
+
+[[fixture]]
+path = "a.wesl"
+words = """
+1 zork comment
+1 comment comment
+2 import name
+2 package name
+2 zork name
+3 fn none
+3 zork name
+3 main name
+3 f name
+3 return none
+4 zork comment
+4 block comment
 """
 
 [[fixture]]
@@ -77,4 +231,18 @@ words = """
 2 f name
 3 return none
 3 input name
+"""
+
+[[fixture]]
+path = "pkg.generated.mbti"
+words = """
+1 zork comment
+1 comment comment
+2 pub none
+2 fn none
+2 zork name
+2 name name
+2 String name
+2 zork quoted
+2 string quoted
 """

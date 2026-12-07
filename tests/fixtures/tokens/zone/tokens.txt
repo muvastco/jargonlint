@@ -1,0 +1,11 @@
+Identifier	example
+Identifier	com
+Comment	; zork comment
+Keyword	IN
+Keyword	SOA
+Identifier	ns1
+Identifier	admin
+Identifier	zork
+Keyword	IN
+Keyword	TXT
+Quoted	\"zork string\"

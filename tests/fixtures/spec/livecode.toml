@@ -1,0 +1,29 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.livecodescript"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 hash comment
+3 zork comment
+3 slashes comment
+4 on none
+4 mouse name
+4 Up name
+5 put none
+5 zork quoted
+5 string quoted
+5 into none
+5 zork name
+5 Text name
+6 zork comment
+6 block comment
+7 answer none
+7 zork name
+7 Text name
+8 end none
+8 mouse name
+8 Up name
+"""

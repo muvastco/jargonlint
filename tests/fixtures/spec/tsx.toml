@@ -1,6 +1,26 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.tsrx"
+words = """
+1 zork comment
+1 comment comment
+2 export none
+2 function none
+2 Zork name
+3 const none
+3 zork name
+3 Text name
+3 zork quoted
+3 string quoted
+4 return none
+4 p name
+4 zork name
+4 Text name
+4 p name
+"""
+
+[[fixture]]
 path = "a.tsx"
 words = """
 1 zork comment

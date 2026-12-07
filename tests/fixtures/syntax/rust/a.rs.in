@@ -1,0 +1,2 @@
+// zork comment
+const ZORK_NAME: &str = "zork string";

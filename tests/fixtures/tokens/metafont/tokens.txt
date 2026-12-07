@@ -1,0 +1,9 @@
+Comment	% zork comment
+Keyword	beginchar
+Quoted	\"A\"
+Identifier	pt
+Identifier	pt
+Identifier	zork_width
+Keyword	message
+Quoted	\"zork string\"
+Keyword	endchar

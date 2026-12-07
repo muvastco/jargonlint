@@ -1,0 +1,10 @@
+Identifier	$
+Comment	! zork comment
+Identifier	$
+Identifier	zork_name
+Quoted	\"zork string\"
+Identifier	$
+Identifier	sys$output
+Identifier	zork_name
+Comment	! zork trailing
+Identifier	$

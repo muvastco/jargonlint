@@ -1,0 +1,11 @@
+Comment	# zork comment
+BlockComment	\"\"\"\nzork block comment\n\"\"\"
+Identifier	zork_server
+Text	The zork server
+Identifier	zork_server
+Identifier	db
+Text	 
+Quoted	\"zork string\"
+Identifier	explain
+Text	 
+markdown	  The **zork** goes here.\n

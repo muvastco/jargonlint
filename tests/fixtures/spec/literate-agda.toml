@@ -1,0 +1,32 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.lagda"
+words = """
+1 ection none
+1 Zork text
+2 The text
+2 zork text
+2 module text
+2 proves text
+2 zork text
+2 things text
+4 egin none
+4 code none
+5 module none
+5 Zork name
+5 where none
+6 zork comment
+6 comment comment
+7 data none
+7 Zork name
+7 Bool name
+7 Set name
+7 where none
+8 zork name
+8 True name
+8 Zork name
+8 Bool name
+9 nd none
+9 code none
+"""

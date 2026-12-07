@@ -1,0 +1,6 @@
+File-Date: 2024-01-01
+%%
+Type: language
+Subtag: aa
+Description: Zork tongue
+Comments: a zork comment

@@ -1,0 +1,32 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.smali"
+words = """
+1 class none
+1 public name
+1 Lorg none
+1 demo none
+1 Zork none
+2 super none
+2 Ljava none
+2 lang none
+2 Object none
+3 zork comment
+3 comment comment
+4 method none
+4 public name
+4 static name
+4 zork name
+4 Main name
+4 V name
+5 const none
+5 string none
+5 v name
+5 zork quoted
+5 string quoted
+6 return none
+6 void none
+7 end none
+7 method name
+"""

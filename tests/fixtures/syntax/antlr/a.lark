@@ -1,0 +1,4 @@
+// zork comment
+start: zork+
+zork: "zork string" | ZORK_NAME
+ZORK_NAME: /[a-z]+/

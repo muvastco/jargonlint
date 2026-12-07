@@ -1,0 +1,8 @@
+Comment	* zork comment
+BlockComment	$onText\nzork block\n$offText
+Identifier	zork
+Quoted	\'zork string\'
+Identifier	a
+Identifier	b
+Identifier	zork_size
+Quoted	\"zork other\"

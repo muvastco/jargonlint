@@ -1,0 +1,6 @@
+// zork comment
+@namespace("org.demo")
+protocol Zork {
+  /** zork doc */
+  record ZorkRecord { string zork_name = "zork string"; }
+}

@@ -1,0 +1,6 @@
+// zork comment
+cc_binary {
+    name: "zork string",
+    srcs: ["zork.c"],
+}
+/* zork block */

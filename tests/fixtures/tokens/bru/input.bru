@@ -1,0 +1,16 @@
+meta {
+  name: Get zork things
+  type: http
+}
+
+get {
+  url: https://example.com/zork
+}
+
+docs {
+  The zork endpoint lists zork things.
+}
+
+body:json {
+  { "zorkName": "zork string" }
+}

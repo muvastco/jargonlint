@@ -1,0 +1,33 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.baml"
+words = """
+1 zork comment
+1 doc comment
+2 class none
+2 Zork name
+3 zork comment
+3 comment comment
+4 name name
+4 string name
+4 description none
+4 zork quoted
+4 string quoted
+6 function none
+6 Zork name
+6 Name name
+6 input name
+6 string name
+6 Zork name
+7 client none
+7 openai quoted
+7 gpt quoted
+7 o quoted
+8 prompt none
+9 Read quoted
+9 the quoted
+9 zork quoted
+9 text quoted
+9 input quoted
+"""

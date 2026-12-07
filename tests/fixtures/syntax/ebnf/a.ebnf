@@ -1,0 +1,3 @@
+(* zork comment *)
+zork = "zork string" , { zork_part } ;
+zork_part = 'zork char' | ? zork special ? ;

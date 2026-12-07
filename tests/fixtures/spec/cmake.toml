@@ -20,3 +20,17 @@ words = """
 4 param name
 5 endfunction none
 """
+
+[[fixture]]
+path = "a.cmake.in"
+words = """
+1 zork comment
+1 comment comment
+2 project name
+2 zork name
+3 set name
+3 ZORK name
+3 NAME name
+3 zork quoted
+3 string quoted
+"""

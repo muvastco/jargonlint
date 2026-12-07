@@ -1,0 +1,4 @@
+; zork comment
+(type zork_t)
+(allow zork_t self (file (read write)))
+(typeattributeset zork_attr "zork string")

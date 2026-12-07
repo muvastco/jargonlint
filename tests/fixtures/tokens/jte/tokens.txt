@@ -1,0 +1,7 @@
+BlockComment	<%-- zork comment --%>
+Text	String
+Text	name
+Text	The
+Text	zork
+Text	page
+Text	greets

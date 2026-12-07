@@ -1,0 +1,55 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.i7x"
+words = """
+1 Zork quoted
+1 Story quoted
+1 by text
+1 Someone text
+3 zork comment
+3 comment comment
+3 nested comment
+3 zork comment
+4 The text
+4 Zork text
+4 Room text
+4 is text
+4 a text
+4 room text
+4 A quoted
+4 zork quoted
+4 room quoted
+4 lit quoted
+4 by quoted
+4 the none
+4 zork none
+4 lamp none
+"""
+
+[[fixture]]
+path = "a.ni"
+words = """
+1 Zork quoted
+1 Story quoted
+1 by text
+1 Someone text
+3 zork comment
+3 comment comment
+3 nested comment
+3 zork comment
+4 The text
+4 Zork text
+4 Room text
+4 is text
+4 a text
+4 room text
+4 A quoted
+4 zork quoted
+4 room quoted
+4 lit quoted
+4 by quoted
+4 the none
+4 zork none
+4 lamp none
+"""

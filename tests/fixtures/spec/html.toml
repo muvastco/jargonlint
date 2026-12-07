@@ -1,6 +1,21 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.erb.deface"
+words = """
+1 zork comment
+1 comment comment
+2 p name
+2 title name
+2 zork quoted
+2 string quoted
+2 The text
+2 zork text
+2 page text
+2 p name
+"""
+
+[[fixture]]
 path = "a.html"
 words = """
 1 zork comment
@@ -17,6 +32,36 @@ words = """
 3 text text
 3 p name
 4 div name
+"""
+
+[[fixture]]
+path = "a.html.eex"
+words = """
+1 zork comment
+1 comment comment
+2 p name
+2 title name
+2 zork quoted
+2 string quoted
+2 The text
+2 zork text
+2 page text
+2 p name
+"""
+
+[[fixture]]
+path = "a.html.hl"
+words = """
+1 zork comment
+1 comment comment
+2 p name
+2 title name
+2 zork quoted
+2 string quoted
+2 The text
+2 zork text
+2 page text
+2 p name
 """
 
 [[fixture]]

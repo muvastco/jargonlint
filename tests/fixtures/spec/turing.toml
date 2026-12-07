@@ -1,0 +1,19 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.tu"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 var none
+3 zork name
+3 Name name
+3 string none
+3 zork quoted
+3 string quoted
+4 put none
+4 zork name
+4 Name name
+"""

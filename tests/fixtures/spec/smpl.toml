@@ -1,0 +1,22 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.cocci"
+words = """
+1 zork comment
+1 comment comment
+2 demo none
+2 rule none
+3 expression none
+3 E name
+5 zork name
+5 old name
+5 E name
+5 zork quoted
+5 string quoted
+6 zork name
+6 new name
+6 E name
+7 zork comment
+7 block comment
+"""

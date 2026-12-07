@@ -1,0 +1,11 @@
+Comment	// zork comment
+Comment	-- zork dash
+Identifier	Sales
+Identifier	[Zork Total]
+Identifier	SUM
+Identifier	Sales
+Identifier	[Amount]
+BlockComment	/* zork block */
+Identifier	ROW
+Quoted	\"zork string\"
+Identifier	[Zork Total]

@@ -1,0 +1,14 @@
+Keyword	\\version
+Quoted	\"2.24.0\"
+Comment	% zork comment
+BlockComment	%{ zork block %}
+Keyword	\\header
+Identifier	title
+Quoted	\"zork string\"
+Identifier	zorkMelody
+Keyword	\\relative
+Identifier	c
+Identifier	c
+Identifier	d
+Identifier	e
+Identifier	f

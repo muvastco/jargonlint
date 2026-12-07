@@ -1,0 +1,12 @@
+Quoted	\"Zork Story\"
+Text	by
+Text	Someone
+BlockComment	[zork comment [nested zork]]
+Text	The
+Text	Zork
+Text	Room
+Text	is
+Text	a
+Text	room
+Quoted	\"A zork room, lit by [the zork lamp].\"
+Inline	[the zork lamp]

@@ -1,0 +1,5 @@
+// zork comment
+/* zork block */
+fun zorkName(): String {
+  "zork string"
+}

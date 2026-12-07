@@ -1,0 +1,6 @@
+-- zork comment
+ZorkModule DEFINITIONS ::= BEGIN
+  ZorkRecord ::= SEQUENCE {
+    zorkName UTF8String DEFAULT "zork string" -- zork trailing
+  }
+END

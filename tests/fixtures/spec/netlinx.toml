@@ -1,0 +1,45 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.axi"
+words = """
+1 PROGRAM none
+1 NAME none
+1 zork quoted
+1 string quoted
+2 zork comment
+2 comment comment
+3 zork comment
+3 block comment
+4 zork comment
+4 paren comment
+5 DEFINE none
+5 VARIABLE none
+6 CHAR none
+6 zork name
+6 name name
+6 zork quoted
+6 other quoted
+"""
+
+[[fixture]]
+path = "a.axs"
+words = """
+1 PROGRAM none
+1 NAME none
+1 zork quoted
+1 string quoted
+2 zork comment
+2 comment comment
+3 zork comment
+3 block comment
+4 zork comment
+4 paren comment
+5 DEFINE none
+5 VARIABLE none
+6 CHAR none
+6 zork name
+6 name name
+6 zork quoted
+6 other quoted
+"""

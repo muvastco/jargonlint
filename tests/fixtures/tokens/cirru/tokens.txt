@@ -1,0 +1,5 @@
+Identifier	defn
+Identifier	zork
+Identifier	name
+Identifier	println
+Quoted	\"|zork string\"

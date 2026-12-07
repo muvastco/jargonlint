@@ -11,6 +11,82 @@ words = """
 """
 
 [[fixture]]
+path = "a.ash"
+words = """
+1 zork comment
+1 comment comment
+2 string name
+2 zork name
+2 name name
+2 zork quoted
+2 string quoted
+3 void name
+3 zork name
+3 main name
+3 print name
+3 zork name
+3 name name
+4 zork comment
+4 block comment
+"""
+
+[[fixture]]
+path = "a.avdl"
+words = """
+1 zork comment
+1 comment comment
+2 namespace name
+2 org quoted
+2 demo quoted
+3 protocol name
+3 Zork name
+4 zork comment
+4 doc comment
+5 record none
+5 Zork name
+5 Record name
+5 string name
+5 zork name
+5 name name
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
+path = "a.fan"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Zork name
+4 zork comment
+4 block comment
+5 Void name
+5 main name
+5 echo name
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
+path = "a.gaml"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 model name
+3 zork name
+3 model name
+4 global name
+5 string name
+5 zork name
+5 name name
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
 path = "a.java"
 words = """
 1 zork comment
@@ -38,6 +114,41 @@ words = """
 """
 
 [[fixture]]
+path = "a.kerml"
+words = """
+1 zork comment
+1 comment comment
+2 package none
+2 Zork name
+3 zork comment
+3 block comment
+4 classifier name
+4 Zork name
+4 Part name
+5 feature name
+5 zork name
+5 name name
+5 String name
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
+path = "a.lsf"
+words = """
+1 MODULE name
+1 Zork name
+2 zork comment
+2 comment comment
+3 zork comment
+3 block comment
+4 CLASS name
+4 Zork name
+4 zork quoted
+4 string quoted
+"""
+
+[[fixture]]
 path = "a.mc"
 words = """
 1 zork comment
@@ -62,6 +173,44 @@ words = """
 1 zork comment
 1 comment comment
 2 select name
+"""
+
+[[fixture]]
+path = "a.rsc"
+words = """
+1 module name
+1 zork name
+1 Demo name
+2 zork comment
+2 comment comment
+3 import none
+3 IO name
+4 void name
+4 main name
+4 println name
+4 zork quoted
+4 string quoted
+"""
+
+[[fixture]]
+path = "a.sysml"
+words = """
+1 zork comment
+1 comment comment
+2 package none
+2 Zork name
+3 zork comment
+3 block comment
+4 part name
+4 def name
+4 Zork name
+4 Part name
+5 attribute name
+5 zork name
+5 name name
+5 String name
+5 zork quoted
+5 string quoted
 """
 
 [[fixture]]

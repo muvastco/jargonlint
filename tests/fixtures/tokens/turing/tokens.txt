@@ -1,0 +1,5 @@
+Comment	% zork comment
+BlockComment	/* zork block */
+Identifier	zorkName
+Quoted	\"zork string\"
+Identifier	zorkName

@@ -1,0 +1,6 @@
+// zork comment
+collections {
+   group { name: "zork string";
+      /* zork block */
+   }
+}

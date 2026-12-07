@@ -1,0 +1,24 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.mrc"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+4 alias none
+4 demo none
+5 var none
+5 zork name
+5 name name
+6 echo none
+6 a none
+6 The text
+6 zork text
+6 says text
+6 hello text
+6 to text
+6 zork name
+6 name name
+"""

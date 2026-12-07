@@ -1,6 +1,42 @@
 oracle = "jargonlint"
 
 [[fixture]]
+path = "a.flex"
+words = """
+1 zork comment
+1 block comment
+3 class none
+3 Zork none
+5 zork quoted
+5 return none
+5 symbol name
+5 ZORK name
+"""
+
+[[fixture]]
+path = "a.jflex"
+words = """
+1 zork comment
+1 block comment
+3 class none
+3 Zork none
+5 zork quoted
+5 return none
+5 symbol name
+5 ZORK name
+"""
+
+[[fixture]]
+path = "a.jisonlex"
+words = """
+1 zork comment
+1 block comment
+3 zork quoted
+3 return none
+3 ZORK none
+"""
+
+[[fixture]]
 path = "a.l"
 words = """
 2 zork comment
@@ -24,4 +60,14 @@ words = """
 5 ZORK name
 5 zork comment
 5 action comment
+"""
+
+[[fixture]]
+path = "lexer.x"
+words = """
+2 zork comment
+2 block comment
+5 zork quoted
+5 return none
+5 ZORK name
 """

@@ -1,0 +1,41 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.arpa"
+words = """
+1 ORIGIN none
+1 example name
+1 com name
+2 TTL none
+3 zork comment
+3 comment comment
+4 IN none
+4 SOA none
+4 ns name
+4 admin name
+5 zork name
+5 IN none
+5 TXT none
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
+path = "a.zone"
+words = """
+1 ORIGIN none
+1 example name
+1 com name
+2 TTL none
+3 zork comment
+3 comment comment
+4 IN none
+4 SOA none
+4 ns name
+4 admin name
+5 zork name
+5 IN none
+5 TXT none
+5 zork quoted
+5 string quoted
+"""

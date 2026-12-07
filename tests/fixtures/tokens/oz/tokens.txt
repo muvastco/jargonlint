@@ -1,0 +1,9 @@
+Comment	% zork comment
+BlockComment	/* zork block */
+Keyword	declare
+Keyword	fun
+Identifier	ZorkName
+Quoted	\"zork string\"
+Keyword	end
+Identifier	Browse
+Identifier	ZorkName

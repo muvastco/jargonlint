@@ -23,7 +23,7 @@ const KIND: &str =
 const LONG: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"allowed\", \"used\", \"unknown\"]\n";
 const MISSING: &str = "[rules.syntax.files]\nrs = \"nope\"\n";
 const NAMES: &str = "[words]\nallowed = [\"card\", \"docs\", \"home\", \"types\", \"user\", \"word\"]\n[text]\ncheck = [\"**/*.md\"]\n[path]\ncheck = [\"**\"]\nfiles = \"kebab\"\nfolders = \"kebab\"\nskip = [\"jargonlint.toml\", \"Makefile\"]\n[path.in.src]\nforbid = [\"js\"]\n[path.in.\"src/types\"]\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] } }\n";
-const NO_DEFAULT: &str = "[rules.syntax]\ndefault = \"md2\"\n";
+const NO_DEFAULT: &str = "[rules.syntax]\ndefault = \"nope2\"\n";
 const RARE: &str =
     "# keep\n[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"rare\", \"unused\"]\n";
 const SYLLABLES: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"syllable\", \"unused\", \"used\"]\n";

@@ -1,0 +1,16 @@
+DocComment	/// zork doc
+Keyword	class
+Identifier	Zork
+Comment	// zork comment
+Identifier	name
+Identifier	string
+Quoted	\"zork string\"
+Keyword	function
+Identifier	ZorkName
+Identifier	input
+Identifier	string
+Identifier	Zork
+Keyword	client
+Quoted	\"openai/gpt-4o\"
+Keyword	prompt
+Quoted	#\"\n    Read the zork text: {{ input }}\n  \"#\n}\n

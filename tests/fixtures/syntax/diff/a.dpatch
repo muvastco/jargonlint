@@ -1,0 +1,6 @@
+[zork patch name
+someone@example.com**20240101000000] {
+hunk ./zork.c 1
+-old line
++new zork line
+}

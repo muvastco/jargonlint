@@ -1,0 +1,7 @@
+// zork comment
+module zork {
+  namespace "urn:zork";
+  prefix zork;
+  description "zork string";
+  /* zork block */
+}

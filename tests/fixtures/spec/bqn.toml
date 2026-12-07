@@ -1,0 +1,16 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.bqn"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+3 zork name
+3 Text name
+3 zork quoted
+3 string quoted
+4 Show none
+4 zork name
+4 Text name
+"""

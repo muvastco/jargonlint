@@ -1,6 +1,21 @@
 oracle = "jargonlint"
 
 [[fixture]]
+path = "a.g"
+words = """
+1 zork comment
+1 comment comment
+2 G none
+3 G none
+3 X none
+3 Y none
+3 zork comment
+3 move comment
+4 M none
+4 S none
+"""
+
+[[fixture]]
 path = "a.gcode"
 words = """
 1 zork comment

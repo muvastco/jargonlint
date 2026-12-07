@@ -1,0 +1,6 @@
+Comment	; zork comment
+Identifier	zork
+Quoted	\"zork string\"
+Identifier	zork-char
+Identifier	zork-char
+Quoted	<zork prose>

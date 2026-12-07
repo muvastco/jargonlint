@@ -1,6 +1,35 @@
 oracle = "jargonlint"
 
 [[fixture]]
+path = "a.bison"
+words = """
+2 zork comment
+2 block comment
+4 token none
+4 ZORK name
+6 zork name
+6 input name
+6 ZORK name
+6 puts name
+6 zork quoted
+6 string quoted
+"""
+
+[[fixture]]
+path = "a.jison"
+words = """
+1 zork comment
+1 block comment
+2 token none
+2 ZORK name
+4 zork name
+4 start name
+4 ZORK name
+4 zork quoted
+4 string quoted
+"""
+
+[[fixture]]
 path = "a.y"
 words = """
 2 zork comment

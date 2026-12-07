@@ -11,6 +11,33 @@ words = """
 """
 
 [[fixture]]
+path = "a.decls"
+words = """
+1 zork comment
+1 comment comment
+2 lib name
+2 zork name
+2 dll name
+3 Zork name
+3 Main name
+3 name name
+3 Zork name
+3 Main name
+"""
+
+[[fixture]]
+path = "a.desktop.in"
+words = """
+1 zork comment
+1 comment comment
+2 Desktop name
+2 Entry name
+3 Name name
+3 zork name
+3 string name
+"""
+
+[[fixture]]
 path = "a.frm"
 words = """
 1 zork comment
@@ -19,6 +46,40 @@ words = """
 3 title name
 3 zork name
 3 text name
+"""
+
+[[fixture]]
+path = "a.gdnlib"
+words = """
+1 zork comment
+1 comment comment
+2 gd name
+2 resource name
+2 type name
+2 Resource name
+2 format name
+4 resource name
+5 zork name
+5 name name
+5 zork name
+5 string name
+"""
+
+[[fixture]]
+path = "a.gdns"
+words = """
+1 zork comment
+1 comment comment
+2 gd name
+2 resource name
+2 type name
+2 Resource name
+2 format name
+4 resource name
+5 zork name
+5 name name
+5 zork name
+5 string name
 """
 
 [[fixture]]
@@ -58,4 +119,55 @@ words = """
 3 title name
 3 zork name
 3 text name
+"""
+
+[[fixture]]
+path = "a.tres"
+words = """
+1 zork comment
+1 comment comment
+2 gd name
+2 resource name
+2 type name
+2 Resource name
+2 format name
+4 resource name
+5 zork name
+5 name name
+5 zork name
+5 string name
+"""
+
+[[fixture]]
+path = "a.tscn"
+words = """
+1 zork comment
+1 comment comment
+2 gd name
+2 resource name
+2 type name
+2 Resource name
+2 format name
+4 resource name
+5 zork name
+5 name name
+5 zork name
+5 string name
+"""
+
+[[fixture]]
+path = "project.godot"
+words = """
+1 zork comment
+1 comment comment
+2 gd name
+2 resource name
+2 type name
+2 Resource name
+2 format name
+4 resource name
+5 zork name
+5 name name
+5 zork name
+5 string name
 """

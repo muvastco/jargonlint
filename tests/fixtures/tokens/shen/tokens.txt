@@ -1,0 +1,6 @@
+Comment	\\\\ zork comment
+BlockComment	\\* zork block *\\
+Keyword	define
+Identifier	zork
+Identifier	name
+Quoted	\"zork string\"

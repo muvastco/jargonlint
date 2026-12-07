@@ -43,3 +43,17 @@ words = """
 14 Конец none
 14 Если none
 """
+
+[[fixture]]
+path = "a.os"
+words = """
+1 zork comment
+1 comment comment
+2 Процедура none
+2 Zork name
+3 Сообщить name
+3 zork quoted
+3 string quoted
+4 Конец none
+4 Процедуры none
+"""

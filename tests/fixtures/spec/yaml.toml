@@ -24,6 +24,36 @@ words = """
 """
 
 [[fixture]]
+path = "a.bst"
+words = """
+1 zork comment
+1 comment comment
+2 kind name
+2 autotools quoted
+3 description name
+3 zork quoted
+3 string quoted
+4 depends name
+5 base quoted
+5 bst quoted
+"""
+
+[[fixture]]
+path = "a.dsc"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 task name
+3 type name
+3 task quoted
+4 script name
+5 narrate quoted
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
 path = "a.ksy"
 words = """
 1 zork comment
@@ -42,6 +72,20 @@ words = """
 """
 
 [[fixture]]
+path = "a.neon"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+3 name name
+3 zork quoted
+3 string quoted
+4 items name
+4 zork quoted
+4 other quoted
+"""
+
+[[fixture]]
 path = "a.raml"
 words = """
 1 zork comment
@@ -57,6 +101,17 @@ words = """
 1 comment comment
 2 base name
 4 core quoted
+"""
+
+[[fixture]]
+path = "a.wlt"
+words = """
+1 YAML name
+2 zork comment
+2 comment comment
+3 name name
+3 zork quoted
+3 string quoted
 """
 
 [[fixture]]

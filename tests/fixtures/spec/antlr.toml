@@ -20,3 +20,21 @@ words = """
 4 z none
 4 skip none
 """
+
+[[fixture]]
+path = "a.lark"
+words = """
+1 zork comment
+1 comment comment
+2 start name
+2 zork name
+3 zork name
+3 zork name
+3 string name
+3 ZORK name
+3 NAME name
+4 ZORK name
+4 NAME name
+4 a none
+4 z none
+"""

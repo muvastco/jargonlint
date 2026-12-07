@@ -10,11 +10,110 @@ words = """
 """
 
 [[fixture]]
+path = "a.cgi"
+words = """
+1 usr comment
+1 bin comment
+1 env comment
+1 ruby comment
+2 zork comment
+2 comment comment
+3 puts name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
 path = "a.cr"
 words = """
 1 zork comment
 1 comment comment
 2 puts name
+"""
+
+[[fixture]]
+path = "a.e"
+words = """
+1 zork comment
+1 comment comment
+2 def none
+2 zork name
+2 zork quoted
+2 string quoted
+3 println name
+3 zork name
+"""
+
+[[fixture]]
+path = "a.fancypack"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Zork name
+3 def none
+3 greet name
+4 zork quoted
+4 string quoted
+4 println name
+"""
+
+[[fixture]]
+path = "a.fcgi"
+words = """
+1 usr comment
+1 bin comment
+1 env comment
+1 ruby comment
+2 zork comment
+2 comment comment
+3 puts name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.fy"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Zork name
+3 def none
+3 greet name
+4 zork quoted
+4 string quoted
+4 println name
+"""
+
+[[fixture]]
+path = "a.liq"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 playlist name
+2 zork quoted
+2 string quoted
+3 output name
+3 dummy name
+3 zork name
+"""
+
+[[fixture]]
+path = "a.nit"
+words = """
+1 zork comment
+1 comment comment
+2 module none
+2 zork name
+3 fun name
+3 zork name
+3 hello name
+3 do none
+3 print name
+3 zork quoted
+3 string quoted
 """
 
 [[fixture]]
@@ -33,6 +132,29 @@ words = """
 3 zork quoted
 3 text quoted
 4 end none
+"""
+
+[[fixture]]
+path = "a.polar"
+words = """
+1 zork comment
+1 comment comment
+2 allow name
+2 actor name
+2 read quoted
+2 resource name
+2 if none
+2 zork name
+2 owner name
+2 actor name
+2 resource name
+3 zork name
+3 owner name
+3 if none
+3 zork quoted
+3 string quoted
+3 zork quoted
+3 string quoted
 """
 
 [[fixture]]
@@ -68,6 +190,19 @@ words = """
 """
 
 [[fixture]]
+path = "a.rune"
+words = """
+1 zork comment
+1 comment comment
+2 def none
+2 zork name
+2 zork quoted
+2 string quoted
+3 println name
+3 zork name
+"""
+
+[[fixture]]
 path = "a.spec"
 words = """
 1 require name
@@ -84,4 +219,18 @@ words = """
 4 do none
 5 end none
 6 end none
+"""
+
+[[fixture]]
+path = "fakefile"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Zork name
+3 def none
+3 greet name
+4 zork quoted
+4 string quoted
+4 println name
 """

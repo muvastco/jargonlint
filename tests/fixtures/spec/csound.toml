@@ -1,0 +1,79 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.csd"
+words = """
+1 Csound none
+1 Synthesizer none
+2 Cs none
+2 Instruments none
+3 zork comment
+3 comment comment
+4 instr none
+5 prints name
+5 zork quoted
+5 string quoted
+6 endin none
+7 Cs none
+7 Instruments none
+8 Cs none
+8 Score none
+9 i name
+10 Cs none
+10 Score none
+11 Csound none
+11 Synthesizer none
+"""
+
+[[fixture]]
+path = "a.orc"
+words = """
+1 zork comment
+1 comment comment
+2 instr none
+3 zork comment
+3 line comment
+4 a name
+4 Zork name
+4 oscili name
+5 prints name
+5 zork quoted
+5 string quoted
+6 zork comment
+6 block comment
+7 out name
+7 a name
+7 Zork name
+8 endin none
+"""
+
+[[fixture]]
+path = "a.sco"
+words = """
+1 zork comment
+1 comment comment
+2 i name
+3 e name
+"""
+
+[[fixture]]
+path = "a.udo"
+words = """
+1 zork comment
+1 comment comment
+2 instr none
+3 zork comment
+3 line comment
+4 a name
+4 Zork name
+4 oscili name
+5 prints name
+5 zork quoted
+5 string quoted
+6 zork comment
+6 block comment
+7 out name
+7 a name
+7 Zork name
+8 endin none
+"""

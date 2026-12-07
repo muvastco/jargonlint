@@ -1,0 +1,6 @@
+Comment	# zork comment
+Comment	; zork semicolon
+Identifier	zork_name$
+Quoted	\"zork string\"
+Identifier	writeInfoLine
+Identifier	zork_name$

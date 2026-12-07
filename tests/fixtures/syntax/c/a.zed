@@ -1,0 +1,7 @@
+/** zork doc */
+definition zork_user {}
+// zork comment
+definition zork_doc {
+    relation zork_viewer: zork_user
+    permission view = zork_viewer
+}

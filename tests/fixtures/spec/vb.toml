@@ -19,6 +19,74 @@ words = """
 """
 
 [[fixture]]
+path = "a.bi"
+words = """
+1 zork comment
+1 comment comment
+2 Declare name
+2 Sub none
+2 Zork name
+2 Main name
+3 Const none
+3 ZORK name
+3 NAME name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.bmx"
+words = """
+1 zork comment
+1 comment comment
+2 Local name
+2 zork name
+2 Name name
+2 String name
+2 zork quoted
+2 string quoted
+3 Print name
+3 zork name
+3 Name name
+"""
+
+[[fixture]]
+path = "a.brs"
+words = """
+1 zork comment
+1 comment comment
+2 function none
+2 zork name
+2 main name
+2 as none
+2 void name
+3 print name
+3 zork quoted
+3 string quoted
+4 end none
+4 function none
+"""
+
+[[fixture]]
+path = "a.bs"
+words = """
+1 zork comment
+1 comment comment
+2 import name
+2 pkg quoted
+2 source quoted
+2 zork quoted
+2 bs quoted
+3 sub none
+3 main name
+4 print name
+4 zork quoted
+4 string quoted
+5 end none
+5 sub none
+"""
+
+[[fixture]]
 path = "a.frm"
 words = """
 1 VERSION name
@@ -33,6 +101,40 @@ words = """
 4 Zork quoted
 5 zork comment
 5 comment comment
+"""
+
+[[fixture]]
+path = "a.monkey"
+words = """
+1 zork comment
+1 comment comment
+2 Function none
+2 Zork name
+2 Main name
+3 Local name
+3 zork name
+3 Name name
+3 String name
+3 zork quoted
+3 string quoted
+4 End none
+"""
+
+[[fixture]]
+path = "a.monkey2"
+words = """
+1 zork comment
+1 comment comment
+2 Function none
+2 Zork name
+2 Main name
+3 Local name
+3 zork name
+3 Name name
+3 String name
+3 zork quoted
+3 string quoted
+4 End none
 """
 
 [[fixture]]

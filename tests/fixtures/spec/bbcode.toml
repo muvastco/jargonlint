@@ -1,0 +1,26 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.bbcode"
+words = """
+1 b none
+1 The text
+1 zork text
+1 b none
+1 walks text
+1 to text
+1 the text
+1 url none
+1 https none
+1 example none
+1 com none
+1 zork text
+1 page text
+1 url none
+2 quote none
+2 A text
+2 zork text
+2 said text
+2 this text
+2 quote none
+"""

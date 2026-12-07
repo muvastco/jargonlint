@@ -1,6 +1,30 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.bf"
+words = """
+1 zork comment
+1 comment comment
+2 namespace none
+2 Zork name
+3 class none
+3 Program name
+5 zork comment
+5 doc comment
+6 public none
+6 static none
+6 void name
+6 Main name
+6 Console name
+6 Write name
+6 Line name
+6 zork quoted
+6 string quoted
+8 zork comment
+8 block comment
+"""
+
+[[fixture]]
 path = "a.cs"
 words = """
 1 zork comment
@@ -27,6 +51,43 @@ words = """
 8 return none
 8 zork name
 8 Local name
+"""
+
+[[fixture]]
+path = "a.eq"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Zork name
+4 String name
+4 zork name
+4 Name name
+4 zork quoted
+4 string quoted
+5 zork comment
+5 block comment
+"""
+
+[[fixture]]
+path = "a.pq"
+words = """
+1 zork comment
+1 comment comment
+2 let none
+3 Zork name
+3 Source name
+3 zork quoted
+3 string quoted
+4 zork comment
+4 block comment
+5 Result name
+5 Text name
+5 Upper name
+5 Zork name
+5 Source name
+6 in none
+7 Result name
 """
 
 [[fixture]]

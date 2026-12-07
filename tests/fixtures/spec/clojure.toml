@@ -35,3 +35,78 @@ words = """
 2 def name
 2 zork name
 """
+
+[[fixture]]
+path = "a.cljs.hl"
+words = """
+1 zork comment
+1 comment comment
+2 defn name
+2 zork name
+2 name name
+2 zork quoted
+2 string quoted
+"""
+
+[[fixture]]
+path = "a.hy"
+words = """
+1 zork comment
+1 comment comment
+2 defn name
+2 zork name
+2 x name
+2 print name
+2 zork quoted
+2 string quoted
+2 x name
+"""
+
+[[fixture]]
+path = "a.ik"
+words = """
+1 zork comment
+1 comment comment
+2 Zork name
+2 Origin name
+2 mimic name
+3 Zork name
+3 greet name
+3 method name
+3 zork quoted
+3 string quoted
+3 println name
+"""
+
+[[fixture]]
+path = "a.pact"
+words = """
+1 zork comment
+1 comment comment
+2 module name
+2 zork name
+2 GOV name
+3 defun name
+3 zork name
+3 hello name
+3 name name
+3 string name
+3 format name
+3 zork quoted
+3 string quoted
+3 name name
+"""
+
+[[fixture]]
+path = "b.bb"
+words = """
+1 usr name
+1 bin name
+1 env name
+1 bb name
+2 zork comment
+2 comment comment
+3 println name
+3 zork quoted
+3 string quoted
+"""

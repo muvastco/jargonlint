@@ -1,6 +1,67 @@
 oracle = "arborium"
 
 [[fixture]]
+path = ".indent.pro"
+words = """
+1 zork comment
+1 block comment
+2 bad name
+2 bap name
+2 nbc name
+"""
+
+[[fixture]]
+path = "a.4dm"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 C name
+3 TEXT name
+3 zork name
+3 Name name
+4 zork name
+4 Name name
+4 zork quoted
+4 string quoted
+5 ALERT name
+5 zork name
+5 Name name
+"""
+
+[[fixture]]
+path = "a.android.bp"
+words = """
+1 zork comment
+1 comment comment
+2 cc name
+2 binary name
+3 name name
+3 zork quoted
+3 string quoted
+4 srcs name
+4 zork quoted
+4 c quoted
+6 zork comment
+6 block comment
+"""
+
+[[fixture]]
+path = "a.b"
+words = """
+1 zork comment
+1 block comment
+2 main name
+3 extrn name
+3 putchar name
+4 zork name
+4 print name
+4 zork quoted
+4 string quoted
+"""
+
+[[fixture]]
 path = "a.c"
 words = """
 1 zork comment
@@ -29,6 +90,201 @@ words = """
 """
 
 [[fixture]]
+path = "a.click"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 zork name
+3 src name
+3 From name
+3 Device name
+3 eth name
+4 zork name
+4 src name
+4 Print name
+4 zork quoted
+4 string quoted
+4 Discard name
+"""
+
+[[fixture]]
+path = "a.clle"
+words = """
+1 zork comment
+1 block comment
+2 PGM name
+3 SNDPGMMSG name
+3 MSG name
+3 demo none
+3 text none
+4 ENDPGM name
+"""
+
+[[fixture]]
+path = "a.das"
+words = """
+1 zork comment
+1 comment comment
+2 options name
+2 gen name
+3 def name
+3 zork name
+3 main name
+4 print name
+4 zork quoted
+4 string quoted
+6 zork comment
+6 block comment
+"""
+
+[[fixture]]
+path = "a.dml"
+words = """
+1 dml name
+2 zork comment
+2 comment comment
+3 device name
+3 zork name
+4 param name
+4 desc name
+4 zork quoted
+4 string quoted
+5 zork comment
+5 block comment
+"""
+
+[[fixture]]
+path = "a.dsl"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 const none
+3 char name
+3 zork name
+3 name name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.dsp"
+words = """
+1 zork comment
+1 comment comment
+2 import name
+2 stdfaust quoted
+2 lib quoted
+3 zork name
+3 gain name
+3 hslider name
+3 zork quoted
+3 string quoted
+4 process name
+4 zork name
+4 gain name
+"""
+
+[[fixture]]
+path = "a.dyl"
+words = """
+1 Module name
+1 zork name
+2 zork comment
+2 comment comment
+3 define name
+3 function name
+3 zork name
+3 hello name
+4 format name
+4 out name
+4 zork quoted
+4 string quoted
+5 end name
+5 function name
+6 zork comment
+6 block comment
+"""
+
+[[fixture]]
+path = "a.dylan"
+words = """
+1 Module name
+1 zork name
+2 zork comment
+2 comment comment
+3 define name
+3 function name
+3 zork name
+3 hello name
+4 format name
+4 out name
+4 zork quoted
+4 string quoted
+5 end name
+5 function name
+6 zork comment
+6 block comment
+"""
+
+[[fixture]]
+path = "a.ec"
+words = """
+1 import name
+1 ecere quoted
+2 zork comment
+2 comment comment
+3 class name
+3 Zork name
+3 Application name
+5 void name
+5 Main name
+5 Print name
+5 Ln name
+5 zork quoted
+5 string quoted
+6 zork comment
+6 block comment
+"""
+
+[[fixture]]
+path = "a.edc"
+words = """
+1 zork comment
+1 comment comment
+2 collections name
+3 group name
+3 name name
+3 zork quoted
+3 string quoted
+4 zork comment
+4 block comment
+"""
+
+[[fixture]]
+path = "a.eh"
+words = """
+1 import name
+1 ecere quoted
+2 zork comment
+2 comment comment
+3 class name
+3 Zork name
+3 Application name
+5 void name
+5 Main name
+5 Print name
+5 Ln name
+5 zork quoted
+5 string quoted
+6 zork comment
+6 block comment
+"""
+
+[[fixture]]
 path = "a.fs"
 words = """
 1 pragma none
@@ -47,6 +303,17 @@ words = """
 """
 
 [[fixture]]
+path = "a.glyphs"
+words = """
+2 zork comment
+2 comment comment
+3 family name
+3 Name name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
 path = "a.h"
 words = """
 1 zork comment
@@ -54,6 +321,128 @@ words = """
 2 int name
 2 a name
 2 void name
+"""
+
+[[fixture]]
+path = "a.h.in"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 const none
+3 char name
+3 zork name
+3 name name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.il"
+words = """
+1 zork comment
+1 comment comment
+2 assembly name
+2 zork name
+3 method name
+3 static none
+3 void name
+3 Main name
+4 entrypoint name
+5 ldstr name
+5 zork quoted
+5 string quoted
+6 ret name
+"""
+
+[[fixture]]
+path = "a.intr"
+words = """
+1 Module name
+1 zork name
+2 zork comment
+2 comment comment
+3 define name
+3 function name
+3 zork name
+3 hello name
+4 format name
+4 out name
+4 zork quoted
+4 string quoted
+5 end name
+5 function name
+6 zork comment
+6 block comment
+"""
+
+[[fixture]]
+path = "a.iol"
+words = """
+1 zork comment
+1 comment comment
+2 service name
+2 Zork name
+3 main name
+4 println name
+4 Console name
+4 zork quoted
+4 string quoted
+7 zork comment
+7 block comment
+"""
+
+[[fixture]]
+path = "a.ipf"
+words = """
+1 pragma none
+1 rt name
+1 Globals name
+2 zork comment
+2 comment comment
+3 Function name
+3 zork name
+3 hello name
+4 Print name
+4 zork quoted
+4 string quoted
+5 End name
+"""
+
+[[fixture]]
+path = "a.j"
+words = """
+1 zork comment
+1 comment comment
+2 function name
+2 zork name
+2 init name
+2 takes name
+2 nothing name
+2 returns name
+2 nothing name
+3 call name
+3 BJ name
+3 Debug name
+3 Msg name
+3 zork quoted
+3 string quoted
+4 endfunction name
+"""
+
+[[fixture]]
+path = "a.k"
+words = """
+1 zork comment
+1 comment comment
+2 module name
+2 ZORK name
+3 syntax name
+3 Zork name
+3 zork quoted
+3 string quoted
+4 endmodule name
 """
 
 [[fixture]]
@@ -65,11 +454,404 @@ words = """
 """
 
 [[fixture]]
+path = "a.lid"
+words = """
+1 Module name
+1 zork name
+2 zork comment
+2 comment comment
+3 define name
+3 function name
+3 zork name
+3 hello name
+4 format name
+4 out name
+4 zork quoted
+4 string quoted
+5 end name
+5 function name
+6 zork comment
+6 block comment
+"""
+
+[[fixture]]
+path = "a.mch"
+words = """
+1 zork comment
+1 block comment
+2 MACHINE name
+2 Zork name
+2 Machine name
+3 zork comment
+3 comment comment
+4 VARIABLES name
+4 zork name
+4 Count name
+5 INVARIANT name
+5 zork name
+5 Count name
+5 NAT name
+6 INITIALISATION name
+6 zork name
+6 Count name
+7 END name
+"""
+
+[[fixture]]
+path = "a.moo"
+words = """
+1 zork quoted
+1 comment quoted
+2 zork name
+2 count name
+3 player name
+3 tell name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.msg"
+words = """
+1 zork comment
+1 comment comment
+2 message name
+2 Zork name
+2 Packet name
+3 string name
+3 zork name
+3 Name name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.mu"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 proc name
+2 x name
+2 begin name
+2 print name
+2 zork quoted
+2 string quoted
+2 end name
+2 proc name
+3 zork comment
+3 block comment
+"""
+
+[[fixture]]
+path = "a.ned"
+words = """
+1 zork comment
+1 comment comment
+2 simple name
+2 Zork name
+4 parameters name
+5 string name
+5 zork name
+5 Name name
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
+path = "a.ol"
+words = """
+1 zork comment
+1 comment comment
+2 service name
+2 Zork name
+3 main name
+4 println name
+4 Console name
+4 zork quoted
+4 string quoted
+7 zork comment
+7 block comment
+"""
+
+[[fixture]]
+path = "a.ooc"
+words = """
+1 zork comment
+1 comment comment
+2 Zork name
+2 class name
+3 zork name
+3 Name name
+3 zork quoted
+3 string quoted
+4 zork comment
+4 block comment
+"""
+
+[[fixture]]
+path = "a.overpassql"
+words = """
+1 zork comment
+1 block comment
+2 out name
+2 json name
+3 zork comment
+3 comment comment
+4 node name
+4 name quoted
+4 zork quoted
+4 string quoted
+5 out name
+"""
+
+[[fixture]]
+path = "a.ox"
+words = """
+1 zork comment
+1 comment comment
+2 include none
+2 oxstd quoted
+2 h quoted
+3 main name
+4 decl name
+4 zork name
+4 zork quoted
+4 string quoted
+5 zork comment
+5 block comment
+"""
+
+[[fixture]]
+path = "a.oxh"
+words = """
+1 zork comment
+1 comment comment
+2 include none
+2 oxstd quoted
+2 h quoted
+3 main name
+4 decl name
+4 zork name
+4 zork quoted
+4 string quoted
+5 zork comment
+5 block comment
+"""
+
+[[fixture]]
+path = "a.oxo"
+words = """
+1 zork comment
+1 comment comment
+2 include none
+2 oxstd quoted
+2 h quoted
+3 main name
+4 decl name
+4 zork name
+4 zork quoted
+4 string quoted
+5 zork comment
+5 block comment
+"""
+
+[[fixture]]
+path = "a.p"
+words = """
+1 zork comment
+1 block comment
+2 DEFINE name
+2 VARIABLE name
+2 zork name
+2 Name name
+2 AS name
+2 CHARACTER name
+2 INITIAL name
+2 zork quoted
+2 string quoted
+3 DISPLAY name
+3 zork name
+3 Name name
+"""
+
+[[fixture]]
+path = "a.pc"
+words = """
+1 zork comment
+1 block comment
+2 include none
+2 stdio quoted
+2 h quoted
+3 EXEC name
+3 SQL name
+3 INCLUDE name
+3 sqlca name
+4 int name
+4 main name
+4 void name
+5 zork comment
+5 comment comment
+6 printf name
+6 zork quoted
+6 string quoted
+"""
+
+[[fixture]]
+path = "a.pkg"
+words = """
+1 zork comment
+1 comment comment
+2 Object name
+2 o name
+2 Zork name
+2 is name
+2 a name
+2 c name
+2 Object name
+3 Property name
+3 String name
+3 ps name
+3 Zork name
+3 Name name
+3 zork quoted
+3 string quoted
+4 zork comment
+4 block comment
+5 End name
+5 Object name
+"""
+
+[[fixture]]
+path = "a.por"
+words = """
+1 programa name
+2 zork comment
+2 comment comment
+3 funcao name
+3 inicio name
+4 escreva name
+4 zork quoted
+4 string quoted
+6 zork comment
+6 block comment
+"""
+
+[[fixture]]
+path = "a.qasm"
+words = """
+1 OPENQASM name
+2 zork comment
+2 comment comment
+3 include name
+3 stdgates quoted
+3 inc quoted
+4 qubit name
+4 zork name
+5 h name
+5 zork name
+6 zork comment
+6 block comment
+"""
+
+[[fixture]]
+path = "a.qc"
+words = """
+1 zork comment
+1 comment comment
+2 void name
+2 zork name
+2 think name
+3 bprint name
+3 zork quoted
+3 string quoted
+5 zork comment
+5 block comment
+"""
+
+[[fixture]]
 path = "a.scad"
 words = """
 1 zork comment
 1 comment comment
 2 cube name
+"""
+
+[[fixture]]
+path = "a.td"
+words = """
+1 zork comment
+1 comment comment
+2 class name
+2 Zork name
+2 string name
+2 zork name
+2 Name name
+3 string name
+3 Name name
+3 zork name
+3 Name name
+5 def name
+5 Zork name
+5 One name
+5 Zork name
+5 zork quoted
+5 string quoted
+6 zork comment
+6 block comment
+"""
+
+[[fixture]]
+path = "a.tolk"
+words = """
+1 zork comment
+1 comment comment
+2 fun name
+2 zork name
+2 main name
+3 val name
+3 zork name
+3 text name
+3 zork quoted
+3 string quoted
+5 zork comment
+5 block comment
+"""
+
+[[fixture]]
+path = "a.vdf"
+words = """
+1 zork comment
+1 comment comment
+2 Zork quoted
+2 Settings quoted
+4 zork quoted
+4 name quoted
+4 zork quoted
+4 string quoted
+"""
+
+[[fixture]]
+path = "a.vmf"
+words = """
+1 zork comment
+1 comment comment
+2 Zork quoted
+2 Settings quoted
+4 zork quoted
+4 name quoted
+4 zork quoted
+4 string quoted
+"""
+
+[[fixture]]
+path = "a.x"
+words = """
+1 zork comment
+1 block comment
+2 SECTIONS name
+4 text name
+4 text name
 """
 
 [[fixture]]
@@ -79,6 +861,49 @@ words = """
 1 comment comment
 2 MODULE name
 2 Zork name
+"""
+
+[[fixture]]
+path = "a.yang"
+words = """
+1 zork comment
+1 comment comment
+2 module name
+2 zork name
+3 namespace name
+3 urn quoted
+3 zork quoted
+4 prefix name
+4 zork name
+5 description name
+5 zork quoted
+5 string quoted
+6 zork comment
+6 block comment
+"""
+
+[[fixture]]
+path = "a.zed"
+words = """
+1 zork comment
+1 doc comment
+2 definition name
+2 zork name
+2 user name
+3 zork comment
+3 comment comment
+4 definition name
+4 zork name
+4 doc name
+5 relation name
+5 zork name
+5 viewer name
+5 zork name
+5 user name
+6 permission name
+6 view name
+6 zork name
+6 viewer name
 """
 
 [[fixture]]

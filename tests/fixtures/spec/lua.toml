@@ -9,6 +9,34 @@ words = """
 """
 
 [[fixture]]
+path = "a.cgi"
+words = """
+1 usr none
+1 bin none
+1 env none
+1 lua none
+2 zork comment
+2 comment comment
+3 print name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.fcgi"
+words = """
+1 usr none
+1 bin none
+1 env none
+1 lua none
+2 zork comment
+2 comment comment
+3 print name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
 path = "a.lua"
 words = """
 1 zork comment
@@ -37,10 +65,50 @@ words = """
 """
 
 [[fixture]]
+path = "a.moon"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 name name
+2 zork quoted
+2 string quoted
+2 name quoted
+3 class name
+3 Zork name
+4 greet name
+4 print name
+4 zork name
+4 zork quoted
+4 name quoted
+"""
+
+[[fixture]]
 path = "a.rockspec"
 words = """
 1 zork comment
 1 comment comment
 2 package name
 2 zork quoted
+"""
+
+[[fixture]]
+path = "a.tl"
+words = """
+1 zork comment
+1 comment comment
+2 local none
+2 record name
+2 Zork name
+3 name name
+3 string name
+4 end none
+5 local none
+5 zork name
+5 value name
+5 string name
+5 zork quoted
+5 string quoted
+6 zork comment
+6 block comment
 """

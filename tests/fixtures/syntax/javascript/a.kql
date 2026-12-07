@@ -1,0 +1,4 @@
+// zork comment
+StormEvents
+| where State == "zork string"
+| take 10

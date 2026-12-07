@@ -1,0 +1,3 @@
+# zork comment
+@prefix ex: <http://example.org/demo#> .
+ex:zork ex:label "zork string"@en .

@@ -12,12 +12,90 @@ words = """
 """
 
 [[fixture]]
+path = ".env.schema"
+words = """
+1 zork comment
+1 comment comment
+2 required comment
+3 ZORK name
+3 NAME name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
 path = ".envrc"
 words = """
 1 zork comment
 1 comment comment
 2 export none
 2 ZORK name
+"""
+
+[[fixture]]
+path = "a.bb"
+words = """
+1 zork comment
+1 comment comment
+2 SUMMARY name
+2 zork quoted
+2 string quoted
+3 LICENSE name
+3 MIT quoted
+"""
+
+[[fixture]]
+path = "a.bbappend"
+words = """
+1 zork comment
+1 comment comment
+2 SUMMARY name
+2 zork quoted
+2 string quoted
+3 do name
+3 install name
+4 echo name
+4 zork quoted
+4 other quoted
+"""
+
+[[fixture]]
+path = "a.bbclass"
+words = """
+1 zork comment
+1 comment comment
+2 SUMMARY name
+2 zork quoted
+2 string quoted
+3 do name
+3 install name
+4 echo name
+4 zork quoted
+4 other quoted
+"""
+
+[[fixture]]
+path = "a.cgi"
+words = """
+1 bin comment
+1 sh comment
+2 zork comment
+2 comment comment
+3 echo name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.fcgi"
+words = """
+1 bin comment
+1 sh comment
+2 zork comment
+2 comment comment
+3 echo name
+3 zork quoted
+3 string quoted
 """
 
 [[fixture]]
@@ -28,6 +106,105 @@ words = """
 2 set name
 2 pagination name
 2 off name
+"""
+
+[[fixture]]
+path = "a.kak"
+words = """
+1 zork comment
+1 comment comment
+2 hook name
+2 global name
+2 Win name
+2 Create name
+2 echo name
+2 zork quoted
+2 string quoted
+3 define name
+3 command name
+3 zork name
+3 echo name
+3 zork quoted
+"""
+
+[[fixture]]
+path = "a.rsc"
+words = """
+1 zork comment
+1 comment comment
+2 ip name
+2 address name
+2 add name
+2 address name
+2 interface name
+2 ether name
+2 comment name
+2 zork quoted
+2 string quoted
+3 local none
+3 zork name
+3 Name name
+3 zork quoted
+4 put name
+4 zork name
+4 Name name
+"""
+
+[[fixture]]
+path = "a.sh-session"
+words = """
+1 echo name
+1 zork quoted
+1 string quoted
+1 zork comment
+1 comment comment
+2 some name
+2 output name
+3 zork name
+3 tool name
+3 help name
+"""
+
+[[fixture]]
+path = "a.sh.in"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 name name
+2 zork quoted
+2 string quoted
+"""
+
+[[fixture]]
+path = "a.singularity"
+words = """
+1 Bootstrap name
+1 docker name
+2 From name
+2 ubuntu name
+3 zork comment
+3 comment comment
+4 post name
+5 echo name
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
+path = "a.tape"
+words = """
+1 zork comment
+1 comment comment
+2 Output name
+2 zork name
+2 gif name
+3 Type name
+3 zork quoted
+3 string quoted
+4 Enter name
+5 Sleep name
+5 s name
 """
 
 [[fixture]]
@@ -48,4 +225,23 @@ words = """
 4 local none
 4 zork name
 4 local name
+"""
+
+[[fixture]]
+path = "kakrc"
+words = """
+1 zork comment
+1 comment comment
+2 hook name
+2 global name
+2 Win name
+2 Create name
+2 echo name
+2 zork quoted
+2 string quoted
+3 define name
+3 command name
+3 zork name
+3 echo name
+3 zork quoted
 """

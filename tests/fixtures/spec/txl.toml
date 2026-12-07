@@ -1,0 +1,28 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.txl"
+words = """
+1 zork comment
+1 comment comment
+2 define none
+2 zork name
+2 program name
+3 repeat name
+3 zork name
+3 item name
+4 end none
+4 define none
+5 rule none
+5 zork name
+5 main name
+6 replace none
+6 zork name
+6 item name
+7 zork quoted
+7 string quoted
+8 by none
+9 demo none
+10 end none
+10 rule none
+"""

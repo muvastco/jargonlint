@@ -1,0 +1,6 @@
+Comment	// zork comment
+Identifier	zorkName
+Identifier	varchar
+Quoted	\'zork string\'
+Identifier	dsply
+Identifier	zorkName

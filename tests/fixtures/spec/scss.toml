@@ -11,6 +11,21 @@ words = """
 """
 
 [[fixture]]
+path = "a.mss"
+words = """
+1 zork comment
+1 block comment
+2 zork name
+2 zoom name
+3 zork comment
+3 comment comment
+4 text name
+4 name name
+4 zork quoted
+4 string quoted
+"""
+
+[[fixture]]
 path = "a.scss"
 words = """
 1 zork comment
@@ -36,6 +51,19 @@ words = """
 8 content name
 8 zork quoted
 8 text quoted
+"""
+
+[[fixture]]
+path = "a.sss"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 zork name
+4 content name
+4 zork quoted
+4 string quoted
 """
 
 [[fixture]]

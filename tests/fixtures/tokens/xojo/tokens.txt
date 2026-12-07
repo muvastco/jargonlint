@@ -1,0 +1,7 @@
+Identifier	Zork
+Comment	\' zork comment
+Comment	// zork slashes
+Identifier	ZorkMain
+Identifier	zorkName
+Quoted	\"zork string\"
+Comment	Rem zork rem

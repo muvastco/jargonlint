@@ -1,0 +1,5 @@
+// zork comment
+-- zork dash
+DEFINE MEASURE Sales[Zork Total] = SUM ( Sales[Amount] )
+/* zork block */
+EVALUATE ROW ( "zork string", [Zork Total] )

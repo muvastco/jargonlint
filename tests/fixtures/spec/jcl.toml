@@ -1,0 +1,26 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.jcl"
+words = """
+1 ZORKJOB none
+1 JOB none
+1 ACCT name
+1 zork quoted
+1 string quoted
+1 CLASS none
+1 A name
+2 zork comment
+2 comment comment
+3 STEP none
+3 EXEC none
+3 PGM none
+3 IEFBR name
+4 DD none
+4 DD none
+4 DSN none
+4 ZORK name
+4 DATA name
+4 DISP none
+4 SHR name
+"""

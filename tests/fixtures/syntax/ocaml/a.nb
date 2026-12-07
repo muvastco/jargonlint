@@ -1,0 +1,4 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+(* zork comment *)
+zorkName = "zork string";
+Print[zorkName]

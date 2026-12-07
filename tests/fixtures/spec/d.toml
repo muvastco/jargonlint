@@ -26,3 +26,22 @@ words = """
 7 zork name
 7 Param name
 """
+
+[[fixture]]
+path = "a.minid"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 zork comment
+3 nested comment
+4 local name
+4 zork name
+4 name name
+4 zork quoted
+4 string quoted
+5 writeln name
+5 zork name
+5 name name
+"""

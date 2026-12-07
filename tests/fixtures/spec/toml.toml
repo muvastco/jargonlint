@@ -1,6 +1,18 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.kcl.mod.lock"
+words = """
+1 zork comment
+1 comment comment
+2 dependencies name
+3 zork name
+3 name name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
 path = "a.toml"
 words = """
 1 zork comment
@@ -13,4 +25,15 @@ words = """
 4 table name
 5 zork name
 5 field name
+"""
+
+[[fixture]]
+path = "a.toml.example"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 name name
+2 zork quoted
+2 string quoted
 """

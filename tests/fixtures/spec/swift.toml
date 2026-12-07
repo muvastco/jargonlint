@@ -21,6 +21,27 @@ words = """
 """
 
 [[fixture]]
+path = "a.reds"
+words = """
+1 zork comment
+1 comment comment
+2 public none
+2 class none
+2 Zork name
+2 extends name
+2 Scriptable name
+2 System name
+3 let none
+3 zork name
+3 Text name
+3 String name
+3 zork quoted
+3 string quoted
+5 zork comment
+5 block comment
+"""
+
+[[fixture]]
 path = "a.swift"
 words = """
 1 zork comment

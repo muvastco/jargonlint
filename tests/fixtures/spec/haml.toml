@@ -23,3 +23,29 @@ words = """
 4 html comment
 4 comment comment
 """
+
+[[fixture]]
+path = "a.haml.deface"
+words = """
+1 zork comment
+1 comment comment
+2 p none
+2 The text
+2 zork text
+2 page text
+"""
+
+[[fixture]]
+path = "a.scaml"
+words = """
+1 zork comment
+1 comment comment
+2 p none
+2 zork text
+2 text text
+3 val name
+3 zork name
+3 zork quoted
+3 string quoted
+4 zork name
+"""

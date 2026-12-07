@@ -1,0 +1,20 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.com"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 name name
+2 zork quoted
+2 string quoted
+3 write none
+3 sys name
+3 output name
+3 zork name
+3 name name
+3 zork comment
+3 trailing comment
+4 exit none
+"""

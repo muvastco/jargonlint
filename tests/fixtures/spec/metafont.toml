@@ -1,0 +1,55 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.bst"
+words = """
+1 zork comment
+1 comment comment
+2 ENTRY name
+2 author name
+2 title name
+2 label name
+3 FUNCTION name
+3 zork name
+3 format name
+4 zork quoted
+4 string quoted
+4 write name
+4 newline name
+5 READ name
+"""
+
+[[fixture]]
+path = "a.mf"
+words = """
+1 zork comment
+1 comment comment
+2 beginchar none
+2 A quoted
+2 pt name
+2 pt name
+3 zork name
+3 width name
+4 message none
+4 zork quoted
+4 string quoted
+5 endchar none
+"""
+
+[[fixture]]
+path = "a.mp"
+words = """
+1 zork comment
+1 comment comment
+2 beginfig none
+3 draw none
+4 label name
+4 btex none
+4 The text
+4 zork text
+4 etex none
+5 message none
+5 zork quoted
+5 string quoted
+6 endfig none
+"""

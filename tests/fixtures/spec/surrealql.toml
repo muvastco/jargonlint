@@ -1,0 +1,27 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.surql"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 hash comment
+3 zork comment
+3 slashes comment
+4 DEFINE none
+4 TABLE none
+4 zork name
+4 SCHEMAFULL name
+5 zork comment
+5 block comment
+6 CREATE none
+6 zork name
+6 SET none
+6 name name
+6 zork quoted
+6 string quoted
+6 note name
+6 zork quoted
+6 note quoted
+"""

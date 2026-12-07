@@ -1,0 +1,23 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.http"
+words = """
+1 zork comment
+1 request comment
+2 zork comment
+2 comment comment
+3 POST none
+3 https none
+3 example none
+3 com none
+3 api none
+3 HTTP none
+4 Content none
+4 Type none
+4 application none
+4 json none
+7 name name
+7 zork quoted
+7 string quoted
+"""

@@ -1,0 +1,30 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.templ"
+words = """
+1 package none
+1 main name
+3 zork comment
+3 comment comment
+4 templ none
+4 Zork none
+4 name none
+4 string none
+5 p name
+5 class name
+5 zork quoted
+5 class quoted
+5 The text
+5 zork text
+5 says text
+5 hello text
+5 p name
+8 func none
+8 zork name
+8 Text name
+8 string name
+8 return none
+8 zork quoted
+8 string quoted
+"""

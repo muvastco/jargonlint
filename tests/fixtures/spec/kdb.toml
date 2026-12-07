@@ -1,0 +1,39 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.q"
+words = """
+1 zork comment
+1 comment comment
+3 zork comment
+3 block comment
+5 zork name
+5 x name
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
+path = "b.q"
+words = """
+1 zork comment
+1 comment comment
+2 t name
+2 sym name
+2 a none
+2 b none
+2 price name
+3 select name
+3 avg name
+3 price name
+3 by name
+3 sym name
+3 from name
+3 t name
+4 select name
+4 price name
+4 from name
+4 t name
+5 zork quoted
+5 string quoted
+"""

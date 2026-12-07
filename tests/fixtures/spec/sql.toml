@@ -1,6 +1,21 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.ddl"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 SELECT none
+3 zork quoted
+3 string quoted
+3 AS none
+3 zork name
+3 name name
+"""
+
+[[fixture]]
 path = "a.hql"
 words = ""
 
@@ -10,6 +25,37 @@ words = """
 1 zork comment
 1 comment comment
 2 SELECT none
+"""
+
+[[fixture]]
+path = "a.prc"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 SELECT none
+3 zork quoted
+3 string quoted
+3 AS none
+3 zork name
+3 name name
+"""
+
+[[fixture]]
+path = "a.q"
+words = """
+1 zork comment
+1 comment comment
+2 SELECT none
+2 zork quoted
+2 string quoted
+2 AS none
+2 zork name
+2 name name
+2 FROM none
+2 zork name
+2 table name
 """
 
 [[fixture]]

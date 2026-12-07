@@ -1,0 +1,14 @@
+Comment	# zork comment
+Identifier	say
+Identifier	Hello
+Identifier	from
+Identifier	zork
+Identifier	tellraw
+Quoted	\"text\"
+Quoted	\"zork string\"
+Quoted	\"color\"
+Quoted	\"gold\"
+Identifier	scoreboard
+Identifier	players
+Identifier	add
+Identifier	zork_score

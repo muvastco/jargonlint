@@ -1,0 +1,27 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.self"
+words = """
+1 zork comment
+1 comment comment
+2 parent name
+2 traits name
+2 clonable name
+2 zork name
+2 Name name
+2 zork quoted
+2 string quoted
+"""
+
+[[fixture]]
+path = "a.ston"
+words = """
+1 zork comment
+1 comment comment
+2 Zork name
+2 name none
+2 zork quoted
+2 string quoted
+2 size none
+"""

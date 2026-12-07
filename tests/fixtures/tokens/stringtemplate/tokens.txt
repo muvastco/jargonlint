@@ -1,0 +1,9 @@
+BlockComment	<! zork comment !>
+Text	The
+Text	zork
+Text	named
+Identifier	zorkName
+Identifier	separator
+Quoted	\", zork string\"
+Text	walks
+Text	in

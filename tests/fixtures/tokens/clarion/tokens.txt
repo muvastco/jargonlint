@@ -1,0 +1,8 @@
+Comment	! zork comment
+Identifier	ZorkName
+Identifier	STRING
+Identifier	ZorkName
+Quoted	\'zork string\'
+Identifier	MESSAGE
+Identifier	ZorkName
+Comment	! zork trailing

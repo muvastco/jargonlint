@@ -1,6 +1,443 @@
 oracle = "jargonlint"
 
 [[fixture]]
+path = ".browserslistrc"
+words = """
+1 zork comment
+1 comment comment
+3 last none
+3 versions none
+"""
+
+[[fixture]]
+path = ".curlrc"
+words = """
+1 zork comment
+1 comment comment
+2 location none
+"""
+
+[[fixture]]
+path = ".dir_colors"
+words = """
+1 zork comment
+1 comment comment
+2 DIR none
+"""
+
+[[fixture]]
+path = ".dircolors"
+words = """
+1 zork comment
+1 comment comment
+2 DIR none
+"""
+
+[[fixture]]
+path = ".git-blame-ignore-revs"
+words = """
+1 zork comment
+1 comment comment
+2 a none
+2 b none
+2 c none
+2 d none
+2 e none
+2 f none
+2 a none
+2 b none
+2 c none
+2 d none
+2 e none
+2 f none
+"""
+
+[[fixture]]
+path = ".inputrc"
+words = """
+1 zork comment
+1 comment comment
+2 set none
+2 editing none
+2 mode none
+2 vi none
+"""
+
+[[fixture]]
+path = ".nanorc"
+words = """
+1 zork comment
+1 comment comment
+2 set none
+2 tabsize none
+"""
+
+[[fixture]]
+path = ".wgetrc"
+words = """
+1 zork comment
+1 comment comment
+2 timeout none
+"""
+
+[[fixture]]
+path = ".xcompose"
+words = """
+1 zork comment
+1 comment comment
+2 Multi none
+2 key none
+2 a none
+2 e none
+2 æ none
+"""
+
+[[fixture]]
+path = "_curlrc"
+words = """
+1 zork comment
+1 comment comment
+2 location none
+"""
+
+[[fixture]]
+path = "_dir_colors"
+words = """
+1 zork comment
+1 comment comment
+2 DIR none
+"""
+
+[[fixture]]
+path = "_dircolors"
+words = """
+1 zork comment
+1 comment comment
+2 DIR none
+"""
+
+[[fixture]]
+path = "_redirects"
+words = """
+1 zork comment
+1 comment comment
+2 old none
+2 new none
+"""
+
+[[fixture]]
+path = "a.action"
+words = """
+1 zork comment
+1 comment comment
+2 string none
+2 demo none
+2 name none
+3 int none
+3 demo none
+3 count none
+"""
+
+[[fixture]]
+path = "a.conll"
+words = """
+1 text comment
+1 The comment
+1 zork comment
+1 sleeps comment
+2 The none
+2 the none
+2 DET none
+2 det none
+3 demo none
+3 demo none
+3 NOUN none
+3 nsubj none
+"""
+
+[[fixture]]
+path = "a.conllu"
+words = """
+1 text comment
+1 The comment
+1 zork comment
+1 sleeps comment
+2 The none
+2 the none
+2 DET none
+2 det none
+3 demo none
+3 demo none
+3 NOUN none
+3 nsubj none
+"""
+
+[[fixture]]
+path = "a.dlm"
+words = """
+1 zork comment
+1 comment comment
+2 MODULE none
+2 demo none
+3 DESCRIPTION none
+3 Demo none
+"""
+
+[[fixture]]
+path = "a.dsp"
+words = """
+1 zork comment
+1 comment comment
+2 Microsoft comment
+2 Developer comment
+2 Studio comment
+2 Project comment
+2 File comment
+2 Name comment
+2 demo comment
+3 CFG none
+3 demo none
+3 Win none
+3 Debug none
+"""
+
+[[fixture]]
+path = "a.fea"
+words = """
+1 zork comment
+1 comment comment
+2 languagesystem none
+2 DFLT none
+2 dflt none
+"""
+
+[[fixture]]
+path = "a.hxml"
+words = """
+1 zork comment
+1 comment comment
+2 cp none
+2 src none
+3 main none
+3 Main none
+"""
+
+[[fixture]]
+path = "a.ks"
+words = """
+1 zork comment
+1 comment comment
+2 lang none
+2 en none
+2 US none
+2 UTF none
+"""
+
+[[fixture]]
+path = "a.m3u"
+words = """
+1 zork comment
+1 comment comment
+2 EXTM comment
+2 U comment
+3 song none
+3 mp none
+"""
+
+[[fixture]]
+path = "a.m3u8"
+words = """
+1 zork comment
+1 comment comment
+2 EXTM comment
+2 U comment
+3 song none
+3 mp none
+"""
+
+[[fixture]]
+path = "a.msg"
+words = """
+1 zork comment
+1 comment comment
+2 string none
+2 demo none
+2 name none
+3 int none
+3 demo none
+3 count none
+"""
+
+[[fixture]]
+path = "a.mtl"
+words = """
+1 zork comment
+1 comment comment
+2 newmtl none
+2 demo none
+3 Kd none
+"""
+
+[[fixture]]
+path = "a.obj"
+words = """
+1 zork comment
+1 comment comment
+2 v none
+3 f none
+"""
+
+[[fixture]]
+path = "a.pub"
+words = """
+1 zork comment
+1 comment comment
+2 ssh none
+2 ed none
+2 AAAAC none
+2 Nza none
+2 C none
+2 l none
+2 ZDI none
+2 NTE none
+2 AAAAIA none
+2 demo none
+2 host none
+"""
+
+[[fixture]]
+path = "a.sln"
+words = """
+1 zork comment
+1 comment comment
+2 Microsoft none
+2 Visual none
+2 Studio none
+2 Solution none
+2 File none
+2 Format none
+2 Version none
+"""
+
+[[fixture]]
+path = "a.srv"
+words = """
+1 zork comment
+1 comment comment
+2 string none
+2 demo none
+2 name none
+3 int none
+3 demo none
+3 count none
+"""
+
+[[fixture]]
+path = "a.te"
+words = """
+1 zork comment
+1 comment comment
+2 type none
+2 demo none
+2 t none
+"""
+
+[[fixture]]
+path = "a.x"
+words = """
+1 xof none
+1 txt none
+2 zork comment
+2 comment comment
+3 Header none
+"""
+
+[[fixture]]
+path = "browserslist"
+words = """
+1 zork comment
+1 comment comment
+3 last none
+3 versions none
+"""
+
+[[fixture]]
+path = "dir_colors"
+words = """
+1 zork comment
+1 comment comment
+2 DIR none
+"""
+
+[[fixture]]
+path = "dircolors"
+words = """
+1 zork comment
+1 comment comment
+2 DIR none
+"""
+
+[[fixture]]
+path = "file_contexts"
+words = """
+1 zork comment
+1 comment comment
+2 type none
+2 demo none
+2 t none
+"""
+
+[[fixture]]
+path = "genfs_contexts"
+words = """
+1 zork comment
+1 comment comment
+2 type none
+2 demo none
+2 t none
+"""
+
+[[fixture]]
+path = "initial_sids"
+words = """
+1 zork comment
+1 comment comment
+2 type none
+2 demo none
+2 t none
+"""
+
+[[fixture]]
+path = "inputrc"
+words = """
+1 zork comment
+1 comment comment
+2 set none
+2 editing none
+2 mode none
+2 vi none
+"""
+
+[[fixture]]
+path = "nanorc"
+words = """
+1 zork comment
+1 comment comment
+2 set none
+2 tabsize none
+"""
+
+[[fixture]]
+path = "port_contexts"
+words = """
+1 zork comment
+1 comment comment
+2 type none
+2 demo none
+2 t none
+"""
+
+[[fixture]]
 path = "requirements.txt"
 words = """
 1 zork comment
@@ -9,4 +446,46 @@ words = """
 2 zork comment
 2 note comment
 3 flask none
+"""
+
+[[fixture]]
+path = "robots.txt"
+words = """
+1 zork comment
+1 comment comment
+2 User none
+2 agent none
+3 Disallow none
+3 private none
+"""
+
+[[fixture]]
+path = "security_classes"
+words = """
+1 zork comment
+1 comment comment
+2 type none
+2 demo none
+2 t none
+"""
+
+[[fixture]]
+path = "torrc"
+words = """
+1 zork comment
+1 comment comment
+2 Socks none
+2 Port none
+"""
+
+[[fixture]]
+path = "xcompose"
+words = """
+1 zork comment
+1 comment comment
+2 Multi none
+2 key none
+2 a none
+2 e none
+2 æ none
 """

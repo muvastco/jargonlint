@@ -1,0 +1,21 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.cql"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 slashes comment
+3 zork comment
+3 block comment
+4 library none
+4 Zork name
+4 Library name
+4 version name
+5 define none
+5 Zork quoted
+5 Name quoted
+5 zork quoted
+5 string quoted
+"""

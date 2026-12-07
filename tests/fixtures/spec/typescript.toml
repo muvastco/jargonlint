@@ -10,12 +10,147 @@ words = """
 """
 
 [[fixture]]
+path = "a.cds"
+words = """
+1 zork comment
+1 comment comment
+2 namespace none
+2 zork name
+2 db name
+3 entity name
+3 Zorks name
+4 key name
+4 ID name
+4 UUID name
+5 title name
+5 String name
+5 default none
+5 zork quoted
+5 string quoted
+7 zork comment
+7 block comment
+"""
+
+[[fixture]]
+path = "a.compact"
+words = """
+1 zork comment
+1 comment comment
+2 pragma name
+2 language name
+2 version name
+3 import none
+3 Compact name
+3 Standard name
+3 Library name
+4 export none
+4 ledger name
+4 zork name
+4 count name
+4 Counter name
+5 zork comment
+5 block comment
+6 export none
+6 circuit name
+6 zork name
+6 bump name
+7 zork name
+7 count name
+7 increment name
+"""
+
+[[fixture]]
+path = "a.gts"
+words = """
+1 zork comment
+1 comment comment
+2 import none
+2 Component name
+2 from none
+2 glimmer quoted
+2 component quoted
+3 export none
+3 default none
+3 class none
+3 Zork name
+3 extends none
+3 Component name
+4 zork name
+4 Name name
+4 zork quoted
+4 string quoted
+"""
+
+[[fixture]]
 path = "a.hx"
 words = """
 1 zork comment
 1 comment comment
 2 class none
 2 Main name
+"""
+
+[[fixture]]
+path = "a.langium"
+words = """
+1 zork comment
+1 comment comment
+2 grammar name
+2 Zork name
+3 entry name
+3 Model name
+3 zorks name
+3 Zork name
+4 zork comment
+4 block comment
+5 Zork name
+5 zork quoted
+5 name name
+5 ID name
+"""
+
+[[fixture]]
+path = "a.ls"
+words = """
+1 package name
+1 zork name
+1 demo name
+2 import none
+2 loom name
+2 Application name
+3 zork comment
+3 comment comment
+4 public none
+4 class none
+4 Zork name
+4 extends none
+4 Application name
+5 var none
+5 zork name
+5 Text name
+5 String name
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
+path = "a.qnt"
+words = """
+1 zork comment
+1 comment comment
+2 module none
+2 zork name
+3 var none
+3 zork name
+3 state name
+3 str name
+4 zork comment
+4 doc comment
+5 val name
+5 zork name
+5 text name
+5 zork quoted
+5 string quoted
 """
 
 [[fixture]]
@@ -56,4 +191,22 @@ words = """
 9 Param name
 9 zork name
 9 Field name
+"""
+
+[[fixture]]
+path = "a.tsp"
+words = """
+1 zork comment
+1 comment comment
+2 import none
+2 typespec quoted
+2 http quoted
+3 zork comment
+3 doc comment
+4 model name
+4 Zork name
+5 name name
+5 string name
+5 zork quoted
+5 string quoted
 """

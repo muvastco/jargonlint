@@ -1,0 +1,14 @@
+Comment	// zork comment
+Comment	# zork hash
+Identifier	Zork
+Identifier	Object
+Keyword	clone
+Identifier	Zork
+Identifier	greet
+Keyword	method
+Quoted	\"zork string\"
+Identifier	println
+BlockComment	/* zork block */
+Identifier	Zork
+Identifier	note
+Quoted	\"\"\"zork triple\"\"\"

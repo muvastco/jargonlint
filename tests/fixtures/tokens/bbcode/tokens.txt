@@ -1,0 +1,12 @@
+Inline	[b]
+Text	The zork
+Inline	[/b]
+Text	 walks to the 
+Inline	[url=https://example.com]
+Text	zork page
+Inline	[/url]
+Text	.\n
+Inline	[quote]
+Text	A zork said this.
+Inline	[/quote]
+Text	\n

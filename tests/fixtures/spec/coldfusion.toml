@@ -1,0 +1,71 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.cfc"
+words = """
+1 zork comment
+1 comment comment
+2 cfcomponent name
+2 hint name
+2 zork quoted
+2 string quoted
+3 cffunction name
+3 name name
+3 zork quoted
+4 cfreturn name
+4 zork name
+5 cffunction name
+6 cfcomponent name
+"""
+
+[[fixture]]
+path = "a.cfm"
+words = """
+1 zork comment
+1 comment comment
+2 cfset name
+2 zork name
+2 Name name
+2 zork quoted
+3 p name
+3 The text
+3 zork text
+3 walks text
+3 in text
+3 p name
+4 cfscript none
+5 zork comment
+5 script comment
+5 comment comment
+6 write name
+6 Output name
+6 zork quoted
+6 string quoted
+7 cfscript none
+"""
+
+[[fixture]]
+path = "a.cfml"
+words = """
+1 zork comment
+1 comment comment
+2 cfset name
+2 zork name
+2 Name name
+2 zork quoted
+3 p name
+3 The text
+3 zork text
+3 walks text
+3 in text
+3 p name
+4 cfscript none
+5 zork comment
+5 script comment
+5 comment comment
+6 write name
+6 Output name
+6 zork quoted
+6 string quoted
+7 cfscript none
+"""

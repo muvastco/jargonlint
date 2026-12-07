@@ -1,0 +1,9 @@
+Comment	// zork comment
+Keyword	local
+Identifier	zorkName
+Quoted	\'zork string\'
+BlockComment	/* zork block */
+Keyword	define
+Identifier	zork_hello
+Keyword	return
+Quoted	\"zork other\"

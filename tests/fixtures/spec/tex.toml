@@ -79,3 +79,24 @@ words = """
 2 zork comment
 2 comment comment
 """
+
+[[fixture]]
+path = "a.w"
+words = """
+1 zork comment
+1 comment comment
+2 Introduction text
+2 The text
+2 zork text
+2 program text
+2 prints text
+2 a text
+2 greeting text
+2 to text
+2 the text
+2 zork text
+2 reader text
+3 c text
+4 Header text
+4 files text
+"""

@@ -1,0 +1,8 @@
+Comment	# zork comment
+Comment	// zork slashes
+BlockComment	/* zork block */
+Identifier	zorkName
+Quoted	\"zork string\"
+Quoted	\'zork other\'
+Identifier	nl
+Quoted	`zork tick`

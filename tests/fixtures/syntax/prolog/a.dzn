@@ -1,0 +1,3 @@
+% zork comment
+zork_size = 3;
+zork_names = ["zork string"];

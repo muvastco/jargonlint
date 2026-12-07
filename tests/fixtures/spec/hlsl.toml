@@ -1,6 +1,18 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.flux"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 float name
+3 zork name
+3 color name
+"""
+
+[[fixture]]
 path = "a.fx"
 words = """
 1 zork comment
@@ -63,4 +75,23 @@ words = """
 3 Sub name
 3 Shader name
 3 Pass name
+"""
+
+[[fixture]]
+path = "a.slang"
+words = """
+1 zork comment
+1 comment comment
+2 struct none
+2 Zork name
+2 float name
+2 zork name
+2 value name
+3 shader name
+3 compute quoted
+4 void name
+4 zork name
+4 main name
+5 zork comment
+5 block comment
 """

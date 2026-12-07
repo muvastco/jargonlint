@@ -1,0 +1,8 @@
+Identifier	ACCT
+Quoted	\'zork string\'
+Identifier	A
+Comment	//* zork comment
+Identifier	IEFBR14
+Identifier	ZORK
+Identifier	DATA
+Identifier	SHR

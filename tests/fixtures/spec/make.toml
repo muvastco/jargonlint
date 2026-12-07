@@ -35,6 +35,18 @@ words = """
 """
 
 [[fixture]]
+path = "a.pri"
+words = """
+1 zork comment
+1 comment comment
+2 SOURCES name
+2 zork name
+2 cpp name
+3 TARGET name
+3 zork name
+"""
+
+[[fixture]]
 path = "a.pro"
 words = """
 1 zork comment

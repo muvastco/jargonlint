@@ -36,3 +36,39 @@ words = """
 8 base none
 10 end none
 """
+
+[[fixture]]
+path = "a.ihlp"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 line comment
+3 display name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.matah"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 line comment
+3 display name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.sthlp"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 line comment
+3 display name
+3 zork quoted
+3 string quoted
+"""

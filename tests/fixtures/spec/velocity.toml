@@ -1,0 +1,26 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.vtl"
+words = """
+1 zork comment
+1 comment comment
+2 zork comment
+2 block comment
+3 set none
+3 zork name
+3 Name name
+3 zork quoted
+3 string quoted
+4 p text
+4 The text
+4 zork text
+4 says text
+4 zork name
+4 Name name
+4 here text
+4 p text
+5 zork text
+5 raw text
+5 text text
+"""

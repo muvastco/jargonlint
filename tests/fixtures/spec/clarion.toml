@@ -1,0 +1,24 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.clw"
+words = """
+1 PROGRAM none
+2 MAP none
+3 END none
+4 zork comment
+4 comment comment
+5 Zork name
+5 Name name
+5 STRING name
+6 CODE none
+7 Zork name
+7 Name name
+7 zork quoted
+7 string quoted
+8 MESSAGE name
+8 Zork name
+8 Name name
+8 zork comment
+8 trailing comment
+"""

@@ -1,0 +1,11 @@
+Comment	# zork comment
+Identifier	zork
+Quoted	\"zork snippet\"
+Text	The
+Text	zork
+Text	says
+Keyword	${1:
+Text	zork
+Text	default
+Text	here
+Keyword	$0

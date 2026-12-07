@@ -28,6 +28,22 @@ words = """
 """
 
 [[fixture]]
+path = "configure.ac"
+words = """
+1 dnl comment
+1 zork comment
+1 comment comment
+2 AC name
+2 INIT name
+2 zork quoted
+3 AC name
+3 MSG name
+3 NOTICE name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
 path = "sendmail.mc"
 words = """
 1 divert none

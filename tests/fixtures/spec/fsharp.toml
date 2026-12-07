@@ -53,3 +53,37 @@ words = """
 12 zork name
 12 Arg name
 """
+
+[[fixture]]
+path = "a.fst"
+words = """
+1 module none
+1 Zork name
+2 zork comment
+2 comment comment
+3 zork comment
+3 line comment
+4 let none
+4 zork name
+4 text name
+4 string name
+4 zork quoted
+4 string quoted
+"""
+
+[[fixture]]
+path = "a.fsti"
+words = """
+1 module none
+1 Zork name
+2 zork comment
+2 comment comment
+3 zork comment
+3 line comment
+4 let none
+4 zork name
+4 text name
+4 string name
+4 zork quoted
+4 string quoted
+"""

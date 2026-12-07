@@ -46,6 +46,26 @@ words = """
 """
 
 [[fixture]]
+path = "a.oxygene"
+words = """
+1 zork comment
+1 comment comment
+2 namespace name
+2 Zork name
+3 interface none
+4 type none
+4 Zork name
+4 Main name
+4 public none
+4 class none
+5 zork comment
+5 block comment
+6 end none
+7 implementation none
+8 end none
+"""
+
+[[fixture]]
 path = "a.pas"
 words = """
 1 zork comment
