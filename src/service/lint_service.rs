@@ -214,14 +214,16 @@ fn list(input: Input, config: &Config) -> AppError<()> {
 }
 
 fn merge<'lint>(files: &mut Vec<FileHitSet<'lint>>, named: Vec<FileHitSet<'lint>>) {
-    for found in named {
-        if let Some(file) = files.iter_mut().find(|file| file.path == found.path) {
-            file.hits.extend(found.hits);
-            file.hits.sort();
-        } else {
-            files.push(found);
+    files.extend(named);
+    files.sort_by(|left, right| left.path.cmp(&right.path));
+    files.dedup_by(|next, kept| {
+        let same = next.path == kept.path;
+        if same {
+            kept.hits.append(&mut next.hits);
+            kept.hits.sort();
         }
-    }
+        same
+    });
 }
 
 fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static>>> {
@@ -352,7 +354,6 @@ fn run(
         }
     }
     merge(&mut files, named);
-    files.sort_by(|left, right| left.path.cmp(&right.path));
     let clean = report(&files, format, output, stdout)?;
     Ok(if broken {
         LintResponse::Failed(failed)
