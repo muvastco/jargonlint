@@ -109,7 +109,11 @@ fn portable(names: &[&str]) -> Result<Vec<Str>> {
         }
         out.push(line.take());
     }
-    for (index, problem) in naming.clashes(&found) {
+    let keys = found
+        .iter()
+        .map(|(path, _folder)| naming.key(path))
+        .collect();
+    for (index, problem) in Naming::clashes(keys) {
         let mut line = StrBuf::new();
         write!(line, "{index}: {problem}").or_fail()?;
         out.push(line.take());

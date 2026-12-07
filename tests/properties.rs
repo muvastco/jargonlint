@@ -300,7 +300,11 @@ fn checked(lint: &Lint, lexers: &Memo<Lexer>, text: &str) -> Result<Vec<(usize, 
 
 fn clash_lines(naming: &Naming<'_>, found: &[(FilePath, bool)]) -> Result<Vec<Str>> {
     let mut lines = Vec::with_capacity(usize::MIN);
-    for (index, problem) in naming.clashes(found) {
+    let keys = found
+        .iter()
+        .map(|(path, _folder)| naming.key(path))
+        .collect();
+    for (index, problem) in Naming::clashes(keys) {
         let (path, _folder) = found.get(index).or_fail()?;
         let mut line = StrBuf::new();
         write!(line, "{path} {problem}").or_fail()?;

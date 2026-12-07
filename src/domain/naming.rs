@@ -129,20 +129,16 @@ impl<'config> Naming<'config> {
         ))
     }
 
-    pub fn clashes(&self, found: &[(FilePath, bool)]) -> Vec<(usize, Problem<'static>)> {
-        if !self.checks.contains(&Portability::Clash) {
-            return Vec::with_capacity(usize::MIN);
-        }
-        let mut keyed: Vec<(Vec<Str>, Str, Str, usize)> = found
-            .iter()
+    pub fn clashes(keys: Vec<Option<(Str, Str, Str)>>) -> Vec<(usize, Problem<'static>)> {
+        let mut keyed: Vec<(Str, Str, Str, usize)> = keys
+            .into_iter()
             .enumerate()
-            .filter_map(|(index, (path, _folder))| {
-                let mut parts = path.parts(&self.here, &self.root)?;
-                let name = parts.pop()?;
-                Some((parts, Str::folded(&name), name, index))
+            .filter_map(|(index, key)| {
+                let (parts, folded, name) = key?;
+                Some((parts, folded, name, index))
             })
             .collect();
-        keyed.sort();
+        keyed.sort_unstable();
         let mut clashes = Vec::with_capacity(usize::MIN);
         for group in keyed.chunk_by(|left, right| left.0 == right.0 && left.1 == right.1) {
             for (place, (_parts, _folded, _name, index)) in group.iter().enumerate() {
@@ -201,6 +197,22 @@ impl<'config> Naming<'config> {
             .get(kind)
             .zip(self.letters(word))
             .is_some_and(|(want, letters)| letters.chars().any(|letter| want.contains(letter)))
+    }
+
+    pub fn key(&self, path: &FilePath) -> Option<(Str, Str, Str)> {
+        if !self.checks.contains(&Portability::Clash) {
+            return None;
+        }
+        let parts = path.parts(&self.here, &self.root)?;
+        let (name, parents) = parts.split_last()?;
+        let slash = self.rules.slash.as_ref();
+        let mut parent =
+            StrBuf::with_capacity(parents.iter().map(|part| part.len() + slash.len()).sum());
+        for part in parents {
+            parent.push_str(part);
+            parent.push_str(slash);
+        }
+        Some((parent.take(), Str::folded(name), Str::from(name.as_ref())))
     }
 
     fn kinds(&self, word: &str) -> Vec<&'config str> {

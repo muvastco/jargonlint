@@ -253,14 +253,13 @@ fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static
         (file_rules, &config.skip, config.threads),
         roots,
     )?;
-    let (clashes, checked) = Parallelism::both(
-        || naming.clashes(&found),
-        || {
-            Parallelism::map(config.threads, found.iter().collect(), |(path, folder)| {
-                naming.check(path, *folder)
-            })
-        },
-    );
+    let (checked, keys): (Vec<_>, Vec<_>) =
+        Parallelism::map(config.threads, found.iter().collect(), |(path, folder)| {
+            (naming.check(path, *folder), naming.key(path))
+        })
+        .into_iter()
+        .unzip();
+    let clashes = Naming::clashes(keys);
     let mut clashes = clashes.into_iter().peekable();
     let text = &config.rules.words;
     let mut files = Vec::with_capacity(usize::MIN);
