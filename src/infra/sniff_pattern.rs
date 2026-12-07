@@ -29,7 +29,9 @@ impl SniffPattern {
     }
 
     pub(crate) fn new(text: &str) -> Result<Self, Box<regex_syntax::Error>> {
-        let _checked = regex_syntax::Parser::new().parse(text).map_err(Box::new)?;
+        let _checked = regex_syntax::ast::parse::Parser::new()
+            .parse(text)
+            .map_err(|error| Box::new(regex_syntax::Error::Parse(error)))?;
         Ok(Self {
             compiled: OnceLock::new(),
             text: Str::from(text),
