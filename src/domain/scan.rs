@@ -4,6 +4,7 @@ use crate::model::{Lexeme, Lexer, Pattern, Region, Str, StrBuf, SyntaxRuleSet};
 pub(crate) struct Scan<'run> {
     cache: Vec<Option<usize>>,
     gap: Option<usize>,
+    groups: Option<Vec<Option<(usize, usize)>>>,
     stop: Option<(Str, Option<&'run str>)>,
     lexer: &'run Lexer,
     member: &'run str,
@@ -283,6 +284,7 @@ impl<'run> Scan<'run> {
         Self {
             cache: lexer.regions.iter().map(|_region| None).collect(),
             gap: None,
+            groups: None,
             stop: None,
             lexer,
             member: lexer.member.as_ref(),
@@ -320,15 +322,30 @@ impl<'run> Scan<'run> {
     }
 
     fn region(&mut self, region: &'run Region, start: usize) -> usize {
+        let mut groups = self
+            .groups
+            .take()
+            .unwrap_or_else(|| Vec::with_capacity(region.groups.len() + usize::from(true)));
+        let used = self.region_with(region, start, &mut groups);
+        self.groups = Some(groups);
+        used
+    }
+
+    fn region_with(
+        &mut self,
+        region: &'run Region,
+        start: usize,
+        groups: &mut Vec<Option<(usize, usize)>>,
+    ) -> usize {
         let (mut closer, mut language) = (StrBuf::new(), StrBuf::new());
-        let Some(groups) = region.open.captures_at(
+        if !region.open.captures_at(
             self.text,
             start,
             (&region.close, &region.embed),
-            (&mut closer, &mut language),
-        ) else {
+            (&mut closer, &mut language, groups),
+        ) {
             return self.next_char(start);
-        };
+        }
         let Some(&Some((_start, open_end))) = groups.first() else {
             return self.next_char(start);
         };
@@ -364,7 +381,7 @@ impl<'run> Scan<'run> {
             };
             let end = (used + skip).min(self.text.len());
             self.emit(used, end, region.token);
-            self.emit_groups(region, &groups);
+            self.emit_groups(region, groups);
             return end;
         }
         let mut holes = Vec::with_capacity(usize::MIN);
@@ -399,7 +416,7 @@ impl<'run> Scan<'run> {
             self.emit(from, hole_start.min(fill_end), region.token);
             from = from.max(hole_end);
         }
-        self.emit_groups(region, &groups);
+        self.emit_groups(region, groups);
         let (embed_start, embed_end) = if region.close.is_empty() && !region.indent {
             (fill_start, fill_end)
         } else {

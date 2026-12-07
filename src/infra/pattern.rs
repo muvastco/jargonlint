@@ -19,17 +19,21 @@ impl Pattern {
         text: &str,
         at: usize,
         (close, embed): (&str, &str),
-        (closer, language): (&mut StrBuf, &mut StrBuf),
-    ) -> Option<Vec<Option<(usize, usize)>>> {
-        let found = self.0.captures_at(text, at)?;
-        let groups = found
-            .iter()
-            .map(|group| group.map(|group| (group.start(), group.end())))
-            .collect();
+        (closer, language, groups): (&mut StrBuf, &mut StrBuf, &mut Vec<Option<(usize, usize)>>),
+    ) -> bool {
+        groups.clear();
+        let Some(found) = self.0.captures_at(text, at) else {
+            return false;
+        };
+        groups.extend(
+            found
+                .iter()
+                .map(|group| group.map(|group| (group.start(), group.end()))),
+        );
         for (template, out) in [(close, closer), (embed, language)] {
             found.expand(template, &mut out.0);
         }
-        Some(groups)
+        true
     }
 
     pub fn find_at(&self, text: &str, at: usize) -> Option<(usize, usize)> {
