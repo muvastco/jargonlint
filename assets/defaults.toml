@@ -2118,24 +2118,24 @@ regions = [
 [rules.syntax.parsers.bash]
 keep = { shellcheck = '^\x23[ \t]*shellcheck[ \t]' }
 braces = ["(", ")"]
-word = '[A-Za-z_][\w]*'
+word = '[A-Za-z_][A-Za-z0-9_]*'
 member = ""
 keywords = ["case", "declare", "do", "done", "elif", "else", "esac", "export", "fi", "for", "function", "if", "in", "local", "readonly", "select", "then", "typeset", "unset", "unsetenv", "until", "while"]
 regions = [
     { open = '(?:\A|[\s;&|()])(\x23.*)', groups = ["Comment"] },
     { open = '\\[\s\S]', token = "Identifier" },
-    { open = '"', close = '"', escape = '\', token = "Quoted", hole = "Identifier", holes = '\$\{?([A-Za-z_]\w*)|\$\([ \t]*([\w./-]+)|`[ \t]*([\w./-]+)' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = "Identifier", holes = '\$\{?([A-Za-z_][A-Za-z0-9_]*)|\$\([ \t]*([A-Za-z0-9_./-]+)|`[ \t]*([A-Za-z0-9_./-]+)' },
     { open = "\\$?'", close = "'", token = "Quoted" },
-    { open = '<<-[ \t]*(?:\x27([A-Za-z_]\w*)\x27|"([A-Za-z_]\w*)"|\\([A-Za-z_]\w*))', close = "${1}${2}${3}\n", token = "Quoted", hole = "Identifier", holes = '\n[ \t]*([A-Za-z_]\w*)\n?\z' },
-    { open = '<<[ \t]*(?:\x27([A-Za-z_]\w*)\x27|"([A-Za-z_]\w*)"|\\([A-Za-z_]\w*))', close = "\n${1}${2}${3}", token = "Quoted", hole = "Identifier", holes = '\n[ \t]*([A-Za-z_]\w*)\n?\z' },
-    { open = '<<-[ \t]*([A-Za-z_]\w*)', close = "${1}\n", token = "Quoted", hole = "Identifier", holes = '\$\{?([A-Za-z_]\w*)|\$\([ \t]*([\w./-]+)|\n[ \t]*([A-Za-z_]\w*)\n?\z' },
-    { open = '<<[ \t]*([A-Za-z_]\w*)', close = "\n${1}", token = "Quoted", hole = "Identifier", holes = '\$\{?([A-Za-z_]\w*)|\$\([ \t]*([\w./-]+)|\n[ \t]*([A-Za-z_]\w*)\n?\z' },
+    { open = '<<-[ \t]*(?:\x27([A-Za-z_][A-Za-z0-9_]*)\x27|"([A-Za-z_][A-Za-z0-9_]*)"|\\([A-Za-z_][A-Za-z0-9_]*))', close = "${1}${2}${3}\n", token = "Quoted", hole = "Identifier", holes = '\n[ \t]*([A-Za-z_][A-Za-z0-9_]*)\n?\z' },
+    { open = '<<[ \t]*(?:\x27([A-Za-z_][A-Za-z0-9_]*)\x27|"([A-Za-z_][A-Za-z0-9_]*)"|\\([A-Za-z_][A-Za-z0-9_]*))', close = "\n${1}${2}${3}", token = "Quoted", hole = "Identifier", holes = '\n[ \t]*([A-Za-z_][A-Za-z0-9_]*)\n?\z' },
+    { open = '<<-[ \t]*([A-Za-z_][A-Za-z0-9_]*)', close = "${1}\n", token = "Quoted", hole = "Identifier", holes = '\$\{?([A-Za-z_][A-Za-z0-9_]*)|\$\([ \t]*([A-Za-z0-9_./-]+)|\n[ \t]*([A-Za-z_][A-Za-z0-9_]*)\n?\z' },
+    { open = '<<[ \t]*([A-Za-z_][A-Za-z0-9_]*)', close = "\n${1}", token = "Quoted", hole = "Identifier", holes = '\$\{?([A-Za-z_][A-Za-z0-9_]*)|\$\([ \t]*([A-Za-z0-9_./-]+)|\n[ \t]*([A-Za-z_][A-Za-z0-9_]*)\n?\z' },
     { open = '\$\(\(', close = '))', words = "Identifier" },
-    { open = '\$\([ \t]*([\w./-]+)', groups = ["Identifier"], words = "Keyword" },
-    { open = '[|;&\n][ \t]*([A-Za-z_][\w./-]*)', groups = ["Identifier"], scope = "Keyword" },
-    { open = '\s(-[\w-]*)', groups = ["Identifier"], scope = "Keyword" },
-    { open = '`[ \t]*([\w./-]+)', close = '`', groups = ["Identifier"] },
-    { open = '\$\{[\x23!]?([A-Za-z_]\w*|[@*\x23?$!0-9-])', close = '}', groups = ["Identifier"] },
+    { open = '\$\([ \t]*([A-Za-z0-9_./-]+)', groups = ["Identifier"], words = "Keyword" },
+    { open = '[|;&\n][ \t]*([A-Za-z_][A-Za-z0-9_./-]*)', groups = ["Identifier"], scope = "Keyword" },
+    { open = '\s(-[A-Za-z0-9_-]*)', groups = ["Identifier"], scope = "Keyword" },
+    { open = '`[ \t]*([A-Za-z0-9_./-]+)', close = '`', groups = ["Identifier"] },
+    { open = '\$\{[\x23!]?([A-Za-z_][A-Za-z0-9_]*|[@*\x23?$!0-9-])', close = '}', groups = ["Identifier"] },
 ]
 
 [rules.syntax.parsers.batch]
@@ -4661,12 +4661,12 @@ keywords = ["false", "inf", "nan", "true"]
 word = '[A-Za-z0-9_-]+'
 regions = [
     { open = '#[^\n]*', token = "Comment" },
-    { open = "(?m)(?:^|[^\\w\"'-])([\\w-]+(?:[ \\t]*\\.[ \\t]*[\\w-]+)*)[ \\t]*=", groups = ["Identifier"] },
+    { open = "(?m)(?:^|[^A-Za-z0-9_\"'-])([A-Za-z0-9_-]+(?:[ \\t]*\\.[ \\t]*[A-Za-z0-9_-]+)*)[ \\t]*=", groups = ["Identifier"] },
     { open = '"""', close = '"""', escape = '\', token = "Quoted" },
     { open = "'''", close = "'''", token = "Quoted" },
     { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
     { open = "'", close = "'", token = "Quoted", line = true },
-    { open = "(?m)(?:^|[^\\w\"'-])([+-]?[0-9][\\w.:+-]*)", token = "Number" },
+    { open = "(?m)(?:^|[^A-Za-z0-9_\"'-])([+-]?[0-9][A-Za-z0-9_.:+-]*)", token = "Number" },
 ]
 
 [rules.syntax.parsers.tsx]
