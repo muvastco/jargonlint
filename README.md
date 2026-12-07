@@ -181,29 +181,6 @@ Put this in `CLAUDE.md` or `AGENTS.md`, so the model runs it each time:
 Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 ```
 
-## Comparing tools
-
-Run on 2026-12-07.
-
-| Tool | Version | Language | Your word list | Names | Comments | Docs | File name case | Grade | Cut comments | Time | Time × | Size | Size × |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: |
-| [`jargonlint`](https://github.com/muvastco/jargonlint) | 0.3.11 | <img src="assets/img/rust.svg" alt="Rust" title="Rust"> | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 28 ms | 1× | 12.6 MB | 1× |
-| [`vale`](https://github.com/errata-ai/vale) | 3.24.0 | <img src="assets/img/go.svg" alt="Go" title="Go"> | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ | 205 ms | 7.3× | 56.0 MB | 4.4× |
-| [`cspell`](https://github.com/streetsidesoftware/cspell) | 9.8.0 | <img src="assets/img/ts.svg" alt="TypeScript" title="TypeScript"> | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | 1,506 ms | 54× | 9.8 MB | 0.8× |
-| [`typos`](https://github.com/crate-ci/typos) | 1.29.4 | <img src="assets/img/rust.svg" alt="Rust" title="Rust"> | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | 37 ms | 1.3× | 15.4 MB | 1.2× |
-| [`ls-lint`](https://github.com/loeffel-io/ls-lint) | 2.3.2 | <img src="assets/img/go.svg" alt="Go" title="Go"> | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | 22 ms | 0.8× | 3.4 MB | 0.3× |
-| [`uncomment`](https://github.com/polylint/uncomment) | 3.12.2 | <img src="assets/img/rust.svg" alt="Rust" title="Rust"> | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | 130 ms | 4.6× | 7.0 MB | 0.6× |
-| [`eslint`](https://github.com/eslint/eslint) | 9.39.5 | <img src="assets/img/js.svg" alt="JavaScript" title="JavaScript"> | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 590 ms | 21× | 11.3 MB | 0.9× |
-
-The × columns give the time or size over that of `jargonlint`, so 2× is
-twice the time or size.
-
-Each tool ran on the 225 files of `express` 5.1.0, with a short config.
-Time is the mean of 10 runs in `hyperfine`. Each run used Linux 6.12,
-on `AMD Ryzen 9 5950X, 16 cores`. Each tool does its own job, so the times
-are not like for like. Size is the binary on Linux. For `eslint` and
-`cspell`, it is the npm install, and they need Node too.
-
 ## Docs
 
 | Doc | What is in it |
@@ -215,6 +192,29 @@ are not like for like. Size is the binary on Linux. For `eslint` and
 | [Names](docs/NAMES.md) | Rules for the names of files and folders |
 | [File types](docs/FILE_TYPES.md) | Each file end it can read |
 | [Changelog](docs/CHANGELOG.md) | What is new in each release |
+
+## Comparing tools
+
+Run on 2026-12-07.
+
+| Tool | Version | Language | Your word list | Names | Comments | Docs | File name case | Grade | Cut comments | Time | Time × | Size | Size × |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: |
+| [`jargonlint`](https://github.com/muvastco/jargonlint) | 0.3.11 | ![Rust](assets/img/rust.svg "Rust") | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 28 ms | 1× | 12.6 MB | 1× |
+| [`vale`](https://github.com/errata-ai/vale) | 3.24.0 | ![Go](assets/img/go.svg "Go") | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ | 205 ms | 7.3× | 56.0 MB | 4.4× |
+| [`cspell`](https://github.com/streetsidesoftware/cspell) | 9.8.0 | ![TypeScript](assets/img/ts.svg "TypeScript") | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | 1,506 ms | 54× | 9.8 MB | 0.8× |
+| [`typos`](https://github.com/crate-ci/typos) | 1.29.4 | ![Rust](assets/img/rust.svg "Rust") | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | 37 ms | 1.3× | 15.4 MB | 1.2× |
+| [`ls-lint`](https://github.com/loeffel-io/ls-lint) | 2.3.2 | ![Go](assets/img/go.svg "Go") | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | 22 ms | 0.8× | 3.4 MB | 0.3× |
+| [`uncomment`](https://github.com/polylint/uncomment) | 3.12.2 | ![Rust](assets/img/rust.svg "Rust") | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | 130 ms | 4.6× | 7.0 MB | 0.6× |
+| [`eslint`](https://github.com/eslint/eslint) | 9.39.5 | ![JavaScript](assets/img/js.svg "JavaScript") | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 590 ms | 21× | 11.3 MB | 0.9× |
+
+The × columns give the time or size over that of `jargonlint`, so 2× is
+twice the time or size.
+
+Each tool ran on the 225 files of `express` 5.1.0, with a short config.
+Time is the mean of 10 runs in `hyperfine`. Each run used Linux 6.12,
+on `AMD Ryzen 9 5950X, 16 cores`. Each tool does its own job, so the times
+are not like for like. Size is the binary on Linux. For `eslint` and
+`cspell`, it is the npm install, and they need Node too.
 
 ## License
 
