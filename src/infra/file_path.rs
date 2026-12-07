@@ -207,7 +207,7 @@ impl FilePath {
     where
         Text: Display,
     {
-        let mut out = io::stdout().lock();
+        let mut out = BufWriter::new(io::stdout().lock());
         write!(out, "{report}")
             .and_then(|()| out.flush())
             .map_err(|source| RunError::Write {
