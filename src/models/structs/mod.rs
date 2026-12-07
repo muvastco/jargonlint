@@ -11,6 +11,7 @@ mod sentence;
 mod sniff;
 mod source;
 mod span;
+mod strip_file;
 mod strip_target;
 
 pub use comment::Comment;
@@ -26,4 +27,5 @@ pub use sentence::Sentence;
 pub use sniff::Sniff;
 pub use source::Source;
 pub use span::Span;
+pub use strip_file::StripFile;
 pub use strip_target::StripTarget;

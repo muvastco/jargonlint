@@ -17,8 +17,8 @@ pub use models::{
     FileRules, Files, Format, Formulas, GradeRules, Hit, InitRequest, Input, Lexeme, Lexer,
     LintRequest, Num, Output, Overrides, Paragraph, Pattern, Problem, PruneFilter, PruneRequest,
     PruneRules, Readability, Region, Rules, RunError, Sentence, Set, Sniff, SniffPattern, Source,
-    Span, SpanKind, Str, StrBuf, StripRequest, StripTarget, SyllableRules, Symbols, Syntax,
-    SyntaxRules, Tally, TextRules, Traversal, UseKind, Words,
+    Span, SpanKind, Str, StrBuf, StripFile, StripRequest, StripTarget, SyllableRules, Symbols,
+    Syntax, SyntaxRules, Tally, TextRules, Traversal, UseKind, Words,
 };
 pub use repos::{ConsoleRepo, FileRepo, ParserRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, ParseService, PruneService, StripService};

@@ -15,7 +15,7 @@ pub use settings::{
 };
 pub use structs::{
     Comment, CommentToken, Cut, Embed, GradeRules, Hit, Lexer, Paragraph, Region, Sentence, Sniff,
-    Source, Span, StripTarget,
+    Source, Span, StripFile, StripTarget,
 };
 
 pub use crate::infra::{

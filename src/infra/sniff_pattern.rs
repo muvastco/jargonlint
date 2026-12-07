@@ -19,7 +19,8 @@ impl SniffPattern {
                 || {
                     Pattern::new(&self.text)
                         .map(|pattern| found(&pattern))
-                        .map_err(|error| RunError::Invalid {
+                        .map_err(|error| RunError::Sniff {
+                            pattern: Str::from(self.text.as_ref()),
                             source: Cause(Box::new(error)),
                         })
                 },

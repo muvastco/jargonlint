@@ -16,7 +16,9 @@ pub enum RunError {
     NotFinite { text: Str },
     Parser { language: Str, source: Cause },
     Read { path: FilePath, source: Cause },
+    Sniff { pattern: Str, source: Cause },
     Token { language: Str, token: Str },
+    Utf16 { path: FilePath },
     Walk { source: Cause },
     Write { path: FilePath, source: Cause },
 }
@@ -46,12 +48,17 @@ impl Display for RunError {
                 path,
                 source: _source,
             } => write!(f, "cannot read {path}"),
+            Self::Sniff {
+                pattern,
+                source: _source,
+            } => write!(f, "cannot build the rules.syntax.sniff pattern {pattern}"),
             Self::Token { language, token } => {
                 write!(
                     f,
                     "the {language} parser names {token}, which is not in its tokens"
                 )
             }
+            Self::Utf16 { path } => write!(f, "{path} is UTF-16, which strip cannot write"),
             Self::Walk { source: _source } => write!(f, "cannot list files"),
             Self::Write {
                 path,
@@ -83,7 +90,13 @@ impl Error for RunError {
                 language: _language,
                 source,
             } => Some(source),
-            Self::Exists { path: _path } | Self::NoWords { path: _path } => None,
+            Self::Sniff {
+                pattern: _pattern,
+                source,
+            } => Some(source),
+            Self::Exists { path: _path }
+            | Self::NoWords { path: _path }
+            | Self::Utf16 { path: _path } => None,
             Self::ExitFailed {
                 path: _path,
                 code: _code,

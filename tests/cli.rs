@@ -12,9 +12,11 @@ const ADDED: &str = "[words]\nallowed = [\"word\"]\n[rules.syntax.files]\ndemo =
 const BAD_REGEX: &str = "[rules.syntax.parsers.rust]\nword = '('\n";
 const BAD_SNIFF: &str = "[rules.syntax.sniff]\nrs = [['(', \"rust\"]]\n";
 const BAD_TOKEN: &str = "[rules.syntax.parsers.rust]\nidentifier = \"Nope\"\n";
+const BIG_SNIFF: &str = "[rules.syntax.sniff]\nrs = [['\\w{500}{500}', \"rust\"]]\n";
 const COMMENTS: &str =
     "[words]\nallowed = [\"main\"]\n[[comments.strip]]\ninclude = [\"**/*.rs\"]\n";
 const CONFIG: &str = "[words]\nallowed = [\"word\"]\n[files]\ninclude = [\"**/*.md\"]\n";
+const EMPTY_PLACE: &str = "[[comments.strip]]\ninclude = [\"**/*.rs\"]\nplace = []\n";
 const KIND: &str =
     "[words]\nallowed = [\"word\"]\n[rules.syntax.parsers.rust.tokens]\nKeyword = \"name\"\n";
 const LONG: &str = "[files]\ninclude = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"allowed\", \"used\", \"unknown\"]\n";
@@ -346,7 +348,7 @@ fn strip_lists_then_cuts_comments() -> Result<()> {
     verify_that!(output.status.code(), some(eq(1_i32)))?;
     verify_that!(
         Str::from_utf8(output.stdout).or_fail()?.as_ref(),
-        contains_substring("plain comment to strip (trailing line)")
+        contains_substring("plain comment to strip (line, after code)")
     )?;
     verify_that!(
         jargonlint(&["strip", "--dry-run"])?.status.code(),
@@ -374,6 +376,13 @@ fn strip_skips_bad_files_and_fails() -> Result<()> {
     fs::set_permissions(&locked, Permissions::from_mode(u32::MIN)).or_fail()?;
     fs::write(&raw, b"// \xff\n").or_fail()?;
     fs::write(&good, "// gone\nfn main() {}\n").or_fail()?;
+    fs::set_permissions(&good, Permissions::from_mode(0o640)).or_fail()?;
+    let encoded = dir.join("d.rs");
+    let utf16: Vec<u8> = "\u{feff}// kept\n"
+        .encode_utf16()
+        .flat_map(u16::to_le_bytes)
+        .collect();
+    fs::write(&encoded, &utf16).or_fail()?;
     let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
         .arg("strip")
         .current_dir(&dir)
@@ -382,9 +391,18 @@ fn strip_skips_bad_files_and_fails() -> Result<()> {
     verify_that!(output.status.code(), some(eq(2_i32)))?;
     verify_that!(
         Str::from_utf8(output.stderr).or_fail()?.as_ref(),
-        all![contains_substring("c.rs"), not(contains_substring("a.rs"))]
+        all![
+            contains_substring("c.rs"),
+            contains_substring("d.rs is UTF-16"),
+            not(contains_substring("a.rs"))
+        ]
     )?;
     verify_that!(fs::read(&raw).or_fail()?, eq(b"// \xff\n"))?;
+    verify_that!(fs::read(&encoded).or_fail()?, eq(&utf16))?;
+    verify_that!(
+        fs::metadata(&good).or_fail()?.permissions().mode() & 0o777,
+        eq(0o640)
+    )?;
     verify_that!(fs::read(&good).or_fail()?, eq(b"fn main() {}\n"))
 }
 
@@ -414,10 +432,24 @@ fn strip_kept_file_exits_one() -> Result<()> {
         .output()
         .or_fail()?;
     verify_that!(output.status.code(), some(eq(1_i32)))?;
-    for (file, text) in copied {
-        verify_that!(fs::read(&file).or_fail()?, eq(&text))?;
+    for (file, text) in &copied {
+        verify_that!(fs::read(file).or_fail()?, eq(text))?;
     }
-    Ok(())
+    let (file, text) = copied.first().or_fail()?;
+    let mut child = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .args(["strip", "--dry-run", "--stdin", "--stdin-filename"])
+        .arg(file.file_name().or_fail()?)
+        .current_dir(&dir)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .or_fail()?;
+    child.stdin.take().or_fail()?.write_all(text).or_fail()?;
+    verify_that!(
+        child.wait_with_output().or_fail()?.status.code(),
+        some(eq(1_i32))
+    )
 }
 
 #[gtest]
@@ -828,6 +860,8 @@ fn broken_parser_config_exits_two_and_names_it() -> Result<()> {
     for (case, config, named) in [
         ("parser-regex", BAD_REGEX, "the rust parser"),
         ("parser-sniff", BAD_SNIFF, "rules.syntax.sniff"),
+        ("parser-sniff-size", BIG_SNIFF, "rules.syntax.sniff"),
+        ("comments-empty", EMPTY_PLACE, "place"),
         ("parser-token", BAD_TOKEN, "Nope"),
         ("parser-missing", MISSING, "nope"),
         ("parser-default", NO_DEFAULT, "rules.syntax.default"),

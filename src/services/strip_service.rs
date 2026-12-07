@@ -1,8 +1,8 @@
 use crate::domain::{Lint, Strip};
-use crate::infra::{LintResponse, Log, Memo, Report};
+use crate::infra::{LintResponse, Log, Memo, Parallelism, Report};
 use crate::models::{
     AppError, Config, Cut, FileHits, FilePath, Format, Input, Lexer, Overrides, Source, Str,
-    StripRequest,
+    StripFile, StripRequest,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::services::lint_service::{build, config, walk};
@@ -74,6 +74,26 @@ impl StripService {
     }
 }
 
+fn file(
+    lint: &Lint,
+    lexers: &Memo<Lexer>,
+    path: FilePath,
+    bom: char,
+) -> AppError<Option<StripFile>> {
+    if lint.target(&path).is_none() {
+        return Ok(None);
+    }
+    let Some(source) = FileRepo::read_if_text(path, bom)? else {
+        return Ok(None);
+    };
+    let cuts = LintService::cuts(lint, lexers, &source.path, &source.text)?;
+    if cuts.is_empty() {
+        return Ok(None);
+    }
+    let done = StripService::until_done(lint, lexers, &source.path, &source.text, &cuts)?;
+    Ok(Some(StripFile { source, cuts, done }))
+}
+
 fn report(
     lint: &Lint,
     found: Vec<(Source, Vec<Cut>)>,
@@ -137,44 +157,42 @@ fn run(
     if let Some(source) = stdin {
         let cuts = LintService::cuts(&lint, &lexers, &source.path, &source.text)?;
         let done = StripService::until_done(&lint, &lexers, &source.path, &source.text, &cuts)?;
-        if done.is_none() {
-            Log::kept(&source.path);
-        }
-        if dry_run {
-            let picked = done.map_or_else(Vec::new, |_done| vec![(source, cuts)]);
-            return report(&lint, picked, format, stdout);
-        }
         let Some((_count, text)) = done else {
-            ConsoleRepo::text(stdout, &source.text)?;
+            Log::kept(&source.path);
+            if !dry_run {
+                ConsoleRepo::text(stdout, &source.text)?;
+            }
             return Ok(LintResponse::Hits);
         };
+        if dry_run {
+            return report(&lint, vec![(source, cuts)], format, stdout);
+        }
         ConsoleRepo::text(stdout, &text)?;
         return Ok(LintResponse::Clean);
     }
+    let bom = lint.rules.files.byte_order_mark;
+    let checked = Parallelism::map(paths, |path| file(&lint, &lexers, path, bom));
     let (mut broken, mut kept) = (false, false);
     let mut found = Vec::new();
-    for path in paths {
-        if lint.target(&path).is_some() {
-            let source = match FileRepo::read_if_text(path) {
-                Ok(Some(source)) => source,
-                Ok(None) => continue,
-                Err(error) => {
-                    Log::failed(&error);
-                    broken = true;
-                    continue;
-                }
-            };
-            let cuts = LintService::cuts(&lint, &lexers, &source.path, &source.text)?;
-            if cuts.is_empty() {
-                continue;
-            }
-            if let Some(done) =
-                StripService::until_done(&lint, &lexers, &source.path, &source.text, &cuts)?
-            {
-                found.push((source, cuts, done));
-            } else {
+    for one in checked {
+        match one {
+            Ok(Some(StripFile {
+                source,
+                cuts,
+                done: Some(done),
+            })) => found.push((source, cuts, done)),
+            Ok(Some(StripFile {
+                source,
+                cuts: _cuts,
+                done: None,
+            })) => {
                 Log::kept(&source.path);
                 kept = true;
+            }
+            Ok(None) => {}
+            Err(error) => {
+                Log::failed(&error);
+                broken = true;
             }
         }
     }
@@ -185,15 +203,19 @@ fn run(
             .collect();
         report(&lint, picked, format, stdout)?
     } else {
-        let (files, mut comments) = (found.len(), usize::MIN);
+        let mut counts = Vec::new();
         for (source, _cuts, (count, text)) in found {
-            comments += count;
-            FileRepo::save(Source {
+            if let Err(error) = FileRepo::save(Source {
                 path: source.path,
                 text,
-            })?;
+            }) {
+                Log::failed(&error);
+                broken = true;
+            } else {
+                counts.push(count);
+            }
         }
-        Log::cut(comments, files);
+        Log::cut(counts.iter().sum(), counts.len());
         LintResponse::Clean
     };
     Ok(if broken {

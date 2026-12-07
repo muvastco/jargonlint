@@ -46,7 +46,7 @@ impl Display for Problem<'_> {
         match self {
             Self::Big { bytes, limit } => write!(f, "too big ({bytes}/{limit} bytes)"),
             Self::Comment { place, kind, form } => {
-                write!(f, "{kind} to strip ({place} {form})")
+                write!(f, "{kind} to strip ({form}, {place})")
             }
             Self::Grade {
                 mean,

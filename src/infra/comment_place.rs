@@ -9,8 +9,8 @@ pub enum CommentPlace {
 impl Display for CommentPlace {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self {
-            Self::OwnLine => write!(f, "own line"),
-            Self::Trailing => write!(f, "trailing"),
+            Self::OwnLine => write!(f, "on its own line"),
+            Self::Trailing => write!(f, "after code"),
         }
     }
 }

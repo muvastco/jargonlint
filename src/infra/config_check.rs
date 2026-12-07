@@ -1,6 +1,7 @@
 use garde::Validate;
 
 use crate::infra::Cause;
+use crate::infra::comments_check::CommentsCheck;
 use crate::infra::files_check::FilesCheck;
 use crate::infra::output_check::OutputCheck;
 use crate::infra::readability_check::ReadabilityCheck;
@@ -10,6 +11,8 @@ use crate::models::{AppError, Config, RunError};
 
 #[derive(Debug, Validate)]
 pub struct ConfigCheck {
+    #[garde(dive)]
+    comments: CommentsCheck,
     #[garde(dive)]
     files: FilesCheck,
     #[garde(dive)]
@@ -25,6 +28,7 @@ pub struct ConfigCheck {
 impl ConfigCheck {
     pub fn run(config: &Config) -> AppError<()> {
         Self {
+            comments: CommentsCheck::new(&config.comments),
             files: FilesCheck::new(&config.files),
             output: OutputCheck::new(&config.output),
             readability: ReadabilityCheck::new(&config.readability),

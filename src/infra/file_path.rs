@@ -1,9 +1,10 @@
-use core::fmt::{self, Display, Formatter};
+use core::fmt::{self, Display, Formatter, Write as _};
 use core::iter;
-use std::ffi::OsStr;
+use std::ffi::{OsStr, OsString};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufWriter, Read as _, Write as _};
 use std::path::{Path, PathBuf};
+use std::process;
 
 use crate::infra::{Cause, Log};
 use crate::models::{AppError, RunError, Source, Str};
@@ -79,11 +80,15 @@ impl FilePath {
         self.decode(read)
     }
 
-    pub(crate) fn read_if_text(self) -> AppError<Option<Source>> {
-        match fs::read(&self.0) {
-            Ok(bytes) => Ok(Str::from_utf8(bytes)
-                .ok()
-                .map(|text| Source { path: self, text })),
+    pub(crate) fn read_if_text(self, bom: char) -> AppError<Option<Source>> {
+        match fs::read(&self.0).map(Str::from_utf8) {
+            Ok(Ok(text)) => Ok(Some(Source { path: self, text })),
+            Ok(Err(error))
+                if Str::from_utf8(Self::utf16(error.as_bytes().to_vec(), bom)).is_ok() =>
+            {
+                Err(RunError::Utf16 { path: self })
+            }
+            Ok(Err(_bytes)) => Ok(None),
             Err(error) => self.decode(Err(error)).map(Some),
         }
     }
@@ -111,11 +116,35 @@ impl FilePath {
         self.decode(read)
     }
 
+    fn replace(target: &Path, text: &str) -> io::Result<()> {
+        let mut temp = OsString::from(target);
+        write!(temp, ".{}.tmp", process::id()).map_err(io::Error::other)?;
+        let written = fs::metadata(target)
+            .map(|meta| meta.permissions())
+            .and_then(|permissions| {
+                fs::write(&temp, text)?;
+                fs::set_permissions(&temp, permissions)?;
+                fs::rename(&temp, target)
+            });
+        if written.is_err() {
+            let _removed: io::Result<()> = fs::remove_file(&temp);
+        }
+        written
+    }
+
     pub(crate) fn same(&self, other: &Self) -> bool {
         matches!(
             (fs::canonicalize(&self.0), fs::canonicalize(&other.0)),
             (Ok(left), Ok(right)) if left == right
         )
+    }
+
+    pub(crate) fn save(self, text: &str) -> AppError<()> {
+        let written = fs::canonicalize(&self.0).and_then(|target| Self::replace(&target, text));
+        written.map_err(|source| RunError::Write {
+            path: self,
+            source: Cause(Box::new(source)),
+        })
     }
 
     fn utf16(bytes: Vec<u8>, bom: char) -> Vec<u8> {
