@@ -4,7 +4,7 @@ use crate::infra::comment_form_schema::CommentFormSchema;
 use crate::infra::comment_kind_schema::CommentKindSchema;
 use crate::infra::comment_place_schema::CommentPlaceSchema;
 use crate::infra::pattern_schema::PatternSchema;
-use crate::models::{CommentTarget, Str};
+use crate::models::{CommentTarget, Pattern, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -27,11 +27,7 @@ impl CommentTargetSchema {
         CommentTarget {
             exclude: self.exclude.into_iter().map(Str::from).collect(),
             include: self.include.into_iter().map(Str::from).collect(),
-            keep: self
-                .keep
-                .into_iter()
-                .map(PatternSchema::into_pattern)
-                .collect(),
+            keep: self.keep.into_iter().map(Pattern::from).collect(),
             place: self.place.map_or_else(CommentPlaceSchema::all, |list| {
                 list.into_iter()
                     .map(CommentPlaceSchema::into_comment_place)

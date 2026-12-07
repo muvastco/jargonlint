@@ -10,6 +10,7 @@ use jargonlint::{Str, StrBuf};
 
 const ADDED: &str = "[words]\nallowed = [\"word\"]\n[rules.syntax.files]\ndemo = \"demo\"\n[rules.syntax.parsers.demo]\ntokens = { Code = \"none\", Comment = \"comment\", Name = \"name\" }\nidentifier = \"Name\"\nkeyword = \"Code\"\nkeywords = [\"hidden\"]\nregions = [{ open = '#[^\\n]*', token = \"Comment\" }]\n";
 const BAD_REGEX: &str = "[rules.syntax.parsers.rust]\nword = '('\n";
+const BAD_SNIFF: &str = "[rules.syntax.sniff]\nrs = [['(', \"rust\"]]\n";
 const BAD_TOKEN: &str = "[rules.syntax.parsers.rust]\nidentifier = \"Nope\"\n";
 const COMMENTS: &str =
     "[words]\nallowed = [\"main\"]\n[[comments.strip]]\ninclude = [\"**/*.rs\"]\n";
@@ -826,6 +827,7 @@ fn broken_parser_config_exits_two_and_names_it() -> Result<()> {
     let args = ["--stdin", "--stdin-filename", "a.rs"];
     for (case, config, named) in [
         ("parser-regex", BAD_REGEX, "the rust parser"),
+        ("parser-sniff", BAD_SNIFF, "rules.syntax.sniff"),
         ("parser-token", BAD_TOKEN, "Nope"),
         ("parser-missing", MISSING, "nope"),
         ("parser-default", NO_DEFAULT, "rules.syntax.default"),

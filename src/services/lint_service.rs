@@ -248,7 +248,10 @@ fn run(
         &lexers,
         paths
             .iter()
-            .filter_map(|path| Parsing::language(path, <&str>::default(), &lint.rules.syntax))
+            .map(|path| Parsing::language(path, <&str>::default(), &lint.rules.syntax))
+            .collect::<AppError<Vec<_>>>()?
+            .into_iter()
+            .flatten()
             .collect(),
         &lint.rules.syntax,
     )?;

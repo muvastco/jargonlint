@@ -30,6 +30,7 @@ garde = { version = "0.23.0", default-features = false, features = ["derive"] }
 ignore = "0.4.35"
 phf = { version = "0.14.0", default-features = false }
 regex = { version = "1.13.2", default-features = false, features = ["std", "unicode"] }
+regex-syntax = { version = "0.8.12", default-features = false, features = ["std", "unicode"] }
 serde = { version = "1.0.229", features = ["derive"] }
 toml = "1.2.3"
 toml_edit = { version = "0.25.21", default-features = false, features = ["parse", "display"] }

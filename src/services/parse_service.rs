@@ -17,7 +17,7 @@ impl ParseService {
         rules: &CommentRules,
     ) -> AppError<Vec<Str>> {
         let mut found = Vec::new();
-        if let Some(language) = Parsing::language(path, text, syntax) {
+        if let Some(language) = Parsing::language(path, text, syntax)? {
             Self::code_in(
                 lexers,
                 language,
@@ -67,7 +67,7 @@ impl ParseService {
         rules: &CommentRules,
     ) -> AppError<Vec<Comment>> {
         let mut found = Vec::new();
-        if let Some(language) = Parsing::language(path, text, syntax) {
+        if let Some(language) = Parsing::language(path, text, syntax)? {
             Self::find(
                 lexers,
                 language,
@@ -150,7 +150,7 @@ impl ParseService {
         rules: &SyntaxRules,
     ) -> AppError<Vec<Span>> {
         let mut marks = vec![None; text.len()];
-        if let Some(language) = Parsing::language(path, text, rules) {
+        if let Some(language) = Parsing::language(path, text, rules)? {
             Self::mark(lexers, language, text, rules, &mut marks, rules.depth)?;
         }
         Ok(Parsing::spans(&marks, text))

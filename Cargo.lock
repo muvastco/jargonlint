@@ -567,6 +567,7 @@ dependencies = [
  "proc-macro2",
  "proptest",
  "regex",
+ "regex-syntax",
  "serde",
  "toml",
  "toml_edit",

@@ -3,13 +3,7 @@ use serde::{Deserialize, Deserializer};
 
 use crate::models::Pattern;
 
-pub(crate) struct PatternSchema(Pattern);
-
-impl PatternSchema {
-    pub(crate) fn into_pattern(self) -> Pattern {
-        self.0
-    }
-}
+pub(crate) struct PatternSchema(pub Pattern);
 
 impl<'de> Deserialize<'de> for PatternSchema {
     fn deserialize<De>(deserializer: De) -> Result<Self, De::Error>

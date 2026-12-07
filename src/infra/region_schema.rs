@@ -1,7 +1,7 @@
 use serde::Deserialize;
 
 use crate::infra::pattern_schema::PatternSchema;
-use crate::models::{Region, Str};
+use crate::models::{Pattern, Region, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -49,20 +49,20 @@ impl RegionSchema {
             embed: Str::from(self.embed),
             escape: self.escape.map(Str::from),
             escapes: self.escapes.into_iter().map(Str::from).collect(),
-            follow: self.follow.map(PatternSchema::into_pattern),
+            follow: self.follow.map(Pattern::from),
             groups: self
                 .groups
                 .iter()
                 .map(|name| Self::index(tokens, name))
                 .collect::<Result<Vec<usize>, Str>>()?,
             hole: lookup(self.hole)?,
-            holes: self.holes.map(PatternSchema::into_pattern),
+            holes: self.holes.map(Pattern::from),
             indent: self.indent,
-            inner: self.inner.map(PatternSchema::into_pattern),
+            inner: self.inner.map(Pattern::from),
             interpolate: self.interpolate.map(Str::from),
             line: self.line,
             nest: self.nest,
-            open: self.open.into_pattern(),
+            open: Pattern::from(self.open),
             scope: lookup(self.scope)?,
             token: lookup(self.token)?,
             words: lookup(self.words)?,

@@ -362,13 +362,16 @@ fn code_tokens(
 
 fn coded() -> Result<Vec<(Str, Str, Str)>> {
     let rules = SettingsRepo::rules().or_fail()?;
-    Ok(fixtures()?
-        .into_iter()
-        .filter_map(|(path, text)| {
-            let language = Parsing::language(&FilePath::from(path.as_ref()), "", &rules.syntax)?;
-            Some((path, text, Str::from(language)))
-        })
-        .collect())
+    let mut coded = Vec::new();
+    for (path, text) in fixtures()? {
+        if let Some(language) =
+            Parsing::language(&FilePath::from(path.as_ref()), "", &rules.syntax)?
+        {
+            let language = Str::from(language);
+            coded.push((path, text, language));
+        }
+    }
+    Ok(coded)
 }
 
 fn config() -> Cases {
@@ -1163,7 +1166,7 @@ fn strip_ok(
         verify_that!(second.as_ref(), eq(done.as_ref()))?;
     }
     let space_text = Strip::space(text, &cuts, &lint.rules.comments.space);
-    let language = Parsing::language(&file, text, &lint.rules.syntax).or_fail()?;
+    let language = Parsing::language(&file, text, &lint.rules.syntax)?.or_fail()?;
     let (mut before, mut space_tokens, mut after) = (Vec::new(), Vec::new(), Vec::new());
     let depth = lint.rules.syntax.depth;
     code_tokens(lexers, language, text, &lint.rules, depth, &mut before)?;

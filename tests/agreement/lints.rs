@@ -26,6 +26,8 @@ pub fn kind(name: &str) -> Option<Option<SpanKind>> {
 
 pub fn language<'lint>(lint: &'lint Lint, path: &str, text: &str) -> Option<&'lint str> {
     Parsing::language(&FilePath::from(path), text, &lint.rules.syntax)
+        .ok()
+        .flatten()
 }
 
 pub fn lint() -> Option<Lint> {

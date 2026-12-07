@@ -1,6 +1,7 @@
 use crate::domain::Scan;
 use crate::models::{
-    Comment, CommentRules, Embed, FilePath, Lexeme, Lexer, Span, SpanKind, Str, StrBuf, SyntaxRules,
+    AppError, Comment, CommentRules, Embed, FilePath, Lexeme, Lexer, Span, SpanKind, Str, StrBuf,
+    SyntaxRules,
 };
 
 #[derive(Debug)]
@@ -108,7 +109,7 @@ impl Parsing {
         path: &FilePath,
         text: &str,
         rules: &'path SyntaxRules,
-    ) -> Option<&'path str> {
+    ) -> AppError<Option<&'path str>> {
         let tools = text
             .lines()
             .next()
@@ -116,29 +117,28 @@ impl Parsing {
             .into_iter()
             .flat_map(str::split_whitespace)
             .filter_map(FilePath::base);
-        path.name()
+        for key in path
+            .name()
             .into_iter()
             .chain(path.ends())
             .chain(tools)
             .chain([rules.default.as_ref()])
-            .find_map(|key| {
-                let key = Str::lowercase(key);
-                rules
-                    .sniff
-                    .get(key.as_ref())
-                    .and_then(|tests| {
-                        tests.iter().find(|sniff| {
-                            sniff.find.find_at(text, usize::MIN).is_some()
-                                && sniff
-                                    .unless
-                                    .as_ref()
-                                    .is_none_or(|unless| unless.find_at(text, usize::MIN).is_none())
-                        })
-                    })
-                    .map(|sniff| &sniff.parser)
-                    .or_else(|| rules.files.get(key.as_ref()))
-            })
-            .map(AsRef::as_ref)
+        {
+            let key = Str::lowercase(key);
+            for sniff in rules.sniff.get(key.as_ref()).into_iter().flatten() {
+                let unless = match &sniff.unless {
+                    Some(unless) => unless.finds(text)?,
+                    None => false,
+                };
+                if sniff.find.finds(text)? && !unless {
+                    return Ok(Some(sniff.parser.as_ref()));
+                }
+            }
+            if let Some(parser) = rules.files.get(key.as_ref()) {
+                return Ok(Some(parser.as_ref()));
+            }
+        }
+        Ok(None)
     }
 
     pub fn lex<'run>(lexer: &'run Lexer, text: &'run str, rules: &'run SyntaxRules) -> Vec<Lexeme> {

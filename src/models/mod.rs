@@ -20,5 +20,5 @@ pub use structs::{
 
 pub use crate::infra::{
     CommentForm, CommentKind, CommentPlace, Dictionary, FileHits, FilePath, Num, Pattern, Problem,
-    RunError, Set, Str, StrBuf, Tally, Traversal, UseKind,
+    RunError, Set, SniffPattern, Str, StrBuf, Tally, Traversal, UseKind,
 };
