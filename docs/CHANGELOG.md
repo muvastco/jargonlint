@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.11](https://github.com/muvastco/jargonlint/compare/v0.3.10...v0.3.11) - 2026-12-07
+
+### Added
+
+- *(names)* name rules, comment strip and faster runs ([#31](https://github.com/muvastco/jargonlint/pull/31))
+
 ## [0.3.10](https://github.com/muvastco/jargonlint/compare/v0.3.9...v0.3.10) - 2026-12-06
 
 ### Added
