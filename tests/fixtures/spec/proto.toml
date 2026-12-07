@@ -1,6 +1,28 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.fbs"
+words = """
+1 zork comment
+1 comment comment
+2 namespace name
+2 Zork name
+3 table name
+3 Zork name
+3 Item name
+3 zork name
+3 name name
+3 string name
+4 root name
+4 type name
+4 Zork name
+4 Item name
+5 attribute name
+5 zork quoted
+5 attr quoted
+"""
+
+[[fixture]]
 path = "a.proto"
 words = """
 1 syntax none

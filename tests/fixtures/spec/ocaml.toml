@@ -1,6 +1,127 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.aug"
+words = """
+1 zork comment
+1 comment comment
+2 module none
+2 Zork name
+3 let none
+3 zork name
+3 eol name
+3 Util name
+3 eol name
+4 let none
+4 zork name
+4 text name
+4 zork quoted
+4 string quoted
+"""
+
+[[fixture]]
+path = "a.ec"
+words = """
+1 zork comment
+1 comment comment
+2 require name
+2 import name
+2 All name
+2 Core name
+3 op name
+3 zork name
+3 value name
+3 int name
+4 lemma name
+4 zork name
+4 lemma name
+4 zork name
+4 value name
+4 by name
+4 done none
+"""
+
+[[fixture]]
+path = "a.i3"
+words = """
+1 zork comment
+1 comment comment
+2 MODULE name
+2 Zork name
+2 EXPORTS name
+2 Main name
+3 IMPORT name
+3 IO name
+4 BEGIN name
+5 IO name
+5 Put name
+5 zork quoted
+5 string quoted
+6 END name
+6 Zork name
+"""
+
+[[fixture]]
+path = "a.ig"
+words = """
+1 zork comment
+1 comment comment
+2 MODULE name
+2 Zork name
+2 EXPORTS name
+2 Main name
+3 IMPORT name
+3 IO name
+4 BEGIN name
+5 IO name
+5 Put name
+5 zork quoted
+5 string quoted
+6 END name
+6 Zork name
+"""
+
+[[fixture]]
+path = "a.m3"
+words = """
+1 zork comment
+1 comment comment
+2 MODULE name
+2 Zork name
+2 EXPORTS name
+2 Main name
+3 IMPORT name
+3 IO name
+4 BEGIN name
+5 IO name
+5 Put name
+5 zork quoted
+5 string quoted
+6 END name
+6 Zork name
+"""
+
+[[fixture]]
+path = "a.mg"
+words = """
+1 zork comment
+1 comment comment
+2 MODULE name
+2 Zork name
+2 EXPORTS name
+2 Main name
+3 IMPORT name
+3 IO name
+4 BEGIN name
+5 IO name
+5 Put name
+5 zork quoted
+5 string quoted
+6 END name
+6 Zork name
+"""
+
+[[fixture]]
 path = "a.ml"
 words = """
 1 zork comment
@@ -31,4 +152,72 @@ words = """
 5 other name
 5 zork name
 5 value name
+"""
+
+[[fixture]]
+path = "a.ob2"
+words = """
+1 zork comment
+1 comment comment
+2 MODULE name
+2 Zork name
+3 IMPORT name
+3 Out name
+4 BEGIN name
+4 Out name
+4 String name
+4 zork quoted
+4 string quoted
+4 END name
+4 Zork name
+"""
+
+[[fixture]]
+path = "a.root"
+words = """
+1 zork comment
+1 comment comment
+2 session name
+2 Zork name
+2 HOL name
+3 description name
+3 zork quoted
+3 string quoted
+4 theories name
+4 Zork name
+4 Theory name
+"""
+
+[[fixture]]
+path = "a.ur"
+words = """
+1 zork comment
+1 comment comment
+2 val none
+2 zork name
+2 text name
+2 zork quoted
+2 string quoted
+3 fun none
+3 zork name
+3 return name
+3 zork name
+3 text name
+"""
+
+[[fixture]]
+path = "a.urs"
+words = """
+1 zork comment
+1 comment comment
+2 val none
+2 zork name
+2 text name
+2 zork quoted
+2 string quoted
+3 fun none
+3 zork name
+3 return name
+3 zork name
+3 text name
 """

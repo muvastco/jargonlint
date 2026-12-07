@@ -1,0 +1,4 @@
+(* zork comment *)
+session Zork = HOL +
+  description "zork string"
+  theories Zork_Theory

@@ -20,3 +20,23 @@ words = """
 4 zork quoted
 4 text quoted
 """
+
+[[fixture]]
+path = "a.ttl"
+words = """
+1 zork comment
+1 comment comment
+2 prefix quoted
+2 ex name
+2 http quoted
+2 example quoted
+2 org quoted
+2 demo quoted
+3 ex name
+3 zork name
+3 ex name
+3 label name
+3 zork quoted
+3 string quoted
+3 en quoted
+"""

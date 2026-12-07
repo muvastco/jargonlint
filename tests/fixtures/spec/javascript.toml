@@ -1,6 +1,108 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.asddls"
+words = """
+1 Abap name
+1 Catalog name
+1 sql name
+1 View name
+1 Name name
+1 ZVIEW quoted
+2 zork comment
+2 comment comment
+3 define name
+3 view name
+3 Z name
+3 Zork name
+3 as none
+3 select name
+3 from none
+3 zork name
+3 table name
+4 key name
+4 zork name
+4 id name
+5 zork quoted
+5 string quoted
+5 as none
+5 zork name
+5 label name
+7 zork comment
+7 block comment
+"""
+
+[[fixture]]
+path = "a.clue"
+words = """
+1 zork comment
+1 comment comment
+2 local name
+2 zork name
+2 zork quoted
+2 string quoted
+3 zork comment
+3 block comment
+4 fn name
+4 zork name
+4 fn name
+4 x name
+4 return none
+4 x name
+"""
+
+[[fixture]]
+path = "a.dwl"
+words = """
+1 dw name
+2 output name
+2 application name
+2 json name
+3 zork comment
+3 comment comment
+5 zork name
+5 zork quoted
+5 string quoted
+6 zork comment
+6 block comment
+"""
+
+[[fixture]]
+path = "a.ecl"
+words = """
+1 zork comment
+1 comment comment
+2 Zork name
+2 Rec name
+2 RECORD name
+3 STRING name
+3 zork name
+3 name name
+4 END name
+5 zorks name
+5 DATASET name
+5 zork quoted
+5 string quoted
+5 Zork name
+5 Rec name
+6 zork comment
+6 block comment
+"""
+
+[[fixture]]
+path = "a.eclxml"
+words = """
+1 zork comment
+1 comment comment
+2 zorks name
+2 DATASET name
+2 zork quoted
+2 string quoted
+2 Zork name
+2 Rec name
+"""
+
+[[fixture]]
 path = "a.es"
 words = """
 1 zork comment
@@ -12,6 +114,45 @@ words = """
 2 return none
 2 zork quoted
 2 text quoted
+"""
+
+[[fixture]]
+path = "a.firestore.rules"
+words = """
+1 rules name
+1 version name
+2 zork comment
+2 comment comment
+3 service name
+3 cloud name
+3 firestore name
+4 match name
+4 databases name
+4 database name
+4 documents name
+5 allow name
+5 read name
+5 if none
+5 resource name
+5 data name
+5 zork name
+5 owner name
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
+path = "a.grace"
+words = """
+1 zork comment
+1 comment comment
+2 method name
+2 zork name
+2 name name
+3 print name
+3 zork quoted
+3 string quoted
+3 name quoted
 """
 
 [[fixture]]
@@ -33,6 +174,33 @@ words = """
 1 comment comment
 2 print name
 2 zork quoted
+"""
+
+[[fixture]]
+path = "a.j"
+words = """
+1 import none
+1 Foundation name
+1 CP name
+1 Object name
+1 j name
+2 zork comment
+2 comment comment
+3 implementation name
+3 Zork name
+3 CP name
+3 Object name
+5 CP name
+5 String name
+5 zork name
+5 Name name
+7 void none
+7 greet name
+7 console name
+7 log name
+7 zork quoted
+7 string quoted
+8 end name
 """
 
 [[fixture]]
@@ -69,6 +237,39 @@ words = """
 """
 
 [[fixture]]
+path = "a.mint"
+words = """
+1 zork comment
+1 block comment
+2 component name
+2 Zork name
+3 zork comment
+3 comment comment
+4 fun name
+4 greet name
+4 String name
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
+path = "a.pogo"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 name name
+2 zork quoted
+2 string quoted
+2 name quoted
+3 zork comment
+3 block comment
+4 print name
+4 zork name
+4 world quoted
+"""
+
+[[fixture]]
 path = "a.qbs"
 words = """
 1 zork comment
@@ -83,4 +284,111 @@ words = """
 1 comment comment
 2 var none
 2 x name
+"""
+
+[[fixture]]
+path = "a.rascript"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 addr name
+2 x none
+3 function none
+3 zork name
+3 check name
+3 byte name
+3 zork name
+3 addr name
+4 achievement name
+4 title name
+4 zork quoted
+4 string quoted
+4 description name
+4 zork quoted
+4 points name
+4 trigger name
+4 zork name
+4 check name
+"""
+
+[[fixture]]
+path = "a.sj"
+words = """
+1 import none
+1 Foundation name
+1 CP name
+1 Object name
+1 j name
+2 zork comment
+2 comment comment
+3 implementation name
+3 Zork name
+3 CP name
+3 Object name
+5 CP name
+5 String name
+5 zork name
+5 Name name
+7 void none
+7 greet name
+7 console name
+7 log name
+7 zork quoted
+7 string quoted
+8 end name
+"""
+
+[[fixture]]
+path = "a.slint"
+words = """
+1 zork comment
+1 comment comment
+2 export none
+2 component name
+2 Zork name
+2 inherits name
+2 Window name
+3 Text name
+3 text name
+3 zork quoted
+3 string quoted
+4 zork comment
+4 block comment
+"""
+
+[[fixture]]
+path = "a.toit"
+words = """
+1 zork comment
+1 comment comment
+2 import none
+2 gpio name
+3 zork comment
+3 block comment
+4 zork name
+4 main name
+5 print name
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
+path = "a.wlk"
+words = """
+1 zork comment
+1 comment comment
+2 object name
+2 zork name
+3 var none
+3 zork name
+3 name name
+3 zork quoted
+3 string quoted
+4 zork comment
+4 block comment
+5 method name
+5 greet name
+5 zork name
+5 name name
 """

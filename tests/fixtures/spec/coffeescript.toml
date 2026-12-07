@@ -1,6 +1,21 @@
 oracle = "jargonlint"
 
 [[fixture]]
+path = "a._ls"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 x name
+2 zork quoted
+2 x name
+3 zork name
+3 list name
+3 one name
+3 two name
+"""
+
+[[fixture]]
 path = "a.cake"
 words = """
 1 zork comment
@@ -75,4 +90,51 @@ words = """
 1 zork comment
 1 comment comment
 2 x name
+"""
+
+[[fixture]]
+path = "a.imba"
+words = """
+1 zork comment
+1 comment comment
+2 def name
+2 zork name
+2 greet name
+2 name name
+3 zork quoted
+3 string quoted
+3 name quoted
+4 let none
+4 zork name
+4 count name
+"""
+
+[[fixture]]
+path = "a.ls"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 x name
+2 zork quoted
+2 x name
+3 zork name
+3 list name
+3 one name
+3 two name
+"""
+
+[[fixture]]
+path = "slakefile"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 x name
+2 zork quoted
+2 x name
+3 zork name
+3 list name
+3 one name
+3 two name
 """

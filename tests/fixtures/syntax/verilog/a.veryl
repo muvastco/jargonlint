@@ -1,0 +1,7 @@
+// zork comment
+module Zork (
+    i_clk: input clock,
+) {
+    /* zork block */
+    var zork_reg: logic;
+}

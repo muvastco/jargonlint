@@ -10,6 +10,25 @@ words = """
 """
 
 [[fixture]]
+path = "a.carbon"
+words = """
+1 zork comment
+1 comment comment
+2 package name
+2 Zork name
+3 fn name
+3 Main name
+3 i name
+4 var name
+4 zork name
+4 text name
+4 String name
+4 zork quoted
+4 string quoted
+5 return none
+"""
+
+[[fixture]]
 path = "a.cc"
 words = """
 1 zork comment
@@ -125,12 +144,63 @@ words = """
 """
 
 [[fixture]]
+path = "a.sip"
+words = """
+1 zork comment
+1 comment comment
+2 Module name
+2 name name
+2 zork name
+3 class none
+3 Zork name
+4 Type name
+4 Header name
+4 Code name
+5 include none
+5 header quoted
+5 h quoted
+6 End name
+7 public none
+8 Zork name
+8 const none
+8 char name
+8 zork name
+8 Name name
+8 zork quoted
+8 string quoted
+"""
+
+[[fixture]]
 path = "a.swig"
 words = """
 1 zork comment
 1 comment comment
 2 module name
 2 zork name
+"""
+
+[[fixture]]
+path = "a.ws"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 C name
+2 Zork name
+2 extends name
+2 C name
+2 Object name
+3 var name
+3 zork name
+3 Name name
+3 string name
+4 default none
+4 zork name
+4 Name name
+4 zork quoted
+4 string quoted
+6 zork comment
+6 block comment
 """
 
 [[fixture]]

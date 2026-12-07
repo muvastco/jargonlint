@@ -1,0 +1,5 @@
+// zork comment
+namespace Zork;
+table ZorkItem { zork_name: string; }
+root_type ZorkItem;
+attribute "zork_attr";

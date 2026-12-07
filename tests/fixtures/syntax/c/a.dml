@@ -1,0 +1,5 @@
+dml 1.4;
+// zork comment
+device zork;
+param desc = "zork string";
+/* zork block */

@@ -1,0 +1,5 @@
+Bootstrap: docker
+From: ubuntu:24.04
+# zork comment
+%post
+    echo "zork string"

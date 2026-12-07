@@ -17,3 +17,29 @@ words = """
 6 id name
 6 margin name
 """
+
+[[fixture]]
+path = "a.pcss"
+words = """
+1 zork comment
+1 block comment
+2 zork name
+2 color name
+2 red name
+2 content name
+2 zork quoted
+2 string quoted
+"""
+
+[[fixture]]
+path = "a.postcss"
+words = """
+1 zork comment
+1 block comment
+2 zork name
+2 color name
+2 red name
+2 content name
+2 zork quoted
+2 string quoted
+"""

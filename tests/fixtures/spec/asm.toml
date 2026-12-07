@@ -29,6 +29,19 @@ words = """
 """
 
 [[fixture]]
+path = "a.cw"
+words = """
+1 name comment
+1 zork comment
+2 zork comment
+2 comment comment
+3 zork name
+3 mov name
+4 end name
+4 zork name
+"""
+
+[[fixture]]
 path = "a.i"
 words = """
 1 zork comment
@@ -39,4 +52,74 @@ words = """
 3 db name
 3 zork quoted
 3 text quoted
+"""
+
+[[fixture]]
+path = "a.j"
+words = """
+1 class name
+1 public name
+1 Zork name
+2 super name
+2 java name
+2 lang name
+2 Object name
+3 zork comment
+3 comment comment
+4 method name
+4 public name
+4 static name
+4 main name
+4 Ljava name
+4 lang name
+4 String name
+4 V comment
+5 ldc name
+5 zork quoted
+5 string quoted
+6 return name
+7 end name
+7 method name
+"""
+
+[[fixture]]
+path = "a.pasm"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+3 print name
+3 zork quoted
+3 string quoted
+4 end name
+"""
+
+[[fixture]]
+path = "a.pep"
+words = """
+1 zork comment
+1 comment comment
+2 STRO name
+2 zork name
+2 d name
+3 STOP name
+4 zork name
+4 ASCII name
+4 zork quoted
+4 string quoted
+5 END name
+"""
+
+[[fixture]]
+path = "a.pir"
+words = """
+1 zork comment
+1 comment comment
+2 sub name
+2 zork name
+2 main name
+3 say name
+3 zork quoted
+3 string quoted
+4 end name
 """

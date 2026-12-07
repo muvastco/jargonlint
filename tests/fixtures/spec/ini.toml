@@ -22,6 +22,40 @@ words = """
 """
 
 [[fixture]]
+path = "a.gdnlib"
+words = """
+1 zork comment
+1 comment comment
+2 gd name
+2 resource name
+2 type name
+2 Resource name
+2 format name
+4 resource name
+5 zork name
+5 name name
+5 zork name
+5 string name
+"""
+
+[[fixture]]
+path = "a.gdns"
+words = """
+1 zork comment
+1 comment comment
+2 gd name
+2 resource name
+2 type name
+2 Resource name
+2 format name
+4 resource name
+5 zork name
+5 name name
+5 zork name
+5 string name
+"""
+
+[[fixture]]
 path = "a.hosts"
 words = """
 1 zork comment
@@ -58,4 +92,55 @@ words = """
 3 title name
 3 zork name
 3 text name
+"""
+
+[[fixture]]
+path = "a.tres"
+words = """
+1 zork comment
+1 comment comment
+2 gd name
+2 resource name
+2 type name
+2 Resource name
+2 format name
+4 resource name
+5 zork name
+5 name name
+5 zork name
+5 string name
+"""
+
+[[fixture]]
+path = "a.tscn"
+words = """
+1 zork comment
+1 comment comment
+2 gd name
+2 resource name
+2 type name
+2 Resource name
+2 format name
+4 resource name
+5 zork name
+5 name name
+5 zork name
+5 string name
+"""
+
+[[fixture]]
+path = "project.godot"
+words = """
+1 zork comment
+1 comment comment
+2 gd name
+2 resource name
+2 type name
+2 Resource name
+2 format name
+4 resource name
+5 zork name
+5 name name
+5 zork name
+5 string name
 """

@@ -1,6 +1,47 @@
 oracle = "jargonlint"
 
 [[fixture]]
+path = "a.bs"
+words = """
+1 pre none
+1 class none
+1 metadata none
+2 Title none
+2 Zork none
+2 Spec none
+3 Shortname none
+3 demo none
+4 pre none
+6 Introduction text
+6 intro text
+9 The text
+9 zork text
+9 module text
+9 does text
+9 zork text
+9 things text
+9 with text
+9 zork none
+9 name none
+"""
+
+[[fixture]]
+path = "a.litcoffee"
+words = """
+1 Zork text
+3 The text
+3 zork text
+3 literate text
+3 file text
+3 with text
+3 zork none
+3 name none
+5 demo none
+5 x none
+5 x none
+"""
+
+[[fixture]]
 path = "a.mdx"
 words = """
 2 title none
@@ -67,6 +108,20 @@ words = """
 3 inside text
 5 zork comment
 5 comment comment
+"""
+
+[[fixture]]
+path = "a.svx"
+words = """
+2 title none
+2 demo none
+5 Zork text
+7 The text
+7 zork text
+7 page text
+7 with text
+7 zork none
+7 code none
 """
 
 [[fixture]]

@@ -1,0 +1,5 @@
+// zork comment
+zork_name = "zork string"
+/// zork doc
+zork_count: Int = 3
+/* zork block */

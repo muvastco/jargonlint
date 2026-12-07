@@ -31,6 +31,78 @@ words = """
 """
 
 [[fixture]]
+path = "a.kak"
+words = """
+1 zork comment
+1 comment comment
+2 hook name
+2 global name
+2 Win name
+2 Create name
+2 echo name
+2 zork quoted
+2 string quoted
+3 define name
+3 command name
+3 zork name
+3 echo name
+3 zork quoted
+"""
+
+[[fixture]]
+path = "a.rsc"
+words = """
+1 zork comment
+1 comment comment
+2 ip name
+2 address name
+2 add name
+2 address name
+2 interface name
+2 ether name
+2 comment name
+2 zork quoted
+2 string quoted
+3 local none
+3 zork name
+3 Name name
+3 zork quoted
+4 put name
+4 zork name
+4 Name name
+"""
+
+[[fixture]]
+path = "a.sh-session"
+words = """
+1 echo name
+1 zork quoted
+1 string quoted
+1 zork comment
+1 comment comment
+2 some name
+2 output name
+3 zork name
+3 tool name
+3 help name
+"""
+
+[[fixture]]
+path = "a.singularity"
+words = """
+1 Bootstrap name
+1 docker name
+2 From name
+2 ubuntu name
+3 zork comment
+3 comment comment
+4 post name
+5 echo name
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
 path = "hook"
 words = """
 1 usr comment
@@ -48,4 +120,23 @@ words = """
 4 local none
 4 zork name
 4 local name
+"""
+
+[[fixture]]
+path = "kakrc"
+words = """
+1 zork comment
+1 comment comment
+2 hook name
+2 global name
+2 Win name
+2 Create name
+2 echo name
+2 zork quoted
+2 string quoted
+3 define name
+3 command name
+3 zork name
+3 echo name
+3 zork quoted
 """

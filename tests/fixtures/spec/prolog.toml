@@ -1,6 +1,96 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.dzn"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 size name
+3 zork name
+3 names name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.ecl"
+words = """
+1 module name
+1 zork name
+2 zork comment
+2 comment comment
+3 zork name
+3 X name
+3 X name
+3 zork quoted
+3 string quoted
+4 zork comment
+4 block comment
+"""
+
+[[fixture]]
+path = "a.lgt"
+words = """
+1 object name
+1 zork name
+2 zork comment
+2 comment comment
+3 public name
+3 zork name
+3 name name
+4 zork name
+4 name name
+4 zork name
+4 string name
+5 zork comment
+5 block comment
+6 end name
+6 object name
+"""
+
+[[fixture]]
+path = "a.logtalk"
+words = """
+1 object name
+1 zork name
+2 zork comment
+2 comment comment
+3 public name
+3 zork name
+3 name name
+4 zork name
+4 name name
+4 zork name
+4 string name
+5 zork comment
+5 block comment
+6 end name
+6 object name
+"""
+
+[[fixture]]
+path = "a.lp"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 a name
+2 zork name
+2 b name
+3 zork name
+3 X name
+3 not name
+3 zork name
+3 ok name
+3 X name
+4 zork name
+4 label name
+4 zork quoted
+4 string quoted
+"""
+
+[[fixture]]
 path = "a.m"
 words = """
 1 zork comment
@@ -17,6 +107,27 @@ words = """
 4 zork quoted
 4 string quoted
 4 IO name
+"""
+
+[[fixture]]
+path = "a.mzn"
+words = """
+1 zork comment
+1 comment comment
+2 int name
+2 zork name
+2 size name
+3 var name
+3 zork name
+3 size name
+3 zork name
+4 constraint name
+4 zork name
+5 zork comment
+5 block comment
+6 output name
+6 zork quoted
+6 string quoted
 """
 
 [[fixture]]

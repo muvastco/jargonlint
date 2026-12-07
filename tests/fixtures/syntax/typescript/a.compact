@@ -1,0 +1,8 @@
+// zork comment
+pragma language_version >= 0.16;
+import CompactStandardLibrary;
+export ledger zork_count: Counter;
+/* zork block */
+export circuit zork_bump(): [] {
+  zork_count.increment(1);
+}

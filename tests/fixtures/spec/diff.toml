@@ -1,6 +1,25 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.darcspatch"
+words = """
+1 zork name
+1 patch name
+1 name name
+2 someone name
+2 example name
+2 com name
+3 hunk name
+3 zork name
+3 c name
+4 old none
+4 line none
+5 new quoted
+5 zork quoted
+5 line quoted
+"""
+
+[[fixture]]
 path = "a.diff"
 words = """
 1 a none
@@ -15,4 +34,23 @@ words = """
 5 zork quoted
 5 text quoted
 6 context name
+"""
+
+[[fixture]]
+path = "a.dpatch"
+words = """
+1 zork name
+1 patch name
+1 name name
+2 someone name
+2 example name
+2 com name
+3 hunk name
+3 zork name
+3 c name
+4 old none
+4 line none
+5 new quoted
+5 zork quoted
+5 line quoted
 """

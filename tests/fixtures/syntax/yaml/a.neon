@@ -1,0 +1,4 @@
+# zork comment
+zork:
+  name: zork string
+  items: [zork, other]

@@ -24,6 +24,21 @@ words = """
 """
 
 [[fixture]]
+path = "a.dsc"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 task name
+3 type name
+3 task quoted
+4 script name
+5 narrate quoted
+5 zork quoted
+5 string quoted
+"""
+
+[[fixture]]
 path = "a.ksy"
 words = """
 1 zork comment
@@ -39,6 +54,20 @@ words = """
 1 zork comment
 1 comment comment
 2 Label name
+"""
+
+[[fixture]]
+path = "a.neon"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+3 name name
+3 zork quoted
+3 string quoted
+4 items name
+4 zork quoted
+4 other quoted
 """
 
 [[fixture]]

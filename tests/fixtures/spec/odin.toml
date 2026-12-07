@@ -1,6 +1,20 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.jai"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 main name
+3 print name
+3 zork quoted
+3 string quoted
+5 zork comment
+5 block comment
+"""
+
+[[fixture]]
 path = "a.odin"
 words = """
 1 package none

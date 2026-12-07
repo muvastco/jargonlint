@@ -1,0 +1,7 @@
+/* zork block */
+#include <stdio.h>
+EXEC SQL INCLUDE sqlca;
+int main(void) {
+    // zork comment
+    printf("zork string");
+}

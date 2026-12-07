@@ -35,3 +35,36 @@ words = """
 2 def name
 2 zork name
 """
+
+[[fixture]]
+path = "a.hy"
+words = """
+1 zork comment
+1 comment comment
+2 defn name
+2 zork name
+2 x name
+2 print name
+2 zork quoted
+2 string quoted
+2 x name
+"""
+
+[[fixture]]
+path = "a.pact"
+words = """
+1 zork comment
+1 comment comment
+2 module name
+2 zork name
+2 GOV name
+3 defun name
+3 zork name
+3 hello name
+3 name name
+3 string name
+3 format name
+3 zork quoted
+3 string quoted
+3 name name
+"""

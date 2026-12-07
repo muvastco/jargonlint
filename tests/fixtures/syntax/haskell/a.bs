@@ -1,0 +1,6 @@
+-- zork comment
+package Zork where
+zorkValue :: Integer
+zorkValue = 3
+{- zork block -}
+zorkText = "zork string"

@@ -48,6 +48,72 @@ words = """
 """
 
 [[fixture]]
+path = "a.lvclass"
+words = """
+1 xml none
+1 version name
+2 zork comment
+2 comment comment
+3 Project name
+3 Type name
+3 Project quoted
+3 LV name
+3 Version name
+4 Property name
+4 Name name
+4 zork quoted
+4 name quoted
+4 zork text
+4 text text
+4 Property name
+5 Project name
+"""
+
+[[fixture]]
+path = "a.lvlib"
+words = """
+1 xml none
+1 version name
+2 zork comment
+2 comment comment
+3 Project name
+3 Type name
+3 Project quoted
+3 LV name
+3 Version name
+4 Property name
+4 Name name
+4 zork quoted
+4 name quoted
+4 zork text
+4 text text
+4 Property name
+5 Project name
+"""
+
+[[fixture]]
+path = "a.lvproj"
+words = """
+1 xml none
+1 version name
+2 zork comment
+2 comment comment
+3 Project name
+3 Type name
+3 Project quoted
+3 LV name
+3 Version name
+4 Property name
+4 Name name
+4 zork quoted
+4 name quoted
+4 zork text
+4 text text
+4 Property name
+5 Project name
+"""
+
+[[fixture]]
 path = "a.mod"
 words = """
 1 xml none
@@ -67,6 +133,87 @@ words = """
 2 zork text
 2 text text
 2 zork name
+"""
+
+[[fixture]]
+path = "a.mpl"
+words = """
+1 xml none
+1 version name
+1 encoding name
+1 UTF quoted
+2 zork comment
+2 comment comment
+3 model name
+3 ref name
+3 r quoted
+3 zork quoted
+4 node name
+4 concept name
+4 zork quoted
+4 id name
+4 property name
+4 role name
+4 name quoted
+4 value name
+4 zork quoted
+4 string quoted
+4 node name
+5 model name
+"""
+
+[[fixture]]
+path = "a.mps"
+words = """
+1 xml none
+1 version name
+1 encoding name
+1 UTF quoted
+2 zork comment
+2 comment comment
+3 model name
+3 ref name
+3 r quoted
+3 zork quoted
+4 node name
+4 concept name
+4 zork quoted
+4 id name
+4 property name
+4 role name
+4 name quoted
+4 value name
+4 zork quoted
+4 string quoted
+4 node name
+5 model name
+"""
+
+[[fixture]]
+path = "a.msd"
+words = """
+1 xml none
+1 version name
+1 encoding name
+1 UTF quoted
+2 zork comment
+2 comment comment
+3 model name
+3 ref name
+3 r quoted
+3 zork quoted
+4 node name
+4 concept name
+4 zork quoted
+4 id name
+4 property name
+4 role name
+4 name quoted
+4 value name
+4 zork quoted
+4 string quoted
+4 node name
+5 model name
 """
 
 [[fixture]]

@@ -1,12 +1,122 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.bend"
+words = """
+1 zork comment
+1 comment comment
+2 def none
+2 zork name
+2 x name
+3 return none
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.boo"
+words = """
+1 zork comment
+1 comment comment
+2 class none
+2 Zork name
+3 def none
+3 greet name
+4 print none
+4 zork quoted
+4 string quoted
+"""
+
+[[fixture]]
+path = "a.edgeql"
+words = """
+1 zork comment
+1 comment comment
+2 module name
+2 zork name
+3 type name
+3 Zork name
+3 User name
+3 required name
+3 name name
+3 str name
+3 default name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.esdl"
+words = """
+1 zork comment
+1 comment comment
+2 module name
+2 zork name
+3 type name
+3 Zork name
+3 User name
+3 required name
+3 name name
+3 str name
+3 default name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
 path = "a.gd"
 words = """
 1 zork comment
 1 comment comment
 2 extends name
 2 Node name
+"""
+
+[[fixture]]
+path = "a.golo"
+words = """
+1 zork comment
+1 comment comment
+2 module name
+2 zork name
+2 Demo name
+3 function name
+3 main name
+3 args name
+4 println name
+4 zork quoted
+4 string quoted
+"""
+
+[[fixture]]
+path = "a.jac"
+words = """
+1 zork comment
+1 comment comment
+2 walker name
+2 zork name
+3 can name
+3 greet name
+3 with none
+3 entry name
+3 print name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.maple"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 proc name
+2 x name
+3 print name
+3 zork quoted
+3 string quoted
+4 end name
+4 proc name
 """
 
 [[fixture]]
@@ -20,6 +130,36 @@ words = """
 3 return none
 3 zork quoted
 3 text quoted
+"""
+
+[[fixture]]
+path = "a.mpl"
+words = """
+1 zork comment
+1 comment comment
+2 zork name
+2 proc name
+2 x name
+3 print name
+3 zork quoted
+3 string quoted
+4 end name
+4 proc name
+"""
+
+[[fixture]]
+path = "a.pan"
+words = """
+1 zork comment
+1 comment comment
+2 object name
+2 template name
+2 zork name
+3 system quoted
+3 zork quoted
+3 name quoted
+3 zork quoted
+3 string quoted
 """
 
 [[fixture]]
@@ -81,6 +221,27 @@ words = """
 """
 
 [[fixture]]
+path = "a.scenic"
+words = """
+1 zork comment
+1 comment comment
+2 model name
+2 scenic name
+2 simulators name
+2 newtonian name
+2 model name
+3 ego name
+3 new name
+3 Object name
+3 with none
+3 name name
+3 zork quoted
+3 string quoted
+4 zork name
+4 ego name
+"""
+
+[[fixture]]
 path = "a.spec"
 words = """
 1 zork comment
@@ -90,6 +251,20 @@ words = """
 2 zork quoted
 2 py quoted
 2 pathex name
+"""
+
+[[fixture]]
+path = "a.talon"
+words = """
+1 app name
+1 zork name
+3 zork comment
+3 comment comment
+4 zork name
+4 hello name
+4 insert name
+4 zork quoted
+4 string quoted
 """
 
 [[fixture]]

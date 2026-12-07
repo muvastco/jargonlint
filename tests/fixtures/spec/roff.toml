@@ -41,6 +41,20 @@ words = """
 """
 
 [[fixture]]
+path = "a.chem"
+words = """
+1 zork comment
+1 roff comment
+1 comment comment
+2 PS none
+3 box text
+3 zork text
+3 string text
+4 arrow text
+5 PE none
+"""
+
+[[fixture]]
 path = "a.l"
 words = """
 1 zork comment
@@ -75,6 +89,20 @@ words = """
 2 ZORK none
 3 zork text
 3 text text
+"""
+
+[[fixture]]
+path = "a.pic"
+words = """
+1 zork comment
+1 roff comment
+1 comment comment
+2 PS none
+3 box text
+3 zork text
+3 string text
+4 arrow text
+5 PE none
 """
 
 [[fixture]]

@@ -1,0 +1,5 @@
+' zork comment
+import "pkg:/source/zork.bs"
+sub main()
+    print "zork string"
+end sub

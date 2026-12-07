@@ -1,0 +1,8 @@
+# zork comment
+schema zork {
+    document zork {
+        field zork_title type string {
+            indexing: summary | index
+        }
+    }
+}

@@ -1,6 +1,35 @@
 oracle = "jargonlint"
 
 [[fixture]]
+path = "a.sip"
+words = """
+1 set name
+1 global name
+1 assignment name
+1 name name
+1 IP name
+1 TOOL name
+1 NAME name
+1 zork quoted
+1 string quoted
+2 zork comment
+2 comment comment
+3 set name
+3 global name
+3 assignment name
+3 name name
+3 ZORK name
+3 FILE name
+3 file none
+3 join none
+3 quartus name
+3 qip name
+3 path name
+3 zork quoted
+3 v quoted
+"""
+
+[[fixture]]
 path = "a.tcl"
 words = """
 1 usr none

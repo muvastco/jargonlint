@@ -1,6 +1,53 @@
 oracle = "arborium"
 
 [[fixture]]
+path = "a.gtkrc"
+words = """
+1 zork comment
+1 comment comment
+2 style name
+2 zork quoted
+2 style quoted
+3 font name
+3 name name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.gtkrc-2.0"
+words = """
+1 zork comment
+1 comment comment
+2 style name
+2 zork quoted
+2 style quoted
+3 font name
+3 name name
+3 zork quoted
+3 string quoted
+"""
+
+[[fixture]]
+path = "a.sd"
+words = """
+1 zork comment
+1 comment comment
+2 schema name
+2 zork name
+3 document name
+3 zork name
+4 field name
+4 zork name
+4 title name
+4 type name
+4 string name
+5 indexing name
+5 summary name
+5 index name
+"""
+
+[[fixture]]
 path = "a.tf"
 words = """
 1 zork comment
@@ -30,6 +77,22 @@ words = """
 1 comment comment
 2 zork name
 2 one quoted
+"""
+
+[[fixture]]
+path = "a.wdl"
+words = """
+1 version name
+2 zork comment
+2 comment comment
+3 workflow name
+3 zork name
+4 input name
+4 String name
+4 zork name
+4 name name
+4 zork quoted
+4 string quoted
 """
 
 [[fixture]]
