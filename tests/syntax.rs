@@ -179,7 +179,7 @@ fn each_fixture_has_each_zork_in_a_span() -> Result<()> {
         .get(&rules.syntax.default)
         .or_fail()?
         .as_ref();
-    let mut failed = Vec::new();
+    let mut failed = Vec::with_capacity(usize::MIN);
     for (parser, path) in fixtures().or_fail()? {
         let name = path.to_str().or_fail()?;
         let text = Str::from_utf8(fs::read(&path).or_fail()?).or_fail()?;
@@ -201,7 +201,7 @@ fn each_fixture_has_each_zork_in_a_span() -> Result<()> {
 #[gtest]
 fn each_fixture_picks_the_parser_of_its_folder() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
-    let mut failed = Vec::new();
+    let mut failed = Vec::with_capacity(usize::MIN);
     for (parser, path) in fixtures().or_fail()? {
         let name = path.to_str().or_fail()?;
         let text = Str::from_utf8(fs::read(&path).or_fail()?).or_fail()?;
@@ -217,7 +217,7 @@ fn each_fixture_picks_the_parser_of_its_folder() -> Result<()> {
 fn detection_ignores_case() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     let mut known = 0;
-    let mut failed = Vec::new();
+    let mut failed = Vec::with_capacity(usize::MIN);
     let keys: BTreeSet<&Str> = rules.syntax.files.keys().collect();
     for key in keys {
         let mut upper = StrBuf::new();

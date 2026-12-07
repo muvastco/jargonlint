@@ -46,8 +46,8 @@ fn presets(config: &Config) -> AppError<(Vec<Str>, Vec<Str>)> {
         .filter(|(name, _set)| !files.init_presets_skip.contains(name))
         .collect();
     sets.sort_by(|left, right| left.0.cmp(right.0));
-    let mut presets = Vec::new();
-    let mut globs = Vec::new();
+    let mut presets = Vec::with_capacity(usize::MIN);
+    let mut globs = Vec::with_capacity(usize::MIN);
     for (name, set) in sets {
         let mut ends: Vec<&Str> = set.scope.ends.keys().collect();
         let used = found.iter().any(|path| {
@@ -88,8 +88,8 @@ fn run(request: InitRequest, rules: &RuleSet) -> AppError<()> {
     }
     let input = Input {
         config: None,
-        ignore_patterns: Vec::new(),
-        paths: Vec::new(),
+        ignore_patterns: Vec::with_capacity(usize::MIN),
+        paths: Vec::with_capacity(usize::MIN),
         stdin: false,
         stdin_filename: None,
     };

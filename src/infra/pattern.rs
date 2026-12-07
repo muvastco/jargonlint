@@ -26,9 +26,7 @@ impl Pattern {
             .map(|group| group.map(|group| (group.start(), group.end())))
             .collect();
         for (template, out) in [(close, closer), (embed, language)] {
-            let mut expanded = String::new();
-            found.expand(template, &mut expanded);
-            out.push_str(&expanded);
+            found.expand(template, &mut out.0);
         }
         Some(groups)
     }

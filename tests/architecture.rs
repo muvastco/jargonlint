@@ -78,8 +78,8 @@ fn items(source: &str) -> Result<Items> {
         .into_iter()
         .collect();
     let mut found = Items {
-        impls: Vec::new(),
-        types: Vec::new(),
+        impls: Vec::with_capacity(usize::MIN),
+        types: Vec::with_capacity(usize::MIN),
     };
     impls(&trees, &mut found.impls)?;
     for (at, tree) in trees.iter().enumerate() {
@@ -111,10 +111,10 @@ fn snake(name: &str) -> Str {
 
 fn sources() -> Result<Vec<(PathBuf, Str)>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let mut files = Vec::new();
+    let mut files = Vec::with_capacity(usize::MIN);
     rust_files(&root.join("src"), &mut files)?;
     files.sort();
-    let mut out = Vec::new();
+    let mut out = Vec::with_capacity(usize::MIN);
     for file in files {
         let source = Str::from_utf8(fs::read(&file).or_fail()?).or_fail()?;
         out.push((file.strip_prefix(root).or_fail()?.to_path_buf(), source));
@@ -131,7 +131,7 @@ fn text(value: impl Display) -> Result<Str> {
 fn type_problems(path: &Path, source: &str) -> Result<Vec<Str>> {
     let found = items(source)?;
     let stem = path.file_stem().or_fail()?.to_string_lossy();
-    let mut problems = Vec::new();
+    let mut problems = Vec::with_capacity(usize::MIN);
     if let [_, _, ..] = found.types.as_slice() {
         let names = found.types.iter().map(Str::as_ref).collect::<Vec<&str>>();
         problems.push(text(format_args!("{}: types {names:?}", path.display()))?);
@@ -194,7 +194,7 @@ fn gate_flags_planted_types() -> Result<()> {
 
 #[gtest]
 fn impl_beside_type_and_one_type_per_file() -> Result<()> {
-    let mut problems = Vec::new();
+    let mut problems = Vec::with_capacity(usize::MIN);
     for (path, source) in sources()? {
         problems.extend(type_problems(&path, &source)?);
     }
@@ -204,7 +204,7 @@ fn impl_beside_type_and_one_type_per_file() -> Result<()> {
 
 #[gtest]
 fn model_pure() -> Result<()> {
-    let mut problems = Vec::new();
+    let mut problems = Vec::with_capacity(usize::MIN);
     for (path, source) in sources()? {
         if path.starts_with("src/model") && !items(&source)?.impls.is_empty() {
             problems.push(path);

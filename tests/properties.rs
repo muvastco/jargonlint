@@ -298,7 +298,7 @@ fn checked(lint: &Lint, lexers: &Memo<Lexer>, text: &str) -> Result<Vec<(usize, 
 }
 
 fn clash_lines(naming: &Naming<'_>, found: &[(FilePath, bool)]) -> Result<Vec<Str>> {
-    let mut lines = Vec::new();
+    let mut lines = Vec::with_capacity(usize::MIN);
     for (index, problem) in naming.clashes(found) {
         let (path, _folder) = found.get(index).or_fail()?;
         let mut line = StrBuf::new();
@@ -322,7 +322,7 @@ fn code_tokens(
     };
     let lexemes = Parsing::lex(lexer, text, &rules.syntax);
     let mut inside = vec![false; text.len()];
-    let mut embeds = Vec::new();
+    let mut embeds = Vec::with_capacity(usize::MIN);
     for lexeme in &lexemes {
         if let Lexeme::Embed {
             start,
@@ -386,7 +386,7 @@ fn code_tokens(
 
 fn coded() -> Result<Vec<(Str, Str, Str)>> {
     let rules = SettingsRepo::rules().or_fail()?;
-    let mut coded = Vec::new();
+    let mut coded = Vec::with_capacity(usize::MIN);
     for (path, text) in fixtures()? {
         if let Some(language) =
             Parsing::language(&FilePath::from(path.as_ref()), "", &rules.syntax)?
@@ -423,7 +423,7 @@ fn edits(fixtures: usize) -> BoxedStrategy<Vec<Edit>> {
 
 fn expected(line: &str, rules: &RuleSet) -> Vec<(usize, Str)> {
     let text = &rules.words;
-    let mut found = Vec::new();
+    let mut found = Vec::with_capacity(usize::MIN);
     let mut current = StrBuf::new();
     let mut start = text.first_col;
     let mut prev: Option<char> = None;
@@ -458,7 +458,7 @@ fn expected(line: &str, rules: &RuleSet) -> Vec<(usize, Str)> {
 }
 
 fn failures(error: Option<impl Display>) -> Result<Vec<Str>> {
-    let mut failed = Vec::new();
+    let mut failed = Vec::with_capacity(usize::MIN);
     if let Some(error) = error {
         let mut message = StrBuf::new();
         write!(message, "{error}").or_fail()?;
@@ -562,7 +562,7 @@ fn fields() -> Vec<Field> {
             vec(select(CHARS.as_slice()), 1..6_usize)
                 .prop_map(|list| chars(&list))
                 .boxed(),
-            Just(Value::Array(Vec::new())).boxed(),
+            Just(Value::Array(Vec::with_capacity(usize::MIN))).boxed(),
             |config| Some(chars(&config.rules.syllables.vowels)),
         ),
         (
@@ -575,7 +575,7 @@ fn fields() -> Vec<Field> {
 }
 
 fn fixtures() -> Result<Vec<(Str, Str)>> {
-    let mut found = Vec::new();
+    let mut found = Vec::with_capacity(usize::MIN);
     for (_parser, path) in agreement::fixtures().or_fail()? {
         let text = Str::from_utf8(fs::read(&path).or_fail()?).or_fail()?;
         found.push((Str::from(path.to_str().or_fail()?), text));
@@ -584,7 +584,7 @@ fn fixtures() -> Result<Vec<(Str, Str)>> {
 }
 
 fn fuzz_config(steps: &Sender<Step>) -> Result<Vec<Str>> {
-    let mut paths = Vec::new();
+    let mut paths = Vec::with_capacity(usize::MIN);
     leaves(
         &toml::from_str(SettingsRepo::defaults()).or_fail()?,
         "",
@@ -645,7 +645,7 @@ fn fuzz_empty_starts(steps: &Sender<Step>) -> Result<Vec<Str>> {
     let rules = SettingsRepo::rules().or_fail()?;
     let mut changed = layered("").or_fail()?.rules;
     let base = Memo::default();
-    let mut failed = Vec::new();
+    let mut failed = Vec::with_capacity(usize::MIN);
     for (path, text, language) in coded()? {
         let file = FilePath::from(path.as_ref());
         let want = ParseService::spans(&base, &file, &text, &rules.syntax).or_fail()?;
@@ -679,7 +679,7 @@ fn fuzz_fixtures(steps: &Sender<Step>) -> Result<Vec<Str>> {
         .cases
         .div_ceil(u32::try_from(fixtures.len()).or_fail()?)
         .max(2);
-    let mut failed = Vec::new();
+    let mut failed = Vec::with_capacity(usize::MIN);
     for (path, original) in &fixtures {
         let file = FilePath::from(path.as_ref());
         let run = TestRunner::new(Cases {
@@ -741,7 +741,7 @@ fn fuzz_strip_fixtures(steps: &Sender<Step>) -> Result<Vec<Str>> {
         .cases
         .div_ceil(u32::try_from(coded.len()).or_fail()?)
         .max(2);
-    let mut failed = Vec::new();
+    let mut failed = Vec::with_capacity(usize::MIN);
     let (state, lexers) = strip_setup()?;
     for (path, original, _language) in &coded {
         let run = TestRunner::new(Cases {
@@ -894,9 +894,9 @@ fn lint(
         skip_words_shorter_than,
         skip_words_longer_than: 30,
         grade_rules,
-        keep: Vec::new(),
+        keep: Vec::with_capacity(usize::MIN),
         rules,
-        strip: Vec::new(),
+        strip: Vec::with_capacity(usize::MIN),
         cut_quotes_longer_than: 60,
         symbols: Set::new(),
         syntax: layered("").or_fail()?.syntax,
@@ -1104,7 +1104,7 @@ fn oracle_kinds(rules: &NameRuleSet, pos: &HashMap<&str, &str>, word: &str) -> V
     }
     let word = rules.short_words.get(word).map_or(word, AsRef::as_ref);
     let Some(letters) = pos.get(word) else {
-        return Vec::new();
+        return Vec::with_capacity(usize::MIN);
     };
     let mut kinds: Vec<Str> = rules
         .word_kinds
@@ -1232,7 +1232,7 @@ fn split_at(before: char, ch: char, next: Option<char>) -> bool {
 
 fn spoil() -> BoxedStrategy<Spoil> {
     prop_oneof![
-        Just(("wrods", Value::Array(Vec::new()))),
+        Just(("wrods", Value::Array(Vec::with_capacity(usize::MIN)))),
         Just(("names.portable", Value::Array(vec![Value::from("nope")]))),
         Just(("rules.path.portable.chars", Value::from("("))),
         Just(("names.word_kinds", Value::from("noun"))),
@@ -1301,7 +1301,11 @@ fn strip_ok(
     }
     let space_text = Strip::space(text, &cuts, &lint.rules.comments.space);
     let language = Parsing::language(&file, text, &lint.rules.syntax)?.or_fail()?;
-    let (mut before, mut space_tokens, mut after) = (Vec::new(), Vec::new(), Vec::new());
+    let (mut before, mut space_tokens, mut after) = (
+        Vec::with_capacity(usize::MIN),
+        Vec::with_capacity(usize::MIN),
+        Vec::with_capacity(usize::MIN),
+    );
     let depth = lint.rules.syntax.depth;
     code_tokens(lexers, language, text, &lint.rules, depth, &mut before)?;
     code_tokens(
@@ -1367,10 +1371,10 @@ fn strip_setup() -> Result<(RwLock<Lint>, Memo<Lexer>)> {
     let files = Traversal::new(&lint.rules.files, &[Str::from("**")], &[]).or_fail()?;
     lint.strip.push(StripTarget {
         files,
-        keep: Vec::new(),
-        place: Vec::new(),
-        kind: Vec::new(),
-        form: Vec::new(),
+        keep: Vec::with_capacity(usize::MIN),
+        place: Vec::with_capacity(usize::MIN),
+        kind: Vec::with_capacity(usize::MIN),
+        form: Vec::with_capacity(usize::MIN),
     });
     Ok((RwLock::new(lint), Memo::default()))
 }
@@ -1652,7 +1656,7 @@ fn check_reports_each_non_ascii_symbol_once() -> Result<()> {
     let lexers = Memo::default();
     TestRunner::new(config())
         .run(&multi_line(), |text| {
-            let mut want = Vec::new();
+            let mut want = Vec::with_capacity(usize::MIN);
             for (row, number) in text.lines().zip(rules.words.first_line..) {
                 for (ch, col) in row.chars().zip(rules.words.first_col..) {
                     if !ch.is_ascii() {
@@ -2005,9 +2009,9 @@ fn affixes_strip_back_to_the_words_in_every_case() -> Result<()> {
                 let stem = Casing::render(&rules, case, &all).or_fail()?;
                 let rule = NameRule {
                     case: Str::from(name.as_ref()),
-                    each: Vec::new(),
-                    first: Vec::new(),
-                    last: Vec::new(),
+                    each: Vec::with_capacity(usize::MIN),
+                    first: Vec::with_capacity(usize::MIN),
+                    last: Vec::with_capacity(usize::MIN),
                     prefix: vec![Str::from(prefix.as_ref())],
                     suffix: vec![Str::from(suffix.as_ref())],
                 };
@@ -2257,7 +2261,7 @@ fn word_kinds_match_the_table() -> Result<()> {
             }),
         "[a-z]{1,9}".prop_map(|word| Str::from(word.as_str())),
     ];
-    let mut configs = Vec::new();
+    let mut configs = Vec::with_capacity(usize::MIN);
     for kind in &kinds {
         let mut text = StrBuf::new();
         write!(

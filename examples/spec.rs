@@ -90,7 +90,7 @@ fn run() -> Option<()> {
         snapshots
             .entry(Str::from(language))
             .or_insert_with(|| Snapshot {
-                fixture: Vec::new(),
+                fixture: Vec::with_capacity(usize::MIN),
                 oracle: Box::from(named.as_ref()),
             })
             .fixture

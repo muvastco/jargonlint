@@ -31,7 +31,7 @@ impl LintService {
         text: &str,
     ) -> AppError<Vec<Cut>> {
         let Some(target) = lint.target(path) else {
-            return Ok(Vec::new());
+            return Ok(Vec::with_capacity(usize::MIN));
         };
         let rules = &lint.rules;
         let comments = ParseService::comments(lexers, path, text, &rules.syntax, &rules.comments)?;
@@ -227,7 +227,7 @@ fn merge<'lint>(files: &mut Vec<FileHitSet<'lint>>, named: Vec<FileHitSet<'lint>
 fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static>>> {
     let rules = &config.path;
     if rules.check.is_empty() {
-        return Ok(Vec::new());
+        return Ok(Vec::with_capacity(usize::MIN));
     }
     let file_rules = &config.rules.files;
     let naming = Naming::new(config, PosRepo::parts_of_speech())?;
@@ -243,7 +243,7 @@ fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static
     let found = FileRepo::names(exclude, &include, file_rules, &config.skip, roots)?;
     let mut clashes = naming.clashes(&found).into_iter().peekable();
     let text = &config.rules.words;
-    let mut files = Vec::new();
+    let mut files = Vec::with_capacity(usize::MIN);
     for (index, (path, folder)) in found.into_iter().enumerate() {
         let mut problems: Vec<Problem<'static>> = naming.check(&path, folder).into_iter().collect();
         while let Some((_at, problem)) = clashes.next_if(|(at, _problem)| *at == index) {
@@ -303,7 +303,7 @@ fn run(
     };
     let file_rules = &config.rules.files;
     let stdout = FilePath::from(file_rules.stdout.as_ref());
-    let mut files = Vec::new();
+    let mut files = Vec::with_capacity(usize::MIN);
     if input.stdin {
         let source = ConsoleRepo::read_stdin(
             input

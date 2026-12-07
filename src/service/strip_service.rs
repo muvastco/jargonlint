@@ -104,7 +104,7 @@ fn report(
         .into_iter()
         .filter(|(_source, cuts)| !cuts.is_empty())
         .map(|(source, cuts)| {
-            let mut hits = Vec::new();
+            let mut hits = Vec::with_capacity(usize::MIN);
             lint.comments(&source.text, &cuts, &mut hits);
             FileHitSet::new(source.path, hits)
         })
@@ -142,7 +142,7 @@ fn run(
                 .map_or_else(|| FilePath::from(file_rules.stdin.as_ref()), FilePath),
             file_rules.byte_order_mark,
         )?;
-        (Some(source), Vec::new())
+        (Some(source), Vec::with_capacity(usize::MIN))
     } else {
         config.name.check.clear();
         config.text.skip.clear();
@@ -175,7 +175,7 @@ fn run(
     let bom = lint.rules.files.byte_order_mark;
     let checked = Parallelism::map(paths, |path| file(&lint, &lexers, path, bom));
     let (mut broken, mut kept) = (false, false);
-    let mut found = Vec::new();
+    let mut found = Vec::with_capacity(usize::MIN);
     for one in checked {
         match one {
             Ok(Some(StripFile {
@@ -205,7 +205,7 @@ fn run(
             .collect();
         report(&lint, picked, format, stdout)?
     } else {
-        let mut counts = Vec::new();
+        let mut counts = Vec::with_capacity(usize::MIN);
         for (source, _cuts, (count, text)) in found {
             if let Err(error) = FileRepo::save(Source {
                 path: source.path,

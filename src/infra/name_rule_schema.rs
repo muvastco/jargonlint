@@ -13,7 +13,7 @@ pub(crate) enum NameRuleSchema {
 
 impl NameRuleSchema {
     pub(crate) fn into_name_rules(self) -> Vec<NameRule> {
-        let mut rules = Vec::new();
+        let mut rules = Vec::with_capacity(usize::MIN);
         self.push_to(&mut rules);
         rules
     }
@@ -22,11 +22,11 @@ impl NameRuleSchema {
         match self {
             Self::Case(case) => rules.push(NameRule {
                 case: Str::from(case),
-                each: Vec::new(),
-                first: Vec::new(),
-                last: Vec::new(),
-                prefix: Vec::new(),
-                suffix: Vec::new(),
+                each: Vec::with_capacity(usize::MIN),
+                first: Vec::with_capacity(usize::MIN),
+                last: Vec::with_capacity(usize::MIN),
+                prefix: Vec::with_capacity(usize::MIN),
+                suffix: Vec::with_capacity(usize::MIN),
             }),
             Self::List(list) => list.into_iter().for_each(|rule| rule.push_to(rules)),
             Self::Table(table) => rules.push(table.into_name_rule()),

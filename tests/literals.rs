@@ -35,7 +35,7 @@ fn ident_is(tree: Option<&TokenTree>, names: &[&str]) -> bool {
 
 fn literals(path: &str, source: &str) -> Result<Vec<Str>> {
     let tokens = TokenStream::from_str(source).or_fail()?;
-    let mut found = Vec::new();
+    let mut found = Vec::with_capacity(usize::MIN);
     scan(path, tokens, false, false, &mut found)?;
     Ok(found)
 }
@@ -116,10 +116,10 @@ fn gate_flags_planted_literals() -> Result<()> {
 #[gtest]
 fn src_has_no_literals() -> Result<()> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let mut files = Vec::new();
+    let mut files = Vec::with_capacity(usize::MIN);
     rust_files(&root.join("src"), &mut files)?;
     files.sort();
-    let mut found = Vec::new();
+    let mut found = Vec::with_capacity(usize::MIN);
     for file in &files {
         let source = Str::from_utf8(fs::read(file).or_fail()?).or_fail()?;
         let mut name = StrBuf::new();

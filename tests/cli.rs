@@ -446,7 +446,7 @@ fn strip_kept_file_exits_one() -> Result<()> {
         "strip-kept",
         &Str::from_utf8(fs::read(case.join("config.toml")).or_fail()?).or_fail()?,
     )?;
-    let mut copied = Vec::new();
+    let mut copied = Vec::with_capacity(usize::MIN);
     for entry in fs::read_dir(&case).or_fail()? {
         let from = entry.or_fail()?.path();
         if from.file_stem().is_some_and(|stem| stem == "input") {

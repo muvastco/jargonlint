@@ -71,7 +71,7 @@ impl Strip {
         newline: char,
     ) -> Vec<Cut> {
         comments.sort_by(|left, right| left.start.cmp(&right.start).then(right.end.cmp(&left.end)));
-        let mut cuts = Vec::new();
+        let mut cuts = Vec::with_capacity(comments.len());
         let mut last = usize::MIN;
         for mut comment in comments {
             if comment.start < last {

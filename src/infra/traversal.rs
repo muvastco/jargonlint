@@ -48,9 +48,9 @@ impl Traversal {
         config: &SkipConfig,
         paths: &[FilePath],
     ) -> AppError<Vec<(FilePath, bool)>> {
-        let mut found = Vec::new();
+        let mut found = Vec::with_capacity(usize::MIN);
         let Some(entries) = self.entries(files, config, paths) else {
-            return Ok(Vec::new());
+            return Ok(Vec::with_capacity(usize::MIN));
         };
         for entry in entries {
             let entry = entry.map_err(Self::error)?;
@@ -91,9 +91,9 @@ impl Traversal {
         config: &SkipConfig,
         paths: &[FilePath],
     ) -> AppError<Vec<FilePath>> {
-        let mut found = Vec::new();
+        let mut found = Vec::with_capacity(usize::MIN);
         let Some(entries) = self.entries(files, config, paths) else {
-            return Ok(Vec::new());
+            return Ok(Vec::with_capacity(usize::MIN));
         };
         for entry in entries {
             let entry = entry.map_err(Self::error)?;

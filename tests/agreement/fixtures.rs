@@ -6,7 +6,7 @@ use jargonlint::Str;
 const SYNTAX: &str = "tests/fixtures/syntax";
 
 pub fn fixtures() -> Option<Vec<(Str, PathBuf)>> {
-    let mut found = Vec::new();
+    let mut found = Vec::with_capacity(usize::MIN);
     for folder in fs::read_dir(SYNTAX).ok()? {
         let folder = folder.ok()?;
         let parser = folder.file_name();

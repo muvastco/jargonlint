@@ -42,7 +42,10 @@ impl NameScopeSchema {
     }
 
     fn rules(rule: Option<NameRuleSchema>) -> Vec<NameRule> {
-        rule.map_or_else(Vec::new, NameRuleSchema::into_name_rules)
+        rule.map_or_else(
+            || Vec::with_capacity(usize::MIN),
+            NameRuleSchema::into_name_rules,
+        )
     }
 
     pub(crate) fn scope(

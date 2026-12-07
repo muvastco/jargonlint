@@ -23,7 +23,7 @@ fn named(source: &str) -> Result<Vec<Str>> {
             out.take()
         })
         .collect();
-    let mut found = Vec::new();
+    let mut found = Vec::with_capacity(usize::MIN);
     strings(TokenStream::from_str(source).or_fail()?, &mut found)?;
     found.retain(|literal| quoted.contains(literal));
     Ok(found)
@@ -59,7 +59,7 @@ fn no_code_names_a_parser() -> Result<()> {
     let mut files = vec![root.join("build.rs")];
     rust_files(&root.join("src"), &mut files)?;
     rust_files(&root.join("tests"), &mut files)?;
-    let mut failed = Vec::new();
+    let mut failed = Vec::with_capacity(usize::MIN);
     for path in files.iter().filter(|path| !path.starts_with(&fixtures)) {
         let source = Str::from_utf8(fs::read(path).or_fail()?).or_fail()?;
         for literal in named(&source)? {

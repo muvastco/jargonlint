@@ -52,7 +52,7 @@ impl FilePath {
 
     pub fn ends(&self) -> Vec<&str> {
         let Some(name) = self.name() else {
-            return Vec::new();
+            return Vec::with_capacity(usize::MIN);
         };
         let mut ends: Vec<&str> = iter::successors(Some(Path::new(name)), |path| {
             path.file_stem().map(Path::new)
@@ -116,14 +116,14 @@ impl FilePath {
         match fs::read(&self.0) {
             Err(error) if error.kind() == io::ErrorKind::NotFound => {
                 Log::no_config(&self);
-                self.decode(Ok(Vec::new()))
+                self.decode(Ok(Vec::with_capacity(usize::MIN)))
             }
             read => self.decode(read),
         }
     }
 
     pub(crate) fn read_stdin(self, bom: char) -> AppError<Source> {
-        let mut bytes = Vec::new();
+        let mut bytes = Vec::with_capacity(usize::MIN);
         let read = io::stdin()
             .read_to_end(&mut bytes)
             .map(|_| Self::utf16(bytes, bom));

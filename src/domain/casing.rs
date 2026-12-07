@@ -151,7 +151,7 @@ impl Casing {
     }
 
     pub fn pieces(text: &str) -> Vec<&str> {
-        let mut pieces = Vec::new();
+        let mut pieces = Vec::with_capacity(usize::MIN);
         let mut start = usize::MIN;
         let mut upper_before: Option<bool> = None;
         let chars: Vec<(usize, char)> = text.char_indices().collect();

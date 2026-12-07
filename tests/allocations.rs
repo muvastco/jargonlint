@@ -31,15 +31,21 @@ fn each_source_keeps_its_allocation_count() -> Result<()> {
     for path in sources()? {
         let text = Str::from_utf8(fs::read(root().join(&path)).or_fail()?).or_fail()?;
         let count = blocks(&lint, &lexers, &path, &text)?;
-        let _old = got.insert(path.to_string_lossy().into_owned(), count);
+        let _old = got.insert(Box::<str>::from(path.to_string_lossy()), count);
     }
     let golden = root().join("tests/fixtures/allocations.toml");
     if env::var_os("JARGONLINT_BLESS").is_some() {
         fs::write(&golden, toml::to_string(&got).or_fail()?).or_fail()?;
     }
-    let want: BTreeMap<String, u64> =
+    let want: BTreeMap<Box<str>, u64> =
         toml::from_str(&Str::from_utf8(fs::read(golden).or_fail()?).or_fail()?).or_fail()?;
-    verify_that!(got, eq(&want))
+    let changed: Vec<(&Box<str>, Option<&u64>, Option<&u64>)> = got
+        .keys()
+        .chain(want.keys())
+        .map(|path| (path, want.get(path), got.get(path)))
+        .filter(|(_path, was, now)| was != now)
+        .collect();
+    verify_that!(changed, is_empty())
 }
 
 fn lint() -> Result<Lint> {
@@ -60,10 +66,10 @@ fn lint() -> Result<Lint> {
             skip_sentences_shorter_than: 5,
             formulas_over_grade: 3,
         }),
-        keep: Vec::new(),
+        keep: Vec::with_capacity(usize::MIN),
         name_pick,
         rules,
-        strip: Vec::new(),
+        strip: Vec::with_capacity(usize::MIN),
         cut_quotes_longer_than: 60,
         symbols: Set::new(),
         syntax: Syntax {

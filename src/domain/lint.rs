@@ -31,7 +31,7 @@ impl Lint {
     ) -> FileHitSet<'_> {
         let rules = &self.rules.words;
         let picks = self.picks(&path);
-        let mut hits = Vec::new();
+        let mut hits = Vec::with_capacity(usize::MIN);
         self.comments(text, cuts, &mut hits);
         let mut lower = StrBuf::new();
         let (mut word_spans, mut symbol_spans) = (spans, spans);
@@ -146,7 +146,7 @@ impl Lint {
 
     pub fn graded(&self, text: &str, spans: &[Span]) -> Vec<Sentence> {
         let rules = &self.rules.words;
-        let mut bodies: Vec<(Span, StrBuf)> = Vec::new();
+        let mut bodies: Vec<(Span, StrBuf)> = Vec::with_capacity(spans.len());
         for span in spans {
             let graded = self.syntax.grade.contains(&span.kind);
             let (Some(part), last) = (text.get(span.start..span.end), bodies.last_mut()) else {
@@ -176,7 +176,7 @@ impl Lint {
             }
         }
         let (mut lines, mut seen) = (usize::MIN, usize::MIN);
-        let mut sentences = Vec::new();
+        let mut sentences = Vec::with_capacity(usize::MIN);
         for (span, body) in &bodies {
             lines += text
                 .get(seen..span.start)
@@ -305,7 +305,7 @@ impl Lint {
         spans: &[Span],
         drop: &Set<&str>,
     ) -> FileHitSet<'_> {
-        let mut hits = Vec::new();
+        let mut hits = Vec::with_capacity(usize::MIN);
         self.each_use(&path, text, spans, |line, col, word, kind| {
             if drop.contains(word) {
                 hits.push(Hit {

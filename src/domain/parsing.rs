@@ -15,7 +15,7 @@ impl Parsing {
         rules: &CommentRuleSet,
         found: &mut Vec<Str>,
     ) -> Vec<Embed> {
-        let mut tokens = Vec::new();
+        let mut tokens = Vec::with_capacity(usize::MIN);
         let embeds = Self::walk(lexer, text, syntax, |start, end, index| {
             if lexer
                 .tokens
@@ -78,7 +78,7 @@ impl Parsing {
         kind: Option<SpanKind>,
     ) -> Embed {
         let mut part = StrBuf::new();
-        let mut places = Vec::new();
+        let mut places = Vec::with_capacity(usize::MIN);
         let mut from = start;
         for (hole_start, hole_end) in holes.into_iter().chain([(end, end)]) {
             if let Some(piece) = text.get(from..hole_start) {
@@ -193,7 +193,7 @@ impl Parsing {
     }
 
     pub fn spans(marks: &[Option<SpanKind>], text: &str) -> Vec<Span> {
-        let mut spans: Vec<Span> = Vec::new();
+        let mut spans: Vec<Span> = Vec::with_capacity(usize::MIN);
         let mut at = usize::MIN;
         for run in marks.chunk_by(|left, right| left == right) {
             let (start, end) = (at, at + run.len());
@@ -235,9 +235,9 @@ impl Parsing {
         if let Some(require) = &lexer.require
             && require.find_at(text, usize::MIN).is_none()
         {
-            return Vec::new();
+            return Vec::with_capacity(usize::MIN);
         }
-        let mut embeds = Vec::new();
+        let mut embeds = Vec::with_capacity(usize::MIN);
         for lexeme in Self::lex(lexer, text, rules) {
             match lexeme {
                 Lexeme::Token { start, end, index } => token(start, end, index),

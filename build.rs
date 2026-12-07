@@ -79,8 +79,9 @@ fn main() -> io::Result<()> {
     split_parsers(&PathBuf::from(&out))?;
     write_pos(&PathBuf::from(&out))?;
     let mut file = BufWriter::new(File::create(PathBuf::from(out).join("cmudict.rs"))?);
-    let mut seen = HashSet::new();
-    let mut entries = Vec::new();
+    let lines = CMUDICT.lines().count();
+    let mut seen = HashSet::with_capacity(lines);
+    let mut entries = Vec::with_capacity(lines);
     for (word, count) in CMUDICT.lines().filter_map(entry) {
         if word.contains(['"', '\\']) {
             return Err(io::Error::other(word));
@@ -103,8 +104,13 @@ fn separated(file: &mut impl Write, number: u64) -> io::Result<()> {
 }
 
 fn split_parsers(out: &Path) -> io::Result<()> {
-    let mut defaults = Vec::new();
-    let mut parsers: Vec<(&str, Vec<&str>)> = Vec::new();
+    let mut defaults = Vec::with_capacity(DEFAULTS.lines().count());
+    let mut parsers: Vec<(&str, Vec<&str>)> = Vec::with_capacity(
+        DEFAULTS
+            .lines()
+            .filter(|line| line.starts_with(PARSER))
+            .count(),
+    );
     let mut inside = false;
     for line in DEFAULTS.split_inclusive('\n') {
         if line.starts_with('[') {
@@ -124,7 +130,7 @@ fn split_parsers(out: &Path) -> io::Result<()> {
                 {
                     return Err(io::Error::other(line));
                 }
-                parsers.push((name, Vec::new()));
+                parsers.push((name, Vec::with_capacity(usize::MIN)));
                 continue;
             }
         }
@@ -184,8 +190,8 @@ fn write_pos(out: &Path) -> io::Result<()> {
         .into_iter()
         .map(|(word, tags)| (word, tags.into_iter().collect()))
         .collect();
-    let mut labels: Vec<&str> = Vec::new();
-    let mut entries = Vec::new();
+    let mut labels: Vec<&str> = Vec::with_capacity(usize::MIN);
+    let mut entries = Vec::with_capacity(table.len());
     for (word, tags) in &table {
         if !labels.contains(&tags.as_ref()) {
             labels.push(tags.as_ref());

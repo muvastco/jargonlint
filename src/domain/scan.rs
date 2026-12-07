@@ -288,7 +288,7 @@ impl<'run> Scan<'run> {
             member: lexer.member.as_ref(),
             nesting: rules.nesting,
             newline: rules.newline.as_ref(),
-            out: Vec::new(),
+            out: Vec::with_capacity(usize::MIN),
             text,
             word: &lexer.word,
         }
@@ -367,7 +367,7 @@ impl<'run> Scan<'run> {
             self.emit_groups(region, &groups);
             return end;
         }
-        let mut holes = Vec::new();
+        let mut holes = Vec::with_capacity(usize::MIN);
         let (body_end, end) = if region.indent {
             let limit = self.indent_end(start, open_end);
             match self.body(region, open_end, limit, None, &mut holes) {

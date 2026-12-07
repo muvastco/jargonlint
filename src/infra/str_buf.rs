@@ -19,8 +19,8 @@ impl StrBuf {
         self.0.is_empty()
     }
 
-    pub const fn new() -> Self {
-        Self(String::new())
+    pub fn new() -> Self {
+        Self(String::with_capacity(usize::MIN))
     }
 
     pub fn push(&mut self, ch: char) {

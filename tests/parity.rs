@@ -11,7 +11,7 @@ use crate::agreement::{Score, fixtures, language, lint, snapshot, word_kinds};
 fn each_fixture_agrees_with_its_spec() -> Result<()> {
     let lint = lint().or_fail()?;
     let ours = &lint;
-    let mut failed = Vec::new();
+    let mut failed = Vec::with_capacity(usize::MIN);
     for (_parser, path) in fixtures().or_fail()? {
         let text = Str::from_utf8(fs::read(&path).or_fail()?).or_fail()?;
         let name = path.to_str().or_fail()?;

@@ -27,7 +27,7 @@ const WORDS: &str = "[path]\ncheck = [\"**\"]\nportable = []\n";
 fn checked(text: &str, names: &[&str], folder: bool) -> Result<Vec<Str>> {
     let config = layered(text).or_fail()?;
     let naming = Naming::new(&config, PosRepo::parts_of_speech()).or_fail()?;
-    let mut out = Vec::new();
+    let mut out = Vec::with_capacity(usize::MIN);
     for name in names {
         let mut line = StrBuf::new();
         if let Some(problem) = naming.check(&FilePath::from(*name), folder) {
@@ -42,9 +42,9 @@ fn core(case: &str, prefix: &[&str], suffix: &[&str], stem: &str) -> Result<Opti
     let rules = rules()?;
     let rule = NameRule {
         case: Str::from(case),
-        each: Vec::new(),
-        first: Vec::new(),
-        last: Vec::new(),
+        each: Vec::with_capacity(usize::MIN),
+        first: Vec::with_capacity(usize::MIN),
+        last: Vec::with_capacity(usize::MIN),
         prefix: prefix.iter().map(|word| Str::from(*word)).collect(),
         suffix: suffix.iter().map(|word| Str::from(*word)).collect(),
     };
@@ -101,7 +101,7 @@ fn portable(names: &[&str]) -> Result<Vec<Str>> {
         .iter()
         .map(|name| (FilePath::from(*name), false))
         .collect();
-    let mut out = Vec::new();
+    let mut out = Vec::with_capacity(usize::MIN);
     for (path, folder) in &found {
         let mut line = StrBuf::new();
         if let Some(problem) = naming.check(path, *folder) {
@@ -716,12 +716,12 @@ fn presets_pass_and_fail_their_fixtures() -> Result<()> {
         .collect();
     listed.sort();
     verify_that!(listed, eq(&names))?;
-    let mut wrong = Vec::new();
+    let mut wrong = Vec::with_capacity(usize::MIN);
     for (name, cases) in &fixtures {
         for (key, folder) in [("files", false), ("folders", true)] {
             let pairs = cases.get(key).and_then(Value::as_array).or_fail()?;
-            let mut paths = Vec::new();
-            let mut wants = Vec::new();
+            let mut paths = Vec::with_capacity(usize::MIN);
+            let mut wants = Vec::with_capacity(usize::MIN);
             for pair in pairs {
                 let pair = pair.as_array().or_fail()?;
                 paths.push(pair.first().and_then(Value::as_str).or_fail()?);

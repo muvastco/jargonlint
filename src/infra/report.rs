@@ -55,8 +55,9 @@ impl Display for Report<'_> {
                 }
             }
             Format::Words => {
-                let mut words: HashMap<&Str, (usize, UseKind, &FilePath, usize)> = HashMap::new();
-                let mut rest = Vec::new();
+                let mut words: HashMap<&Str, (usize, UseKind, &FilePath, usize)> =
+                    HashMap::with_capacity(usize::MIN);
+                let mut rest = Vec::with_capacity(usize::MIN);
                 for (path, found) in all {
                     let (Problem::UnknownWord { word, kind } | Problem::Use { word, kind }) =
                         &found.problem

@@ -56,6 +56,10 @@ disallowed-macros = [
 ]
 
 disallowed-methods = [
+    { path = "alloc::string::String::new", reason = "size it with with_capacity" },
+    { path = "alloc::vec::Vec::new", reason = "size it with with_capacity" },
+    { path = "std::collections::HashMap::new", reason = "size it with with_capacity" },
+    { path = "std::collections::HashSet::new", reason = "size it with with_capacity" },
     { path = "std::fs::read_to_string", reason = "use Str" },
     { path = "std::io::BufRead::read_line", reason = "use Str" },
     { path = "std::io::Read::read_to_string", reason = "use Str" },

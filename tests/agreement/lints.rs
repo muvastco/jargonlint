@@ -39,14 +39,14 @@ pub fn lint() -> Option<Lint> {
         skip_words_shorter_than: 1,
         skip_words_longer_than: usize::MAX,
         grade_rules: None,
-        keep: Vec::new(),
+        keep: Vec::with_capacity(usize::MIN),
         rules,
-        strip: Vec::new(),
+        strip: Vec::with_capacity(usize::MIN),
         cut_quotes_longer_than: usize::MAX,
         symbols: Set::new(),
         syntax: Syntax {
             check: vec![SpanKind::Comment, SpanKind::Name, SpanKind::Quoted],
-            grade: Vec::new(),
+            grade: Vec::with_capacity(usize::MIN),
         },
         words: Set::new(),
     })
@@ -76,7 +76,7 @@ pub fn span_words<'text>(
     spans: &[Span],
 ) -> Vec<(usize, &'text str, Option<SpanKind>)> {
     let mut rest = spans;
-    let mut found = Vec::new();
+    let mut found = Vec::with_capacity(usize::MIN);
     for (line, number) in text.lines().zip(lint.rules.words.first_line..) {
         for (_col, piece) in Tokenization::words(&lint.rules.words, line) {
             let at = Str::offset(text, piece);

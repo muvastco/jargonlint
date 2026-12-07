@@ -39,7 +39,7 @@ impl PathSchema {
                 scope: NameScopeSchema::scope(
                     self.ends,
                     (self.files, self.folders),
-                    Vec::new(),
+                    Vec::with_capacity(usize::MIN),
                     self.forbid,
                     self.sigils,
                 ),

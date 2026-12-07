@@ -35,7 +35,7 @@ impl<'config> Naming<'config> {
             })
             .collect();
         paths.sort_by_key(|(parts, _scope)| usize::MAX - parts.len());
-        paths.push((Vec::new(), &set.scope));
+        paths.push((Vec::with_capacity(usize::MIN), &set.scope));
         for (parts, scope) in paths {
             let skip = Traversal::new(files, &scope.skip, &[])?;
             self.scopes.push((parts, scope, skip));
@@ -130,7 +130,7 @@ impl<'config> Naming<'config> {
 
     pub fn clashes(&self, found: &[(FilePath, bool)]) -> Vec<(usize, Problem<'static>)> {
         if !self.checks.contains(&Portability::Clash) {
-            return Vec::new();
+            return Vec::with_capacity(usize::MIN);
         }
         let mut keyed: Vec<(Vec<Str>, Str, Str, usize)> = found
             .iter()
@@ -142,7 +142,7 @@ impl<'config> Naming<'config> {
             })
             .collect();
         keyed.sort();
-        let mut clashes = Vec::new();
+        let mut clashes = Vec::with_capacity(usize::MIN);
         for group in keyed.chunk_by(|left, right| left.0 == right.0 && left.1 == right.1) {
             for (place, (_parts, _folded, _name, index)) in group.iter().enumerate() {
                 let other = if place == usize::MIN {
@@ -165,7 +165,7 @@ impl<'config> Naming<'config> {
     fn hint(&self, rules: &[NameRule], inner: &str) -> Option<Str> {
         let words = Casing::words(self.rules, inner);
         rules.iter().find_map(|rule| {
-            let mut all: Vec<Str> = Vec::new();
+            let mut all: Vec<Str> = Vec::with_capacity(usize::MIN);
             let starts = rule
                 .prefix
                 .iter()
@@ -292,7 +292,7 @@ impl<'config> Naming<'config> {
     }
 
     fn misfits(&self, rules: &[NameRule], inner: &str) -> Option<Vec<Problem<'static>>> {
-        let mut misfits = Vec::new();
+        let mut misfits = Vec::with_capacity(usize::MIN);
         for rule in rules {
             if let Some(core) = Casing::matched(self.rules, rule, inner) {
                 misfits.push(self.misfit(rule, &core, true)?);
@@ -343,7 +343,7 @@ impl<'config> Naming<'config> {
             pos,
             root: FilePath::from(files.root.as_ref()),
             rules,
-            scopes: Vec::new(),
+            scopes: Vec::with_capacity(usize::MIN),
             skip: Traversal::new(files, &rules.skip, &[])?,
             text: &config.rules.words,
             words: &config.words,

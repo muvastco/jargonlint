@@ -16,7 +16,7 @@ impl ParseService {
         syntax: &SyntaxRuleSet,
         rules: &CommentRuleSet,
     ) -> AppError<Vec<Str>> {
-        let mut found = Vec::new();
+        let mut found = Vec::with_capacity(usize::MIN);
         if let Some(language) = Parsing::language(path, text, syntax)? {
             Self::code_in(
                 lexers,
@@ -66,7 +66,7 @@ impl ParseService {
         syntax: &SyntaxRuleSet,
         rules: &CommentRuleSet,
     ) -> AppError<Vec<Comment>> {
-        let mut found = Vec::new();
+        let mut found = Vec::with_capacity(usize::MIN);
         if let Some(language) = Parsing::language(path, text, syntax)? {
             Self::find(
                 lexers,
@@ -99,7 +99,7 @@ impl ParseService {
                     .kind
                     .is_some_and(|kind| rules.keep_inside.contains(&kind))
             {
-                let mut inner = Vec::new();
+                let mut inner = Vec::with_capacity(usize::MIN);
                 Self::find(
                     lexers,
                     &embed.language,

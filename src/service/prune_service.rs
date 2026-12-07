@@ -70,7 +70,7 @@ fn run(
         None => config.output.format,
     };
     let file_rules = &config.rules.files;
-    let mut sources = Vec::new();
+    let mut sources = Vec::with_capacity(usize::MIN);
     if input.stdin {
         sources.push(ConsoleRepo::read_stdin(
             input
@@ -94,12 +94,12 @@ fn run(
     let mut tally = Tally::new(&lint.words);
     let mut outside = Tally::new(&lint.words);
     let lexers = Memo::default();
-    let mut spans = Vec::new();
+    let mut spans = Vec::with_capacity(usize::MIN);
     for source in &sources {
         let found = if filter.only_text || list_uses {
             ParseService::spans(&lexers, &source.path, &source.text, &lint.rules.syntax)?
         } else {
-            Vec::new()
+            Vec::with_capacity(usize::MIN)
         };
         lint.tally(&source.text, &mut tally);
         let other_file = only_in

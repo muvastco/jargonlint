@@ -6,8 +6,8 @@ pub struct Tokenization;
 impl Tokenization {
     pub fn paragraphs(text: &str, rules: &TextRuleSet) -> Vec<Paragraph> {
         let kept = strip_all(&rules.hide, text, rules);
-        let mut found = Vec::new();
-        let mut lines: Vec<(usize, Str)> = Vec::new();
+        let mut found = Vec::with_capacity(usize::MIN);
+        let mut lines: Vec<(usize, Str)> = Vec::with_capacity(usize::MIN);
         for (line, number) in kept.split(rules.newline).zip(rules.first_line..) {
             if line.trim().is_empty() {
                 flush(&mut lines, &mut found, rules);
@@ -22,7 +22,7 @@ impl Tokenization {
     }
 
     pub fn sentences(text: &str, rules: &TextRuleSet) -> Vec<Sentence> {
-        let mut found = Vec::new();
+        let mut found = Vec::with_capacity(usize::MIN);
         for paragraph in Self::paragraphs(text, rules) {
             split_paragraph(paragraph, &mut found, rules);
         }
