@@ -1,0 +1,27 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.blp"
+words = """
+1 using none
+1 Gtk name
+2 zork comment
+2 comment comment
+3 template none
+3 Zork name
+3 Window name
+3 Gtk name
+3 Application name
+3 Window name
+4 zork comment
+4 block comment
+5 title name
+5 zork quoted
+5 string quoted
+6 Label name
+6 zork name
+6 label name
+6 label name
+6 zork quoted
+6 other quoted
+"""

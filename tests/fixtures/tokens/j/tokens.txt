@@ -1,0 +1,6 @@
+Comment	NB. zork comment
+Identifier	zork
+Quoted	\'zork string\'
+Identifier	y
+Identifier	zork_total
+Comment	NB. zork trailing

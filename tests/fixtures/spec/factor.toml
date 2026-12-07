@@ -1,0 +1,52 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = ".factor-boot-rc"
+words = """
+1 zork comment
+1 comment comment
+2 USING none
+2 io name
+2 kernel name
+3 IN none
+3 zork name
+4 zork name
+4 hello name
+4 zork quoted
+4 string quoted
+4 print name
+"""
+
+[[fixture]]
+path = ".factor-rc"
+words = """
+1 zork comment
+1 comment comment
+2 USING none
+2 io name
+2 kernel name
+3 IN none
+3 zork name
+4 zork name
+4 hello name
+4 zork quoted
+4 string quoted
+4 print name
+"""
+
+[[fixture]]
+path = "a.factor"
+words = """
+1 zork comment
+1 comment comment
+2 USING none
+2 io name
+2 kernel name
+3 IN none
+3 zork name
+4 zork name
+4 hello name
+4 zork quoted
+4 string quoted
+4 print name
+"""

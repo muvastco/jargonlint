@@ -1,0 +1,5 @@
+BlockComment	/* zork comment /* nested zork */ */
+Identifier	zork_name
+Quoted	\'zork string\'
+Quoted	\"zork says \"\"hi\"\"\"
+Comment	-- zork line

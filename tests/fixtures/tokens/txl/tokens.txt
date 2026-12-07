@@ -1,0 +1,15 @@
+Comment	% zork comment
+Keyword	define
+Identifier	zork_program
+Identifier	repeat
+Identifier	zork_item
+Keyword	end
+Keyword	define
+Keyword	rule
+Identifier	zork_main
+Keyword	replace
+Identifier	zork_item
+Quoted	\"zork string\"
+Keyword	by
+Keyword	end
+Keyword	rule

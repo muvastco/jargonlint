@@ -1,0 +1,81 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.las"
+words = """
+1 zork comment
+1 comment comment
+2 local none
+2 zork name
+2 Name name
+2 zork quoted
+2 string quoted
+3 zork comment
+3 block comment
+4 define none
+4 zork name
+4 hello name
+4 return none
+4 zork quoted
+4 other quoted
+"""
+
+[[fixture]]
+path = "a.lasso"
+words = """
+1 zork comment
+1 comment comment
+2 local none
+2 zork name
+2 Name name
+2 zork quoted
+2 string quoted
+3 zork comment
+3 block comment
+4 define none
+4 zork name
+4 hello name
+4 return none
+4 zork quoted
+4 other quoted
+"""
+
+[[fixture]]
+path = "a.lasso8"
+words = """
+1 zork comment
+1 comment comment
+2 local none
+2 zork name
+2 Name name
+2 zork quoted
+2 string quoted
+3 zork comment
+3 block comment
+4 define none
+4 zork name
+4 hello name
+4 return none
+4 zork quoted
+4 other quoted
+"""
+
+[[fixture]]
+path = "a.lasso9"
+words = """
+1 zork comment
+1 comment comment
+2 local none
+2 zork name
+2 Name name
+2 zork quoted
+2 string quoted
+3 zork comment
+3 block comment
+4 define none
+4 zork name
+4 hello name
+4 return none
+4 zork quoted
+4 other quoted
+"""

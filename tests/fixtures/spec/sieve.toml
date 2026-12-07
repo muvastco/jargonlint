@@ -1,0 +1,27 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.sieve"
+words = """
+1 require none
+1 fileinto quoted
+1 vacation quoted
+2 zork comment
+2 comment comment
+3 zork comment
+3 block comment
+4 if none
+4 header none
+4 contains none
+4 subject quoted
+4 zork quoted
+4 string quoted
+5 fileinto none
+5 Zork quoted
+7 vacation none
+7 text quoted
+8 The quoted
+8 zork quoted
+8 is quoted
+8 away quoted
+"""

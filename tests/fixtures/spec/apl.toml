@@ -1,0 +1,45 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.apl"
+words = """
+1 zork comment
+1 comment comment
+2 Zork name
+2 Total name
+3 zork name
+3 Text name
+3 zork quoted
+3 string quoted
+4 If none
+4 Zork name
+4 Total name
+5 zork name
+5 Text name
+5 zork comment
+5 trailing comment
+6 End none
+6 If none
+"""
+
+[[fixture]]
+path = "a.dyalog"
+words = """
+1 zork comment
+1 comment comment
+2 Zork name
+2 Total name
+3 zork name
+3 Text name
+3 zork quoted
+3 string quoted
+4 If none
+4 Zork name
+4 Total name
+5 zork name
+5 Text name
+5 zork comment
+5 trailing comment
+6 End none
+6 If none
+"""

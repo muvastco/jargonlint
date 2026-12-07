@@ -1,0 +1,15 @@
+Keyword	using
+Identifier	Gtk
+Comment	// zork comment
+Keyword	template
+Identifier	ZorkWindow
+Identifier	Gtk
+Identifier	ApplicationWindow
+BlockComment	/* zork block */
+Identifier	title
+Identifier	_
+Quoted	\"zork string\"
+Identifier	Label
+Identifier	zork_label
+Identifier	label
+Quoted	\'zork other\'

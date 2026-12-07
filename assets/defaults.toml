@@ -547,6 +547,8 @@ tokens = { BlockComment = "comment", BlockDocComment = "comment", Comment = "com
 ".eslintrc" = "json"
 ".eslintrc.json" = "json"
 ".exrc" = "vim"
+".factor-boot-rc" = "factor"
+".factor-rc" = "factor"
 ".flake8" = "ini"
 ".flaskenv" = "bash"
 ".gclient" = "python"
@@ -689,6 +691,7 @@ apex = "java"
 "api-extractor.json" = "json"
 apib = "markdown"
 apkbuild = "bash"
+apl = "apl"
 app = "erlang"
 "app.config" = "xml"
 applescript = "applescript"
@@ -748,11 +751,13 @@ bigloo = "scheme"
 bison = "yacc"
 blade = "blade"
 "blade.php" = "blade"
+blp = "blueprint"
 bmx = "vb"
 bones = "javascript"
 boo = "python"
 boot = "clojure"
 bpl = "boogie"
+bqn = "bqn"
 brewfile = "ruby"
 bro = "zeek"
 browserslist = "requirements"
@@ -810,6 +815,7 @@ cfg = "ini"
 cfm = "coldfusion"
 cfml = "coldfusion"
 cginc = "hlsl"
+ch = "xbase"
 chakra = "javascript"
 chem = "roff"
 chicken = "scheme"
@@ -835,6 +841,7 @@ cljx = "clojure"
 clojure = "clojure"
 clp = "commonlisp"
 clue = "javascript"
+clw = "clarion"
 cmake = "cmake"
 "cmakelists.txt" = "cmake"
 cmd = "batch"
@@ -842,6 +849,7 @@ cnc = "gcode"
 cnf = "ini"
 cob = "cobol"
 cobol = "cobol"
+cocci = "smpl"
 code-snippets = "json"
 code-workspace = "json"
 codeowners = "gitattributes"
@@ -873,6 +881,7 @@ crontab = "bash"
 cs = "c-sharp"
 csc = "groovy"
 cscfg = "xml"
+csd = "csound"
 csdef = "xml"
 csh = "bash"
 csharp = "c-sharp"
@@ -955,6 +964,7 @@ dune = "commonlisp"
 dune-project = "commonlisp"
 dune-workspace = "commonlisp"
 dwl = "javascript"
+dyalog = "apl"
 dyl = "c"
 dylan = "c"
 dzn = "prolog"
@@ -1013,6 +1023,7 @@ f18 = "fortran"
 f77 = "fortran-fixed"
 f90 = "fortran"
 f95 = "fortran"
+factor = "factor"
 fan = "java"
 fastfile = "ruby"
 fbs = "proto"
@@ -1138,6 +1149,7 @@ handlebars = "handlebars"
 har = "json"
 haskell = "haskell"
 hats = "ocaml"
+hb = "xbase"
 hbs = "handlebars"
 hc = "cpp"
 hcl = "hcl"
@@ -1183,6 +1195,7 @@ idr = "idris"
 idris = "idris"
 ig = "ocaml"
 ijm = "javascript"
+ijs = "j"
 il = "c"
 ily = "lilypond"
 imba = "coffeescript"
@@ -1196,6 +1209,7 @@ inputrc = "requirements"
 ins = "tex"
 instantfpc = "pascal"
 intr = "c"
+io = "io"
 iol = "c"
 ipf = "c"
 ipp = "cpp"
@@ -1285,6 +1299,10 @@ langium = "typescript"
 "language-configuration.json" = "json"
 "language-subtag-registry.txt" = "fields"
 lark = "antlr"
+las = "lasso"
+lasso = "lasso"
+lasso8 = "lasso"
+lasso9 = "lasso"
 latexmkrc = "perl"
 latte = "smarty"
 launch = "xml"
@@ -1310,6 +1328,7 @@ liq = "ruby"
 liquid = "jinja2"
 lisp = "commonlisp"
 litcoffee = "markdown"
+livecodescript = "livecode"
 livemd = "markdown"
 lkml = "yaml"
 ll = "llvm"
@@ -1365,6 +1384,7 @@ maxhelp = "json"
 maxpat = "json"
 maxproj = "json"
 mbox = "email"
+mcfunction = "mcfunction"
 mcmeta = "json"
 "mcmod.info" = "json"
 md = "markdown"
@@ -1432,6 +1452,7 @@ mps = "xml"
 mq4 = "cpp"
 mq5 = "cpp"
 mqh = "cpp"
+mrc = "mirc"
 ms = "roff"
 msd = "xml"
 mspec = "ruby"
@@ -1508,6 +1529,7 @@ opa = "rego"
 opencl = "cpp"
 openrc-run = "bash"
 opy = "python"
+orc = "csound"
 org = "org"
 osm = "xml"
 outjob = "ini"
@@ -1607,10 +1629,12 @@ postscript = "postscript"
 pot = "gettext"
 pov = "pov"
 powershell = "powershell"
+pprx = "rexx"
 pq = "c-sharp"
 prawn = "ruby"
 prefab = "yaml"
 prefs = "ini"
+prg = "xbase"
 prisma = "prisma"
 prjpcb = "ini"
 pro = "prolog"
@@ -1624,9 +1648,11 @@ properties = "ini"
 props = "xml"
 proto = "proto"
 protobuf = "proto"
+prw = "xbase"
 ps = "postscript"
 ps1 = "powershell"
 ps1xml = "xml"
+psc = "papyrus"
 psc1 = "xml"
 psd1 = "powershell"
 psgi = "perl"
@@ -1715,7 +1741,9 @@ resi = "rescript"
 resource = "robot"
 rest = "rst"
 resx = "xml"
+rex = "rexx"
 rexfile = "perl"
+rexx = "rexx"
 rg = "clojure"
 rhai = "rust"
 rhino = "javascript"
@@ -1738,6 +1766,7 @@ roff = "roff"
 ron = "ron"
 ronn = "markdown"
 root = "ocaml"
+rpgle = "rpgle"
 rprofile = "r"
 rpy = "python"
 rq = "sparql"
@@ -1777,6 +1806,7 @@ schdoc = "ini"
 scheme = "scheme"
 sci = "matlab"
 scm = "query"
+sco = "csound"
 sconscript = "python"
 sconstruct = "python"
 scrbl = "scheme"
@@ -1795,6 +1825,7 @@ sh = "bash"
 sh-session = "bash"
 shell = "bash"
 shproj = "xml"
+sieve = "sieve"
 sig = "ocaml"
 singularity = "bash"
 sj = "javascript"
@@ -1809,6 +1840,7 @@ slnlaunch = "json"
 slnx = "xml"
 slurm = "bash"
 sma = "pawn"
+smali = "smali"
 smithy = "smithy"
 smk = "python"
 sml = "ocaml"
@@ -1831,6 +1863,7 @@ sps = "scheme"
 sqf = "sqf"
 sql = "sql"
 sqlite = "sql"
+sqlrpgle = "rpgle"
 srdf = "xml"
 srt = "webvtt"
 ss = "scheme"
@@ -1914,6 +1947,7 @@ tfvars = "hcl"
 thor = "ruby"
 thorfile = "ruby"
 thrift = "thrift"
+thy = "isabelle"
 tiltfile = "starlark"
 timer = "ini"
 tk = "tcl"
@@ -1956,6 +1990,7 @@ tsx = "tsx"
 ttl = "sparql"
 twig = "jinja2"
 txi = "texinfo"
+txl = "txl"
 txt = "plain"
 txtpb = "textproto"
 txx = "cpp"
@@ -1966,6 +2001,7 @@ ua = "uiua"
 uc = "java"
 ucode = "javascript"
 udf = "sql"
+udo = "csound"
 ui = "xml"
 uiua = "uiua"
 unity = "yaml"
@@ -2236,6 +2272,18 @@ regions = [
     { open = '[^\s"#]+', token = "Keyword" },
 ]
 
+[rules.syntax.parsers.apl]
+word = '[A-Za-z_∆⍙][\w∆⍙]*'
+keywords = []
+regions = [
+    { open = '⍝[^\n]*', token = "Comment" },
+    { open = '\x27(?:[^\x27\n]|\x27\x27)*\x27', token = "Quoted" },
+    { open = '"(?:[^"\n]|"")*"', token = "Quoted" },
+    { open = ':[A-Za-z]+' },
+    { open = '⎕[A-Za-z]*' },
+    { open = '¯?\b[0-9][0-9.EeJj¯]*' },
+]
+
 [rules.syntax.parsers.applescript]
 keywords = ["and", "application", "as", "considering", "contains", "copy", "count", "else", "end", "error", "every", "exit", "false", "from", "get", "given", "global", "if", "ignoring", "in", "is", "it", "local", "me", "my", "not", "of", "on", "or", "property", "repeat", "return", "script", "set", "tell", "the", "then", "times", "to", "true", "try", "until", "while", "whose", "with", "without"]
 regions = [
@@ -2454,6 +2502,17 @@ regions = [
     { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
 ]
 
+[rules.syntax.parsers.blueprint]
+word = '[A-Za-z_][\w-]*'
+keywords = ["accessibility", "as", "bidirectional", "bind", "bind-property", "comments", "condition", "context", "false", "inverted", "item", "items", "layout", "mark", "marks", "menu", "mime-types", "no-sync-create", "null", "patterns", "responses", "section", "setters", "strings", "styles", "submenu", "suffixes", "sync-create", "template", "translatable", "true", "typeof", "using"]
+regions = [
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "\x27", close = "\x27", escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]
+
 [rules.syntax.parsers.boogie]
 keywords = ["assert", "assume", "async", "axiom", "bool", "break", "call", "complete", "const", "else", "ensures", "exists", "false", "forall", "free", "function", "goto", "havoc", "if", "implementation", "int", "invariant", "lambda", "modifies", "old", "par", "procedure", "real", "requires", "return", "returns", "then", "true", "type", "unique", "var", "where", "while", "yield"]
 regions = [
@@ -2461,6 +2520,17 @@ regions = [
     { open = '/\*', close = '*/', nest = true, token = "BlockComment" },
     { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
     { open = '\b[0-9][0-9A-Za-z_.]*' },
+]
+
+[rules.syntax.parsers.bqn]
+word = '[A-Za-z_][\w]*'
+keywords = []
+regions = [
+    { open = '\x23[^\n]*', token = "Comment" },
+    { open = '"(?:[^"]|"")*"', token = "Quoted" },
+    { open = '\x27.\x27', token = "Quoted" },
+    { open = '•\w*' },
+    { open = '¯?\b[0-9][0-9.e¯]*' },
 ]
 
 [rules.syntax.parsers.bru]
@@ -2610,6 +2680,15 @@ regions = [
     { open = '\b[0-9][0-9A-Za-z_.]*' },
 ]
 
+[rules.syntax.parsers.clarion]
+keywords = []
+regions = [
+    { open = '![^\n]*', token = "Comment" },
+    { open = '\x27(?:[^\x27\n]|\x27\x27)*\x27', token = "Quoted" },
+    { open = '(?i)\b(?:begin|break|by|case|code|cycle|data|do|else|elsif|end|exit|file|for|group|if|include|loop|map|member|module|of|procedure|program|queue|record|return|routine|to|until|while|window)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]
+
 [rules.syntax.parsers.clojure]
 word = '[^\s()\[\]{}\x27"`,;~@^\\\x23/]+'
 member = ""
@@ -2746,6 +2825,18 @@ regions = [
     { open = '(?m)^[ \t]*\|[^\n]*', token = "Text", hole = "Keyword", holes = '(\|=?)' },
     { open = '(?m)^[ \t]*[*#]+[ \t]+([^\n]*)', groups = ["Text"], hole = "Inline", holes = '(\[\[(?:[^\]|\n]*\|)?|\]\]|\{\{[^}\n]*\}\}|https?://\S+|\*\*|//|\\\\|~\S)' },
     { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(\[\[(?:[^\]|\n]*\|)?|\]\]|\{\{[^}\n]*\}\}|https?://\S+|\*\*|//|\\\\|~\S)' },
+]
+
+[rules.syntax.parsers.csound]
+keywords = ["do", "else", "elseif", "endif", "endin", "endop", "fi", "goto", "if", "instr", "kr", "ksmps", "nchnls", "od", "opcode", "sr", "then", "until", "while"]
+regions = [
+    { open = '(?:;|//)[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '<!--', close = "-->", token = "BlockComment" },
+    { open = '\{\{', close = "}}", token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '</?Cs\w+[^>]*>', token = "Keyword" },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
 ]
 
 [rules.syntax.parsers.css]
@@ -3077,6 +3168,17 @@ regions = [
     { open = '\b[A-Z_][\w@]*', token = "Identifier" },
     { open = '\b[0-9]+\.[0-9]+(?:[eE][+-]?[0-9]+)?', token = "Identifier" },
     { open = '\b[0-9]+\x23[0-9A-Za-z]+|\b[0-9][0-9_]*' },
+]
+
+[rules.syntax.parsers.factor]
+word = '[A-Za-z_][\w-]*'
+keywords = []
+regions = [
+    { open = '(?m)(?:^|[ \t])!(?:[ \t][^\n]*)?$', token = "Comment" },
+    { open = '(?m)^STRING:[^\n]*\n', close = "\n;", token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '\b(?:ALIAS|C|CONSTANT|DEFER|EXCLUDE|FROM|GENERIC|HOOK|IN|INSTANCE|INTERSECTION|M|MACRO|MAIN|MEMO|MIXIN|PREDICATE|QUALIFIED|RENAME|SINGLETON|SLOT|SYMBOL|SYNTAX|TUPLE|UNION|USE|USING):' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
 ]
 
 [rules.syntax.parsers.fennel]
@@ -3550,6 +3652,37 @@ regions = [
     { open = '\{[^}\n]*\}|%\d|\$[0-9A-Fa-f]+', token = "Inline" },
 ]
 
+[rules.syntax.parsers.io]
+keywords = ["block", "break", "clone", "continue", "else", "false", "for", "if", "loop", "method", "nil", "return", "self", "then", "true", "while"]
+regions = [
+    { open = '(?://|\x23)[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '"""', close = '"""', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]
+
+[rules.syntax.parsers.isabelle]
+tokens = { Text = "text" }
+keywords = ["and", "apply", "begin", "by", "datatype", "definition", "done", "end", "fun", "imports", "lemma", "proof", "qed", "section", "text", "theorem", "theory", "where"]
+regions = [
+    { open = '\(\*', close = "*)", nest = true, token = "BlockComment" },
+    { open = '‹', close = "›", nest = true, token = "Text" },
+    { open = '\\<open>', close = "\\<close>", nest = true, token = "Text" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '\\<\^?\w+>' },
+]
+
+[rules.syntax.parsers.j]
+word = '[A-Za-z][\w]*'
+keywords = []
+regions = [
+    { open = '\bNB\.[^\n]*', token = "Comment" },
+    { open = '\x27(?:[^\x27\n]|\x27\x27)*\x27', token = "Quoted" },
+    { open = '\b[A-Za-z][\w]*[.:]+' },
+    { open = '_?\b[0-9][\w.]*' },
+]
+
 [rules.syntax.parsers.java]
 keep = { inspection = '\bnoinspection\b', formatter = '@formatter:(?:off|on)', checkstyle = '\bCHECKSTYLE', pmd = '\bNOPMD\b', sonar = '\bNOSONAR\b' }
 member = ""
@@ -3729,6 +3862,18 @@ regions = [
     { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*' },
 ]
 
+[rules.syntax.parsers.lasso]
+keywords = ["and", "data", "define", "do", "else", "fail", "false", "handle", "if", "import", "in", "inherited", "iterate", "local", "loop", "namespace", "not", "null", "or", "private", "protect", "protected", "provide", "public", "require", "return", "select", "self", "thread", "trait", "true", "type", "var", "void", "where", "while", "with"]
+regions = [
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = "\x27", close = "\x27", escape = '\', token = "Quoted" },
+    { open = '`[^`]*`', token = "Quoted" },
+    { open = '[$\x23]\w+', token = "Identifier" },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]
+
 [rules.syntax.parsers.lean]
 word = "[\\p{L}_][\\p{L}\\p{N}_'!?]*"
 member = ""
@@ -3789,6 +3934,16 @@ regions = [
     { open = '(?m)^>[ \t]?([^\n]*)', embed = "haskell" },
     { open = '%[^\n]*', token = "Comment" },
     { open = '\\[A-Za-z]+\*?', token = "Keyword" },
+]
+
+[rules.syntax.parsers.livecode]
+keywords = []
+regions = [
+    { open = '(?:--|\x23|//)[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = '(?i)\b(?:after|and|answer|ask|before|command|constant|each|else|empty|end|exit|false|for|function|get|global|if|in|into|is|it|local|me|next|not|of|on|or|pass|put|repeat|return|set|the|then|to|true|until|while|with)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
 ]
 
 [rules.syntax.parsers.llvm]
@@ -3913,6 +4068,17 @@ regions = [
     { open = '\b[0-9]+(?:\.[0-9]*)?(?:[eE][+-]?[0-9]+)?[ij]?\b|\b0[xX][0-9A-Fa-f]+\b' },
 ]
 
+[rules.syntax.parsers.mcfunction]
+word = '[A-Za-z_][\w]*'
+keywords = []
+regions = [
+    { open = '(?m)^[ \t]*\x23[^\n]*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "\x27", close = "\x27", escape = '\', token = "Quoted", line = true },
+    { open = '@[aeprs]\b' },
+    { open = '-?\b[0-9]+(?:\.[0-9]+)?[bdfsL]?' },
+]
+
 [rules.syntax.parsers.mermaid]
 tokens = { Text = "text" }
 keywords = ["BT", "FK", "LR", "PK", "RL", "TB", "TD", "UK", "accDescr", "accTitle", "activate", "actor", "alt", "and", "as", "autonumber", "bool", "boolean", "branch", "break", "checkout", "cherry-pick", "class", "classDef", "classDiagram", "click", "commit", "critical", "date", "dateFormat", "deactivate", "direction", "else", "end", "erDiagram", "excludes", "float", "flowchart", "gantt", "gitGraph", "graph", "int", "journey", "left", "links", "loop", "merge", "mindmap", "note", "of", "opt", "over", "par", "participant", "pie", "rect", "requirementDiagram", "right", "section", "sequenceDiagram", "state", "stateDiagram", "stateDiagram-v2", "string", "style", "subgraph", "timeline", "title"]
@@ -3947,6 +4113,20 @@ regions = [
     { open = '\bverbatimtex\b', close = "etex" },
     { open = '\bbtex\b([\s\S]*?)\betex\b', groups = ["Text"] },
     { open = '[0-9]*\.?[0-9]+' },
+]
+
+[rules.syntax.parsers.mirc]
+tokens = { Text = "text" }
+identifier = "Text"
+keywords = []
+regions = [
+    { open = '(?m)^[ \t]*;[^\n]*', token = "Comment" },
+    { open = '(?m)^[ \t]*/\*', close = "*/", token = "BlockComment" },
+    { open = '%[\w.]+', token = "Identifier" },
+    { open = '\$[\w.]+', token = "Identifier" },
+    { open = '(?m)^[ \t]*(?:alias|on|menu|dialog|raw|ctcp)\b[^\n{]*', token = "Keyword" },
+    { open = '(?i)\b(?:dec|echo|else|elseif|goto|halt|if|inc|msg|notice|return|say|set|unset|var|while)\b' },
+    { open = '(?:^|\s)-[A-Za-z]+' },
 ]
 
 [rules.syntax.parsers.mlir]
@@ -4152,6 +4332,17 @@ regions = [
     { open = '\x23[ \t]*\w+', token = "Keyword" },
     { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
     { open = '\b[0-9][0-9A-Za-z_.]*' },
+]
+
+[rules.syntax.parsers.papyrus]
+keywords = []
+regions = [
+    { open = ';/', close = "/;", token = "BlockComment" },
+    { open = ';[^\n]*', token = "Comment" },
+    { open = '\{', close = "}", token = "BlockDocComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '(?i)\b(?:as|auto|autoreadonly|bool|else|elseif|endevent|endfunction|endif|endproperty|endstate|endwhile|event|extends|false|float|function|global|if|import|int|length|native|new|none|parent|property|return|scriptname|self|state|string|true|while)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
 ]
 
 [rules.syntax.parsers.pascal]
@@ -4572,6 +4763,17 @@ regions = [
     { open = '\b[0-9][0-9a-zA-Z_.]*' },
 ]
 
+[rules.syntax.parsers.rexx]
+keywords = []
+regions = [
+    { open = '/\*', close = "*/", nest = true, token = "BlockComment" },
+    { open = '--[^\n]*', token = "Comment" },
+    { open = '"(?:[^"\n]|"")*"', token = "Quoted" },
+    { open = '\x27(?:[^\x27\n]|\x27\x27)*\x27', token = "Quoted" },
+    { open = '(?i)\b(?:address|arg|call|do|drop|else|end|exit|forever|if|interpret|iterate|leave|nop|numeric|otherwise|parse|procedure|pull|push|queue|return|say|select|signal|then|to|trace|until|upper|value|var|when|while|with)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]
+
 [rules.syntax.parsers.robot]
 tokens = { Text = "text" }
 keywords = []
@@ -4616,6 +4818,18 @@ regions = [
     { open = '"', close = '"', escape = '\', token = "Quoted" },
     { open = "'(?:[^'\\\\]|\\\\.[^']*)'", token = "Identifier" },
     { open = '([A-Za-z_][\w]*)[ \t\n]*:', groups = ["Field"] },
+]
+
+[rules.syntax.parsers.rpgle]
+keywords = []
+regions = [
+    { open = '(?m)^.{5}\*[^\n]*', token = "Comment" },
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '\x27(?:[^\x27\n]|\x27\x27)*\x27', token = "Quoted" },
+    { open = '(?m)^\*\*[A-Za-z]+' },
+    { open = '(?i)\b(?:and|begsr|callp|ctl-opt|dcl-c|dcl-ds|dcl-f|dcl-pi|dcl-pr|dcl-proc|dcl-s|dou|dow|else|elseif|end-ds|end-pi|end-pr|end-proc|enddo|endfor|endif|endmon|endsl|endsr|eval|exsr|for|if|inz|iter|leave|like|monitor|not|on-error|or|other|return|select|when)\b' },
+    { open = '[*%][A-Za-z]+' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
 ]
 
 [rules.syntax.parsers.rst]
@@ -4791,6 +5005,31 @@ regions = [
     { open = '\b[gpPlnNdDhHxGwWrqQ=]+\b|\b[0-9]+\b' },
 ]
 
+[rules.syntax.parsers.sieve]
+keywords = ["address", "allof", "anyof", "discard", "else", "elsif", "envelope", "exists", "false", "fileinto", "header", "if", "keep", "not", "redirect", "reject", "require", "size", "stop", "true", "vacation"]
+regions = [
+    { open = '\x23[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = 'text:[ \t]*(?:\x23[^\n]*)?\n', close = "\n.\n", token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = ':\w+' },
+    { open = '\b[0-9]+[KMG]?' },
+]
+
+[rules.syntax.parsers.smali]
+word = '[A-Za-z_][\w$]*'
+keywords = []
+regions = [
+    { open = '\x23[^\n]*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\x27(?:\\.|[^\x27\\\n])\x27', token = "Quoted" },
+    { open = '\.[a-z][\w-]*' },
+    { open = '\[*L[\w/$-]+;' },
+    { open = '(?m)^[ \t]+[a-z][\w/-]*' },
+    { open = ':\w+' },
+    { open = '-?\b0x[0-9a-fA-F]+[LtsT]?|-?\b[0-9]+[LtsT]?' },
+]
+
 [rules.syntax.parsers.smarty]
 tokens = { Text = "text" }
 identifier = "Text"
@@ -4818,6 +5057,16 @@ regions = [
     { open = '"""', close = '"""', token = "Quoted" },
     { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
     { open = '\b[0-9][0-9A-Za-z_.]*' },
+]
+
+[rules.syntax.parsers.smpl]
+keywords = ["constant", "declarer", "depends", "exists", "expression", "forall", "identifier", "iterator", "on", "position", "statement", "type", "when"]
+regions = [
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '@[^@\n]*@', token = "Keyword" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
 ]
 
 [rules.syntax.parsers.snippet]
@@ -5219,6 +5468,15 @@ regions = [
     { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*|\.[0-9][0-9A-Za-z_]*' },
 ]
 
+[rules.syntax.parsers.txl]
+keywords = ["by", "compounds", "comments", "construct", "deconstruct", "define", "each", "end", "export", "function", "import", "include", "keys", "redefine", "replace", "rule", "tokens", "where"]
+regions = [
+    { open = '%[^\n]*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\x27[^\s\]]+' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]
+
 [rules.syntax.parsers.typescript]
 keep = { reference = '^///[ \t]*<(?:reference|amd-)', eslint = '\beslint-', ts = '@ts-', prettier = '\bprettier-ignore\b', pure = '[\x23@]__(?:PURE|NO_SIDE_EFFECTS)__', source_map = '^//[\x23@][ \t]*source(?:Mapping)?URL=', jsx = '@jsx', flow = '@flow\b', bundler = '\b(?:webpack[A-Z]\w*|vite-ignore)\b', coverage = '\b(?:istanbul|c8|v8)[ \t]+ignore\b', license = '^/\*!|@license\b|@preserve\b', biome = '\bbiome-ignore\b', deno = '\bdeno-(?:lint|fmt)-ignore', oxlint = '\boxlint-' }
 braces = ["{", "}"]
@@ -5520,6 +5778,21 @@ regions = [
     { open = '(\.[A-Za-z_][\w$.]*):', groups = ["Identifier"] },
     { open = '(?i)\.[a-z_]\w*|\b(?:lock|repn?[ez]?|rex[.a-z]*)\b' },
     { open = '\b(?:0[xX][0-9a-fA-F]+|[0-9][0-9a-fA-F]*[hH]|[0-9]+|0[bB][01]+|[01]+[bB])\b' },
+]
+
+[rules.syntax.parsers.xbase]
+keywords = []
+regions = [
+    { open = '(?m)^[ \t]*\*[^\n]*', token = "Comment" },
+    { open = '(?im)^[ \t]*note\b[^\n]*', token = "Comment" },
+    { open = '(?:&&|//)[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = "\x27", close = "\x27", token = "Quoted", line = true },
+    { open = '(?m)^[ \t]*\x23[ \t]*\w+' },
+    { open = '(?i)\.(?:t|f|y|n|and|or|not)\.' },
+    { open = '(?i)\b(?:begin|case|class|do|else|elseif|end|endcase|endclass|enddo|endif|endwhile|exit|for|function|if|local|loop|memvar|method|next|nil|otherwise|private|procedure|public|return|sequence|static|to|while)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
 ]
 
 [rules.syntax.parsers.xml]

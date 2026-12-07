@@ -1,0 +1,11 @@
+Comment	// zork comment
+Keyword	@ demo_rule @
+Keyword	expression
+Identifier	E
+Keyword	@@
+Identifier	zork_old
+Identifier	E
+Quoted	\"zork string\"
+Identifier	zork_new
+Identifier	E
+BlockComment	/* zork block */

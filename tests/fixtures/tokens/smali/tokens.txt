@@ -1,0 +1,9 @@
+Identifier	public
+Comment	# zork comment
+Identifier	public
+Identifier	static
+Identifier	zorkMain
+Identifier	V
+Identifier	v0
+Quoted	\"zork string\"
+Identifier	method

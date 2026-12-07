@@ -1,0 +1,9 @@
+Identifier	ZorkScript
+Identifier	Quest
+BlockDocComment	{zork doc comment}
+Comment	; zork comment
+BlockComment	;/ zork block /;
+Identifier	OnInit
+Identifier	Debug
+Identifier	Notification
+Quoted	\"zork string\"

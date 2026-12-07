@@ -1,0 +1,8 @@
+Comment	* zork star comment
+Comment	// zork comment
+Identifier	ZorkMain
+Identifier	cZork
+Quoted	\"zork string\"
+Comment	&& zork trailing
+BlockComment	/* zork block */
+Identifier	cZork

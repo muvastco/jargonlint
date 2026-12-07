@@ -1,0 +1,30 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.thy"
+words = """
+1 theory none
+1 Zork name
+2 imports none
+2 Main name
+3 begin none
+4 zork comment
+4 comment comment
+4 nested comment
+4 zork comment
+5 text none
+5 The text
+5 zork text
+5 theory text
+5 proves text
+5 zork text
+5 things text
+6 definition none
+6 zork name
+6 value name
+6 nat name
+6 where none
+6 zork quoted
+6 value quoted
+7 end none
+"""

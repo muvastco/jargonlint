@@ -1,0 +1,25 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.mcfunction"
+words = """
+1 zork comment
+1 comment comment
+2 say name
+2 Hello name
+2 from name
+2 zork name
+3 tellraw name
+3 a none
+3 text quoted
+3 zork quoted
+3 string quoted
+3 color quoted
+3 gold quoted
+4 scoreboard name
+4 players name
+4 add name
+4 s none
+4 zork name
+4 score name
+"""

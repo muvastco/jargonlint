@@ -1,0 +1,12 @@
+Keyword	<CsoundSynthesizer>
+Keyword	<CsInstruments>
+Comment	; zork comment
+Keyword	instr
+Identifier	prints
+Quoted	\"zork string\\n\"
+Keyword	endin
+Keyword	</CsInstruments>
+Keyword	<CsScore>
+Identifier	i
+Keyword	</CsScore>
+Keyword	</CsoundSynthesizer>

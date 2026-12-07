@@ -1,0 +1,19 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.ijs"
+words = """
+1 NB comment
+1 zork comment
+1 comment comment
+2 zork name
+3 zork quoted
+3 string quoted
+3 y name
+5 zork name
+5 total name
+5 i none
+5 NB comment
+5 zork comment
+5 trailing comment
+"""

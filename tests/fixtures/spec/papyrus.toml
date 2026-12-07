@@ -1,0 +1,27 @@
+oracle = "jargonlint"
+
+[[fixture]]
+path = "a.psc"
+words = """
+1 Scriptname none
+1 Zork name
+1 Script name
+1 extends none
+1 Quest name
+2 zork comment
+2 doc comment
+2 comment comment
+3 zork comment
+3 comment comment
+4 zork comment
+4 block comment
+5 Event none
+5 On name
+5 Init name
+6 Debug name
+6 Notification name
+6 zork quoted
+6 string quoted
+7 End none
+7 Event none
+"""
