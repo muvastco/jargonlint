@@ -198,6 +198,25 @@ enum Step {
     Done(Result<Vec<Str>>),
 }
 
+fn any_path() -> BoxedStrategy<FilePath> {
+    let part = vec(select(['a', 'b', '.', '-', ' ', '\u{e9}'].as_slice()), 1..4)
+        .prop_filter("no . or .. parts", |chars| chars.iter().any(|ch| *ch != '.'));
+    vec(part, 1..4)
+        .prop_map(|parts| {
+            let mut path = StrBuf::new();
+            for (index, chars) in parts.iter().enumerate() {
+                if index > 0 {
+                    path.push('/');
+                }
+                for ch in chars {
+                    path.push(*ch);
+                }
+            }
+            FilePath::from(path.as_str())
+        })
+        .boxed()
+}
+
 fn apply(table: &mut Table, change: Change) -> Result<()> {
     match change {
         Change::Borrow(at, from, index) => {
@@ -1791,6 +1810,16 @@ fn lowercase_matches_char_lowercase() -> Result<()> {
                 .flat_map(char::to_lowercase)
                 .for_each(|ch| want.push(ch));
             verify_that!(Str::lowercase(&text).as_ref(), eq(want.as_str()))?;
+            Ok(())
+        })
+        .or_fail()
+}
+
+#[gtest]
+fn path_order_matches_path_cmp() -> Result<()> {
+    TestRunner::new(config())
+        .run(&(any_path(), any_path()), |(left, right)| {
+            verify_that!(left.order(&right), eq(left.0.cmp(&right.0)))?;
             Ok(())
         })
         .or_fail()

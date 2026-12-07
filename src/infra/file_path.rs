@@ -1,10 +1,11 @@
+use core::cmp::Ordering;
 use core::fmt::{self, Display, Formatter, Write as _};
 use core::iter;
 use std::env;
 use std::ffi::{OsStr, OsString};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufWriter, Read as _, Write as _};
-use std::path::{Component, Path, PathBuf};
+use std::path::{self, Component, Path, PathBuf};
 use std::process;
 
 use crate::infra::{Cause, Log};
@@ -81,6 +82,18 @@ impl FilePath {
 
     pub fn name(&self) -> Option<&str> {
         self.0.file_name().and_then(OsStr::to_str)
+    }
+
+    pub fn order(&self, other: &Self) -> Ordering {
+        let place = |byte: &u8| {
+            if path::is_separator(char::from(*byte)) {
+                u8::MIN
+            } else {
+                *byte
+            }
+        };
+        let mine = self.0.as_os_str().as_encoded_bytes().iter().map(place);
+        mine.cmp(other.0.as_os_str().as_encoded_bytes().iter().map(place))
     }
 
     pub fn parts(&self, here: &Self, root: &Self) -> Option<Vec<Str>> {

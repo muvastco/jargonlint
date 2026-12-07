@@ -220,7 +220,7 @@ fn list(input: Input, config: &Config) -> AppError<()> {
 
 fn merge<'lint>(files: &mut Vec<FileHitSet<'lint>>, named: Vec<FileHitSet<'lint>>) {
     files.extend(named);
-    files.sort_by(|left, right| left.path.cmp(&right.path));
+    files.sort_by(|left, right| left.path.order(&right.path));
     files.dedup_by(|next, kept| {
         let same = next.path == kept.path;
         if same {
