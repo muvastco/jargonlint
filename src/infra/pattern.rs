@@ -1,14 +1,14 @@
 use core::num::NonZeroUsize;
 use std::borrow::Cow;
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex, OnceLock, Weak};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use regex::{Captures, Regex};
 
 use crate::infra::pattern_schema::PatternSchema;
 use crate::model::{Str, StrBuf, TextRuleSet};
 
-static COMPILED: OnceLock<Mutex<HashMap<Str, Weak<Regex>>>> = OnceLock::new();
+static COMPILED: OnceLock<Mutex<HashMap<Str, Arc<Mutex<Option<Arc<Regex>>>>>>> = OnceLock::new();
 
 #[derive(Debug)]
 pub struct Pattern(Arc<Regex>);
@@ -63,16 +63,21 @@ impl Pattern {
     }
 
     pub(crate) fn new(text: &str) -> Result<Self, regex::Error> {
-        let compiled = COMPILED.get_or_init(Mutex::default);
-        if let Ok(known) = compiled.lock()
-            && let Some(regex) = known.get(text).and_then(Weak::upgrade)
-        {
-            return Ok(Self(regex));
+        let slot = COMPILED
+            .get_or_init(Mutex::default)
+            .lock()
+            .map(|mut known| Arc::clone(known.entry(Str::from(text)).or_default()));
+        let Ok(slot) = slot else {
+            return Ok(Self(Arc::new(Regex::new(text)?)));
+        };
+        let Ok(mut compiled) = slot.lock() else {
+            return Ok(Self(Arc::new(Regex::new(text)?)));
+        };
+        if let Some(regex) = compiled.as_ref() {
+            return Ok(Self(Arc::clone(regex)));
         }
         let regex = Arc::new(Regex::new(text)?);
-        if let Ok(mut known) = compiled.lock() {
-            known.extend([(Str::from(text), Arc::downgrade(&regex))]);
-        }
+        *compiled = Some(Arc::clone(&regex));
         Ok(Self(regex))
     }
 
