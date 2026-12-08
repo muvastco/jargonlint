@@ -43,6 +43,11 @@ The negative words are in `rules.words.negative_words`. Set
 `skip.gitignored = false` to lint what git ignores. Each check skips the
 globs in `skip.paths`.
 
+The grade check uses the kinds in `syntax.grade`. They are the
+comments, strings and text in each file type. A tag in a sentence stays in
+it, like `<em>` in HTML. So does a hole in a string, like `${total}`. The
+code in it does not count as words.
+
 ## Text patterns
 
 In `[rules.words]`, a regex finds the words, and the text to grade. They apply to
