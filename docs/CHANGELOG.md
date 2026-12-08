@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.16](https://github.com/muvastco/jargonlint/compare/v0.3.15...v0.3.16) - 2026-12-08
+
+### Fixed
+
+- *(grade)* end a sentence at an escaped newline in a string ([#42](https://github.com/muvastco/jargonlint/pull/42))
+
 ## [0.3.15](https://github.com/muvastco/jargonlint/compare/v0.3.14...v0.3.15) - 2026-12-08
 
 ### Added
