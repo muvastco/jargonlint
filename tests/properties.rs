@@ -91,25 +91,6 @@ const PIECES: [&str; 22] = [
     "//", "///", "//!", "/*", "/**", "*/", "#", "--", "---", "-- |", "{-", "-}", "(*", "*)", ";",
     "<!--", "-->", " ", "\t", "\n", "\r\n", "x",
 ];
-const PROSE: [&str; 16] = [
-    "cat",
-    "sat",
-    "mat",
-    "river",
-    "quickly",
-    "beautiful",
-    "never",
-    "not",
-    "garden",
-    "window",
-    "unusual",
-    "information",
-    "dog",
-    "ran",
-    "home",
-    "today",
-];
-const PROSE_GAPS: [&str; 5] = [" ", ", ", ". ", "? ", "! "];
 const REGION_KEYS: [&str; 16] = [
     "close",
     "embed",
@@ -182,6 +163,25 @@ const TOP_KEYS: [&str; 7] = [
     "word",
 ];
 
+const WORDS: [&str; 16] = [
+    "cat",
+    "sat",
+    "mat",
+    "tree",
+    "quickly",
+    "available",
+    "never",
+    "not",
+    "dictionary",
+    "folder",
+    "administration",
+    "allocation",
+    "dog",
+    "ran",
+    "home",
+    "day",
+];
+const WORD_BREAKS: [&str; 5] = [" ", ", ", ". ", "? ", "! "];
 #[derive(Debug)]
 enum Change {
     Borrow(usize, usize, usize),
@@ -779,81 +779,6 @@ fn fuzz_parsers(steps: &Sender<Step>) -> Result<Vec<Str>> {
     failures(run.err())
 }
 
-fn fuzz_prose(steps: &Sender<Step>) -> Result<Vec<Str>> {
-    let fixtures = fixtures()?;
-    let sites = prose_sites(&fixtures)?;
-    let prose = vec(
-        (select(PROSE.as_slice()), select(PROSE_GAPS.as_slice())),
-        1..20_usize,
-    );
-    let limits = (0..12_usize, 1..30_usize, 0..3_usize, 1..6_usize, 1..6_usize);
-    let raise = (1..6_usize, 1..10_usize, 1..3_usize);
-    let rules = SettingsRepo::rules().or_fail()?;
-    let state = RwLock::new([
-        lint(1, Set::new(), Some(grade_rules(&rules)?))?,
-        lint(1, Set::new(), Some(grade_rules(&rules)?))?,
-        lint(1, Set::new(), Some(grade_rules(&rules)?))?,
-    ]);
-    let lexers = Memo::default();
-    let run = TestRunner::new(config()).run(
-        &(0..sites.len(), prose, limits, raise),
-        |(pick, prose, (max, words, negatives, over, skip), (more, longer, worse))| {
-            let (fixture, at) = *sites.get(pick).or_fail()?;
-            let (path, original) = fixtures.get(fixture).or_fail()?;
-            let mut said = StrBuf::new();
-            for (word, gap) in &prose {
-                said.push_str(word);
-                said.push_str(gap);
-            }
-            said.push('.');
-            let text = spliced(original, (at, at + 4), said.as_str())?;
-            let mut case = StrBuf::new();
-            write!(case, "{path}\n{text}").or_fail()?;
-            steps.send(Step::Case(case.take())).or_fail()?;
-            let mut guard = state.try_write().or_fail()?;
-            for (lint, bump) in guard.iter_mut().zip([(0, 0, 0), (more, longer, worse)]) {
-                let grade = lint.grade_rules.as_mut().or_fail()?;
-                grade.include =
-                    Traversal::new(&lint.rules.files, &[Str::from("**")], &[]).or_fail()?;
-                grade.max_grade = Num::from(max + bump.0);
-                grade.max_words = words + bump.1;
-                grade.max_negative_words = negatives + bump.2;
-                grade.formulas_over_grade = over;
-                grade.skip_sentences_shorter_than = skip;
-            }
-            guard.get_mut(2).or_fail()?.words =
-                prose.iter().map(|(word, _gap)| Str::from(*word)).collect();
-            drop(guard);
-            let lints = state.try_read().or_fail()?;
-            let [base, raised, allowed] = &*lints;
-            let file = FilePath::from(path.as_ref());
-            let Some(spans) =
-                prose_spans(base, &lexers, &file, (original, &text), (at, said.as_str()))?
-            else {
-                return Ok(());
-            };
-            spans_ok(&text, &spans)?;
-            let mut want = StrBuf::new();
-            for (word, _gap) in &prose {
-                want.push(' ');
-                want.push_str(word);
-            }
-            want.push(' ');
-            verify_that!(
-                graded_words(base, &text, &spans).as_str(),
-                contains_substring(want.as_str())
-            )
-            .failure_message(text.as_ref())?;
-            let first = tally(&hits(base, &lexers, path, &text)?);
-            verify_that!(tally(&hits(raised, &lexers, path, &text)?).0, le(first.0))?;
-            verify_that!(tally(&hits(allowed, &lexers, path, &text)?).1, le(first.1))?;
-            drop(lints);
-            Ok(())
-        },
-    );
-    failures(run.err())
-}
-
 fn fuzz_strip_fixtures(steps: &Sender<Step>) -> Result<Vec<Str>> {
     let fixtures = fixtures()?;
     let coded = coded()?;
@@ -899,6 +824,89 @@ fn fuzz_strip_text(steps: &Sender<Step>) -> Result<Vec<Str>> {
             let (path, _original, _language) = coded.get(pick).or_fail()?;
             strip_ok(steps, (&state, &lexers), (path, &text), picks)
         });
+    failures(run.err())
+}
+
+fn fuzz_text(steps: &Sender<Step>) -> Result<Vec<Str>> {
+    let fixtures = fixtures()?;
+    let places = text_places(&fixtures)?;
+    let picked = vec(
+        (select(WORDS.as_slice()), select(WORD_BREAKS.as_slice())),
+        1..20_usize,
+    );
+    let limit = (0..12_usize, 1..30_usize, 0..3_usize, 1..6_usize, 1..6_usize);
+    let add_limit = (1..6_usize, 1..10_usize, 1..3_usize);
+    let rules = SettingsRepo::rules().or_fail()?;
+    let state = RwLock::new([
+        lint(1, Set::new(), Some(grade_rules(&rules)?))?,
+        lint(1, Set::new(), Some(grade_rules(&rules)?))?,
+        lint(1, Set::new(), Some(grade_rules(&rules)?))?,
+    ]);
+    let lexers = Memo::default();
+    let run = TestRunner::new(config()).run(
+        &(0..places.len(), picked, limit, add_limit),
+        |(
+            pick,
+            picked,
+            (max, words, negative, over, skip),
+            (more_grade, more_words, more_negative),
+        )| {
+            let (fixture, at) = *places.get(pick).or_fail()?;
+            let (path, original) = fixtures.get(fixture).or_fail()?;
+            let mut body = StrBuf::new();
+            for (word, gap) in &picked {
+                body.push_str(word);
+                body.push_str(gap);
+            }
+            body.push('.');
+            let text = paste(original, (at, at + 4), body.as_str())?;
+            let mut case = StrBuf::new();
+            write!(case, "{path}\n{text}").or_fail()?;
+            steps.send(Step::Case(case.take())).or_fail()?;
+            let mut guard = state.try_write().or_fail()?;
+            for (lint, add) in guard
+                .iter_mut()
+                .zip([(0, 0, 0), (more_grade, more_words, more_negative)])
+            {
+                let grade = lint.grade_rules.as_mut().or_fail()?;
+                grade.include =
+                    Traversal::new(&lint.rules.files, &[Str::from("**")], &[]).or_fail()?;
+                grade.max_grade = Num::from(max + add.0);
+                grade.max_words = words + add.1;
+                grade.max_negative_words = negative + add.2;
+                grade.formulas_over_grade = over;
+                grade.skip_sentences_shorter_than = skip;
+            }
+            guard.get_mut(2).or_fail()?.words =
+                picked.iter().map(|(word, _gap)| Str::from(*word)).collect();
+            drop(guard);
+            let lints = state.try_read().or_fail()?;
+            let [base, more, allowed] = &*lints;
+            let file = FilePath::from(path.as_ref());
+            let Some(spans) =
+                text_spans(base, &lexers, &file, (original, &text), (at, body.as_str()))?
+            else {
+                return Ok(());
+            };
+            spans_ok(&text, &spans)?;
+            let mut want = StrBuf::new();
+            for (word, _gap) in &picked {
+                want.push(' ');
+                want.push_str(word);
+            }
+            want.push(' ');
+            verify_that!(
+                graded_words(base, &text, &spans).as_str(),
+                contains_substring(want.as_str())
+            )
+            .failure_message(text.as_ref())?;
+            let first = tally(&hits(base, &lexers, path, &text)?);
+            verify_that!(tally(&hits(more, &lexers, path, &text)?).0, le(first.0))?;
+            verify_that!(tally(&hits(allowed, &lexers, path, &text)?).1, le(first.1))?;
+            drop(lints);
+            Ok(())
+        },
+    );
     failures(run.err())
 }
 
@@ -1261,6 +1269,14 @@ fn overridden(rules: &mut RuleSet, language: &str, table: &Table) -> Result<()> 
     Ok(())
 }
 
+fn paste(text: &str, (from, to): (usize, usize), with: &str) -> Result<Str> {
+    let mut out = StrBuf::new();
+    out.push_str(text.get(..from).or_fail()?);
+    out.push_str(with);
+    out.push_str(text.get(to..).or_fail()?);
+    Ok(out.take())
+}
+
 fn picked(builtins: &[(Str, Table)]) -> BoxedStrategy<Value> {
     prop_oneof![3_u32 => select(pool(builtins)), 1_u32 => value()].boxed()
 }
@@ -1311,66 +1327,6 @@ fn pool(builtins: &[(Str, Table)]) -> Vec<Value> {
     found.into_iter().map(Value::from).collect()
 }
 
-fn prose_sites(fixtures: &[(Str, Str)]) -> Result<Vec<(usize, usize)>> {
-    let rules = SettingsRepo::rules().or_fail()?;
-    let syntax = layered("").or_fail()?.syntax;
-    let lexers = Memo::default();
-    let mut found = Vec::with_capacity(usize::MIN);
-    let edge =
-        |ch: Option<char>, ends: &str| ch.is_none_or(|ch| ch.is_whitespace() || ends.contains(ch));
-    for (file, (path, text)) in fixtures.iter().enumerate() {
-        let spans =
-            ParseService::spans(&lexers, &FilePath::from(path.as_ref()), text, &rules.syntax)
-                .or_fail()?;
-        for (at, _site) in text.match_indices("zork") {
-            let before = text.get(..at).and_then(|head| head.chars().next_back());
-            let after = text.get(at + 4..).and_then(|tail| tail.chars().next());
-            if edge(before, "\"'>`")
-                && edge(after, "\"'<`.,")
-                && spans.iter().any(|span| {
-                    span.start <= at && at + 4 <= span.end && syntax.grade.contains(&span.kind)
-                })
-            {
-                found.push((file, at));
-            }
-        }
-    }
-    Ok(found)
-}
-
-fn prose_spans(
-    lint: &Lint,
-    lexers: &Memo<Lexer>,
-    file: &FilePath,
-    (original, text): (&str, &str),
-    (at, said): (usize, &str),
-) -> Result<Option<Vec<Span>>> {
-    let code = |input: &str, from: usize, to: usize| -> Result<Vec<Str>> {
-        ParseService::spans(lexers, file, input, &lint.rules.syntax)
-            .or_fail()?
-            .into_iter()
-            .filter(|span| {
-                !lint.syntax.grade.contains(&span.kind) && (span.end <= from || span.start >= to)
-            })
-            .map(|span| Ok(Str::from(input.get(span.start..span.end).or_fail()?)))
-            .collect()
-    };
-    if code(text, at, at + said.len())? != code(original, at, at + 4)? {
-        return Ok(None);
-    }
-    let spans = ParseService::spans(lexers, file, text, &lint.rules.syntax).or_fail()?;
-    let inside = |byte: usize| {
-        spans.iter().any(|span| {
-            span.start <= byte && byte < span.end && lint.syntax.grade.contains(&span.kind)
-        })
-    };
-    Ok(said
-        .char_indices()
-        .filter(|(_offset, ch)| ch.is_alphabetic())
-        .all(|(offset, _ch)| inside(at + offset))
-        .then_some(spans))
-}
-
 fn put(table: &mut Table, path: &str, value: Value) {
     match path.split_once('.') {
         Some((head, rest)) => {
@@ -1419,14 +1375,6 @@ fn spans_ok(text: &str, spans: &[Span]) -> Result<()> {
         }
     }
     Ok(())
-}
-
-fn spliced(text: &str, (from, to): (usize, usize), with: &str) -> Result<Str> {
-    let mut out = StrBuf::new();
-    out.push_str(text.get(..from).or_fail()?);
-    out.push_str(with);
-    out.push_str(text.get(to..).or_fail()?);
-    Ok(out.take())
 }
 
 fn split_at(before: char, ch: char, next: Option<char>) -> bool {
@@ -1642,6 +1590,66 @@ fn text_lines() -> BoxedStrategy<Vec<Str>> {
         0..10_usize,
     )
     .boxed()
+}
+
+fn text_places(fixtures: &[(Str, Str)]) -> Result<Vec<(usize, usize)>> {
+    let rules = SettingsRepo::rules().or_fail()?;
+    let syntax = layered("").or_fail()?.syntax;
+    let lexers = Memo::default();
+    let mut found = Vec::with_capacity(usize::MIN);
+    let edge =
+        |ch: Option<char>, ends: &str| ch.is_none_or(|ch| ch.is_whitespace() || ends.contains(ch));
+    for (file, (path, text)) in fixtures.iter().enumerate() {
+        let spans =
+            ParseService::spans(&lexers, &FilePath::from(path.as_ref()), text, &rules.syntax)
+                .or_fail()?;
+        for (at, _place) in text.match_indices("zork") {
+            let before = text.get(..at).and_then(|head| head.chars().next_back());
+            let after = text.get(at + 4..).and_then(|tail| tail.chars().next());
+            if edge(before, "\"'>`")
+                && edge(after, "\"'<`.,")
+                && spans.iter().any(|span| {
+                    span.start <= at && at + 4 <= span.end && syntax.grade.contains(&span.kind)
+                })
+            {
+                found.push((file, at));
+            }
+        }
+    }
+    Ok(found)
+}
+
+fn text_spans(
+    lint: &Lint,
+    lexers: &Memo<Lexer>,
+    file: &FilePath,
+    (original, text): (&str, &str),
+    (at, body): (usize, &str),
+) -> Result<Option<Vec<Span>>> {
+    let code = |input: &str, from: usize, to: usize| -> Result<Vec<Str>> {
+        ParseService::spans(lexers, file, input, &lint.rules.syntax)
+            .or_fail()?
+            .into_iter()
+            .filter(|span| {
+                !lint.syntax.grade.contains(&span.kind) && (span.end <= from || span.start >= to)
+            })
+            .map(|span| Ok(Str::from(input.get(span.start..span.end).or_fail()?)))
+            .collect()
+    };
+    if code(text, at, at + body.len())? != code(original, at, at + 4)? {
+        return Ok(None);
+    }
+    let spans = ParseService::spans(lexers, file, text, &lint.rules.syntax).or_fail()?;
+    let inside = |byte: usize| {
+        spans.iter().any(|span| {
+            span.start <= byte && byte < span.end && lint.syntax.grade.contains(&span.kind)
+        })
+    };
+    Ok(body
+        .char_indices()
+        .filter(|(_offset, ch)| ch.is_alphabetic())
+        .all(|(offset, _ch)| inside(at + offset))
+        .then_some(spans))
 }
 
 fn tricky_char() -> BoxedStrategy<char> {
@@ -2187,8 +2195,8 @@ fn empty_region_starts_change_no_spans() -> Result<()> {
 }
 
 #[gtest]
-fn graded_prose_keeps_its_words_and_limits_only_remove_hits() -> Result<()> {
-    watched(fuzz_prose)
+fn graded_text_keeps_its_words_and_limit_changes_only_remove_hits() -> Result<()> {
+    watched(fuzz_text)
 }
 
 #[gtest]

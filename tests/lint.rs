@@ -312,93 +312,92 @@ fn grade_hits_cut_long_sentences() -> Result<()> {
 }
 
 #[gtest]
-fn punctuation_between_text_words_keeps_a_sentence_whole() -> Result<()> {
+fn each_list_item_is_its_own_sentence() -> Result<()> {
     verify_that!(
-        sentences(
-            "a.html",
-            "<p>Hello, my friend; the cat sat (on the mat).</p>\n"
-        )?,
-        elements_are![eq(&(
-            1,
-            Str::from("Hello, my friend; the cat sat (on the mat")
-        ))]
+        sentences("a.md", "- Run home\n- The cat sat\n")?,
+        elements_are![
+            eq(&(1, Str::from("Run home"))),
+            eq(&(2, Str::from("The cat sat")))
+        ]
     )
 }
 
 #[gtest]
-fn jsx_phrasing_tags_keep_a_sentence_whole() -> Result<()> {
+fn punctuation_between_text_words_keeps_a_sentence_whole() -> Result<()> {
+    verify_that!(
+        sentences("a.html", "<p>Run, my dog; the cat sat (on the mat).</p>\n")?,
+        elements_are![eq(&(1, Str::from("Run, my dog; the cat sat (on the mat")))]
+    )
+}
+
+#[gtest]
+fn jsx_inline_tags_keep_a_sentence_whole() -> Result<()> {
     verify_that!(
         sentences(
             "a.jsx",
-            "const view = () => <p>Welcome back to the <b>new</b> site today.</p>;\n",
+            "const page = () => <p>Go back to the <b>new</b> page now.</p>;\n",
         )?,
-        elements_are![eq(&(1, Str::from("Welcome back to the new site today")))]
+        elements_are![eq(&(1, Str::from("Go back to the new page now")))]
     )
 }
 
 #[gtest]
-fn html_phrasing_tags_keep_a_sentence_whole() -> Result<()> {
+fn html_inline_tags_keep_a_sentence_whole() -> Result<()> {
     verify_that!(
         sentences(
             "a.html",
-            "<!DOCTYPE html>\n<p>The quick <em class=\"x\">brown fox</em> jumps over the <a href=\"/dog\">lazy dog</a>.</p>\n",
+            "<!DOCTYPE html>\n<p>The big <em id=\"x\">red fox</em> ran over the <a href=\"/dog\">old dog</a>.</p>\n",
         )?,
-        elements_are![eq(&(
-            2,
-            Str::from("The quick brown fox jumps over the lazy dog")
-        ))]
+        elements_are![eq(&(2, Str::from("The big red fox ran over the old dog")))]
     )
 }
 
 #[gtest]
-fn html_grades_only_prose_attributes() -> Result<()> {
+fn html_grades_only_text_attributes() -> Result<()> {
     verify_that!(
         sentences(
             "a.html",
-            "<img src=\"cat.png\" class=\"wide\" alt=\"A cat sleeps on the mat.\">\n",
+            "<img src=\"cat.png\" id=\"x\" alt=\"A cat sat on the mat.\">\n",
         )?,
-        elements_are![eq(&(1, Str::from("A cat sleeps on the mat")))]
+        elements_are![eq(&(1, Str::from("A cat sat on the mat")))]
     )
 }
 
 #[gtest]
 fn an_interpolation_keeps_a_sentence_whole() -> Result<()> {
     let cases = [
-        (
-            "a.pp",
-            "notify { \"Your total is ${sum} dollars today.\": }\n",
-        ),
+        ("a.pp", "$s = \"Your total is ${sum} for the day.\"\n"),
         (
             "a.js",
-            "const s = `Your total is ${sum(cart)} dollars today.`;\n",
+            "const s = `Your total is ${sum(items)} for the day.`;\n",
         ),
         (
             "a.py",
-            "s = f\"Your total is {sum(cart):.2f} dollars today.\"\n",
+            "s = f\"Your total is {sum(items):.2f} for the day.\"\n",
         ),
-        ("a.py", "s = \"Your total is %d dollars today.\" % total\n"),
+        ("a.py", "s = \"Your total is %d for the day.\" % total\n"),
         (
             "a.c",
-            "printf(\"Your total is %5.2f dollars today.\", total);\n",
+            "printf(\"Your total is %5.2f for the day.\", total);\n",
         ),
     ];
     for (path, text) in cases {
         verify_that!(
             sentences(path, text)?,
-            elements_are![eq(&(1, Str::from("Your total is dollars today")))]
+            elements_are![eq(&(1, Str::from("Your total is for the day")))]
         )?;
     }
     Ok(())
 }
 
 #[gtest]
-fn doc_prose_and_link_text_are_graded() -> Result<()> {
+fn doc_text_and_link_text_are_graded() -> Result<()> {
     let cases = [
         (
             "a.js",
-            "/**\n * @param {Cart} cart The cart to sum today.\n */\n",
+            "/**\n * @property {Item} item The item to sum now.\n */\n",
             2,
-            "The cart to sum today.",
+            "The item to sum now.",
         ),
         (
             "a.rst",
@@ -417,7 +416,7 @@ fn doc_prose_and_link_text_are_graded() -> Result<()> {
 }
 
 #[gtest]
-fn markers_do_not_count_as_words() -> Result<()> {
+fn marks_do_not_count_as_words() -> Result<()> {
     let lint = lint(
         Some(GradeRuleSet {
             include: Traversal::new(&rules()?.files, &[Str::from("*")], &[]).or_fail()?,

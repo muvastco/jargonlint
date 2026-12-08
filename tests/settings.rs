@@ -13,11 +13,17 @@ use jargonlint::{
 
 use crate::agreement::fixtures;
 
-const CANARY: &str = "Bold kites never fly low, and owls do not sleep today.";
 const GRADED: [SpanKind; 3] = [SpanKind::Comment, SpanKind::Quoted, SpanKind::Text];
-const PLAIN: &str = "Bold kites never fly low and owls do not sleep today";
-const SITE: &str = "zork";
-const SYMBOL: (&str, &str) = ("kites", "k\u{ed}tes");
+const PLACE: &str = "zork";
+const PLAIN: &str = "Bold men never fly low and the old cat did not run home";
+const PROBE: &str = "Bold men never fly low, and the old cat did not run home.";
+const SYMBOL: (&str, &str) = ("fly", "f\u{13e}y");
+
+struct Built {
+    text: Str,
+    at: usize,
+    probe: &'static str,
+}
 
 struct Lints {
     strict: Lint,
@@ -32,32 +38,26 @@ struct Matrix {
 }
 
 impl Matrix {
-    fn fail(&mut self, property: &'static str, site: &Site<'_>) -> Result<()> {
+    fn fail(&mut self, property: &'static str, place: &Place<'_>) -> Result<()> {
         let mut name = StrBuf::new();
-        write!(name, "{}@{}", site.path, site.at).or_fail()?;
+        write!(name, "{}@{}", place.path, place.at).or_fail()?;
         self.failed.entry(property).or_default().push(name.take());
         Ok(())
     }
 
     fn report(&self) -> Result<Str> {
         let mut out = StrBuf::new();
-        for (property, sites) in &self.failed {
-            writeln!(out, "{property}: {} sites", sites.len()).or_fail()?;
-            for site in sites {
-                writeln!(out, "  {site}").or_fail()?;
+        for (property, places) in &self.failed {
+            writeln!(out, "{property}: {} places", places.len()).or_fail()?;
+            for place in places {
+                writeln!(out, "  {place}").or_fail()?;
             }
         }
         Ok(out.take())
     }
 }
 
-struct Placed {
-    text: Str,
-    at: usize,
-    canary: &'static str,
-}
-
-struct Site<'fixture> {
+struct Place<'fixture> {
     path: &'fixture str,
     text: &'fixture str,
     at: usize,
@@ -65,91 +65,86 @@ struct Site<'fixture> {
     token: bool,
 }
 
-fn canary_words(placed: &Placed, lint: &Lint) -> Result<BTreeSet<(usize, usize, Str)>> {
-    let mut found = Vec::with_capacity(usize::MIN);
-    let mut offset = usize::MIN;
-    for word in placed.canary.split([' ', ',', '.']) {
-        if word.is_empty() {
-            offset += 1;
-            continue;
-        }
-        let (row, col) = spot(&placed.text, placed.at + offset, lint)?;
-        found.push((row, col, Str::lowercase(word)));
-        offset += word.len() + 1;
-    }
-    Ok(found.into_iter().collect())
+fn build(place: &Place<'_>, probe: &'static str) -> Result<Built> {
+    let mut text = StrBuf::new();
+    text.push_str(place.text.get(..place.at).or_fail()?);
+    text.push_str(probe);
+    text.push_str(place.text.get(place.at + PLACE.len()..).or_fail()?);
+    Ok(Built {
+        text: text.take(),
+        at: place.at,
+        probe,
+    })
 }
 
-fn check_site(
+fn check_place(
     lints: &Lints,
     lexers: &Memo<jargonlint::Lexer>,
-    site: &Site<'_>,
+    place: &Place<'_>,
     matrix: &mut Matrix,
 ) -> Result<()> {
     let strict = &lints.strict;
-    let Some(placed) = fitted(strict, lexers, site)? else {
-        return if site.token {
+    let Some(built) = fit(strict, lexers, place)? else {
+        return if place.token {
             Ok(())
         } else {
-            matrix.fail("parse", site)
+            matrix.fail("parse", place)
         };
     };
-    let found = hits(strict, lexers, site.path, &placed.text)?;
+    let found = hits(strict, lexers, place.path, &built.text)?;
     for property in ["sentence", "max_words", "max_negative_words"] {
         if !found.iter().any(|hit| {
             sentence_of(hit).is_some_and(|(limit, text)| limit == property && holds(text))
         }) {
-            matrix.fail(property, site)?;
+            matrix.fail(property, place)?;
         }
     }
-    let want = canary_words(&placed, strict)?;
-    if !want.is_subset(&word_hits(&found)) {
-        matrix.fail("words", site)?;
+    let want = probe_words(&built, strict)?;
+    let found_words = word_hits(&found);
+    if !want.iter().all(|word| found_words.contains(word)) {
+        matrix.fail("words", place)?;
     }
-    let quiet = hits(&lints.allowed, lexers, site.path, &placed.text)?;
-    if !word_hits(&quiet).is_disjoint(&want)
+    let quiet = hits(&lints.allowed, lexers, place.path, &built.text)?;
+    let quiet_words = word_hits(&quiet);
+    if want.iter().any(|word| quiet_words.contains(word))
         || quiet
             .iter()
             .any(|hit| sentence_of(hit).is_some_and(|(_limit, text)| holds(text)))
     {
-        matrix.fail("words.allowed", site)?;
+        matrix.fail("words.allowed", place)?;
     }
-    let off = lints.off.get(&site.kind).or_fail()?;
-    let silent = hits(off, lexers, site.path, &placed.text)?;
-    if !word_hits(&silent).is_disjoint(&want)
+    let off = lints.off.get(&place.kind).or_fail()?;
+    let silent = hits(off, lexers, place.path, &built.text)?;
+    let silent_words = word_hits(&silent);
+    if want.iter().any(|word| silent_words.contains(word))
         || silent
             .iter()
             .any(|hit| sentence_of(hit).is_some_and(|(_limit, text)| holds(text)))
     {
-        matrix.fail(kind_name(site.kind), site)?;
+        matrix.fail(kind_name(place.kind), place)?;
     }
-    let (head, tail) = placed.canary.split_once(SYMBOL.0).or_fail()?;
+    let (head, tail) = built.probe.split_once(SYMBOL.0).or_fail()?;
     let mut text = StrBuf::new();
-    text.push_str(placed.text.get(..placed.at).or_fail()?);
+    text.push_str(built.text.get(..built.at).or_fail()?);
     text.push_str(head);
     text.push_str(SYMBOL.1);
     text.push_str(tail);
-    text.push_str(
-        placed
-            .text
-            .get(placed.at + placed.canary.len()..)
-            .or_fail()?,
-    );
-    let (row, col) = spot(text.as_str(), placed.at + head.len() + 1, strict)?;
-    let symbols = hits(strict, lexers, site.path, text.as_str())?;
+    text.push_str(built.text.get(built.at + built.probe.len()..).or_fail()?);
+    let (row, col) = point(text.as_str(), built.at + head.len() + 1, strict)?;
+    let symbols = hits(strict, lexers, place.path, text.as_str())?;
     if !symbols
         .iter()
         .any(|hit| matches!(hit.problem, Problem::Symbol(_)) && (hit.line, hit.col) == (row, col))
     {
-        matrix.fail("symbols", site)?;
+        matrix.fail("symbols", place)?;
     }
-    if site.kind == SpanKind::Comment {
-        let path = FilePath::from(site.path);
-        let cuts = LintService::cuts(&lints.strip, lexers, &path, &placed.text).or_fail()?;
+    if place.kind == SpanKind::Comment {
+        let path = FilePath::from(place.path);
+        let cuts = LintService::cuts(&lints.strip, lexers, &path, &built.text).or_fail()?;
         let done =
-            StripService::until_done(&lints.strip, lexers, &path, &placed.text, &cuts).or_fail()?;
+            StripService::until_done(&lints.strip, lexers, &path, &built.text, &cuts).or_fail()?;
         if done.is_none_or(|(_count, out)| out.contains(SYMBOL.0)) {
-            matrix.fail("strip", site)?;
+            matrix.fail("strip", place)?;
         }
     }
     Ok(())
@@ -176,57 +171,53 @@ fn each_setting_applies_the_same_way_to_each_file_type() -> Result<()> {
     for (_parser, path) in fixtures().or_fail()? {
         let name = path.to_str().or_fail()?;
         let text = Str::from_utf8(fs::read(&path).or_fail()?).or_fail()?;
-        for site in sites(&lints.strict, &lexers, name, &text)? {
+        for place in places(&lints.strict, &lexers, name, &text)? {
             count += 1;
-            check_site(&lints, &lexers, &site, &mut matrix)?;
+            check_place(&lints, &lexers, &place, &mut matrix)?;
         }
     }
     verify_that!(count, gt(usize::MIN))?;
     verify_that!(matrix.failed, is_empty()).failure_message(matrix.report()?.as_ref())
 }
 
-fn fitted(
-    lint: &Lint,
-    lexers: &Memo<jargonlint::Lexer>,
-    site: &Site<'_>,
-) -> Result<Option<Placed>> {
+fn fit(lint: &Lint, lexers: &Memo<jargonlint::Lexer>, place: &Place<'_>) -> Result<Option<Built>> {
     let before = outside(
         lint,
         lexers,
-        site.path,
-        site.text,
-        (site.at, site.at + SITE.len()),
+        place.path,
+        place.text,
+        (place.at, place.at + PLACE.len()),
     )?;
-    let canaries: &[&'static str] = if site.token {
+    let options: &[&'static str] = if place.token {
         &[PLAIN]
     } else {
-        &[CANARY, PLAIN]
+        &[PROBE, PLAIN]
     };
-    for &canary in canaries {
-        let placed = place(site, canary)?;
+    for &probe in options {
+        let built = build(place, probe)?;
         let after = outside(
             lint,
             lexers,
-            site.path,
-            &placed.text,
-            (placed.at, placed.at + canary.len()),
+            place.path,
+            &built.text,
+            (built.at, built.at + probe.len()),
         )?;
         let spans = ParseService::spans(
             lexers,
-            &FilePath::from(site.path),
-            &placed.text,
+            &FilePath::from(place.path),
+            &built.text,
             &lint.rules.syntax,
         )
         .or_fail()?;
-        let covered = canary.char_indices().all(|(offset, ch)| {
-            let at = placed.at + offset;
+        let covered = probe.char_indices().all(|(offset, ch)| {
+            let at = built.at + offset;
             !ch.is_alphabetic()
                 || spans
                     .iter()
                     .any(|span| GRADED.contains(&span.kind) && span.start <= at && at < span.end)
         });
-        if after == before && (covered || !site.token) {
-            return Ok(Some(placed));
+        if after == before && (covered || !place.token) {
+            return Ok(Some(built));
         }
     }
     Ok(None)
@@ -251,7 +242,7 @@ fn holds(sentence: &str) -> bool {
         }
         flat.push_str(piece);
     }
-    flat.as_str().contains(CANARY.trim_end_matches('.')) || flat.as_str().contains(PLAIN)
+    flat.as_str().contains(PROBE.trim_end_matches('.')) || flat.as_str().contains(PLAIN)
 }
 
 fn kind_name(kind: SpanKind) -> &'static str {
@@ -318,16 +309,73 @@ fn outside(
         .collect()
 }
 
-fn place(site: &Site<'_>, canary: &'static str) -> Result<Placed> {
-    let mut text = StrBuf::new();
-    text.push_str(site.text.get(..site.at).or_fail()?);
-    text.push_str(canary);
-    text.push_str(site.text.get(site.at + SITE.len()..).or_fail()?);
-    Ok(Placed {
-        text: text.take(),
-        at: site.at,
-        canary,
-    })
+fn places<'fixture>(
+    lint: &Lint,
+    lexers: &Memo<jargonlint::Lexer>,
+    path: &'fixture str,
+    text: &'fixture str,
+) -> Result<Vec<Place<'fixture>>> {
+    let spans =
+        ParseService::spans(lexers, &FilePath::from(path), text, &lint.rules.syntax).or_fail()?;
+    let inner = |ch: char| ch.is_alphanumeric() || "_@/$".contains(ch);
+    Ok(text
+        .match_indices(PLACE)
+        .filter(|(at, _)| {
+            let mut head = text.get(..*at).into_iter().flat_map(str::chars).rev();
+            let mut tail = text
+                .get(at + PLACE.len()..)
+                .into_iter()
+                .flat_map(str::chars);
+            let before = head.next();
+            let after = tail.next();
+            let joined = after.is_some_and(|ch| ".-:".contains(ch))
+                && tail.next().is_some_and(char::is_alphanumeric);
+            !before.is_some_and(|ch| inner(ch) || ".-".contains(ch))
+                && !after.is_some_and(inner)
+                && !joined
+        })
+        .filter_map(|(at, _)| {
+            let span = spans
+                .iter()
+                .find(|span| span.start <= at && at + PLACE.len() <= span.end)?;
+            GRADED.contains(&span.kind).then_some(Place {
+                path,
+                text,
+                at,
+                kind: span.kind,
+                token: span.kind != SpanKind::Text && span.end - span.start == PLACE.len(),
+            })
+        })
+        .collect())
+}
+
+fn point(text: &str, at: usize, lint: &Lint) -> Result<(usize, usize)> {
+    let head = text.get(..at).or_fail()?;
+    let words = &lint.rules.words;
+    Ok((
+        words.first_line + head.matches(words.newline).count(),
+        words.first_col
+            + head
+                .chars()
+                .rev()
+                .take_while(|&symbol| symbol != words.newline)
+                .count(),
+    ))
+}
+
+fn probe_words(built: &Built, lint: &Lint) -> Result<BTreeSet<(usize, usize, Str)>> {
+    let mut found = Vec::with_capacity(usize::MIN);
+    let mut offset = usize::MIN;
+    for word in built.probe.split([' ', ',', '.']) {
+        if word.is_empty() {
+            offset += 1;
+            continue;
+        }
+        let (row, col) = point(&built.text, built.at + offset, lint)?;
+        found.push((row, col, Str::lowercase(word)));
+        offset += word.len() + 1;
+    }
+    Ok(found.into_iter().collect())
 }
 
 fn sentence_of<'hit>(hit: &'hit Hit<'_>) -> Option<(&'static str, &'hit str)> {
@@ -358,57 +406,6 @@ fn sentence_of<'hit>(hit: &'hit Hit<'_>) -> Option<(&'static str, &'hit str)> {
         return Some(("max_negative_words", sentence));
     }
     None
-}
-
-fn sites<'fixture>(
-    lint: &Lint,
-    lexers: &Memo<jargonlint::Lexer>,
-    path: &'fixture str,
-    text: &'fixture str,
-) -> Result<Vec<Site<'fixture>>> {
-    let spans =
-        ParseService::spans(lexers, &FilePath::from(path), text, &lint.rules.syntax).or_fail()?;
-    let glue = |ch: char| ch.is_alphanumeric() || "_@/$".contains(ch);
-    Ok(text
-        .match_indices(SITE)
-        .filter(|(at, _)| {
-            let mut head = text.get(..*at).into_iter().flat_map(str::chars).rev();
-            let mut tail = text.get(at + SITE.len()..).into_iter().flat_map(str::chars);
-            let before = head.next();
-            let after = tail.next();
-            let joined = after.is_some_and(|ch| ".-:".contains(ch))
-                && tail.next().is_some_and(char::is_alphanumeric);
-            !before.is_some_and(|ch| glue(ch) || ".-".contains(ch))
-                && !after.is_some_and(glue)
-                && !joined
-        })
-        .filter_map(|(at, _)| {
-            let span = spans
-                .iter()
-                .find(|span| span.start <= at && at + SITE.len() <= span.end)?;
-            GRADED.contains(&span.kind).then_some(Site {
-                path,
-                text,
-                at,
-                kind: span.kind,
-                token: span.kind != SpanKind::Text && span.end - span.start == SITE.len(),
-            })
-        })
-        .collect())
-}
-
-fn spot(text: &str, at: usize, lint: &Lint) -> Result<(usize, usize)> {
-    let head = text.get(..at).or_fail()?;
-    let words = &lint.rules.words;
-    Ok((
-        words.first_line + head.matches(words.newline).count(),
-        words.first_col
-            + head
-                .chars()
-                .rev()
-                .take_while(|&symbol| symbol != words.newline)
-                .count(),
-    ))
 }
 
 fn strict() -> Result<Lint> {

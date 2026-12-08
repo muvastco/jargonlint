@@ -160,10 +160,11 @@ impl Lint {
                             || inline
                             || span.kind == SpanKind::Inline)
                             && span.kind != SpanKind::Skip
+                            && !found.contains(rules.newline)
                             && !found.chars().any(char::is_alphanumeric))
                 })
             });
-            let joins_inline = span.kind == SpanKind::Inline && gap.is_some();
+            let joined_inline = span.kind == SpanKind::Inline && gap.is_some();
             match (last, gap) {
                 (Some((joined, body)), Some(gap)) if span.kind == SpanKind::Inline => {
                     joined.end = span.end;
@@ -183,7 +184,7 @@ impl Lint {
                 }
                 _ => bodies.push((*span, StrBuf::new())),
             }
-            inline = joins_inline;
+            inline = joined_inline;
         }
         let (mut lines, mut seen) = (usize::MIN, usize::MIN);
         let mut sentences = Vec::with_capacity(usize::MIN);
