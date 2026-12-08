@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.15](https://github.com/muvastco/jargonlint/compare/v0.3.14...v0.3.15) - 2026-12-08
+
+### Added
+
+- *(grade)* grade every file by default and close the gaps ([#40](https://github.com/muvastco/jargonlint/pull/40))
+
 ## [0.3.14](https://github.com/muvastco/jargonlint/compare/v0.3.13...v0.3.14) - 2026-12-07
 
 ### Added
