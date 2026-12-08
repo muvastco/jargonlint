@@ -337,6 +337,31 @@ fn a_doc_tag_starts_a_new_sentence() -> Result<()> {
 }
 
 #[gtest]
+fn a_newline_escape_ends_a_sentence() -> Result<()> {
+    let cases = [
+        (
+            "a.json",
+            "{\"a\": \"The cat sat.\\nThe dog ran.\\tA man sat\\nhome.\"}\n",
+        ),
+        (
+            "a.js",
+            "s = \"The cat sat.\\nThe dog ran.\\tA man sat\\nhome.\";\n",
+        ),
+    ];
+    for (path, text) in cases {
+        verify_that!(
+            sentences(path, text)?,
+            elements_are![
+                eq(&(1, Str::from("The cat sat."))),
+                eq(&(1, Str::from("The dog ran."))),
+                eq(&(1, Str::from("A man sat home")))
+            ]
+        )?;
+    }
+    Ok(())
+}
+
+#[gtest]
 fn each_list_item_is_its_own_sentence() -> Result<()> {
     verify_that!(
         sentences("a.md", "- Run home\n- The cat sat\n")?,
