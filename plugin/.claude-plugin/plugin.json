@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "jargonlint",
-  "version": "0.3.15",
+  "version": "0.3.16",
   "description": "Run jargonlint on a repo: set it up, prune the word list, and rewrite what is cut in plain English at the target reading grade.",
   "author": {
     "name": "MitchellRhysHall",
