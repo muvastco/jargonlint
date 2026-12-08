@@ -1,7 +1,5 @@
 Comment	\\ zork comment
-Identifier	zork
-Identifier	stack
-Identifier	comment
+BlockComment	( zork stack comment )
 Identifier	zork-hello
 BlockComment	 ( -- )
 Quoted	\" zork string\"

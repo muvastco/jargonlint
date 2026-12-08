@@ -3570,7 +3570,7 @@ word = '[A-Za-z_][\w-]*'
 keywords = []
 regions = [
     { open = '(?m)(?:^|[ \t])\\(?:[ \t][^\n]*)?$', token = "Comment" },
-    { open = '(?:^|[ \t])\([ \t][^)]*\)', token = "BlockComment" },
+    { open = '(?m)(?:^|[ \t])\([ \t][^)]*\)', token = "BlockComment" },
     { open = '"', close = '"', token = "Quoted", line = true },
     { open = '(?i)\b(?:again|begin|case|constant|create|do|else|endcase|endif|endof|if|loop|of|repeat|then|until|variable|while)\b' },
     { open = '\b[0-9]+(?:\.[0-9]+)?' },
@@ -4175,7 +4175,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.jsdoc]
-tokens = { Name = "name" }
+tokens = { Inline = "inline", Name = "name", Text = "text" }
 word = '[A-Za-z_$][\w$]*'
 keywords = []
 require = '(?:^|[\s*{])@[A-Za-z_]'
@@ -4183,8 +4183,11 @@ regions = [
     { open = '(@(access|alias|api|augments|borrows|callback|constructor|event|exports|external|extends|fires|function|import|member|mixes|name|namespace|param|property|prop|satisfies|typedef)\b[\s*]*(?:\{((?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*)\})?[\s*]*([^\s{}*]+)?(?:[^\n]|(?:\n[ \t]*(?:\*[ \t]*)*)+[^@\n \t*])*?(?:\n[ \t]*(?:\*[ \t]*)*)*(?:\{@|```)(?:[^\n]|(?:\n[ \t]*(?:\*[ \t]*)*)+[^@\n \t*])*)', groups = ["Keyword", "Keyword", "Name", "Name"], token = "Keyword", hole = "Name", holes = '```((?:[^`]|`[^`]|``[^`])*)|\{@[A-Za-z_]+[ \t]*([^}]*)' },
     { open = '(@(returns?|this|throws?|type)\b[\s*]*(?:\{((?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*)\})?(?:[^\n]|(?:\n[ \t]*(?:\*[ \t]*)*)+[^@\n \t*])*?(?:\n[ \t]*(?:\*[ \t]*)*)*(?:\{@|```)(?:[^\n]|(?:\n[ \t]*(?:\*[ \t]*)*)+[^@\n \t*])*)', groups = ["Keyword", "Keyword", "Name"], token = "Keyword", hole = "Name", holes = '```((?:[^`]|`[^`]|``[^`])*)|\{@[A-Za-z_]+[ \t]*([^}]*)' },
     { open = '((@[A-Za-z_]+|/\*+)(?:[^\n]|(?:\n[ \t]*(?:\*[ \t]*)*)+[^@\n \t*])*?(?:\n[ \t]*(?:\*[ \t]*)*)*(?:\{@|```)(?:[^\n]|(?:\n[ \t]*(?:\*[ \t]*)*)+[^@\n \t*])*)', groups = ["Keyword", "Keyword"], token = "Keyword", hole = "Name", holes = '```((?:[^`]|`[^`]|``[^`])*)|\{@[A-Za-z_]+[ \t]*([^}]*)' },
-    { open = '@(?:access|alias|api|augments|borrows|callback|constructor|event|exports|external|extends|fires|function|import|member|mixes|name|namespace|param|property|prop|satisfies|typedef|returns?|this|throws?|type)\b[\s*]*\{((?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*)\}', groups = ["Name"] },
-    { open = '@[A-Za-z_]+', token = "Keyword" },
+    { open = '(@(?:param|property|prop)\b[\s*]*(?:\{((?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*)\}[ \t]*)?\[?([A-Za-z_$][\w$.]*))', groups = ["Inline", "Name", "Name"] },
+    { open = '(@(?:access|alias|api|augments|borrows|callback|constructor|event|exports|external|extends|fires|function|import|member|mixes|name|namespace|param|property|prop|satisfies|typedef|returns?|this|throws?|type)\b[\s*]*\{((?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*)\})', groups = ["Inline", "Name"] },
+    { open = '@[A-Za-z_]+', token = "Inline" },
+    { open = '/\*\*+[ \t]*|\n[ \t]*\*+/?[ \t]*|\*+/', token = "Inline" },
+    { open = '[^\s@{}*/][^\n@{}*]*', token = "Text" },
 ]
 
 [rules.syntax.parsers.json]
@@ -4913,7 +4916,7 @@ regions = [
 
 [rules.syntax.parsers.perl]
 keep = { line = '^\x23[ \t]*line[ \t]+\d' }
-tokens = { Data = "comment" }
+tokens = { Data = "text" }
 word = '[$@%&]?[A-Za-z_]\w*(?:::\w+)*'
 member = "->"
 braces = ["{", "}"]
@@ -5431,7 +5434,7 @@ regions = [
     { open = '(?m)^[ \t]*:([\w -]+):[ \t]*([^\n]*)', groups = ["Keyword", "Text"] },
     { open = '(?m)^([=\-`:\x27"~^_*+#<>.]{3,})[ \t]*$', token = "Keyword" },
     { open = '(?m)^[ \t]*>>>[^\n]*', token = "Keyword" },
-    { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(``[^`\n]+``|:[\w:+-]+:`[^`\n]*`|`[^`\n]*`_{0,2}|https?://\S+|\|[^|\s][^|\n]*\||\[[\w#*-]+\]_)' },
+    { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(``[^`\n]+``|:[\w:+-]+:`[^`\n]*`|`[^`<\n]*`_{0,2}|<[^<>\n]*>`_{0,2}|`|https?://\S+|\|[^|\s][^|\n]*\||\[[\w#*-]+\]_)' },
 ]
 
 [rules.syntax.parsers.rtf]
@@ -6011,6 +6014,7 @@ regions = [
 tokens = { Inline = "inline", Text = "text" }
 keywords = []
 regions = [
+    { open = '\A\\input[ \t][^\n]*' },
     { open = '(?m)^@c(?:omment)?(?:[ \t][^\n]*)?$', token = "Comment" },
     { open = '(?m)^@ignore\b[^\n]*', close = "@end ignore", token = "BlockComment" },
     { open = '(?m)^@(example|smallexample|lisp|smalllisp|verbatim|display|format|tex|html|iftex|ifhtml|macro|menu|direntry|copying)\b[^\n]*', close = "@end ${1}", token = "Keyword" },

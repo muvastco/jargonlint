@@ -83,7 +83,7 @@
 "tests/fixtures/tokens/fields/input.dsc" = 31
 "tests/fixtures/tokens/fish/input.fish" = 28
 "tests/fixtures/tokens/fluent/input.ftl" = 48
-"tests/fixtures/tokens/forth/input.4th" = 24
+"tests/fixtures/tokens/forth/input.4th" = 25
 "tests/fixtures/tokens/fortran-fixed/input.f" = 53
 "tests/fixtures/tokens/fortran/input.f90" = 65
 "tests/fixtures/tokens/freemarker/input.ftlh" = 24
@@ -130,7 +130,7 @@
 "tests/fixtures/tokens/jcl/input.jcl" = 33
 "tests/fixtures/tokens/jinja2/input.j2" = 45
 "tests/fixtures/tokens/jq/input.jq" = 32
-"tests/fixtures/tokens/jsdoc/input.jsdoc" = 21
+"tests/fixtures/tokens/jsdoc/input.jsdoc" = 32
 "tests/fixtures/tokens/json/input.json" = 40
 "tests/fixtures/tokens/jsonnet/input.jsonnet" = 22
 "tests/fixtures/tokens/jte/input.jte" = 25
@@ -259,7 +259,7 @@
 "tests/fixtures/tokens/tea/input.tea" = 43
 "tests/fixtures/tokens/templ/input.templ" = 47
 "tests/fixtures/tokens/tex/input.tex" = 67
-"tests/fixtures/tokens/texinfo/input.texi" = 34
+"tests/fixtures/tokens/texinfo/input.texi" = 30
 "tests/fixtures/tokens/textile/input.textile" = 30
 "tests/fixtures/tokens/textproto/input.textproto" = 27
 "tests/fixtures/tokens/thrift/input.thrift" = 38

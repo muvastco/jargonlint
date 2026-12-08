@@ -1,7 +1,12 @@
-Identifier	zork
-Identifier	comment
+Inline	/**
+Inline	\n * 
+Text	zork comment
+Inline	\n * 
+Inline	@param {ZorkType} zork_param
 Name	ZorkType
-Identifier	zork_param
-Identifier	zork
-Identifier	text
+Name	zork_param
+Text	zork text
+Inline	\n * 
+Inline	@returns {string}
 Name	string
+Inline	\n */
