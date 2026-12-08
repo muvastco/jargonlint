@@ -6,5 +6,6 @@ Keyword	string
 Identifier	name
 Identifier	write
 Quoted	\"zork string %s\\n\"
+Inline	%s
 Identifier	name
 Keyword	return

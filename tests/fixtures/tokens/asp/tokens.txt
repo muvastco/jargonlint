@@ -1,6 +1,6 @@
 vb	\n\' zork code comment\nzork = \"zork string\"\n
+Quoted	title=\"zork title\"
 Identifier	title
-Quoted	=\"zork title\"
 Identifier	p
 Text	The
 Text	zork

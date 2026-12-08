@@ -119,11 +119,11 @@ words = """
 24 return none
 24 zork name
 24 list name
-27 END comment
-28 zork comment
-28 data comment
-28 after comment
-28 end comment
+27 END text
+28 zork text
+28 data text
+28 after text
+28 end text
 """
 
 [[fixture]]

@@ -3,4 +3,4 @@
 {foreach $zorkItems as $zorkItem}
 <p>Some zork text {$zorkItem.name}.</p>
 {/foreach}
-{include file="zork.tpl"}
+{include file="main.tpl"}

@@ -5,7 +5,7 @@ keep = ['SPDX-License-Identifier', '(?i)\bcopyright\b']
 strip = []
 
 [grade]
-check = []
+check = ["**"]
 formulas_over = 3
 max = 9
 max_file_bytes = 15_000
@@ -1393,7 +1393,7 @@ jspre = "javascript"
 jsproj = "xml"
 jss = "javascript"
 jst = "ejs"
-jsx = "javascript"
+jsx = "tsx"
 jte = "jte"
 julia = "julia"
 just = "just"
@@ -2584,7 +2584,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.asp]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -2594,11 +2594,16 @@ regions = [
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.aspectj]
@@ -2612,7 +2617,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.aspnet]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -2623,15 +2628,20 @@ regions = [
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.astro]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -2642,11 +2652,16 @@ regions = [
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.autohotkey]
@@ -2746,13 +2761,14 @@ regions = [
 ]
 
 [rules.syntax.parsers.bicep]
+tokens = { Inline = "inline" }
 braces = ["{", "}"]
 keywords = ["as", "existing", "extends", "false", "for", "func", "if", "import", "in", "metadata", "module", "null", "output", "param", "provider", "resource", "targetScope", "true", "type", "using", "var", "with"]
 regions = [
     { open = '/\*', close = "*/", token = "BlockComment" },
     { open = '//.*', token = "Comment" },
     { open = "'''", close = "'''", token = "Quoted" },
-    { open = "'", close = "'", escape = '\', token = "Quoted", line = true, interpolate = '${' },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true, interpolate = '${', hole = "Inline" },
     { open = '@\w+' },
 ]
 
@@ -2770,11 +2786,16 @@ regions = [
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.blueprint]
@@ -2831,6 +2852,7 @@ regions = [
 
 [rules.syntax.parsers.c-sharp]
 keep = { resharper = '\bReSharper[ \t]+(?:disable|restore)\b', generated = '<auto-generated' }
+tokens = { Inline = "inline" }
 braces = ["{", "}"]
 keywords = ["base", "get", "set", "var", "__makeref", "__reftype", "__refvalue", "abstract", "add", "and", "annotations", "as", "assembly", "async", "await", "break", "by", "case", "catch", "checked", "checksum", "class", "const", "continue", "default", "delegate", "disable", "do", "else", "enable", "enum", "equals", "event", "explicit", "extern", "false", "finally", "fixed", "for", "foreach", "from", "goto", "group", "hidden", "if", "implicit", "in", "init", "interface", "internal", "into", "is", "join", "let", "lock", "managed", "namespace", "new", "not", "notnull", "null", "on", "operator", "or", "orderby", "out", "override", "params", "partial", "private", "protected", "public", "readonly", "ref", "remove", "required", "restore", "return", "scoped", "sealed", "select", "sizeof", "stackalloc", "static", "struct", "switch", "this", "throw", "true", "try", "typeof", "typevar", "unchecked", "unmanaged", "unsafe", "using", "virtual", "volatile", "warning", "warnings", "when", "where", "while", "with", "yield"]
 regions = [
@@ -2843,7 +2865,7 @@ regions = [
     { open = '\$*("{3,})', close = "${1}", token = "Quoted" },
     { open = '(?:\$@|@\$|@)"(?:[^"]|"")*"', token = "Quoted" },
     { open = '"(?:\\.|[^"\\\n])*"[uU]8', token = "Quoted" },
-    { open = '\$"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '{' },
+    { open = '\$"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '{', hole = "Inline" },
     { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
     { open = '\x27(?:\\.|[^\x27\\\n])*\x27', token = "Quoted" },
     { open = '\b[0-9][0-9A-Za-z_.]*|\.[0-9][0-9A-Za-z_]*' },
@@ -2851,6 +2873,7 @@ regions = [
 
 [rules.syntax.parsers.c]
 keep = { nolint = '\bNOLINT', format = '\bclang-format[ \t]+(?:off|on)\b', fallthrough = '(?i)\bfall[ -]?thr(?:ough|u)\b', cppcheck = '\bcppcheck-suppress\b', lint = '^/\*[ \t]*(?:NOTREACHED|ARGSUSED|VARARGS\d*|LINTLIBRARY|PRINTFLIKE\d*)[ \t]*\*/' }
+tokens = { Inline = "inline" }
 word = '[A-Za-z_$]\w*'
 keywords = ["_Alignas", "_Alignof", "_Atomic", "_Generic", "_Nonnull", "_Noreturn", "__alignof", "__alignof__", "__asm", "__asm__", "__attribute", "__attribute__", "__based", "__cdecl", "__clrcall", "__declspec", "__except", "__extension__", "__fastcall", "__finally", "__forceinline", "__inline", "__inline__", "__leave", "__restrict", "__restrict__", "__sptr", "__stdcall", "__thiscall", "__thread", "__try", "__unaligned", "__uptr", "__vectorcall", "__volatile__", "_alignof", "_unaligned", "alignas", "alignof", "asm", "auto", "break", "case", "const", "constexpr", "continue", "default", "defined", "do", "else", "enum", "extern", "for", "goto", "if", "inline", "noreturn", "offsetof", "register", "restrict", "return", "sizeof", "static", "struct", "switch", "thread_local", "typedef", "union", "volatile", "while"]
 regions = [
@@ -2862,7 +2885,7 @@ regions = [
     { open = '(#[ \t]*include)[ \t]*(<(?:[^>\n]|\\>)*>)', groups = ["Keyword", "Quoted"] },
     { open = '#[ \t]*(?:if|ifdef|ifndef|elif|elifdef|elifndef|else|endif|define|include)\b', token = "Keyword" },
     { open = '(#[ \t]*[a-zA-Z0-9]\w*)(?:(?:[ \t]|\\\r?\n)+(\S(?:\\\r?\n|[^/\n]|/[^*])*))?', groups = ["Keyword", "Identifier"] },
-    { open = '(?:L|u8|u|U)?"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '(?:L|u8|u|U)?"', close = '"', escape = '\', token = "Quoted", line = true, hole = "Inline", holes = '(%[-+0#]*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|h|ll|l|L|z|j|t)?[diouxXeEfFgGaAcspnqvTtw])' },
     { open = '(?:L|u8|u|U)?\x27(?:\\.|[^\x27\\\n])*\x27' },
     { open = '\b[0-9][0-9A-Za-z_.\x27]*|\.[0-9][0-9A-Za-z_.]*' },
 ]
@@ -3010,6 +3033,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.coffeescript]
+tokens = { Inline = "inline" }
 word = '@?[A-Za-z_$][\w$]*'
 braces = ["{", "}"]
 keywords = ["and", "async", "await", "break", "by", "catch", "class", "const", "continue", "debugger", "default", "delete", "do", "else", "export", "extends", "false", "finally", "for", "from", "if", "import", "in", "instanceof", "is", "isnt", "let", "loop", "new", "no", "not", "null", "of", "off", "on", "or", "return", "super", "switch", "then", "this", "throw", "true", "try", "typeof", "undefined", "unless", "until", "when", "while", "yes", "yield"]
@@ -3017,9 +3041,9 @@ regions = [
     { open = '\A\x23!.*' },
     { open = '\x23\x23\x23(?:[^\x23]|\z)', close = "###", token = "BlockComment" },
     { open = '\x23.*', token = "Comment" },
-    { open = '"""', close = '"""', escape = '\', interpolate = "#{", token = "Quoted" },
+    { open = '"""', close = '"""', escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
     { open = "'''", close = "'''", escape = '\', token = "Quoted" },
-    { open = '"', close = '"', escape = '\', interpolate = "#{", token = "Quoted" },
+    { open = '"', close = '"', escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
     { open = "'", close = "'", escape = '\', token = "Quoted" },
     { open = '///', close = '///' },
     { open = '`', close = '`', embed = "javascript" },
@@ -3029,7 +3053,7 @@ regions = [
 
 
 [rules.syntax.parsers.coldfusion]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -3039,11 +3063,16 @@ regions = [
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.commonlisp]
@@ -3079,6 +3108,7 @@ regions = [
 
 [rules.syntax.parsers.cpp]
 keep = { nolint = '\bNOLINT', format = '\bclang-format[ \t]+(?:off|on)\b', fallthrough = '(?i)\bfall[ -]?thr(?:ough|u)\b', cppcheck = '\bcppcheck-suppress\b', lint = '^/\*[ \t]*(?:NOTREACHED|ARGSUSED|VARARGS\d*|LINTLIBRARY|PRINTFLIKE\d*)[ \t]*\*/' }
+tokens = { Inline = "inline" }
 word = '[A-Za-z_$]\w*'
 keywords = ["_Alignas", "_Alignof", "_Atomic", "_Generic", "_Nonnull", "_Noreturn", "__alignof", "__alignof__", "__asm", "__asm__", "__attribute", "__attribute__", "__based", "__cdecl", "__clrcall", "__declspec", "__except", "__extension__", "__fastcall", "__finally", "__forceinline", "__inline", "__inline__", "__leave", "__restrict__", "__sptr", "__stdcall", "__thiscall", "__thread", "__try", "__unaligned", "__uptr", "__vectorcall", "__volatile__", "_alignof", "_unaligned", "alignas", "alignof", "and", "and_eq", "asm", "bitand", "bitor", "break", "case", "catch", "class", "co_await", "co_return", "co_yield", "compl", "concept", "const", "consteval", "constexpr", "constinit", "continue", "decltype", "default", "defined", "delete", "do", "else", "enum", "explicit", "extern", "final", "for", "friend", "goto", "if", "inline", "mutable", "namespace", "new", "noexcept", "noreturn", "not", "not_eq", "offsetof", "operator", "or", "or_eq", "override", "private", "protected", "public", "register", "requires", "return", "sizeof", "static", "static_assert", "struct", "switch", "template", "thread_local", "throw", "try", "typedef", "typename", "union", "using", "virtual", "volatile", "while", "xor", "xor_eq"]
 regions = [
@@ -3091,7 +3121,7 @@ regions = [
     { open = '#[ \t]*(?:if|ifdef|ifndef|elif|elifdef|elifndef|else|endif|define|include)\b', token = "Keyword" },
     { open = '(#[ \t]*[a-zA-Z0-9]\w*)(?:(?:[ \t]|\\\r?\n)+(\S(?:\\\r?\n|[^/\n]|/[^*])*))?', groups = ["Keyword", "Identifier"] },
     { open = '(?:L|u8|u|U)?R"([^(\s]{0,16})\(', close = ')${1}"', token = "Quoted" },
-    { open = '(?:L|u8|u|U)?"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '(?:L|u8|u|U)?"', close = '"', escape = '\', token = "Quoted", line = true, hole = "Inline", holes = '(%[-+0#]*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|h|ll|l|L|z|j|t)?[diouxXeEfFgGaAcspnqvTtw])' },
     { open = '(?:L|u8|u|U)?\x27(?:\\.|[^\x27\\\n])*\x27' },
     { open = '\b[0-9][0-9A-Za-z_.\x27]*|\.[0-9][0-9A-Za-z_.]*' },
 ]
@@ -3156,13 +3186,14 @@ regions = [
 ]
 
 [rules.syntax.parsers.cue]
+tokens = { Inline = "inline" }
 braces = ["(", ")"]
 keywords = ["_", "bool", "bytes", "false", "float", "for", "if", "import", "in", "int", "let", "null", "number", "package", "string", "top", "true", "uint"]
 regions = [
     { open = '//.*', token = "Comment" },
-    { open = '#*"""', close = '"""', token = "Quoted", interpolate = '\(' },
+    { open = '#*"""', close = '"""', token = "Quoted", interpolate = '\(', hole = "Inline" },
     { open = "#*'''", close = "'''", token = "Quoted" },
-    { open = '#*"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '\(' },
+    { open = '#*"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '\(', hole = "Inline" },
     { open = "#*'", close = "'", escape = '\', token = "Quoted", line = true },
     { open = '[#_]+\w*' },
     { open = '@\w+(?:\([^)\n]*\))?' },
@@ -3222,6 +3253,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.dart]
+tokens = { Inline = "inline" }
 braces = ["{", "}"]
 keywords = ["abstract", "as", "assert", "async", "await", "break", "case", "catch", "class", "const", "continue", "covariant", "default", "deferred", "do", "else", "enum", "export", "extends", "extension", "external", "factory", "false", "final", "finally", "for", "get", "hide", "if", "implements", "import", "in", "inline", "interface", "is", "late", "library", "mixin", "native", "new", "on", "operator", "part", "required", "rethrow", "return", "sealed", "set", "show", "static", "super", "switch", "throw", "true", "try", "typedef", "var", "void", "when", "while", "with", "yield"]
 regions = [
@@ -3233,9 +3265,9 @@ regions = [
     { open = '/\*', close = '*/', token = "BlockComment", nest = true },
     { open = 'r(\x27{3}|"{3})', close = '${1}', token = "Quoted" },
     { open = 'r\x27[^\x27\n]*\x27|r"[^"\n]*"', token = "Quoted" },
-    { open = '\x27{3}|"{3}', close = '${0}', escape = '\', token = "Quoted", interpolate = '${', holes = '\\.|\$([A-Za-z_]\w*)', hole = "Identifier" },
-    { open = '\x27', close = "'", escape = '\', token = "Quoted", line = true, interpolate = '${', holes = '\\.|\$([A-Za-z_]\w*)', hole = "Identifier" },
-    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '${', holes = '\\.|\$([A-Za-z_]\w*)', hole = "Identifier" },
+    { open = '\x27{3}|"{3}', close = '${0}', escape = '\', token = "Quoted", interpolate = '${', holes = '\\.|\$([A-Za-z_]\w*)', hole = "Inline" },
+    { open = '\x27', close = "'", escape = '\', token = "Quoted", line = true, interpolate = '${', holes = '\\.|\$([A-Za-z_]\w*)', hole = "Inline" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '${', holes = '\\.|\$([A-Za-z_]\w*)', hole = "Inline" },
     { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9A-Za-z_])*' },
 ]
 
@@ -3345,7 +3377,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.ejs]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -3355,11 +3387,16 @@ regions = [
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.elisp]
@@ -3377,17 +3414,18 @@ regions = [
 ]
 
 [rules.syntax.parsers.elixir]
+tokens = { Inline = "inline" }
 word = '[\p{L}_][\p{L}\p{N}_]*[?!]?'
 braces = ["{", "}"]
 keywords = ["after", "and", "catch", "do", "else", "end", "fn", "in", "not", "or", "rescue", "when"]
 regions = [
     { open = '\x23.*', token = "Comment" },
-    { open = '"""', close = '"""', escape = '\', interpolate = "#{", token = "Quoted" },
-    { open = "'''", close = "'''", escape = '\', interpolate = "#{", token = "Quoted" },
-    { open = '"', close = '"', escape = '\', interpolate = "#{", token = "Quoted" },
-    { open = "'", close = "'", escape = '\', interpolate = "#{", token = "Quoted" },
-    { open = '~[A-Za-z]+"""', close = '"""', escape = '\', interpolate = "#{", token = "Quoted" },
-    { open = "~[A-Za-z]+'''", close = "'''", escape = '\', interpolate = "#{", token = "Quoted" },
+    { open = '"""', close = '"""', escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
+    { open = "'''", close = "'''", escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
+    { open = '"', close = '"', escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
+    { open = "'", close = "'", escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
+    { open = '~[A-Za-z]+"""', close = '"""', escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
+    { open = "~[A-Za-z]+'''", close = "'''", escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
     { open = '~[A-Za-z]+\((?:\\[\s\S]|[^)\\])*\)[A-Za-z]*', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
     { open = '~[A-Za-z]+\[(?:\\[\s\S]|[^\]\\])*\][A-Za-z]*', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
     { open = '~[A-Za-z]+\{(?:\\[\s\S]|[^}\\])*\}[A-Za-z]*', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
@@ -3515,15 +3553,16 @@ regions = [
 ]
 
 [rules.syntax.parsers.fluent]
+tokens = { Inline = "inline" }
 braces = ["{", "}"]
 word = '[A-Za-z][\w-]*'
 keywords = []
 regions = [
     { open = '(?m)^\x23.*', token = "Comment" },
     { open = '"', close = '"', escape = '\', token = "Quoted" },
-    { open = '\*?\[[ \t]*([\w-]+)[ \t]*\]', groups = ["Identifier"], close = "\n", token = "Quoted", interpolate = "{" },
-    { open = '=', close = "\n", token = "Quoted", interpolate = "{" },
-    { open = '(?m)^[ \t]+[^\s\[*.{}]', close = "\n", token = "Quoted", interpolate = "{" },
+    { open = '\*?\[[ \t]*([\w-]+)[ \t]*\]', groups = ["Identifier"], close = "\n", token = "Quoted", interpolate = "{", hole = "Inline" },
+    { open = '=', close = "\n", token = "Quoted", interpolate = "{", hole = "Inline" },
+    { open = '(?m)^[ \t]+[^\s\[*.{}]', close = "\n", token = "Quoted", interpolate = "{", hole = "Inline" },
     { open = '-?\b[0-9]+(?:\.[0-9]+)?' },
 ]
 
@@ -3532,7 +3571,7 @@ word = '[A-Za-z_][\w-]*'
 keywords = []
 regions = [
     { open = '(?m)(?:^|[ \t])\\(?:[ \t][^\n]*)?$', token = "Comment" },
-    { open = '(?:^|[ \t])\([ \t][^)]*\)', token = "BlockComment" },
+    { open = '(?m)(?:^|[ \t])\([ \t][^)]*\)', token = "BlockComment" },
     { open = '"', close = '"', token = "Quoted", line = true },
     { open = '(?i)\b(?:again|begin|case|constant|create|do|else|endcase|endif|endof|if|loop|of|repeat|then|until|variable|while)\b' },
     { open = '\b[0-9]+(?:\.[0-9]+)?' },
@@ -3581,6 +3620,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.fsharp]
+tokens = { Inline = "inline" }
 word = '[A-Za-z_][\w\x27]*'
 braces = ["{", "}"]
 keywords = ["abstract", "and", "as", "assert", "base", "begin", "class", "default", "delegate", "do", "done", "downcast", "downto", "elif", "else", "end", "exception", "extern", "false", "finally", "fixed", "for", "fun", "function", "global", "if", "in", "inherit", "inline", "interface", "internal", "lazy", "let", "match", "member", "module", "mutable", "namespace", "new", "not", "null", "of", "open", "or", "override", "private", "public", "rec", "return", "select", "sig", "static", "struct", "then", "to", "true", "try", "type", "upcast", "use", "val", "void", "when", "while", "with", "yield"]
@@ -3588,8 +3628,8 @@ regions = [
     { open = '\(\*\)' },
     { open = '\(\*', close = '*)', nest = true, token = "BlockComment" },
     { open = '//.*', token = "Comment" },
-    { open = '\$"""', close = '"""', interpolate = '{', token = "Quoted" },
-    { open = '\$"', close = '"', escape = '\', interpolate = '{', token = "Quoted" },
+    { open = '\$"""', close = '"""', interpolate = '{', token = "Quoted", hole = "Inline" },
+    { open = '\$"', close = '"', escape = '\', interpolate = '{', token = "Quoted", hole = "Inline" },
     { open = '"""', close = '"""', token = "Quoted" },
     { open = '@"(?:[^"]|"")*"', token = "Quoted" },
     { open = '"', close = '"', escape = '\', token = "Quoted" },
@@ -3738,12 +3778,13 @@ regions = [
 
 [rules.syntax.parsers.go]
 keep = { directive = '^//(?:go:|export\b|line\b|extern\b)', build = '^//[ \t]*\+build\b', nolint = '^//[ \t]*nolint\b', lint = '^//lint:' }
+tokens = { Inline = "inline" }
 keywords = ["break", "case", "chan", "const", "continue", "default", "defer", "else", "fallthrough", "false", "for", "func", "go", "goto", "if", "import", "interface", "iota", "map", "nil", "package", "range", "return", "select", "struct", "switch", "true", "type", "var"]
 regions = [
     { open = '//.*', token = "Comment" },
     { open = '/\*', close = '*/', token = "BlockComment" },
     { open = '`[^`]*`', token = "Quoted" },
-    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, hole = "Inline", holes = '(%[-+0#]*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|h|ll|l|L|z|j|t)?[diouxXeEfFgGaAcspnqvTtw])' },
     { open = '\x27(?:\\.|[^\x27\\\n])*\x27', token = "Quoted" },
     { open = '\b[0-9][0-9A-Za-z_.]*|\.[0-9][0-9A-Za-z_]*' },
 ]
@@ -3756,12 +3797,12 @@ regions = [
 ]
 
 [rules.syntax.parsers.gotemplate]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 keywords = []
 regions = [
     { open = '\{\{-?[ \t]*/\*[\s\S]*?\*/[ \t]*-?\}\}', token = "BlockComment" },
-    { open = '\{\{', close = "}}", words = "Identifier" },
+    { open = '\{\{', close = "}}", token = "Inline" },
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '</?[A-Za-z][^>]*>' },
 ]
@@ -3783,6 +3824,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.groovy]
+tokens = { Inline = "inline" }
 braces = ["{", "}"]
 keywords = ["as", "assert", "break", "case", "catch", "class", "continue", "def", "default", "do", "else", "extends", "false", "finally", "for", "if", "import", "in", "instanceof", "interface", "new", "package", "pipeline", "return", "switch", "true", "try", "while"]
 regions = [
@@ -3790,9 +3832,9 @@ regions = [
     { open = '/\*\*[^*/]', close = '*/', token = "BlockDocComment" },
     { open = '//.*', token = "Comment" },
     { open = '/\*', close = '*/', token = "BlockComment" },
-    { open = '"""', close = '"""', escape = '\', token = "Quoted", interpolate = '${' },
+    { open = '"""', close = '"""', escape = '\', token = "Quoted", interpolate = '${', hole = "Inline" },
     { open = "'''", close = "'''", escape = '\', token = "Quoted" },
-    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '${' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '${', hole = "Inline" },
     { open = '\x27(?:\\.|[^\x27\\\n])*\x27', token = "Quoted" },
     { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*' },
 ]
@@ -3817,24 +3859,29 @@ regions = [
 ]
 
 [rules.syntax.parsers.handlebars]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = ["as", "each", "else", "false", "if", "in", "let", "log", "lookup", "null", "this", "true", "undefined", "unless", "with", "yield"]
 regions = [
     { open = '\{\{!--', close = "--}}", token = "BlockComment" },
     { open = '\{\{!', close = "}}", token = "BlockComment" },
-    { open = '\{\{\{?[~\x23/^>&]?', close = "}}", words = "Identifier" },
+    { open = '\{\{\{?[~\x23/^>&]?', close = "}}", token = "Inline" },
     { open = '"', close = '"', escape = '\', token = "Quoted", scope = "Identifier" },
     { open = "'", close = "'", escape = '\', token = "Quoted", scope = "Identifier" },
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.hare]
@@ -3869,14 +3916,15 @@ regions = [
 
 [rules.syntax.parsers.hcl]
 keep = { ignore = '\b(?:tflint-ignore|tfsec:ignore|trivy:ignore|checkov:skip)' }
+tokens = { Inline = "inline" }
 word = '[A-Za-z_][\w-]*'
 braces = ["{", "}"]
 keywords = ["else", "endfor", "endif", "false", "for", "if", "in", "null", "true"]
 regions = [
     { open = '/\*', close = "*/", token = "BlockComment" },
     { open = '(?:\x23|//).*', token = "Comment" },
-    { open = '"', close = '"', escape = '\', token = "Quoted", interpolate = '${', line = true },
-    { open = '<<-?[ \t]*(\w+)\n', close = '(?m)^[ \t]*$1\b', token = "Quoted", interpolate = '${' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", interpolate = '${', line = true, hole = "Inline" },
+    { open = '<<-?[ \t]*(\w+)\n', close = '(?m)^[ \t]*$1\b', token = "Quoted", interpolate = '${', hole = "Inline" },
     { open = '\b[0-9][0-9.eE+-]*' },
 ]
 
@@ -3920,7 +3968,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.html]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -3928,11 +3976,16 @@ regions = [
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.http-request]
@@ -3961,6 +4014,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.idris]
+tokens = { Inline = "inline" }
 word = "[A-Za-z_][\\w']*"
 member = ""
 braces = ["{", "}"]
@@ -3970,7 +4024,7 @@ regions = [
     { open = '--+(?:[^!\x23$%&*+./<=>?@\\^|~:\n].*)?(?m:$)', token = "Comment" },
     { open = '\|\|\|.*', token = "Comment" },
     { open = '"""', close = '"""', escape = '\', token = "Quoted" },
-    { open = '"', close = '"', escape = '\', token = "Quoted", interpolate = '\{' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", interpolate = '\{', hole = "Inline" },
     { open = '%\w+[^\n"]*', token = "Identifier" },
     { open = "(?:(?m:^)|[^\\w'])'((?:\\\\[^']*|[^'\\\\\\n]))'", groups = ["Identifier"] },
     { open = '\bforall\b([^.\n]*)\.', groups = ["Keyword"] },
@@ -4070,6 +4124,7 @@ regions = [
 
 [rules.syntax.parsers.javascript]
 keep = { reference = '^///[ \t]*<(?:reference|amd-)', eslint = '\beslint-', ts = '@ts-', prettier = '\bprettier-ignore\b', pure = '[\x23@]__(?:PURE|NO_SIDE_EFFECTS)__', source_map = '^//[\x23@][ \t]*source(?:Mapping)?URL=', jsx = '@jsx', flow = '@flow\b', bundler = '\b(?:webpack[A-Z]\w*|vite-ignore)\b', coverage = '\b(?:istanbul|c8|v8)[ \t]+ignore\b', license = '^/\*!|@license\b|@preserve\b', biome = '\bbiome-ignore\b', deno = '\bdeno-(?:lint|fmt)-ignore', oxlint = '\boxlint-' }
+tokens = { Inline = "inline" }
 braces = ["{", "}"]
 word = '[A-Za-z_$][\w$]*'
 keywords = ["as", "async", "await", "break", "case", "catch", "class", "const", "continue", "debugger", "default", "delete", "do", "else", "export", "extends", "false", "finally", "for", "from", "function", "get", "if", "import", "in", "instanceof", "let", "new", "null", "of", "return", "set", "static", "switch", "throw", "true", "try", "typeof", "undefined", "using", "var", "void", "while", "with", "yield"]
@@ -4078,7 +4133,7 @@ regions = [
     { open = '//.*', token = "Comment" },
     { open = '(/\*\*(?:[^*/](?:[^*]|\*+[^*/])*)?\*+/)', groups = ["BlockDocComment"], embed = "jsdoc" },
     { open = '/\*', close = '*/', token = "BlockComment" },
-    { open = '`', close = '`', escape = '\', token = "Quoted", interpolate = '${' },
+    { open = '`', close = '`', escape = '\', token = "Quoted", interpolate = '${', hole = "Inline" },
     { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
     { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
     { open = '(?:(?m:^)|[=(,:;!&|?\[+\-*%<>~^]|\breturn|\btypeof|\bcase)[ \t]*/((?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[])*)/([a-z]*)', groups = ["Quoted", "Quoted"], embed = "regex" },
@@ -4096,31 +4151,44 @@ regions = [
 ]
 
 [rules.syntax.parsers.jinja2]
-tokens = { Text = "text" }
-identifier = "Keyword"
+tokens = { Inline = "inline", Text = "text" }
+identifier = "Text"
 braces = ["(", ")"]
-keywords = ["and", "autoescape", "block", "call", "debug", "do", "elif", "else", "endautoescape", "endblock", "endcall", "endfilter", "endfor", "endif", "endmacro", "endraw", "endset", "endtrans", "endwith", "extends", "filter", "for", "from", "if", "import", "in", "include", "is", "macro", "or", "pluralize", "raw", "set", "trans", "with"]
+keywords = []
 regions = [
-    { open = '\A[^{]*\z', token = "Text" },
     { open = '\{\x23', close = "#}", token = "BlockComment" },
     { open = '"', close = '"', escape = '\', token = "Quoted", scope = "Identifier" },
     { open = "'", close = "'", escape = '\', token = "Quoted", scope = "Identifier" },
-    { open = '\{\{-?', close = "}}", words = "Identifier" },
+    { open = '\{\{-?', close = "}}", words = "Identifier", hole = "Inline" },
     { open = '\{%', close = "%}", token = "Identifier", hole = "Quoted", holes = '["\x27]([^"\x27]*)["\x27]' },
+    { open = '<!--', close = "-->", token = "BlockComment" },
+    { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
+    { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
+    { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
+    { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.jq]
+tokens = { Inline = "inline" }
 word = '[$@]?[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*'
 braces = ["(", ")"]
 keywords = ["and", "as", "break", "catch", "def", "elif", "else", "end", "false", "foreach", "if", "import", "include", "label", "module", "null", "or", "reduce", "then", "true", "try"]
 regions = [
     { open = '\x23.*', token = "Comment" },
-    { open = '"', close = '"', escape = '\', interpolate = '\(', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', interpolate = '\(', token = "Quoted", hole = "Inline" },
     { open = '\b[0-9]+(?:\.[0-9]*)?(?:[eE][+-]?[0-9]+)?' },
 ]
 
 [rules.syntax.parsers.jsdoc]
-tokens = { Name = "name" }
+tokens = { Inline = "inline", Name = "name", Text = "text" }
 word = '[A-Za-z_$][\w$]*'
 keywords = []
 require = '(?:^|[\s*{])@[A-Za-z_]'
@@ -4128,8 +4196,11 @@ regions = [
     { open = '(@(access|alias|api|augments|borrows|callback|constructor|event|exports|external|extends|fires|function|import|member|mixes|name|namespace|param|property|prop|satisfies|typedef)\b[\s*]*(?:\{((?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*)\})?[\s*]*([^\s{}*]+)?(?:[^\n]|(?:\n[ \t]*(?:\*[ \t]*)*)+[^@\n \t*])*?(?:\n[ \t]*(?:\*[ \t]*)*)*(?:\{@|```)(?:[^\n]|(?:\n[ \t]*(?:\*[ \t]*)*)+[^@\n \t*])*)', groups = ["Keyword", "Keyword", "Name", "Name"], token = "Keyword", hole = "Name", holes = '```((?:[^`]|`[^`]|``[^`])*)|\{@[A-Za-z_]+[ \t]*([^}]*)' },
     { open = '(@(returns?|this|throws?|type)\b[\s*]*(?:\{((?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*)\})?(?:[^\n]|(?:\n[ \t]*(?:\*[ \t]*)*)+[^@\n \t*])*?(?:\n[ \t]*(?:\*[ \t]*)*)*(?:\{@|```)(?:[^\n]|(?:\n[ \t]*(?:\*[ \t]*)*)+[^@\n \t*])*)', groups = ["Keyword", "Keyword", "Name"], token = "Keyword", hole = "Name", holes = '```((?:[^`]|`[^`]|``[^`])*)|\{@[A-Za-z_]+[ \t]*([^}]*)' },
     { open = '((@[A-Za-z_]+|/\*+)(?:[^\n]|(?:\n[ \t]*(?:\*[ \t]*)*)+[^@\n \t*])*?(?:\n[ \t]*(?:\*[ \t]*)*)*(?:\{@|```)(?:[^\n]|(?:\n[ \t]*(?:\*[ \t]*)*)+[^@\n \t*])*)', groups = ["Keyword", "Keyword"], token = "Keyword", hole = "Name", holes = '```((?:[^`]|`[^`]|``[^`])*)|\{@[A-Za-z_]+[ \t]*([^}]*)' },
-    { open = '@(?:access|alias|api|augments|borrows|callback|constructor|event|exports|external|extends|fires|function|import|member|mixes|name|namespace|param|property|prop|satisfies|typedef|returns?|this|throws?|type)\b[\s*]*\{((?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*)\}', groups = ["Name"] },
+    { open = '(@(?:param|property|prop)\b[\s*]*(?:\{((?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*)\}[ \t]*)?\[?([A-Za-z_$][\w$.]*))', groups = ["Keyword", "Name", "Name"] },
+    { open = '(@(?:access|alias|api|augments|borrows|callback|constructor|event|exports|external|extends|fires|function|import|member|mixes|name|namespace|param|property|prop|satisfies|typedef|returns?|this|throws?|type)\b[\s*]*\{((?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*)\})', groups = ["Keyword", "Name"] },
     { open = '@[A-Za-z_]+', token = "Keyword" },
+    { open = '/\*\*+[ \t]*|\n[ \t]*\*+/?[ \t]*|\*+/', token = "Inline" },
+    { open = '[^\s@{}*/][^\n@{}*]*', token = "Text" },
 ]
 
 [rules.syntax.parsers.json]
@@ -4171,6 +4242,7 @@ regions = [
 [rules.syntax.parsers.julia]
 word = '[\p{L}_][\p{L}\p{N}_!]*'
 member = ""
+tokens = { Inline = "inline" }
 braces = ["(", ")"]
 keywords = ["abstract", "baremodule", "begin", "break", "catch", "const", "continue", "do", "else", "elseif", "end", "export", "false", "finally", "for", "function", "global", "if", "import", "in", "isa", "let", "local", "macro", "module", "mutable", "quote", "return", "struct", "true", "try", "using", "where", "while"]
 regions = [
@@ -4185,9 +4257,9 @@ regions = [
     { open = '([\p{L}_][\p{L}\p{N}_!]*)"""', close = '"""', groups = ["Identifier"], token = "Quoted" },
     { open = '([\p{L}_][\p{L}\p{N}_!]*)"', close = '"', escape = '\', groups = ["Identifier"], token = "Quoted" },
     { open = '([\p{L}_][\p{L}\p{N}_!]*)`', close = '`', escape = '\', groups = ["Identifier"], token = "Quoted" },
-    { open = '"""', close = '"""', escape = '\', token = "Quoted", hole = "Identifier", interpolate = "$(", holes = '\\[\s\S]|\$([\p{L}_][\p{L}\p{N}_!]*)' },
-    { open = '"', close = '"', escape = '\', token = "Quoted", hole = "Identifier", interpolate = "$(", holes = '\\[\s\S]|\$([\p{L}_][\p{L}\p{N}_!]*)' },
-    { open = '`', close = '`', escape = '\', token = "Quoted", hole = "Identifier", interpolate = "$(", holes = '\\[\s\S]|\$([\p{L}_][\p{L}\p{N}_!]*)' },
+    { open = '"""', close = '"""', escape = '\', token = "Quoted", hole = "Inline", interpolate = "$(", holes = '\\[\s\S]|\$([\p{L}_][\p{L}\p{N}_!]*)' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = "Inline", interpolate = "$(", holes = '\\[\s\S]|\$([\p{L}_][\p{L}\p{N}_!]*)' },
+    { open = '`', close = '`', escape = '\', token = "Quoted", hole = "Inline", interpolate = "$(", holes = '\\[\s\S]|\$([\p{L}_][\p{L}\p{N}_!]*)' },
     { open = "'(?:\\\\[^'\\n]{1,10}|[^'\\\\\\n])'" },
     { open = '\b0[xob][0-9A-Fa-f_]+|\b[0-9][0-9_]*(?:\.[0-9]+)?(?:[eEf][+-]?[0-9]+)?' },
 ]
@@ -4249,14 +4321,15 @@ regions = [
 
 [rules.syntax.parsers.kotlin]
 keep = { inspection = '\bnoinspection\b', formatter = '@formatter:(?:off|on)', checkstyle = '\bCHECKSTYLE', pmd = '\bNOPMD\b', sonar = '\bNOSONAR\b' }
+tokens = { Inline = "inline" }
 braces = ["{", "}"]
 keywords = ["abstract", "actual", "annotation", "as", "break", "by", "catch", "class", "companion", "const", "continue", "crossinline", "data", "do", "dynamic", "else", "enum", "expect", "external", "false", "file", "final", "finally", "for", "fun", "if", "import", "in", "infix", "inline", "inner", "interface", "internal", "is", "lateinit", "noinline", "null", "object", "open", "operator", "out", "override", "package", "private", "protected", "public", "reified", "return", "sealed", "suspend", "tailrec", "throw", "true", "try", "typealias", "val", "value", "var", "vararg", "when", "where", "while"]
 regions = [
     { open = '/\*\*[^*/]', close = '*/', token = "BlockDocComment", nest = true, inner = '/\*' },
     { open = '//.*', token = "Comment" },
     { open = '/\*', close = '*/', token = "BlockComment", nest = true },
-    { open = '"""', close = '"""', token = "Quoted", interpolate = '${' },
-    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '${' },
+    { open = '"""', close = '"""', token = "Quoted", interpolate = '${', hole = "Inline" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '${', hole = "Inline" },
     { open = '\x27(?:\\.|[^\x27\\\n])*\x27' },
     { open = '`[^`\n]*`', token = "Identifier" },
     { open = '\b(val|var|annotation|data|inner|sealed|value|lateinit|override|internal|private|protected|public|in|out|external|infix|inline|operator|suspend|tailrec|const|abstract|final|open|crossinline|noinline|vararg|reified|actual|expect|file|by|where|dynamic)\b[ \t]*()(?:[=:.,)?\]]|!!|(?m:$))', groups = ["Identifier", "Identifier"] },
@@ -4278,6 +4351,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.lean]
+tokens = { Inline = "inline" }
 word = "[\\p{L}_][\\p{L}\\p{N}_'!?]*"
 member = ""
 braces = ["{", "}"]
@@ -4285,7 +4359,7 @@ keywords = ["abbrev", "arg", "attribute", "axiom", "builtin_initialize", "catch"
 regions = [
     { open = '/-', close = "-/", nest = true, token = "BlockComment" },
     { open = '--.*', token = "Comment" },
-    { open = '(?:\bs!)?"', close = '"', escape = '\', token = "Quoted", interpolate = '{' },
+    { open = '(?:\bs!)?"', close = '"', escape = '\', token = "Quoted", interpolate = '{', hole = "Inline" },
     { open = "'(?:\\\\.|[^'\\\\\\n])'" },
     { open = '\x23[a-z_]+' },
 ]
@@ -4452,11 +4526,16 @@ regions = [
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.markdown]
@@ -4668,6 +4747,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.nix]
+tokens = { Inline = "inline" }
 word = "[A-Za-z_][\\w'-]*"
 member = ""
 braces = ["{", "}"]
@@ -4675,12 +4755,12 @@ keywords = ["assert", "else", "if", "in", "inherit", "let", "or", "rec", "then",
 regions = [
     { open = '/\*', close = "*/", token = "BlockComment" },
     { open = '\x23.*', token = "Comment" },
-    { open = '"', close = '"', escape = '\', token = "Quoted", interpolate = '${' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", interpolate = '${', hole = "Inline" },
     { open = "\\b([A-Za-z_][\\w-]*'[\\w'-]*)", groups = ["Identifier"] },
-    { open = "\\b(writeShellScript(?:Bin)?)\\s+\"[^\"\\n]*\"\\s*''", close = "''", escapes = ["''$", "'''", "''\\"], token = "Quoted", groups = ["Identifier"], embed = "bash", follow = '\s*;', interpolate = '${' },
-    { open = "\\}(?:[ \t]+|[ \t]*\\n[ \t]*)''", close = "''", escapes = ["''$", "'''", "''\\"], token = "Quoted", embed = "bash", interpolate = '${' },
-    { open = "\\b((?:[\\w-]+\\.)*(?:\\w*(?:pre|post)\\w*|\\w*[sS]cript|\\w*[hH]ook|startup|\\w*Phase))[ \t]*=[ \t]*''", close = "''", escapes = ["''$", "'''", "''\\"], token = "Quoted", groups = ["Identifier"], embed = "bash", follow = '\s*;', interpolate = '${' },
-    { open = "''", close = "''", escapes = ["''$", "'''", "''\\"], token = "Quoted", interpolate = '${' },
+    { open = "\\b(writeShellScript(?:Bin)?)\\s+\"[^\"\\n]*\"\\s*''", close = "''", escapes = ["''$", "'''", "''\\"], token = "Quoted", groups = ["Identifier"], embed = "bash", follow = '\s*;', interpolate = '${', hole = "Inline" },
+    { open = "\\}(?:[ \t]+|[ \t]*\\n[ \t]*)''", close = "''", escapes = ["''$", "'''", "''\\"], token = "Quoted", embed = "bash", interpolate = '${', hole = "Inline" },
+    { open = "\\b((?:[\\w-]+\\.)*(?:\\w*(?:pre|post)\\w*|\\w*[sS]cript|\\w*[hH]ook|startup|\\w*Phase))[ \t]*=[ \t]*''", close = "''", escapes = ["''$", "'''", "''\\"], token = "Quoted", groups = ["Identifier"], embed = "bash", follow = '\s*;', interpolate = '${', hole = "Inline" },
+    { open = "''", close = "''", escapes = ["''$", "'''", "''\\"], token = "Quoted", interpolate = '${', hole = "Inline" },
     { open = '\b[a-zA-Z][a-zA-Z0-9+.-]*:[a-zA-Z0-9%/?:@&=+$,_.!~*\x27-]+', token = "Quoted" },
     { open = '<[a-zA-Z0-9._+-]+(?:/[a-zA-Z0-9._+-]+)*>', token = "Quoted" },
     { open = '(?:~|[a-zA-Z0-9._+-]*)(?:/[a-zA-Z0-9._+-]+)+/?', token = "Quoted" },
@@ -4702,13 +4782,14 @@ regions = [
 ]
 
 [rules.syntax.parsers.nushell]
+tokens = { Inline = "inline" }
 braces = ["(", ")"]
 keywords = ["alias", "and", "break", "catch", "const", "continue", "def", "do", "each", "else", "export", "extern", "false", "for", "if", "in", "let", "loop", "match", "mod", "module", "mut", "not", "null", "or", "return", "source", "true", "try", "use", "where", "while"]
 regions = [
     { open = '\x23.*', token = "Comment" },
     { open = 'r(\x23+)\x27', close = "'${1}", token = "Quoted" },
-    { open = '\$"', close = '"', escape = '\', token = "Quoted", interpolate = '(' },
-    { open = "\\$'", close = "'", token = "Quoted", interpolate = '(' },
+    { open = '\$"', close = '"', escape = '\', token = "Quoted", interpolate = '(', hole = "Inline" },
+    { open = "\\$'", close = "'", token = "Quoted", interpolate = '(', hole = "Inline" },
     { open = '"', close = '"', escape = '\', token = "Quoted" },
     { open = "'", close = "'", token = "Quoted" },
     { open = '`', close = '`', token = "Quoted" },
@@ -4848,7 +4929,7 @@ regions = [
 
 [rules.syntax.parsers.perl]
 keep = { line = '^\x23[ \t]*line[ \t]+\d' }
-tokens = { Data = "comment" }
+tokens = { Data = "text" }
 word = '[$@%&]?[A-Za-z_]\w*(?:::\w+)*'
 member = "->"
 braces = ["{", "}"]
@@ -4922,12 +5003,13 @@ regions = [
 ]
 
 [rules.syntax.parsers.pike]
+tokens = { Inline = "inline" }
 keywords = ["array", "auto", "bool", "break", "case", "catch", "class", "constant", "continue", "default", "do", "else", "enum", "final", "float", "for", "foreach", "function", "gauge", "if", "import", "inherit", "inline", "int", "lambda", "local", "mapping", "mixed", "multiset", "object", "optional", "private", "program", "protected", "public", "return", "sscanf", "static", "string", "switch", "typedef", "variant", "void", "while", "zero"]
 regions = [
     { open = '//.*', token = "Comment" },
     { open = '/\*', close = '*/', token = "BlockComment" },
     { open = '\x23[ \t]*\w+', token = "Keyword" },
-    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, hole = "Inline", holes = '(%[-+0#]*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|h|ll|l|L|z|j|t)?[diouxXeEfFgGaAcspnqvTtw])' },
     { open = '\x27(?:\\.|[^\x27\\\n])\x27' },
     { open = '\b[0-9][0-9A-Za-z_.]*' },
 ]
@@ -5099,6 +5181,7 @@ regions = [
 
 [rules.syntax.parsers.python]
 keep = { coding = '^\x23.*\bcoding[:=]', noqa = '\bnoqa\b', type = '\btype:', pylint = '\bpylint:', pyright = '\bpyright:', mypy = '\bmypy:', format = '\bfmt:[ \t]*(?:off|on|skip)\b', isort = '\bisort:', pragma = '\bpragma:', ruff = '\bruff:', nosec = '\bnosec\b' }
+tokens = { Inline = "inline" }
 braces = ["{", "}"]
 keywords = ["False", "None", "True", "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del", "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while", "with", "yield"]
 regions = [
@@ -5107,10 +5190,10 @@ regions = [
     { open = '(?m:^)[ \t]*(print)[ \t]+()[^\s(=.,)\]:]', groups = ["Keyword", "Keyword"] },
     { open = '\b__future__\b', token = "Keyword" },
     { open = '\x23.*', token = "Comment" },
-    { open = '\b(?:[fF][rR]?|[rR][fF])("""|\x27\x27\x27)', close = '${1}', escape = '\', token = "Quoted", hole = "Identifier", holes = '\{\{|\{([^{}]*?)(?:![rsa])?(?::[^{}]*)?\}' },
-    { open = '\b(?:[fF][rR]?|[rR][fF])("|\x27)', close = '${1}', escape = '\', token = "Quoted", line = true, hole = "Identifier", holes = '\{\{|\{([^{}]*?)(?:![rsa])?(?::[^{}]*)?\}' },
-    { open = '(?:\b[rRbBuU]{1,2})?("""|\x27\x27\x27)', close = '${1}', escape = '\', token = "Quoted" },
-    { open = '(?:\b[rRbBuU]{1,2})?("|\x27)', close = '${1}', escape = '\', token = "Quoted", line = true },
+    { open = '\b([fF][rR]?|[rR][fF])("""|\x27\x27\x27)', close = '${2}', escape = '\', groups = ["Keyword"], token = "Quoted", hole = "Inline", holes = '\{\{|(\{[^{}]*\})' },
+    { open = '\b([fF][rR]?|[rR][fF])("|\x27)', close = '${2}', escape = '\', groups = ["Keyword"], token = "Quoted", line = true, hole = "Inline", holes = '\{\{|(\{[^{}]*\})' },
+    { open = '(\b[rRbBuU]{1,2})?("""|\x27\x27\x27)', close = '${2}', escape = '\', groups = ["Keyword"], token = "Quoted", hole = "Inline", holes = '(%(?:\([\w.]+\))?[-+0#]*(?:\d+|\*)?(?:\.\d+)?[sdifxXeEgGcr]|\{[\w.\[\]]*(?:![rsa])?(?::[^{}]*)?\})' },
+    { open = '(\b[rRbBuU]{1,2})?("|\x27)', close = '${2}', escape = '\', groups = ["Keyword"], token = "Quoted", line = true, hole = "Inline", holes = '(%(?:\([\w.]+\))?[-+0#]*(?:\d+|\*)?(?:\.\d+)?[sdifxXeEgGcr]|\{[\w.\[\]]*(?:![rsa])?(?::[^{}]*)?\})' },
     { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*|\.[0-9][0-9A-Za-z_]*' },
 ]
 
@@ -5208,6 +5291,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.rego]
+tokens = { Inline = "inline" }
 braces = ["{", "}"]
 word = '[A-Za-z_]\w*'
 keywords = ["as", "contains", "default", "else", "every", "false", "if", "in", "not", "null", "some", "true", "with"]
@@ -5225,7 +5309,7 @@ regions = [
     { open = '[A-Za-z_][\w.]*\((?:(?:[^()"\x60]|"(?:[^"\\\n]|\\.)*"|\x60[^\x60]*\x60)|\((?:(?:[^()"\x60]|"(?:[^"\\\n]|\\.)*"|\x60[^\x60]*\x60)|\((?:(?:[^()"\x60]|"(?:[^"\\\n]|\\.)*"|\x60[^\x60]*\x60))*\))*\))*\)', token = "Identifier", scope = "Identifier", holes = '\x60[^\x60]*\x60|(\[[ \t\n]*"(?:[^"\\\n]|\\.)*"(?:[ \t\n]*,[ \t\n]*"(?:[^"\\\n]|\\.)*")*[ \t\n]*,?[ \t\n]*\]|"(?:[^"\\\n]|\\.)*"[ \t]*:[ \t]*(?:"(?:[^"\\\n]|\\.)*")?)', hole = "Quoted" },
     { open = '(?m)\{()[ \t]*(?:\x23[^\n]*)?$', words = "Identifier" },
     { open = '(?:\bif|\belse|\))[ \t]*\{()', words = "Identifier" },
-    { open = '\$"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '{' },
+    { open = '\$"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '{', hole = "Inline" },
     { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
     { open = '`', close = '`', token = "Quoted" },
     { open = '[-+]?\b[0-9][0-9.eE+-]*' },
@@ -5250,6 +5334,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.rescript]
+tokens = { Inline = "inline" }
 word = "[A-Za-z_][\\w']*"
 member = ""
 braces = ["{", "}"]
@@ -5262,7 +5347,7 @@ regions = [
     { open = '@@?([\w.]+)', groups = ["Identifier"] },
     { open = '~([a-z_]\w*)', groups = ["Identifier"] },
     { open = '"', close = '"', escape = '\', token = "Quoted" },
-    { open = '(?:\b[a-z_]\w*)?`', close = '`', escape = '\', token = "Quoted", interpolate = '${' },
+    { open = '(?:\b[a-z_]\w*)?`', close = '`', escape = '\', token = "Quoted", interpolate = '${', hole = "Inline" },
     { open = "'(?:\\\\(?:.|[0-9]{3}|x[0-9a-fA-F]{2}|u\\{[0-9a-fA-F]+\\})|[^\\\\'\\n])'" },
     { open = '%%?[\w.]+' },
     { open = '\b[0-9][0-9a-zA-Z_.]*' },
@@ -5362,7 +5447,7 @@ regions = [
     { open = '(?m)^[ \t]*:([\w -]+):[ \t]*([^\n]*)', groups = ["Keyword", "Text"] },
     { open = '(?m)^([=\-`:\x27"~^_*+#<>.]{3,})[ \t]*$', token = "Keyword" },
     { open = '(?m)^[ \t]*>>>[^\n]*', token = "Keyword" },
-    { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(``[^`\n]+``|:[\w:+-]+:`[^`\n]*`|`[^`\n]*`_{0,2}|https?://\S+|\|[^|\s][^|\n]*\||\[[\w#*-]+\]_)' },
+    { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(``[^`\n]+``|:[\w:+-]+:`[^`\n]*`|`[^`<\n]*`_{0,2}|<[^<>\n]*>`_{0,2}|`|https?://\S+|\|[^|\s][^|\n]*\||\[[\w#*-]+\]_)' },
 ]
 
 [rules.syntax.parsers.rtf]
@@ -5377,6 +5462,7 @@ regions = [
 
 [rules.syntax.parsers.ruby]
 keep = { magic = '^\x23[ \t]*(?:frozen_string_literal|encoding|coding|warn_indent|shareable_constant_value|typed):', rubocop = '\brubocop:' }
+tokens = { Inline = "inline" }
 word = '(?:@@?|\$)?[A-Za-z_]\w*[?!]?'
 braces = ["{", "}"]
 keywords = ["BEGIN", "END", "alias", "and", "begin", "break", "case", "class", "def", "do", "else", "elsif", "end", "ensure", "false", "for", "if", "in", "module", "next", "nil", "not", "or", "redo", "rescue", "retry", "return", "then", "true", "undef", "unless", "until", "when", "while", "yield"]
@@ -5385,11 +5471,11 @@ regions = [
     { open = '\x23.*', token = "Comment" },
     { open = '<<[~-][ \t]*\x27([A-Za-z_]\w*)\x27', close = "${1}\n", token = "Quoted" },
     { open = '<<\x27([A-Za-z_]\w*)\x27', close = "\n${1}", token = "Quoted" },
-    { open = '<<[~-][ \t]*"?([A-Za-z_]\w*)"?', close = "${1}\n", escape = '\', interpolate = "#{", token = "Quoted" },
-    { open = '<<"?([A-Z_]\w*)"?', close = "\n${1}", escape = '\', interpolate = "#{", token = "Quoted" },
-    { open = '"', close = '"', escape = '\', interpolate = "#{", token = "Quoted" },
+    { open = '<<[~-][ \t]*"?([A-Za-z_]\w*)"?', close = "${1}\n", escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
+    { open = '<<"?([A-Z_]\w*)"?', close = "\n${1}", escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
+    { open = '"', close = '"', escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
     { open = "'", close = "'", escape = '\', token = "Quoted" },
-    { open = '`', close = '`', escape = '\', interpolate = "#{", token = "Quoted" },
+    { open = '`', close = '`', escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
     { open = '\b(def)[ \t]+(?:self\.)?([\w?!=]+)[ \t]*\(', groups = ["Keyword", "Identifier"], close = ")", words = "Identifier" },
     { open = '\b([A-Za-z_]\w*):(?:[^:]|$)', groups = ["Identifier"], scope = "Identifier" },
     { open = '%[wWiIs]\(((?:(?:\\[\s\S]|[^\(\)\\])|\((?:(?:\\[\s\S]|[^\(\)\\])|\((?:\\[\s\S]|[^\(\)\\])*\))*\))*)\)[a-z]*', groups = ["Quoted"], token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
@@ -5406,7 +5492,7 @@ regions = [
     { open = '%([qQrx]?!(?:\\[\s\S]|[^!\\])*)![a-z]*', groups = ["Quoted"], token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
     { open = '%[wWiIs]/((?:\\[\s\S]|[^/\\])*)/[a-z]*', groups = ["Quoted"], token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
     { open = '%([qQrx]?/(?:\\[\s\S]|[^/\\])*)/[a-z]*', groups = ["Quoted"], token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = ':"', close = '"', escape = '\', interpolate = "#{", token = "Quoted" },
+    { open = ':"', close = '"', escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
     { open = '::' },
     { open = ':[A-Za-z_]\w*[?!=]?', token = "Quoted" },
     { open = '\b([A-Za-z_]\w*[?!]?)(:)(?:[^:]|$)', groups = ["Quoted", "Quoted"] },
@@ -5443,6 +5529,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.scala]
+tokens = { Inline = "inline" }
 member = ""
 braces = ["{", "}"]
 keywords = ["as", "case", "catch", "class", "def", "derives", "do", "else", "end", "enum", "export", "extends", "extension", "false", "finally", "for", "given", "if", "implicit", "import", "infix", "inline", "macro", "match", "new", "null", "object", "override", "package", "return", "then", "throw", "trait", "true", "try", "type", "using", "val", "var", "while", "with", "yield"]
@@ -5452,9 +5539,9 @@ regions = [
     { open = '/\*\*[^*/]', close = '*/', token = "BlockDocComment", nest = true, inner = '/\*' },
     { open = '//.*', token = "Comment" },
     { open = '/\*', close = '*/', token = "BlockComment", nest = true },
-    { open = '\b([A-Za-z_]\w*)"""', close = '"""', token = "Quoted", groups = ["Identifier"], interpolate = '${' },
+    { open = '\b([A-Za-z_]\w*)"""', close = '"""', token = "Quoted", groups = ["Identifier"], interpolate = '${', hole = "Inline" },
     { open = '"""', close = '"""', token = "Quoted" },
-    { open = '\b([A-Za-z_]\w*)"', close = '"', escape = '\', token = "Quoted", line = true, groups = ["Identifier"], interpolate = '${' },
+    { open = '\b([A-Za-z_]\w*)"', close = '"', escape = '\', token = "Quoted", line = true, groups = ["Identifier"], interpolate = '${', hole = "Inline" },
     { open = '("(?:\\.|[^"\\\n])*")[ \t]+([A-Za-z_]\w*)[ \t]+()[{(\w"]', token = "Quoted", groups = ["Quoted", "Keyword", "Keyword"] },
     { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
     { open = '\x27(?:\\.|[^\x27\\\n])\x27', token = "Quoted" },
@@ -5575,7 +5662,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.smarty]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = ["as", "assign", "block", "else", "elseif", "extends", "foreach", "foreachelse", "function", "if", "include", "literal", "nocache", "section", "strip"]
@@ -5587,11 +5674,16 @@ regions = [
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.smithy]
@@ -5639,12 +5731,13 @@ regions = [
 ]
 
 [rules.syntax.parsers.sourcepawn]
+tokens = { Inline = "inline" }
 keywords = ["Action", "Float", "Handle", "INVALID_HANDLE", "Plugin_Continue", "Plugin_Handled", "Plugin_Stop", "any", "bool", "break", "case", "char", "const", "continue", "decl", "default", "delete", "do", "else", "enum", "false", "float", "for", "forward", "function", "get", "if", "int", "methodmap", "native", "new", "null", "property", "public", "return", "set", "sizeof", "static", "stock", "struct", "switch", "this", "true", "typedef", "typeset", "view_as", "void", "while"]
 regions = [
     { open = '//.*', token = "Comment" },
     { open = '/\*', close = '*/', token = "BlockComment" },
     { open = '\x23[ \t]*\w+', token = "Keyword" },
-    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, hole = "Inline", holes = '(%[-+0#]*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|h|ll|l|L|z|j|t)?[diouxXeEfFgGaAcspnqvTtw])' },
     { open = '\x27(?:\\.|[^\x27\\\n])\x27' },
     { open = '\b[0-9][0-9A-Za-z_.]*' },
 ]
@@ -5829,7 +5922,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.svelte]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -5840,17 +5933,23 @@ regions = [
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?\s+(lang)\s*=\s*["\x27](scss|less|postcss|stylus)["\x27](?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "scss" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
     { open = '\{(?:[\x23:/](?:else\s+if|\w+)|@(?:html|debug|render))?', close = "}", nest = true, embed = "javascript" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
     { open = '=\s*"\{', close = '}"', embed = "javascript", scope = "Identifier" },
     { open = "=\\s*\x27\\{", close = "}\x27", embed = "javascript", scope = "Identifier" },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier", hole = "Identifier", holes = '\{([^{}]*)\}' },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier", hole = "Identifier", holes = '\{([^{}]*)\}' },
-    { open = '=\s*([^\s"\x27=<>`{][^\s"\x27=<>`]*)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier", hole = "Inline", holes = '(\{[^{}]*\})' },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier", hole = "Inline", holes = '(\{[^{}]*\})' },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`{][^\s"\x27=<>`]*)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier", hole = "Identifier", holes = '\{([^{}]*)\}' },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier", hole = "Identifier", holes = '\{([^{}]*)\}' },
+    { open = '=\s*[^\s"\x27=<>`{][^\s"\x27=<>`]*', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.swift]
 keep = { swiftlint = '\bswiftlint:' }
+tokens = { Inline = "inline" }
 braces = ["(", ")"]
 keywords = ["actor", "any", "as", "associatedtype", "async", "await", "borrowing", "break", "case", "catch", "class", "consuming", "continue", "convenience", "default", "deinit", "didSet", "distributed", "do", "dynamic", "each", "else", "enum", "extension", "fallthrough", "false", "fileprivate", "final", "for", "func", "get", "guard", "if", "import", "in", "indirect", "infix", "inout", "internal", "is", "let", "macro", "mutating", "nil", "nonisolated", "nonmutating", "open", "operator", "optional", "override", "package", "postfix", "precedencegroup", "prefix", "private", "protocol", "public", "repeat", "required", "rethrows", "return", "set", "some", "static", "struct", "subscript", "switch", "throw", "throws", "true", "try", "typealias", "unowned", "var", "weak", "where", "while", "willSet", "yield"]
 regions = [
@@ -5861,8 +5960,8 @@ regions = [
     { open = '/\*', close = '*/', token = "BlockComment", nest = true },
     { open = '(\x23+)"""', close = '"""${1}', token = "Quoted" },
     { open = '(\x23+)"', close = '"${1}', token = "Quoted" },
-    { open = '"""', close = '"""', escape = '\', token = "Quoted", interpolate = '\(' },
-    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '\(' },
+    { open = '"""', close = '"""', escape = '\', token = "Quoted", interpolate = '\(', hole = "Inline" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '\(', hole = "Inline" },
     { open = '\x23(?:if|elseif|else|endif|sourceLocation|warning|error)\b' },
     { open = '\x23(\w+)', groups = ["Identifier"] },
     { open = '[(,][ \t]*(actor|any|as|associatedtype|async|await|borrowing|break|catch|class|consuming|continue|convenience|deinit|didSet|distributed|do|dynamic|each|else|enum|extension|fallthrough|fileprivate|final|for|func|get|guard|if|import|in|indirect|infix|inout|internal|is|let|macro|mutating|nonisolated|nonmutating|open|operator|optional|override|package|postfix|precedencegroup|prefix|private|protocol|public|repeat|required|rethrows|return|set|some|static|struct|subscript|switch|throw|throws|try|typealias|unowned|var|weak|where|while|willSet|yield)[ \t]+()[A-Za-z_]\w*[ \t]*:', groups = ["Identifier", "Identifier"] },
@@ -5928,6 +6027,7 @@ regions = [
 tokens = { Inline = "inline", Text = "text" }
 keywords = []
 regions = [
+    { open = '\A\\input[ \t][^\n]*' },
     { open = '(?m)^@c(?:omment)?(?:[ \t][^\n]*)?$', token = "Comment" },
     { open = '(?m)^@ignore\b[^\n]*', close = "@end ignore", token = "BlockComment" },
     { open = '(?m)^@(example|smallexample|lisp|smalllisp|verbatim|display|format|tex|html|iftex|ifhtml|macro|menu|direntry|copying)\b[^\n]*', close = "@end ${1}", token = "Keyword" },
@@ -6018,12 +6118,13 @@ regions = [
 
 [rules.syntax.parsers.tsx]
 keep = { reference = '^///[ \t]*<(?:reference|amd-)', eslint = '\beslint-', ts = '@ts-', prettier = '\bprettier-ignore\b', pure = '[\x23@]__(?:PURE|NO_SIDE_EFFECTS)__', source_map = '^//[\x23@][ \t]*source(?:Mapping)?URL=', jsx = '@jsx', flow = '@flow\b', bundler = '\b(?:webpack[A-Z]\w*|vite-ignore)\b', coverage = '\b(?:istanbul|c8|v8)[ \t]+ignore\b', license = '^/\*!|@license\b|@preserve\b', biome = '\bbiome-ignore\b', deno = '\bdeno-(?:lint|fmt)-ignore', oxlint = '\boxlint-' }
-tokens = { Attribute = "name" }
+tokens = { Attribute = "name", Inline = "inline" }
 braces = ["{", "}"]
 word = '[A-Za-z_$][\w$]*'
 keywords = ["abstract", "accessor", "as", "asserts", "async", "await", "break", "case", "catch", "class", "const", "continue", "debugger", "declare", "default", "delete", "do", "else", "enum", "export", "extends", "false", "finally", "for", "from", "function", "get", "global", "if", "implements", "import", "in", "infer", "instanceof", "interface", "is", "keyof", "let", "module", "namespace", "new", "null", "of", "override", "private", "protected", "public", "readonly", "require", "return", "satisfies", "set", "static", "switch", "throw", "true", "try", "type", "typeof", "undefined", "unique", "using", "var", "void", "while", "with", "yield"]
 regions = [
     { open = '[^{}<]+', token = "Quoted", scope = "Quoted" },
+    { open = '</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b(?:[^<>{}"\x27]|"[^"]*"|\x27[^\x27]*\x27)*>', token = "Inline", scope = "Quoted" },
     { open = '\{', words = "Identifier", scope = "Quoted" },
     { open = '\{', words = "Identifier", scope = "Attribute" },
     { open = '>', words = "Quoted", scope = "Attribute" },
@@ -6038,7 +6139,7 @@ regions = [
     { open = '[{,][ \t\n]*([A-Za-z_$][\w$]*)[ \t]*()\??:', groups = ["Identifier", "Identifier"] },
     { open = '(?m:^)[ \t]*(?:(default)|([A-Za-z_$][\w$]*))[ \t]*()\??:', groups = ["Keyword", "Identifier", "Identifier"] },
     { open = '\b(void)[ \t]*()(?:[>,;)|\]&{=]|(?m:$))', groups = ["Identifier", "Identifier"] },
-    { open = '`', close = '`', escape = '\', token = "Quoted", interpolate = '${' },
+    { open = '`', close = '`', escape = '\', token = "Quoted", interpolate = '${', hole = "Inline" },
     { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
     { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
     { open = '(?:(?m:^)|[=(,:;!&|?\[+\-*%<>~^]|\breturn|\btypeof|\bcase)[ \t]*/((?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[])*)/([a-z]*)', groups = ["Quoted", "Quoted"], embed = "regex" },
@@ -6067,6 +6168,7 @@ regions = [
 
 [rules.syntax.parsers.typescript]
 keep = { reference = '^///[ \t]*<(?:reference|amd-)', eslint = '\beslint-', ts = '@ts-', prettier = '\bprettier-ignore\b', pure = '[\x23@]__(?:PURE|NO_SIDE_EFFECTS)__', source_map = '^//[\x23@][ \t]*source(?:Mapping)?URL=', jsx = '@jsx', flow = '@flow\b', bundler = '\b(?:webpack[A-Z]\w*|vite-ignore)\b', coverage = '\b(?:istanbul|c8|v8)[ \t]+ignore\b', license = '^/\*!|@license\b|@preserve\b', biome = '\bbiome-ignore\b', deno = '\bdeno-(?:lint|fmt)-ignore', oxlint = '\boxlint-' }
+tokens = { Inline = "inline" }
 braces = ["{", "}"]
 word = '[A-Za-z_$][\w$]*'
 keywords = ["abstract", "accessor", "as", "asserts", "async", "await", "break", "case", "catch", "class", "const", "continue", "debugger", "declare", "default", "delete", "do", "else", "enum", "export", "extends", "false", "finally", "for", "from", "function", "get", "global", "if", "implements", "import", "in", "infer", "instanceof", "interface", "is", "keyof", "let", "module", "namespace", "new", "null", "of", "override", "private", "protected", "public", "readonly", "require", "return", "satisfies", "set", "static", "switch", "throw", "true", "try", "type", "typeof", "undefined", "unique", "using", "var", "void", "while", "with", "yield"]
@@ -6078,7 +6180,7 @@ regions = [
     { open = '[{,][ \t\n]*([A-Za-z_$][\w$]*)[ \t]*()\??:', groups = ["Identifier", "Identifier"] },
     { open = '(?m:^)[ \t]*(?:(default)|([A-Za-z_$][\w$]*))[ \t]*()\??:', groups = ["Keyword", "Identifier", "Identifier"] },
     { open = '\b(void)[ \t]*()(?:[>,;)|\]&{=]|(?m:$))', groups = ["Identifier", "Identifier"] },
-    { open = '`', close = '`', escape = '\', token = "Quoted", interpolate = '${' },
+    { open = '`', close = '`', escape = '\', token = "Quoted", interpolate = '${', hole = "Inline" },
     { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
     { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
     { open = '(?:(?m:^)|[=(,:;!&|?\[+\-*%<>~^]|\breturn|\btypeof|\bcase)[ \t]*/((?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[])*)/([a-z]*)', groups = ["Quoted", "Quoted"], embed = "regex" },
@@ -6132,13 +6234,14 @@ regions = [
 ]
 
 [rules.syntax.parsers.vb]
+tokens = { Inline = "inline" }
 braces = ["{", "}"]
 word = '[A-Za-z_]\w*[$%&@\x23!]?'
 keywords = []
 regions = [
     { open = '\x27.*|(?i)\brem\b.*', token = "Comment" },
     { open = '"(?:[^"\r\n]|"")"[cC]' },
-    { open = '\$"', close = '"', token = "Quoted", line = true, interpolate = '{' },
+    { open = '\$"', close = '"', token = "Quoted", line = true, interpolate = '{', hole = "Inline" },
     { open = '"(?:[^"\r\n]|"")*"', token = "Quoted" },
     { open = '\x23[0-9/\-:\sAPMapm]+\x23', token = "Quoted" },
     { open = '\[[^\]\r\n]+\]', token = "Identifier" },
@@ -6176,12 +6279,12 @@ regions = [
 ]
 
 [rules.syntax.parsers.vento]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 keywords = []
 regions = [
     { open = '\{\{\x23', close = "\x23}}", token = "BlockComment" },
-    { open = '\{\{', close = "}}", words = "Identifier" },
+    { open = '\{\{', close = "}}", token = "Inline" },
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '</?[A-Za-z][^>]*>' },
 ]
@@ -6259,7 +6362,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.vue]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -6271,12 +6374,17 @@ regions = [
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?\s+(lang)\s*=\s*["\x27](scss|less|postcss)["\x27](?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "scss" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
     { open = '\{\{', close = "}}", embed = "typescript" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
     { open = '((?:v-[\w-]+|[:@\x23])(?:[\w-]*|\[[^\]]*\])(?:\.[\w-]+)*)\s*=\s*"', close = '"', groups = ["Identifier"], embed = "typescript", scope = "Identifier" },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.wat]
@@ -6460,7 +6568,7 @@ tokens = { Identifier = "string", Key = "name", Label = "name" }
 keywords = ["FALSE", "False", "NULL", "Null", "TRUE", "True", "false", "null", "true"]
 regions = [
     { open = '(?m)(?:^|[ \t])#[^\n]*', token = "Comment" },
-    { open = '''(?m)^[ \t]*(?:-[ \t]+)*("(?:[^"\\\n]|\\.)*"|'(?:[^'\n]|'')*'|[^\s#'"\[\]{},&*!|>%@`-][^\n#]*?)[ \t]*:(?:[ \t]|$)''', groups = ["Key"] },
+    { open = '''(?m)^[ \t]*(?:-[ \t]+)*("(?:[^"\\\n]|\\.)*"|'(?:[^'\n]|'')*'|[^\s#'"\[\]{},&*!|>%@`-][^\n#]*?)[ \t]*:(?:[ \t]+([^\s#'"\[\]{},&*!|>%@`](?:\S|[ \t]+[^\s#])*)|[ \t]|$)''', groups = ["Key", "Quoted"] },
     { open = '''[{,][ \t]*("(?:[^"\\\n]|\\.)*"|'(?:[^'\n]|'')*'|[^\s#'"\[\]{},&*!|>%@`:-][^\n#,\[\]{}]*?)[ \t]*:(?:[ \t]|$)''', groups = ["Key"] },
     { open = '(?m)(?:^|[ \t])[|>][-+1-9]*[ \t]*(#[^\n]*)?$', groups = ["Comment"], token = "Quoted", indent = true },
     { open = '(?m)(?:^|[\s\[{,])"', close = '"', escape = '\', token = "Quoted" },
@@ -6570,7 +6678,7 @@ hide = [
     '</?[A-Za-z][^<>\n]*>',
 ]
 markup = [
-    '^\s*(?://+|/\*+|\x23+|[-+*>])\s+',
+    '^\s*(?://+|/\*+|\x23+|[-+*>])(?:\s+|$)',
     '!?\[|\]',
     '\*+/?',
 ]

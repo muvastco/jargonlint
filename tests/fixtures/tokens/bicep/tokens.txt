@@ -2,6 +2,7 @@ Comment	// zork comment
 Keyword	param
 Identifier	zorkName
 Identifier	string
+Inline	${zork}
 Identifier	zork
-Quoted	\'zork ${
-Quoted	} string\'
+Quoted	\'zork 
+Quoted	 string\'

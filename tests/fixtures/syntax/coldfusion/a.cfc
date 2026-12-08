@@ -1,6 +1,6 @@
 <!--- zork comment --->
-<cfcomponent hint="zork string">
-  <cffunction name="zork">
+<cfcomponent hint="note">
+  <cffunction name="run">
     <cfreturn "zork">
   </cffunction>
 </cfcomponent>

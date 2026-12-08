@@ -1,4 +1,5 @@
 BlockComment	{{# zork comment #}}
+Inline	{{ title }}
 Text	The
 Text	zork
 Text	page

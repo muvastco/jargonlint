@@ -147,16 +147,46 @@ impl Lint {
     pub fn graded(&self, text: &str, spans: &[Span]) -> Vec<Sentence> {
         let rules = &self.rules.words;
         let mut bodies: Vec<(Span, StrBuf)> = Vec::with_capacity(spans.len());
-        for span in spans {
+        let mut inline = false;
+        let shebang = if text.starts_with(self.rules.syntax.shebang.as_ref()) {
+            text.find(rules.newline)
+                .map_or(text.len(), |at| at + rules.newline.len_utf8())
+        } else {
+            usize::MIN
+        };
+        for whole in spans {
+            let span = &Span {
+                start: whole.start.max(shebang),
+                ..*whole
+            };
             let graded = self.syntax.grade.contains(&span.kind);
-            let (Some(part), last) = (text.get(span.start..span.end), bodies.last_mut()) else {
+            let (Some(part), last) = (
+                text.get(span.start..span.end)
+                    .filter(|part| !part.is_empty()),
+                bodies.last_mut(),
+            ) else {
                 continue;
             };
-            let gap = last
-                .as_ref()
-                .and_then(|(joined, _body)| text.get(joined.end..span.start));
-            match (last, gap.filter(|found| found.trim().is_empty())) {
-                (Some((joined, body)), Some(gap)) if span.kind == SpanKind::Inline => {
+            let gap = last.as_ref().and_then(|(joined, _body)| {
+                text.get(joined.end..span.start).filter(|found| {
+                    found.trim().is_empty()
+                        || ((joined.kind == SpanKind::Text
+                            || inline
+                            || span.kind == SpanKind::Inline)
+                            && span.kind != SpanKind::Skip
+                            && found
+                                .rsplit_once(rules.newline)
+                                .is_none_or(|(_head, tail)| tail.trim().is_empty())
+                            && !found.chars().any(char::is_alphanumeric))
+                })
+            });
+            let in_hole = inline
+                && !graded
+                && span.kind != SpanKind::Skip
+                && gap.is_some_and(|found| found.trim().is_empty());
+            let joined_inline = gap.is_some() && (span.kind == SpanKind::Inline || in_hole);
+            match (last, gap) {
+                (Some((joined, body)), Some(gap)) if joined_inline => {
                     joined.end = span.end;
                     body.push_str(gap);
                     part.matches(rules.newline)
@@ -174,6 +204,7 @@ impl Lint {
                 }
                 _ => bodies.push((*span, StrBuf::new())),
             }
+            inline = joined_inline;
         }
         let (mut lines, mut seen) = (usize::MIN, usize::MIN);
         let mut sentences = Vec::with_capacity(usize::MIN);
@@ -234,7 +265,11 @@ impl Lint {
         hits: &mut Vec<Hit<'lint>>,
     ) {
         let rules = &self.rules.words;
-        let words = sentence.text.split_whitespace().count();
+        let words = sentence
+            .text
+            .split_whitespace()
+            .filter(|word| word.chars().any(char::is_alphabetic))
+            .count();
         if words < grade_rules.skip_sentences_shorter_than {
             return;
         }

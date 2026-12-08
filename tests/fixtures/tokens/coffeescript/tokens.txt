@@ -2,9 +2,10 @@ Comment	# zork comment here
 BlockComment	###\nzork block comment\n###
 Identifier	zorkCount
 Identifier	zorkName
+Inline	#{zorkCount}
 Identifier	zorkCount
-Quoted	\"zork value #{
-Quoted	}\"
+Quoted	\"zork value 
+Quoted	\"
 Identifier	zorkPlain
 Quoted	\'zork single\'
 Keyword	class

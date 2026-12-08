@@ -35,9 +35,12 @@ impl<'run> Scan<'run> {
                 && let Some(depth) = self.nesting.checked_sub(usize::from(true))
             {
                 let inner = at + interpolate.len();
+                let mark = self.out.len();
                 let used = self.nested(depth, inner);
                 holes.push((inner, used));
-                at = (used + close.len()).min(self.text.len());
+                let next = (used + close.len()).min(self.text.len());
+                self.hole(mark, region, at, next);
+                at = next;
                 continue;
             }
             if let Some(escape) = region
@@ -182,6 +185,32 @@ impl<'run> Scan<'run> {
             if let Some((from, to)) = *group {
                 self.emit(from, to, Some(token));
             }
+        }
+    }
+
+    fn fill(
+        &mut self,
+        region: &Region,
+        (fill_start, fill_end): (usize, usize),
+        holes: &[(usize, usize)],
+    ) {
+        let (open, close) = match (&region.interpolate, &self.lexer.braces, region.hole) {
+            (Some(open), Some((_open, close)), Some(_hole)) => (open.len(), close.len()),
+            _ => (usize::MIN, usize::MIN),
+        };
+        let mut from = fill_start;
+        for &(hole_start, hole_end) in holes {
+            self.emit(from, (hole_start - open).min(fill_end), region.token);
+            from = from.max((hole_end + close).min(fill_end));
+        }
+        self.emit(from, fill_end, region.token);
+    }
+
+    fn hole(&mut self, mark: usize, region: &Region, start: usize, end: usize) {
+        if let Some(index) = region.hole
+            && start < end
+        {
+            self.out.insert(mark, Lexeme::Token { start, end, index });
         }
     }
 
@@ -356,6 +385,7 @@ impl<'run> Scan<'run> {
             let until =
                 (!region.close.is_empty()).then(|| (closer.take(), region.escape.as_deref()));
             let skip = until.as_ref().map(|(until, _escape)| until.len());
+            let mark = self.out.len();
             let outer_gap = self.gap.replace(words);
             let outer_stop = until.map(|until| self.stop.replace(until));
             let from = groups
@@ -380,6 +410,7 @@ impl<'run> Scan<'run> {
                 None => usize::MIN,
             };
             let end = (used + skip).min(self.text.len());
+            self.hole(mark, region, start, end);
             self.emit(used, end, region.token);
             self.emit_groups(region, groups);
             return end;
@@ -411,11 +442,7 @@ impl<'run> Scan<'run> {
             Some(&Some(group)) if region.close.is_empty() && !region.indent => group,
             Some(_) | None => (start, end),
         };
-        let mut from = fill_start;
-        for (hole_start, hole_end) in holes.iter().copied().chain([(fill_end, fill_end)]) {
-            self.emit(from, hole_start.min(fill_end), region.token);
-            from = from.max(hole_end);
-        }
+        self.fill(region, (fill_start, fill_end), &holes);
         self.emit_groups(region, groups);
         let (embed_start, embed_end) = if region.close.is_empty() && !region.indent {
             (fill_start, fill_end)

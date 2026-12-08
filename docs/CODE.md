@@ -18,8 +18,7 @@ It checks text in the files in `text.check`. It checks names in the files in
 | `syntax.check` | `comment`, `name`, `string`, `text` | Parts to check for words |
 | `syntax.grade` | `comment`, `string`, `text` | Parts to grade in `grade.check` |
 
-In a JSON file, the grade is for quotes, not for names. Add `**/*.json` to
-`grade.check` to grade them.
+In a JSON file, the grade is for quotes, not for names.
 
 ## Parsers
 

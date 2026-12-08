@@ -20,7 +20,7 @@ is used in place of the default. A flag is used in place of both. With no
 | `words.skip_shorter_than` | `4` | | `--skip-words-shorter-than` |
 | `words.skip_longer_than` | `30` | 1 or more | `--skip-words-longer-than` |
 | `symbols.allowed` | none | | |
-| `grade.check` | none | | |
+| `grade.check` | `**` | | |
 | `grade.max` | `9` | | `--max-grade` |
 | `grade.formulas_over` | `3` | 1 to 5 | `--formulas-over-grade` |
 | `grade.max_file_bytes` | `15_000` | 1 or more | |
@@ -42,6 +42,11 @@ is used in place of the default. A flag is used in place of both. With no
 The negative words are in `rules.words.negative_words`. Set
 `skip.gitignored = false` to lint what git ignores. Each check skips the
 globs in `skip.paths`.
+
+The grade check uses the kinds in `syntax.grade`. They are the
+comments, strings and text in each file type. A tag in a sentence stays in
+it, like `<em>` in HTML. So does a hole in a string, like `${total}`. The
+code in it does not count as words.
 
 ## Text patterns
 

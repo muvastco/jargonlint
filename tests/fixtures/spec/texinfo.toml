@@ -3,8 +3,8 @@ oracle = "jargonlint"
 [[fixture]]
 path = "a.texi"
 words = """
-1 nput text
-1 texinfo text
+1 nput none
+1 texinfo none
 2 c comment
 2 zork comment
 2 comment comment

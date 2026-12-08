@@ -2,7 +2,9 @@ BlockComment	{# zork comment #}
 Identifier	{% set zork_local = \"zork string\" %}
 Quoted	zork string
 Identifier	{% macro zork_function(zork_param) %}
+Inline	{{ zork_param }}
 Identifier	zork_param
 Identifier	{% endmacro %}
+Inline	{{ zork_function(zork_local) }}
 Identifier	zork_function
 Identifier	zork_local

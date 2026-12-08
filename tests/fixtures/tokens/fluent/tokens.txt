@@ -1,15 +1,17 @@
 Comment	# zork comment
 Identifier	zork-message
+Inline	{ $zork_variable }
 Identifier	zork_variable
-Quoted	= zork text {
-Quoted	}\n
+Quoted	= zork text 
+Quoted	\n
 Identifier	zork-attribute
 Quoted	= zork attribute\n
 Identifier	zork-term
+Inline	{ $zork_count ->\n    [one] zork one\n   *[other] zork other\n}
 Identifier	zork_count
 Quoted	[one] zork one\n
 Identifier	one
 Quoted	*[other] zork other\n
 Identifier	other
-Quoted	= {
-Quoted	}\n
+Quoted	= 
+Quoted	\n

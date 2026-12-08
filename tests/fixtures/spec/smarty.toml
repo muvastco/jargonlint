@@ -39,6 +39,6 @@ words = """
 5 foreach none
 6 include none
 6 file name
-6 zork quoted
-6 tpl quoted
+6 main none
+6 tpl none
 """

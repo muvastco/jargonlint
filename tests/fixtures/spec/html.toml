@@ -22,11 +22,10 @@ words = """
 1 comment comment
 2 div name
 2 class name
+2 main none
+2 title name
 2 zork quoted
-2 class quoted
-2 id name
-2 zork quoted
-2 id quoted
+2 title quoted
 3 p name
 3 zork text
 3 text text
