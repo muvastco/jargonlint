@@ -14,6 +14,7 @@ Identifier	zorkText
 Identifier	zorkName
 Quoted	$\"zork {
 Quoted	} text\"
+Inline	{zorkName}
 Keyword	type
 Identifier	ZorkRecord
 Identifier	ZorkField

@@ -16,7 +16,7 @@ words = """
 3 write name
 3 zork quoted
 3 string quoted
-3 s quoted
+3 s none
 3 name name
 3 return none
 3 z none

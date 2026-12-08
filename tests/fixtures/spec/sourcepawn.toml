@@ -23,6 +23,6 @@ words = """
 7 Server name
 7 zork quoted
 7 string quoted
-7 d quoted
+7 d none
 7 zork name
 """

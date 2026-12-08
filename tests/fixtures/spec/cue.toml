@@ -7,6 +7,6 @@ words = """
 1 comment comment
 2 zork name
 2 zork quoted
-2 zork name
+2 zork none
 2 string quoted
 """

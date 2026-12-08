@@ -8,7 +8,7 @@ words = """
 2 zork name
 2 x name
 2 zork quoted
-2 x name
+2 x none
 3 zork name
 3 list name
 3 one name
@@ -49,8 +49,8 @@ words = """
 7 Name name
 7 zork quoted
 7 value quoted
-7 zork name
-7 Count name
+7 zork none
+7 Count none
 8 zork name
 8 Plain name
 8 zork quoted
@@ -117,7 +117,7 @@ words = """
 2 zork name
 2 x name
 2 zork quoted
-2 x name
+2 x none
 3 zork name
 3 list name
 3 one name
@@ -132,7 +132,7 @@ words = """
 2 zork name
 2 x name
 2 zork quoted
-2 x name
+2 x none
 3 zork name
 3 list name
 3 one name

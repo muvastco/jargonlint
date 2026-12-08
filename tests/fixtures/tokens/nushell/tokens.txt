@@ -10,6 +10,7 @@ Identifier	message
 Identifier	zork_total
 Quoted	$\"zork text (
 Quoted	)\"
+Inline	(zork_total)
 Keyword	if
 Identifier	print
 Identifier	ls

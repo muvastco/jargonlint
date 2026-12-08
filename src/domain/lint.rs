@@ -147,6 +147,7 @@ impl Lint {
     pub fn graded(&self, text: &str, spans: &[Span]) -> Vec<Sentence> {
         let rules = &self.rules.words;
         let mut bodies: Vec<(Span, StrBuf)> = Vec::with_capacity(spans.len());
+        let mut inline = false;
         for span in spans {
             let graded = self.syntax.grade.contains(&span.kind);
             let (Some(part), last) = (text.get(span.start..span.end), bodies.last_mut()) else {
@@ -155,11 +156,14 @@ impl Lint {
             let gap = last.as_ref().and_then(|(joined, _body)| {
                 text.get(joined.end..span.start).filter(|found| {
                     found.trim().is_empty()
-                        || (joined.kind == SpanKind::Text
+                        || ((joined.kind == SpanKind::Text
+                            || inline
+                            || span.kind == SpanKind::Inline)
                             && span.kind != SpanKind::Skip
                             && !found.chars().any(char::is_alphanumeric))
                 })
             });
+            let joins_inline = span.kind == SpanKind::Inline && gap.is_some();
             match (last, gap) {
                 (Some((joined, body)), Some(gap)) if span.kind == SpanKind::Inline => {
                     joined.end = span.end;
@@ -179,6 +183,7 @@ impl Lint {
                 }
                 _ => bodies.push((*span, StrBuf::new())),
             }
+            inline = joins_inline;
         }
         let (mut lines, mut seen) = (usize::MIN, usize::MIN);
         let mut sentences = Vec::with_capacity(usize::MIN);

@@ -5,6 +5,7 @@ Identifier	zorkName
 Identifier	zorkCount
 Quoted	\"zork value #{
 Quoted	}\"
+Inline	#{zorkCount}
 Identifier	zorkPlain
 Quoted	\'zork single\'
 Keyword	class

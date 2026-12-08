@@ -24,7 +24,7 @@
 "tests/fixtures/tokens/bash/input" = 25
 "tests/fixtures/tokens/batch/input.bat" = 26
 "tests/fixtures/tokens/bbcode/input.bbcode" = 34
-"tests/fixtures/tokens/bicep/input.bicep" = 24
+"tests/fixtures/tokens/bicep/input.bicep" = 23
 "tests/fixtures/tokens/blade/input.php" = 25
 "tests/fixtures/tokens/blueprint/input.blp" = 42
 "tests/fixtures/tokens/boogie/input.bpl" = 27
@@ -32,7 +32,7 @@
 "tests/fixtures/tokens/bru/input.bru" = 55
 "tests/fixtures/tokens/bsl/input.bsl" = 41
 "tests/fixtures/tokens/c-sharp/input.cs" = 33
-"tests/fixtures/tokens/c/input.c" = 34
+"tests/fixtures/tokens/c/input.c" = 35
 "tests/fixtures/tokens/caddy/input.caddy" = 102
 "tests/fixtures/tokens/caddyfile/input" = 14
 "tests/fixtures/tokens/capnp/input.capnp" = 38
@@ -46,17 +46,17 @@
 "tests/fixtures/tokens/clojure/input.clj" = 36
 "tests/fixtures/tokens/cmake/input.cmake" = 33
 "tests/fixtures/tokens/cobol/input.cob" = 67
-"tests/fixtures/tokens/coffeescript/input.coffee" = 63
+"tests/fixtures/tokens/coffeescript/input.coffee" = 62
 "tests/fixtures/tokens/coldfusion/input.cfc" = 41
 "tests/fixtures/tokens/commonlisp/input.lisp" = 34
 "tests/fixtures/tokens/cooklang/input.cook" = 35
-"tests/fixtures/tokens/cpp/input.cpp" = 37
+"tests/fixtures/tokens/cpp/input.cpp" = 38
 "tests/fixtures/tokens/cql/input.cql" = 35
 "tests/fixtures/tokens/creole/input.creole" = 37
 "tests/fixtures/tokens/csound/input.csd" = 32
 "tests/fixtures/tokens/css/input.css" = 27
 "tests/fixtures/tokens/csv/input.csv" = 19
-"tests/fixtures/tokens/cue/input.cue" = 22
+"tests/fixtures/tokens/cue/input.cue" = 20
 "tests/fixtures/tokens/cypher/input.cypher" = 44
 "tests/fixtures/tokens/d/input.d" = 32
 "tests/fixtures/tokens/d2/input.d2" = 55
@@ -87,7 +87,7 @@
 "tests/fixtures/tokens/fortran-fixed/input.f" = 53
 "tests/fixtures/tokens/fortran/input.f90" = 65
 "tests/fixtures/tokens/freemarker/input.ftlh" = 24
-"tests/fixtures/tokens/fsharp/input.fs" = 60
+"tests/fixtures/tokens/fsharp/input.fs" = 59
 "tests/fixtures/tokens/futhark/input.fut" = 26
 "tests/fixtures/tokens/gams/input.gms" = 33
 "tests/fixtures/tokens/gap/input.gap" = 24
@@ -101,7 +101,7 @@
 "tests/fixtures/tokens/gleam/input.gleam" = 36
 "tests/fixtures/tokens/glsl/input.glsl" = 47
 "tests/fixtures/tokens/gnuplot/input.gp" = 37
-"tests/fixtures/tokens/go/input.go" = 35
+"tests/fixtures/tokens/go/input.go" = 36
 "tests/fixtures/tokens/gomod/input.mod" = 18
 "tests/fixtures/tokens/gotemplate/input.gohtml" = 25
 "tests/fixtures/tokens/graphql/input.graphql" = 41
@@ -154,7 +154,7 @@
 "tests/fixtures/tokens/m4/input.m4" = 45
 "tests/fixtures/tokens/macaulay2/input.m2" = 31
 "tests/fixtures/tokens/make/input.mk" = 143
-"tests/fixtures/tokens/mako/input.mako" = 64
+"tests/fixtures/tokens/mako/input.mako" = 65
 "tests/fixtures/tokens/markdown/input.mdx" = 103
 "tests/fixtures/tokens/matlab/input.matlab" = 38
 "tests/fixtures/tokens/maxscript/input.mcr" = 32
@@ -174,12 +174,12 @@
 "tests/fixtures/tokens/ninja/input.ninja" = 33
 "tests/fixtures/tokens/nix/input.nix" = 33
 "tests/fixtures/tokens/nsis/input.nsi" = 29
-"tests/fixtures/tokens/nushell/input.nu" = 40
+"tests/fixtures/tokens/nushell/input.nu" = 37
 "tests/fixtures/tokens/objc/input.mm" = 54
 "tests/fixtures/tokens/ocaml/input.ml" = 42
 "tests/fixtures/tokens/odin/input.odin" = 41
 "tests/fixtures/tokens/opal/input.opal" = 27
-"tests/fixtures/tokens/org/input.org" = 59
+"tests/fixtures/tokens/org/input.org" = 60
 "tests/fixtures/tokens/oz/input.oz" = 28
 "tests/fixtures/tokens/p4/input.p4" = 35
 "tests/fixtures/tokens/papyrus/input.psc" = 38
@@ -188,7 +188,7 @@
 "tests/fixtures/tokens/perl/input.pm" = 72
 "tests/fixtures/tokens/php/input.php" = 43
 "tests/fixtures/tokens/pig/input.pig" = 31
-"tests/fixtures/tokens/pike/input.pike" = 27
+"tests/fixtures/tokens/pike/input.pike" = 29
 "tests/fixtures/tokens/plain/input.txt" = 14
 "tests/fixtures/tokens/plantuml/input.puml" = 29
 "tests/fixtures/tokens/pony/input.pony" = 36
@@ -202,7 +202,7 @@
 "tests/fixtures/tokens/pug/input.pug" = 93
 "tests/fixtures/tokens/puppet/input.pp" = 23
 "tests/fixtures/tokens/purebasic/input.pb" = 43
-"tests/fixtures/tokens/python/input.py" = 42
+"tests/fixtures/tokens/python/input.py" = 45
 "tests/fixtures/tokens/quake/input" = 22
 "tests/fixtures/tokens/query/input.scm" = 31
 "tests/fixtures/tokens/r/input.r" = 35
@@ -240,7 +240,7 @@
 "tests/fixtures/tokens/smpl/input.cocci" = 30
 "tests/fixtures/tokens/snippet/input.snip" = 28
 "tests/fixtures/tokens/solidity/input.sol" = 39
-"tests/fixtures/tokens/sourcepawn/input.sp" = 34
+"tests/fixtures/tokens/sourcepawn/input.sp" = 36
 "tests/fixtures/tokens/soy/input.soy" = 50
 "tests/fixtures/tokens/sparql/input.rq" = 31
 "tests/fixtures/tokens/spin/input.spin" = 39
@@ -293,7 +293,7 @@
 "tests/fixtures/tokens/xml/input.xml" = 42
 "tests/fixtures/tokens/xojo/input.rbbas" = 41
 "tests/fixtures/tokens/xquery/input.xq" = 62
-"tests/fixtures/tokens/yacc/input.y" = 47
+"tests/fixtures/tokens/yacc/input.y" = 48
 "tests/fixtures/tokens/yaml/input.yaml" = 31
 "tests/fixtures/tokens/yara/input.yar" = 25
 "tests/fixtures/tokens/yul/input.yul" = 30

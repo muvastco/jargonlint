@@ -9,4 +9,5 @@ Keyword	int
 Identifier	zork
 Identifier	PrintToServer
 Quoted	\"zork string %d\"
+Inline	%d
 Identifier	zork

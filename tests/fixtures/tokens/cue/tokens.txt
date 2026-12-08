@@ -3,3 +3,4 @@ Identifier	zork
 Identifier	zork
 Quoted	\"zork \\(
 Quoted	) string\"
+Inline	\\(zork)

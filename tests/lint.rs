@@ -363,13 +363,20 @@ fn html_grades_only_prose_attributes() -> Result<()> {
 
 #[gtest]
 fn an_interpolation_keeps_a_sentence_whole() -> Result<()> {
-    verify_that!(
-        sentences(
-            "a.pp",
-            "notify { \"Your total is ${sum} dollars today.\": }\n"
-        )?,
-        elements_are![eq(&(1, Str::from("Your total is dollars today")))]
-    )
+    let cases = [
+        ("a.pp", "notify { \"Your total is ${sum} dollars today.\": }\n"),
+        ("a.js", "const s = `Your total is ${sum(cart)} dollars today.`;\n"),
+        ("a.py", "s = f\"Your total is {sum(cart):.2f} dollars today.\"\n"),
+        ("a.py", "s = \"Your total is %d dollars today.\" % total\n"),
+        ("a.c", "printf(\"Your total is %5.2f dollars today.\", total);\n"),
+    ];
+    for (path, text) in cases {
+        verify_that!(
+            sentences(path, text)?,
+            elements_are![eq(&(1, Str::from("Your total is dollars today")))]
+        )?;
+    }
+    Ok(())
 }
 
 #[gtest]
