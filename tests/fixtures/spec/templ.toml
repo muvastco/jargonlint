@@ -12,9 +12,9 @@ words = """
 4 name none
 4 string none
 5 p name
-5 class name
+5 title name
 5 zork quoted
-5 class quoted
+5 title quoted
 5 The text
 5 zork text
 5 says text

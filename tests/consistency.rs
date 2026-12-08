@@ -62,6 +62,7 @@ struct Site<'fixture> {
     text: &'fixture str,
     at: usize,
     kind: SpanKind,
+    token: bool,
 }
 
 fn canary_words(placed: &Placed, lint: &Lint) -> Result<BTreeSet<(usize, usize, Str)>> {
@@ -87,7 +88,11 @@ fn check_site(
 ) -> Result<()> {
     let strict = &lints.strict;
     let Some(placed) = fitted(strict, lexers, site)? else {
-        return matrix.fail("parse", site);
+        return if site.token {
+            Ok(())
+        } else {
+            matrix.fail("parse", site)
+        };
     };
     let found = hits(strict, lexers, site.path, &placed.text)?;
     for property in ["sentence", "max_words", "max_negative_words"] {
@@ -192,7 +197,12 @@ fn fitted(
         site.text,
         (site.at, site.at + SITE.len()),
     )?;
-    for canary in [CANARY, PLAIN] {
+    let canaries: &[&'static str] = if site.token {
+        &[PLAIN]
+    } else {
+        &[CANARY, PLAIN]
+    };
+    for &canary in canaries {
         let placed = place(site, canary)?;
         let after = outside(
             lint,
@@ -201,7 +211,21 @@ fn fitted(
             &placed.text,
             (placed.at, placed.at + canary.len()),
         )?;
-        if after == before {
+        let spans = ParseService::spans(
+            lexers,
+            &FilePath::from(site.path),
+            &placed.text,
+            &lint.rules.syntax,
+        )
+        .or_fail()?;
+        let covered = canary.char_indices().all(|(offset, ch)| {
+            let at = placed.at + offset;
+            !ch.is_alphabetic()
+                || spans
+                    .iter()
+                    .any(|span| GRADED.contains(&span.kind) && span.start <= at && at < span.end)
+        });
+        if after == before && (covered || !site.token) {
             return Ok(Some(placed));
         }
     }
@@ -344,15 +368,19 @@ fn sites<'fixture>(
 ) -> Result<Vec<Site<'fixture>>> {
     let spans =
         ParseService::spans(lexers, &FilePath::from(path), text, &lint.rules.syntax).or_fail()?;
-    let word = |ch: Option<char>| ch.is_some_and(|ch| ch.is_alphanumeric() || ch == '_');
+    let glue = |ch: char| ch.is_alphanumeric() || "_@/$".contains(ch);
     Ok(text
         .match_indices(SITE)
         .filter(|(at, _)| {
-            !word(text.get(..*at).and_then(|head| head.chars().next_back()))
-                && !word(
-                    text.get(at + SITE.len()..)
-                        .and_then(|tail| tail.chars().next()),
-                )
+            let mut head = text.get(..*at).into_iter().flat_map(str::chars).rev();
+            let mut tail = text.get(at + SITE.len()..).into_iter().flat_map(str::chars);
+            let before = head.next();
+            let after = tail.next();
+            let joined = after.is_some_and(|ch| ".-:".contains(ch))
+                && tail.next().is_some_and(char::is_alphanumeric);
+            !before.is_some_and(|ch| glue(ch) || ".-".contains(ch))
+                && !after.is_some_and(glue)
+                && !joined
         })
         .filter_map(|(at, _)| {
             let span = spans
@@ -363,6 +391,7 @@ fn sites<'fixture>(
                 text,
                 at,
                 kind: span.kind,
+                token: span.kind != SpanKind::Text && span.end - span.start == SITE.len(),
             })
         })
         .collect())

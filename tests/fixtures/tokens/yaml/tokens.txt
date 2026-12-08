@@ -3,5 +3,6 @@ Key	zork_key
 Quoted	 \"zork text\"
 Key	zork_map
 Key	zork_field
+Quoted	1
 Key	zork_list
 Identifier	zork_item

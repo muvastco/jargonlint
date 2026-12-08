@@ -15,7 +15,7 @@
 "tests/fixtures/tokens/asp/input.asp" = 54
 "tests/fixtures/tokens/aspectj/input.aj" = 31
 "tests/fixtures/tokens/aspnet/input.aspx" = 61
-"tests/fixtures/tokens/astro/input.astro" = 80
+"tests/fixtures/tokens/astro/input.astro" = 78
 "tests/fixtures/tokens/autohotkey/input.ahk" = 50
 "tests/fixtures/tokens/avisynth/input.avs" = 40
 "tests/fixtures/tokens/awk/input.awk" = 37
@@ -47,7 +47,7 @@
 "tests/fixtures/tokens/cmake/input.cmake" = 33
 "tests/fixtures/tokens/cobol/input.cob" = 67
 "tests/fixtures/tokens/coffeescript/input.coffee" = 63
-"tests/fixtures/tokens/coldfusion/input.cfc" = 46
+"tests/fixtures/tokens/coldfusion/input.cfc" = 41
 "tests/fixtures/tokens/commonlisp/input.lisp" = 34
 "tests/fixtures/tokens/cooklang/input.cook" = 35
 "tests/fixtures/tokens/cpp/input.cpp" = 37
@@ -107,14 +107,14 @@
 "tests/fixtures/tokens/graphql/input.graphql" = 41
 "tests/fixtures/tokens/groovy/input.groovy" = 34
 "tests/fixtures/tokens/haml/input.haml" = 57
-"tests/fixtures/tokens/handlebars/input.hbs" = 59
+"tests/fixtures/tokens/handlebars/input.hbs" = 43
 "tests/fixtures/tokens/hare/input.ha" = 27
 "tests/fixtures/tokens/haskell/input.hs" = 44
 "tests/fixtures/tokens/hcl/input.tf" = 36
 "tests/fixtures/tokens/hlsl/input.hlsl" = 44
 "tests/fixtures/tokens/hocon/input.hocon" = 21
 "tests/fixtures/tokens/hoon/input.hoon" = 25
-"tests/fixtures/tokens/html/input.html" = 37
+"tests/fixtures/tokens/html/input.html" = 32
 "tests/fixtures/tokens/http-request/input.http" = 35
 "tests/fixtures/tokens/hurl/input.hurl" = 43
 "tests/fixtures/tokens/idris/input.idr" = 36
@@ -235,7 +235,7 @@
 "tests/fixtures/tokens/sieve/input.sieve" = 44
 "tests/fixtures/tokens/slash/input.sl" = 43
 "tests/fixtures/tokens/smali/input.smali" = 34
-"tests/fixtures/tokens/smarty/input.tpl" = 60
+"tests/fixtures/tokens/smarty/input.tpl" = 59
 "tests/fixtures/tokens/smithy/input.smithy" = 30
 "tests/fixtures/tokens/smpl/input.cocci" = 30
 "tests/fixtures/tokens/snippet/input.snip" = 28
@@ -257,7 +257,7 @@
 "tests/fixtures/tokens/swift/input.swift" = 35
 "tests/fixtures/tokens/tcl/input.tcl" = 50
 "tests/fixtures/tokens/tea/input.tea" = 43
-"tests/fixtures/tokens/templ/input.templ" = 49
+"tests/fixtures/tokens/templ/input.templ" = 47
 "tests/fixtures/tokens/tex/input.tex" = 67
 "tests/fixtures/tokens/texinfo/input.texi" = 34
 "tests/fixtures/tokens/textile/input.textile" = 30

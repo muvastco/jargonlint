@@ -1,9 +1,7 @@
 BlockComment	<!--- zork comment --->
 Identifier	hint
-Quoted	=\"zork string\"
 Identifier	cfcomponent
 Identifier	name
-Quoted	=\"zork\"
 Identifier	cffunction
 Identifier	zork
 Identifier	cfreturn

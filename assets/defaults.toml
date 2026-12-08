@@ -1393,7 +1393,7 @@ jspre = "javascript"
 jsproj = "xml"
 jss = "javascript"
 jst = "ejs"
-jsx = "javascript"
+jsx = "tsx"
 jte = "jte"
 julia = "julia"
 just = "just"
@@ -2584,7 +2584,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.asp]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -2594,11 +2594,16 @@ regions = [
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.aspectj]
@@ -2612,7 +2617,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.aspnet]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -2623,15 +2628,20 @@ regions = [
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.astro]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -2642,11 +2652,16 @@ regions = [
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.autohotkey]
@@ -2770,11 +2785,16 @@ regions = [
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.blueprint]
@@ -3029,7 +3049,7 @@ regions = [
 
 
 [rules.syntax.parsers.coldfusion]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -3039,11 +3059,16 @@ regions = [
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.commonlisp]
@@ -3346,7 +3371,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.ejs]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -3356,11 +3381,16 @@ regions = [
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.elisp]
@@ -3757,12 +3787,12 @@ regions = [
 ]
 
 [rules.syntax.parsers.gotemplate]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 keywords = []
 regions = [
     { open = '\{\{-?[ \t]*/\*[\s\S]*?\*/[ \t]*-?\}\}', token = "BlockComment" },
-    { open = '\{\{', close = "}}", words = "Identifier" },
+    { open = '\{\{', close = "}}", token = "Inline" },
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '</?[A-Za-z][^>]*>' },
 ]
@@ -3818,24 +3848,29 @@ regions = [
 ]
 
 [rules.syntax.parsers.handlebars]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = ["as", "each", "else", "false", "if", "in", "let", "log", "lookup", "null", "this", "true", "undefined", "unless", "with", "yield"]
 regions = [
     { open = '\{\{!--', close = "--}}", token = "BlockComment" },
     { open = '\{\{!', close = "}}", token = "BlockComment" },
-    { open = '\{\{\{?[~\x23/^>&]?', close = "}}", words = "Identifier" },
+    { open = '\{\{\{?[~\x23/^>&]?', close = "}}", token = "Inline" },
     { open = '"', close = '"', escape = '\', token = "Quoted", scope = "Identifier" },
     { open = "'", close = "'", escape = '\', token = "Quoted", scope = "Identifier" },
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.hare]
@@ -3921,7 +3956,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.html]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -3929,11 +3964,16 @@ regions = [
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.http-request]
@@ -4454,11 +4494,16 @@ regions = [
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.markdown]
@@ -5577,7 +5622,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.smarty]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = ["as", "assign", "block", "else", "elseif", "extends", "foreach", "foreachelse", "function", "if", "include", "literal", "nocache", "section", "strip"]
@@ -5589,11 +5634,16 @@ regions = [
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.smithy]
@@ -5831,7 +5881,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.svelte]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -5842,13 +5892,18 @@ regions = [
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?\s+(lang)\s*=\s*["\x27](scss|less|postcss|stylus)["\x27](?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "scss" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
     { open = '\{(?:[\x23:/](?:else\s+if|\w+)|@(?:html|debug|render))?', close = "}", nest = true, embed = "javascript" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
     { open = '=\s*"\{', close = '}"', embed = "javascript", scope = "Identifier" },
     { open = "=\\s*\x27\\{", close = "}\x27", embed = "javascript", scope = "Identifier" },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier", hole = "Identifier", holes = '\{([^{}]*)\}' },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier", hole = "Identifier", holes = '\{([^{}]*)\}' },
-    { open = '=\s*([^\s"\x27=<>`{][^\s"\x27=<>`]*)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier", hole = "Inline", holes = '(\{[^{}]*\})' },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier", hole = "Inline", holes = '(\{[^{}]*\})' },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`{][^\s"\x27=<>`]*)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier", hole = "Identifier", holes = '\{([^{}]*)\}' },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier", hole = "Identifier", holes = '\{([^{}]*)\}' },
+    { open = '=\s*[^\s"\x27=<>`{][^\s"\x27=<>`]*', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.swift]
@@ -6020,12 +6075,13 @@ regions = [
 
 [rules.syntax.parsers.tsx]
 keep = { reference = '^///[ \t]*<(?:reference|amd-)', eslint = '\beslint-', ts = '@ts-', prettier = '\bprettier-ignore\b', pure = '[\x23@]__(?:PURE|NO_SIDE_EFFECTS)__', source_map = '^//[\x23@][ \t]*source(?:Mapping)?URL=', jsx = '@jsx', flow = '@flow\b', bundler = '\b(?:webpack[A-Z]\w*|vite-ignore)\b', coverage = '\b(?:istanbul|c8|v8)[ \t]+ignore\b', license = '^/\*!|@license\b|@preserve\b', biome = '\bbiome-ignore\b', deno = '\bdeno-(?:lint|fmt)-ignore', oxlint = '\boxlint-' }
-tokens = { Attribute = "name" }
+tokens = { Attribute = "name", Inline = "inline" }
 braces = ["{", "}"]
 word = '[A-Za-z_$][\w$]*'
 keywords = ["abstract", "accessor", "as", "asserts", "async", "await", "break", "case", "catch", "class", "const", "continue", "debugger", "declare", "default", "delete", "do", "else", "enum", "export", "extends", "false", "finally", "for", "from", "function", "get", "global", "if", "implements", "import", "in", "infer", "instanceof", "interface", "is", "keyof", "let", "module", "namespace", "new", "null", "of", "override", "private", "protected", "public", "readonly", "require", "return", "satisfies", "set", "static", "switch", "throw", "true", "try", "type", "typeof", "undefined", "unique", "using", "var", "void", "while", "with", "yield"]
 regions = [
     { open = '[^{}<]+', token = "Quoted", scope = "Quoted" },
+    { open = '</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b(?:[^<>{}"\x27]|"[^"]*"|\x27[^\x27]*\x27)*>', token = "Inline", scope = "Quoted" },
     { open = '\{', words = "Identifier", scope = "Quoted" },
     { open = '\{', words = "Identifier", scope = "Attribute" },
     { open = '>', words = "Quoted", scope = "Attribute" },
@@ -6178,12 +6234,12 @@ regions = [
 ]
 
 [rules.syntax.parsers.vento]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 keywords = []
 regions = [
     { open = '\{\{\x23', close = "\x23}}", token = "BlockComment" },
-    { open = '\{\{', close = "}}", words = "Identifier" },
+    { open = '\{\{', close = "}}", token = "Inline" },
     { open = '<!--', close = "-->", token = "BlockComment" },
     { open = '</?[A-Za-z][^>]*>' },
 ]
@@ -6261,7 +6317,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.vue]
-tokens = { Text = "text" }
+tokens = { Inline = "inline", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -6273,12 +6329,17 @@ regions = [
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?\s+(lang)\s*=\s*["\x27](scss|less|postcss)["\x27](?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "scss" },
     { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
     { open = '\{\{', close = "}}", embed = "typescript" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
     { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
     { open = '((?:v-[\w-]+|[:@\x23])(?:[\w-]*|\[[^\]]*\])(?:\.[\w-]+)*)\s*=\s*"', close = '"', groups = ["Identifier"], embed = "typescript", scope = "Identifier" },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier" },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier" },
-    { open = '=\s*([^\s"\x27=<>`]+)', groups = ["Quoted"], scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.wat]
@@ -6462,7 +6523,7 @@ tokens = { Identifier = "string", Key = "name", Label = "name" }
 keywords = ["FALSE", "False", "NULL", "Null", "TRUE", "True", "false", "null", "true"]
 regions = [
     { open = '(?m)(?:^|[ \t])#[^\n]*', token = "Comment" },
-    { open = '''(?m)^[ \t]*(?:-[ \t]+)*("(?:[^"\\\n]|\\.)*"|'(?:[^'\n]|'')*'|[^\s#'"\[\]{},&*!|>%@`-][^\n#]*?)[ \t]*:(?:[ \t]|$)''', groups = ["Key"] },
+    { open = '''(?m)^[ \t]*(?:-[ \t]+)*("(?:[^"\\\n]|\\.)*"|'(?:[^'\n]|'')*'|[^\s#'"\[\]{},&*!|>%@`-][^\n#]*?)[ \t]*:(?:[ \t]+([^\s#'"\[\]{},&*!|>%@`](?:\S|[ \t]+[^\s#])*)|[ \t]|$)''', groups = ["Key", "Quoted"] },
     { open = '''[{,][ \t]*("(?:[^"\\\n]|\\.)*"|'(?:[^'\n]|'')*'|[^\s#'"\[\]{},&*!|>%@`:-][^\n#,\[\]{}]*?)[ \t]*:(?:[ \t]|$)''', groups = ["Key"] },
     { open = '(?m)(?:^|[ \t])[|>][-+1-9]*[ \t]*(#[^\n]*)?$', groups = ["Comment"], token = "Quoted", indent = true },
     { open = '(?m)(?:^|[\s\[{,])"', close = '"', escape = '\', token = "Quoted" },

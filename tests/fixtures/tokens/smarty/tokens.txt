@@ -1,6 +1,6 @@
 BlockComment	{* zork comment *}
+Quoted	title=\"zork title\"
 Identifier	title
-Quoted	=\"zork title\"
 Identifier	h1
 Identifier	$zorkTitle
 Identifier	h1
@@ -18,4 +18,3 @@ Identifier	p
 Keyword	foreach
 Keyword	include
 Identifier	file
-Quoted	=\"zork.tpl\"

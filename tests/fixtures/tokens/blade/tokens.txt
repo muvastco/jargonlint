@@ -1,6 +1,6 @@
 BlockComment	{{-- zork comment --}}
+Quoted	title=\"zork title\"
 Identifier	title
-Quoted	=\"zork title\"
 Identifier	p
 Text	The
 Text	zork

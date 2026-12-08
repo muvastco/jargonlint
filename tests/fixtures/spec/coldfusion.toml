@@ -7,11 +7,10 @@ words = """
 1 comment comment
 2 cfcomponent name
 2 hint name
-2 zork quoted
-2 string quoted
+2 note none
 3 cffunction name
 3 name name
-3 zork quoted
+3 run none
 4 cfreturn name
 4 zork name
 5 cffunction name
@@ -26,7 +25,7 @@ words = """
 2 cfset name
 2 zork name
 2 Name name
-2 zork quoted
+2 value none
 3 p name
 3 The text
 3 zork text
@@ -52,7 +51,7 @@ words = """
 2 cfset name
 2 zork name
 2 Name name
-2 zork quoted
+2 value none
 3 p name
 3 The text
 3 zork text

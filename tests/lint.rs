@@ -326,6 +326,42 @@ fn punctuation_between_text_words_keeps_a_sentence_whole() -> Result<()> {
 }
 
 #[gtest]
+fn jsx_phrasing_tags_keep_a_sentence_whole() -> Result<()> {
+    verify_that!(
+        sentences(
+            "a.jsx",
+            "const view = () => <p>Welcome back to the <b>new</b> site today.</p>;\n",
+        )?,
+        elements_are![eq(&(1, Str::from("Welcome back to the new site today")))]
+    )
+}
+
+#[gtest]
+fn html_phrasing_tags_keep_a_sentence_whole() -> Result<()> {
+    verify_that!(
+        sentences(
+            "a.html",
+            "<!DOCTYPE html>\n<p>The quick <em class=\"x\">brown fox</em> jumps over the <a href=\"/dog\">lazy dog</a>.</p>\n",
+        )?,
+        elements_are![eq(&(
+            2,
+            Str::from("The quick brown fox jumps over the lazy dog")
+        ))]
+    )
+}
+
+#[gtest]
+fn html_grades_only_prose_attributes() -> Result<()> {
+    verify_that!(
+        sentences(
+            "a.html",
+            "<img src=\"cat.png\" class=\"wide\" alt=\"A cat sleeps on the mat.\">\n",
+        )?,
+        elements_are![eq(&(1, Str::from("A cat sleeps on the mat")))]
+    )
+}
+
+#[gtest]
 fn an_interpolation_keeps_a_sentence_whole() -> Result<()> {
     verify_that!(
         sentences(
