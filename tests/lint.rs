@@ -312,6 +312,31 @@ fn grade_hits_cut_long_sentences() -> Result<()> {
 }
 
 #[gtest]
+fn a_shebang_is_not_graded() -> Result<()> {
+    verify_that!(
+        sentences(
+            "a.py",
+            "#!/usr/bin/env python3\n# The cat sat on the mat.\n"
+        )?,
+        elements_are![eq(&(2, Str::from("The cat sat on the mat.")))]
+    )
+}
+
+#[gtest]
+fn a_doc_tag_starts_a_new_sentence() -> Result<()> {
+    verify_that!(
+        sentences(
+            "a.js",
+            "/**\n * Sum the items\n * @return {Item} the new item\n */\n"
+        )?,
+        elements_are![
+            eq(&(2, Str::from("Sum the items"))),
+            eq(&(3, Str::from("the new item")))
+        ]
+    )
+}
+
+#[gtest]
 fn each_list_item_is_its_own_sentence() -> Result<()> {
     verify_that!(
         sentences("a.md", "- Run home\n- The cat sat\n")?,
@@ -325,7 +350,7 @@ fn each_list_item_is_its_own_sentence() -> Result<()> {
 #[gtest]
 fn punctuation_between_text_words_keeps_a_sentence_whole() -> Result<()> {
     verify_that!(
-        sentences("a.html", "<p>Run, my dog; the cat sat (on the mat).</p>\n")?,
+        sentences("a.html", "<p>Run, my dog;\nthe cat sat (on the mat).</p>\n")?,
         elements_are![eq(&(1, Str::from("Run, my dog; the cat sat (on the mat")))]
     )
 }
@@ -380,6 +405,12 @@ fn an_interpolation_keeps_a_sentence_whole() -> Result<()> {
             "a.c",
             "printf(\"Your total is %5.2f for the day.\", total);\n",
         ),
+        (
+            "a.py",
+            "s = \"Your total is {} for the day.\".format(total)\n",
+        ),
+        ("a.ftl", "s = Your total is { $sum } for the day\n"),
+        ("a.j2", "<p>Your total is {{ sum }} for the day.</p>\n"),
     ];
     for (path, text) in cases {
         verify_that!(
@@ -396,6 +427,12 @@ fn doc_text_and_link_text_are_graded() -> Result<()> {
         (
             "a.js",
             "/**\n * @property {Item} item The item to sum now.\n */\n",
+            2,
+            "The item to sum now.",
+        ),
+        (
+            "a.js",
+            "/**\n * The item to sum now.\n */\n",
             2,
             "The item to sum now.",
         ),

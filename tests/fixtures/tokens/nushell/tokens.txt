@@ -7,10 +7,10 @@ Keyword	let
 Identifier	zork_total
 Keyword	let
 Identifier	message
-Identifier	zork_total
-Quoted	$\"zork text (
-Quoted	)\"
 Inline	(zork_total)
+Identifier	zork_total
+Quoted	$\"zork text 
+Quoted	\"
 Keyword	if
 Identifier	print
 Identifier	ls

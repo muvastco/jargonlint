@@ -2,11 +2,11 @@ Inline	/**
 Inline	\n * 
 Text	zork comment
 Inline	\n * 
-Inline	@param {ZorkType} zork_param
+Keyword	@param {ZorkType} zork_param
 Name	ZorkType
 Name	zork_param
 Text	zork text
 Inline	\n * 
-Inline	@returns {string}
+Keyword	@returns {string}
 Name	string
 Inline	\n */

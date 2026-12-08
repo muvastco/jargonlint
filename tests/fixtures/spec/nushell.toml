@@ -19,8 +19,8 @@ words = """
 4 message name
 4 zork quoted
 4 text quoted
-4 zork none
-4 total none
+4 zork name
+4 total name
 5 if none
 5 verbose none
 6 print name

@@ -1,6 +1,6 @@
 Comment	// zork comment
 Identifier	zork
-Identifier	zork
-Quoted	\"zork \\(
-Quoted	) string\"
 Inline	\\(zork)
+Identifier	zork
+Quoted	\"zork 
+Quoted	 string\"

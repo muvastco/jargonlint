@@ -11,10 +11,10 @@ Identifier	zorkName
 Quoted	\"zork value\"
 Keyword	let
 Identifier	zorkText
-Identifier	zorkName
-Quoted	$\"zork {
-Quoted	} text\"
 Inline	{zorkName}
+Identifier	zorkName
+Quoted	$\"zork 
+Quoted	 text\"
 Keyword	type
 Identifier	ZorkRecord
 Identifier	ZorkField

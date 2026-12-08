@@ -10,6 +10,6 @@ words = """
 2 Name name
 2 string name
 2 zork quoted
-2 zork none
+2 zork name
 2 string quoted
 """

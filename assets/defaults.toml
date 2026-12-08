@@ -3553,15 +3553,16 @@ regions = [
 ]
 
 [rules.syntax.parsers.fluent]
+tokens = { Inline = "inline" }
 braces = ["{", "}"]
 word = '[A-Za-z][\w-]*'
 keywords = []
 regions = [
     { open = '(?m)^\x23.*', token = "Comment" },
     { open = '"', close = '"', escape = '\', token = "Quoted" },
-    { open = '\*?\[[ \t]*([\w-]+)[ \t]*\]', groups = ["Identifier"], close = "\n", token = "Quoted", interpolate = "{" },
-    { open = '=', close = "\n", token = "Quoted", interpolate = "{" },
-    { open = '(?m)^[ \t]+[^\s\[*.{}]', close = "\n", token = "Quoted", interpolate = "{" },
+    { open = '\*?\[[ \t]*([\w-]+)[ \t]*\]', groups = ["Identifier"], close = "\n", token = "Quoted", interpolate = "{", hole = "Inline" },
+    { open = '=', close = "\n", token = "Quoted", interpolate = "{", hole = "Inline" },
+    { open = '(?m)^[ \t]+[^\s\[*.{}]', close = "\n", token = "Quoted", interpolate = "{", hole = "Inline" },
     { open = '-?\b[0-9]+(?:\.[0-9]+)?' },
 ]
 
@@ -4150,17 +4151,29 @@ regions = [
 ]
 
 [rules.syntax.parsers.jinja2]
-tokens = { Text = "text" }
-identifier = "Keyword"
+tokens = { Inline = "inline", Text = "text" }
+identifier = "Text"
 braces = ["(", ")"]
-keywords = ["and", "autoescape", "block", "call", "debug", "do", "elif", "else", "endautoescape", "endblock", "endcall", "endfilter", "endfor", "endif", "endmacro", "endraw", "endset", "endtrans", "endwith", "extends", "filter", "for", "from", "if", "import", "in", "include", "is", "macro", "or", "pluralize", "raw", "set", "trans", "with"]
+keywords = []
 regions = [
-    { open = '\A[^{]*\z', token = "Text" },
     { open = '\{\x23', close = "#}", token = "BlockComment" },
     { open = '"', close = '"', escape = '\', token = "Quoted", scope = "Identifier" },
     { open = "'", close = "'", escape = '\', token = "Quoted", scope = "Identifier" },
-    { open = '\{\{-?', close = "}}", words = "Identifier" },
+    { open = '\{\{-?', close = "}}", words = "Identifier", hole = "Inline" },
     { open = '\{%', close = "%}", token = "Identifier", hole = "Quoted", holes = '["\x27]([^"\x27]*)["\x27]' },
+    { open = '<!--', close = "-->", token = "BlockComment" },
+    { open = '(?i)<(script)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "javascript" },
+    { open = '(?i)<(style)(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?(?:\s+([^\s"\x27>/=]+)(?:\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s"\x27=<>`]+)))?)?[^>]*>', close = "</", groups = ["Identifier", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted", "Identifier", "Quoted", "Quoted", "Quoted"], embed = "css" },
+    { open = '(?i)<!doctype[^>]*>' },
+    { open = '(?i)</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b[^>]*>', token = "Inline" },
+    { open = '</?([A-Za-z][^\s/>]*)', close = ">", groups = ["Identifier"], words = "Identifier" },
+    { open = '(?i)\b(script|style)[ \t]*>', groups = ["Identifier"] },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*"', close = '"', groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = '=\s*"', close = '"', scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*\x27', close = "\x27", groups = ["Identifier"], token = "Quoted", scope = "Identifier" },
+    { open = "=\\s*\x27", close = "\x27", scope = "Identifier" },
+    { open = '(?i)\b(alt|title|placeholder|aria-label|aria-description|label)\s*=\s*([^\s"\x27=<>`]+)', groups = ["Identifier", "Quoted"], scope = "Identifier" },
+    { open = '=\s*[^\s"\x27=<>`]+', scope = "Identifier" },
 ]
 
 [rules.syntax.parsers.jq]
@@ -4183,9 +4196,9 @@ regions = [
     { open = '(@(access|alias|api|augments|borrows|callback|constructor|event|exports|external|extends|fires|function|import|member|mixes|name|namespace|param|property|prop|satisfies|typedef)\b[\s*]*(?:\{((?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*)\})?[\s*]*([^\s{}*]+)?(?:[^\n]|(?:\n[ \t]*(?:\*[ \t]*)*)+[^@\n \t*])*?(?:\n[ \t]*(?:\*[ \t]*)*)*(?:\{@|```)(?:[^\n]|(?:\n[ \t]*(?:\*[ \t]*)*)+[^@\n \t*])*)', groups = ["Keyword", "Keyword", "Name", "Name"], token = "Keyword", hole = "Name", holes = '```((?:[^`]|`[^`]|``[^`])*)|\{@[A-Za-z_]+[ \t]*([^}]*)' },
     { open = '(@(returns?|this|throws?|type)\b[\s*]*(?:\{((?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*)\})?(?:[^\n]|(?:\n[ \t]*(?:\*[ \t]*)*)+[^@\n \t*])*?(?:\n[ \t]*(?:\*[ \t]*)*)*(?:\{@|```)(?:[^\n]|(?:\n[ \t]*(?:\*[ \t]*)*)+[^@\n \t*])*)', groups = ["Keyword", "Keyword", "Name"], token = "Keyword", hole = "Name", holes = '```((?:[^`]|`[^`]|``[^`])*)|\{@[A-Za-z_]+[ \t]*([^}]*)' },
     { open = '((@[A-Za-z_]+|/\*+)(?:[^\n]|(?:\n[ \t]*(?:\*[ \t]*)*)+[^@\n \t*])*?(?:\n[ \t]*(?:\*[ \t]*)*)*(?:\{@|```)(?:[^\n]|(?:\n[ \t]*(?:\*[ \t]*)*)+[^@\n \t*])*)', groups = ["Keyword", "Keyword"], token = "Keyword", hole = "Name", holes = '```((?:[^`]|`[^`]|``[^`])*)|\{@[A-Za-z_]+[ \t]*([^}]*)' },
-    { open = '(@(?:param|property|prop)\b[\s*]*(?:\{((?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*)\}[ \t]*)?\[?([A-Za-z_$][\w$.]*))', groups = ["Inline", "Name", "Name"] },
-    { open = '(@(?:access|alias|api|augments|borrows|callback|constructor|event|exports|external|extends|fires|function|import|member|mixes|name|namespace|param|property|prop|satisfies|typedef|returns?|this|throws?|type)\b[\s*]*\{((?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*)\})', groups = ["Inline", "Name"] },
-    { open = '@[A-Za-z_]+', token = "Inline" },
+    { open = '(@(?:param|property|prop)\b[\s*]*(?:\{((?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*)\}[ \t]*)?\[?([A-Za-z_$][\w$.]*))', groups = ["Keyword", "Name", "Name"] },
+    { open = '(@(?:access|alias|api|augments|borrows|callback|constructor|event|exports|external|extends|fires|function|import|member|mixes|name|namespace|param|property|prop|satisfies|typedef|returns?|this|throws?|type)\b[\s*]*\{((?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*)\})', groups = ["Keyword", "Name"] },
+    { open = '@[A-Za-z_]+', token = "Keyword" },
     { open = '/\*\*+[ \t]*|\n[ \t]*\*+/?[ \t]*|\*+/', token = "Inline" },
     { open = '[^\s@{}*/][^\n@{}*]*', token = "Text" },
 ]
@@ -5179,8 +5192,8 @@ regions = [
     { open = '\x23.*', token = "Comment" },
     { open = '\b([fF][rR]?|[rR][fF])("""|\x27\x27\x27)', close = '${2}', escape = '\', groups = ["Keyword"], token = "Quoted", hole = "Inline", holes = '\{\{|(\{[^{}]*\})' },
     { open = '\b([fF][rR]?|[rR][fF])("|\x27)', close = '${2}', escape = '\', groups = ["Keyword"], token = "Quoted", line = true, hole = "Inline", holes = '\{\{|(\{[^{}]*\})' },
-    { open = '(\b[rRbBuU]{1,2})?("""|\x27\x27\x27)', close = '${2}', escape = '\', groups = ["Keyword"], token = "Quoted", hole = "Inline", holes = '(%(?:\([\w.]+\))?[-+0#]*(?:\d+|\*)?(?:\.\d+)?[sdifxXeEgGcr])' },
-    { open = '(\b[rRbBuU]{1,2})?("|\x27)', close = '${2}', escape = '\', groups = ["Keyword"], token = "Quoted", line = true, hole = "Inline", holes = '(%(?:\([\w.]+\))?[-+0#]*(?:\d+|\*)?(?:\.\d+)?[sdifxXeEgGcr])' },
+    { open = '(\b[rRbBuU]{1,2})?("""|\x27\x27\x27)', close = '${2}', escape = '\', groups = ["Keyword"], token = "Quoted", hole = "Inline", holes = '(%(?:\([\w.]+\))?[-+0#]*(?:\d+|\*)?(?:\.\d+)?[sdifxXeEgGcr]|\{[\w.\[\]]*(?:![rsa])?(?::[^{}]*)?\})' },
+    { open = '(\b[rRbBuU]{1,2})?("|\x27)', close = '${2}', escape = '\', groups = ["Keyword"], token = "Quoted", line = true, hole = "Inline", holes = '(%(?:\([\w.]+\))?[-+0#]*(?:\d+|\*)?(?:\.\d+)?[sdifxXeEgGcr]|\{[\w.\[\]]*(?:![rsa])?(?::[^{}]*)?\})' },
     { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*|\.[0-9][0-9A-Za-z_]*' },
 ]
 
@@ -6665,7 +6678,7 @@ hide = [
     '</?[A-Za-z][^<>\n]*>',
 ]
 markup = [
-    '^\s*(?://+|/\*+|\x23+|[-+*>])\s+',
+    '^\s*(?://+|/\*+|\x23+|[-+*>])(?:\s+|$)',
     '!?\[|\]',
     '\*+/?',
 ]
