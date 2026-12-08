@@ -121,7 +121,10 @@ fn split_paragraph(paragraph: Paragraph, found: &mut Vec<Sentence>, rules: &Text
     let mut start = usize::MIN;
     for (line, text) in paragraph.0 {
         let mut chars = text.chars().peekable();
-        while let Some(ch) = chars.next() {
+        while let Some(mut ch) = chars.next() {
+            if ch == rules.escape && chars.next_if(|next| next.is_alphabetic()).is_some() {
+                ch = rules.joiner;
+            }
             if current.is_empty() {
                 if ch.is_whitespace() {
                     continue;
@@ -130,7 +133,9 @@ fn split_paragraph(paragraph: Paragraph, found: &mut Vec<Sentence>, rules: &Text
             }
             current.push(ch);
             if rules.sentence_ends.contains(ch)
-                && chars.peek().is_none_or(|next| next.is_whitespace())
+                && chars
+                    .peek()
+                    .is_none_or(|next| next.is_whitespace() || *next == rules.escape)
             {
                 push_sentence(&mut current, start, found);
             }
