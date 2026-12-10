@@ -39,7 +39,17 @@ allowed = ["✅", "❌", "×"]
 skip_shorter_than = 4
 skip_longer_than = 30
 allowed = [
-    "cspell", "errata", "nodejs", "polylint", "streetsidesoftware", "typos", "vale",
+    "account", "cloudflare", "cron", "executable", "google", "lycheeverse", "offline", "production",
+    "puppeteer", "schedule",
+    "accessibility", "also", "assertions", "autorun", "categories", "chrome", "compound",
+    "crossorigin", "deploy", "descriptionless", "disables", "dist", "extends", "extensions",
+    "fragments", "htmlcs", "htmlvalidate", "important", "jsonc", "justify", "kebabcase", "kill",
+    "launch", "lighthouserc", "localhost", "lychee", "markuplintrc", "media", "metrics", "motion",
+    "multiple", "native", "needless", "notation", "obsolete", "omit", "port", "practices", "prefer",
+    "prettierrc", "pseudo", "readable", "recommended", "reduced", "retries", "runners", "sandbox",
+    "selectors", "severity", "sleep", "specificity", "stylelintrc", "support", "unlimited", "void",
+    "warning", "wcag", "werror", "widely",
+    "cspell", "nodejs", "polylint", "streetsidesoftware", "typos", "vale",
     "animation", "anywhere", "aria", "article", "auto", "background", "border", "browser",
     "browserslist", "canonical", "caption", "charset", "class", "clip", "collapse", "dark",
     "dashes", "declaration", "decoration", "device", "double", "encoding", "family", "flex",

@@ -32,9 +32,9 @@
 
 body {
   max-inline-size: 48rem;
+  padding-inline: 1rem;
   margin-block: 0;
   margin-inline: auto;
-  padding-inline: 1rem;
   font-family: var(--font-body);
   line-height: 1.6;
   color: var(--text);
@@ -120,7 +120,7 @@ code {
 
 pre {
   padding: 0.75rem 1rem;
-  overflow-x: auto;
+  overflow-inline: auto;
   line-height: 1.45;
   background: var(--code-bg);
   border: 0.0625rem solid var(--line);
@@ -137,7 +137,7 @@ dt {
 }
 
 .table-scroll {
-  overflow-x: auto;
+  overflow-inline: auto;
 }
 
 table {
@@ -156,8 +156,8 @@ th,
 td {
   padding-block: 0.4rem;
   padding-inline: 0.6rem;
-  text-align: start;
   vertical-align: top;
+  text-align: start;
   border-block-end: 0.0625rem solid var(--line);
 }
 
@@ -168,8 +168,8 @@ td {
 }
 
 .icon {
-  block-size: 1.25em;
   inline-size: auto;
+  block-size: 1.25em;
   vertical-align: middle;
 }
 

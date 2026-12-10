@@ -35,6 +35,11 @@ layers:
 shellcheck:
     ./.github/workflows/lint/shellcheck.sh
 
+# Each site lint; pass --browser to add pa11y-ci and lhci
+site-lint *args:
+    cd site && npm ci --ignore-scripts
+    ./.github/workflows/lint/site.sh {{args}}
+
 # Fail on inline lint exemptions and #[must_use]
 exemptions:
     ./.github/workflows/lint/exemptions.sh

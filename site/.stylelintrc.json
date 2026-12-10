@@ -1,0 +1,47 @@
+{
+  "extends": ["stylelint-config-standard", "stylelint-config-recess-order"],
+  "plugins": [
+    "@double-great/stylelint-a11y",
+    "stylelint-declaration-strict-value",
+    "stylelint-high-performance-animation",
+    "stylelint-no-unsupported-browser-features",
+    "stylelint-plugin-logical-css"
+  ],
+  "reportDescriptionlessDisables": true,
+  "reportInvalidScopeDisables": true,
+  "reportNeedlessDisables": true,
+  "rules": {
+    "a11y/content-property-no-static-value": true,
+    "a11y/font-size-is-readable": true,
+    "a11y/media-prefers-reduced-motion": true,
+    "a11y/no-display-none": true,
+    "a11y/no-obsolete-attribute": true,
+    "a11y/no-obsolete-element": true,
+    "a11y/no-outline-none": true,
+    "a11y/no-text-align-justify": true,
+    "a11y/selector-pseudo-class-focus": true,
+    "color-hex-length": "long",
+    "color-named": "never",
+    "declaration-no-important": true,
+    "font-weight-notation": "numeric",
+    "logical-css/require-logical-keywords": true,
+    "logical-css/require-logical-properties": true,
+    "logical-css/require-logical-units": true,
+    "max-nesting-depth": 1,
+    "plugin/no-low-performance-animation-properties": true,
+    "plugin/no-unsupported-browser-features": [
+      true,
+      {
+        "ignorePartialSupport": true,
+        "severity": "error"
+      }
+    ],
+    "scale-unlimited/declaration-strict-value": [
+      ["/color$/", "background", "font-family", "z-index"]
+    ],
+    "selector-max-compound-selectors": 3,
+    "selector-max-id": 0,
+    "selector-max-specificity": "0,2,0",
+    "unit-allowed-list": ["rem", "em", "ch", "%", "vw", "vh", "fr", "ms", "deg"]
+  }
+}

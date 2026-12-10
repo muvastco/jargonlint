@@ -1,0 +1,47 @@
+{
+  "$schema": "https://html-validate.org/schemas/config.json",
+  "root": true,
+  "extends": [
+    "html-validate:recommended",
+    "html-validate:document",
+    "html-validate:a11y",
+    "html-validate:browser"
+  ],
+  "rules": {
+    "attribute-boolean-style": "error",
+    "class-pattern": [
+      "error",
+      {
+        "pattern": "kebabcase"
+      }
+    ],
+    "heading-level": [
+      "error",
+      {
+        "allowMultipleH1": false
+      }
+    ],
+    "id-pattern": [
+      "error",
+      {
+        "pattern": "kebabcase"
+      }
+    ],
+    "long-title": "error",
+    "no-inline-style": "error",
+    "no-style-tag": "error",
+    "prefer-native-element": "error",
+    "require-sri": [
+      "error",
+      {
+        "target": "crossorigin"
+      }
+    ],
+    "void-style": [
+      "error",
+      {
+        "style": "omit"
+      }
+    ]
+  }
+}
