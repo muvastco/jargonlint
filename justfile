@@ -40,14 +40,16 @@ site-lint *args:
     cd site && npm ci --ignore-scripts
     ./.github/workflows/lint/site.sh {{args}}
 
-# Copy the image files into site/public; then site/public/index.html opens with no server
-site-copy:
-    mkdir -p site/public/img
-    cp assets/icon.svg site/public/icon.svg
-    cp assets/img/*.svg site/public/img/
+# Build the site for deploy into site/dist: clean page links, file names with a content hash
+site-build:
+    cargo run -q --release --example site -- dist
 
-# Serve the site with its Cloudflare headers on http://localhost:8787
-site-serve: site-copy
+# Build the site into site/dev, with page links to .html files; open site/dev/index.html with no server
+site-dev:
+    cargo run -q --release --example site -- dev
+
+# Serve site/dist with its Cloudflare headers on http://localhost:8787
+site-serve: site-build
     cd site && npm ci --ignore-scripts && npx wrangler dev
 
 # Fail on inline lint exemptions and #[must_use]

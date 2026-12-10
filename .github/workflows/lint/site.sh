@@ -2,10 +2,11 @@
 
 help_text() {
   cat <<'EOF2'
-Runs each site lint on site/public, and fails on any warning: prettier
-on CSS and JSON, html-validate, markuplint, stylelint, vnu and a wrangler
-dry run. With --browser it runs the site, then pa11y-ci and lhci in a
-browser. Run npm ci in site/ first.
+Writes site/dist and site/dev, then runs each site lint and fails on any
+warning: prettier on CSS and JSON, html-validate, markuplint and stylelint
+on site/public, then vnu and a wrangler dry run on site/dist. With
+--browser it runs site/dist, then pa11y-ci and lhci in a browser.
+Run npm ci in site/ first.
 
 Run: just site-lint
 EOF2
@@ -28,15 +29,14 @@ case "${1:-}" in
     ;;
 esac
 
-mkdir -p public/img
-cp ../assets/icon.svg public/icon.svg
-cp ../assets/img/*.svg public/img/
+cargo run -q --release --example site -- dist
+cargo run -q --release --example site -- dev
 
 npx prettier --check .htmlvalidate.json .markuplintrc.json .pa11yci.json .prettierrc.json .stylelintrc.json lighthouserc.json package.json wrangler.jsonc 'public/**/*.css'
 npx html-validate --max-warnings 0 'public/**/*.html'
 npx markuplint --no-allow-warnings --max-warnings 0 'public/**/*.html'
 npx stylelint --max-warnings 0 'public/**/*.css'
-java -jar node_modules/vnu-jar/build/dist/vnu.jar --Werror --also-check-css --also-check-svg public/*.html public/docs/*.html public/style.css public/icon.svg public/img/*.svg
+java -jar node_modules/vnu-jar/build/dist/vnu.jar --Werror --also-check-css --also-check-svg dist/*.html dist/docs/*.html dist/assets/*.css dist/assets/*.svg
 WRANGLER_SEND_METRICS=false npx wrangler deploy --dry-run
 
 ((browser == 1)) || exit 0

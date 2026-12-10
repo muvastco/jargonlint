@@ -5,5 +5,5 @@
 /site/.wrangler/
 /site/.dev.vars
 /site/.lighthouseci/
-/site/public/icon.svg
-/site/public/img/
+/site/dev/
+/site/dist/
