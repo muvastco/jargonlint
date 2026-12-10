@@ -75,7 +75,7 @@ zizmor:
 
 # Fail on inline lint exemptions and #[must_use]
 exemptions:
-    ./.github/workflows/lint/exemptions.sh
+    cargo test --test exemptions
 
 # The plugin manifest version must match Cargo.toml
 plugin-version:
