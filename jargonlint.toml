@@ -1,14 +1,14 @@
 [skip]
-paths = ["target/**", "tests/fixtures/**"]
+paths = ["target/**", "tests/fixtures/**", "site/node_modules/**"]
 smaller_than_bytes = 1
 larger_than_bytes = 1_048_576
 
 [text]
 check = [
     "**/*.rs", "**/*.md", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
-    ".githooks/*", ".gitignore", ".shellcheckrc", "justfile",
+    "**/*.html", "**/*.css", ".githooks/*", ".gitignore", ".shellcheckrc", "justfile",
 ]
-skip = ["CHANGELOG.md", "Cargo.toml", "assets/defaults.toml"]
+skip = ["CHANGELOG.md", "Cargo.toml", "assets/defaults.toml", "site/package-lock.json"]
 
 [comments]
 keep = ['SAFETY: ', 'shellcheck (enable|shell|source)=']
@@ -20,12 +20,12 @@ skip = ["tests/fixtures/**"]
 [name]
 check = [
     "**/*.rs", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
-    ".githooks/*", "justfile",
+    "**/*.html", "**/*.css", ".githooks/*", "justfile",
 ]
-skip = ["Cargo.toml", "assets/defaults.toml"]
+skip = ["Cargo.toml", "assets/defaults.toml", "site/package-lock.json"]
 
 [grade]
-check = ["**/*.md"]
+check = ["**/*.md", "**/*.html"]
 formulas_over = 3
 max = 5
 max_words = 25
@@ -39,6 +39,17 @@ allowed = ["✅", "❌", "×"]
 skip_shorter_than = 4
 skip_longer_than = 30
 allowed = [
+    "animation", "anywhere", "aria", "article", "auto", "background", "border", "browser",
+    "browserslist", "canonical", "caption", "charset", "class", "clip", "collapse", "dark",
+    "dashes", "declaration", "decoration", "device", "double", "encoding", "family", "flex",
+    "focus", "font", "footer", "great", "header", "headers", "height", "high", "hover", "image",
+    "initial", "inset", "labelledby", "lhci", "light", "logical", "margin", "markuplint",
+    "monospace", "nowrap", "numeric", "nums", "outline", "overflow", "padding", "pages", "pitfalls",
+    "prefers", "prettier", "print", "public", "radius", "recess", "robots", "sans", "scheme",
+    "scroll", "serif", "site", "sitemap", "sitemaps", "sizing", "standard", "stylelint",
+    "stylesheet", "tabular", "tbody", "thead", "thickness", "through", "underline", "unsupported",
+    "urlset", "vertical", "viewport", "visible", "visually", "website", "white", "wrangler", "wrap",
+    "xmlns",
     "constant", "constructor", "identifier", "injection", "injections", "label",
     "method", "namespace", "parameter", "nproc", "sudo", "update",
     "extract", "nextest", "overwrite", "partition", "remap", "shard", "shards", "taiki",
@@ -282,13 +293,10 @@ word = '[0-9a-f]{32,}|\\\p{Alphabetic}|\p{Alphabetic}+(?:\x27\p{Alphabetic}+)*'
 check = ["**"]
 skip = [
     ".githooks/**", ".claude-plugin/**", "plugin/.claude-plugin/**", ".github/**",
-    "Cargo.toml", "Cargo.lock", "LICENSE",
+    "Cargo.toml", "Cargo.lock", "LICENSE", "site/public/_headers",
 ]
 presets = ["rust", "markdown"]
 files = "kebab"
 
 [path.in."plugin/commands"]
 ends = { md = "kebab" }
-
-[path.in.docs]
-ends = { md = "screaming_snake" }

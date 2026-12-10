@@ -90,7 +90,7 @@ spec-sources language:
 
 # Write the token snapshots, the file types table and the heap block counts again
 update-snapshots:
-    JARGONLINT_UPDATE_SNAPSHOTS=1 cargo test --test tokens --test readme --test allocations
+    JARGONLINT_UPDATE_SNAPSHOTS=1 cargo test --test tokens --test readme --test site --test allocations
 
 # Write the snapshots of one parser: its tokens input from its first syntax fixture, then each snapshot
 parser name:

@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Config | jargonlint</title>
+    <meta name="description" content="Each key you can set, with its default." />
+    <link rel="canonical" href="https://jargonlint.com/docs/config" />
+    <meta property="og:title" content="Config | jargonlint" />
+    <meta property="og:description" content="Each key you can set, with its default." />
+    <meta property="og:url" content="https://jargonlint.com/docs/config" />
+    <meta property="og:type" content="article" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/docs/commands">Commands</a></li>
+          <li><a href="/docs/config" aria-current="page">Config</a></li>
+          <li><a href="/docs/code">Code</a></li>
+          <li><a href="/docs/names">Names</a></li>
+          <li><a href="/docs/file-types">File types</a></li>
+          <li><a href="/docs/agent-skill">Agent skill</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <h1>Config</h1>
+      <p>
+        Each key has a default in <code>assets/defaults.toml</code>. A key in
+        <code>jargonlint.toml</code>
+        is used in place of the default. A flag is used in place of both. With no
+        <code>jargonlint.toml</code>, each word of 4 to 30 letters is a hit, so run
+        <code>jargonlint init</code> first.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Key</th>
+            <th scope="col">Default</th>
+            <th scope="col">Range</th>
+            <th scope="col">Flag</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>threads</code></td>
+            <td><code>8</code></td>
+            <td>1 or more</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>skip.paths</code></td>
+            <td>none</td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>skip.gitignored</code></td>
+            <td><code>true</code></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>skip.smaller_than_bytes</code></td>
+            <td><code>1</code></td>
+            <td>1 or more</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>skip.larger_than_bytes</code></td>
+            <td><code>1_048_576</code></td>
+            <td>1 or more</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>text.check</code></td>
+            <td><code>**/*.md</code></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>text.skip</code></td>
+            <td>none</td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>name.check</code></td>
+            <td>none</td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>name.skip</code></td>
+            <td>none</td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>words.allowed</code></td>
+            <td>none</td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>words.skip_shorter_than</code></td>
+            <td><code>4</code></td>
+            <td></td>
+            <td><code>--skip-words-shorter-than</code></td>
+          </tr>
+          <tr>
+            <td><code>words.skip_longer_than</code></td>
+            <td><code>30</code></td>
+            <td>1 or more</td>
+            <td><code>--skip-words-longer-than</code></td>
+          </tr>
+          <tr>
+            <td><code>symbols.allowed</code></td>
+            <td>none</td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>grade.check</code></td>
+            <td><code>**</code></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>grade.max</code></td>
+            <td><code>9</code></td>
+            <td></td>
+            <td><code>--max-grade</code></td>
+          </tr>
+          <tr>
+            <td><code>grade.formulas_over</code></td>
+            <td><code>3</code></td>
+            <td>1 to 5</td>
+            <td><code>--formulas-over-grade</code></td>
+          </tr>
+          <tr>
+            <td><code>grade.max_file_bytes</code></td>
+            <td><code>15_000</code></td>
+            <td>1 or more</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>grade.max_words</code></td>
+            <td><code>25</code></td>
+            <td>1 or more</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>grade.max_negative_words</code></td>
+            <td><code>1</code></td>
+            <td>0 means none</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>grade.skip_sentences_shorter_than</code></td>
+            <td><code>5</code></td>
+            <td></td>
+            <td><code>--skip-sentences-shorter-than</code></td>
+          </tr>
+          <tr>
+            <td><code>output.format</code></td>
+            <td><code>stylish</code></td>
+            <td></td>
+            <td><code>-f, --format</code></td>
+          </tr>
+          <tr>
+            <td><code>output.cut_quotes_longer_than</code></td>
+            <td><code>60</code></td>
+            <td>1 or more</td>
+            <td><code>--cut-quotes-longer-than</code></td>
+          </tr>
+          <tr>
+            <td><code>rules.rounding_scale</code></td>
+            <td></td>
+            <td>1 or more</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>rules.formulas.smog_sample</code></td>
+            <td></td>
+            <td>0 or more</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>rules.formulas.min_words</code></td>
+            <td></td>
+            <td>1 or more</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>rules.formulas.polysyllable</code></td>
+            <td></td>
+            <td>1 or more</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>rules.syllables.min_per_word</code></td>
+            <td></td>
+            <td>1 or more</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>rules.syllables.vowels</code></td>
+            <td></td>
+            <td>not empty</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>rules.syntax.default</code></td>
+            <td><code>txt</code></td>
+            <td>a key of <code>rules.syntax.files</code></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>rules.syntax.nesting</code></td>
+            <td></td>
+            <td>0 to 1,024</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>rules.words.sentence_ends</code></td>
+            <td></td>
+            <td>not empty</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        The negative words are in <code>rules.words.negative_words</code>. Set
+        <code>skip.gitignored = false</code> to lint what git ignores. Each check skips the globs in
+        <code>skip.paths</code>.
+      </p>
+      <p>
+        The grade check uses the kinds in <code>syntax.grade</code>. They are the comments, strings
+        and text in each file type. A tag in a sentence stays in it, like <code>&lt;em&gt;</code> in
+        HTML. So does a hole in a string, like <code>${total}</code>. The code in it does not count
+        as words.
+      </p>
+      <h2 id="text-patterns">Text patterns</h2>
+      <p>
+        In <code>[rules.words]</code>, a regex finds the words, and the text to grade. They apply to
+        the text of each file. The <code>markdown</code> parser finds code in
+        <code>.md</code> files.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Key</th>
+            <th scope="col">Use</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>hide</code></td>
+            <td>Text to drop first</td>
+          </tr>
+          <tr>
+            <td><code>markup</code></td>
+            <td>Text to drop from each line; text in <code>()</code> is kept</td>
+          </tr>
+          <tr>
+            <td><code>word</code></td>
+            <td>One word; a match that starts with <code>\</code> is skipped</td>
+          </tr>
+        </tbody>
+      </table>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

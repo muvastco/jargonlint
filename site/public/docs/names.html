@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Names | jargonlint</title>
+    <meta name="description" content="Rules for the names of files and folders." />
+    <link rel="canonical" href="https://jargonlint.com/docs/names" />
+    <meta property="og:title" content="Names | jargonlint" />
+    <meta property="og:description" content="Rules for the names of files and folders." />
+    <meta property="og:url" content="https://jargonlint.com/docs/names" />
+    <meta property="og:type" content="article" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/docs/commands">Commands</a></li>
+          <li><a href="/docs/config">Config</a></li>
+          <li><a href="/docs/code">Code</a></li>
+          <li><a href="/docs/names" aria-current="page">Names</a></li>
+          <li><a href="/docs/file-types">File types</a></li>
+          <li><a href="/docs/agent-skill">Agent skill</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <h1>Names</h1>
+      <p>To lint the name of each file and folder, add a <code>[path]</code> table:</p>
+      <pre><code>[path]
+check = ["**"]
+skip = ["target/**", "LICENSE"]
+presets = ["rust", "markdown"]
+files = "kebab"
+folders = "kebab"
+
+[path.in."src/hooks"]
+ends = { ts = { case = "camel", prefix = ["use"] } }
+</code></pre>
+      <p>With it, each name is checked.</p>
+      <ul>
+        <li><code>files</code> and <code>folders</code> set the case of each name.</li>
+        <li>
+          <code>ends</code> sets the case for a file end, as <code>rs</code> or <code>d.ts</code>.
+          An end is used first, then <code>files</code>.
+        </li>
+        <li><code>in</code> sets keys for one folder and all below it.</li>
+        <li>
+          <code>skip</code> lists globs of names to skip. In <code>in</code>, it is for that folder.
+        </li>
+        <li><code>forbid</code> lists file ends to fail.</li>
+        <li>
+          <code>presets</code> picks a set of keys for a language. The keys you set are used first.
+        </li>
+      </ul>
+      <p>
+        A case is a key of <code>[rules.path.cases]</code>, as <code>snake</code>,
+        <code>kebab</code>, <code>camel</code> or <code>pascal</code>. To add a case, add a key,
+        with no code. In a list of cases, any one can pass.
+      </p>
+      <p>
+        A rule can be a table too. <code>prefix</code> and <code>suffix</code> add a word at one
+        end, so <code>{ case = "pascal", prefix = ["i"] }</code> wants <code>IReader.cs</code>.
+        <code>first</code>, <code>last</code> and <code>each</code> list the kinds a word can be:
+        <code>noun</code>, <code>verb</code>, <code>adjective</code> or <code>plural</code>. This
+        wants <code>UserCard.java</code>, but not <code>Users.java</code>:
+      </p>
+      <pre><code>[path.in."src/main/java"]
+ends = { java = { case = "pascal", last = ["noun", "verb"] } }
+</code></pre>
+      <p>
+        A word can be more than one kind, as <code>test</code> is a noun and a verb. Each kind of
+        the word must be on the list. The kinds come from the 12dicts list. So
+        <code>parsed</code> and <code>parsing</code> are each a verb. A word off the list, or a
+        number, has no kind. It can pass any list.
+      </p>
+      <p>To set the kind of one word, add it here. This kind is used first:</p>
+      <pre><code>[rules.path.kinds_of]
+error = ["noun"]
+</code></pre>
+      <p>
+        A list can name a set of words too. The sets are in <code>[rules.path.word_sets]</code>, as
+        <code>predicate</code> (<code>is</code>, <code>has</code>, <code>can</code>) or
+        <code>container</code> (<code>list</code>, <code>map</code>). A word in the set passes, of
+        any kind. This wants <code>is_empty.rs</code>, but not <code>empty.rs</code>:
+      </p>
+      <pre><code>[path]
+ends = { rs = { case = "snake", first = ["predicate"] } }
+</code></pre>
+      <p>
+        To add a set, add a key. This wants <code>Runnable.java</code>, but not
+        <code>Table.java</code>:
+      </p>
+      <pre><code>[rules.path.word_sets]
+able = ["runnable", "parsable", "comparable"]
+
+[path.in."src/main/java/api"]
+ends = { java = { case = "pascal", last = ["able"] } }
+</code></pre>
+      <p>
+        <code>path.word_kinds</code> lists the kinds that each word in a name can be. All kinds are
+        on at the start. To ban a kind, cut it from the list:
+      </p>
+      <pre><code>[path]
+word_kinds = ["adjective", "noun", "verb"]
+</code></pre>
+      <p>
+        A tool picks a name that starts with a dot, so it is skipped. To check it, set
+        <code>skip = []</code> in <code>[rules.path]</code>.
+      </p>
+      <p>
+        Each word in the name of a file must be on the <code>words.allowed</code> list. The same is
+        true for a folder.
+      </p>
+      <p>A name fails if it can break a checkout:</p>
+      <ul>
+        <li><code>aux.c</code>, as Windows can not use it</li>
+        <li><code>Foo.md</code> and <code>foo.md</code> in one folder</li>
+        <li>chars like <code>:</code> or <code>?</code>, and names or paths that are too long</li>
+      </ul>
+      <p>To skip one of the checks, cut it from the <code>path.portable</code> list.</p>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

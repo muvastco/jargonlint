@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agent skill | jargonlint</title>
+    <meta name="description" content="The plugin for AI agents, and its commands." />
+    <link rel="canonical" href="https://jargonlint.com/docs/agent-skill" />
+    <meta property="og:title" content="Agent skill | jargonlint" />
+    <meta property="og:description" content="The plugin for AI agents, and its commands." />
+    <meta property="og:url" content="https://jargonlint.com/docs/agent-skill" />
+    <meta property="og:type" content="article" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/docs/commands">Commands</a></li>
+          <li><a href="/docs/config">Config</a></li>
+          <li><a href="/docs/code">Code</a></li>
+          <li><a href="/docs/names">Names</a></li>
+          <li><a href="/docs/file-types">File types</a></li>
+          <li><a href="/docs/agent-skill" aria-current="page">Agent skill</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <h1>Agent skill</h1>
+      <p>
+        The skill is in the <code>plugin</code> folder. It sets up the config and has you pick the
+        rare words to drop. Then it writes a fix for each hit in plain English. It has the same
+        version as the crate.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Command</th>
+            <th scope="col">Use it to</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>/jargonlint</code></td>
+            <td>Do the whole run</td>
+          </tr>
+          <tr>
+            <td><code>/jargonlint:check</code></td>
+            <td>Show why the lint flags each hit, and edit no files</td>
+          </tr>
+          <tr>
+            <td><code>/jargonlint:setup</code></td>
+            <td>Set up the lint, and pick the files it checks</td>
+          </tr>
+          <tr>
+            <td><code>/jargonlint:prune</code></td>
+            <td>Find rare words on the list, and cut them</td>
+          </tr>
+          <tr>
+            <td><code>/jargonlint:fix</code></td>
+            <td>Rewrite each hit while the lint fails</td>
+          </tr>
+          <tr>
+            <td><code>/jargonlint:grade</code></td>
+            <td>Set the grade one lower each time you say yes</td>
+          </tr>
+          <tr>
+            <td><code>/jargonlint:rewrite</code></td>
+            <td>Make a file or some text plain</td>
+          </tr>
+          <tr>
+            <td><code>/jargonlint:word</code></td>
+            <td>Show each use of a word, and ask to cut it</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Each agent below needs the tool first.</p>
+      <p>In GitHub Copilot CLI:</p>
+      <pre><code>copilot plugin install muvastco/jargonlint:plugin
+</code></pre>
+      <p>If an agent can use a skill folder, run:</p>
+      <pre><code>npx skills add muvastco/jargonlint
+</code></pre>
+      <p>You can copy <code>plugin/skills/jargonlint</code> into the agent too.</p>
+      <p>
+        A skill is not always used. So put this in <code>CLAUDE.md</code> or
+        <code>AGENTS.md</code> too:
+      </p>
+      <pre><code>Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
+</code></pre>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

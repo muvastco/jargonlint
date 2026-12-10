@@ -185,12 +185,12 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 
 | Doc | What is in it |
 | --- | --- |
-| [Commands](docs/COMMANDS.md) | Each command, its flags and its exit code |
-| [Agent skill](docs/AGENT_SKILL.md) | The plugin and its commands |
-| [Config](docs/CONFIG.md) | Each key, its default and its range |
-| [Code](docs/CODE.md) | The parsers, and the parts of code it checks |
-| [Names](docs/NAMES.md) | Rules for the names of files and folders |
-| [File types](docs/FILE_TYPES.md) | Each file end it can read |
+| [Commands](https://jargonlint.com/docs/commands) | Each command, its flags and its exit code |
+| [Agent skill](https://jargonlint.com/docs/agent-skill) | The plugin and its commands |
+| [Config](https://jargonlint.com/docs/config) | Each key, its default and its range |
+| [Code](https://jargonlint.com/docs/code) | The parsers, and the parts of code it checks |
+| [Names](https://jargonlint.com/docs/names) | Rules for the names of files and folders |
+| [File types](https://jargonlint.com/docs/file-types) | Each file end it can read |
 | [Changelog](CHANGELOG.md) | What is new in each release |
 
 ## Comparing tools

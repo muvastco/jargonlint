@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Commands | jargonlint</title>
+    <meta name="description" content="How to run the lint: each command and flag." />
+    <link rel="canonical" href="https://jargonlint.com/docs/commands" />
+    <meta property="og:title" content="Commands | jargonlint" />
+    <meta property="og:description" content="How to run the lint: each command and flag." />
+    <meta property="og:url" content="https://jargonlint.com/docs/commands" />
+    <meta property="og:type" content="article" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/docs/commands" aria-current="page">Commands</a></li>
+          <li><a href="/docs/config">Config</a></li>
+          <li><a href="/docs/code">Code</a></li>
+          <li><a href="/docs/names">Names</a></li>
+          <li><a href="/docs/file-types">File types</a></li>
+          <li><a href="/docs/agent-skill">Agent skill</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <h1>Commands</h1>
+      <h2 id="run-it">Run it</h2>
+      <pre><code>jargonlint                        # lint the files in each check list
+jargonlint docs/ src/main.rs      # lint only the paths you name
+jargonlint --stdin &lt; file.md      # lint text from stdin
+jargonlint --list-files           # list the files to lint, and lint none
+jargonlint -f words               # one line per unknown word
+</code></pre>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Option</th>
+            <th scope="col">Use</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>-c, --config PATH</code></td>
+            <td>Config file, <code>jargonlint.toml</code> by default</td>
+          </tr>
+          <tr>
+            <td><code>-f, --format FORMAT</code></td>
+            <td>
+              <code>stylish</code> (default), <code>compact</code>, <code>unix</code> or
+              <code>words</code>
+            </td>
+          </tr>
+          <tr>
+            <td><code>--ignore-pattern GLOB</code></td>
+            <td>Skip more files; may repeat</td>
+          </tr>
+          <tr>
+            <td><code>--list-files</code></td>
+            <td>List the files to lint, one per line, and lint none</td>
+          </tr>
+          <tr>
+            <td><code>-o, --output-file PATH</code></td>
+            <td>Write the report to a file</td>
+          </tr>
+          <tr>
+            <td><code>--stdin</code></td>
+            <td>Lint text from stdin</td>
+          </tr>
+          <tr>
+            <td><code>--stdin-filename PATH</code></td>
+            <td>Name for stdin text in the report</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        An unknown word ends in <code>(name)</code> if code uses it as a name. It ends in
+        <code>(path)</code> if it is in the name of a file. If not, it ends in <code>(text)</code>.
+        In the <code>-f words</code> form, the line has the count, the word, <code>name</code> or
+        <code>text</code>, and the first use. The most used words come first. The rest of the hits
+        come next, in <code>unix</code> form.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Exit code</th>
+            <th scope="col">Means</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>0</code></td>
+            <td>No hits</td>
+          </tr>
+          <tr>
+            <td><code>1</code></td>
+            <td>Hits</td>
+          </tr>
+          <tr>
+            <td><code>2</code></td>
+            <td>An error: config, read or write</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        A value out of range is an error too. The message is
+        <code>settings have invalid values</code>, and it names each bad key.
+      </p>
+      <h2 id="init">Init</h2>
+      <pre><code>jargonlint init [-c PATH]
+</code></pre>
+      <p>
+        <code>init</code> writes a config. It has each key below, at its default. It writes
+        <code>[name]</code> and <code>[path]</code> only if it finds code.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Table</th>
+            <th scope="col">Key</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>[skip]</code></td>
+            <td><code>paths</code> and the two byte settings</td>
+          </tr>
+          <tr>
+            <td><code>[text]</code></td>
+            <td><code>check</code> and <code>skip</code></td>
+          </tr>
+          <tr>
+            <td><code>[grade]</code></td>
+            <td>
+              <code>check</code>, set to the files in <code>text.check</code>; <code>max</code>,
+              <code>max_words</code>, <code>max_negative_words</code> and
+              <code>max_file_bytes</code>
+            </td>
+          </tr>
+          <tr>
+            <td><code>[symbols]</code></td>
+            <td>an empty <code>allowed</code> list</td>
+          </tr>
+          <tr>
+            <td><code>[name]</code></td>
+            <td><code>check</code>, set to the ends of the code it finds</td>
+          </tr>
+          <tr>
+            <td><code>[path]</code></td>
+            <td>
+              <code>check</code> and the <code>presets</code> of the code it finds, but not
+              <code>markdown</code>
+            </td>
+          </tr>
+          <tr>
+            <td><code>[words]</code></td>
+            <td>
+              the two skip settings; an <code>allowed</code> list of the common words in the files
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        If the file exists, <code>init</code> fails and keeps it as it was. If it fails to read a
+        file, it writes nothing. Then run <code>jargonlint</code> to find the other words you need.
+      </p>
+      <p>
+        The base list is the top 2,807 words of 12dicts. It has each form of those words. Alan Beale
+        wrote 12dicts. See <code>assets/12dicts/LICENSE</code> for its license.
+      </p>
+      <p>To lint a folder named <code>init</code>, pass it as <code>./init</code>.</p>
+      <h2 id="prune">Prune</h2>
+      <pre><code>jargonlint prune [--max-count COUNT] [--longer-than LENGTH] [--more-syllables-than COUNT]
+                [--word WORD]... [--only-in GLOB]... [--has-base] [--only-text]
+                [--uses] [-f FORMAT] [--dry-run] [-c PATH] [PATH...]
+</code></pre>
+      <p>
+        <code>prune</code> counts the uses of each word in <code>words.allowed</code>, in the files
+        it lints. It prints each word and its count. The fewest come first. Then it drops words from
+        <code>words.allowed</code>:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Flag</th>
+            <th scope="col">Drops</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>--max-count COUNT</code></td>
+            <td>Each word with <code>COUNT</code> uses or fewer; <code>0</code> by default</td>
+          </tr>
+          <tr>
+            <td><code>--longer-than LENGTH</code></td>
+            <td>Each word of more than <code>LENGTH</code> chars, used or not</td>
+          </tr>
+          <tr>
+            <td><code>--more-syllables-than COUNT</code></td>
+            <td>Each word of more than <code>COUNT</code> <code>syllables</code>, used or not</td>
+          </tr>
+          <tr>
+            <td><code>--word WORD</code></td>
+            <td>Only this word; pass it once for each word</td>
+          </tr>
+          <tr>
+            <td><code>--only-in GLOB</code></td>
+            <td>Words used only in files that match, as in <code>&#39;tests/**&#39;</code></td>
+          </tr>
+          <tr>
+            <td><code>--has-base</code></td>
+            <td>
+              Each word with a base form on the list, as in <code>exits</code> for <code>exit</code>
+            </td>
+          </tr>
+          <tr>
+            <td><code>--only-text</code></td>
+            <td>Each word not used as a name</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>With more than one flag, a word must match each one to go.</p>
+      <ul>
+        <li>
+          <code>--has-base</code> cuts each end in <code>rules.prune.suffixes</code> from the word.
+          It only cuts the end, so <code>dropped</code> finds no base.
+        </li>
+        <li>
+          A file with no parser uses the <code>txt</code> one. It is all text. A word used as a name
+          in code is kept.
+        </li>
+        <li>
+          <code>--uses</code> lists each use of each word it drops. The uses come last, in the
+          <code>-f</code> form. Each use ends in <code>(text)</code> or <code>(name)</code>.
+        </li>
+        <li><code>--dry-run</code> counts and lists, and keeps the config as it is.</li>
+      </ul>
+      <p>Then run <code>jargonlint</code> to find each use of a word you cut.</p>
+      <p>To lint a folder named <code>prune</code>, pass it as <code>./prune</code>.</p>
+      <h2 id="strip">Strip</h2>
+      <pre><code>jargonlint strip [-f FORMAT] [--dry-run] [-c PATH] [PATH...]
+</code></pre>
+      <p>No comment is cut by default. To cut some, add a target:</p>
+      <pre><code>[[comments.strip]]
+check = ["src/**/*.rs"]
+skip = ["src/gen/**"]
+form = ["line", "block"]
+kind = ["plain"]
+place = ["own_line", "trailing"]
+keep = [&#39;^// SAFETY:&#39;]
+</code></pre>
+      <p>You can leave out each key but <code>check</code>. A list left out has each value.</p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Key</th>
+            <th scope="col">Values</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>form</code></td>
+            <td>
+              <code>line</code> (<code>// x</code>) or <code>block</code> (<code>/* x */</code>)
+            </td>
+          </tr>
+          <tr>
+            <td><code>kind</code></td>
+            <td><code>doc</code> (<code>/// x</code>) or <code>plain</code></td>
+          </tr>
+          <tr>
+            <td><code>place</code></td>
+            <td><code>own_line</code>, or <code>trailing</code> after code</td>
+          </tr>
+          <tr>
+            <td><code>keep</code></td>
+            <td>Regex for the comments to keep</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        The first target to fit a file is the one used. A comment is cut when its form, kind and
+        place are on the lists. And <code>comments.keep</code> is a list of regex to keep in each
+        file.
+      </p>
+      <p>
+        Then <code>jargonlint</code> lists each comment to cut as a hit, in the files it lints.
+        <code>jargonlint strip</code> opens the files a target names. It cuts the comments:
+      </p>
+      <ul>
+        <li>A comment on its own line is cut with its line.</li>
+        <li>One after code is cut with the space in front of it.</li>
+        <li>A cut that changes the code leaves the file as it was. Then strip exits 1.</li>
+        <li>A file that is not UTF-8 text is skipped.</li>
+        <li>A file it fails to open is skipped. Then strip exits 2.</li>
+        <li><code>--dry-run</code> lists them and does not write.</li>
+        <li>With <code>--stdin</code>, it prints the new text.</li>
+      </ul>
+      <p>
+        A parser names its comments, like <code>Comment</code> or <code>BlockDocComment</code>.
+        <code>rules.comments.tokens</code> sets the form and kind for each name. For doc comments,
+        add a region with a doc name.
+      </p>
+      <p>
+        A tool needs some comments, like <code>#!</code>, <code>//go:build</code> or
+        <code># noqa</code>. Each parser keeps them. Its <code>keep</code> table has a regex for
+        each one. Code in a string keeps its comments. See <code>rules.comments.keep_inside</code>.
+      </p>
+      <p>To lint a folder named <code>strip</code>, pass it as <code>./strip</code>.</p>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

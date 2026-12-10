@@ -1,0 +1,221 @@
+mod snapshot;
+
+use core::fmt::Write as _;
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::Path;
+
+use googletest::prelude::*;
+use jargonlint::{Str, StrBuf};
+use regex::Regex;
+use toml::{Table, Value};
+
+use snapshot::{check, ends, path, read};
+
+const HOME: &str = "index.html";
+const LINE: usize = 50;
+const SITE: &str = "https://jargonlint.com";
+
+struct Page {
+    file: Str,
+    nav: Str,
+    url: Str,
+}
+
+fn escape(text: &str) -> StrBuf {
+    let mut out = StrBuf::new();
+    for ch in text.chars() {
+        match ch {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            _ => out.push(ch),
+        }
+    }
+    out
+}
+
+fn file_types(ends: &BTreeMap<&str, BTreeSet<Str>>) -> StrBuf {
+    let all: BTreeSet<&Str> = ends.values().flatten().collect();
+    let mut out = StrBuf::new();
+    let (mut group, mut width) = (None, 0);
+    for end in all {
+        let first = end.chars().next();
+        let text = escape(end);
+        if group.is_none() {
+            group = first;
+        } else if first != group {
+            out.push_str("\n\n");
+            (group, width) = (first, 0);
+        } else if width + 1 + text.as_str().len() > LINE {
+            out.push('\n');
+            width = 0;
+        } else {
+            out.push(' ');
+            width += 1;
+        }
+        out.push_str(text.as_str());
+        width += text.as_str().len();
+    }
+    out
+}
+
+fn fill(text: &str, name: &str, body: &str) -> Result<StrBuf> {
+    let mut pattern = StrBuf::new();
+    write!(
+        pattern,
+        r"(?m)^([ \t]*)([^\n]*?<!-- gen:{name} -->)(\n?)(?s:.*?)(<!-- /gen -->)"
+    )
+    .or_fail()?;
+    let region = Regex::new(pattern.as_str()).or_fail()?;
+    let mut out = StrBuf::new();
+    let mut last = 0;
+    for found in region.captures_iter(text) {
+        let (all, indent, open, block, close) = (
+            found.get(0).or_fail()?,
+            found.get(1).or_fail()?.as_str(),
+            found.get(2).or_fail()?.as_str(),
+            found.get(3).or_fail()?.as_str(),
+            found.get(4).or_fail()?.as_str(),
+        );
+        out.push_str(text.get(last..all.start()).or_fail()?);
+        write!(out, "{indent}{open}").or_fail()?;
+        if block.is_empty() {
+            out.push_str(body);
+        } else {
+            writeln!(out).or_fail()?;
+            for line in body.lines() {
+                writeln!(out, "{indent}{line}").or_fail()?;
+            }
+            out.push_str(indent);
+        }
+        out.push_str(close);
+        last = all.end();
+    }
+    verify_that!(last, gt(0)).or_fail()?;
+    out.push_str(text.get(last..).or_fail()?);
+    Ok(out)
+}
+
+fn html_files(dir: &Path, root: &Path, files: &mut BTreeSet<Str>) -> Result<()> {
+    for entry in fs::read_dir(dir).or_fail()? {
+        let file = entry.or_fail()?.path();
+        if file.is_dir() {
+            html_files(&file, root, files)?;
+        }
+        if file.extension() == Path::new(HOME).extension() {
+            let _added = files.insert(Str::from(
+                file.strip_prefix(root).or_fail()?.to_str().or_fail()?,
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn nav(pages: &[Page], current: &Page) -> Result<StrBuf> {
+    let mut out = StrBuf::new();
+    writeln!(out, "<ul>").or_fail()?;
+    for page in pages {
+        let mark = if page.file == current.file {
+            " aria-current=\"page\""
+        } else {
+            ""
+        };
+        writeln!(
+            out,
+            "  <li><a href=\"{}\"{mark}>{}</a></li>",
+            page.url,
+            escape(&page.nav).as_str()
+        )
+        .or_fail()?;
+    }
+    writeln!(out, "</ul>").or_fail()?;
+    Ok(out)
+}
+
+fn pages() -> Result<Vec<Page>> {
+    let table: Table = toml::from_str(&read(&path("site/pages.toml"))?).or_fail()?;
+    let field = |page: &Value, key: &str| {
+        page.get(key)
+            .and_then(Value::as_str)
+            .map(Str::from)
+            .or_fail()
+    };
+    table
+        .get("pages")
+        .and_then(Value::as_array)
+        .or_fail()?
+        .iter()
+        .map(|page| {
+            Ok(Page {
+                file: field(page, "file")?,
+                nav: field(page, "nav")?,
+                url: field(page, "url")?,
+            })
+        })
+        .collect()
+}
+
+fn sitemap(pages: &[Page]) -> Result<StrBuf> {
+    let mut out = StrBuf::new();
+    writeln!(out, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>").or_fail()?;
+    writeln!(
+        out,
+        "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">"
+    )
+    .or_fail()?;
+    for page in pages {
+        writeln!(out, "  <url><loc>{SITE}{}</loc></url>", page.url).or_fail()?;
+    }
+    writeln!(out, "</urlset>").or_fail()?;
+    Ok(out)
+}
+
+#[gtest]
+fn fill_writes_the_body_in_each_region() -> Result<()> {
+    let text = "<p>v<!-- gen:parsers -->0<!-- /gen --></p>\n  <nav>\n  <!-- gen:nav -->\n  <!-- /gen -->\n  </nav>\n";
+    let inline = fill(text, "parsers", "1\n2")?;
+    let block = fill(inline.as_str(), "nav", "<ul>\n</ul>\n")?;
+    verify_that!(
+        block.as_str(),
+        eq(
+            "<p>v<!-- gen:parsers -->1\n2<!-- /gen --></p>\n  <nav>\n  <!-- gen:nav -->\n  <ul>\n  </ul>\n  <!-- /gen -->\n  </nav>\n"
+        )
+    )
+}
+
+#[gtest]
+fn fill_fails_on_a_missing_region() -> Result<()> {
+    verify_that!(fill("<p></p>", "nav", "x"), err(anything()))
+}
+
+#[gtest]
+fn site_pages_match_the_crate() -> Result<()> {
+    let found = ends()?;
+    let all = pages()?;
+    let mut parsers = StrBuf::new();
+    write!(parsers, "{}", found.len()).or_fail()?;
+    for page in &all {
+        let mut name = StrBuf::new();
+        write!(name, "site/public/{}", page.file).or_fail()?;
+        let file = path(name.as_str());
+        let mut text = fill(&read(&file)?, "nav", nav(&all, page)?.as_str())?;
+        if text.as_str().contains("<!-- gen:parsers -->") {
+            text = fill(text.as_str(), "parsers", parsers.as_str())?;
+        }
+        if text.as_str().contains("<!-- gen:file-types -->") {
+            text = fill(text.as_str(), "file-types", file_types(&found).as_str())?;
+        }
+        check(&file, &text)?;
+    }
+    check(&path("site/public/sitemap.xml"), &sitemap(&all)?)
+}
+
+#[gtest]
+fn pages_toml_lists_each_page() -> Result<()> {
+    let root = path("site/public");
+    let mut files = BTreeSet::new();
+    html_files(&root, &root, &mut files)?;
+    let listed: BTreeSet<Str> = pages()?.into_iter().map(|page| page.file).collect();
+    verify_that!(listed, eq(&files))
+}

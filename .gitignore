@@ -1,3 +1,9 @@
 /target
 /.claude/worktrees/
 /.worktree/
+/site/node_modules/
+/site/.wrangler/
+/site/.dev.vars
+/site/.lighthouseci/
+/site/public/icon.svg
+/site/public/img/
