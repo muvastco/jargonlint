@@ -64,6 +64,8 @@ allowed = [
     "issuers", "issuewild", "letsencrypt", "loader", "mail", "managed", "obfuscation",
     "parameters", "phase", "previews", "priority", "proxied", "record", "rewrites", "rocket",
     "rotating", "rotation", "sectigo", "subdomain", "timeadd", "triggered", "urlencode",
+    "complete", "detailed", "diagnostic", "dirname", "dispatch", "drift", "exitcode", "planned",
+    "retention", "summary", "tfplan", "usage",
     "accessibility", "also", "assertions", "autorun", "categories", "chrome", "compound",
     "crossorigin", "deploy", "descriptionless", "disables", "dist", "extends", "extensions",
     "fragments", "htmlcs", "htmlvalidate", "important", "jsonc", "justify", "kebabcase", "kill",
