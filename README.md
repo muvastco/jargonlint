@@ -115,7 +115,7 @@ your own list. But they only check words. They do not check:
 ## The real solution
 
 Add jargonlint. You keep a list of the words your code may use. Each word off the
-list is a hit. It checks names, comments, text in quotes, docs and file
+list will be reported. It checks names, comments, text in quotes, docs and file
 names. It has 303 parsers, from Ada to Zsh.
 
 ```toml

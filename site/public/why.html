@@ -42,7 +42,7 @@
         <h1 id="top">Keep AI code in your own words</h1>
         <p class="lead">
           jargonlint is a fast lint for the words, symbols and grade of a file. You keep a list of
-          the words your code may use. Each word off the list is a hit.
+          the words your code may use. Each word off the list will be reported.
         </p>
         <pre><code>cargo install jargonlint
 jargonlint init    # write a config and a word list from your code
@@ -68,7 +68,7 @@ jargonlint         # lint the repo</code></pre>
           <h3 id="new-words">New words</h3>
           <p>
             You ask for code to get a page, and to try once more if it fails. The model names it
-            with words your team has never used:
+            with words you never use:
           </p>
           <pre><code>export async function executeResilientFetch(endpoint, maxRetries = 3) {</code></pre>
           <p>
@@ -131,16 +131,16 @@ check = ["**/*.md"]
 max = 5
 max_words = 25</code></pre>
           <p>
-            Each sentence over the grade, or with too many words, is a hit. Five tests set the
-            grade, so one odd score can not fail it.
+            It reports each sentence over the grade, or with too many words. Five tests set the grade,
+            so one odd score can not fail it.
           </p>
         </article>
 
         <article aria-labelledby="odd-symbols">
           <h3 id="odd-symbols">Odd symbols</h3>
           <p>
-            A model writes symbols you can not type, like long dashes. You type plain keys. Each
-            symbol off the list is a hit:
+            A model writes symbols you can not type, like long dashes. You type plain keys. Any
+            symbol not on the list will be reported:
           </p>
           <pre><code>[symbols]
 allowed = []</code></pre>
