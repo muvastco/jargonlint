@@ -2,8 +2,8 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    Deserialization, FilePath, Lint, Memo, ParseService, ParserRepo, Parsing, Pattern, Region, Set,
-    SettingsRepo, Source, Str, StrBuf, SyllableRepo, Traversal,
+    Deserialization, FilePath, Lexer, Lint, Memo, ParseService, ParserRepo, Parsing, Pattern,
+    Region, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo, Traversal,
 };
 
 #[derive(Debug, serde::Deserialize)]
@@ -34,6 +34,15 @@ fn cases() -> Result<Vec<Case>> {
             .or_fail()?
             .case,
     )
+}
+
+fn graded(lint: &Lint, lexer: &Lexer, region: &Region) -> bool {
+    region
+        .token
+        .iter()
+        .chain(&region.groups)
+        .filter_map(|&token| lexer.kinds.get(token))
+        .any(|kind| lint.syntax.grade.contains(kind))
 }
 
 fn has_holes(region: &Region) -> bool {
@@ -127,4 +136,34 @@ fn each_case_grades_the_sentences_it_lists() -> Result<()> {
         }
     }
     verify_that!(failed.as_str(), eq(""))
+}
+
+#[gtest]
+fn each_hole_in_graded_text_has_a_case() -> Result<()> {
+    let lint = lint()?;
+    let lexers = Memo::default();
+    let mut covered = Set::new();
+    for case in cases()? {
+        let path = FilePath::from(case.path.as_ref());
+        if let Some(language) =
+            Parsing::language(&path, &case.text, &lint.rules.syntax).or_fail()?
+        {
+            covered.0.extend([(Str::from(language), case.region)]);
+        }
+    }
+    let mut missing = StrBuf::new();
+    for &(language, _text) in SettingsRepo::parsers() {
+        let lexer = ParserRepo::fetch(&lexers, language, &lint.rules.syntax)
+            .or_fail()?
+            .or_fail()?;
+        for (index, region) in lexer.regions.iter().enumerate() {
+            if has_holes(region)
+                && graded(&lint, lexer, region)
+                && !covered.0.contains(&(Str::from(language), index))
+            {
+                writeln!(missing, "{language} {index}").or_fail()?;
+            }
+        }
+    }
+    verify_that!(missing.as_str(), eq(""))
 }

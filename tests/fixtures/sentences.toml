@@ -84,6 +84,12 @@ sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
 path = "a.caddy"
+region = 2
+text = "example.com {\n\trespond <<HTML\n\t\tYour total is {query.sum} for the day.\n\t\tHTML 200\n}\n"
+sentences = [{ line = 2, text = "HTML Your total is for the day." }, { line = 4, text = "HTML" }]
+
+[[case]]
+path = "a.caddy"
 region = 3
 text = "respond \"Your total is {query.sum} for the day.\"\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
@@ -141,6 +147,12 @@ path = "a.cue"
 region = 3
 text = "note: \"Your total is \\(sum) for the day.\"\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.d"
+region = 9
+text = "enum note = q{ writeln(\"Your total is due for the day.\"); };\n"
+sentences = [{ line = 1, text = "q{" }, { line = 1, text = "Your total is due for the day.\");" }]
 
 [[case]]
 path = "a.dart"
