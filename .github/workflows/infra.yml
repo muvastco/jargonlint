@@ -61,7 +61,6 @@ jobs:
     environment: infra-plan
     outputs:
       changes: ${{ steps.plan.outputs.changes }}
-      hash: ${{ steps.plan.outputs.hash }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -92,7 +91,23 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TF_VAR_state_key: ${{ secrets.TF_VAR_STATE_KEY }}
-        run: infra/run.sh plan
+        run: |
+          tofu -chdir=infra init -input=false >/dev/null
+          code=0
+          tofu -chdir=infra plan -input=false -detailed-exitcode -out=tfplan >/dev/null || code=$?
+          if [ "$code" = 1 ]; then exit 1; fi
+          if [ "$code" = 2 ]; then echo "changes=true"; else echo "changes=false"; fi >>"$GITHUB_OUTPUT"
+          tofu -chdir=infra show -json tfplan |
+            jq -r '.resource_changes[] | select(.change.actions != ["no-op"]) | "\(.address) \(.change.actions | join(" then "))"' |
+            tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.plan.outputs.changes == 'true' && github.event_name != 'schedule'
+        with:
+          name: tfplan
+          path: infra/tfplan
+          retention-days: 1
+          if-no-files-found: error
 
       - name: Fail on drift
         if: github.event_name == 'schedule' && steps.plan.outputs.changes == 'true'
@@ -129,6 +144,11 @@ jobs:
           permission-environments: write
           permission-secrets: write
 
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tfplan
+          path: infra
+
       - name: Apply
         env:
           GITHUB_TOKEN: ${{ steps.app.outputs.token }}
@@ -138,5 +158,6 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TF_VAR_state_key: ${{ secrets.TF_VAR_STATE_KEY }}
-          PLAN_HASH: ${{ needs.plan.outputs.hash }}
-        run: infra/run.sh apply
+        run: |
+          tofu -chdir=infra init -input=false >/dev/null
+          tofu -chdir=infra apply -input=false tfplan >/dev/null

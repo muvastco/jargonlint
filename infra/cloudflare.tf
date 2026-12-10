@@ -85,6 +85,10 @@ resource "cloudflare_worker" "site" {
     enabled          = false
     previews_enabled = false
   }
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "cloudflare_workers_custom_domain" "root" {
@@ -140,6 +144,10 @@ resource "cloudflare_dns_record" "caa" {
 resource "cloudflare_zone_dnssec" "site" {
   zone_id = data.cloudflare_zone.site.zone_id
   status  = "active"
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "cloudflare_ruleset" "www" {

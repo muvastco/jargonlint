@@ -137,6 +137,10 @@ resource "github_repository_ruleset" "main" {
       }
     }
   }
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "github_repository_ruleset" "stable" {
@@ -159,6 +163,10 @@ resource "github_repository_ruleset" "stable" {
     required_linear_history = true
     required_signatures     = true
   }
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "github_repository_ruleset" "tags" {
@@ -178,6 +186,10 @@ resource "github_repository_ruleset" "tags" {
     deletion         = true
     non_fast_forward = true
     update           = true
+  }
+
+  lifecycle {
+    prevent_destroy = true
   }
 }
 
