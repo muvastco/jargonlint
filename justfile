@@ -15,9 +15,11 @@ comments:
 commits range="HEAD":
     ./.github/workflows/lint/commits.sh "{{range}}"
 
+# Shell files without .sh are named here by hand: add each new one
 # Lint shell scripts with each ShellCheck check on
 shellcheck:
-    ./.github/workflows/lint/shellcheck.sh
+    shellcheck --version | grep -q '^version: 0.11.0$'
+    shellcheck $(git ls-files '*.sh' ':!tests/fixtures/') plugin/bin/jargonlint .githooks/commit-msg
 
 # Each site lint; pass --browser to add pa11y-ci and lhci
 site-lint *args:
