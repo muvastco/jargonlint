@@ -486,7 +486,7 @@ impl<'run> Scan<'run> {
             &holes,
         );
         if let Some(names) = &region.holes
-            && let Some(body) = self.text.get(fill_start..fill_end)
+            && let Some(body) = self.text.get(fill_start..end)
         {
             for (hole_from, hole_to) in names.first_groups(body) {
                 self.emit(fill_start + hole_from, fill_start + hole_to, region.hole);

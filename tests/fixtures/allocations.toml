@@ -294,7 +294,7 @@
 "tests/fixtures/tokens/xojo/input.rbbas" = 41
 "tests/fixtures/tokens/xquery/input.xq" = 62
 "tests/fixtures/tokens/yacc/input.y" = 48
-"tests/fixtures/tokens/yaml/input.yaml" = 50
+"tests/fixtures/tokens/yaml/input.yaml" = 92
 "tests/fixtures/tokens/yara/input.yar" = 25
 "tests/fixtures/tokens/yul/input.yul" = 30
 "tests/fixtures/tokens/yuri/input.yuri" = 13

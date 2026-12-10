@@ -7,3 +7,8 @@ zork_list:
 zork_steps:
   - run: |
       zork_cmd --zork "zork text"
+zork_key: "zork ${{ matrix.zorkos }} text {{ .Values.zorkimage }}"
+zork_two: 'zork ${ZORKVAR} text'
+zork_three: zork ${{ matrix.zorkplain }} text
+zork_four: |
+  zork {{ .Values.zorkblock }} text

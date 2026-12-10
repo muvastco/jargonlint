@@ -9,3 +9,16 @@ Identifier	zork_item
 Key	zork_steps
 Key	run
 bash	\n      zork_cmd --zork \"zork text\"\n
+Key	zork_key
+Quoted	 \"zork ${{ matrix.zorkos }} text {{ .Values.zorkimage }}\"
+Inline	${{ matrix.zorkos }}
+Inline	{{ .Values.zorkimage }}
+Key	zork_two
+Quoted	 \'zork ${ZORKVAR} text\'
+Inline	${ZORKVAR}
+Key	zork_three
+Quoted	zork ${{ matrix.zorkplain }} text
+Inline	${{ matrix.zorkplain }}
+Key	zork_four
+Quoted	 |\n  zork {{ .Values.zorkblock }} text\n
+Inline	{{ .Values.zorkblock }}
