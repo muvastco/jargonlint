@@ -286,6 +286,8 @@ uncountable = ["equipment", "information", "news", "series"]
 unit = ["ms", "sec", "bytes", "px", "kb", "mb"]
 
 [rules.prune]
+max_senses = 6
+merge_pos = ["n", "v"]
 suffixes = ["s", "es", "ed", "d", "ing"]
 
 [rules.syllables]

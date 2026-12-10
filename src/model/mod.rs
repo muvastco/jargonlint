@@ -16,7 +16,7 @@ pub use setting::{
     SymbolConfig, Syntax, SyntaxRuleSet, TextRuleSet, WordConfig,
 };
 pub use structs::{
-    Comment, CommentToken, Cut, Embed, GradeRuleSet, Hit, Lexer, Paragraph, Region, Sense,
+    Comment, CommentToken, Cut, Embed, GradeRuleSet, Hit, Lexer, Merge, Paragraph, Region, Sense,
     Sentence, Sniff, Source, Span, StripFile, StripTarget,
 };
 

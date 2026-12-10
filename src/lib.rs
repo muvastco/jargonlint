@@ -11,7 +11,7 @@ pub use model::{
     AppError, Builtin, Command, Comment, CommentConfig, CommentForm, CommentKind, CommentPlace,
     CommentRuleSet, CommentTarget, CommentToken, Config, Cut, Dictionary, Embed, FileHitSet,
     FilePath, FileRuleSet, Format, FormulaConfig, GradeConfig, GradeRuleSet, Hit, InitRequest,
-    Input, Lexeme, Lexer, LintRequest, NameCase, NameRule, NameRuleSet, NameScope, NameSet,
+    Input, Lexeme, Lexer, LintRequest, Merge, NameCase, NameRule, NameRuleSet, NameScope, NameSet,
     NameStyle, Num, Output, OverrideSet, Paragraph, PartsOfSpeech, PathConfig, Pattern, PickConfig,
     Portability, PortableRuleSet, Problem, PruneFilter, PruneRequest, PruneRuleSet, Region, Render,
     RuleSet, RunError, Sense, Sentence, Set, SkipConfig, Sniff, SniffPattern, Source, Span,
