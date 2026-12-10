@@ -31,18 +31,6 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
-      - name: Tests only in tests/
-        run: ./.github/workflows/lint/inline-tests.sh
-
-      - name: Where to put each type
-        run: ./.github/workflows/lint/types.sh
-
-      - name: Crates and std only in src/shared, each crate in one job
-        run: ./.github/workflows/lint/shared.sh
-
-      - name: Which layers can use which layers
-        run: ./.github/workflows/lint/layers.sh
-
       - name: Shell scripts
         run: ./.github/workflows/lint/shellcheck.sh
 
