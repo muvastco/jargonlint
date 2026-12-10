@@ -49,8 +49,8 @@ own the tokens. So a bad plan can not lock tofu out.
    hook. Put each app on this repo only. Give each app the rights below:
 
    ```text
-   jargonlint-infra       Actions, Administration, Environments, Secrets: Read and write
-   jargonlint-infra-read  Actions, Administration, Environments, Secrets: Read-only
+   jargonlint-infra       Actions, Administration, Environments: Read and write
+   jargonlint-infra-read  Actions, Administration, Environments: Read-only
    ```
 
    For each app, add a private key. Then set it and the client ID:
