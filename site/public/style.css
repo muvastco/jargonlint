@@ -155,6 +155,7 @@ dt {
 }
 
 .table-scroll {
+  margin-block-end: 1rem;
   overflow-inline: auto;
 }
 
@@ -177,6 +178,38 @@ td {
   vertical-align: top;
   text-align: start;
   border-block-end: 0.0625rem solid var(--line);
+}
+
+thead th {
+  white-space: nowrap;
+  border-block-end: 0.125rem solid var(--mark);
+}
+
+tbody th {
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.own {
+  background: var(--line);
+}
+
+.own th {
+  box-shadow: inset 0.25rem 0 0 var(--mark);
+}
+
+.yes {
+  display: inline-block;
+  padding-inline: 0.4rem;
+  font-weight: 700;
+  color: var(--card-text);
+  background: var(--card);
+  border-radius: 0.1875rem;
+  box-shadow: 0.15rem -0.15rem 0 var(--card-edge);
+}
+
+.no {
+  color: var(--dim);
 }
 
 .num {
