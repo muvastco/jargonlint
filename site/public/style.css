@@ -132,6 +132,10 @@ pre code {
   overflow-wrap: normal;
 }
 
+dt {
+  font-weight: 700;
+}
+
 .table-scroll {
   overflow-x: auto;
 }

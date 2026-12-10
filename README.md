@@ -195,62 +195,7 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 
 ## Comparing tools
 
-Run on 2026-12-07.
-
-### Features
-
-| Tool | Version | File types | Word allowlist | Names | Comments | Docs | File name case | Grade | Cut comments |
-| --- | --- | ---: | --- | --- | --- | --- | --- | --- | --- |
-| [`jargonlint`](https://github.com/muvastco/jargonlint) | 0.3.11 | 303 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [`vale`](https://github.com/errata-ai/vale) | 3.24.0 | 45 | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ |
-| [`cspell`](https://github.com/streetsidesoftware/cspell) | 9.8.0 | 125 | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| [`typos`](https://github.com/crate-ci/typos) | 1.29.4 | 189 | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| [`ls-lint`](https://github.com/loeffel-io/ls-lint) | 2.3.2 | any | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ |
-| [`uncomment`](https://github.com/polylint/uncomment) | 3.12.2 | 306 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| [`eslint`](https://github.com/eslint/eslint) | 9.39.5 | 1 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-
-A ✅ means the tool can do this:
-
-- **Word allowlist**: you keep a list of words, and it flags each word not in it
-- **Names**: check each word in a name, like `with` in `getWithRetry`
-- **Comments**: check the words in a comment
-- **Docs**: check the words in a doc, like a `.md` file
-- **File name case**: check the case of a file or folder name
-- **Grade**: [grade](https://en.wikipedia.org/wiki/Readability) the text of a doc
-- **Cut comments**: find or cut the comments you do not want
-
-`eslint` has a ❌ for names. Its `id-denylist` rule blocks a whole name, not
-a word in it.
-
-File types are the ones each tool can parse, from its docs. `ls-lint`
-checks only names, so it takes any file. `eslint` takes JavaScript. A
-plugin can add more.
-
-### Performance
-
-| Tool | Version | Language | C dependency | Time | Time × | Size | Size × |
-| --- | --- | --- | --- | ---: | ---: | ---: | ---: |
-| [`ls-lint`](https://github.com/loeffel-io/ls-lint) | 2.3.2 | ![Go](assets/img/go.svg "Go") | none | 22 ms | 0.8× | 3.4 MB | 0.3× |
-| [`jargonlint`](https://github.com/muvastco/jargonlint) | 0.3.11 | ![Rust](assets/img/rust.svg "Rust") | none | 28 ms | 1× | 12.6 MB | 1× |
-| [`typos`](https://github.com/crate-ci/typos) | 1.29.4 | ![Rust](assets/img/rust.svg "Rust") | none | 37 ms | 1.3× | 15.4 MB | 1.2× |
-| [`uncomment`](https://github.com/polylint/uncomment) | 3.12.2 | ![Rust](assets/img/rust.svg "Rust") | [`tree-sitter`](https://github.com/tree-sitter/tree-sitter) | 130 ms | 4.6× | 7.0 MB | 0.6× |
-| [`vale`](https://github.com/errata-ai/vale) | 3.24.0 | ![Go](assets/img/go.svg "Go") | [`tree-sitter`](https://github.com/tree-sitter/tree-sitter) | 205 ms | 7.3× | 56.0 MB | 4.4× |
-| [`eslint`](https://github.com/eslint/eslint) | 9.39.5 | ![JavaScript](assets/img/js.svg "JavaScript") | [`node`](https://github.com/nodejs/node) | 590 ms | 21× | 11.3 MB | 0.9× |
-| [`cspell`](https://github.com/streetsidesoftware/cspell) | 9.8.0 | ![TypeScript](assets/img/ts.svg "TypeScript") | [`node`](https://github.com/nodejs/node) | 1,506 ms | 54× | 9.8 MB | 0.8× |
-
-The × columns give the time or size over that of `jargonlint`, so 2× is
-twice the time or size.
-
-The C dependency is C code in the tool, or C code it needs to run. `node`
-runs `eslint` and `cspell`, and is in C and C++. It does not count `libc`,
-the C code of the OS that most tools on Linux use.
-
-Each tool ran on the 225 files of `express` 5.1.0, with a short config.
-Time is the mean of 10 runs in `hyperfine`. Each run used Linux 6.12,
-on `AMD Ryzen 9 5950X, 16 cores`. Each tool does its own job, so the times
-are not like for like. Size is the binary on Linux. For `eslint` and
-`cspell`, it is the npm install. For `jargonlint`, time and size are of
-the `cargo install` build.
+See the [tool table](https://jargonlint.com/#compare) on the site.
 
 ## License
 

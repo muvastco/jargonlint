@@ -39,6 +39,7 @@ allowed = ["✅", "❌", "×"]
 skip_shorter_than = 4
 skip_longer_than = 30
 allowed = [
+    "cspell", "errata", "nodejs", "polylint", "streetsidesoftware", "typos", "vale",
     "animation", "anywhere", "aria", "article", "auto", "background", "border", "browser",
     "browserslist", "canonical", "caption", "charset", "class", "clip", "collapse", "dark",
     "dashes", "declaration", "decoration", "device", "double", "encoding", "family", "flex",
