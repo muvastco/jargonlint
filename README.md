@@ -191,7 +191,7 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 | [Code](docs/CODE.md) | The parsers, and the parts of code it checks |
 | [Names](docs/NAMES.md) | Rules for the names of files and folders |
 | [File types](docs/FILE_TYPES.md) | Each file end it can read |
-| [Changelog](docs/CHANGELOG.md) | What is new in each release |
+| [Changelog](CHANGELOG.md) | What is new in each release |
 
 ## Comparing tools
 

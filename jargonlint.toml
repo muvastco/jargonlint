@@ -8,7 +8,7 @@ check = [
     "**/*.rs", "**/*.md", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
     ".githooks/*", ".gitignore", ".shellcheckrc", "justfile",
 ]
-skip = ["docs/CHANGELOG.md", "Cargo.toml", "assets/defaults.toml"]
+skip = ["CHANGELOG.md", "Cargo.toml", "assets/defaults.toml"]
 
 [comments]
 keep = ['SAFETY: ', 'shellcheck (enable|shell|source)=']
