@@ -3,6 +3,7 @@
   --text: rgb(249 250 251);
   --dim: rgb(209 213 219);
   --line: rgb(55 65 81);
+  --own: rgb(38 48 64);
   --code-bg: rgb(17 24 39);
   --mark: rgb(239 68 68);
   --link: rgb(252 165 165);
@@ -138,8 +139,8 @@ code {
 
 pre {
   padding: 0.75rem 1rem;
-  overflow-inline: auto;
   line-height: 1.45;
+  white-space: pre-wrap;
   background: var(--code-bg);
   border: 0.0625rem solid var(--line);
   border-radius: 0.375rem;
@@ -147,7 +148,6 @@ pre {
 
 pre code {
   font-size: 0.875rem;
-  overflow-wrap: normal;
 }
 
 dt {
@@ -181,7 +181,6 @@ td {
 }
 
 thead th {
-  white-space: nowrap;
   border-block-end: 0.125rem solid var(--mark);
 }
 
@@ -191,7 +190,7 @@ tbody th {
 }
 
 .own {
-  background: var(--line);
+  background: var(--own);
 }
 
 .own th {
