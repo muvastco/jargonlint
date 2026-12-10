@@ -18,12 +18,8 @@ impl Dictionary {
     }
 
     fn find(&self, word: &str) -> Option<usize> {
-        if self.disps.is_empty() {
-            return None;
-        }
-        let index = get_index(&hash(word, &self.key), self.disps, self.entries.len());
-        let &(start, len, value) = self.entries.get(usize::try_from(index).ok()?)?;
-        (self.word(start, len)? == word).then_some(usize::from(value))
+        let &(_start, _len, value) = self.entries.get(self.position(word)?)?;
+        Some(usize::from(value))
     }
 
     pub fn lookup(&self, word: &str) -> Option<usize> {
@@ -46,6 +42,16 @@ impl Dictionary {
             key,
             words,
         }
+    }
+
+    pub fn position(&self, word: &str) -> Option<usize> {
+        if self.disps.is_empty() {
+            return None;
+        }
+        let index = get_index(&hash(word, &self.key), self.disps, self.entries.len());
+        let index = usize::try_from(index).ok()?;
+        let &(start, len, _value) = self.entries.get(index)?;
+        (self.word(start, len)? == word).then_some(index)
     }
 
     fn word(&self, start: u32, len: u8) -> Option<&'static str> {

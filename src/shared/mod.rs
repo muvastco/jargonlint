@@ -96,6 +96,7 @@ mod text_rules_schema;
 mod token_kind_schema;
 mod traversal;
 mod use_kind;
+mod word_tree;
 mod words_check;
 mod words_schema;
 
@@ -131,3 +132,4 @@ pub use str_buf::StrBuf;
 pub use tally::Tally;
 pub use traversal::Traversal;
 pub use use_kind::UseKind;
+pub use word_tree::WordTree;

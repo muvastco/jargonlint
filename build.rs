@@ -1,3 +1,4 @@
+use core::iter;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::env;
 use std::fs::{File, create_dir_all};
@@ -5,12 +6,53 @@ use std::io::{self, BufWriter, Write};
 use std::path::{Path, PathBuf};
 
 const CMUDICT: &str = include_str!("assets/cmudict/cmudict.dict");
+const COMMON: &str = "w";
 const DEFAULTS: &str = include_str!("assets/defaults.toml");
 const FORMS: &str = include_str!("assets/12dicts/forms.txt");
 const KNOWN: &str = include_str!("assets/12dicts/known.txt");
+const NAME: &str = "n";
+const NONE: &str = "-";
 const NOTICE: &str = include_str!("assets/wordnet/notice.txt");
 const PARSER: &str = "[rules.syntax.parsers.";
 const TABLE: &str = "[rules.syntax.parsers]\n\n";
+const WORDNET_FORMS: &str = include_str!("assets/wordnet/forms.txt");
+const WORDNET_SETS: &str = include_str!("assets/wordnet/sets.txt");
+
+type Forms = (Box<str>, (char, char), Vec<Box<str>>);
+
+#[derive(Default)]
+struct Word {
+    base: Option<Box<str>>,
+    common: bool,
+    senses: BTreeMap<(Box<str>, usize), usize>,
+}
+
+type Words = BTreeMap<Box<str>, Word>;
+
+fn add_forms(words: &mut Words) -> io::Result<()> {
+    let mut forms = Vec::with_capacity(WORDNET_FORMS.lines().count());
+    for line in WORDNET_FORMS.lines() {
+        let (form, base) = line.split_once(' ').ok_or_else(|| io::Error::other(line))?;
+        forms.push((Box::from(form), Box::from(base)));
+    }
+    for (base, _head, parts) in word_forms() {
+        forms.extend(
+            parts
+                .into_iter()
+                .map(|form| (form, Box::from(base.as_ref()))),
+        );
+    }
+    for (form, base) in forms {
+        if form != base && words.get(&base).is_some_and(|word| word.common) {
+            let word = words.entry(form).or_default();
+            if !word.common {
+                word.senses.clear();
+            }
+            word.base = word.base.take().or(Some(base));
+        }
+    }
+    Ok(())
+}
 
 fn entry(line: &str) -> Option<(&str, usize)> {
     let mut tokens = line.split_whitespace().take_while(|token| *token != "#");
@@ -27,39 +69,13 @@ fn letters() -> BTreeMap<Box<str>, BTreeSet<char>> {
         .filter_map(|line| lowercase(line.trim().trim_end_matches(['%', '!'])))
         .collect();
     let mut tags: BTreeMap<Box<str>, BTreeSet<char>> = BTreeMap::new();
-    let mut add = |word: Option<Box<str>>, tag: char| {
-        if let Some(word) = word.filter(|word| known.contains(word)) {
-            let _new = tags.entry(word).or_default().insert(tag);
-        }
-    };
-    for line in FORMS.lines() {
-        let Some((base, rest)) = line.split_once(' ') else {
-            continue;
-        };
-        let Some((head, form)) = rest
-            .strip_prefix('N')
-            .map(|rest| (('n', 'p'), rest))
-            .or_else(|| rest.strip_prefix('V').map(|rest| (('v', 'v'), rest)))
-            .or_else(|| rest.strip_prefix('A').map(|rest| (('a', 'a'), rest)))
-        else {
-            continue;
-        };
-        let Some(forms) = form.strip_prefix(": ").filter(|_forms| !base.is_empty()) else {
-            continue;
-        };
-        add(lowercase(base), head.0);
-        for part in forms.split(['|', ',']) {
-            let Some(part) = part.trim().split(' ').next() else {
-                continue;
-            };
-            if part.is_empty() || part.ends_with(['!', '?']) {
-                continue;
+    for (base, head, forms) in word_forms() {
+        for (word, tag) in
+            iter::once((base, head.0)).chain(forms.into_iter().map(|form| (form, head.1)))
+        {
+            if known.contains(&word) {
+                let _new = tags.entry(word).or_default().insert(tag);
             }
-            let part: Box<str> = part
-                .chars()
-                .filter(|ch| !matches!(ch, '~' | '<' | '{' | '}') && !ch.is_ascii_digit())
-                .collect();
-            add(lowercase(part.trim()), head.1);
         }
     }
     tags
@@ -75,11 +91,14 @@ fn main() -> io::Result<()> {
     println!("cargo::rerun-if-changed=assets/12dicts/known.txt");
     println!("cargo::rerun-if-changed=assets/cmudict/cmudict.dict");
     println!("cargo::rerun-if-changed=assets/defaults.toml");
+    println!("cargo::rerun-if-changed=assets/wordnet/forms.txt");
     println!("cargo::rerun-if-changed=assets/wordnet/notice.txt");
+    println!("cargo::rerun-if-changed=assets/wordnet/sets.txt");
     println!("cargo::rerun-if-changed=build.rs");
     let out = env::var_os("OUT_DIR").ok_or_else(|| io::Error::other("OUT_DIR is not set"))?;
     split_parsers(&PathBuf::from(&out))?;
     write_pos(&PathBuf::from(&out))?;
+    write_tree(&PathBuf::from(&out))?;
     let version = env::var("CARGO_PKG_VERSION").map_err(io::Error::other)?;
     let mut version_file = File::create(PathBuf::from(&out).join("version.txt"))?;
     writeln!(version_file, "{version}")?;
@@ -96,8 +115,45 @@ fn main() -> io::Result<()> {
             entries.push((word, u8::try_from(count).map_err(io::Error::other)?));
         }
     }
-    write_map(&mut file, &entries)?;
+    let _order = write_map(&mut file, &entries)?;
     file.flush()
+}
+
+fn read_sets(out: &Path) -> io::Result<(Words, Vec<usize>)> {
+    let mut words = Words::new();
+    let mut sets = BufWriter::new(File::create(out.join("sets.txt"))?);
+    let mut set_lines = Vec::with_capacity(WORDNET_SETS.lines().count());
+    for (set, line) in WORDNET_SETS.lines().enumerate() {
+        let mut fields = line.split(' ');
+        let (Some(pos), Some(list), Some(broader), Some(one_of)) =
+            (fields.next(), fields.next(), fields.next(), fields.next())
+        else {
+            return Err(io::Error::other(line));
+        };
+        let mut row = Vec::with_capacity(line.len());
+        let items: Vec<&str> = list.split(',').filter(|item| *item != NONE).collect();
+        write!(row, "{pos} {}", items.len())?;
+        for item in items {
+            let (name, number) = item
+                .split_once('.')
+                .and_then(|(name, number)| Some((name, number.parse::<usize>().ok()?)))
+                .ok_or_else(|| io::Error::other(item))?;
+            let key = lowercase(name).ok_or_else(|| io::Error::other(item))?;
+            write!(row, " {key} {number}")?;
+            let word = words.entry(key).or_default();
+            word.common |= one_of == NONE && name.starts_with(|ch: char| ch.is_ascii_lowercase());
+            let sense = word.senses.entry((pos.into(), set)).or_insert(number);
+            *sense = (*sense).min(number);
+        }
+        for id in broader.split(',').filter(|id| *id != NONE) {
+            write!(row, " {id}")?;
+        }
+        writeln!(row)?;
+        sets.write_all(&row)?;
+        set_lines.push(row.len());
+    }
+    sets.flush()?;
+    Ok((words, set_lines))
 }
 
 fn separated(file: &mut impl Write, number: u64) -> io::Result<()> {
@@ -160,6 +216,56 @@ fn split_parsers(out: &Path) -> io::Result<()> {
     file.flush()
 }
 
+fn word_forms() -> Vec<Forms> {
+    let mut found = Vec::with_capacity(FORMS.lines().count());
+    for line in FORMS.lines() {
+        let Some((base, rest)) = line.split_once(' ') else {
+            continue;
+        };
+        let Some((head, form)) = rest
+            .strip_prefix('N')
+            .map(|rest| (('n', 'p'), rest))
+            .or_else(|| rest.strip_prefix('V').map(|rest| (('v', 'v'), rest)))
+            .or_else(|| rest.strip_prefix('A').map(|rest| (('a', 'a'), rest)))
+        else {
+            continue;
+        };
+        let Some(forms) = form.strip_prefix(": ").filter(|_forms| !base.is_empty()) else {
+            continue;
+        };
+        let Some(base) = lowercase(base) else {
+            continue;
+        };
+        let mut parts = Vec::with_capacity(usize::MIN);
+        for part in forms.split(['|', ',']) {
+            let Some(part) = part.trim().split(' ').next() else {
+                continue;
+            };
+            if part.is_empty() || part.ends_with(['!', '?']) {
+                continue;
+            }
+            let part: Box<str> = part
+                .chars()
+                .filter(|ch| !matches!(ch, '~' | '<' | '{' | '}') && !ch.is_ascii_digit())
+                .collect();
+            parts.extend(lowercase(part.trim()));
+        }
+        found.push((base, head, parts));
+    }
+    found
+}
+
+fn write_ends(file: &mut impl Write, lines: impl Iterator<Item = usize>) -> io::Result<()> {
+    writeln!(file, "&[")?;
+    let mut end = usize::MIN;
+    for len in lines {
+        end += len;
+        separated(file, end.try_into().map_err(io::Error::other)?)?;
+        writeln!(file, ",")?;
+    }
+    write!(file, "]")
+}
+
 fn write_lines(path: &Path, lines: &[&str]) -> io::Result<()> {
     let mut file = BufWriter::new(File::create(path)?);
     for line in lines {
@@ -168,7 +274,7 @@ fn write_lines(path: &Path, lines: &[&str]) -> io::Result<()> {
     file.flush()
 }
 
-fn write_map(file: &mut impl Write, entries: &[(&str, u8)]) -> io::Result<()> {
+fn write_map(file: &mut impl Write, entries: &[(&str, u8)]) -> io::Result<Vec<usize>> {
     let words: Vec<&str> = entries.iter().map(|&(word, _)| word).collect();
     let state = phf_generator::generate_hash(&words);
     write!(file, "Dictionary::new(")?;
@@ -202,7 +308,8 @@ fn write_map(file: &mut impl Write, entries: &[(&str, u8)]) -> io::Result<()> {
             write!(file, "{word}")?;
         }
     }
-    write!(file, "\")")
+    write!(file, "\")")?;
+    Ok(state.map)
 }
 
 fn write_pos(out: &Path) -> io::Result<()> {
@@ -227,11 +334,63 @@ fn write_pos(out: &Path) -> io::Result<()> {
     }
     let mut file = BufWriter::new(File::create(out.join("pos.rs"))?);
     write!(file, "PartsOfSpeech::new(")?;
-    write_map(&mut file, &entries)?;
+    let _order = write_map(&mut file, &entries)?;
     writeln!(file, ", &[")?;
     for label in &labels {
         writeln!(file, "\"{label}\",")?;
     }
     writeln!(file, "])")?;
+    file.flush()
+}
+
+fn write_tree(out: &Path) -> io::Result<()> {
+    let (mut words, set_lines) = read_sets(out)?;
+    add_forms(&mut words)?;
+    let mut lines = Vec::with_capacity(words.len());
+    let mut keys = Vec::with_capacity(words.len());
+    for (key, word) in &words {
+        let mut line = Vec::with_capacity(usize::MIN);
+        let class = match (word.senses.is_empty(), word.common) {
+            (true, _) => NONE,
+            (false, true) => COMMON,
+            (false, false) => NAME,
+        };
+        match &word.base {
+            Some(base) => write!(line, "{base} {class}")?,
+            None => write!(line, "{NONE} {class}")?,
+        }
+        let mut senses: Vec<(&(Box<str>, usize), &usize)> = word.senses.iter().collect();
+        senses.sort_by(|left, right| {
+            (&left.0.0, left.1, left.0.1).cmp(&(&right.0.0, right.1, right.0.1))
+        });
+        for (&(_, set), number) in senses {
+            write!(line, " {set} {number}")?;
+        }
+        writeln!(line)?;
+        keys.push((key.as_ref(), u8::MIN));
+        lines.push(line);
+    }
+    let mut file = BufWriter::new(File::create(out.join("wordnet.rs"))?);
+    write!(file, "WordTree::new(")?;
+    let order = write_map(&mut file, &keys)?;
+    let mut text = BufWriter::new(File::create(out.join("words.txt"))?);
+    let mut ordered = Vec::with_capacity(order.len());
+    for index in order {
+        let line = lines.get(index).ok_or_else(|| io::Error::other("index"))?;
+        text.write_all(line)?;
+        ordered.push(line.len());
+    }
+    text.flush()?;
+    writeln!(
+        file,
+        ", include_str!(concat!(env!(\"OUT_DIR\"), \"/words.txt\")),"
+    )?;
+    write_ends(&mut file, ordered.into_iter())?;
+    writeln!(
+        file,
+        ", include_str!(concat!(env!(\"OUT_DIR\"), \"/sets.txt\")),"
+    )?;
+    write_ends(&mut file, set_lines.into_iter())?;
+    writeln!(file, ", \"{NONE}\", \"{NAME}\")")?;
     file.flush()
 }

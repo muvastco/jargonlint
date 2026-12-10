@@ -4,7 +4,7 @@ mod request;
 mod setting;
 mod structs;
 
-pub use enums::{Command, Format, Lexeme, Portability, Render, SpanKind};
+pub use enums::{Command, Format, Lexeme, Portability, Render, SpanKind, WordClass};
 pub use error::AppError;
 pub use request::{
     InitRequest, Input, LintRequest, OverrideSet, PruneFilter, PruneRequest, StripRequest,
@@ -16,12 +16,12 @@ pub use setting::{
     SymbolConfig, Syntax, SyntaxRuleSet, TextRuleSet, WordConfig,
 };
 pub use structs::{
-    Comment, CommentToken, Cut, Embed, GradeRuleSet, Hit, Lexer, Paragraph, Region, Sentence,
-    Sniff, Source, Span, StripFile, StripTarget,
+    Comment, CommentToken, Cut, Embed, GradeRuleSet, Hit, Lexer, Paragraph, Region, Sense,
+    Sentence, Sniff, Source, Span, StripFile, StripTarget,
 };
 
 pub use crate::shared::{
     CommentForm, CommentKind, CommentPlace, Dictionary, FileHitSet, FilePath, NameFault, Num,
     PartsOfSpeech, Pattern, Problem, RunError, Set, SniffPattern, Str, StrBuf, Tally, Traversal,
-    UseKind,
+    UseKind, WordTree,
 };

@@ -14,11 +14,13 @@ pub use model::{
     Input, Lexeme, Lexer, LintRequest, NameCase, NameRule, NameRuleSet, NameScope, NameSet,
     NameStyle, Num, Output, OverrideSet, Paragraph, PartsOfSpeech, PathConfig, Pattern, PickConfig,
     Portability, PortableRuleSet, Problem, PruneFilter, PruneRequest, PruneRuleSet, Region, Render,
-    RuleSet, RunError, Sentence, Set, SkipConfig, Sniff, SniffPattern, Source, Span, SpanKind, Str,
-    StrBuf, StripFile, StripRequest, StripTarget, SyllableRuleSet, SymbolConfig, Syntax,
-    SyntaxRuleSet, Tally, TextRuleSet, Traversal, UseKind, WordConfig,
+    RuleSet, RunError, Sense, Sentence, Set, SkipConfig, Sniff, SniffPattern, Source, Span,
+    SpanKind, Str, StrBuf, StripFile, StripRequest, StripTarget, SyllableRuleSet, SymbolConfig,
+    Syntax, SyntaxRuleSet, Tally, TextRuleSet, Traversal, UseKind, WordClass, WordConfig, WordTree,
 };
-pub use repo::{ConsoleRepo, FileRepo, ParserRepo, PosRepo, SettingsRepo, SyllableRepo, WordRepo};
+pub use repo::{
+    ConsoleRepo, FileRepo, ParserRepo, PosRepo, SettingsRepo, SyllableRepo, WordRepo, WordTreeRepo,
+};
 pub use service::{InitService, LintService, ParseService, PruneService, StripService};
 pub use shared::{
     Cause, ConfigCheck, Deserialization, FileList, LintCli, LintResponse, Log, Memo, NameFault,
