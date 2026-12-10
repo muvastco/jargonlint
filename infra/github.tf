@@ -5,7 +5,7 @@ locals {
 
   github_actions_app = 15368
 
-  environments = toset(["production", "release", "infra", "infra-plan"])
+  environments = toset(["production", "release"])
 
   actions = [
     "Swatinem/rust-cache@*",
@@ -40,9 +40,8 @@ import {
 }
 
 import {
-  for_each = toset(["release", "infra", "infra-plan"])
-  to       = github_repository_environment.each[each.key]
-  id       = "jargonlint:${each.key}"
+  to = github_repository_environment.each["release"]
+  id = "jargonlint:release"
 }
 
 import {

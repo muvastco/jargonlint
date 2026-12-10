@@ -8,5 +8,6 @@ node_modules/
 /site/dev/
 /site/dist/
 /infra/.terraform/
+/infra/setup/.terraform/
 *.tfstate*
 tfplan

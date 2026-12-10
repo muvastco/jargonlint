@@ -59,14 +59,31 @@ tofu-lint:
     data="$(mktemp -d)"
     trap 'rm -rf "$data"' EXIT
     tofu fmt -check -diff -recursive infra
-    TF_DATA_DIR="$data" tofu -chdir=infra init -backend=false -input=false -lockfile=readonly >/dev/null
-    TF_DATA_DIR="$data" tofu -chdir=infra validate
-    tflint --chdir=infra --init >/dev/null
-    tflint --chdir=infra
+    for dir in infra infra/setup; do
+        TF_DATA_DIR="$data/$dir" tofu -chdir="$dir" init -backend=false -input=false -lockfile=readonly >/dev/null
+        TF_DATA_DIR="$data/$dir" tofu -chdir="$dir" validate
+        tflint --chdir="$dir" --init >/dev/null
+        tflint --chdir="$dir"
+    done
 
-# Once, by hand: the state bucket, the infra token, app and secrets, the first apply
-tofu-setup *args:
-    ./infra/setup.sh {{args}}
+# By hand, once and then each 330 days: see infra/setup/README.md
+tofu-setup:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    : "${CLOUDFLARE_ACCOUNT_ID:?}" "${CLOUDFLARE_API_TOKEN:?}" "${TF_VAR_state_key:?}"
+    api="https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}"
+    auth="Authorization: Bearer ${CLOUDFLARE_API_TOKEN}"
+    bucket=jargonlint-tofu-state
+    curl -sf -H "$auth" "$api/r2/buckets/$bucket" >/dev/null ||
+        curl -sf -H "$auth" -H "Content-Type: application/json" -X POST "$api/r2/buckets" -d "{\"name\":\"$bucket\",\"locationHint\":\"oc\"}" >/dev/null
+    AWS_ACCESS_KEY_ID="$(curl -sf -H "$auth" "$api/tokens/verify" | jq -er .result.id)"
+    AWS_SECRET_ACCESS_KEY="$(printf %s "$CLOUDFLARE_API_TOKEN" | sha256sum | cut -d' ' -f1)"
+    AWS_ENDPOINT_URL_S3="https://${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com"
+    TF_VAR_cloudflare_account_id="$CLOUDFLARE_ACCOUNT_ID"
+    GITHUB_TOKEN="$(gh auth token)"
+    export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_ENDPOINT_URL_S3 TF_VAR_cloudflare_account_id GITHUB_TOKEN
+    tofu -chdir=infra/setup init -input=false
+    tofu -chdir=infra/setup apply
 
 # Check the workflows with zizmor, each check on
 zizmor:
