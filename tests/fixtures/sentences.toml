@@ -1,7 +1,31 @@
 [[case]]
+path = "a.abap"
+region = 4
+text = "WRITE |Your total is { sum } for the day.|.\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
 path = "a.ahk"
 region = 2
 text = "MsgBox \"Your total is %sum% for the day.\"\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.sh"
+region = 2
+text = "echo \"Your total is $sum for the day.\"\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.sh"
+region = 2
+text = "echo \"Your total is ${sum:-0} for the day.\"\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.sh"
+region = 2
+text = "echo \"Your total is $(date) for the day.\"\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
@@ -20,6 +44,18 @@ sentences = [{ line = 1, text = "Your total is for the day" }]
 path = "a.c"
 region = 8
 text = "printf(\"Your total is %d for the day.\", sum);\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.caddy"
+region = 3
+text = "respond \"Your total is {query.sum} for the day.\"\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.cmake"
+region = 3
+text = "message(\"Your total is ${SUM} for the day.\")\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
@@ -72,8 +108,26 @@ sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
 path = "a.dart"
+region = 8
+text = "var note = '''Your total is $sum for the day.''';\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.dart"
 region = 9
 text = "var note = 'Your total is ${sum} for the day.';\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.dart"
+region = 10
+text = "var note = \"Your total is $sum for the day.\";\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.dockerfile"
+region = 6
+text = "ENV NOTE=\"Your total is ${SUM} for the day.\"\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
@@ -105,6 +159,12 @@ path = "a.eml"
 region = 2
 text = "Subject: Totals\n\nYour total is at https://example.com for the day.\n"
 sentences = [{ line = 1, text = "Totals" }, { line = 3, text = "Your total is at for the day." }]
+
+[[case]]
+path = "a.fish"
+region = 2
+text = "echo \"Your total is $sum for the day.\"\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
 path = "a.ftl"
@@ -204,9 +264,27 @@ sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
 path = "a.jl"
+region = 11
+text = "note = \"\"\"Your total is $sum for the day.\"\"\"\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.jl"
+region = 12
+text = "note = \"Your total is $sum for the day.\"\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.jl"
 region = 13
 text = "run(`echo Your total is $(sum) for the day.`)\n"
 sentences = [{ line = 1, text = "echo Your total is for the day" }]
+
+[[case]]
+path = "a.kconfig"
+region = 4
+text = "config SUM\n\thelp\n\t  Your total is due for the day.\n"
+sentences = [{ line = 3, text = "Your total is due for the day." }]
 
 [[case]]
 path = "a.kt"
@@ -255,6 +333,18 @@ path = "a.muse"
 region = 8
 text = "Your total is =sum= for the day.\n"
 sentences = [{ line = 1, text = "Your total is for the day." }]
+
+[[case]]
+path = "a.nginx"
+region = 0
+text = "return 200 \"Your total is $arg_sum for the day.\";\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.nginx"
+region = 1
+text = "return 200 'Your total is $arg_sum for the day.';\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
 path = "a.ninja"
@@ -335,9 +425,27 @@ text = "Your total is =sum= for the day.\n"
 sentences = [{ line = 1, text = "Your total is for the day." }]
 
 [[case]]
+path = "a.php"
+region = 11
+text = "<?php\necho \"Your total is $sum for the day.\";\n"
+sentences = [{ line = 2, text = "Your total is for the day" }]
+
+[[case]]
 path = "a.pike"
 region = 3
 text = "write(\"Your total is %d for the day.\", sum);\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.ps1"
+region = 6
+text = "$note = @\"\nYour total is $sum for the day.\n\"@\n"
+sentences = [{ line = 2, text = "Your total is for the day." }]
+
+[[case]]
+path = "a.ps1"
+region = 8
+text = "Write-Host \"Your total is $sum for the day.\"\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
@@ -450,8 +558,56 @@ sentences = [{ line = 1, text = "echo Your total is for the day" }]
 
 [[case]]
 path = "a.rb"
+region = 11
+text = "note = %W(Your total is #{sum} for the day.)\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.rb"
+region = 13
+text = "note = %W[Your total is #{sum} for the day.]\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.rb"
+region = 15
+text = "note = %W{Your total is #{sum} for the day.}\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.rb"
+region = 17
+text = "note = %W<Your total is #{sum} for the day.>\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.rb"
+region = 19
+text = "note = %W|Your total is #{sum} for the day.|\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.rb"
+region = 21
+text = "note = %W!Your total is #{sum} for the day.!\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.rb"
+region = 23
+text = "note = %W/Your total is #{sum} for the day./\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.rb"
 region = 25
 text = "note = :\"Your total is #{sum} for the day.\"\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.rb"
+region = 29
+text = "ok = (note =~ /Your total is #{sum} for the day/)\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
@@ -494,6 +650,12 @@ sentences = [{ line = 2, text = "Your total is for the day." }]
 path = "a.swift"
 region = 8
 text = "let note = \"Your total is \\(sum) for the day.\"\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.tcl"
+region = 2
+text = "puts \"Your total is $sum for the day.\"\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
@@ -599,6 +761,30 @@ text = "Your total is [[Sum|due]] for the day.\n"
 sentences = [{ line = 1, text = "Your total is due for the day." }]
 
 [[case]]
+path = "a.xml"
+region = 6
+text = "<!DOCTYPE note [\n<!ENTITY sum \"Your total is &amp; for the day.\">\n]>\n<note/>\n"
+sentences = [{ line = 2, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.xml"
+region = 7
+text = "<!DOCTYPE note [\n<!ENTITY sum 'Your total is &amp; for the day.'>\n]>\n<note/>\n"
+sentences = [{ line = 2, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.xml"
+region = 13
+text = "<note title=\"Your total is &amp; for the day.\"/>\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.xml"
+region = 14
+text = "<note title='Your total is &amp; for the day.'/>\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
 path = "a.yml"
 region = 1
 text = "run: |\n  echo \"Your total is ${{ env.SUM }} for the day.\"\n"
@@ -609,6 +795,12 @@ path = "a.yml"
 region = 2
 text = "note: Your total is ${{ env.SUM }} for the day.\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.zsh"
+region = 1
+text = "echo \"Your total is ${sum} for the day.\"\n"
+sentences = [{ line = 1, text = "echo \"Your total is for the day" }]
 
 [[case]]
 path = "a.md"
@@ -657,3 +849,33 @@ path = "a.creole"
 region = 4
 text = "|Pat|Your total is due for the day.|\n"
 sentences = [{ line = 1, text = "Pat" }, { line = 1, text = "Your total is due for the day." }]
+
+[[case]]
+path = "a.sh"
+region = 2
+text = "echo \"Your total is ${sum} for the day.\"\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.sh"
+region = 2
+text = "echo \"Your total is `date` for the day.\"\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.ps1"
+region = 8
+text = "Write-Host \"Your total is ${sum} for the day.\"\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.tcl"
+region = 2
+text = "puts \"Your total is [sum] for the day.\"\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.xml"
+region = 13
+text = "<note title=\"Your total is &#38; for the day.\"/>\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]

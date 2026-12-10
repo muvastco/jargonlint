@@ -6,8 +6,11 @@ Identifier	zork_run
 Identifier	zork_arg
 Keyword	puts
 Quoted	\"zork value $zork_arg [string length zork]\"
+Inline	$
 Identifier	zork_arg
+Inline	[
 Identifier	string length zork
+Inline	]
 Keyword	return
 Identifier	zork_arg
 Comment	# zork tail comment

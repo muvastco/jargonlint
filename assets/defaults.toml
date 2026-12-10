@@ -492,7 +492,7 @@ identifier = "Identifier"
 keyword = "Keyword"
 member = "."
 word = '[\p{XID_Start}_$][\p{XID_Continue}$]*'
-tokens = { BlockComment = "comment", BlockDocComment = "comment", Comment = "comment", DocComment = "comment", Identifier = "name", Keyword = "none", Quoted = "string" }
+tokens = { BlockComment = "comment", BlockDocComment = "comment", Comment = "comment", DocComment = "comment", Identifier = "name", Inline = "inline", Keyword = "none", Quoted = "string" }
 
 [rules.syntax.files]
 ".abbrev_defs" = "elisp"
@@ -2442,7 +2442,7 @@ regions = [
     { open = '".*', token = "Comment" },
     { open = '\x27(?:[^\x27\n]|\x27\x27)*\x27', token = "Quoted" },
     { open = '`(?:[^`\n]|``)*`', token = "Quoted" },
-    { open = '\|', close = "|", escape = '\', token = "Quoted", hole = "Identifier", holes = '\{[ \t]*([\w>-]+)[^}]*\}' },
+    { open = '\|', close = "|", escape = '\', token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '(\{[ \t]*)([\w>-]+)([^}]*\})' },
     { open = '(?i)\b(?:implementation|field-symbols|definition|constants|endmethod|exporting|importing|protected|returning|abstract|changing|endclass|endcase|endloop|methods|private|raising|section|append|create|elseif|endtry|method|public|select|begin|catch|class|clear|enddo|endif|final|raise|table|types|value|where|write|call|case|data|else|form|into|loop|read|type|when|and|end|not|ref|try|as|at|do|if|is|of|or|to)\b' },
 ]
 
@@ -2585,7 +2585,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.asp]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -2618,7 +2618,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.aspnet]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -2642,7 +2642,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.astro]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -2666,7 +2666,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.autohotkey]
-tokens = { Inline = "inline" }
 keywords = ["Break", "Catch", "Continue", "Else", "Exit", "ExitApp", "Finally", "For", "Global", "Gosub", "Goto", "If", "Local", "Loop", "MsgBox", "Return", "Send", "Sleep", "Static", "Throw", "Try", "Until", "While", "and", "else", "for", "global", "if", "in", "local", "loop", "not", "or", "return", "static", "while"]
 regions = [
     { open = '(?m)^[ \t]*/\*', close = "*/", token = "BlockComment" },
@@ -2728,12 +2727,12 @@ keywords = ["case", "declare", "do", "done", "elif", "else", "esac", "export", "
 regions = [
     { open = '(?:\A|[\s;&|()])(\x23.*)', groups = ["Comment"] },
     { open = '\\[\s\S]', token = "Identifier" },
-    { open = '"', close = '"', escape = '\', token = "Quoted", hole = "Identifier", holes = '\$\{?([A-Za-z_][A-Za-z0-9_]*)|\$\([ \t]*([A-Za-z0-9_./-]+)|`[ \t]*([A-Za-z0-9_./-]+)' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = ["Inline", "Identifier", "Inline", "Inline", "Identifier", "Inline", "Identifier", "Inline", "Inline", "Identifier", "Inline"], holes = '(\$\{)([A-Za-z_][A-Za-z0-9_]*)([^}\n]*\})|(\$)([A-Za-z_][A-Za-z0-9_]*)|(\$\([ \t]*)([A-Za-z0-9_./-]+)([^()\n]*\))?|(`[ \t]*)([A-Za-z0-9_./-]+)([^`\n]*`)?' },
     { open = "\\$?'", close = "'", token = "Quoted" },
     { open = '<<-[ \t]*(?:\x27([A-Za-z_][A-Za-z0-9_]*)\x27|"([A-Za-z_][A-Za-z0-9_]*)"|\\([A-Za-z_][A-Za-z0-9_]*))', close = "${1}${2}${3}\n", token = "Quoted", hole = "Identifier", holes = '\n[ \t]*([A-Za-z_][A-Za-z0-9_]*)\n?\z' },
     { open = '<<[ \t]*(?:\x27([A-Za-z_][A-Za-z0-9_]*)\x27|"([A-Za-z_][A-Za-z0-9_]*)"|\\([A-Za-z_][A-Za-z0-9_]*))', close = "\n${1}${2}${3}", token = "Quoted", hole = "Identifier", holes = '\n[ \t]*([A-Za-z_][A-Za-z0-9_]*)\n?\z' },
-    { open = '<<-[ \t]*([A-Za-z_][A-Za-z0-9_]*)', close = "${1}\n", token = "Quoted", hole = "Identifier", holes = '\$\{?([A-Za-z_][A-Za-z0-9_]*)|\$\([ \t]*([A-Za-z0-9_./-]+)|\n[ \t]*([A-Za-z_][A-Za-z0-9_]*)\n?\z' },
-    { open = '<<[ \t]*([A-Za-z_][A-Za-z0-9_]*)', close = "\n${1}", token = "Quoted", hole = "Identifier", holes = '\$\{?([A-Za-z_][A-Za-z0-9_]*)|\$\([ \t]*([A-Za-z0-9_./-]+)|\n[ \t]*([A-Za-z_][A-Za-z0-9_]*)\n?\z' },
+    { open = '<<-[ \t]*([A-Za-z_][A-Za-z0-9_]*)', close = "${1}\n", token = "Quoted", hole = ["Inline", "Identifier", "Inline", "Inline", "Identifier", "Inline", "Identifier", "Inline", "Identifier"], holes = '(\$\{)([A-Za-z_][A-Za-z0-9_]*)([^}\n]*\})|(\$)([A-Za-z_][A-Za-z0-9_]*)|(\$\([ \t]*)([A-Za-z0-9_./-]+)([^()\n]*\))?|\n[ \t]*([A-Za-z_][A-Za-z0-9_]*)\n?\z' },
+    { open = '<<[ \t]*([A-Za-z_][A-Za-z0-9_]*)', close = "\n${1}", token = "Quoted", hole = ["Inline", "Identifier", "Inline", "Inline", "Identifier", "Inline", "Identifier", "Inline", "Identifier"], holes = '(\$\{)([A-Za-z_][A-Za-z0-9_]*)([^}\n]*\})|(\$)([A-Za-z_][A-Za-z0-9_]*)|(\$\([ \t]*)([A-Za-z0-9_./-]+)([^()\n]*\))?|\n[ \t]*([A-Za-z_][A-Za-z0-9_]*)\n?\z' },
     { open = '\$\(\(', close = '))', words = "Identifier" },
     { open = '\$\([ \t]*([A-Za-z0-9_./-]+)', groups = ["Identifier"], words = "Keyword" },
     { open = '[|;&\n][ \t]*([A-Za-z_][A-Za-z0-9_./-]*)', groups = ["Identifier"], scope = "Keyword" },
@@ -2753,7 +2752,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.bbcode]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 keywords = []
 regions = [
     { open = '\[/?[\w*]+(?:=[^\]\n]*)?\]', token = "Inline" },
@@ -2762,7 +2761,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.bicep]
-tokens = { Inline = "inline" }
 braces = ["{", "}"]
 keywords = ["as", "existing", "extends", "false", "for", "func", "if", "import", "in", "metadata", "module", "null", "output", "param", "provider", "resource", "targetScope", "true", "type", "using", "var", "with"]
 regions = [
@@ -2774,7 +2772,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.blade]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -2853,7 +2851,6 @@ regions = [
 
 [rules.syntax.parsers.c-sharp]
 keep = { resharper = '\bReSharper[ \t]+(?:disable|restore)\b', generated = '<auto-generated' }
-tokens = { Inline = "inline" }
 braces = ["{", "}"]
 keywords = ["base", "get", "set", "var", "__makeref", "__reftype", "__refvalue", "abstract", "add", "and", "annotations", "as", "assembly", "async", "await", "break", "by", "case", "catch", "checked", "checksum", "class", "const", "continue", "default", "delegate", "disable", "do", "else", "enable", "enum", "equals", "event", "explicit", "extern", "false", "finally", "fixed", "for", "foreach", "from", "goto", "group", "hidden", "if", "implicit", "in", "init", "interface", "internal", "into", "is", "join", "let", "lock", "managed", "namespace", "new", "not", "notnull", "null", "on", "operator", "or", "orderby", "out", "override", "params", "partial", "private", "protected", "public", "readonly", "ref", "remove", "required", "restore", "return", "scoped", "sealed", "select", "sizeof", "stackalloc", "static", "struct", "switch", "this", "throw", "true", "try", "typeof", "typevar", "unchecked", "unmanaged", "unsafe", "using", "virtual", "volatile", "warning", "warnings", "when", "where", "while", "with", "yield"]
 regions = [
@@ -2874,7 +2871,6 @@ regions = [
 
 [rules.syntax.parsers.c]
 keep = { nolint = '\bNOLINT', format = '\bclang-format[ \t]+(?:off|on)\b', fallthrough = '(?i)\bfall[ -]?thr(?:ough|u)\b', cppcheck = '\bcppcheck-suppress\b', lint = '^/\*[ \t]*(?:NOTREACHED|ARGSUSED|VARARGS\d*|LINTLIBRARY|PRINTFLIKE\d*)[ \t]*\*/' }
-tokens = { Inline = "inline" }
 word = '[A-Za-z_$]\w*'
 keywords = ["_Alignas", "_Alignof", "_Atomic", "_Generic", "_Nonnull", "_Noreturn", "__alignof", "__alignof__", "__asm", "__asm__", "__attribute", "__attribute__", "__based", "__cdecl", "__clrcall", "__declspec", "__except", "__extension__", "__fastcall", "__finally", "__forceinline", "__inline", "__inline__", "__leave", "__restrict", "__restrict__", "__sptr", "__stdcall", "__thiscall", "__thread", "__try", "__unaligned", "__uptr", "__vectorcall", "__volatile__", "_alignof", "_unaligned", "alignas", "alignof", "asm", "auto", "break", "case", "const", "constexpr", "continue", "default", "defined", "do", "else", "enum", "extern", "for", "goto", "if", "inline", "noreturn", "offsetof", "register", "restrict", "return", "sizeof", "static", "struct", "switch", "thread_local", "typedef", "union", "volatile", "while"]
 regions = [
@@ -2897,8 +2893,8 @@ braces = ["{", "}"]
 regions = [
     { open = '\A((?:[ \t]*(?:#[^\n]*)?\n)*)([^\s#{}(][^\n{#]*?)[ \t]*\n', groups = ["Comment", "Name"], words = "Argument" },
     { open = '(?m)(?:^|[ \t])#[^\n]*', token = "Comment" },
-    { open = '<<([A-Za-z_]\w*)\n', close = "${1}", token = "Quoted", hole = "Name", holes = '(\{[^\s{}]+\})' },
-    { open = '"', close = '"', escape = '\', token = "Quoted", hole = "Name", holes = '(\{[^\s{}"]+\})' },
+    { open = '<<([A-Za-z_]\w*)\n', close = "${1}", token = "Quoted", hole = ["Inline", "Name", "Inline"], holes = '(\{)([^\s{}]+)(\})' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = ["Inline", "Name", "Inline"], holes = '(\{)([^\s{}"]+)(\})' },
     { open = '`', close = '`', token = "Quoted" },
     { open = '(?m)^\(([^)\s]+)\)', groups = ["Directive"] },
     { open = '(?m)^([^\s{}#"`@<(][^\s{}#"`]*)', groups = ["Directive"], scope = "Argument" },
@@ -3016,7 +3012,7 @@ regions = [
     { open = '#\[(=*)\[', close = ']${1}]', token = "BlockComment" },
     { open = '#[^\n]*', token = "Comment" },
     { open = '\[(=*)\[', close = ']${1}]', token = "Quoted" },
-    { open = '"', close = '"', escape = '\', token = "Quoted", hole = "Identifier", holes = '\$((?:ENV|CACHE)?\{[^{}"]*\})' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '(\$(?:ENV|CACHE)?\{)([^{}"]*)(\})' },
     { open = '(?i)\b(if|elseif|else|endif|foreach|endforeach|while|endwhile|function|endfunction|macro|endmacro)[ \t]*\(', groups = ["Keyword"] },
 ]
 
@@ -3034,7 +3030,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.coffeescript]
-tokens = { Inline = "inline" }
 word = '@?[A-Za-z_$][\w$]*'
 braces = ["{", "}"]
 keywords = ["and", "async", "await", "break", "by", "catch", "class", "const", "continue", "debugger", "default", "delete", "do", "else", "export", "extends", "false", "finally", "for", "from", "if", "import", "in", "instanceof", "is", "isnt", "let", "loop", "new", "no", "not", "null", "of", "off", "on", "or", "return", "super", "switch", "then", "this", "throw", "true", "try", "typeof", "undefined", "unless", "until", "when", "while", "yes", "yield"]
@@ -3054,7 +3049,7 @@ regions = [
 
 
 [rules.syntax.parsers.coldfusion]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -3109,7 +3104,6 @@ regions = [
 
 [rules.syntax.parsers.cpp]
 keep = { nolint = '\bNOLINT', format = '\bclang-format[ \t]+(?:off|on)\b', fallthrough = '(?i)\bfall[ -]?thr(?:ough|u)\b', cppcheck = '\bcppcheck-suppress\b', lint = '^/\*[ \t]*(?:NOTREACHED|ARGSUSED|VARARGS\d*|LINTLIBRARY|PRINTFLIKE\d*)[ \t]*\*/' }
-tokens = { Inline = "inline" }
 word = '[A-Za-z_$]\w*'
 keywords = ["_Alignas", "_Alignof", "_Atomic", "_Generic", "_Nonnull", "_Noreturn", "__alignof", "__alignof__", "__asm", "__asm__", "__attribute", "__attribute__", "__based", "__cdecl", "__clrcall", "__declspec", "__except", "__extension__", "__fastcall", "__finally", "__forceinline", "__inline", "__inline__", "__leave", "__restrict__", "__sptr", "__stdcall", "__thiscall", "__thread", "__try", "__unaligned", "__uptr", "__vectorcall", "__volatile__", "_alignof", "_unaligned", "alignas", "alignof", "and", "and_eq", "asm", "bitand", "bitor", "break", "case", "catch", "class", "co_await", "co_return", "co_yield", "compl", "concept", "const", "consteval", "constexpr", "constinit", "continue", "decltype", "default", "defined", "delete", "do", "else", "enum", "explicit", "extern", "final", "for", "friend", "goto", "if", "inline", "mutable", "namespace", "new", "noexcept", "noreturn", "not", "not_eq", "offsetof", "operator", "or", "or_eq", "override", "private", "protected", "public", "register", "requires", "return", "sizeof", "static", "static_assert", "struct", "switch", "template", "thread_local", "throw", "try", "typedef", "typename", "union", "using", "virtual", "volatile", "while", "xor", "xor_eq"]
 regions = [
@@ -3139,7 +3133,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.creole]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 keywords = []
 regions = [
     { open = '(?m)^\{\{\{[ \t]*$', close = "\n}}}", token = "Keyword" },
@@ -3187,7 +3181,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.cue]
-tokens = { Inline = "inline" }
 braces = ["(", ")"]
 keywords = ["_", "bool", "bytes", "false", "float", "for", "if", "import", "in", "int", "let", "null", "number", "package", "string", "top", "true", "uint"]
 regions = [
@@ -3254,7 +3247,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.dart]
-tokens = { Inline = "inline" }
 braces = ["{", "}"]
 keywords = ["abstract", "as", "assert", "async", "await", "break", "case", "catch", "class", "const", "continue", "covariant", "default", "deferred", "do", "else", "enum", "export", "extends", "extension", "external", "factory", "false", "final", "finally", "for", "get", "hide", "if", "implements", "import", "in", "inline", "interface", "is", "late", "library", "mixin", "native", "new", "on", "operator", "part", "required", "rethrow", "return", "sealed", "set", "show", "static", "super", "switch", "throw", "true", "try", "typedef", "var", "void", "when", "while", "with", "yield"]
 regions = [
@@ -3266,9 +3258,9 @@ regions = [
     { open = '/\*', close = '*/', token = "BlockComment", nest = true },
     { open = 'r(\x27{3}|"{3})', close = '${1}', token = "Quoted" },
     { open = 'r\x27[^\x27\n]*\x27|r"[^"\n]*"', token = "Quoted" },
-    { open = '\x27{3}|"{3}', close = '${0}', escape = '\', token = "Quoted", interpolate = '${', holes = '\\.|\$([A-Za-z_]\w*)', hole = "Inline" },
-    { open = '\x27', close = "'", escape = '\', token = "Quoted", line = true, interpolate = '${', holes = '\\.|\$([A-Za-z_]\w*)', hole = "Inline" },
-    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '${', holes = '\\.|\$([A-Za-z_]\w*)', hole = "Inline" },
+    { open = '\x27{3}|"{3}', close = '${0}', escape = '\', token = "Quoted", interpolate = '${', holes = '\\.|(\$[A-Za-z_]\w*)', hole = "Inline" },
+    { open = '\x27', close = "'", escape = '\', token = "Quoted", line = true, interpolate = '${', holes = '\\.|(\$[A-Za-z_]\w*)', hole = "Inline" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '${', holes = '\\.|(\$[A-Za-z_]\w*)', hole = "Inline" },
     { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9A-Za-z_])*' },
 ]
 
@@ -3332,7 +3324,7 @@ regions = [
     { open = '(?im)^[ \t]*(?:RUN|CMD|ENTRYPOINT)[ \t]+(?:--\S+[ \t]+)*([^\s\[<\\](?:[^\n\\]|\\[^\n]|\\\r?\n(?:[ \t]*(?:\x23[^\n]*)?\n)*)*)', embed = "bash", hole = "Comment", holes = '(?m)^[ \t]*(\x23[^\n]*)' },
     { open = '(?im)^[ \t]*(FROM)[ \t]+(?:--\S+[ \t]+)*([^\s:@]+)((?::[\w.-]+)?(?:@\S+)?)', groups = ["Keyword", "Identifier", "Keyword"] },
     { open = '(?im)^[ \t]*ENV[ \t]+([^\s=]+[ \t]+(?:[^\n\\]|\\[^\n]|\\\r?\n)*)', groups = ["Identifier"], hole = "Comment", holes = '(?m)^[ \t]*(\x23[^\n]*)' },
-    { open = '"', close = '"', escape = '\', token = "Quoted", hole = "Identifier", holes = '\$\{?(?:([A-Z][A-Z_0-9]*)\b|\w+)\}?' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '(\$\{?)(?:([A-Z][A-Z_0-9]*)\b|\w+)(\}?)' },
     { open = "'", close = "'", token = "Quoted" },
     { open = '--[\w-]+=\S*' },
     { open = '\$\{?\w*[a-z]\w*\}?' },
@@ -3378,7 +3370,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.ejs]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -3415,7 +3407,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.elixir]
-tokens = { Inline = "inline" }
 word = '[\p{L}_][\p{L}\p{N}_]*[?!]?'
 braces = ["{", "}"]
 keywords = ["after", "and", "catch", "do", "else", "end", "fn", "in", "not", "or", "rescue", "when"]
@@ -3427,14 +3418,14 @@ regions = [
     { open = "'", close = "'", escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
     { open = '~[A-Za-z]+"""', close = '"""', escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
     { open = "~[A-Za-z]+'''", close = "'''", escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
-    { open = '~[A-Za-z]+\((?:\\[\s\S]|[^)\\])*\)[A-Za-z]*', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = '~[A-Za-z]+\[(?:\\[\s\S]|[^\]\\])*\][A-Za-z]*', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = '~[A-Za-z]+\{(?:\\[\s\S]|[^}\\])*\}[A-Za-z]*', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = '~[A-Za-z]+<(?:\\[\s\S]|[^>\\])*>[A-Za-z]*', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = '~[A-Za-z]+/(?:\\[\s\S]|[^/\\])*/[A-Za-z]*', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = '~[A-Za-z]+\|(?:\\[\s\S]|[^|\\])*\|[A-Za-z]*', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = '~[A-Za-z]+"(?:\\[\s\S]|[^"\\])*"[A-Za-z]*', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = '~[A-Za-z]+\x27(?:\\[\s\S]|[^\x27\\])*\x27[A-Za-z]*', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
+    { open = '~[A-Za-z]+\((?:\\[\s\S]|[^)\\])*\)[A-Za-z]*', token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '~[A-Za-z]+\[(?:\\[\s\S]|[^\]\\])*\][A-Za-z]*', token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '~[A-Za-z]+\{(?:\\[\s\S]|[^}\\])*\}[A-Za-z]*', token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '~[A-Za-z]+<(?:\\[\s\S]|[^>\\])*>[A-Za-z]*', token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '~[A-Za-z]+/(?:\\[\s\S]|[^/\\])*/[A-Za-z]*', token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '~[A-Za-z]+\|(?:\\[\s\S]|[^|\\])*\|[A-Za-z]*', token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '~[A-Za-z]+"(?:\\[\s\S]|[^"\\])*"[A-Za-z]*', token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '~[A-Za-z]+\x27(?:\\[\s\S]|[^\x27\\])*\x27[A-Za-z]*', token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
     { open = '::' },
     { open = '(:[\p{L}_][\p{L}\p{N}_]*[?!]?)(?:[^.\p{L}\p{N}_?!]|$)', groups = ["Quoted"] },
     { open = '\b([\p{L}_][\p{L}\p{N}_]*[?!]?:)\s', groups = ["Quoted"] },
@@ -3474,7 +3465,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.email]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 keywords = []
 regions = [
     { open = '(?:\A|(?m:^)From [^\n]*\n)(?:[\w-]+:[^\n]*\n(?:[ \t][^\n]*\n)*)+', token = "Keyword", hole = "Text", holes = '(?mi)^Subject:[ \t]*([^\n]*)' },
@@ -3547,14 +3538,13 @@ keywords = []
 regions = [
     { open = '(?:\A|[\s;&|()])(\x23.*)', groups = ["Comment"] },
     { open = '\\[\s\S]', token = "Identifier" },
-    { open = '"', close = '"', escape = '\', token = "Quoted", hole = "Identifier", holes = '(\$[A-Za-z_]\w*)' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = ["Inline", "Identifier"], holes = '(\$)([A-Za-z_]\w*)' },
     { open = "'", close = "'", escape = '\', token = "Quoted" },
     { open = '(?:(?m:^)|[;|&(])[ \t]*(for)[ \t]+([^\s;]+)[ \t]+(in)\b', groups = ["Keyword", "Identifier", "Keyword"] },
     { open = '(?:(?m:^)|[;|&(])[ \t]*((?:and|begin|break|case|continue|else|end|for|function|if|not|or|return|switch|while|!)(?:[ \t]+(?:and|begin|if|not|or|while|!)\b)*)(?:\b|[ \t])', groups = ["Keyword"] },
 ]
 
 [rules.syntax.parsers.fluent]
-tokens = { Inline = "inline" }
 braces = ["{", "}"]
 word = '[A-Za-z][\w-]*'
 keywords = []
@@ -3621,7 +3611,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.fsharp]
-tokens = { Inline = "inline" }
 word = '[A-Za-z_][\w\x27]*'
 braces = ["{", "}"]
 keywords = ["abstract", "and", "as", "assert", "base", "begin", "class", "default", "delegate", "do", "done", "downcast", "downto", "elif", "else", "end", "exception", "extern", "false", "finally", "fixed", "for", "fun", "function", "global", "if", "in", "inherit", "inline", "interface", "internal", "lazy", "let", "match", "member", "module", "mutable", "namespace", "new", "not", "null", "of", "open", "or", "override", "private", "public", "rec", "return", "select", "sig", "static", "struct", "then", "to", "true", "try", "type", "upcast", "use", "val", "void", "when", "while", "with", "yield"]
@@ -3702,7 +3691,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.gettext]
-tokens = { Inline = "inline" }
 keywords = ["msgctxt", "msgid", "msgid_plural", "msgstr"]
 regions = [
     { open = '(?m)^#[:,|~].*', token = "Keyword" },
@@ -3779,7 +3767,6 @@ regions = [
 
 [rules.syntax.parsers.go]
 keep = { directive = '^//(?:go:|export\b|line\b|extern\b)', build = '^//[ \t]*\+build\b', nolint = '^//[ \t]*nolint\b', lint = '^//lint:' }
-tokens = { Inline = "inline" }
 keywords = ["break", "case", "chan", "const", "continue", "default", "defer", "else", "fallthrough", "false", "for", "func", "go", "goto", "if", "import", "interface", "iota", "map", "nil", "package", "range", "return", "select", "struct", "switch", "true", "type", "var"]
 regions = [
     { open = '//.*', token = "Comment" },
@@ -3798,7 +3785,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.gotemplate]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 identifier = "Text"
 keywords = []
 regions = [
@@ -3825,7 +3812,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.groovy]
-tokens = { Inline = "inline" }
 braces = ["{", "}"]
 keywords = ["as", "assert", "break", "case", "catch", "class", "continue", "def", "default", "do", "else", "extends", "false", "finally", "for", "if", "import", "in", "instanceof", "interface", "new", "package", "pipeline", "return", "switch", "true", "try", "while"]
 regions = [
@@ -3841,7 +3827,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.haml]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 identifier = "Text"
 keywords = []
 regions = [
@@ -3860,7 +3846,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.handlebars]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = ["as", "each", "else", "false", "if", "in", "let", "log", "lookup", "null", "this", "true", "undefined", "unless", "with", "yield"]
@@ -3917,7 +3903,6 @@ regions = [
 
 [rules.syntax.parsers.hcl]
 keep = { ignore = '\b(?:tflint-ignore|tfsec:ignore|trivy:ignore|checkov:skip)' }
-tokens = { Inline = "inline" }
 word = '[A-Za-z_][\w-]*'
 braces = ["{", "}"]
 keywords = ["else", "endfor", "endif", "false", "for", "if", "in", "null", "true"]
@@ -3969,7 +3954,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.html]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -4017,7 +4002,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.idris]
-tokens = { Inline = "inline" }
 word = "[A-Za-z_][\\w']*"
 member = ""
 braces = ["{", "}"]
@@ -4037,7 +4021,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.inform7]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 identifier = "Text"
 keywords = []
 regions = [
@@ -4053,7 +4037,7 @@ regions = [
 require = '[=\[\];#]'
 
 [rules.syntax.parsers.ink]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 keywords = []
 regions = [
     { open = '/\*', close = "*/", token = "BlockComment" },
@@ -4066,7 +4050,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.inno]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 identifier = "Text"
 keywords = []
 regions = [
@@ -4127,7 +4111,6 @@ regions = [
 
 [rules.syntax.parsers.javascript]
 keep = { reference = '^///[ \t]*<(?:reference|amd-)', eslint = '\beslint-', ts = '@ts-', prettier = '\bprettier-ignore\b', pure = '[\x23@]__(?:PURE|NO_SIDE_EFFECTS)__', source_map = '^//[\x23@][ \t]*source(?:Mapping)?URL=', jsx = '@jsx', flow = '@flow\b', bundler = '\b(?:webpack[A-Z]\w*|vite-ignore)\b', coverage = '\b(?:istanbul|c8|v8)[ \t]+ignore\b', license = '^/\*!|@license\b|@preserve\b', biome = '\bbiome-ignore\b', deno = '\bdeno-(?:lint|fmt)-ignore', oxlint = '\boxlint-' }
-tokens = { Inline = "inline" }
 braces = ["{", "}"]
 word = '[A-Za-z_$][\w$]*'
 keywords = ["as", "async", "await", "break", "case", "catch", "class", "const", "continue", "debugger", "default", "delete", "do", "else", "export", "extends", "false", "finally", "for", "from", "function", "get", "if", "import", "in", "instanceof", "let", "new", "null", "of", "return", "set", "static", "switch", "throw", "true", "try", "typeof", "undefined", "using", "var", "void", "while", "with", "yield"]
@@ -4154,7 +4137,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.jinja2]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 identifier = "Text"
 braces = ["(", ")"]
 keywords = []
@@ -4180,7 +4163,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.jq]
-tokens = { Inline = "inline" }
 word = '[$@]?[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*'
 braces = ["(", ")"]
 keywords = ["and", "as", "break", "catch", "def", "elif", "else", "end", "false", "foreach", "if", "import", "include", "label", "module", "null", "or", "reduce", "then", "true", "try"]
@@ -4191,7 +4173,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.jsdoc]
-tokens = { Inline = "inline", Name = "name", Text = "text" }
+tokens = { Name = "name", Text = "text" }
 word = '[A-Za-z_$][\w$]*'
 keywords = []
 require = '(?:^|[\s*{])@[A-Za-z_]'
@@ -4245,7 +4227,6 @@ regions = [
 [rules.syntax.parsers.julia]
 word = '[\p{L}_][\p{L}\p{N}_!]*'
 member = ""
-tokens = { Inline = "inline" }
 braces = ["(", ")"]
 keywords = ["abstract", "baremodule", "begin", "break", "catch", "const", "continue", "do", "else", "elseif", "end", "export", "false", "finally", "for", "function", "global", "if", "import", "in", "isa", "let", "local", "macro", "module", "mutable", "quote", "return", "struct", "true", "try", "using", "where", "while"]
 regions = [
@@ -4260,9 +4241,9 @@ regions = [
     { open = '([\p{L}_][\p{L}\p{N}_!]*)"""', close = '"""', groups = ["Identifier"], token = "Quoted" },
     { open = '([\p{L}_][\p{L}\p{N}_!]*)"', close = '"', escape = '\', groups = ["Identifier"], token = "Quoted" },
     { open = '([\p{L}_][\p{L}\p{N}_!]*)`', close = '`', escape = '\', groups = ["Identifier"], token = "Quoted" },
-    { open = '"""', close = '"""', escape = '\', token = "Quoted", hole = "Inline", interpolate = "$(", holes = '\\[\s\S]|\$([\p{L}_][\p{L}\p{N}_!]*)' },
-    { open = '"', close = '"', escape = '\', token = "Quoted", hole = "Inline", interpolate = "$(", holes = '\\[\s\S]|\$([\p{L}_][\p{L}\p{N}_!]*)' },
-    { open = '`', close = '`', escape = '\', token = "Quoted", hole = "Inline", interpolate = "$(", holes = '\\[\s\S]|\$([\p{L}_][\p{L}\p{N}_!]*)' },
+    { open = '"""', close = '"""', escape = '\', token = "Quoted", hole = "Inline", interpolate = "$(", holes = '\\[\s\S]|(\$[\p{L}_][\p{L}\p{N}_!]*)' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = "Inline", interpolate = "$(", holes = '\\[\s\S]|(\$[\p{L}_][\p{L}\p{N}_!]*)' },
+    { open = '`', close = '`', escape = '\', token = "Quoted", hole = "Inline", interpolate = "$(", holes = '\\[\s\S]|(\$[\p{L}_][\p{L}\p{N}_!]*)' },
     { open = "'(?:\\\\[^'\\n]{1,10}|[^'\\\\\\n])'" },
     { open = '\b0[xob][0-9A-Fa-f_]+|\b[0-9][0-9_]*(?:\.[0-9]+)?(?:[eEf][+-]?[0-9]+)?' },
 ]
@@ -4324,7 +4305,6 @@ regions = [
 
 [rules.syntax.parsers.kotlin]
 keep = { inspection = '\bnoinspection\b', formatter = '@formatter:(?:off|on)', checkstyle = '\bCHECKSTYLE', pmd = '\bNOPMD\b', sonar = '\bNOSONAR\b' }
-tokens = { Inline = "inline" }
 braces = ["{", "}"]
 keywords = ["abstract", "actual", "annotation", "as", "break", "by", "catch", "class", "companion", "const", "continue", "crossinline", "data", "do", "dynamic", "else", "enum", "expect", "external", "false", "file", "final", "finally", "for", "fun", "if", "import", "in", "infix", "inline", "inner", "interface", "internal", "is", "lateinit", "noinline", "null", "object", "open", "operator", "out", "override", "package", "private", "protected", "public", "reified", "return", "sealed", "suspend", "tailrec", "throw", "true", "try", "typealias", "val", "value", "var", "vararg", "when", "where", "while"]
 regions = [
@@ -4354,7 +4334,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.lean]
-tokens = { Inline = "inline" }
 word = "[\\p{L}_][\\p{L}\\p{N}_'!?]*"
 member = ""
 braces = ["{", "}"]
@@ -4515,7 +4494,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.mako]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -4542,7 +4521,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.markdown]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 keywords = []
 regions = [
     { open = '\A(---)[ \t]*\r?\n', close = "\n${1}", token = "Keyword" },
@@ -4671,7 +4650,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.muse]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 keywords = []
 regions = [
     { open = '(?m)^;(?:[ \t][^\n]*)?$', token = "Comment" },
@@ -4711,8 +4690,8 @@ regions = [
 tokens = { Directive = "name", Identifier = "string", Number = "none", Variable = "name" }
 word = '[\p{XID_Start}_][\p{XID_Continue}-]*'
 regions = [
-    { open = '"', close = '"', escape = '\', token = "Quoted", hole = "Variable", holes = '(\$\{?\w+\}?)' },
-    { open = "'", close = "'", escape = '\', token = "Quoted", hole = "Variable", holes = '(\$\{?\w+\}?)' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = ["Inline", "Variable", "Inline"], holes = '(\$\{?)(\w+)(\}?)' },
+    { open = "'", close = "'", escape = '\', token = "Quoted", hole = ["Inline", "Variable", "Inline"], holes = '(\$\{?)(\w+)(\}?)' },
     { open = '(?:(?:\A|[;{}])((?:\s*#[^\n]*)*)|(?m:^)((?:[ \t]*#[^\n]*\s*)+))\s*[~*]*(\w+)', groups = ["Comment", "Comment", "Directive"] },
     { open = '#[^\n]*', token = "Comment" },
     { open = '\$\{?\w+\}?', token = "Variable" },
@@ -4750,7 +4729,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.nix]
-tokens = { Inline = "inline" }
 word = "[A-Za-z_][\\w'-]*"
 member = ""
 braces = ["{", "}"]
@@ -4771,7 +4749,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.nsis]
-tokens = { Inline = "inline" }
 keywords = []
 regions = [
     { open = '/\*', close = "*/", token = "BlockComment" },
@@ -4785,7 +4762,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.nushell]
-tokens = { Inline = "inline" }
 braces = ["(", ")"]
 keywords = ["alias", "and", "break", "catch", "const", "continue", "def", "do", "each", "else", "export", "extern", "false", "for", "if", "in", "let", "loop", "match", "mod", "module", "mut", "not", "null", "or", "return", "source", "true", "try", "use", "where", "while"]
 regions = [
@@ -4854,7 +4830,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.org]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 keywords = []
 regions = [
     { open = '(?m)^[ \t]*#\+begin_src[ \t]+([\w+#.-]+)[^\n]*\n', close = "#+end_src", token = "Keyword", embed = "${1}" },
@@ -4986,7 +4962,7 @@ regions = [
     { open = '<<<[ \t]*\x27([A-Za-z_]\w*)\x27', close = "${1}", token = "Quoted" },
     { open = '<<<[ \t]*"?([A-Za-z_]\w*)"?', close = "${1}", escape = '\', token = "Quoted" },
     { open = "'", close = "'", escape = '\', token = "Quoted" },
-    { open = '"', close = '"', escape = '\', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\$([A-Za-z_]\w*)' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = ["Inline", "Identifier"], holes = '\\[\s\S]|(\$)([A-Za-z_]\w*)' },
     { open = '`', close = '`', escape = '\', token = "Quoted" },
     { open = '\b(?:0[xXbBoO][0-9A-Fa-f_]+|[0-9][0-9_]*(?:\.[0-9_]*)?(?:[eE][+-]?[0-9]+)?)' },
     { open = '(?:->|::)[ \t]*([A-Za-z_]\w*)', groups = ["Identifier"] },
@@ -5006,7 +4982,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.pike]
-tokens = { Inline = "inline" }
 keywords = ["array", "auto", "bool", "break", "case", "catch", "class", "constant", "continue", "default", "do", "else", "enum", "final", "float", "for", "foreach", "function", "gauge", "if", "import", "inherit", "inline", "int", "lambda", "local", "mapping", "mixed", "multiset", "object", "optional", "private", "program", "protected", "public", "return", "sscanf", "static", "string", "switch", "typedef", "variant", "void", "while", "zero"]
 regions = [
     { open = '//.*', token = "Comment" },
@@ -5080,9 +5055,9 @@ regions = [
     { open = '(?m:^)[ \t]*("[^"\n]*"|\x27[^\x27\n]*\x27)[ \t]*\{', groups = ["Identifier"] },
     { open = '<\x23', close = "#>", token = "BlockComment" },
     { open = '\x23.*', token = "Comment" },
-    { open = '@"[ \t]*\n', close = "\n\"@", token = "Quoted", hole = "Identifier", holes = '`[\s\S]|(\$\{[^}]*\}|\$(?:\w+:)?\w+)' },
+    { open = '@"[ \t]*\n', close = "\n\"@", token = "Quoted", hole = ["Inline", "Identifier", "Inline", "Inline", "Identifier"], holes = '`[\s\S]|(\$\{)([^}]*)(\})|(\$(?:\w+:)?)(\w+)' },
     { open = "@'[ \t]*\n", close = "\n'@", token = "Quoted" },
-    { open = '"', close = '"', escape = '`', token = "Quoted", hole = "Identifier", holes = '`[\s\S]|(\$\{[^}]*\}|\$(?:\w+:)?\w+)' },
+    { open = '"', close = '"', escape = '`', token = "Quoted", hole = ["Inline", "Identifier", "Inline", "Inline", "Identifier"], holes = '`[\s\S]|(\$\{)([^}]*)(\})|(\$(?:\w+:)?)(\w+)' },
     { open = "'", close = "'", token = "Quoted" },
     { open = '(\$\{[^}]*\}|\$[\w:]+)((?:\.\w+)*)(?:\[(?:("[^"\n]*"|\x27[^\x27\n]*\x27)|([^\]\n]*))\])*[ \t]*[-+*/%]?=[ \t]*((?i:if|switch|foreach|for|while|try|do)\b)()', close = "\n", groups = ["Identifier", "Identifier", "Quoted", "Identifier", "Keyword", "Keyword"], words = "Keyword" },
     { open = '(\$\{[^}]*\}|\$[\w:]+)((?:\.\w+)*)(?:\[(?:("[^"\n]*"|\x27[^\x27\n]*\x27)|([^\]\n]*))\])*[ \t]*[-+*/%]?=[ \t]*(?:\(?[ \t]*((?:[A-Za-z_][\w.]*\\)?[A-Za-z_][\w-]*))?()', close = "\n", groups = ["Identifier", "Identifier", "Quoted", "Identifier", "Identifier", "Keyword"], words = "Keyword" },
@@ -5145,7 +5120,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.pug]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 braces = ["(", ")"]
 keywords = []
 regions = [
@@ -5161,7 +5136,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.puppet]
-tokens = { Inline = "inline" }
 braces = ["{", "}"]
 keywords = ["and", "application", "attr", "case", "class", "consumes", "default", "define", "else", "elsif", "false", "function", "if", "import", "in", "inherits", "node", "or", "private", "produces", "site", "true", "type", "undef", "unless"]
 regions = [
@@ -5184,7 +5158,6 @@ regions = [
 
 [rules.syntax.parsers.python]
 keep = { coding = '^\x23.*\bcoding[:=]', noqa = '\bnoqa\b', type = '\btype:', pylint = '\bpylint:', pyright = '\bpyright:', mypy = '\bmypy:', format = '\bfmt:[ \t]*(?:off|on|skip)\b', isort = '\bisort:', pragma = '\bpragma:', ruff = '\bruff:', nosec = '\bnosec\b' }
-tokens = { Inline = "inline" }
 braces = ["{", "}"]
 keywords = ["False", "None", "True", "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del", "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while", "with", "yield"]
 regions = [
@@ -5256,7 +5229,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.rdoc]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 keywords = []
 regions = [
     { open = '(?m)^--[ \t]*\n', close = "\n++", token = "BlockComment" },
@@ -5294,7 +5267,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.rego]
-tokens = { Inline = "inline" }
 braces = ["{", "}"]
 word = '[A-Za-z_]\w*'
 keywords = ["as", "contains", "default", "else", "every", "false", "if", "in", "not", "null", "some", "true", "with"]
@@ -5337,7 +5309,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.rescript]
-tokens = { Inline = "inline" }
 word = "[A-Za-z_][\\w']*"
 member = ""
 braces = ["{", "}"]
@@ -5401,7 +5372,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.roff]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 keywords = []
 regions = [
     { open = '(?m)^[.\x27][ \t]*\\".*', token = "Comment" },
@@ -5438,7 +5409,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.rst]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 keywords = []
 regions = [
     { open = '(?m)^\.\.[ \t]+(?:code-block|code|sourcecode)::[ \t]*([\w+#.-]+)[^\n]*\n', indent = true, token = "Keyword", embed = "${1}" },
@@ -5454,7 +5425,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.rtf]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 keywords = []
 regions = [
     { open = '\{\\(?:\*\\)?(?:fonttbl|colortbl|stylesheet|listtable|listoverridetable|rsidtbl|generator|xmlnstbl|themedata|colorschememapping|latentstyles|datastore|pict|info|expandedcolortbl|\*)\b(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}', token = "Keyword" },
@@ -5465,7 +5436,6 @@ regions = [
 
 [rules.syntax.parsers.ruby]
 keep = { magic = '^\x23[ \t]*(?:frozen_string_literal|encoding|coding|warn_indent|shareable_constant_value|typed):', rubocop = '\brubocop:' }
-tokens = { Inline = "inline" }
 word = '(?:@@?|\$)?[A-Za-z_]\w*[?!]?'
 braces = ["{", "}"]
 keywords = ["BEGIN", "END", "alias", "and", "begin", "break", "case", "class", "def", "do", "else", "elsif", "end", "ensure", "false", "for", "if", "in", "module", "next", "nil", "not", "or", "redo", "rescue", "retry", "return", "then", "true", "undef", "unless", "until", "when", "while", "yield"]
@@ -5481,25 +5451,25 @@ regions = [
     { open = '`', close = '`', escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
     { open = '\b(def)[ \t]+(?:self\.)?([\w?!=]+)[ \t]*\(', groups = ["Keyword", "Identifier"], close = ")", words = "Identifier" },
     { open = '\b([A-Za-z_]\w*):(?:[^:]|$)', groups = ["Identifier"], scope = "Identifier" },
-    { open = '%[wWiIs]\(((?:(?:\\[\s\S]|[^\(\)\\])|\((?:(?:\\[\s\S]|[^\(\)\\])|\((?:\\[\s\S]|[^\(\)\\])*\))*\))*)\)[a-z]*', groups = ["Quoted"], token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = '%([qQrx]?\((?:(?:\\[\s\S]|[^\(\)\\])|\((?:(?:\\[\s\S]|[^\(\)\\])|\((?:\\[\s\S]|[^\(\)\\])*\))*\))*)\)[a-z]*', groups = ["Quoted"], token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = '%[wWiIs]\[((?:(?:\\[\s\S]|[^\[\]\\])|\[(?:(?:\\[\s\S]|[^\[\]\\])|\[(?:\\[\s\S]|[^\[\]\\])*\])*\])*)\][a-z]*', groups = ["Quoted"], token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = '%([qQrx]?\[(?:(?:\\[\s\S]|[^\[\]\\])|\[(?:(?:\\[\s\S]|[^\[\]\\])|\[(?:\\[\s\S]|[^\[\]\\])*\])*\])*)\][a-z]*', groups = ["Quoted"], token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = '%[wWiIs]\{((?:(?:\\[\s\S]|[^\{\}\\])|\{(?:(?:\\[\s\S]|[^\{\}\\])|\{(?:\\[\s\S]|[^\{\}\\])*\})*\})*)\}[a-z]*', groups = ["Quoted"], token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = '%([qQrx]?\{(?:(?:\\[\s\S]|[^\{\}\\])|\{(?:(?:\\[\s\S]|[^\{\}\\])|\{(?:\\[\s\S]|[^\{\}\\])*\})*\})*)\}[a-z]*', groups = ["Quoted"], token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = '%[wWiIs]<((?:(?:\\[\s\S]|[^<>\\])|<(?:(?:\\[\s\S]|[^<>\\])|<(?:\\[\s\S]|[^<>\\])*>)*>)*)>[a-z]*', groups = ["Quoted"], token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = '%([qQrx]?<(?:(?:\\[\s\S]|[^<>\\])|<(?:(?:\\[\s\S]|[^<>\\])|<(?:\\[\s\S]|[^<>\\])*>)*>)*)>[a-z]*', groups = ["Quoted"], token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = '%[wWiIs]\|((?:\\[\s\S]|[^\|\\])*)\|[a-z]*', groups = ["Quoted"], token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = '%([qQrx]?\|(?:\\[\s\S]|[^\|\\])*)\|[a-z]*', groups = ["Quoted"], token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = '%[wWiIs]!((?:\\[\s\S]|[^!\\])*)![a-z]*', groups = ["Quoted"], token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = '%([qQrx]?!(?:\\[\s\S]|[^!\\])*)![a-z]*', groups = ["Quoted"], token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = '%[wWiIs]/((?:\\[\s\S]|[^/\\])*)/[a-z]*', groups = ["Quoted"], token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
-    { open = '%([qQrx]?/(?:\\[\s\S]|[^/\\])*)/[a-z]*', groups = ["Quoted"], token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
+    { open = '%[wWiIs]\(((?:(?:\\[\s\S]|[^\(\)\\])|\((?:(?:\\[\s\S]|[^\(\)\\])|\((?:\\[\s\S]|[^\(\)\\])*\))*\))*)\)[a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '%([qQrx]?\((?:(?:\\[\s\S]|[^\(\)\\])|\((?:(?:\\[\s\S]|[^\(\)\\])|\((?:\\[\s\S]|[^\(\)\\])*\))*\))*)\)[a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '%[wWiIs]\[((?:(?:\\[\s\S]|[^\[\]\\])|\[(?:(?:\\[\s\S]|[^\[\]\\])|\[(?:\\[\s\S]|[^\[\]\\])*\])*\])*)\][a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '%([qQrx]?\[(?:(?:\\[\s\S]|[^\[\]\\])|\[(?:(?:\\[\s\S]|[^\[\]\\])|\[(?:\\[\s\S]|[^\[\]\\])*\])*\])*)\][a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '%[wWiIs]\{((?:(?:\\[\s\S]|[^\{\}\\])|\{(?:(?:\\[\s\S]|[^\{\}\\])|\{(?:\\[\s\S]|[^\{\}\\])*\})*\})*)\}[a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '%([qQrx]?\{(?:(?:\\[\s\S]|[^\{\}\\])|\{(?:(?:\\[\s\S]|[^\{\}\\])|\{(?:\\[\s\S]|[^\{\}\\])*\})*\})*)\}[a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '%[wWiIs]<((?:(?:\\[\s\S]|[^<>\\])|<(?:(?:\\[\s\S]|[^<>\\])|<(?:\\[\s\S]|[^<>\\])*>)*>)*)>[a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '%([qQrx]?<(?:(?:\\[\s\S]|[^<>\\])|<(?:(?:\\[\s\S]|[^<>\\])|<(?:\\[\s\S]|[^<>\\])*>)*>)*)>[a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '%[wWiIs]\|((?:\\[\s\S]|[^\|\\])*)\|[a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '%([qQrx]?\|(?:\\[\s\S]|[^\|\\])*)\|[a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '%[wWiIs]!((?:\\[\s\S]|[^!\\])*)![a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '%([qQrx]?!(?:\\[\s\S]|[^!\\])*)![a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '%[wWiIs]/((?:\\[\s\S]|[^/\\])*)/[a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '%([qQrx]?/(?:\\[\s\S]|[^/\\])*)/[a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
     { open = ':"', close = '"', escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
     { open = '::' },
     { open = ':[A-Za-z_]\w*[?!=]?', token = "Quoted" },
     { open = '\b([A-Za-z_]\w*[?!]?)(:)(?:[^:]|$)', groups = ["Quoted", "Quoted"] },
-    { open = '(?:(?m:^)|=>|[(\[{,;=!~&|?:]|\b(?:if|elsif|unless|when|and|or|not|return|while|until)\b)[ \t]*(/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n])*/[a-z]*)', groups = ["Quoted"], token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\x23\{([^{}]*)\}' },
+    { open = '(?:(?m:^)|=>|[(\[{,;=!~&|?:]|\b(?:if|elsif|unless|when|and|or|not|return|while|until)\b)[ \t]*(/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n])*/[a-z]*)', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
     { open = '\b0[xob][0-9A-Fa-f_]+|\b[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9]+)?[ri]?' },
 ]
 
@@ -5532,7 +5502,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.scala]
-tokens = { Inline = "inline" }
 member = ""
 braces = ["{", "}"]
 keywords = ["as", "case", "catch", "class", "def", "derives", "do", "else", "end", "enum", "export", "extends", "extension", "false", "finally", "for", "given", "if", "implicit", "import", "infix", "inline", "macro", "match", "new", "null", "object", "override", "package", "return", "then", "throw", "trait", "true", "try", "type", "using", "val", "var", "while", "with", "yield"]
@@ -5665,7 +5634,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.smarty]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = ["as", "assign", "block", "else", "elseif", "extends", "foreach", "foreachelse", "function", "if", "include", "literal", "nocache", "section", "strip"]
@@ -5734,7 +5703,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.sourcepawn]
-tokens = { Inline = "inline" }
 keywords = ["Action", "Float", "Handle", "INVALID_HANDLE", "Plugin_Continue", "Plugin_Handled", "Plugin_Stop", "any", "bool", "break", "case", "char", "const", "continue", "decl", "default", "delete", "do", "else", "enum", "false", "float", "for", "forward", "function", "get", "if", "int", "methodmap", "native", "new", "null", "property", "public", "return", "set", "sizeof", "static", "stock", "struct", "switch", "this", "true", "typedef", "typeset", "view_as", "void", "while"]
 regions = [
     { open = '//.*', token = "Comment" },
@@ -5925,7 +5893,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.svelte]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -5952,7 +5920,6 @@ regions = [
 
 [rules.syntax.parsers.swift]
 keep = { swiftlint = '\bswiftlint:' }
-tokens = { Inline = "inline" }
 braces = ["(", ")"]
 keywords = ["actor", "any", "as", "associatedtype", "async", "await", "borrowing", "break", "case", "catch", "class", "consuming", "continue", "convenience", "default", "deinit", "didSet", "distributed", "do", "dynamic", "each", "else", "enum", "extension", "fallthrough", "false", "fileprivate", "final", "for", "func", "get", "guard", "if", "import", "in", "indirect", "infix", "inout", "internal", "is", "let", "macro", "mutating", "nil", "nonisolated", "nonmutating", "open", "operator", "optional", "override", "package", "postfix", "precedencegroup", "prefix", "private", "protocol", "public", "repeat", "required", "rethrows", "return", "set", "some", "static", "struct", "subscript", "switch", "throw", "throws", "true", "try", "typealias", "unowned", "var", "weak", "where", "while", "willSet", "yield"]
 regions = [
@@ -5981,7 +5948,7 @@ keywords = ["after", "append", "apply", "array", "break", "catch", "cd", "close"
 regions = [
     { open = '\A\x23!.*' },
     { open = '(?:(?m:^)|;)[ \t]*(\x23(?:\\\n|[^\n])*)', groups = ["Comment"] },
-    { open = '"', close = '"', escape = '\', token = "Quoted", hole = "Identifier", holes = '\\[\s\S]|\$\{([^}]*)\}|\$([A-Za-z_][\w:]*)|\[([^\[\]]*)\]' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = ["Inline", "Identifier", "Inline", "Inline", "Identifier", "Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\$\{)([^}]*)(\})|(\$)([A-Za-z_][\w:]*)|(\[)([^\[\]]*)(\])' },
     { open = '\b0[xob][0-9A-Fa-f]+|\b[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?' },
 ]
 
@@ -6008,7 +5975,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.tex]
-tokens = { Inline = "inline", JoinComment = "comment", Text = "text" }
+tokens = { JoinComment = "comment", Text = "text" }
 keywords = []
 regions = [
     { open = '(?m)^\\begin\{((?:equation|align|alignat|gather|multline|eqnarray|displaymath|math|verbatim|Verbatim|lstlisting|minted|tikzpicture|algorithmic)\*?)\}', close = '\end{${1}}', token = "Keyword" },
@@ -6027,7 +5994,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.texinfo]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 keywords = []
 regions = [
     { open = '\A\\input[ \t][^\n]*' },
@@ -6040,7 +6007,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.textile]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 keywords = []
 regions = [
     { open = '(?m)^###\.\.[ \t]', close = "\n\n", token = "BlockComment" },
@@ -6121,7 +6088,7 @@ regions = [
 
 [rules.syntax.parsers.tsx]
 keep = { reference = '^///[ \t]*<(?:reference|amd-)', eslint = '\beslint-', ts = '@ts-', prettier = '\bprettier-ignore\b', pure = '[\x23@]__(?:PURE|NO_SIDE_EFFECTS)__', source_map = '^//[\x23@][ \t]*source(?:Mapping)?URL=', jsx = '@jsx', flow = '@flow\b', bundler = '\b(?:webpack[A-Z]\w*|vite-ignore)\b', coverage = '\b(?:istanbul|c8|v8)[ \t]+ignore\b', license = '^/\*!|@license\b|@preserve\b', biome = '\bbiome-ignore\b', deno = '\bdeno-(?:lint|fmt)-ignore', oxlint = '\boxlint-' }
-tokens = { Attribute = "name", Inline = "inline" }
+tokens = { Attribute = "name" }
 braces = ["{", "}"]
 word = '[A-Za-z_$][\w$]*'
 keywords = ["abstract", "accessor", "as", "asserts", "async", "await", "break", "case", "catch", "class", "const", "continue", "debugger", "declare", "default", "delete", "do", "else", "enum", "export", "extends", "false", "finally", "for", "from", "function", "get", "global", "if", "implements", "import", "in", "infer", "instanceof", "interface", "is", "keyof", "let", "module", "namespace", "new", "null", "of", "override", "private", "protected", "public", "readonly", "require", "return", "satisfies", "set", "static", "switch", "throw", "true", "try", "type", "typeof", "undefined", "unique", "using", "var", "void", "while", "with", "yield"]
@@ -6171,7 +6138,6 @@ regions = [
 
 [rules.syntax.parsers.typescript]
 keep = { reference = '^///[ \t]*<(?:reference|amd-)', eslint = '\beslint-', ts = '@ts-', prettier = '\bprettier-ignore\b', pure = '[\x23@]__(?:PURE|NO_SIDE_EFFECTS)__', source_map = '^//[\x23@][ \t]*source(?:Mapping)?URL=', jsx = '@jsx', flow = '@flow\b', bundler = '\b(?:webpack[A-Z]\w*|vite-ignore)\b', coverage = '\b(?:istanbul|c8|v8)[ \t]+ignore\b', license = '^/\*!|@license\b|@preserve\b', biome = '\bbiome-ignore\b', deno = '\bdeno-(?:lint|fmt)-ignore', oxlint = '\boxlint-' }
-tokens = { Inline = "inline" }
 braces = ["{", "}"]
 word = '[A-Za-z_$][\w$]*'
 keywords = ["abstract", "accessor", "as", "asserts", "async", "await", "break", "case", "catch", "class", "const", "continue", "debugger", "declare", "default", "delete", "do", "else", "enum", "export", "extends", "false", "finally", "for", "from", "function", "get", "global", "if", "implements", "import", "in", "infer", "instanceof", "interface", "is", "keyof", "let", "module", "namespace", "new", "null", "of", "override", "private", "protected", "public", "readonly", "require", "return", "satisfies", "set", "static", "switch", "throw", "true", "try", "type", "typeof", "undefined", "unique", "using", "var", "void", "while", "with", "yield"]
@@ -6237,7 +6203,6 @@ regions = [
 ]
 
 [rules.syntax.parsers.vb]
-tokens = { Inline = "inline" }
 braces = ["{", "}"]
 word = '[A-Za-z_]\w*[$%&@\x23!]?'
 keywords = []
@@ -6282,7 +6247,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.vento]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 identifier = "Text"
 keywords = []
 regions = [
@@ -6365,7 +6330,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.vue]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]
 keywords = []
@@ -6410,7 +6375,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.webvtt]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 keywords = []
 regions = [
     { open = '\AWEBVTT[^\n]*', token = "Keyword" },
@@ -6431,7 +6396,7 @@ regions = [
 ]
 
 [rules.syntax.parsers.wikitext]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Text = "text" }
 keywords = []
 regions = [
     { open = '<!--', close = "-->", token = "BlockComment" },
@@ -6518,15 +6483,15 @@ regions = [
     { open = '\bPUBLIC\s+("[^"]*"|\x27[^\x27]*\x27)(?:\s+("[^"]*"|\x27[^\x27]*\x27))?', groups = ["Quoted", "Text"], scope = "Declaration" },
     { open = '\bSYSTEM\s+("[^"]*"|\x27[^\x27]*\x27)', groups = ["Text"], scope = "Declaration" },
     { open = '\x23?\b(?:ANY|CDATA|EMPTY|ENTITIES|ENTITY|FIXED|ID|IDREFS?|IMPLIED|NDATA|NMTOKENS?|NOTATION|PCDATA|REQUIRED)\b', scope = "Declaration" },
-    { open = '"', close = '"', token = "Quoted", scope = "Declaration", hole = "Identifier", holes = '(&[\w.:-]+;|&\x23\w+;|%[\w.:-]+;)' },
-    { open = "\x27", close = "\x27", token = "Quoted", scope = "Declaration", hole = "Identifier", holes = '(&[\w.:-]+;|&\x23\w+;|%[\w.:-]+;)' },
+    { open = '"', close = '"', token = "Quoted", scope = "Declaration", hole = ["Inline", "Identifier", "Inline", "Inline"], holes = '([&%])([\w.:-]+)(;)|(&\x23\w+;)' },
+    { open = "\x27", close = "\x27", token = "Quoted", scope = "Declaration", hole = ["Inline", "Identifier", "Inline", "Inline"], holes = '([&%])([\w.:-]+)(;)|(&\x23\w+;)' },
     { open = '<\?xml(?:-[\w-]+)?\b', close = "?>", words = "Identifier" },
     { open = '<\?', close = "?>" },
     { open = '</?([\w:.-]+)', close = ">", groups = ["Identifier"], words = "Identifier" },
     { open = '&[\w.:-]+;|&\x23\w+;|%[\w.:-]+;', token = "Identifier" },
     { open = '\b(version|standalone)\s*=\s*("[^"]*"|\x27[^\x27]*\x27)', groups = ["Identifier", "Keyword"], scope = "Identifier" },
-    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier", hole = "Identifier", holes = '(&[\w.:-]+;|&\x23\w+;)' },
-    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier", hole = "Identifier", holes = '(&[\w.:-]+;|&\x23\w+;)' },
+    { open = '=\s*"', close = '"', token = "Quoted", scope = "Identifier", hole = ["Inline", "Identifier", "Inline", "Inline"], holes = '(&)([\w.:-]+)(;)|(&\x23\w+;)' },
+    { open = "=\\s*\x27", close = "\x27", token = "Quoted", scope = "Identifier", hole = ["Inline", "Identifier", "Inline", "Inline"], holes = '(&)([\w.:-]+)(;)|(&\x23\w+;)' },
 ]
 
 [rules.syntax.parsers.xojo]
@@ -6567,7 +6532,7 @@ regions = [
 
 [rules.syntax.parsers.yaml]
 keep = { schema = '\byaml-language-server:' }
-tokens = { Identifier = "string", Inline = "inline", Key = "name", Label = "name" }
+tokens = { Identifier = "string", Key = "name", Label = "name" }
 keywords = ["FALSE", "False", "NULL", "Null", "TRUE", "True", "false", "null", "true"]
 regions = [
     { open = '(?m)(?:^|[ \t])#[^\n]*', token = "Comment" },
@@ -6659,7 +6624,7 @@ member = ""
 keywords = []
 regions = [
     { open = '(?:\A|[\s;&|()])(\x23.*)', groups = ["Comment"] },
-    { open = '"', close = '"', escape = '\', token = "Quoted", hole = "Identifier", holes = '(\$\{[^}]*\})' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '(\$\{)([^}]*)(\})' },
     { open = "'", close = "'", token = "Quoted" },
     { open = '\$(?:\{[^}]*\}|[A-Za-z_]\w*|[0-9@*\x23?$!-])', token = "Identifier" },
     { open = '\b[0-9]+\b', token = "Identifier" },

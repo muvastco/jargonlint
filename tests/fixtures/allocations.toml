@@ -153,7 +153,7 @@
 "tests/fixtures/tokens/lua/input.lua" = 35
 "tests/fixtures/tokens/m4/input.m4" = 45
 "tests/fixtures/tokens/macaulay2/input.m2" = 31
-"tests/fixtures/tokens/make/input.mk" = 143
+"tests/fixtures/tokens/make/input.mk" = 144
 "tests/fixtures/tokens/mako/input.mako" = 65
 "tests/fixtures/tokens/markdown/input.mdx" = 103
 "tests/fixtures/tokens/matlab/input.matlab" = 38
