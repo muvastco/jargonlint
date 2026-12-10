@@ -43,9 +43,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: just zizmor
 
-      - name: Plugin version is the same as in Cargo.toml
-        run: ./.github/workflows/lint/plugin-version.sh
-
       - name: Plugin sync sets each version
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -58,7 +55,7 @@ jobs:
       - name: Plugin files pass the Claude check
         run: |
           npm ci --ignore-scripts --prefix .github/workflows/lint/claude
-          PATH="${PWD}/.github/workflows/lint/claude/node_modules/@anthropic-ai/claude-code-linux-x64:${PATH}" ./.github/workflows/lint/plugin-validate.sh
+          PATH="${PWD}/.github/workflows/lint/claude/node_modules/@anthropic-ai/claude-code-linux-x64:${PATH}" just plugin-validate
 
       - name: Format
         run: cargo fmt --check

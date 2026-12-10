@@ -81,11 +81,12 @@ exemptions:
 
 # The plugin manifest version must match Cargo.toml
 plugin-version:
-    ./.github/workflows/lint/plugin-version.sh
+    cargo test --test plugin_version
 
 # The strict check of Claude Code on the plugin and marketplace manifest files
 plugin-validate:
-    ./.github/workflows/lint/plugin-validate.sh
+    claude plugin validate --strict .
+    claude plugin validate --strict plugin/.claude-plugin/plugin.json
 
 # Fail on string, number and char literals in src
 literals:
