@@ -13,6 +13,7 @@ Run: just repos [--again]
 
 Each repo is put in ${JARGONLINT_REPOS:-~/.cache/jargonlint-repos} at
 the sha in the list, with only that commit. The report is target/tmp/repos/report.md.
+Other folders in it are never changed or removed.
 Needs a gh token: code search does not work without one.
 The first run takes about 40 minutes, as code search needs a 7 second wait each time.
 
@@ -30,6 +31,7 @@ fi
 
 repos="${JARGONLINT_REPOS:-${HOME}/.cache/jargonlint-repos}"
 list=target/repos/list.tsv
+mark=.git/jargonlint-sample
 mkdir -p "${repos}" target/repos || exit 2
 
 search() {
@@ -81,14 +83,19 @@ while IFS=$'\t' read -r url sha; do
   dir="${repos}/${name}"
   have="$(git -C "${dir}" rev-parse HEAD 2>/dev/null)" || have=""
   [[ "${have}" == "${sha}" ]] && continue
+  if [[ -e "${dir}" && ! -f "${dir}/${mark}" ]]; then
+    echo "${dir} is not from just repos, so it is kept" >&2
+    exit 2
+  fi
   rm -rf "${dir}"
   git init -q "${dir}" &&
     git -C "${dir}" fetch -q --depth 1 "${url}" "${sha}" &&
-    git -C "${dir}" checkout -q FETCH_HEAD || exit 2
+    git -C "${dir}" checkout -q FETCH_HEAD &&
+    : >"${dir}/${mark}" || exit 2
 done <"${list}"
 for dir in "${repos}"/*/; do
   name="$(basename "${dir}")"
-  [[ -n "${keep[${name}]:-}" ]] || rm -rf "${dir}"
+  [[ -n "${keep[${name}]:-}" || ! -f "${dir}${mark}" ]] || rm -rf "${dir}"
 done
 
 JARGONLINT_REPOS="${repos}" cargo test -q --locked --profile ci --test properties -- sample_repos_hold
