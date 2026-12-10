@@ -154,8 +154,9 @@ The sources for the rules are in `assets/plain-english/sources.txt` in the
     checks the 25.
 12. Say what to do. Use at most one "not" in a sentence. The lint checks
     this one.
-13. Start a sentence with the noun, as in "The lint checks". Do not point
-    back with "It", "This", "That" or "They", or start with an empty "It is".
+13. Start a sentence with the noun, as in "The lint checks". Do not use
+    "It", "This", "That" or "They" to point back, or start with an empty
+    "It is".
 
 The grade is a limit only. Do not cut a sentence up just to pass the grade.
 If you do, the parts drop the words that link them. Make a long sentence
