@@ -165,6 +165,7 @@ impl Lint {
                 ..*whole
             };
             let graded = self.syntax.grade.contains(&span.kind);
+            let join = self.syntax.join.contains(&span.kind);
             let (Some(part), last) = (
                 text.get(span.start..span.end)
                     .filter(|part| !part.is_empty()),
@@ -175,21 +176,16 @@ impl Lint {
             let gap = last.as_ref().and_then(|(joined, _open)| {
                 text.get(joined.end..span.start).filter(|found| {
                     found.trim().is_empty()
-                        || ((joined.kind == SpanKind::Text
-                            || inline
-                            || span.kind == SpanKind::Inline)
+                        || ((self.syntax.gap_kinds.contains(&joined.kind) || inline || join)
                             && span.kind != SpanKind::Skip
-                            && found
-                                .rsplit_once(rules.newline)
-                                .is_none_or(|(_head, tail)| tail.trim().is_empty())
-                            && !found.chars().any(char::is_alphanumeric))
+                            && rules.gap.is_match(found))
                 })
             });
             let in_hole = inline
                 && !graded
                 && span.kind != SpanKind::Skip
                 && gap.is_some_and(|found| found.trim().is_empty());
-            let joined_inline = gap.is_some() && (span.kind == SpanKind::Inline || in_hole);
+            let joined_inline = gap.is_some() && (join || in_hole);
             let decode = span.kind == SpanKind::Quoted;
             match (last, gap) {
                 (Some((joined, open)), Some(gap)) if joined_inline => {

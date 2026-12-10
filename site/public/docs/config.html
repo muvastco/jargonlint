@@ -250,6 +250,13 @@
         as words. An escape in a string, like <code>\n</code> or <code>\"</code>, is its char. The
         escapes are in <code>rules.words.escapes</code>.
       </p>
+      <p>
+        A sentence runs on through the kinds in <code>syntax.join</code>, which is
+        <code>inline</code> by default. Their words do not count, and the text before and after is
+        one sentence. Text of a kind in <code>syntax.gap_kinds</code> also runs on over a gap of
+        code that <code>rules.words.gap</code> matches. Set the keys to fix how a file type
+        splits text.
+      </p>
       <h2 id="text-patterns">Text patterns</h2>
       <p>
         In <code>[rules.words]</code>, a regex finds the words, and the text to grade. They apply to
@@ -264,6 +271,10 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td><code>gap</code></td>
+            <td>Code between two parts of a sentence that does not end it</td>
+          </tr>
           <tr>
             <td><code>hide</code></td>
             <td>Text to drop first</td>

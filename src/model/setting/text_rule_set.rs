@@ -8,6 +8,7 @@ pub struct TextRuleSet {
     pub escape: char,
     pub first_col: usize,
     pub first_line: usize,
+    pub gap: Pattern,
     pub hide: Vec<Pattern>,
     pub indent: Str,
     pub joiner: char,

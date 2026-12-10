@@ -49,13 +49,13 @@ fn has_holes(region: &Region) -> bool {
     !region.hole.is_empty() && (region.holes.is_some() || region.interpolate.is_some())
 }
 
-fn lint() -> Result<Lint> {
+fn lint(user: &str) -> Result<Lint> {
     let rules = SettingsRepo::rules().or_fail()?;
     let config = Deserialization::layered(
         SettingsRepo::defaults(),
         Source {
             path: FilePath::from("jargonlint.toml"),
-            text: Str::from(""),
+            text: Str::from(user),
         },
     )
     .or_fail()?
@@ -95,7 +95,7 @@ fn opens(region: &Region, text: &str) -> bool {
 
 #[gtest]
 fn each_case_grades_the_sentences_it_lists() -> Result<()> {
-    let lint = lint()?;
+    let lint = lint("")?;
     let lexers = Memo::default();
     let mut failed = StrBuf::new();
     for (at, case) in cases()?.into_iter().enumerate() {
@@ -139,8 +139,33 @@ fn each_case_grades_the_sentences_it_lists() -> Result<()> {
 }
 
 #[gtest]
+fn join_sets_the_kinds_a_sentence_runs_through() -> Result<()> {
+    let text = "Your total is `sum` for the day.\n";
+    let path = FilePath::from("a.md");
+    let mut found = Vec::with_capacity(usize::MIN);
+    for user in ["", "[syntax]\njoin = []\n"] {
+        let lint = lint(user)?;
+        let spans =
+            ParseService::spans(&Memo::default(), &path, text, &lint.rules.syntax).or_fail()?;
+        found.push(
+            lint.graded(text, &spans)
+                .into_iter()
+                .map(|sentence| sentence.text)
+                .collect::<Vec<_>>(),
+        );
+    }
+    verify_that!(
+        found,
+        elements_are![
+            elements_are![eq("Your total is for the day.")],
+            elements_are![eq("Your total is"), eq("for the day.")],
+        ]
+    )
+}
+
+#[gtest]
 fn each_hole_in_graded_text_has_a_case() -> Result<()> {
-    let lint = lint()?;
+    let lint = lint("")?;
     let lexers = Memo::default();
     let mut covered = Set::new();
     for case in cases()? {

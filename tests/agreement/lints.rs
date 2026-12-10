@@ -46,7 +46,9 @@ pub fn lint() -> Option<Lint> {
         symbols: Set::new(),
         syntax: Syntax {
             check: vec![SpanKind::Comment, SpanKind::Name, SpanKind::Quoted],
+            gap_kinds: vec![SpanKind::Text],
             grade: Vec::with_capacity(usize::MIN),
+            join: vec![SpanKind::Inline],
         },
         words: Set::new(),
     })

@@ -44,6 +44,8 @@ allowed = []
 [syntax]
 check = ["comment", "name", "string", "text"]
 grade = ["comment", "string", "text"]
+join = ["inline"]
+gap_kinds = ["text"]
 
 [text]
 check = ["**/*.md"]
@@ -6635,6 +6637,7 @@ ellipsis = "\u2026"
 escape = "\\"
 first_col = 1
 first_line = 1
+gap = '\A(?:[^\p{Alphabetic}\p{N}\n]*|[^\p{Alphabetic}\p{N}]*\n\s*)\z'
 indent = "    "
 joiner = " "
 newline = "\n"
