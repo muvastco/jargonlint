@@ -5,47 +5,88 @@ default:
     @just --list
 
 # Each lint on the whole tree
-lint: comments inline-tests types infra layers shellcheck exemptions literals architecture plugin-version
+lint: comments shellcheck exemptions zizmor literals architecture plugin-version
 
 # Fail on comments in code files; `jargonlint strip` cuts them
 comments:
     cargo run -q --locked --release -- strip --dry-run
 
-# Fail on tests outside tests/
-inline-tests:
-    ./.github/workflows/lint/inline-tests.sh
-
-# Enums only in src/model/enums, src/model/error or src/model/response, one per file
-types:
-    ./.github/workflows/lint/types.sh
-
 # Lint the commit text in a range, each commit by default
 commits range="HEAD":
     ./.github/workflows/lint/commits.sh "{{range}}"
 
-# Use outside crates and std only in src/infra, each crate in files of one job
-infra:
-    ./.github/workflows/lint/infra.sh
-
-# Domain and infra use only model; repo, service and controller only the layers below them
-layers:
-    ./.github/workflows/lint/layers.sh
-
+# Shell files without .sh are named here by hand: add each new one
 # Lint shell scripts with each ShellCheck check on
 shellcheck:
-    ./.github/workflows/lint/shellcheck.sh
+    shellcheck --version | grep -q '^version: 0.11.0$'
+    shellcheck $(git ls-files '*.sh' ':!tests/fixtures/') plugin/bin/jargonlint .githooks/commit-msg
+
+# Each site lint; pass --browser to add pa11y-ci and lhci
+site-lint *args:
+    cd site && npm ci --ignore-scripts
+    ./.github/workflows/lint/site.sh {{args}}
+
+# Build the site for deploy into site/dist: clean page links, file names with a content hash
+site-build:
+    cargo run -q --release --example site -- dist
+
+# Build the site into site/dev, with page links to .html files; open site/dev/index.html with no server
+site-dev:
+    cargo run -q --release --example site -- dev
+
+# Serve site/dist with its Cloudflare headers on http://localhost:8787
+site-serve: site-build
+    cd site && npm ci --ignore-scripts && npx wrangler dev
+
+# Lint the OpenTofu files in infra/: format, a check with the locked versions, tflint
+tofu-lint:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    data="$(mktemp -d)"
+    trap 'rm -rf "$data"' EXIT
+    tofu fmt -check -diff -recursive infra
+    for dir in infra infra/setup; do
+        TF_DATA_DIR="$data/$dir" tofu -chdir="$dir" init -backend=false -input=false -lockfile=readonly >/dev/null
+        TF_DATA_DIR="$data/$dir" tofu -chdir="$dir" validate
+        tflint --chdir="$dir" --init >/dev/null
+        tflint --chdir="$dir"
+    done
+
+# By hand, once and then each 330 days: see infra/setup/README.md
+tofu-setup:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    : "${CLOUDFLARE_ACCOUNT_ID:?}" "${CLOUDFLARE_API_TOKEN:?}" "${TF_VAR_state_key:?}"
+    api="https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}"
+    auth="Authorization: Bearer ${CLOUDFLARE_API_TOKEN}"
+    bucket=jargonlint-tofu-state
+    curl -sf -H "$auth" "$api/r2/buckets/$bucket" >/dev/null ||
+        curl -sf -H "$auth" -H "Content-Type: application/json" -X POST "$api/r2/buckets" -d "{\"name\":\"$bucket\",\"locationHint\":\"oc\"}" >/dev/null
+    AWS_ACCESS_KEY_ID="$(curl -sf -H "$auth" "$api/tokens/verify" | jq -er .result.id)"
+    AWS_SECRET_ACCESS_KEY="$(printf %s "$CLOUDFLARE_API_TOKEN" | sha256sum | cut -d' ' -f1)"
+    AWS_ENDPOINT_URL_S3="https://${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com"
+    TF_VAR_cloudflare_account_id="$CLOUDFLARE_ACCOUNT_ID"
+    GITHUB_TOKEN="$(gh auth token)"
+    export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_ENDPOINT_URL_S3 TF_VAR_cloudflare_account_id GITHUB_TOKEN
+    tofu -chdir=infra/setup init -input=false
+    tofu -chdir=infra/setup apply
+
+# Check the workflows with zizmor, each check on
+zizmor:
+    zizmor --persona=pedantic .github/workflows
 
 # Fail on inline lint exemptions and #[must_use]
 exemptions:
-    ./.github/workflows/lint/exemptions.sh
+    cargo test --test exemptions
 
 # The plugin manifest version must match Cargo.toml
 plugin-version:
-    ./.github/workflows/lint/plugin-version.sh
+    cargo test --test plugin_version
 
 # The strict check of Claude Code on the plugin and marketplace manifest files
 plugin-validate:
-    ./.github/workflows/lint/plugin-validate.sh
+    claude plugin validate --strict .
+    claude plugin validate --strict plugin/.claude-plugin/plugin.json
 
 # Fail on string, number and char literals in src
 literals:
@@ -55,13 +96,17 @@ literals:
 allocations:
     cargo test --test allocations
 
-# One type per src file, named for it, with its impls; no impls in src/model
+# Each type in its place and file with its impls, layers, crates and std in src/shared, tests only in tests/
 architecture:
     cargo test --test architecture
 
-# Property tests with many cases, split into one part per CPU
-fuzz cases="20000" jobs=`nproc` filter="":
-    ./.github/workflows/lint/fuzz.sh {{cases}} {{jobs}} {{filter}}
+# Property tests with many cases, the tests run at once on all CPUs
+fuzz cases="20000" filter="":
+    PROPTEST_CASES={{cases}} cargo nextest run --locked --cargo-profile ci --test properties {{filter}}
+
+# Clone the sample repos from a GitHub search, then run the checks over each file
+repos *args:
+    ./.github/workflows/lint/repos.sh {{args}}
 
 # Time each bench and save it as the named baseline in target/criterion
 bench name="main" filter="":
@@ -80,6 +125,10 @@ profile runs="200" *paths=".":
     cargo build --release --example profile
     JARGONLINT_PROFILE_RUNS={{runs}} ./target/release/examples/profile {{paths}}
 
+# Download the Open English WordNet named in its license, then write assets/wordnet from it
+wordnet:
+    dir="$(mktemp -d)"; curl -sSfL "$(grep -o 'https://.*\.zip' assets/wordnet/LICENSE)" -o "$dir/wordnet.zip"; unzip -q "$dir/wordnet.zip" -d "$dir"; cargo run --release --example wordnet -- "$dir"/*/; rm -r "$dir"
+
 # Write the spec snapshot of each fixture to tests/fixtures/spec
 spec:
     cargo run --release --example spec
@@ -89,8 +138,8 @@ spec-sources language:
     tests/fixtures/spec/tools/{{language}}.sh
 
 # Write the token snapshots, the file types table and the heap block counts again
-bless:
-    JARGONLINT_BLESS=1 cargo test --test tokens --test readme --test allocations
+update-snapshots:
+    JARGONLINT_UPDATE_SNAPSHOTS=1 cargo test --test tokens --test readme --test site --test allocations
 
 # Write the snapshots of one parser: its tokens input from its first syntax fixture, then each snapshot
 parser name:
@@ -103,4 +152,4 @@ parser name:
         mkdir -p "$tokens"
         if [[ "$file" == *.* ]]; then cp "$first" "$tokens/input.${file##*.}"; else cp "$first" "$tokens/input"; fi
     fi
-    just bless spec
+    just update-snapshots spec

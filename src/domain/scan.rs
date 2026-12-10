@@ -131,12 +131,35 @@ impl<'run> Scan<'run> {
             .map(|_stop| to)
     }
 
+    fn cuts(&mut self, region: &Region, from: usize, to: usize) -> Vec<(usize, usize)> {
+        let mut cuts = Vec::with_capacity(usize::MIN);
+        let text = self.text;
+        for (group, hole_from, hole_to) in region
+            .holes
+            .iter()
+            .zip(text.get(from..to))
+            .flat_map(|(names, body)| names.groups(body))
+        {
+            let kind = region
+                .hole
+                .get(group)
+                .or_else(|| region.hole.first())
+                .copied();
+            self.emit(from + hole_from, from + hole_to, kind);
+            if !region.embed.is_empty() {
+                cuts.push((from + hole_from, from + hole_to));
+            }
+        }
+        cuts
+    }
+
     fn embed(
         &mut self,
         region: &Region,
         language: Str,
         (start, end, after): (usize, usize, usize),
         holes: &[(usize, usize)],
+        cuts: &[(usize, usize)],
     ) {
         if region.embed.is_empty()
             || region.follow.as_ref().is_some_and(|follow| {
@@ -156,13 +179,22 @@ impl<'run> Scan<'run> {
             .braces
             .as_ref()
             .map_or(usize::MIN, |(_open, close)| close.len());
+        let mut all = Vec::with_capacity(holes.len() + cuts.len());
+        all.extend(
+            holes
+                .iter()
+                .map(|&(hole_start, hole_end)| (hole_start - skip, (hole_end + close).min(end))),
+        );
+        all.extend(
+            cuts.iter()
+                .copied()
+                .filter(|&(hole_start, hole_end)| start <= hole_start && hole_end <= end),
+        );
+        all.sort_unstable();
         self.out.push(Lexeme::Embed {
             start,
             end,
-            holes: holes
-                .iter()
-                .map(|&(hole_start, hole_end)| (hole_start - skip, (hole_end + close).min(end)))
-                .collect(),
+            holes: all,
             language,
             token: region.token,
         });
@@ -194,7 +226,7 @@ impl<'run> Scan<'run> {
         (fill_start, fill_end): (usize, usize),
         holes: &[(usize, usize)],
     ) {
-        let (open, close) = match (&region.interpolate, &self.lexer.braces, region.hole) {
+        let (open, close) = match (&region.interpolate, &self.lexer.braces, region.hole.first()) {
             (Some(open), Some((_open, close)), Some(_hole)) => (open.len(), close.len()),
             _ => (usize::MIN, usize::MIN),
         };
@@ -207,7 +239,7 @@ impl<'run> Scan<'run> {
     }
 
     fn hole(&mut self, mark: usize, region: &Region, start: usize, end: usize) {
-        if let Some(index) = region.hole
+        if let Some(&index) = region.hole.first()
             && start < end
         {
             self.out.insert(mark, Lexeme::Token { start, end, index });
@@ -288,6 +320,9 @@ impl<'run> Scan<'run> {
                 .get(index)
                 .map_or(self.text.len(), |region| self.region(region, start));
             if end > start {
+                if stop && let Some(region) = regions.get(index) {
+                    self.open_braces(region, start, &mut level);
+                }
                 at = end;
             } else {
                 let next = regions
@@ -331,6 +366,30 @@ impl<'run> Scan<'run> {
             .get(at..)
             .and_then(|rest| rest.chars().next())
             .map_or_else(|| usize::from(true), char::len_utf8)
+    }
+
+    fn open_braces(&self, region: &Region, start: usize, level: &mut usize) {
+        let (Some((open, close)), Some(groups), true) = (
+            &self.lexer.braces,
+            &self.groups,
+            region.close.is_empty() && region.words.is_none() && !region.indent,
+        ) else {
+            return;
+        };
+        let Some(&Some((_start, end))) = groups.first() else {
+            return;
+        };
+        let mut at = start;
+        while at < end {
+            match self.text.get(at..) {
+                Some(rest) if rest.starts_with(close.as_ref()) => {
+                    *level = level.saturating_sub(usize::from(true));
+                }
+                Some(rest) if rest.starts_with(open.as_ref()) => *level += usize::from(true),
+                Some(_) | None => {}
+            }
+            at = self.next_char(at);
+        }
     }
 
     fn opens_at(&self, region: &Region, at: usize, next_open: &mut Option<usize>) -> bool {
@@ -384,7 +443,6 @@ impl<'run> Scan<'run> {
         {
             let until =
                 (!region.close.is_empty()).then(|| (closer.take(), region.escape.as_deref()));
-            let skip = until.as_ref().map(|(until, _escape)| until.len());
             let mark = self.out.len();
             let outer_gap = self.gap.replace(words);
             let outer_stop = until.map(|until| self.stop.replace(until));
@@ -395,11 +453,15 @@ impl<'run> Scan<'run> {
                 .map_or(open_end, |(from, _to)| from);
             let used = self.nested(depth, from);
             self.gap = outer_gap;
-            if let Some(stop) = outer_stop {
-                self.stop = stop;
-            }
-            let skip = match skip {
-                Some(skip) => skip,
+            let skip = match outer_stop.map(|stop| match stop {
+                Some(stop) => self.stop.replace(stop),
+                None => self.stop.take(),
+            }) {
+                Some(Some((stop, _escape))) => self
+                    .text
+                    .get(used..)
+                    .filter(|rest| rest.starts_with(stop.as_ref()))
+                    .map_or(usize::MIN, |_rest| stop.len()),
                 None if self
                     .text
                     .get(used..)
@@ -407,7 +469,7 @@ impl<'run> Scan<'run> {
                 {
                     close.len()
                 }
-                None => usize::MIN,
+                Some(None) | None => usize::MIN,
             };
             let end = (used + skip).min(self.text.len());
             self.hole(mark, region, start, end);
@@ -449,19 +511,14 @@ impl<'run> Scan<'run> {
         } else {
             (open_end, body_end)
         };
+        let cuts = self.cuts(region, fill_start, end);
         self.embed(
             region,
             language.take(),
             (embed_start, embed_end, end),
             &holes,
+            &cuts,
         );
-        if let Some(names) = &region.holes
-            && let Some(body) = self.text.get(fill_start..fill_end)
-        {
-            for (hole_from, hole_to) in names.first_groups(body) {
-                self.emit(fill_start + hole_from, fill_start + hole_to, region.hole);
-            }
-        }
         end
     }
 

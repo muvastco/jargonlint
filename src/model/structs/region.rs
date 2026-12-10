@@ -8,7 +8,7 @@ pub struct Region {
     pub escapes: Vec<Str>,
     pub follow: Option<Pattern>,
     pub groups: Vec<usize>,
-    pub hole: Option<usize>,
+    pub hole: Vec<usize>,
     pub holes: Option<Pattern>,
     pub indent: bool,
     pub inner: Option<Pattern>,

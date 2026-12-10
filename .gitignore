@@ -1,3 +1,13 @@
 /target
 /.claude/worktrees/
 /.worktree/
+node_modules/
+/site/.wrangler/
+/site/.dev.vars
+/site/.lighthouseci/
+/site/dev/
+/site/dist/
+/infra/.terraform/
+/infra/setup/.terraform/
+*.tfstate*
+tfplan

@@ -1,9 +1,9 @@
 use crate::domain::Parsing;
-use crate::infra::Memo;
 use crate::model::{
     AppError, Comment, CommentRuleSet, FilePath, Lexer, Span, SpanKind, Str, SyntaxRuleSet,
 };
 use crate::repo::ParserRepo;
+use crate::shared::Memo;
 
 #[derive(Debug)]
 pub struct ParseService;

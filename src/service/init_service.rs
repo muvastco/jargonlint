@@ -1,10 +1,10 @@
 use crate::domain::ReadingLevel;
-use crate::infra::{Deserialization, LintResponse, Log, Serialization, Traversal};
 use crate::model::{
     AppError, Config, FilePath, InitRequest, Input, PruneFilter, RuleSet, Str, StrBuf, Tally,
 };
 use crate::repo::{FileRepo, SettingsRepo, WordRepo};
 use crate::service::lint_service::{build, walk};
+use crate::shared::{Deserialization, LintResponse, Log, Serialization, Traversal};
 
 #[derive(Debug)]
 pub struct InitService;

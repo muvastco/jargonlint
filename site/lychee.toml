@@ -1,0 +1,7 @@
+include_fragments = "full"
+require_https = true
+no_progress = true
+root_dir = "dist"
+fallback_extensions = ["html"]
+index_files = ["index.html"]
+max_retries = 3

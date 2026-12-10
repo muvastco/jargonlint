@@ -1,0 +1,22 @@
+60 stars:>20000 archived:false size:<500000
+2 stars:>1000 archived:false size:<500000 language:go
+2 stars:>1000 archived:false size:<500000 language:python
+2 stars:>1000 archived:false size:<500000 language:typescript
+2 stars:>1000 archived:false size:<500000 language:javascript
+2 stars:>1000 archived:false size:<500000 language:java
+2 stars:>1000 archived:false size:<500000 language:c
+2 stars:>1000 archived:false size:<500000 language:cpp
+2 stars:>1000 archived:false size:<500000 language:csharp
+2 stars:>1000 archived:false size:<500000 language:ruby
+2 stars:>1000 archived:false size:<500000 language:php
+2 stars:>1000 archived:false size:<500000 language:rust
+2 stars:>1000 archived:false size:<500000 language:kotlin
+2 stars:>1000 archived:false size:<500000 language:swift
+2 stars:>1000 archived:false size:<500000 language:shell
+2 stars:>1000 archived:false size:<500000 language:lua
+2 stars:>1000 archived:false size:<500000 language:elixir
+2 stars:>1000 archived:false size:<500000 language:haskell
+2 stars:>1000 archived:false size:<500000 language:scala
+2 stars:>1000 archived:false size:<500000 language:dart
+2 stars:>1000 archived:false size:<500000 language:r
+2 stars:>1000 archived:false size:<500000 language:perl

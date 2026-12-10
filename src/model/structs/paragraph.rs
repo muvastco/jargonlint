@@ -1,4 +1,7 @@
 use crate::model::Str;
 
 #[derive(Debug, PartialEq, Eq)]
-pub struct Paragraph(pub Vec<(usize, Str)>);
+pub struct Paragraph {
+    pub from: Vec<usize>,
+    pub text: Str,
+}

@@ -1,16 +1,14 @@
-use std::collections::HashMap;
-
-use crate::model::{Sniff, Str};
+use crate::model::{Map, Sniff, Str};
 
 #[derive(Debug)]
 pub struct SyntaxRuleSet {
     pub default: Str,
     pub depth: usize,
-    pub files: HashMap<Str, Str>,
+    pub files: Map<Str, Str>,
     pub nesting: usize,
     pub newline: Str,
     pub parser: Option<Str>,
-    pub parsers: HashMap<Str, Str>,
+    pub parsers: Map<Str, Str>,
     pub shebang: Str,
-    pub sniff: HashMap<Str, Vec<Sniff>>,
+    pub sniff: Map<Str, Vec<Sniff>>,
 }

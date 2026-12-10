@@ -112,10 +112,10 @@ your own list. But they only check words. They do not check:
 - the [grade](https://en.wikipedia.org/wiki/Readability) of a doc
 - the comments you want gone
 
-## The real solution
+## The fix
 
 Add jargonlint. You keep a list of the words your code may use. Each word off the
-list is a hit. It checks names, comments, text in quotes, docs and file
+list will be reported. It checks names, comments, text in quotes, docs and file
 names. It has 303 parsers, from Ada to Zsh.
 
 ```toml
@@ -185,73 +185,20 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 
 | Doc | What is in it |
 | --- | --- |
-| [Commands](docs/COMMANDS.md) | Each command, its flags and its exit code |
-| [Agent skill](docs/AGENT_SKILL.md) | The plugin and its commands |
-| [Config](docs/CONFIG.md) | Each key, its default and its range |
-| [Code](docs/CODE.md) | The parsers, and the parts of code it checks |
-| [Names](docs/NAMES.md) | Rules for the names of files and folders |
-| [File types](docs/FILE_TYPES.md) | Each file end it can read |
-| [Changelog](docs/CHANGELOG.md) | What is new in each release |
+| [Commands](https://jargonlint.com/docs/commands) | Each command, its flags and its exit code |
+| [Agent skill](https://jargonlint.com/docs/agent-skill) | The plugin and its commands |
+| [Config](https://jargonlint.com/docs/config) | Each key, its default and its range |
+| [Code](https://jargonlint.com/docs/code) | The parsers, and the parts of code it checks |
+| [Names](https://jargonlint.com/docs/names) | Rules for the names of files and folders |
+| [File types](https://jargonlint.com/docs/file-types) | Each file end it can read |
+| [Changelog](CHANGELOG.md) | What is new in each release |
 
-## Comparing tools
+## Compare tools
 
-Run on 2026-12-07.
-
-### Features
-
-| Tool | Version | File types | Word allowlist | Names | Comments | Docs | File name case | Grade | Cut comments |
-| --- | --- | ---: | --- | --- | --- | --- | --- | --- | --- |
-| [`jargonlint`](https://github.com/muvastco/jargonlint) | 0.3.11 | 303 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [`vale`](https://github.com/errata-ai/vale) | 3.24.0 | 45 | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ |
-| [`cspell`](https://github.com/streetsidesoftware/cspell) | 9.8.0 | 125 | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| [`typos`](https://github.com/crate-ci/typos) | 1.29.4 | 189 | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| [`ls-lint`](https://github.com/loeffel-io/ls-lint) | 2.3.2 | any | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ |
-| [`uncomment`](https://github.com/polylint/uncomment) | 3.12.2 | 306 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| [`eslint`](https://github.com/eslint/eslint) | 9.39.5 | 1 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-
-A ✅ means the tool can do this:
-
-- **Word allowlist**: you keep a list of words, and it flags each word not in it
-- **Names**: check each word in a name, like `with` in `getWithRetry`
-- **Comments**: check the words in a comment
-- **Docs**: check the words in a doc, like a `.md` file
-- **File name case**: check the case of a file or folder name
-- **Grade**: [grade](https://en.wikipedia.org/wiki/Readability) the text of a doc
-- **Cut comments**: find or cut the comments you do not want
-
-`eslint` has a ❌ for names. Its `id-denylist` rule blocks a whole name, not
-a word in it.
-
-File types are the ones each tool can parse, from its docs. `ls-lint`
-checks only names, so it takes any file. `eslint` takes JavaScript. A
-plugin can add more.
-
-### Performance
-
-| Tool | Version | Language | C dependency | Time | Time × | Size | Size × |
-| --- | --- | --- | --- | ---: | ---: | ---: | ---: |
-| [`ls-lint`](https://github.com/loeffel-io/ls-lint) | 2.3.2 | ![Go](assets/img/go.svg "Go") | none | 22 ms | 0.8× | 3.4 MB | 0.3× |
-| [`jargonlint`](https://github.com/muvastco/jargonlint) | 0.3.11 | ![Rust](assets/img/rust.svg "Rust") | none | 28 ms | 1× | 12.6 MB | 1× |
-| [`typos`](https://github.com/crate-ci/typos) | 1.29.4 | ![Rust](assets/img/rust.svg "Rust") | none | 37 ms | 1.3× | 15.4 MB | 1.2× |
-| [`uncomment`](https://github.com/polylint/uncomment) | 3.12.2 | ![Rust](assets/img/rust.svg "Rust") | [`tree-sitter`](https://github.com/tree-sitter/tree-sitter) | 130 ms | 4.6× | 7.0 MB | 0.6× |
-| [`vale`](https://github.com/errata-ai/vale) | 3.24.0 | ![Go](assets/img/go.svg "Go") | [`tree-sitter`](https://github.com/tree-sitter/tree-sitter) | 205 ms | 7.3× | 56.0 MB | 4.4× |
-| [`eslint`](https://github.com/eslint/eslint) | 9.39.5 | ![JavaScript](assets/img/js.svg "JavaScript") | [`node`](https://github.com/nodejs/node) | 590 ms | 21× | 11.3 MB | 0.9× |
-| [`cspell`](https://github.com/streetsidesoftware/cspell) | 9.8.0 | ![TypeScript](assets/img/ts.svg "TypeScript") | [`node`](https://github.com/nodejs/node) | 1,506 ms | 54× | 9.8 MB | 0.8× |
-
-The × columns give the time or size over that of `jargonlint`, so 2× is
-twice the time or size.
-
-The C dependency is C code in the tool, or C code it needs to run. `node`
-runs `eslint` and `cspell`, and is in C and C++. It does not count `libc`,
-the C code of the OS that most tools on Linux use.
-
-Each tool ran on the 225 files of `express` 5.1.0, with a short config.
-Time is the mean of 10 runs in `hyperfine`. Each run used Linux 6.12,
-on `AMD Ryzen 9 5950X, 16 cores`. Each tool does its own job, so the times
-are not like for like. Size is the binary on Linux. For `eslint` and
-`cspell`, it is the npm install. For `jargonlint`, time and size are of
-the `cargo install` build.
+See the [tool table](https://jargonlint.com/compare) on the site.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+The word data in `assets/wordnet` is from [Open English WordNet](https://en-word.net/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [its license](assets/wordnet/LICENSE).

@@ -2,7 +2,9 @@ use std::fs;
 use std::path::Path;
 
 use googletest::prelude::*;
-use jargonlint::{AppError, Deserialization, Lexeme, Lexer, Parsing, SettingsRepo, Str, StrBuf};
+use jargonlint::{
+    AppError, Deserialization, Lexeme, Lexer, Parsing, RunError, SettingsRepo, Str, StrBuf,
+};
 
 fn demo() -> Result<Lexer> {
     load("demo")?.or_fail()
@@ -58,6 +60,21 @@ fn block_comments_nest() -> Result<()> {
         lexemes("/* a /* b */ c */ e")?,
         elements_are![
             eq(&pair("/* a /* b */ c */", "comment")),
+            eq(&pair("e", "identifier")),
+        ]
+    )
+}
+
+#[gtest]
+fn braces_in_an_open_count_for_the_close() -> Result<()> {
+    verify_that!(
+        lexemes("${f a {k: b} g} e")?,
+        elements_are![
+            eq(&pair("a", "raw")),
+            eq(&pair("k", "keyword")),
+            eq(&pair("b", "raw")),
+            eq(&pair("g", "raw")),
+            eq(&pair("f", "keyword")),
             eq(&pair("e", "identifier")),
         ]
     )
@@ -154,6 +171,37 @@ fn holes_take_the_first_group_that_matched() -> Result<()> {
             eq(&pair("name", "identifier")),
         ]
     )
+}
+
+#[gtest]
+fn hole_lists_give_each_group_its_own_kind() -> Result<()> {
+    verify_that!(
+        lexemes("`x <name> y!`")?,
+        elements_are![
+            eq(&pair("`x <name> y!`", "string")),
+            eq(&pair("<", "keyword")),
+            eq(&pair("name", "identifier")),
+            eq(&pair(">", "keyword")),
+            eq(&pair("!", "number")),
+        ]
+    )
+}
+
+#[gtest]
+fn hole_lists_need_a_holes_group_each_and_no_interpolate() -> Result<()> {
+    let errors = ["hole-count", "hole-list-no-holes", "hole-list-interpolate"]
+        .into_iter()
+        .map(|name| {
+            Ok(matches!(
+                load(name)?,
+                Err(RunError::Hole {
+                    language: _language,
+                    open: _open
+                })
+            ))
+        })
+        .collect::<Result<Vec<_>>>()?;
+    verify_that!(errors, elements_are![eq(&true), eq(&true), eq(&true)])
 }
 
 #[gtest]
@@ -257,6 +305,18 @@ fn word_bodies_stop_at_the_expanded_close() -> Result<()> {
             eq(&pair("a", "raw")),
             eq(&pair("q", "keyword")),
             eq(&pair("b", "identifier")),
+        ]
+    )
+}
+
+#[gtest]
+fn word_bodies_cut_short_by_a_brace_end_at_the_brace() -> Result<()> {
+    verify_that!(
+        lexemes("$q$ a } \u{e9}")?,
+        elements_are![
+            eq(&pair("a", "raw")),
+            eq(&pair("q", "keyword")),
+            eq(&pair("\u{e9}", "identifier")),
         ]
     )
 }

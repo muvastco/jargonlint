@@ -26,6 +26,7 @@ const NAMES: &str = "[words]\nallowed = [\"card\", \"docs\", \"home\", \"types\"
 const NO_DEFAULT: &str = "[rules.syntax]\ndefault = \"nope2\"\n";
 const RARE: &str =
     "# keep\n[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"Used\", \"rare\", \"unused\"]\n";
+const SWAP: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"category\", \"class\", \"header\", \"headers\", \"heading\", \"linux\", \"area\", \"region\"]\n";
 const SYLLABLES: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\nallowed = [\"short\", \"syllable\", \"unused\", \"used\"]\n";
 
 fn empty(case: &str) -> Result<PathBuf> {
@@ -105,6 +106,17 @@ fn skipped_tree(case: &str, config: &str) -> Result<Str> {
     let output = run(&dir, &["-f", "unix", dir.to_str().or_fail()?], &[])?;
     verify_that!(output.status.code(), some(eq(1_i32)))?;
     Str::from_utf8(output.stdout).or_fail()
+}
+
+fn swap(dir: &Path, args: &[&str]) -> Result<Output> {
+    Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .arg("swap")
+        .arg("--config")
+        .arg(dir.join("jargonlint.toml"))
+        .args(args)
+        .arg(dir)
+        .output()
+        .or_fail()
 }
 
 #[gtest]
@@ -1033,5 +1045,43 @@ fn names_that_are_not_utf8_get_a_hit() -> Result<()> {
     verify_that!(
         named(&dir)?.lines().map(Str::from).collect::<Vec<_>>(),
         elements_are![ends_with(": name is not UTF-8")]
+    )
+}
+
+#[gtest]
+fn swap_lists_merges_keeps_and_targets() -> Result<()> {
+    let dir = folder("swap", SWAP)?;
+    fs::write(
+        dir.join("a.md"),
+        "Class class class category. Then Linux header headers heading heading in one area of the region, a region.\n",
+    )
+    .or_fail()?;
+    let words = swap(&dir, &["-f", "words", "--max-count", "1"])?;
+    verify_that!(words.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(words.stdout).or_fail()?.as_ref(),
+        eq(concat!(
+            "merge: class(3) category(1) -> keep class, cut 1, 1 uses to rewrite\n",
+            "merge: heading(2) header(1) headers(1) -> keep heading, cut 2, 2 uses to rewrite\n",
+            "1 area common -> region (broader, sense 1/6, 2 uses)\n",
+            "1 linux name -> keep (a name)\n",
+            "summary: 8 words, 2 merges (cut 3), 1 keep, 1 with a target, best case 4\n",
+        ))
+    )?;
+    let word = swap(&dir, &["-f", "unix", "--word", "header"])?;
+    verify_that!(
+        Str::from_utf8(word.stdout).or_fail()?.as_ref(),
+        eq("swap:header:1:common:heading:same:1:7:2\nsummary:8:0:0:0:1:7\n")
+    )?;
+    let unix = swap(&dir, &["-f", "unix", "--max-count", "1"])?;
+    verify_that!(
+        Str::from_utf8(unix.stdout).or_fail()?.as_ref(),
+        eq(concat!(
+            "merge:same:class:3:category:1\n",
+            "merge:same:heading:2:header:1:headers:1\n",
+            "swap:area:1:common:region:broader:1:6:2\n",
+            "keep:linux:1:name:a name\n",
+            "summary:8:2:3:1:1:4\n",
+        ))
     )
 }

@@ -2,6 +2,7 @@ mod source;
 
 use core::fmt::{Display, Write as _};
 use core::str::FromStr as _;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -12,10 +13,124 @@ use proc_macro2::{Delimiter, TokenStream, TokenTree};
 use source::rust_files;
 
 const KINDS: [&str; 5] = ["enum", "struct", "trait", "type", "union"];
+const LAYERS: [(&str, &[&str]); 6] = [
+    ("controller", &["controller", "shared", "service", "model"]),
+    ("domain", &["domain", "model"]),
+    ("model", &["model", "shared"]),
+    ("repo", &["repo", "shared", "model"]),
+    ("service", &["service", "shared", "domain", "model", "repo"]),
+    ("shared", &["shared", "model"]),
+];
+const STD: [&str; 3] = ["std", "core", "alloc"];
+
+struct Head {
+    name: Str,
+    next: Str,
+}
 
 struct Items {
     impls: Vec<Str>,
     types: Vec<Str>,
+}
+
+fn crates() -> Result<Vec<Str>> {
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
+    let table: toml::Table = Str::from_utf8(fs::read(manifest).or_fail()?)
+        .or_fail()?
+        .parse()
+        .or_fail()?;
+    let deps = table
+        .get("dependencies")
+        .and_then(toml::Value::as_table)
+        .or_fail()?;
+    Ok(deps
+        .keys()
+        .map(|name| {
+            let mut out = StrBuf::new();
+            name.chars()
+                .for_each(|ch| out.push(if ch == '-' { '_' } else { ch }));
+            out.take()
+        })
+        .collect())
+}
+
+fn flat(stream: TokenStream, out: &mut Vec<TokenTree>) {
+    for tree in stream {
+        let inner = match &tree {
+            TokenTree::Group(group) => Some(group.stream()),
+            TokenTree::Ident(_) | TokenTree::Punct(_) | TokenTree::Literal(_) => None,
+        };
+        out.push(tree);
+        if let Some(inner) = inner {
+            flat(inner, out);
+        }
+    }
+}
+
+fn flat_source(source: &str) -> Result<Vec<TokenTree>> {
+    let mut trees = Vec::with_capacity(usize::MIN);
+    flat(TokenStream::from_str(source).or_fail()?, &mut trees);
+    Ok(trees)
+}
+
+fn has_inline_test(source: &str) -> Result<bool> {
+    let trees = flat_source(source)?;
+    for (at, tree) in trees.iter().enumerate() {
+        if !punct_is(Some(tree), '#') {
+            continue;
+        }
+        let skip = usize::from(punct_is(trees.get(at + 1), '!'));
+        if let Some(TokenTree::Group(group)) = trees.get(at + 1 + skip)
+            && group.delimiter() == Delimiter::Bracket
+        {
+            let mut inner = Vec::with_capacity(usize::MIN);
+            flat(group.stream(), &mut inner);
+            let named = |name: &str| matches!(inner.first(), Some(TokenTree::Ident(ident)) if ident == name);
+            let test = inner
+                .iter()
+                .any(|token| matches!(token, TokenTree::Ident(ident) if ident == "test"));
+            if named("test") || (named("cfg") || named("cfg_attr")) && test {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
+}
+
+fn heads(source: &str) -> Result<Vec<Head>> {
+    let trees = flat_source(source)?;
+    let mut found = Vec::with_capacity(usize::MIN);
+    for (at, tree) in trees.iter().enumerate() {
+        let back = at.checked_sub(1).and_then(|before| trees.get(before));
+        let mark = at.checked_sub(2).and_then(|before| trees.get(before));
+        let part = at.checked_sub(3).and_then(|before| trees.get(before));
+        let root = punct_is(mark, ':')
+            && mark.zip(part).is_none_or(|(mark, part)| {
+                !(matches!(part, TokenTree::Ident(_)) || punct_is(Some(part), '>'))
+                    || part.span().end() != mark.span().start()
+            });
+        match tree {
+            TokenTree::Ident(ident)
+                if (!punct_is(back, ':') || root)
+                    && punct_is(trees.get(at + 1), ':')
+                    && punct_is(trees.get(at + 2), ':') =>
+            {
+                let next = match trees.get(at + 3) {
+                    Some(next) => text(next)?,
+                    None => Str::from(""),
+                };
+                found.push(Head {
+                    name: text(ident)?,
+                    next,
+                });
+            }
+            TokenTree::Group(_)
+            | TokenTree::Ident(_)
+            | TokenTree::Punct(_)
+            | TokenTree::Literal(_) => {}
+        }
+    }
+    Ok(found)
 }
 
 fn impl_target(trees: &[TokenTree]) -> Result<Option<Str>> {
@@ -93,6 +208,104 @@ fn items(source: &str) -> Result<Items> {
     Ok(found)
 }
 
+fn layer_problems(path: &Path, source: &str) -> Result<Vec<Str>> {
+    let rest = path.strip_prefix("src").or_fail()?;
+    let top = rest.components().count() == 1;
+    let layer = rest.components().next().or_fail()?.as_os_str();
+    let uses = LAYERS
+        .iter()
+        .find(|&&(name, _)| layer == name)
+        .map(|&(_, uses)| uses);
+    let mut problems = Vec::with_capacity(usize::MIN);
+    for head in heads(source)? {
+        let next: &str = head.next.as_ref();
+        let bad = match head.name.as_ref() {
+            "crate" => {
+                !top && (next.starts_with('{') || next.starts_with(char::is_uppercase))
+                    || next.starts_with(char::is_lowercase)
+                        && uses.is_some_and(|uses| !uses.contains(&next))
+            }
+            "super" => !top && next == "super",
+            _ => false,
+        };
+        if bad {
+            problems.push(text(format_args!(
+                "{}: {}::{next}",
+                path.display(),
+                head.name
+            ))?);
+        }
+    }
+    Ok(problems)
+}
+
+fn place_problems(path: &Path, source: &str) -> Result<Vec<Str>> {
+    let trees: Vec<TokenTree> = TokenStream::from_str(source)
+        .or_fail()?
+        .into_iter()
+        .collect();
+    let inside = |dirs: &[&str]| dirs.iter().any(|dir| path.starts_with(dir));
+    let model = inside(&["src/model"]);
+    let enum_home = inside(&["src/model/enums", "src/model/error", "src/model/response"]);
+    let no_struct = inside(&["src/model/enums", "src/model/response"]);
+    let layer = inside(&["src/repo", "src/service", "src/controller"]);
+    let mut problems = Vec::with_capacity(usize::MIN);
+    for (at, tree) in trees.iter().enumerate() {
+        let (TokenTree::Ident(kind), Some(TokenTree::Ident(name))) = (tree, trees.get(at + 1))
+        else {
+            continue;
+        };
+        let unit = punct_is(trees.get(at + 2), ';');
+        let bad = match text(kind)?.as_ref() {
+            "enum" => model && !enum_home || layer,
+            "struct" => no_struct || layer && !unit,
+            _ => false,
+        };
+        if bad {
+            problems.push(text(format_args!("{}: {kind} {name}", path.display()))?);
+        }
+    }
+    Ok(problems)
+}
+
+fn punct_is(tree: Option<&TokenTree>, ch: char) -> bool {
+    matches!(tree, Some(TokenTree::Punct(punct)) if punct.as_char() == ch)
+}
+
+fn shared_problems(sources: &[(PathBuf, Str)], crates: &[Str]) -> Result<Vec<Str>> {
+    let mut problems = Vec::with_capacity(usize::MIN);
+    let mut places: BTreeMap<&str, BTreeSet<&Path>> = BTreeMap::new();
+    for (path, source) in sources {
+        let shared = path.starts_with("src/shared");
+        for head in heads(source)? {
+            let outside = crates.iter().any(|name| name == &head.name);
+            let std = STD.iter().any(|&name| head.name.as_ref() == name);
+            if shared && outside {
+                let name = crates.iter().find(|name| *name == &head.name).or_fail()?;
+                places
+                    .entry(name.as_ref())
+                    .or_default()
+                    .extend([path.as_path()]);
+            }
+            if !shared && (outside || std) {
+                problems.push(text(format_args!("{}: {}::", path.display(), head.name))?);
+            }
+        }
+    }
+    for (name, files) in places {
+        let jobs: BTreeSet<&str> = files
+            .iter()
+            .filter_map(|file| file.file_stem()?.to_str()?.rsplit('_').next())
+            .collect();
+        if let [_, _, ..] = jobs.iter().collect::<Vec<_>>().as_slice() {
+            problems.push(text(format_args!(
+                "{name} is named in files with more than one job: {files:?}"
+            ))?);
+        }
+    }
+    Ok(problems)
+}
+
 fn snake(name: &str) -> Str {
     let chars: Vec<char> = name.chars().collect();
     let mut out = StrBuf::new();
@@ -110,9 +323,20 @@ fn snake(name: &str) -> Str {
 }
 
 fn sources() -> Result<Vec<(PathBuf, Str)>> {
+    sources_in(&["src"])
+}
+
+fn sources_in(dirs: &[&str]) -> Result<Vec<(PathBuf, Str)>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut files = Vec::with_capacity(usize::MIN);
-    rust_files(&root.join("src"), &mut files)?;
+    for dir in dirs {
+        let path = root.join(dir);
+        if path.is_dir() {
+            rust_files(&path, &mut files)?;
+        } else {
+            files.push(path);
+        }
+    }
     files.sort();
     let mut out = Vec::with_capacity(usize::MIN);
     for file in files {
@@ -211,5 +435,170 @@ fn model_pure() -> Result<()> {
         }
     }
     verify_that!(problems, is_empty())
-        .failure_message("src/model holds data only: move each impl to infra or domain")
+        .failure_message("src/model holds data only: move each impl to shared or domain")
+}
+
+#[gtest]
+fn crates_and_std_only_in_shared() -> Result<()> {
+    let problems = shared_problems(&sources()?, &crates()?)?;
+    verify_that!(problems, is_empty()).failure_message(
+        "outside crates, std, core and alloc go in src/shared/<job>.rs, named for the job and not the crate, and each crate stays in files of one job (one file, or files that share a _job suffix); other layers use shared types like Map, Set and FilePath",
+    )
+}
+
+#[gtest]
+fn gate_flags_planted_inline_tests() -> Result<()> {
+    let hits = [
+        "#[test] fn one() {}",
+        "#[cfg(test)] mod two {}",
+        "#![cfg_attr(not(test), deny(x))]",
+        "#[derive(Debug)] struct Kept; #[doc = \"test\"] fn kept() {}",
+    ]
+    .map(has_inline_test);
+    verify_that!(
+        hits.into_iter().collect::<Result<Vec<bool>>>()?,
+        elements_are![eq(&true), eq(&true), eq(&true), eq(&false)]
+    )
+}
+
+#[gtest]
+fn gate_flags_planted_layers() -> Result<()> {
+    let source = "
+        use crate::model::Kept;
+        use crate::service::Away;
+        use crate::{model, shared};
+        use crate::Plain;
+        use super::super::Up;
+    ";
+    let problems = layer_problems(Path::new("src/domain/planted.rs"), source)?;
+    let top = layer_problems(
+        Path::new("src/lib.rs"),
+        "pub use crate::Plain; use crate::{a};",
+    )?;
+    let lines = problems.iter().map(Str::as_ref).collect::<Vec<&str>>();
+    verify_that!(top, is_empty())?;
+    verify_that!(
+        lines,
+        elements_are![
+            ends_with("crate::service"),
+            contains_substring("crate::{"),
+            ends_with("crate::Plain"),
+            ends_with("super::super"),
+        ]
+    )
+}
+
+#[gtest]
+fn gate_flags_planted_places() -> Result<()> {
+    let cases = [
+        ("src/model/structs/planted.rs", "pub enum Planted {}"),
+        (
+            "src/model/enums/planted.rs",
+            "pub enum Kept {} struct Planted;",
+        ),
+        (
+            "src/service/planted.rs",
+            "pub struct Kept; pub struct Planted { a: u8 }",
+        ),
+        ("src/repo/planted.rs", "enum Planted {}"),
+    ];
+    let mut lines = Vec::with_capacity(cases.len());
+    for (path, source) in cases {
+        lines.extend(place_problems(Path::new(path), source)?);
+    }
+    let lines = lines.iter().map(Str::as_ref).collect::<Vec<&str>>();
+    verify_that!(
+        lines,
+        elements_are![
+            ends_with("structs/planted.rs: enum Planted"),
+            ends_with("enums/planted.rs: struct Planted"),
+            ends_with("service/planted.rs: struct Planted"),
+            ends_with("repo/planted.rs: enum Planted"),
+        ]
+    )
+}
+
+#[gtest]
+fn gate_flags_planted_shared() -> Result<()> {
+    let sources = [
+        (
+            "src/domain/planted.rs",
+            "use serde::Kept; use ::std::fmt; fn f(x: &mut ::core::X) { std::mem::take(); a::alloc::b(); Vec::<u8>::core::c(); let y: Vec<::alloc::Z> = &::std::q; }",
+        ),
+        (
+            "src/model/planted.rs",
+            "use std::fmt; fn g() { core::mem::drop(1); }",
+        ),
+        ("src/shared/a_json.rs", "fn h() { serde::x(); }"),
+        ("src/shared/b_toml.rs", "fn i() { serde::y(); }"),
+        (
+            "src/shared/c_json.rs",
+            "fn j() { ::serde::z(); self::serde::z(); }",
+        ),
+    ]
+    .map(|(path, source)| (PathBuf::from(path), Str::from(source)));
+    let problems = shared_problems(&sources, &[Str::from("serde")])?;
+    let lines = problems.iter().map(Str::as_ref).collect::<Vec<&str>>();
+    verify_that!(
+        lines,
+        elements_are![
+            ends_with("domain/planted.rs: serde::"),
+            ends_with("domain/planted.rs: std::"),
+            ends_with("domain/planted.rs: core::"),
+            ends_with("domain/planted.rs: std::"),
+            ends_with("domain/planted.rs: alloc::"),
+            ends_with("domain/planted.rs: std::"),
+            ends_with("model/planted.rs: std::"),
+            ends_with("model/planted.rs: core::"),
+            starts_with("serde is named in files with more than one job"),
+        ]
+    )
+}
+
+#[gtest]
+fn layers_use_only_layers_below() -> Result<()> {
+    let mut problems = Vec::with_capacity(usize::MIN);
+    for (path, source) in sources()? {
+        problems.extend(layer_problems(&path, &source)?);
+    }
+    verify_that!(problems, is_empty()).failure_message(
+        "name the module in each crate path; domain and shared use model; model uses shared types; repo uses shared and model; service uses shared, domain, model and repo; controller uses shared, service and model",
+    )
+}
+
+#[gtest]
+fn str_types_in_place_of_the_std_string() -> Result<()> {
+    let mut problems = Vec::with_capacity(usize::MIN);
+    for (path, source) in sources_in(&["benches", "build.rs", "examples", "src", "tests"])? {
+        let named = flat_source(&source)?
+            .iter()
+            .any(|tree| matches!(tree, TokenTree::Ident(ident) if ident == "String"));
+        if named && !path.starts_with("src/shared") {
+            problems.push(path);
+        }
+    }
+    verify_that!(problems, is_empty())
+        .failure_message("use Str or StrBuf; String is only for the Str and StrBuf types")
+}
+
+#[gtest]
+fn tests_only_in_tests_dir() -> Result<()> {
+    let mut problems = Vec::with_capacity(usize::MIN);
+    for (path, source) in sources_in(&["benches", "build.rs", "examples", "src"])? {
+        if has_inline_test(&source)? {
+            problems.push(path);
+        }
+    }
+    verify_that!(problems, is_empty()).failure_message("move the tests above into tests/")
+}
+
+#[gtest]
+fn types_in_their_place() -> Result<()> {
+    let mut problems = Vec::with_capacity(usize::MIN);
+    for (path, source) in sources()? {
+        problems.extend(place_problems(&path, &source)?);
+    }
+    verify_that!(problems, is_empty()).failure_message(
+        "enums go in src/model/enums, src/model/error or src/model/response; src/repo, src/service and src/controller may hold one unit struct per file",
+    )
 }

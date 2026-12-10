@@ -1,13 +1,13 @@
 use crate::domain::{Casing, Lint, Naming, Parsing, Strip};
-use crate::infra::{
-    ConfigCheck, Deserialization, FileList, LintResponse, Log, Memo, Parallelism, Report,
-};
 use crate::model::{
     AppError, Builtin, Config, Cut, FileHitSet, FilePath, FileRuleSet, Format, GradeRuleSet, Hit,
     Input, Lexer, LintRequest, OverrideSet, Problem, Str, StripTarget, Traversal,
 };
 use crate::repo::{ConsoleRepo, FileRepo, ParserRepo, PosRepo, SettingsRepo, SyllableRepo};
 use crate::service::ParseService;
+use crate::shared::{
+    ConfigCheck, Deserialization, FileList, LintResponse, Log, Memo, Parallelism, Report,
+};
 
 #[derive(Debug)]
 pub struct LintService;

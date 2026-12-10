@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Code | jargonlint</title>
+    <meta property="og:title" content="Code | jargonlint">
+    <meta property="og:description" content="Each parser, and the parts of code it checks.">
+    <meta property="og:url" content="https://jargonlint.com/docs/code">
+    <meta property="og:type" content="article">
+    <meta name="description" content="Each parser, and the parts of code it checks.">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/docs/code">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why">Why</a></li>
+          <li><a href="/compare">Compare</a></li>
+          <li><a href="/docs/commands">Commands</a></li>
+          <li><a href="/docs/config">Config</a></li>
+          <li><a href="/docs/code" aria-current="page">Code</a></li>
+          <li><a href="/docs/names">Names</a></li>
+          <li><a href="/docs/file-types">File types</a></li>
+          <li><a href="/docs/agent-skill">Agent skill</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <h1>Code</h1>
+      <p>It can read each file end in <a href="/docs/file-types">this list</a>.</p>
+      <p>In code, it checks three parts:</p>
+      <ul>
+        <li>names</li>
+        <li>text in quotes</li>
+        <li>comments</li>
+      </ul>
+      <p>
+        It checks text in the files in <code>text.check</code>. It checks names in the files in
+        <code>name.check</code>. Code words like <code>fn</code> are not checked. If the end of a
+        file is not in <code>rules.syntax.files</code>, it uses the end in
+        <code>rules.syntax.default</code>. That end is <code>txt</code>, so the whole file is text.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Key</th>
+            <th scope="col">Default</th>
+            <th scope="col">Use</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>syntax.check</code></td>
+            <td><code>comment</code>, <code>name</code>, <code>string</code>, <code>text</code></td>
+            <td>Parts to check for words</td>
+          </tr>
+          <tr>
+            <td><code>syntax.grade</code></td>
+            <td><code>comment</code>, <code>string</code>, <code>text</code></td>
+            <td>Parts to grade in <code>grade.check</code></td>
+          </tr>
+          <tr>
+            <td><code>syntax.join</code></td>
+            <td><code>inline</code></td>
+            <td>Parts a sentence runs on through</td>
+          </tr>
+          <tr>
+            <td><code>syntax.gap_kinds</code></td>
+            <td><code>text</code></td>
+            <td>Parts that run on over a <code>rules.words.gap</code> match</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        In a JSON file, the grade is for quotes, not for names.
+      </p>
+      <h2 id="parsers">Parsers</h2>
+      <p>
+        Each parser is a table in <code>assets/defaults.toml</code>. Set a key of a table in
+        <code>jargonlint.toml</code> to use a new value. This skips the comments in Rust:
+      </p>
+      <pre><code>[rules.syntax.parsers.rust.tokens]
+Comment = "none"
+</code></pre>
+      <p>
+        A token is <code>comment</code>, <code>name</code>, <code>string</code>, <code>text</code>,
+        <code>inline</code> or <code>none</code>. Words in an <code>inline</code> token are not
+        checked. The text on both ends is one sentence. You can change both in
+        <code>[syntax]</code>.
+      </p>
+      <p>
+        Each parser starts from the keys in <code>[rules.syntax.parser]</code>. A key you set in it
+        is used by each parser.
+      </p>
+      <p>
+        To add a parser, add a new table. Then map a file end to it in
+        <code>[rules.syntax.files]</code>. Copy a table from <code>assets/defaults.toml</code> to
+        start.
+      </p>
+      <p>
+        It checks the file name, then each end. So for <code>a.blade.php</code> it checks
+        <code>blade.php</code>, then <code>php</code>.
+      </p>
+      <p>
+        Each key you set is used in place of its default, a list too. So to add one item to a list,
+        copy the whole list.
+      </p>
+      <p>A broken parser you set ends the run with code <code>2</code>. The error names it.</p>
+      <p>
+        An end like <code>.h</code> can be in more than one language. For it, add a list to
+        <code>[rules.syntax.sniff]</code>. Each item is <code>[regex, parser]</code>. It picks the
+        first item found in the file. An item can add one more regex,
+        <code>[regex, parser, not]</code>. It skips the item when <code>not</code> is found too. If
+        none is found, it uses <code>rules.syntax.files</code>.
+      </p>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

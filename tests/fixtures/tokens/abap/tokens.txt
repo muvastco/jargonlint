@@ -14,6 +14,8 @@ Identifier	lv_zork
 Quoted	\'zork text\'
 Identifier	rv_text
 Quoted	|zork { lv_zork } template|
+Inline	{ 
 Identifier	lv_zork
+Inline	 }
 Identifier	iv_count
 Quoted	`zork backquote`

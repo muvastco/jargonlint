@@ -4,3 +4,17 @@ zork_map:
   zork_field: 1
 zork_list:
   - zork_item
+zork_steps:
+  - run: |
+      zork_cmd --zork "zork text"
+zork_key: "zork ${{ matrix.zorkos }} text {{ .Values.zorkimage }}"
+zork_two: 'zork ${ZORKVAR} text'
+zork_three: zork ${{ matrix.zorkplain }} text
+zork_four: |
+  zork {{ .Values.zorkblock }} text
+zork_five: >-
+  ${{ zork(matrix.zorkos == 'zork'
+  && 'zork' || 'zork') }}
+zork_more_steps:
+  - run: |
+      zork_cmd -H "zork: ${{ secrets.ZORKKEY }}" "zork/${{ matrix.zorkflavor }}"

@@ -1,0 +1,144 @@
+name: Site
+
+# The site is out with each release: the publish job in release-plz.yml sets
+# stable once each build is on the release, so no page links a version before
+# its files are up. A change to the site only is no release, so run this by
+# hand on main to deploy it.
+on:
+  push:
+    branches: [stable]
+    paths:
+      - "site/**"
+      - "tests/site.rs"
+      - "examples/site.rs"
+      - "assets/icon.svg"
+      - "assets/img/**"
+      - ".github/workflows/site.yml"
+      - ".github/workflows/lint/site.sh"
+  pull_request:
+    paths:
+      - "site/**"
+      - "tests/site.rs"
+      - "examples/site.rs"
+      - "assets/icon.svg"
+      - "assets/img/**"
+      - ".github/workflows/site.yml"
+      - ".github/workflows/lint/site.sh"
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  lint:
+    name: Site lint
+    if: github.event_name != 'schedule'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install Rust
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Install the site tools
+        run: cd site && npm ci --ignore-scripts
+
+      - name: Lint the site
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+          PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+        run: ./.github/workflows/lint/site.sh --browser
+
+      - name: Check the links in the site
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config site/lychee.toml --root-dir ${{ github.workspace }}/site/dist --offline 'site/dist/**/*.html'
+          fail: true
+
+      - name: Check the links in the dev build
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config site/lychee.toml --offline 'site/dev/**/*.html'
+          fail: true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.ref == 'refs/heads/stable' || github.event_name == 'workflow_dispatch'
+        with:
+          name: site
+          path: site/dist
+          if-no-files-found: error
+
+  links:
+    name: Links
+    if: github.event_name == 'schedule'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check each link in the site
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config site/lychee.toml --scheme https 'site/public/**/*.html'
+          fail: true
+
+  deploy:
+    name: Deploy
+    if: github.ref == 'refs/heads/stable' || github.event_name == 'workflow_dispatch'
+    needs: lint
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://jargonlint.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install wrangler
+        run: cd site && npm ci --ignore-scripts
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: site/dist
+
+      - name: Deploy to Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: cd site && npx wrangler deploy

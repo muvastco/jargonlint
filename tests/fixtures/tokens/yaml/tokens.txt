@@ -1,8 +1,37 @@
 Comment	# zork comment
 Key	zork_key
 Quoted	 \"zork text\"
+Keyword	\"
 Key	zork_map
 Key	zork_field
 Quoted	1
 Key	zork_list
 Identifier	zork_item
+Key	zork_steps
+Key	run
+bash	\n      zork_cmd --zork \"zork text\"\n
+Key	zork_key
+Quoted	 \"zork ${{ matrix.zorkos }} text {{ .Values.zorkimage }}\"
+Keyword	\"
+Inline	${{ matrix.zorkos }}
+Inline	{{ .Values.zorkimage }}
+Key	zork_two
+Quoted	 \'zork ${ZORKVAR} text\'
+Keyword	\'
+Inline	${ZORKVAR}
+Key	zork_three
+Quoted	zork ${{ matrix.zorkplain }} text
+Inline	${{ matrix.zorkplain }}
+Key	zork_four
+Quoted	 |\n  zork {{ .Values.zorkblock }} text\n
+Keyword	|
+Inline	{{ .Values.zorkblock }}
+Key	zork_five
+Quoted	 >-\n  ${{ zork(matrix.zorkos == \'zork\'\n  && \'zork\' || \'zork\') }}\n
+Keyword	>-
+Inline	${{ zork(matrix.zorkos == \'zork\'\n  && \'zork\' || \'zork\') }}
+Key	zork_more_steps
+Key	run
+Inline	${{ secrets.ZORKKEY }}
+Inline	${{ matrix.zorkflavor }}
+bash	\n      zork_cmd -H \"zork: ${{ secrets.ZORKKEY }}\" \"zork/${{ matrix.zorkflavor }}\"\n

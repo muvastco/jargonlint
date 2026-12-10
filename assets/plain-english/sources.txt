@@ -1,4 +1,4 @@
-Evidence for the plain English rules in skills/jargonlint/SKILL.md
+Evidence for the plain English rules in plugin/skills/jargonlint/SKILL.md
 
 Collected 2026-11-30. Strength: strong = lab studies, replicated or across
 languages; moderate = style guides with some data, or field studies; weak =
@@ -84,6 +84,16 @@ mixed or little controlled data. Rule numbers match the skill.
 12. Say what to do; no double negatives
     Moderate. Negatives take longer to verify than positives (Clark and
     Chase, 1972, Cognitive Psychology 3(3)). Not checked against the full text.
+
+13. Start with the noun; no "It" or "This" to point back
+    Weak. Style guides only, with no data on technical text. Google says to
+    make each pronoun clearly refer to its antecedent: "The name does not
+    include parentheses", not "It does not include parentheses".
+    https://developers.google.com/style/pronouns
+    Limit: a name used again when the thing is clear can slow a reader a
+    bit. Gordon, P., Grosz, B., Gilliom, L. (1993). Pronouns, names, and the
+    centering of attention in discourse. Cognitive Science 17(3).
+    Kept because an unclear "it" in technical text costs more than that.
 
 Reading grade target
 

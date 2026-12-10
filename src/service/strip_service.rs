@@ -1,5 +1,4 @@
 use crate::domain::{Lint, Strip};
-use crate::infra::{LintResponse, Log, Memo, Parallelism, Report};
 use crate::model::{
     AppError, Config, Cut, FileHitSet, FilePath, Format, Input, Lexer, OverrideSet, Source, Str,
     StripFile, StripRequest,
@@ -7,6 +6,7 @@ use crate::model::{
 use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::service::lint_service::{build, config, walk};
 use crate::service::{LintService, ParseService};
+use crate::shared::{LintResponse, Log, Memo, Parallelism, Report};
 
 #[derive(Debug)]
 pub struct StripService;
@@ -55,7 +55,7 @@ impl StripService {
         let mut out = Str::from(text);
         let mut cuts = first.to_vec();
         while !cuts.is_empty() {
-            let next = Strip::apply(&out, &cuts, rules.words.newline, &comments.space).take();
+            let next = Strip::apply(&out, &cuts, &rules.words, &comments.space).take();
             if Strip::solid(&next) >= Strip::solid(&out) {
                 return Ok(None);
             }

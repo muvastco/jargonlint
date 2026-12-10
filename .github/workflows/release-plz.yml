@@ -2,7 +2,7 @@ name: release-plz
 
 # Each push to main runs `release-pr`. Its job is to open one release PR, or to
 # set the open PR to the new state. The PR changes the version in Cargo.toml
-# and Cargo.lock, and has a new entry in docs/CHANGELOG.md. Then the job sets the
+# and Cargo.lock, and has a new entry in CHANGELOG.md. Then the job sets the
 # same version in both plugin.json files and in the marketplace entry. A merge
 # of that PR is the release. Then the `release` job has three steps: put the
 # crate on crates.io, push the v* tag and make the GitHub release. Next the
@@ -27,8 +27,7 @@ on:
   push:
     branches: [main]
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: release-plz
@@ -39,6 +38,8 @@ jobs:
     name: Release PR
     if: github.ref == 'refs/heads/main'
     environment: release
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -101,7 +102,7 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
-      id-token: write
+      id-token: write # to log in to crates.io with no token kept here
     outputs:
       created: ${{ steps.release-plz.outputs.releases_created }}
       tag: ${{ steps.tag.outputs.tag }}
@@ -163,6 +164,8 @@ jobs:
     name: Build ${{ matrix.target }}
     needs: release
     if: needs.release.outputs.created == 'true'
+    permissions:
+      contents: read
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     strategy:
@@ -223,6 +226,8 @@ jobs:
     name: Upload each build and move stable
     needs: [release, build]
     environment: release
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

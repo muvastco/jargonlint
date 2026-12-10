@@ -7,3 +7,9 @@ Text	zork
 Text	text
 Identifier	p
 Identifier	div
+Identifier	p
+Text	Run
+Inline	<code>zork_inline</code>
+Text	now
+Identifier	p
+Keyword	<pre>zork_block</pre>

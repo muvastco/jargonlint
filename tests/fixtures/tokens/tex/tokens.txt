@@ -2,7 +2,7 @@ Text	\\documentclass{article}
 Inline	\\documentclass{article}
 Text	\\usepackage{amsmath}
 Inline	\\usepackage{amsmath}
-Comment	% zork comment here
+JoinComment	% zork comment here
 Text	\\begin{document}
 Inline	\\begin{document}
 Text	\\section{Plain zork title}
@@ -19,6 +19,6 @@ Inline	\\ref{sec:intro}
 Inline	\\cite{knuth}
 Keyword	\\begin{equation}\n  a = b + c\n\\end{equation}
 Text	The end of zork text. 
-Comment	% trailing zork note
+JoinComment	% trailing zork note
 Text	\\end{document}
 Inline	\\end{document}

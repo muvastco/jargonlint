@@ -1,6 +1,4 @@
-use std::path::PathBuf;
-
-use crate::model::Str;
+use crate::model::{PathBuf, Str};
 
 #[derive(Debug)]
 pub struct Input {

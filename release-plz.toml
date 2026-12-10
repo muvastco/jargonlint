@@ -7,7 +7,7 @@ semver_check = false
 
 [[package]]
 name = "jargonlint"
-changelog_path = "docs/CHANGELOG.md"
+changelog_path = "CHANGELOG.md"
 
 [changelog]
 commit_parsers = [

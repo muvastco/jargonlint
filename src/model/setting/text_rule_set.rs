@@ -1,4 +1,4 @@
-use crate::model::{Pattern, Str};
+use crate::model::{Map, Pattern, Str};
 
 #[derive(Debug)]
 pub struct TextRuleSet {
@@ -6,6 +6,7 @@ pub struct TextRuleSet {
     pub escape: char,
     pub first_col: usize,
     pub first_line: usize,
+    pub gap: Pattern,
     pub hide: Vec<Pattern>,
     pub indent: Str,
     pub joiner: char,
@@ -13,5 +14,6 @@ pub struct TextRuleSet {
     pub newline: char,
     pub negative_words: Pattern,
     pub sentence_ends: Str,
+    pub escapes: Map<char, char>,
     pub word: Pattern,
 }

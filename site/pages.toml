@@ -1,0 +1,44 @@
+[[pages]]
+file = "index.html"
+url = "/"
+nav = "Home"
+
+[[pages]]
+file = "why.html"
+url = "/why"
+nav = "Why"
+
+[[pages]]
+file = "compare.html"
+url = "/compare"
+nav = "Compare"
+
+[[pages]]
+file = "docs/commands.html"
+url = "/docs/commands"
+nav = "Commands"
+
+[[pages]]
+file = "docs/config.html"
+url = "/docs/config"
+nav = "Config"
+
+[[pages]]
+file = "docs/code.html"
+url = "/docs/code"
+nav = "Code"
+
+[[pages]]
+file = "docs/names.html"
+url = "/docs/names"
+nav = "Names"
+
+[[pages]]
+file = "docs/file-types.html"
+url = "/docs/file-types"
+nav = "File types"
+
+[[pages]]
+file = "docs/agent-skill.html"
+url = "/docs/agent-skill"
+nav = "Agent skill"

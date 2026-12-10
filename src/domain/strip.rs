@@ -1,14 +1,14 @@
-use crate::model::{Comment, CommentPlace, Cut, Pattern, StrBuf, StripTarget};
+use crate::model::{Comment, CommentPlace, Cut, Pattern, StrBuf, StripTarget, TextRuleSet};
 
 #[derive(Debug)]
 pub struct Strip;
 
 impl Strip {
-    pub fn apply(text: &str, cuts: &[Cut], newline: char, space: &str) -> StrBuf {
+    pub fn apply(text: &str, cuts: &[Cut], words: &TextRuleSet, space: &str) -> StrBuf {
         let mut out = StrBuf::new();
         let mut cursor = usize::MIN;
         for cut in cuts {
-            let (start, end, pad) = Self::edit(text, cut.comment, newline);
+            let (start, end, pad) = Self::edit(text, cut.comment, words);
             let start = start.max(cursor);
             if let Some(kept) = text.get(cursor..start) {
                 out.push_str(kept);
@@ -24,8 +24,8 @@ impl Strip {
         out
     }
 
-    fn edit(text: &str, comment: Comment, newline: char) -> (usize, usize, bool) {
-        let (start, end) = (comment.start, comment.end);
+    fn edit(text: &str, comment: Comment, words: &TextRuleSet) -> (usize, usize, bool) {
+        let (start, end, newline) = (comment.start, comment.end, words.newline);
         let line_start = Self::line_start(text, start, newline);
         let line_end = text
             .get(end..)
@@ -36,15 +36,27 @@ impl Strip {
             return (start, end, false);
         };
         let gap_after = after.len() - after.trim_start().len();
+        let mark = text
+            .get(start..end)
+            .and_then(|body| body.chars().next())
+            .filter(|_mark| comment.token.join)
+            .map_or(usize::MIN, char::len_utf8);
         match (before.trim().is_empty(), after.trim().is_empty()) {
-            (true, true) => (
-                line_start,
-                text.len().min(line_end + newline.len_utf8()),
-                false,
-            ),
+            (false, true) if mark > usize::MIN => (start + mark, line_end, false),
+            (true, true) => {
+                let keep_line = text
+                    .get(..line_start)
+                    .is_some_and(|head| Self::odd(head.trim_end(), words.escape));
+                let gap = if keep_line {
+                    usize::MIN
+                } else {
+                    newline.len_utf8()
+                };
+                (line_start, text.len().min(line_end + gap), false)
+            }
             (true, false) => (start, end + gap_after, false),
             (false, true) => (
-                line_start + before.trim_end().len(),
+                line_start + Self::kept(before, words.escape),
                 line_end.min(
                     end + text
                         .get(end..)
@@ -53,14 +65,34 @@ impl Strip {
                 ),
                 false,
             ),
-            (false, false) => (line_start + before.trim_end().len(), end + gap_after, true),
+            (false, false) => (
+                line_start + Self::kept(before, words.escape),
+                end + gap_after,
+                true,
+            ),
         }
+    }
+
+    fn kept(before: &str, escape: char) -> usize {
+        let code = before.trim_end();
+        let space = before
+            .get(code.len()..)
+            .and_then(|gap| gap.chars().next())
+            .filter(|_gap| Self::odd(code, escape));
+        code.len() + space.map_or(usize::MIN, char::len_utf8)
     }
 
     fn line_start(text: &str, at: usize, newline: char) -> usize {
         text.get(..at)
             .and_then(|head| head.rfind(newline))
             .map_or(usize::MIN, |found| found + newline.len_utf8())
+    }
+
+    fn odd(code: &str, escape: char) -> bool {
+        code.chars()
+            .rev()
+            .take_while(|&ch| ch == escape)
+            .fold(false, |odd, _ch| !odd)
     }
 
     pub fn select(
@@ -93,6 +125,9 @@ impl Strip {
             if target.form.contains(&comment.token.form)
                 && target.kind.contains(&comment.token.kind)
                 && target.place.contains(&place)
+                && (own_line
+                    || !comment.token.join
+                    || body.trim_end().chars().nth(usize::from(true)).is_some())
                 && !keep
                     .iter()
                     .chain(&target.keep)

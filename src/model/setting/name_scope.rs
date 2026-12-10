@@ -1,10 +1,8 @@
-use std::collections::HashMap;
-
-use crate::model::{NameRule, Pattern, Str};
+use crate::model::{Map, NameRule, Pattern, Str};
 
 #[derive(Debug)]
 pub struct NameScope {
-    pub ends: HashMap<Str, Vec<NameRule>>,
+    pub ends: Map<Str, Vec<NameRule>>,
     pub files: Vec<NameRule>,
     pub folders: Vec<NameRule>,
     pub forbid: Vec<Str>,

@@ -5,8 +5,8 @@ description: Run the jargonlint CLI on a repo, prune its word list with the user
 
 # jargonlint
 
-jargonlint checks text files. It finds words that are not on a list.
-And it finds text that is hard to read. The list and the grade are in
+jargonlint checks text files. The lint finds words that are not on a list.
+The lint also finds text that is hard to read. The list and the grade are in
 `jargonlint.toml` at the repo root.
 
 ## Run /jargonlint
@@ -17,8 +17,9 @@ Do each step in order. If the user names paths, pass them to each run.
    for you. If it fails, ask the user to run `cargo install jargonlint`,
    and end the run.
 2. If the repo has no `jargonlint.toml`, run `jargonlint init`. Its list is
-   the common words in the files. It sets the grade to run on Markdown. For the code it finds, it sets
-   `path.presets` and `name.check`. Say to the user that it wrote the file.
+   the common words in the files. `init` also sets the grade to run on
+   Markdown, and sets `path.presets` and `name.check` for the code in the
+   repo. Say to the user that `init` wrote the file.
 3. See which files the lint checks. Run `jargonlint --list-files` and
    `git ls-files`. Find the text files that only `git` lists.
    Group them by type, as in `*.sh` or `*.yml`.
@@ -36,11 +37,15 @@ Do each step in order. If the user names paths, pass them to each run.
    `text`, and its first use. A `name` word can go on the list. List those
    for the user and ask which to put in `words.allowed`. Each other hit is
    text to rewrite in step 8.
-6. Run `jargonlint prune --dry-run --uses -f words --max-count 3 --only-text`.
-   It lists the rare words in text only. Each has its count and first use.
-   Give the user a table of those words. Put a common word to use in place
-   of each one. Ask which words to cut. Pass each one with `--word`, and run
-   it once more with no `--dry-run`.
+6. Run `jargonlint swap -f words --max-count 3 --only-text`. `swap` changes
+   no file. A `merge` row names words on the list that mean the same, or forms
+   of one word. Keep the first one, and cut the rest. A `keep` row names a
+   name, or a word used only in names or in upper case. Skip those. Each
+   other row is a rare word and the words to use in its place. A row with
+   `none` has no word to swap in. The last row has the count now and the
+   best case. Give the user a table of merges, then one of swaps. Show them
+   the count now, the cuts and the best case. Ask which words to cut. Pass
+   each one with `--word` to `jargonlint prune`.
 7. Run `jargonlint -f unix`. The words you cut are now hits.
 8. Fix each hit. First see if you can cut it, as in "Cut first".
    Then use the plain English rules. Check new text
@@ -84,8 +89,8 @@ error.
 With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
 
 - `unknown word "foo" (name)`: the word is not in the `words.allowed` list.
-  It ends in `(name)` for a name in code, or `(text)` for text. It ends in
-  `(path)` for a file or folder name.
+  The hit ends in `(name)` for a name in code, or `(text)` for text. The hit
+  ends in `(path)` for a file or folder name.
 - `symbol 'x' not allowed`: the char is not ASCII or in
   `symbols.allowed`.
 - `grade 9.2 (3/5 formulas over 7): "..."`: the sentence at this place is
@@ -95,7 +100,7 @@ With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
 - `too long (31/25 words): "..."`: the sentence has more words than
   `grade.max_words`.
 - `too many negative words (3/1): "..."`: the count of the words below is
-  over `grade.max_negative_words`. They are `not`, `no`, `never`,
+  over `grade.max_negative_words`. The words are `not`, `no`, `never`,
   `none`, `nothing`, `nobody`, `nowhere`, `neither`, `nor` and `cannot`.
   Words that end in `n't` count too.
 - `name is not kebab (rename to "a-b")`: a file or folder name does not fit
@@ -104,8 +109,8 @@ With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
   can be a kind of word that the rule or `path.word_kinds` leaves out. Pick
   a word of a kind the rule wants.
 
-The lint checks words in code too. It checks the front matter too. Only the
-grade skips code.
+The lint checks words in code and front matter too. Only the grade skips
+code.
 
 ## Fix the hits
 
@@ -116,8 +121,8 @@ Fix the text, not the config.
 - Symbol: use the plain ASCII form, as `-` for a long line.
 - A hit on a sentence: use the rules below.
 
-Add a word to `words.allowed` if no other word can do. This is most apt for
-a name.
+Add a word to `words.allowed` if no other word can do. A name is most apt to
+need a new word on the list.
 Name each word you put in to the user. Do not add paths to `skip.paths`, or
 set a new grade, to hide a hit. Only the user can make that call.
 
@@ -153,6 +158,9 @@ The sources for the rules are in `assets/plain-english/sources.txt` in the
     checks the 25.
 12. Say what to do. Use at most one "not" in a sentence. The lint checks
     this one.
+13. Start a sentence with the noun, as in "The lint checks". Do not use
+    "It", "This", "That" or "They" to point back, or start with an empty
+    "It is".
 
 The grade is a limit only. Do not cut a sentence up just to pass the grade.
 If you do, the parts drop the words that link them. Make a long sentence
@@ -172,6 +180,9 @@ Check the words after you edit the list.
 
 It is not the case that the build is clean when the flag is not set.
 The build fails when the flag is not set.
+
+jargonlint reads the config. It then checks each file.
+jargonlint reads the config. Then jargonlint checks each file.
 ```
 
 ## Set it up
@@ -194,18 +205,22 @@ jargonlint prune    # drop each word on the list that no file has
 
 With two or more, it drops the words that match all.
 
-Pass `--dry-run --uses` first. It prints each word to drop, its count and
-each use. Each use ends in `(text)` or `(name)`. It keeps the config as it is.
+Pass `--dry-run --uses` first. The dry run prints each word to drop and its
+count. `--uses` lists each use too. Each use ends in `(text)` or
+`(name)`. The dry run keeps the config as it is.
 `-f` sets the format of the uses. Check the list with the user, then run it
 with no `--dry-run`.
+
+`jargonlint swap` takes the same flags. For each word it picks, it finds a
+word on the list to use in its place. It changes no file.
 
 To cut comments, add a `[[comments.strip]]` target. Give it `check` globs.
 Add `form`, `kind` or `place` lists to pick some comments. Then `jargonlint` lists
 each comment to cut as a hit. Run `jargonlint strip --dry-run` first, then
 `jargonlint strip`.
 
-To lint a folder named `init`, `prune` or `strip`, pass `./init`, `./prune`
-or `./strip`.
+To lint a folder named `init`, `prune`, `strip` or `swap`, pass `./init`,
+`./prune`, `./strip` or `./swap`.
 
 ## Config
 
@@ -226,8 +241,10 @@ In `jargonlint.toml`, you are most apt to need:
 | `grade.max_file_bytes` | The most bytes a file in `grade.check` can have; 15,000 by default |
 | `grade.max_words` | The most words in a sentence |
 | `grade.max_negative_words` | The most `no` words in a sentence |
-| `syntax.check` | Parts of code to check for words: `comment`, `name`, `string`, `text` |
+| `syntax.check` | Parts of code to check for words: `comment`, `inline`, `name`, `string`, `text` |
 | `syntax.grade` | Parts of code to grade: `comment`, `string`, `text` by default |
+| `syntax.join` | Parts of code a sentence runs on through: `inline` by default |
+| `syntax.gap_kinds` | Parts of code that run on over a `rules.words.gap` match: `text` by default |
 | `path.files`, `path.folders`, `path.ends`, `path.presets` | The case of file and folder names |
 | `path.word_kinds` | The kinds each word in a name can be, as `noun` or `plural`; all by default |
 

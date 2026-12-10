@@ -1,31 +1,34 @@
 [skip]
-paths = ["target/**", "tests/fixtures/**"]
+paths = ["target/**", "tests/fixtures/**", "site/node_modules/**"]
 smaller_than_bytes = 1
 larger_than_bytes = 1_048_576
 
 [text]
 check = [
     "**/*.rs", "**/*.md", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
-    ".githooks/*", ".gitignore", ".shellcheckrc", "justfile",
+    "**/*.html", "**/*.css", "**/*.tf", "infra/.tflint.hcl", ".githooks/*", ".gitignore", ".shellcheckrc",
+    "justfile", "plugin/bin/jargonlint", "infra/setup/.tflint.hcl", "site/wrangler.jsonc",
+    "site/public/_headers", "site/public/robots.txt", "site/public/sitemap.xml",
 ]
-skip = ["docs/CHANGELOG.md", "Cargo.toml", "assets/defaults.toml"]
+skip = ["CHANGELOG.md", "Cargo.toml", "assets/defaults.toml", "site/package-lock.json", ".github/workflows/lint/claude/package-lock.json"]
 
 [comments]
-keep = ['SAFETY: ', 'shellcheck (enable|shell|source)=']
+keep = ['shellcheck (enable|shell|source)=']
 
 [[comments.strip]]
-check = ["**/*.rs", "**/*.sh", "**/*.toml"]
+check = ["**/*.rs", "**/*.sh", "**/*.toml", "**/*.tf", "infra/.tflint.hcl"]
 skip = ["tests/fixtures/**"]
 
 [name]
 check = [
     "**/*.rs", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
-    ".githooks/*", "justfile",
+    "**/*.html", "**/*.css", "**/*.tf", ".githooks/*", "justfile",
+    "plugin/bin/jargonlint", "site/wrangler.jsonc",
 ]
-skip = ["Cargo.toml", "assets/defaults.toml"]
+skip = ["Cargo.toml", "assets/defaults.toml", "site/package-lock.json", ".github/workflows/lint/claude/package-lock.json"]
 
 [grade]
-check = ["**/*.md"]
+check = ["**/*.md", "**/*.html"]
 formulas_over = 3
 max = 5
 max_words = 25
@@ -39,13 +42,63 @@ allowed = ["✅", "❌", "×"]
 skip_shorter_than = 4
 skip_longer_than = 30
 allowed = [
+    "ancestors", "camera", "compatibility", "control", "cross", "cygwin", "directory", "domains",
+    "geolocation", "handling", "immutable", "maxdepth", "microphone", "mindepth", "mingw", "msys",
+    "nosniff", "opener", "origin", "preview", "referrer", "transport", "urls",
+    "serve", "account", "cloudflare", "cron", "executable", "google", "lycheeverse", "offline", "production",
+    "puppeteer", "schedule",
+    "backend", "bucket", "checksum", "chdir", "integrations", "lockfile", "pbkdf",
+    "provider", "providers", "requesting", "required", "sensitive", "terraform", "tflint",
+    "tfstate", "tofu", "validation", "encryption", "plan", "passphrase",
+    "linters", "opentofu", "wrapper", "access", "deployment", "location", "protected", "shown",
+    "authorization", "bearer", "application", "username",
+    "accounts", "active", "auth", "buckets", "cloudflarestorage", "conversions",
+    "days", "dynamic", "effect", "endpoint", "environments",
+    "expires", "hook", "login", "management",
+    "policies", "policy", "post",
+    "redirect", "redirects", "resources", "reviewers", "rights", "routes",
+    "secret", "storage", "workers", "zone", "apps", "shows",
+    "admins", "alerts", "analysis", "blank", "bypass", "conditions", "configured", "deletion",
+    "dependabot", "depends", "destroy", "discussions", "enforcement", "exec", "forward", "history",
+    "integration", "interpreter", "issues", "jsonencode", "lifecycle", "linear", "locals",
+    "pinning", "prevent", "projects", "protect", "protection", "provisioner", "rebase", "reporting",
+    "reviews", "ruleset", "scanning", "selected", "signatures", "signoff", "suite", "toset",
+    "triggers", "updates", "verified", "visibility", "vulnerability", "approve",
+    "bins", "binstall", "zizmor", "persona", "pedantic",
+    "aaaa", "adkim", "aspf", "automatic", "bots", "disabled", "dkim", "dmarc", "dnssec",
+    "domainkey", "email", "fight", "goog", "hashicorp", "host", "hostname", "issue", "issuer",
+    "issuers", "issuewild", "letsencrypt", "loader", "mail", "managed", "obfuscation",
+    "parameters", "phase", "previews", "priority", "proxied", "record", "rewrites", "rocket",
+    "rotating", "rotation", "sectigo", "subdomain", "timeadd", "triggered", "urlencode",
+    "complete", "detailed", "diagnostic", "dirname", "dispatch", "exitcode", "planned",
+    "retention", "summary", "tfplan", "usage",
+    "accessibility", "also", "assertions", "autorun", "categories", "chrome", "compound",
+    "crossorigin", "deploy", "descriptionless", "disables", "dist", "extends", "extensions",
+    "fragments", "htmlcs", "htmlvalidate", "important", "jsonc", "justify", "kebabcase", "kill",
+    "launch", "lighthouserc", "localhost", "lychee", "markuplintrc", "media", "metrics", "motion",
+    "multiple", "native", "needless", "notation", "obsolete", "omit", "port", "practices", "prefer",
+    "prettierrc", "pseudo", "readable", "recommended", "reduced", "retries", "runners", "sandbox",
+    "selectors", "severity", "sleep", "specificity", "stylelintrc", "support", "unlimited", "void",
+    "warning", "wcag", "werror", "widely",
+    "cspell", "nodejs", "polylint", "streetsidesoftware", "typos", "vale",
+    "animation", "anywhere", "aria", "article", "auto", "background", "border", "browser",
+    "browserslist", "canonical", "caption", "charset", "class", "clip", "collapse", "dark",
+    "declaration", "decoration", "device", "double", "encoding", "family", "flex",
+    "focus", "font", "footer", "great", "header", "headers", "height", "high", "hover", "image",
+    "initial", "inset", "labelledby", "lhci", "light", "logical", "margin", "markuplint",
+    "monospace", "nowrap", "numeric", "nums", "outline", "overflow", "padding", "pages", "pitfalls",
+    "prefers", "prettier", "print", "public", "radius", "recess", "robots", "sans", "scheme",
+    "scroll", "serif", "site", "sitemap", "sitemaps", "sizing", "standard", "stylelint",
+    "stylesheet", "tabular", "tbody", "thead", "thickness", "through", "underline", "unsupported",
+    "urlset", "vertical", "viewport", "visible", "white", "wrangler", "wrap",
+    "xmlns",
     "constant", "constructor", "identifier", "injection", "injections", "label",
     "method", "namespace", "parameter", "nproc", "sudo", "update",
     "extract", "nextest", "overwrite", "partition", "remap", "shard", "shards", "taiki",
     "baseline", "benchmark", "closure", "flamegraph", "frame", "frames", "guard", "hertz", "inferno", "isize", "pprof", "profiling", "throughput",
     "available", "mutex", "panic", "parallel", "parallelism", "quit", "resume", "thread", "threads", "unwind",
     "about", "adjective", "examples", "predicate", "icon", "notice", "parity", "administration", "above", "after", "agent", "alloc",
-    "align", "allocation", "allocations", "allocator", "allow", "downgrade", "upgrade", "weak", "doctype", "href", "html", "nbsp", "allowed", "alphabetic",
+    "elapsed", "instant", "micros", "repositories", "sleep", "align", "allocation", "allocations", "allocator", "allow", "downgrade", "upgrade", "weak", "doctype", "href", "html", "nbsp", "allowed", "alphabetic",
     "always", "args", "ascii",
     "assert", "assets", "back", "badge", "base",
     "before", "below", "bench", "bencher",
@@ -173,7 +226,7 @@ allowed = [
     "cloned", "closed", "cognitive", "collection", "column", "columns", "come", "comma",
     "complexity", "components", "concat", "constraints", "controllers", "convert",
     "copied", "copy", "crates", "created", "cuts", "dead", "description",
-    "dict", "digit", "disagree", "disallowed", "domain", "don't", "done",
+    "dict", "digit", "disallowed", "domain", "don't", "done",
     "duplicate", "enable", "encode", "encoded", "english", "euclid",
     "example", "excessive", "exhaustive", "extension", "extern", "extraordinarily",
     "fast", "fill", "finds", "fixme", "flags", "flesch", "folders",
@@ -189,51 +242,51 @@ allowed = [
     "overwhelms", "package", "packages", "parts", "pascal", "persistence",
     "phone", "point", "preserve", "println", "prints", "private", "problems",
     "proc", "process", "profile", "profiler",
-    "quoted", "quotes", "readers", "reject", "repeat", "replacen",
+    "quoted", "quotes", "readers", "reject", "repeat", "replacen", "reported",
     "repository", "requests", "requires", "rerun", "responses",
-    "retain", "rewrite", "rhys", "roots", "rustfmt", "safety", "save", "second",
+    "retain", "rewrite", "rhys", "roots", "rustfmt", "save", "second",
     "send", "shadow", "shared", "shell", "simple",
     "sink", "sized", "skill", "skills", "skips", "slices", "slot", "smile", "sophisticated",
     "span", "spawn", "special", "spoiled", "stable", "stanbul", "stay", "step", "still",
-    "subcommands", "subject", "subscriber", "success", "successors", "suffix", "suffixes", "super",
-    "sync", "syntax", "system", "tables", "tail", "targets", "template",
+    "subcommands", "subject", "subscriber", "success", "successors", "suffix", "suffixes", "super", "swap",
+    "swaps", "sync", "syntax", "system", "tables", "tail", "targets", "template",
     "templates", "termination", "terminology", "tests", "their", "they",
-    "those", "time", "times", "titlecase", "todo", "todos", "toolchain",
+    "those", "time", "times", "titlecase", "todos", "toolchain",
     "tools", "trailing", "tricky", "trimmed",
     "unicode", "union", "unit", "unquestionably",
     "unreadable", "unsafe", "unstable", "valid", "variable", "verb", "very",
-    "wait", "warn", "warnings", "weighted", "what", "which", "whitelist", "whole", "within",
+    "wait", "warn", "warnings", "weighted", "what", "which", "whitelist", "whole", "will", "within",
     "writes", "wrods",
     "larger", "metadata", "smaller",
     "bash", "pipefail", "commitlint", "mapfile", "grep", "printf", "echo", "esac",
     "branches", "pull", "types", "opened", "synchronize", "reopened", "edited", "permissions",
     "contents", "concurrency", "cancel", "progress", "event", "term", "color", "jobs", "runs",
     "ubuntu", "latest", "timeout", "minutes", "steps", "actions", "checkout", "persist",
-    "credentials", "fetch", "swatinem", "cache", "locked", "elif", "null", "workflows",
+    "credentials", "fetch", "swatinem", "cache", "locked", "null", "workflows",
     "githooks", "rustup", "uncomment", "layers", "properties", "property", "fromjson",
     "additions", "variables", "anthropic", "feat", "refactor", "perf", "revert", "scope",
-    "shas", "trap", "attr", "justfile", "shellcheckrc", "space", "tracked", "declare", "local",
+    "shas", "trap", "attr", "justfile", "shellcheckrc", "space", "tracked", "local",
     "tool", "member", "mkdir", "xxxxxx", "download", "curl", "proto", "tlsv", "unzip", "gunzip",
     "chmod", "kebab", "screaming", "staged", "mode", "arch", "aarch", "darwin", "apple", "diff",
     "cached", "dirs", "workdir", "json", "heads", "show", "content", "plugins", "headline",
     "argjson", "query", "owner", "graphql", "strict", "koalaman", "goldziher", "loeffel",
     "decl", "acmr", "stage", "quiet", "threads", "refs", "environment", "creds", "client",
     "secrets", "outputs", "enabled", "permission", "action", "archive", "upload", "clobber",
-    "patch", "force", "completed", "conclusion", "attempt", "worktrees", "worktree", "external",
-    "scriptdir", "positional", "fuzz", "home", "commit", "commits", "exemptions", "squash",
+    "patch", "force", "completed", "conclusion", "attempt", "worktree",
+    "positional", "fuzz", "home", "commit", "commits", "exemptions", "squash",
     "branch", "workflow", "arguments", "comments", "script", "scripts", "toplevel", "mktemp",
     "uname", "alnum", "basename", "shasum", "schema", "schemas", "homepage", "author",
     "category", "yaml", "commitlintrc", "oidc", "fixup", "cliff", "productivity",
     "disable", "releases", "pinned", "directive", "merges", "paste", "layer", "mutation", "wiki",
     "temp", "publish", "hooks", "argument", "setup", "agents", "commands",
     "matrix", "needs", "musl", "macos", "msvc", "artifact", "data", "wikipedia",
-    "addr", "arborium", "capture", "chunk", "context", "detect", "feature", "finish",
+    "addr", "arborium", "capture", "chunk", "context", "detect", "finish",
     "lang", "languages", "punctuation", "reverse", "rsplit",
     "saturating", "spans", "store", "advanced", "cursor", "elements", "goto", "node",
     "parent", "sibling", "sitter", "shebang", "compiled", "bashrc", "zshrc",
-    "starlark", "cmake", "makefile", "javascript", "parsers", "grammar", "fixture", "fixtures", "zork",
+    "cmake", "makefile", "parsers", "grammar", "fixture", "fixtures", "zork",
     "added", "agreement", "agrees", "alphanumeric", "anything", "architecture", "attributes",
-    "away", "belongs", "beside", "best", "bless", "block", "bodies", "boundary", "brace", "braces",
+    "away", "belongs", "beside", "best", "block", "bodies", "boundary", "brace", "braces",
     "built", "close", "closer", "compare", "crash", "deep", "delete", "demo", "deserialization",
     "detection", "divergence", "divergences", "does", "duration", "edits", "element", "embed",
     "embeds", "emit", "escapes", "expand", "expanded", "expression", "feff", "floor", "fluent",
@@ -272,7 +325,8 @@ allowed = [
     "usercard", "users", "utils", "versions", "wants", "work", "wrong", "xyzzy",
     "breaking", "date", "deprecate", "deprecated", "endfor", "endif",
     "security", "striptags", "timestamp",
-    "allowlist", "comparing", "dependency", "eslint", "performance", "prompt", "real", "retry", "review", "solution", "team", "your",
+    "allowlist", "dependency", "eslint", "performance", "prompt", "retry", "review", "team", "your",
+    "broader", "sense", "senses", "wordnet",
 ]
 
 [rules.words]
@@ -282,13 +336,10 @@ word = '[0-9a-f]{32,}|\\\p{Alphabetic}|\p{Alphabetic}+(?:\x27\p{Alphabetic}+)*'
 check = ["**"]
 skip = [
     ".githooks/**", ".claude-plugin/**", "plugin/.claude-plugin/**", ".github/**",
-    "Cargo.toml", "Cargo.lock", "LICENSE",
+    "Cargo.toml", "Cargo.lock", "LICENSE", "site/public/_headers",
 ]
 presets = ["rust", "markdown"]
 files = "kebab"
 
 [path.in."plugin/commands"]
 ends = { md = "kebab" }
-
-[path.in.docs]
-ends = { md = "screaming_snake" }

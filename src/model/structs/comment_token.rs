@@ -4,4 +4,5 @@ use crate::model::{CommentForm, CommentKind};
 pub struct CommentToken {
     pub kind: CommentKind,
     pub form: CommentForm,
+    pub join: bool,
 }
