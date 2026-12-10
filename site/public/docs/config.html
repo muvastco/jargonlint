@@ -247,7 +247,8 @@
         The grade check uses the kinds in <code>syntax.grade</code>. They are the comments, strings
         and text in each file type. A tag in a sentence stays in it, like <code>&lt;em&gt;</code> in
         HTML. So does a hole in a string, like <code>${total}</code>. The code in it does not count
-        as words.
+        as words. An escape in a string, like <code>\n</code> or <code>\"</code>, is its char. The
+        escapes are in <code>rules.words.escapes</code>.
       </p>
       <h2 id="text-patterns">Text patterns</h2>
       <p>

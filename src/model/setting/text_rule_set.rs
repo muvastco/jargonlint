@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use crate::model::{Pattern, Str};
 
 #[derive(Debug)]
@@ -13,5 +15,6 @@ pub struct TextRuleSet {
     pub newline: char,
     pub negative_words: Pattern,
     pub sentence_ends: Str,
+    pub escapes: HashMap<char, char>,
     pub word: Pattern,
 }

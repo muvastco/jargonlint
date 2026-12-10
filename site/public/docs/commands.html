@@ -88,6 +88,39 @@ jargonlint -f words               # one line per unknown word
         <code>text</code>, and the first use. The most used words come first. The rest of the hits
         come next, in <code>unix</code> form.
       </p>
+      <p>Each hit names the file, the line and the column:</p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Form</th>
+            <th scope="col">Hit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>stylish</code></td>
+            <td>The file name, then <code>1:11  error  too long (24/10 words): "..."</code></td>
+          </tr>
+          <tr>
+            <td><code>compact</code></td>
+            <td><code>a.json: line 1, col 11, Error - too long (24/10 words): "..."</code></td>
+          </tr>
+          <tr>
+            <td><code>unix</code></td>
+            <td><code>a.json:1:11: too long (24/10 words): "..."</code></td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Lines and columns count from 1. A column counts chars, not bytes. A word hit is at the
+        word. A grade or long sentence hit is at the first letter of the sentence.
+      </p>
+      <p>
+        A sentence hit has the sentence as the check read it. Code, links and list marks are gone.
+        An escape in a string is its char: <code>\"</code> is <code>"</code>, and
+        <code>\n</code> starts a new line. A sentence longer than
+        <code>output.cut_quotes_longer_than</code> chars is cut, and it ends in <code>…</code>.
+      </p>
       <table>
         <thead>
           <tr>

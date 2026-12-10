@@ -1,9 +1,10 @@
+use core::iter;
 use core::num::NonZeroUsize;
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
-use regex::{Captures, Regex};
+use regex::Regex;
 
 use crate::model::{Str, StrBuf, TextRuleSet};
 use crate::shared::pattern_schema::PatternSchema;
@@ -85,45 +86,68 @@ impl Pattern {
         Ok(Self(regex))
     }
 
-    fn strip<'text>(&self, text: &'text str, rules: &TextRuleSet) -> Cow<'text, str> {
+    fn strip(
+        &self,
+        text: &str,
+        from: &[usize],
+        rules: &TextRuleSet,
+    ) -> Option<(String, Vec<usize>)> {
+        if !self.0.is_match(text) {
+            return None;
+        }
         let newline = rules.newline;
-        self.0
-            .replace_all(text, |found: &Captures<'_>| -> Cow<'text, str> {
-                let lines = found
-                    .get(usize::MIN)
-                    .map_or(usize::MIN, |whole| whole.as_str().matches(newline).count());
-                let mut groups = found
-                    .iter()
-                    .skip(NonZeroUsize::MIN.get())
-                    .flatten()
-                    .filter_map(|group| text.get(group.range()));
-                let (first, second) = (groups.next(), groups.next());
-                if let (Some(only), None) = (first, second)
-                    && only.matches(newline).count() == lines
-                {
-                    return Cow::Borrowed(only);
+        let mut out = (
+            String::with_capacity(text.len()),
+            Vec::with_capacity(from.len()),
+        );
+        let mut seen = usize::MIN;
+        for found in self.0.captures_iter(text) {
+            let Some(whole) = found.get(usize::MIN) else {
+                continue;
+            };
+            keep(&mut out, text, from, (seen, whole.start()));
+            let mut kept = usize::MIN;
+            for group in found.iter().skip(NonZeroUsize::MIN.get()).flatten() {
+                keep(&mut out, text, from, (group.start(), group.end()));
+                kept += group.as_str().matches(newline).count();
+            }
+            if let Some(&at) = from.get(whole.start()) {
+                for _line in kept..whole.as_str().matches(newline).count() {
+                    out.0.push(newline);
+                    out.1.extend(iter::repeat_n(at, newline.len_utf8()));
                 }
-                let mut out: String = first.into_iter().chain(second).chain(groups).collect();
-                (out.matches(newline).count()..lines).for_each(|_| out.push(newline));
-                Cow::Owned(out)
-            })
+            }
+            seen = whole.end();
+        }
+        keep(&mut out, text, from, (seen, text.len()));
+        Some(out)
     }
 
-    pub fn strip_all(patterns: &[Self], text: &str, rules: &TextRuleSet) -> Str {
-        let mut kept = Cow::Borrowed(text);
+    pub fn strip_all<'text>(
+        patterns: &[Self],
+        text: &'text str,
+        from: &'text [usize],
+        rules: &TextRuleSet,
+    ) -> (Cow<'text, str>, Cow<'text, [usize]>) {
+        let mut kept = (Cow::Borrowed(text), Cow::Borrowed(from));
         for pattern in patterns {
-            if pattern.is_match(&kept)
-                && let Cow::Owned(cut) = pattern.strip(&kept, rules)
-            {
-                kept = Cow::Owned(cut);
+            if let Some((cut, map)) = pattern.strip(&kept.0, &kept.1, rules) {
+                kept = (Cow::Owned(cut), Cow::Owned(map));
             }
         }
-        Str(kept.into_owned())
+        kept
     }
 }
 
 impl From<PatternSchema> for Pattern {
     fn from(schema: PatternSchema) -> Self {
         schema.0
+    }
+}
+
+fn keep(out: &mut (String, Vec<usize>), text: &str, from: &[usize], (start, end): (usize, usize)) {
+    if let (Some(piece), Some(map)) = (text.get(start..end), from.get(start..end)) {
+        out.0.push_str(piece);
+        out.1.extend_from_slice(map);
     }
 }

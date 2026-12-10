@@ -362,6 +362,33 @@ fn a_newline_escape_ends_a_sentence() -> Result<()> {
 }
 
 #[gtest]
+fn a_sentence_hit_starts_at_its_first_letter() -> Result<()> {
+    let lint = lint(None, Set::new(), Set::new())?;
+    let text = "# Zork\n\nThe zork ran. Then `zork` sat **in** here.\n\n- Zork ran home.\n";
+    let spans = ParseService::spans(
+        &Memo::default(),
+        &FilePath::from("a.md"),
+        text,
+        &lint.rules.syntax,
+    )
+    .or_fail()?;
+    let places: Vec<(usize, usize, Str)> = lint
+        .graded(text, &spans)
+        .into_iter()
+        .map(|found| (found.line, found.col, found.text))
+        .collect();
+    verify_that!(
+        places,
+        eq(&vec![
+            (1, 3, Str::from("Zork")),
+            (3, 1, Str::from("The zork ran.")),
+            (3, 15, Str::from("Then sat in here.")),
+            (5, 3, Str::from("Zork ran home.")),
+        ])
+    )
+}
+
+#[gtest]
 fn each_list_item_is_its_own_sentence() -> Result<()> {
     verify_that!(
         sentences("a.md", "- Run home\n- The cat sat\n")?,
@@ -970,11 +997,11 @@ fn json_grades_values_only() -> Result<()> {
         Set::new(),
     )?;
     lint.skip_words_shorter_than = 100;
-    let text = "{\n  \"title\": \"Short one\",\n  \"body\": \"This value has far more than five words in it.\"\n}\n";
+    let text = "{\n  \"title\": \"Short one\",\n  \"body\": \"This value has \\\"far\\\" more than five words in it.\"\n}\n";
     verify_that!(
         report(&[check(&lint, "a.json", text)?], Format::Unix)?,
         eq(
-            "a.json:3:1: too long (10/5 words): \"This value has far more than five words in it\"\n"
+            "a.json:3:12: too long (10/5 words): \"This value has \"far\" more than five words in it\"\n"
         )
     )
 }

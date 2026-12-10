@@ -4,29 +4,55 @@ use crate::model::{Paragraph, Pattern, Sentence, Str, StrBuf, TextRuleSet};
 pub struct Tokenization;
 
 impl Tokenization {
-    pub fn paragraphs(text: &str, rules: &TextRuleSet) -> Vec<Paragraph> {
-        let kept = Pattern::strip_all(&rules.hide, text, rules);
+    pub fn paragraphs(body: &str, from: &[usize], rules: &TextRuleSet) -> Vec<Paragraph> {
+        let (kept, map) = Pattern::strip_all(&rules.hide, body, from, rules);
         let mut found = Vec::with_capacity(usize::MIN);
-        let mut lines: Vec<(usize, Str)> = Vec::with_capacity(usize::MIN);
-        for (line, number) in kept.split(rules.newline).zip(rules.first_line..) {
+        let mut current = (StrBuf::new(), Vec::with_capacity(usize::MIN));
+        let mut at = usize::MIN;
+        for line in kept.split(rules.newline) {
+            let start = at;
+            at += line.len() + rules.newline.len_utf8();
+            let Some(line_map) = map.get(start..start + line.len()) else {
+                continue;
+            };
             if line.trim().is_empty() {
-                flush(&mut lines, &mut found, rules);
+                flush(&mut current, &mut found);
             }
-            let plain = Pattern::strip_all(&rules.markup, line, rules);
-            if !plain.trim().is_empty() {
-                lines.push((number, plain));
-            }
+            let (plain, plain_map) = Pattern::strip_all(&rules.markup, line, line_map, rules);
+            one_line(&plain, &plain_map, &mut current, rules);
         }
-        flush(&mut lines, &mut found, rules);
+        flush(&mut current, &mut found);
         found
     }
 
     pub fn sentences(text: &str, rules: &TextRuleSet) -> Vec<Sentence> {
-        let mut found = Vec::with_capacity(usize::MIN);
-        for paragraph in Self::paragraphs(text, rules) {
-            split_paragraph(paragraph, &mut found, rules);
+        let from: Vec<usize> = (usize::MIN..text.len()).collect();
+        Self::split(text, &from, text, rules)
+    }
+
+    pub fn split(body: &str, from: &[usize], raw: &str, rules: &TextRuleSet) -> Vec<Sentence> {
+        let mut starts = Vec::with_capacity(usize::MIN);
+        for paragraph in Self::paragraphs(body, from, rules) {
+            split_paragraph(&paragraph, &mut starts, rules);
         }
-        found
+        let (mut seen, mut line, mut line_start) = (usize::MIN, rules.first_line, usize::MIN);
+        starts
+            .into_iter()
+            .map(|(at, text)| {
+                if let Some(gap) = raw.get(seen..at) {
+                    line += gap.matches(rules.newline).count();
+                    if let Some(last) = gap.rfind(rules.newline) {
+                        line_start = seen + last + rules.newline.len_utf8();
+                    }
+                    seen = at;
+                }
+                let col = rules.first_col
+                    + raw
+                        .get(line_start..at)
+                        .map_or(usize::MIN, |head| head.chars().count());
+                Sentence { col, line, text }
+            })
+            .collect()
     }
 
     pub fn words<'line>(
@@ -83,65 +109,60 @@ fn case_pieces(token: &str) -> impl Iterator<Item = (usize, &str)> {
     })
 }
 
-fn flush(lines: &mut Vec<(usize, Str)>, found: &mut Vec<Paragraph>, rules: &TextRuleSet) {
-    if !lines.is_empty() {
-        found.push(Paragraph(
-            lines
-                .drain(..)
-                .map(|(line, text)| (line, one_line(&text, rules)))
-                .collect(),
-        ));
+fn flush((text, from): &mut (StrBuf, Vec<usize>), found: &mut Vec<Paragraph>) {
+    if !text.is_empty() {
+        found.push(Paragraph {
+            from: from.split_off(usize::MIN),
+            text: text.take(),
+        });
     }
 }
 
-fn one_line(text: &str, rules: &TextRuleSet) -> Str {
-    let mut out = StrBuf::with_capacity(text.len());
+fn one_line(
+    text: &str,
+    from: &[usize],
+    (out, map): &mut (StrBuf, Vec<usize>),
+    rules: &TextRuleSet,
+) {
     for word in text.split_whitespace() {
-        if !out.is_empty() {
+        let start = Str::offset(text, word);
+        let Some(word_map) = from.get(start..start + word.len()) else {
+            continue;
+        };
+        if let Some(&at) = word_map.first()
+            && !out.is_empty()
+        {
             out.push(rules.joiner);
+            map.extend((usize::MIN..rules.joiner.len_utf8()).map(|_byte| at));
         }
         out.push_str(word);
+        map.extend_from_slice(word_map);
     }
-    out.take()
 }
 
-fn push_sentence(current: &mut StrBuf, line: usize, found: &mut Vec<Sentence>) {
+fn push_sentence(current: &mut StrBuf, start: usize, found: &mut Vec<(usize, Str)>) {
     if current.as_str().chars().any(char::is_alphabetic) {
-        found.push(Sentence {
-            line,
-            text: Str::from(current.as_str().trim()),
-        });
+        found.push((start, Str::from(current.as_str().trim())));
     }
     current.clear();
 }
 
-fn split_paragraph(paragraph: Paragraph, found: &mut Vec<Sentence>, rules: &TextRuleSet) {
-    let longest = paragraph.0.iter().map(|(_line, text)| text.len()).sum();
-    let mut current = StrBuf::with_capacity(longest);
+fn split_paragraph(paragraph: &Paragraph, found: &mut Vec<(usize, Str)>, rules: &TextRuleSet) {
+    let mut current = StrBuf::with_capacity(paragraph.text.len());
     let mut start = usize::MIN;
-    for (line, text) in paragraph.0 {
-        let mut chars = text.chars().peekable();
-        while let Some(mut ch) = chars.next() {
-            if ch == rules.escape && chars.next_if(|next| next.is_alphabetic()).is_some() {
-                ch = rules.joiner;
-            }
-            if current.is_empty() {
-                if ch.is_whitespace() {
-                    continue;
-                }
-                start = line;
-            }
-            current.push(ch);
-            if rules.sentence_ends.contains(ch)
-                && chars
-                    .peek()
-                    .is_none_or(|next| next.is_whitespace() || *next == rules.escape)
-            {
-                push_sentence(&mut current, start, found);
-            }
+    let mut chars = paragraph.text.char_indices().peekable();
+    while let Some((at, ch)) = chars.next() {
+        if let Some(&from) = paragraph.from.get(at)
+            && current.is_empty()
+        {
+            start = from;
         }
-        if !current.is_empty() {
-            current.push(rules.joiner);
+        current.push(ch);
+        if rules.sentence_ends.contains(ch)
+            && chars.peek().is_none_or(|&(_at, next)| next.is_whitespace())
+        {
+            push_sentence(&mut current, start, found);
+            let _: Option<(usize, char)> = chars.next_if(|&(_at, next)| next.is_whitespace());
         }
     }
     push_sentence(&mut current, start, found);

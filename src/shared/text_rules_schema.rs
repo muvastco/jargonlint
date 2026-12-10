@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use serde::Deserialize;
 
 use crate::model::{Pattern, Str, TextRuleSet};
@@ -17,6 +19,7 @@ pub(crate) struct TextRulesSchema {
     newline: char,
     negative_words: PatternSchema,
     sentence_ends: Box<str>,
+    escapes: HashMap<char, char>,
     word: PatternSchema,
 }
 
@@ -34,6 +37,7 @@ impl TextRulesSchema {
             newline: self.newline,
             negative_words: Pattern::from(self.negative_words),
             sentence_ends: Str::from(self.sentence_ends),
+            escapes: self.escapes,
             word: Pattern::from(self.word),
         }
     }

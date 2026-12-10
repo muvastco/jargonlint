@@ -2313,15 +2313,19 @@ fn sentences_are_the_same_for_crlf_and_lf() -> Result<()> {
 }
 
 #[gtest]
-fn strip_keeps_the_line_count() -> Result<()> {
+fn strip_keeps_the_line_count_and_maps_each_byte() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     let text_rules = &rules.words;
     TestRunner::new(config())
         .run(&multi_line(), |text| {
             let lines = text.matches(text_rules.newline).count();
+            let from: Vec<usize> = (0..text.len()).collect();
             for pattern in text_rules.hide.iter().chain(&text_rules.markup) {
-                let kept = Pattern::strip_all(slice::from_ref(pattern), &text, text_rules);
+                let (kept, map) =
+                    Pattern::strip_all(slice::from_ref(pattern), &text, &from, text_rules);
                 verify_that!(kept.matches(text_rules.newline).count(), eq(lines))?;
+                verify_that!(map.len(), eq(kept.len()))?;
+                verify_that!(map.iter().all(|&at| at < text.len().max(1)), eq(true))?;
             }
             Ok(())
         })
