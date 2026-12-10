@@ -176,11 +176,7 @@ case "${1:-}" in
     help_text
     exit 0
     ;;
-  rotate)
-    rotate
-    exit 0
-    ;;
-  "") ;;
+  rotate | "") ;;
   *) die "unknown arg: $1" ;;
 esac
 
@@ -194,6 +190,10 @@ if [[ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
 fi
 export CLOUDFLARE_ACCOUNT_ID
 [[ -n "${CLOUDFLARE_API_TOKEN:-}" ]] || cf auth login
+if [[ "${1:-}" == rotate ]]; then
+  rotate
+  exit 0
+fi
 
 account="com.cloudflare.api.account.${CLOUDFLARE_ACCOUNT_ID}"
 zones="$(cf zones list --name "${ZONE}")"
@@ -201,6 +201,11 @@ zone_id="$(first id name "${ZONE}" <<<"${zones}")"
 [[ -n "${zone_id}" ]] || die "no zone ${ZONE}"
 zone="com.cloudflare.api.account.zone.${zone_id}"
 bucket="com.cloudflare.edge.r2.bucket.${CLOUDFLARE_ACCOUNT_ID}_default_${BUCKET}"
+state_rights="$(groups "${STATE_GROUPS[@]}")"
+write_account="$(groups "${INFRA_ON_ACCOUNT[@]}")"
+write_zone="$(groups "${INFRA_ON_ZONE[@]}")"
+read_account="$(groups "${READ_ON_ACCOUNT[@]}")"
+read_zone="$(groups "${READ_ON_ZONE[@]}")"
 
 environments
 github_app infra/github-app.json infra
@@ -209,7 +214,6 @@ github_app infra/github-app-read.json infra-plan
 buckets="$(cf r2 buckets list)"
 known="$(first name name "${BUCKET}" <<<"${buckets}")"
 [[ -n "${known}" ]] || cf r2 buckets create --name "${BUCKET}" --location-hint oc >/dev/null
-state_rights="$(groups "${STATE_GROUPS[@]}")"
 state_policy="$(jq -n --arg bucket "${bucket}" --argjson rights "${state_rights}" \
   '[{effect: "allow", permission_groups: $rights, resources: {($bucket): "*"}}]')"
 state_token="$(make_token "${BUCKET}" "${state_policy}")"
@@ -220,14 +224,10 @@ state_secret="$(printf '%s' "${state_value}" | openssl dgst -sha256 -r | cut -d'
 put_secret R2_ACCESS_KEY_ID "${state_key_id}"
 put_secret R2_SECRET_ACCESS_KEY "${state_secret}"
 
-on_account="$(groups "${INFRA_ON_ACCOUNT[@]}")"
-on_zone="$(groups "${INFRA_ON_ZONE[@]}")"
-infra_out="$(infra_token "${INFRA}" "${on_account}" "${on_zone}")"
+infra_out="$(infra_token "${INFRA}" "${write_account}" "${write_zone}")"
 infra_token="$(pick_value <<<"${infra_out}")"
 put_secret CLOUDFLARE_API_TOKEN "${infra_token}" infra
-on_account="$(groups "${READ_ON_ACCOUNT[@]}")"
-on_zone="$(groups "${READ_ON_ZONE[@]}")"
-read_out="$(infra_token "${READ}" "${on_account}" "${on_zone}")"
+read_out="$(infra_token "${READ}" "${read_account}" "${read_zone}")"
 read_token="$(pick_value <<<"${read_out}")"
 put_secret CLOUDFLARE_API_TOKEN "${read_token}" infra-plan
 put_secret CLOUDFLARE_ACCOUNT_ID "${CLOUDFLARE_ACCOUNT_ID}"

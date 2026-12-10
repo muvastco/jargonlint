@@ -53,6 +53,10 @@ show "${log}"
 [[ "${code}" == 0 || "${code}" == 2 ]] || exit 1
 
 changes="$(jq -r 'select(.type == "planned_change") | "\(.change.resource.addr) \(.change.action)"' "${log}" | sort)"
+[[ "${code}" != 2 || -n "${changes}" ]] || {
+  echo "::error::tofu has changes, but its JSON shows none."
+  exit 1
+}
 hash="$(printf '%s' "${changes}" | sha256sum | cut -d' ' -f1)"
 gone="$(awk '$NF == "delete" || $NF == "replace"' <<<"${changes}" | wc -l)"
 if ((gone > MAX_GONE)); then
