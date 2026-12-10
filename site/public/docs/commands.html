@@ -350,6 +350,35 @@ keep = [&#39;^// SAFETY:&#39;]
         each one. Code in a string keeps its comments. See <code>rules.comments.keep_inside</code>.
       </p>
       <p>To lint a folder named <code>strip</code>, pass it as <code>./strip</code>.</p>
+      <h2 id="swap">Swap</h2>
+      <pre><code>jargonlint swap [--max-count COUNT] [--longer-than LENGTH] [--more-syllables-than COUNT]
+               [--word WORD]... [--only-in GLOB]... [--has-base] [--only-text]
+               [-f FORMAT] [-c PATH] [PATH...]
+</code></pre>
+      <p>
+        <code>swap</code> picks words from <code>words.allowed</code> with the <code>prune</code>
+        flags. For each one, it finds a word on the list to use in its place. It changes no file.
+      </p>
+      <ul>
+        <li>
+          A merge row names words on the list that mean the same, as in <code>exclude</code> and
+          <code>omit</code>. Keep the first word. Rewrite the rest. The fewest to rewrite come
+          first.
+        </li>
+        <li>
+          A keep row names a word to keep. It is a name, or it is only in names or in upper case.
+        </li>
+        <li>
+          A swap row names up to <code>rules.prune.max_targets</code> words to use in its place.
+          Each one means the same, or is <code>broader</code>.
+        </li>
+        <li>The best case is the count of words left when you do each merge and each swap.</li>
+      </ul>
+      <p>
+        The word data is from Open English WordNet, CC BY 4.0. See
+        <code>assets/wordnet/LICENSE</code> for its license.
+      </p>
+      <p>To lint a folder named <code>swap</code>, pass it as <code>./swap</code>.</p>
     </main>
     <footer class="site-footer">
       <p>jargonlint, MIT license.</p>

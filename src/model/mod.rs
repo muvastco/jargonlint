@@ -8,6 +8,7 @@ pub use enums::{Command, Format, Lexeme, Portability, Render, SpanKind, WordClas
 pub use error::AppError;
 pub use request::{
     InitRequest, Input, LintRequest, OverrideSet, PruneFilter, PruneRequest, StripRequest,
+    SwapRequest,
 };
 pub use setting::{
     Builtin, CommentConfig, CommentRuleSet, CommentTarget, Config, FileRuleSet, FormulaConfig,

@@ -1,5 +1,5 @@
 use crate::model::{Command, LintRequest};
-use crate::service::{InitService, LintService, PruneService, StripService};
+use crate::service::{InitService, LintService, PruneService, StripService, SwapService};
 use crate::shared::LintResponse;
 
 #[derive(Debug)]
@@ -11,6 +11,7 @@ impl LintController {
             Some(Command::Init(init)) => InitService::init(init),
             Some(Command::Prune(prune)) => PruneService::prune(prune),
             Some(Command::Strip(strip)) => StripService::strip(strip),
+            Some(Command::Swap(swap)) => SwapService::swap(swap),
             None => LintService::lint(request),
         }
     }

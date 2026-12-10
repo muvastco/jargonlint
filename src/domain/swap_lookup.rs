@@ -24,9 +24,9 @@ impl<'words> SwapLookup<'_, 'words> {
         let texts = Self::count(self.texts, word);
         if class == Some(WordClass::Name) {
             Some(SwapKeep::Name)
-        } else if texts == usize::MIN {
+        } else if texts == usize::MIN && Self::count(self.tally, word) > usize::MIN {
             Some(SwapKeep::NamesOnly)
-        } else if Self::count(self.upper, word) == texts {
+        } else if texts > usize::MIN && Self::count(self.upper, word) == texts {
             Some(SwapKeep::UpperCase)
         } else {
             None
@@ -45,6 +45,7 @@ impl<'words> SwapLookup<'_, 'words> {
         skip.0.extend(cut.0.iter().copied());
         let swaps: Vec<Swap<'words>> = rare
             .iter()
+            .filter(|&&word| !cut.contains(word))
             .map(|&word| {
                 let class = self.tree.class(self.tree.known(word, &self.rules.suffixes));
                 let keep = self.keep(word, class);
@@ -109,7 +110,7 @@ impl<'words> SwapLookup<'_, 'words> {
                             .tree
                             .words(set)
                             .map(|(other, _)| other)
-                            .filter(|&other| other != key && other != word)
+                            .filter(|&other| other != key && other != word && !skip.contains(other))
                             .take(self.rules.hint_words)
                             .collect(),
                         link,

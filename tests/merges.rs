@@ -11,8 +11,11 @@ fn merges_join_forms_and_shared_first_senses() -> Result<()> {
         ("content", 75),
         ("contents", 23),
         ("exclude", 19),
+        ("find", 9),
+        ("found", 4),
         ("hold", 30),
         ("keep", 40),
+        ("launch", 2),
         ("name", 2),
         ("omit", 1),
     ]));

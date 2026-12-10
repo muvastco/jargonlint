@@ -9,15 +9,18 @@ use jargonlint::{
 fn swaps_keep_names_and_count_each_cut_once() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     let tally = Tally(HashMap::from([
+        ("area", 1),
         ("category", 2),
         ("class", 30),
         ("clippy", 2),
         ("header", 1),
         ("heading", 19),
         ("linux", 3),
+        ("region", 20),
         ("serde", 2),
     ]));
     let texts = Tally(HashMap::from([
+        ("area", 1),
         ("category", 2),
         ("clippy", 2),
         ("header", 1),
@@ -31,7 +34,7 @@ fn swaps_keep_names_and_count_each_cut_once() -> Result<()> {
         tree: WordTreeRepo::tree(),
         upper: &upper,
     };
-    let rare = ["category", "clippy", "header", "linux", "serde"];
+    let rare = ["area", "category", "clippy", "header", "linux", "serde"];
     let list = lookup.list(&rare, tally.merges(WordTreeRepo::tree(), &rules.prune));
     let keep = |word, class, keep, uses| Swap {
         class,
@@ -40,30 +43,28 @@ fn swaps_keep_names_and_count_each_cut_once() -> Result<()> {
         uses,
         word,
     };
-    let swap = |word, uses, target, hint, target_uses, senses| Swap {
-        class: Some(WordClass::Common),
-        keep: None,
-        targets: vec![SwapTarget {
-            hint: vec![hint],
-            link: SwapLink::Same,
-            sense: 1,
-            senses,
-            uses: target_uses,
-            word: target,
-        }],
-        uses,
-        word,
-    };
     verify_that!(list.merges.len(), eq(2))?;
     verify_that!(
         list.swaps,
         elements_are![
-            eq(&swap("category", 2, "class", "family", 30, 2)),
+            eq(&Swap {
+                class: Some(WordClass::Common),
+                keep: None,
+                targets: vec![SwapTarget {
+                    hint: Vec::with_capacity(usize::MIN),
+                    link: SwapLink::Broader,
+                    sense: 1,
+                    senses: 6,
+                    uses: 20,
+                    word: "region",
+                }],
+                uses: 1,
+                word: "area",
+            }),
             eq(&keep("clippy", None, SwapKeep::UpperCase, 2)),
-            eq(&swap("header", 1, "heading", "head", 19, 7)),
             eq(&keep("linux", Some(WordClass::Name), SwapKeep::Name, 3)),
             eq(&keep("serde", None, SwapKeep::NamesOnly, 2)),
         ]
     )?;
-    verify_that!((list.words, list.best_case), eq((7, 5)))
+    verify_that!((list.words, list.best_case), eq((9, 6)))
 }

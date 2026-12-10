@@ -1,7 +1,7 @@
-use crate::domain::ReadingLevel;
+use crate::domain::{Lint, ReadingLevel};
 use crate::model::{
     AppError, Builtin, Config, FileHitSet, FilePath, Format, Input, PruneFilter, PruneRequest,
-    Source, Tally, Traversal,
+    Source, Span, Tally, Traversal,
 };
 use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::service::ParseService;
@@ -13,39 +13,20 @@ pub struct PruneService;
 
 impl PruneService {
     pub(crate) fn prune(request: PruneRequest) -> LintResponse {
-        let builtin = match SettingsRepo::builtin() {
-            Ok(builtin) => builtin,
-            Err(error) => {
-                Log::failed(&error);
-                return LintResponse::Broken;
-            }
-        };
         let PruneRequest {
-            mut input,
+            input,
             dry_run,
             filter,
             format,
             uses,
         } = request;
-        let (config, user) = match config(&mut input, &builtin) {
-            Ok(pair) => pair,
-            Err(error) => {
-                Log::failed(&error);
-                return LintResponse::Failed(builtin.exit_failed);
-            }
-        };
-        let failed = config.rules.exit_failed;
-        match run(input, dry_run, &filter, format, uses, user, config) {
-            Ok(()) => LintResponse::Clean,
-            Err(error) => {
-                Log::failed(&error);
-                LintResponse::Failed(failed)
-            }
-        }
+        serve(input, |input, user, config| {
+            run(input, dry_run, &filter, format, uses, user, config)
+        })
     }
 }
 
-fn config(input: &mut Input, builtin: &Builtin) -> AppError<(Config, Source)> {
+pub(crate) fn config(input: &mut Input, builtin: &Builtin) -> AppError<(Config, Source)> {
     let path = input
         .config
         .take()
@@ -54,6 +35,35 @@ fn config(input: &mut Input, builtin: &Builtin) -> AppError<(Config, Source)> {
         Deserialization::layered(SettingsRepo::defaults(), FileRepo::read(path)?)?;
     config.skip.paths.append(&mut input.ignore_patterns);
     Ok((config, user))
+}
+
+pub(crate) fn count(
+    lint: &Lint,
+    source: &Source,
+    found: &[Span],
+    only_in: Option<&Traversal>,
+    only_text: bool,
+    (tally, outside): (&mut Tally<'_>, &mut Tally<'_>),
+) {
+    lint.tally(&source.text, tally);
+    let other_file = only_in.is_some_and(|globs| !globs.matches(&source.path));
+    match (other_file, only_text) {
+        (true, _) => lint.tally(&source.text, outside),
+        (false, true) => lint.names(&source.path, &source.text, found, outside),
+        (false, false) => {}
+    }
+}
+
+pub(crate) fn only_in(filter: &PruneFilter, config: &Config) -> AppError<Option<Traversal>> {
+    if filter.only_in.is_empty() {
+        Ok(None)
+    } else {
+        Ok(Some(Traversal::new(
+            &config.rules.files,
+            &filter.only_in,
+            &[],
+        )?))
+    }
 }
 
 fn run(
@@ -69,27 +79,8 @@ fn run(
         Some(format) => format,
         None => config.output.format,
     };
-    let file_rules = &config.rules.files;
-    let mut sources = Vec::with_capacity(usize::MIN);
-    if input.stdin {
-        sources.push(ConsoleRepo::read_stdin(
-            input
-                .stdin_filename
-                .map_or_else(|| FilePath::from(file_rules.stdin.as_ref()), FilePath),
-            file_rules.byte_order_mark,
-        )?);
-    } else {
-        for path in walk(input, &config)? {
-            if !path.same(&user.path) {
-                sources.push(FileRepo::read_text(path, file_rules.byte_order_mark)?);
-            }
-        }
-    }
-    let only_in = if filter.only_in.is_empty() {
-        None
-    } else {
-        Some(Traversal::new(&config.rules.files, &filter.only_in, &[])?)
-    };
+    let sources = sources(input, &config, &user)?;
+    let only_in = only_in(filter, &config)?;
     let lint = build(config)?;
     let mut tally = Tally::new(&lint.words);
     let mut outside = Tally::new(&lint.words);
@@ -101,15 +92,14 @@ fn run(
         } else {
             Vec::with_capacity(usize::MIN)
         };
-        lint.tally(&source.text, &mut tally);
-        let other_file = only_in
-            .as_ref()
-            .is_some_and(|globs| !globs.matches(&source.path));
-        match (other_file, filter.only_text) {
-            (true, _) => lint.tally(&source.text, &mut outside),
-            (false, true) => lint.names(&source.path, &source.text, &found, &mut outside),
-            (false, false) => {}
-        }
+        count(
+            &lint,
+            source,
+            &found,
+            only_in.as_ref(),
+            filter.only_text,
+            (&mut tally, &mut outside),
+        );
         if list_uses {
             spans.push(found);
         }
@@ -141,4 +131,52 @@ fn run(
     }
     Log::pruned(removed, &pruned.path);
     FileRepo::save(pruned)
+}
+
+pub(crate) fn serve<Run>(mut input: Input, run: Run) -> LintResponse
+where
+    Run: FnOnce(Input, Source, Config) -> AppError<()>,
+{
+    let builtin = match SettingsRepo::builtin() {
+        Ok(builtin) => builtin,
+        Err(error) => {
+            Log::failed(&error);
+            return LintResponse::Broken;
+        }
+    };
+    let (config, user) = match config(&mut input, &builtin) {
+        Ok(pair) => pair,
+        Err(error) => {
+            Log::failed(&error);
+            return LintResponse::Failed(builtin.exit_failed);
+        }
+    };
+    let failed = config.rules.exit_failed;
+    match run(input, user, config) {
+        Ok(()) => LintResponse::Clean,
+        Err(error) => {
+            Log::failed(&error);
+            LintResponse::Failed(failed)
+        }
+    }
+}
+
+pub(crate) fn sources(input: Input, config: &Config, user: &Source) -> AppError<Vec<Source>> {
+    let file_rules = &config.rules.files;
+    let mut sources = Vec::with_capacity(usize::MIN);
+    if input.stdin {
+        sources.push(ConsoleRepo::read_stdin(
+            input
+                .stdin_filename
+                .map_or_else(|| FilePath::from(file_rules.stdin.as_ref()), FilePath),
+            file_rules.byte_order_mark,
+        )?);
+    } else {
+        for path in walk(input, config)? {
+            if !path.same(&user.path) {
+                sources.push(FileRepo::read_text(path, file_rules.byte_order_mark)?);
+            }
+        }
+    }
+    Ok(sources)
 }

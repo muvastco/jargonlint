@@ -81,13 +81,19 @@ impl<'words> Tally<'words> {
                 }
             }
         }
+        let root = |word| {
+            let Some(base) = tree.base(word).filter(|base| self.0.contains_key(base)) else {
+                return word;
+            };
+            base
+        };
         let senses: HashMap<&str, usize> = words
             .iter()
-            .map(|&word| (word, tree.senses(word).count()))
+            .map(|&word| (word, tree.senses(root(word)).count()))
             .collect();
         let mut by_set: BTreeMap<usize, Vec<&'words str>> = BTreeMap::new();
         for &word in &words {
-            for sense in tree.senses(word) {
+            for sense in tree.senses(root(word)) {
                 let merged = tree
                     .pos(sense.set)
                     .is_some_and(|pos| rules.merge_pos.iter().any(|kind| kind.as_ref() == pos));
@@ -103,7 +109,7 @@ impl<'words> Tally<'words> {
                     if fewest.is_some_and(|count| *count <= rules.max_senses)
                         && !links.contains(&(left, right, true))
                     {
-                        links.push((left, right, false));
+                        links.push((left, right, root(left) == root(right)));
                     }
                 }
             }
