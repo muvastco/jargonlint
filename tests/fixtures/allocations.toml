@@ -141,7 +141,7 @@
 "tests/fixtures/tokens/kdl/input.kdl" = 31
 "tests/fixtures/tokens/kotlin/input.kt" = 37
 "tests/fixtures/tokens/lasso/input.las" = 34
-"tests/fixtures/tokens/lean/input.lean" = 35
+"tests/fixtures/tokens/lean/input.lean" = 36
 "tests/fixtures/tokens/lex/input.l" = 45
 "tests/fixtures/tokens/lilypond/input.ily" = 35
 "tests/fixtures/tokens/literate-agda/input.lagda" = 44
@@ -294,7 +294,7 @@
 "tests/fixtures/tokens/xojo/input.rbbas" = 41
 "tests/fixtures/tokens/xquery/input.xq" = 62
 "tests/fixtures/tokens/yacc/input.y" = 48
-"tests/fixtures/tokens/yaml/input.yaml" = 128
+"tests/fixtures/tokens/yaml/input.yaml" = 129
 "tests/fixtures/tokens/yara/input.yar" = 25
 "tests/fixtures/tokens/yul/input.yul" = 30
 "tests/fixtures/tokens/yuri/input.yuri" = 13

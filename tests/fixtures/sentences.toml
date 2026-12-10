@@ -41,6 +41,30 @@ text = "echo \"Your total is $(date) for the day.\"\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
+path = "a.sh"
+region = 4
+text = "cat <<-'EOS'\n\tYour total is due for the day.\n\tEOS\n"
+sentences = [{ line = 2, text = "Your total is due for the day." }]
+
+[[case]]
+path = "a.sh"
+region = 5
+text = "cat <<'EOS'\nYour total is due for the day.\nEOS\n"
+sentences = [{ line = 2, text = "Your total is due for the day." }]
+
+[[case]]
+path = "a.sh"
+region = 6
+text = "cat <<-EOS\n\tYour total is $sum for the day.\n\tEOS\n"
+sentences = [{ line = 2, text = "Your total is for the day." }]
+
+[[case]]
+path = "a.sh"
+region = 7
+text = "cat <<EOS\nYour total is $sum for the day.\nEOS\n"
+sentences = [{ line = 2, text = "Your total is for the day." }]
+
+[[case]]
 path = "a.bicep"
 region = 3
 text = "var note = 'Your total is ${sum} for the day.'\n"
@@ -138,6 +162,12 @@ sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
 path = "a.dockerfile"
+region = 2
+text = "COPY <<EOF /note.txt\nYour total is due for the day.\nEOF\n"
+sentences = [{ line = 2, text = "Your total is due for the day." }]
+
+[[case]]
+path = "a.dockerfile"
 region = 6
 text = "ENV NOTE=\"Your total is ${SUM} for the day.\"\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
@@ -164,6 +194,66 @@ sentences = [{ line = 1, text = "Your total is for the day" }]
 path = "a.ex"
 region = 4
 text = "note = 'Your total is #{sum} for the day.'\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.ex"
+region = 5
+text = "note = ~s\"\"\"\nYour total is #{sum} for the day.\n\"\"\"\n"
+sentences = [{ line = 2, text = "Your total is for the day." }]
+
+[[case]]
+path = "a.ex"
+region = 6
+text = "note = ~s'''\nYour total is #{sum} for the day.\n'''\n"
+sentences = [{ line = 2, text = "Your total is for the day." }]
+
+[[case]]
+path = "a.ex"
+region = 7
+text = "note = ~s(Your total is #{sum} for the day.)\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.ex"
+region = 8
+text = "note = ~s[Your total is #{sum} for the day.]\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.ex"
+region = 9
+text = "note = ~s{Your total is #{sum} for the day.}\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.ex"
+region = 10
+text = "note = ~s<Your total is #{sum} for the day.>\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.ex"
+region = 11
+text = "note = ~s/Your total is #{sum} for the day./\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.ex"
+region = 12
+text = "note = ~s|Your total is #{sum} for the day.|\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.ex"
+region = 13
+text = "note = ~s\"Your total is #{sum} for the day.\"\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.ex"
+region = 14
+text = "note = ~s'Your total is #{sum} for the day.'\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
@@ -245,6 +335,12 @@ text = "note = \"Your total is ${var.sum} for the day.\"\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
+path = "a.tf"
+region = 3
+text = "note = <<-EOT\n  Your total is ${var.sum} for the day.\n  EOT\n"
+sentences = [{ line = 2, text = "Your total is for the day." }]
+
+[[case]]
 path = "a.idr"
 region = 4
 text = "note = \"Your total is \\{sum} for the day.\"\n"
@@ -317,6 +413,12 @@ text = "val note = \"Your total is ${sum} for the day.\"\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
+path = "a.lean"
+region = 2
+text = "def note := s!\"Your total is {sum} for the day.\"\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
 path = "a.md"
 region = 4
 text = "# Your total is `sum` for the day\n"
@@ -375,6 +477,12 @@ path = "a.nix"
 region = 2
 text = "{ note = \"Your total is ${sum} for the day.\"; }\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.nix"
+region = 4
+text = "{ x = writeShellScript \"note\" ''\n  echo \"Your total is ${sum} for the day.\"\n''; }\n"
+sentences = [{ line = 2, text = "\"Your total is for the day.\"" }]
 
 [[case]]
 path = "a.nix"
@@ -563,6 +671,24 @@ text = "Your total is ``sum`` for the day.\n"
 sentences = [{ line = 1, text = "Your total is for the day." }]
 
 [[case]]
+path = "a.rtf"
+region = 3
+text = "{\\rtf1 Your total is \\b sum\\b0 for the day.}\n"
+sentences = [{ line = 1, text = "Your total is sum for the day.}" }]
+
+[[case]]
+path = "a.rb"
+region = 4
+text = "note = <<~EOS\n  Your total is #{sum} for the day.\nEOS\n"
+sentences = [{ line = 2, text = "Your total is for the day." }]
+
+[[case]]
+path = "a.rb"
+region = 5
+text = "note = <<EOS\nYour total is #{sum} for the day.\nEOS\n"
+sentences = [{ line = 2, text = "Your total is for the day." }]
+
+[[case]]
 path = "a.rb"
 region = 6
 text = "note = \"Your total is #{sum} for the day.\"\n"
@@ -582,8 +708,20 @@ sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
 path = "a.rb"
+region = 12
+text = "note = %Q(Your total is #{sum} for the day.)\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.rb"
 region = 13
 text = "note = %W[Your total is #{sum} for the day.]\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.rb"
+region = 14
+text = "note = %Q[Your total is #{sum} for the day.]\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
@@ -594,8 +732,20 @@ sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
 path = "a.rb"
+region = 16
+text = "note = %Q{Your total is #{sum} for the day.}\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.rb"
 region = 17
 text = "note = %W<Your total is #{sum} for the day.>\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.rb"
+region = 18
+text = "note = %Q<Your total is #{sum} for the day.>\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
@@ -606,14 +756,32 @@ sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
 path = "a.rb"
+region = 20
+text = "note = %Q|Your total is #{sum} for the day.|\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.rb"
 region = 21
 text = "note = %W!Your total is #{sum} for the day.!\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
 path = "a.rb"
+region = 22
+text = "note = %Q!Your total is #{sum} for the day.!\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.rb"
 region = 23
 text = "note = %W/Your total is #{sum} for the day./\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.rb"
+region = 24
+text = "note = %Q/Your total is #{sum} for the day./\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
@@ -818,6 +986,24 @@ sentences = [{ line = 2, text = "Your total is for the day" }]
 path = "a.yml"
 region = 2
 text = "note: Your total is ${{ env.SUM }} for the day.\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.yml"
+region = 4
+text = "note: |\n  Your total is ${{ env.SUM }} for the day.\n"
+sentences = [{ line = 2, text = "Your total is for the day." }]
+
+[[case]]
+path = "a.yml"
+region = 5
+text = "note: \"Your total is ${SUM} for the day.\"\n"
+sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.yml"
+region = 6
+text = "note: 'Your total is ${SUM} for the day.'\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
