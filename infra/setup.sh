@@ -11,27 +11,35 @@ Run it: just tofu-setup
      CLOUDFLARE_API_TOKEN, run this again, and delete that token at the end.
   2. Sets up the infra and infra-plan environments, where you must say yes
      to each infra run. No branch can use them until tofu sets the main rule.
-  3. Sets up the jargonlint-infra GitHub App from infra/github-app.json. You
-     say yes to it on GitHub, paste the code from the page it opens next,
-     and install it on muvastco/jargonlint and no other repo.
+  3. Sets up two GitHub Apps: jargonlint-infra from infra/github-app.json
+     for infra, and jargonlint-infra-read from infra/github-app-read.json,
+     which can only read, for infra-plan. For each you say yes to it on
+     GitHub, paste the code from the page it opens next, and install it on
+     muvastco/jargonlint and no other repo.
   4. Sets up the private R2 bucket jargonlint-tofu-state, and an R2 token that
      can only read and write that bucket.
-  5. Sets up the infra token tofu runs with, for 365 days, with the rights in
-     INFRA_ON_ACCOUNT and INFRA_ON_ZONE below. Tofu does not own this token,
-     so a bad plan can not lock tofu out.
+  5. Sets up two tokens for tofu, each for 365 days. jargonlint-infra has
+     the rights in INFRA_ON_ACCOUNT and INFRA_ON_ZONE below and is set in infra.
+     jargonlint-infra-read has the rights in READ_ON_ACCOUNT and READ_ON_ZONE
+     and is set in infra-plan, so a plan can not make a change. Tofu does not
+     own the two tokens, so a bad plan can not lock tofu out.
   6. Sets up the key for the state file. Keep the copy it shows you:
      without it no one can read the state.
   7. Runs the first tofu apply with your gh login. Each change after that
      runs in the Infra workflow.
 
-Each secret is sent from a shell variable to gh secret set, in both
-environments. None is written to a file or shown, but the state key.
+Each secret is sent from a shell variable to gh secret set. Both
+environments use the same secret names: the app and the Cloudflare token
+are the read ones in infra-plan and the write ones in infra. The rest are
+the same in both. infra-plan can still read the state, and with it the
+deploy token, but it runs only code on main. None is written to a
+file or shown, but the state key.
 If a step fails, run this again: it keeps the app and the bucket, but
 delete in Cloudflare each token from the failed run.
 
   just tofu-setup rotate
 
-sets up a new value for the infra token and sets it in both environments.
+sets up a new value for each of the two tokens, each in its own environment.
 
 Needs gh with the login of a repo owner, jq, openssl, npx and tofu.
 EOF2
@@ -45,11 +53,18 @@ OWNER=muvastco
 ZONE=jargonlint.com
 BUCKET=jargonlint-tofu-state
 INFRA=jargonlint-infra
+READ=jargonlint-infra-read
 ENVIRONMENTS=(infra infra-plan)
+declare -A TOKEN_ENV=(["${INFRA}"]=infra ["${READ}"]=infra-plan)
 INFRA_ON_ACCOUNT=("Account API Tokens Write" "Workers Scripts Write")
 INFRA_ON_ZONE=(
   "Zone Read" "Zone Settings Write" "DNS Write" "Workers Routes Write"
   "Dynamic URL Redirects Write" "Bot Management Write"
+)
+READ_ON_ACCOUNT=("Account API Tokens Read" "Workers Scripts Read")
+READ_ON_ZONE=(
+  "Zone Read" "Zone Settings Read" "DNS Read" "Workers Routes Read"
+  "Dynamic URL Redirects Read" "Bot Management Read"
 )
 STATE_GROUPS=("Workers R2 Storage Bucket Item Write")
 
@@ -82,8 +97,9 @@ groups() {
 days_out() { jq -rn 'now + 365 * 86400 | todate'; }
 
 put_secret() {
-  local name="$1" value="$2"
-  for env in "${ENVIRONMENTS[@]}"; do
+  local name="$1" value="$2" where=("${@:3}")
+  ((${#where[@]})) || where=("${ENVIRONMENTS[@]}")
+  for env in "${where[@]}"; do
     printf '%s' "${value}" | gh secret set "${name}" --env "${env}" --repo "${REPO}"
   done
 }
@@ -98,27 +114,39 @@ make_token() {
 
 pick_value() { jq -er '[.. | objects | select(has("value")) | .value][0]'; }
 
+infra_token() {
+  local policy
+  policy="$(jq -n --arg account "${account}" --arg zone "${zone}" \
+    --argjson on_account "$2" --argjson on_zone "$3" '[
+      {effect: "allow", permission_groups: $on_account, resources: {($account): "*"}},
+      {effect: "allow", permission_groups: $on_zone, resources: {($zone): "*"}}
+    ]')"
+  make_token "$1" "${policy}"
+}
+
 rotate() {
   local list id value
   list="$(cf accounts tokens list)"
-  id="$(first id name "${INFRA}" <<<"${list}")"
-  [[ -n "${id}" ]] || die "no token named ${INFRA}"
-  value="$(cf accounts tokens roll "${id}" | jq -er 'if type == "string" then . else .result end')"
-  put_secret CLOUDFLARE_API_TOKEN "${value}"
-  echo "tofu-setup: ${INFRA} has a new value in each infra environment"
+  for name in "${!TOKEN_ENV[@]}"; do
+    id="$(first id name "${name}" <<<"${list}")"
+    [[ -n "${id}" ]] || die "no token named ${name}"
+    value="$(cf accounts tokens roll "${id}" | jq -er 'if type == "string" then . else .result end')"
+    put_secret CLOUDFLARE_API_TOKEN "${value}" "${TOKEN_ENV[${name}]}"
+    echo "tofu-setup: ${name} has a new value in ${TOKEN_ENV[${name}]}"
+  done
 }
 
 github_app() {
-  local dir form code app client_id pem slug
-  if gh secret list --env infra --repo "${REPO}" --json name --jq '.[].name' | grep -qx INFRA_APP_CLIENT_ID; then
+  local manifest="$1" env="$2" dir form code app client_id pem slug
+  if gh secret list --env "${env}" --repo "${REPO}" --json name --jq '.[].name' | grep -qx INFRA_APP_CLIENT_ID; then
     return
   fi
   dir="$(mktemp -d)"
   form="${dir}/app.html"
-  jq -rn --rawfile manifest infra/github-app.json --arg owner "${OWNER}" '
+  jq -rn --rawfile manifest "${manifest}" --arg owner "${OWNER}" '
     "<form method=post action=\"https://github.com/organizations/\($owner)/settings/apps/new\">"
     + "<input type=hidden name=manifest value=\"\($manifest | @html)\">"
-    + "<button>Make the jargonlint-infra app</button></form>"' >"${form}"
+    + "<button>Make the \($manifest | fromjson | .name) app</button></form>"' >"${form}"
   echo "Open file://${form} in a browser, use the button, then say yes to the app."
   read -rp "Paste the code from the page it opens next (?code=...): " code
   rm -rf "${dir}"
@@ -126,8 +154,8 @@ github_app() {
   client_id="$(jq -er .client_id <<<"${app}")"
   pem="$(jq -er .pem <<<"${app}")"
   slug="$(jq -er .slug <<<"${app}")"
-  put_secret INFRA_APP_CLIENT_ID "${client_id}"
-  put_secret INFRA_APP_PRIVATE_KEY "${pem}"
+  put_secret INFRA_APP_CLIENT_ID "${client_id}" "${env}"
+  put_secret INFRA_APP_PRIVATE_KEY "${pem}" "${env}"
   echo "Install it on ${REPO} and no other repo: https://github.com/apps/${slug}/installations/new"
   read -rp "Type ok once it is in place: "
 }
@@ -175,7 +203,8 @@ zone="com.cloudflare.api.account.zone.${zone_id}"
 bucket="com.cloudflare.edge.r2.bucket.${CLOUDFLARE_ACCOUNT_ID}_default_${BUCKET}"
 
 environments
-github_app
+github_app infra/github-app.json infra
+github_app infra/github-app-read.json infra-plan
 
 buckets="$(cf r2 buckets list)"
 known="$(first name name "${BUCKET}" <<<"${buckets}")"
@@ -193,14 +222,14 @@ put_secret R2_SECRET_ACCESS_KEY "${state_secret}"
 
 on_account="$(groups "${INFRA_ON_ACCOUNT[@]}")"
 on_zone="$(groups "${INFRA_ON_ZONE[@]}")"
-infra_policy="$(jq -n --arg account "${account}" --arg zone "${zone}" \
-  --argjson on_account "${on_account}" --argjson on_zone "${on_zone}" '[
-    {effect: "allow", permission_groups: $on_account, resources: {($account): "*"}},
-    {effect: "allow", permission_groups: $on_zone, resources: {($zone): "*"}}
-  ]')"
-infra_out="$(make_token "${INFRA}" "${infra_policy}")"
+infra_out="$(infra_token "${INFRA}" "${on_account}" "${on_zone}")"
 infra_token="$(pick_value <<<"${infra_out}")"
-put_secret CLOUDFLARE_API_TOKEN "${infra_token}"
+put_secret CLOUDFLARE_API_TOKEN "${infra_token}" infra
+on_account="$(groups "${READ_ON_ACCOUNT[@]}")"
+on_zone="$(groups "${READ_ON_ZONE[@]}")"
+read_out="$(infra_token "${READ}" "${on_account}" "${on_zone}")"
+read_token="$(pick_value <<<"${read_out}")"
+put_secret CLOUDFLARE_API_TOKEN "${read_token}" infra-plan
 put_secret CLOUDFLARE_ACCOUNT_ID "${CLOUDFLARE_ACCOUNT_ID}"
 
 state_key="$(openssl rand -base64 32)"
