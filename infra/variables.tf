@@ -9,3 +9,9 @@ variable "state_key" {
   type        = string
   sensitive   = true
 }
+
+variable "release_app_id" {
+  description = "The release app, which sets stable to each release. It is only in the repo secrets, never in a file."
+  type        = number
+  sensitive   = true
+}
