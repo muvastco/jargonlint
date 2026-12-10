@@ -1441,7 +1441,7 @@ fn strip_ok(
             .or_fail()?;
         let target = lint.strip.first().or_fail()?;
         let cuts = Strip::select(input, comments, target, &lint.keep, rules.words.newline);
-        let mut out = Strip::apply(input, &cuts, rules.words.newline, &rules.comments.space);
+        let mut out = Strip::apply(input, &cuts, &rules.words, &rules.comments.space);
         Ok((cuts, out.take()))
     };
     let (cuts, out) = strip(text)?;

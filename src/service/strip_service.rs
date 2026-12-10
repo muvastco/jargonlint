@@ -55,7 +55,7 @@ impl StripService {
         let mut out = Str::from(text);
         let mut cuts = first.to_vec();
         while !cuts.is_empty() {
-            let next = Strip::apply(&out, &cuts, rules.words.newline, &comments.space).take();
+            let next = Strip::apply(&out, &cuts, &rules.words, &comments.space).take();
             if Strip::solid(&next) >= Strip::solid(&out) {
                 return Ok(None);
             }
