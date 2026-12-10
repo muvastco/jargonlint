@@ -288,6 +288,9 @@ impl<'run> Scan<'run> {
                 .get(index)
                 .map_or(self.text.len(), |region| self.region(region, start));
             if end > start {
+                if stop && let Some(region) = regions.get(index) {
+                    self.open_braces(region, start, &mut level);
+                }
                 at = end;
             } else {
                 let next = regions
@@ -331,6 +334,30 @@ impl<'run> Scan<'run> {
             .get(at..)
             .and_then(|rest| rest.chars().next())
             .map_or_else(|| usize::from(true), char::len_utf8)
+    }
+
+    fn open_braces(&self, region: &Region, start: usize, level: &mut usize) {
+        let (Some((open, close)), Some(groups), true) = (
+            &self.lexer.braces,
+            &self.groups,
+            region.close.is_empty() && region.words.is_none() && !region.indent,
+        ) else {
+            return;
+        };
+        let Some(&Some((_start, end))) = groups.first() else {
+            return;
+        };
+        let mut at = start;
+        while at < end {
+            match self.text.get(at..) {
+                Some(rest) if rest.starts_with(close.as_ref()) => {
+                    *level = level.saturating_sub(usize::from(true));
+                }
+                Some(rest) if rest.starts_with(open.as_ref()) => *level += usize::from(true),
+                Some(_) | None => {}
+            }
+            at = self.next_char(at);
+        }
     }
 
     fn opens_at(&self, region: &Region, at: usize, next_open: &mut Option<usize>) -> bool {
@@ -384,7 +411,6 @@ impl<'run> Scan<'run> {
         {
             let until =
                 (!region.close.is_empty()).then(|| (closer.take(), region.escape.as_deref()));
-            let skip = until.as_ref().map(|(until, _escape)| until.len());
             let mark = self.out.len();
             let outer_gap = self.gap.replace(words);
             let outer_stop = until.map(|until| self.stop.replace(until));
@@ -395,11 +421,15 @@ impl<'run> Scan<'run> {
                 .map_or(open_end, |(from, _to)| from);
             let used = self.nested(depth, from);
             self.gap = outer_gap;
-            if let Some(stop) = outer_stop {
-                self.stop = stop;
-            }
-            let skip = match skip {
-                Some(skip) => skip,
+            let skip = match outer_stop.map(|stop| match stop {
+                Some(stop) => self.stop.replace(stop),
+                None => self.stop.take(),
+            }) {
+                Some(Some((stop, _escape))) => self
+                    .text
+                    .get(used..)
+                    .filter(|rest| rest.starts_with(stop.as_ref()))
+                    .map_or(usize::MIN, |_rest| stop.len()),
                 None if self
                     .text
                     .get(used..)
@@ -407,7 +437,7 @@ impl<'run> Scan<'run> {
                 {
                     close.len()
                 }
-                None => usize::MIN,
+                Some(None) | None => usize::MIN,
             };
             let end = (used + skip).min(self.text.len());
             self.hole(mark, region, start, end);

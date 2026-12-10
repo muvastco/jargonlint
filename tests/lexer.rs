@@ -64,6 +64,21 @@ fn block_comments_nest() -> Result<()> {
 }
 
 #[gtest]
+fn braces_in_an_open_count_for_the_close() -> Result<()> {
+    verify_that!(
+        lexemes("${f a {k: b} g} e")?,
+        elements_are![
+            eq(&pair("a", "raw")),
+            eq(&pair("k", "keyword")),
+            eq(&pair("b", "raw")),
+            eq(&pair("g", "raw")),
+            eq(&pair("f", "keyword")),
+            eq(&pair("e", "identifier")),
+        ]
+    )
+}
+
+#[gtest]
 fn close_templates_use_the_open_groups() -> Result<()> {
     verify_that!(
         lexemes("r##\"a \"# b\"## e")?,
@@ -257,6 +272,18 @@ fn word_bodies_stop_at_the_expanded_close() -> Result<()> {
             eq(&pair("a", "raw")),
             eq(&pair("q", "keyword")),
             eq(&pair("b", "identifier")),
+        ]
+    )
+}
+
+#[gtest]
+fn word_bodies_cut_short_by_a_brace_end_at_the_brace() -> Result<()> {
+    verify_that!(
+        lexemes("$q$ a } \u{e9}")?,
+        elements_are![
+            eq(&pair("a", "raw")),
+            eq(&pair("q", "keyword")),
+            eq(&pair("\u{e9}", "identifier")),
         ]
     )
 }
