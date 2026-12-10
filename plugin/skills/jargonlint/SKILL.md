@@ -17,8 +17,9 @@ Do each step in order. If the user names paths, pass them to each run.
    for you. If it fails, ask the user to run `cargo install jargonlint`,
    and end the run.
 2. If the repo has no `jargonlint.toml`, run `jargonlint init`. Its list is
-   the common words in the files. `init` also sets the grade to run on Markdown,
-   and sets `path.presets` and `name.check` for the code in the repo. Say to the user that it wrote the file.
+   the common words in the files. `init` also sets the grade to run on
+   Markdown, and sets `path.presets` and `name.check` for the code in the
+   repo. Say to the user that `init` wrote the file.
 3. See which files the lint checks. Run `jargonlint --list-files` and
    `git ls-files`. Find the text files that only `git` lists.
    Group them by type, as in `*.sh` or `*.yml`.
@@ -104,8 +105,8 @@ With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
   can be a kind of word that the rule or `path.word_kinds` leaves out. Pick
   a word of a kind the rule wants.
 
-The lint checks words in code too. The lint checks the front matter too. Only the
-grade skips code.
+The lint checks words in code and front matter too. Only the grade skips
+code.
 
 ## Fix the hits
 
@@ -153,9 +154,8 @@ The sources for the rules are in `assets/plain-english/sources.txt` in the
     checks the 25.
 12. Say what to do. Use at most one "not" in a sentence. The lint checks
     this one.
-13. Do not start a sentence with "It", "This", "That" or "They" to point
-    back to a noun. Say the noun again, as in "The lint
-    checks". Also, do not use an empty "It is", as in "It is clear that".
+13. Start a sentence with the noun, as in "The lint checks". Do not point
+    back with "It", "This", "That" or "They", or start with an empty "It is".
 
 The grade is a limit only. Do not cut a sentence up just to pass the grade.
 If you do, the parts drop the words that link them. Make a long sentence
@@ -200,8 +200,9 @@ jargonlint prune    # drop each word on the list that no file has
 
 With two or more, it drops the words that match all.
 
-Pass `--dry-run --uses` first. `--dry-run` prints each word to drop, its count and
-each use. Each use ends in `(text)` or `(name)`. `--dry-run` keeps the config as it is.
+Pass `--dry-run --uses` first. The dry run prints each word to drop and its
+count. `--uses` lists each use too. Each use ends in `(text)` or
+`(name)`. The dry run keeps the config as it is.
 `-f` sets the format of the uses. Check the list with the user, then run it
 with no `--dry-run`.
 
