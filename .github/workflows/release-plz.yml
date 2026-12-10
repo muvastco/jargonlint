@@ -27,8 +27,7 @@ on:
   push:
     branches: [main]
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: release-plz
@@ -39,6 +38,8 @@ jobs:
     name: Release PR
     if: github.ref == 'refs/heads/main'
     environment: release
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -101,7 +102,7 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
-      id-token: write
+      id-token: write # to log in to crates.io with no token kept here
     outputs:
       created: ${{ steps.release-plz.outputs.releases_created }}
       tag: ${{ steps.tag.outputs.tag }}
@@ -163,6 +164,8 @@ jobs:
     name: Build ${{ matrix.target }}
     needs: release
     if: needs.release.outputs.created == 'true'
+    permissions:
+      contents: read
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     strategy:
@@ -223,6 +226,8 @@ jobs:
     name: Upload each build and move stable
     needs: [release, build]
     environment: release
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

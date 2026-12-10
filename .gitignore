@@ -1,7 +1,7 @@
 /target
 /.claude/worktrees/
 /.worktree/
-/site/node_modules/
+node_modules/
 /site/.wrangler/
 /site/.dev.vars
 /site/.lighthouseci/

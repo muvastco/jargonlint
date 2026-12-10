@@ -7,8 +7,7 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: commits-${{ github.ref }}
@@ -20,6 +19,8 @@ env:
 jobs:
   commits:
     name: Commit lint
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

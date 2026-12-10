@@ -9,7 +9,7 @@ check = [
     "**/*.html", "**/*.css", "**/*.tf", "infra/.tflint.hcl", ".githooks/*", ".gitignore", ".shellcheckrc",
     "justfile",
 ]
-skip = ["CHANGELOG.md", "Cargo.toml", "assets/defaults.toml", "site/package-lock.json"]
+skip = ["CHANGELOG.md", "Cargo.toml", "assets/defaults.toml", "site/package-lock.json", ".github/workflows/lint/claude/package-lock.json"]
 
 [comments]
 keep = ['SAFETY: ', 'shellcheck (enable|shell|source)=']
@@ -23,7 +23,7 @@ check = [
     "**/*.rs", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
     "**/*.html", "**/*.css", "**/*.tf", ".githooks/*", "justfile",
 ]
-skip = ["Cargo.toml", "assets/defaults.toml", "site/package-lock.json"]
+skip = ["Cargo.toml", "assets/defaults.toml", "site/package-lock.json", ".github/workflows/lint/claude/package-lock.json"]
 
 [grade]
 check = ["**/*.md", "**/*.html"]
@@ -58,7 +58,7 @@ allowed = [
     "pinning", "prevent", "projects", "protect", "protection", "provisioner", "rebase", "reporting",
     "reviews", "ruleset", "scanning", "selected", "signatures", "signoff", "suite", "toset",
     "triggers", "updates", "verified", "visibility", "vulnerability", "approve",
-    "bins", "binstall",
+    "bins", "binstall", "zizmor", "persona", "pedantic",
     "aaaa", "adkim", "aspf", "automatic", "bots", "disabled", "dkim", "dmarc", "dnssec",
     "domainkey", "email", "fight", "goog", "hashicorp", "host", "hostname", "issue", "issuer",
     "issuers", "issuewild", "letsencrypt", "loader", "mail", "managed", "obfuscation",

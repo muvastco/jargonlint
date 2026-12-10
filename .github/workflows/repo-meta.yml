@@ -16,14 +16,15 @@ concurrency:
   group: repo-meta
   cancel-in-progress: true
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   sync:
     name: Set the repo text from Cargo.toml
     if: github.repository == 'muvastco/jargonlint'
     environment: release
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

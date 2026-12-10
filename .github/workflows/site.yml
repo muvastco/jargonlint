@@ -23,8 +23,7 @@ on:
   schedule:
     - cron: "17 3 * * 1"
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: site-${{ github.ref }}
@@ -37,6 +36,8 @@ jobs:
   lint:
     name: Lint
     if: github.event_name != 'schedule'
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -86,6 +87,8 @@ jobs:
   links:
     name: Links
     if: github.event_name == 'schedule'
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -103,6 +106,8 @@ jobs:
     name: Deploy
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: lint
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:

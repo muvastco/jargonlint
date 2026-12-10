@@ -5,7 +5,7 @@ default:
     @just --list
 
 # Each lint on the whole tree
-lint: comments inline-tests types infra layers shellcheck exemptions literals architecture plugin-version
+lint: comments inline-tests types infra layers shellcheck exemptions zizmor literals architecture plugin-version
 
 # Fail on comments in code files; `jargonlint strip` cuts them
 comments:
@@ -67,6 +67,10 @@ tofu-lint:
 # Once, by hand: the state bucket, the infra token, app and secrets, the first apply
 tofu-setup *args:
     ./infra/setup.sh {{args}}
+
+# Check the workflows with zizmor, each check on
+zizmor:
+    zizmor --persona=pedantic .github/workflows
 
 # Fail on inline lint exemptions and #[must_use]
 exemptions:
