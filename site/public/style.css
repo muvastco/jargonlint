@@ -224,15 +224,6 @@ tbody th {
   vertical-align: middle;
 }
 
-.visually-hidden {
-  position: absolute;
-  inline-size: 0.0625rem;
-  block-size: 0.0625rem;
-  overflow: hidden;
-  white-space: nowrap;
-  clip-path: inset(50%);
-}
-
 .site-footer {
   padding-block: 1.5rem 2.5rem;
   font-size: 0.9rem;

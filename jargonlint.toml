@@ -59,7 +59,7 @@ allowed = [
     "prefers", "prettier", "print", "public", "radius", "recess", "robots", "sans", "scheme",
     "scroll", "serif", "site", "sitemap", "sitemaps", "sizing", "standard", "stylelint",
     "stylesheet", "tabular", "tbody", "thead", "thickness", "through", "underline", "unsupported",
-    "urlset", "vertical", "viewport", "visible", "visually", "website", "white", "wrangler", "wrap",
+    "urlset", "vertical", "viewport", "visible", "website", "white", "wrangler", "wrap",
     "xmlns",
     "constant", "constructor", "identifier", "injection", "injections", "label",
     "method", "namespace", "parameter", "nproc", "sudo", "update",
