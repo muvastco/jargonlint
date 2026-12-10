@@ -16,12 +16,6 @@ locals {
   ]...)
 }
 
-import {
-  for_each = local.tokens
-  to       = github_repository_environment.each[each.key]
-  id       = "${local.repo}:${each.key}"
-}
-
 data "github_user" "me" {
   username = ""
 }
