@@ -100,6 +100,10 @@ architecture:
 fuzz cases="20000" jobs=`nproc` filter="":
     ./.github/workflows/lint/fuzz.sh {{cases}} {{jobs}} {{filter}}
 
+# Clone the sample repos from a GitHub search, then run the checks over each file
+repos *args:
+    ./.github/workflows/lint/repos.sh {{args}}
+
 # Time each bench and save it as the named baseline in target/criterion
 bench name="main" filter="":
     cargo bench --bench lint -- --save-baseline {{name}} {{filter}}

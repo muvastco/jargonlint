@@ -92,7 +92,7 @@ allowed = [
     "baseline", "benchmark", "closure", "flamegraph", "frame", "frames", "guard", "hertz", "inferno", "isize", "pprof", "profiling", "throughput",
     "available", "mutex", "panic", "parallel", "parallelism", "quit", "resume", "thread", "threads", "unwind",
     "about", "adjective", "examples", "predicate", "icon", "notice", "parity", "administration", "above", "after", "agent", "alloc",
-    "align", "allocation", "allocations", "allocator", "allow", "downgrade", "upgrade", "weak", "doctype", "href", "html", "nbsp", "allowed", "alphabetic",
+    "elapsed", "instant", "micros", "repositories", "sleep", "align", "allocation", "allocations", "allocator", "allow", "downgrade", "upgrade", "weak", "doctype", "href", "html", "nbsp", "allowed", "alphabetic",
     "always", "args", "ascii",
     "assert", "assets", "back", "badge", "base",
     "before", "below", "bench", "bencher",

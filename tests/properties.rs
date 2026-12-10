@@ -1,20 +1,24 @@
 pub mod agreement;
 
+use core::cmp::Reverse;
 use core::fmt::{Display, Write as _};
 use core::slice;
 use core::time::Duration;
 use std::collections::{BTreeSet, HashMap};
-use std::fs;
+use std::path::{Path, PathBuf};
 use std::sync::RwLock;
 use std::sync::mpsc::{self, Sender};
 use std::thread;
+use std::time::Instant;
+use std::{env, fs};
 
 use googletest::prelude::*;
 use jargonlint::{
     AppError, Casing, CommentForm, CommentKind, CommentPlace, Config, ConfigCheck, Cut,
-    Deserialization, FilePath, GradeRuleSet, Hit, Lexeme, Lexer, Lint, LintService, Memo, NameCase,
-    NameRule, NameRuleSet, Naming, Num, ParseService, ParserRepo, Parsing, Pattern, PosRepo,
-    Problem, ReadingLevel, RuleSet, RunError, Set, SettingsRepo, Source, Span, Str, StrBuf, Strip,
+    Deserialization, FilePath, Format, GradeRuleSet, Hit, Input, Lexeme, Lexer, Lint,
+    LintController, LintRequest, LintResponse, LintService, Memo, NameCase, NameRule, NameRuleSet,
+    Naming, Num, OverrideSet, ParseService, ParserRepo, Parsing, Pattern, PosRepo, Problem,
+    ReadingLevel, RuleSet, RunError, Set, SettingsRepo, Source, Span, Str, StrBuf, Strip,
     StripService, StripTarget, SyllableRepo, Tokenization, Traversal,
 };
 use proptest::collection::vec;
@@ -51,7 +55,11 @@ const CHARS: [char; 24] = [
     '\u{1f600}',
 ];
 const EMPTY_STARTS: [&str; 6] = ["", "\\b", "\\B", "(?m)^", "(?m)$", "(?:)"];
+const ESCAPES: [&str; 11] = [
+    "\\n", "\\t", "\\\"", "\\u", "&amp;", "%s", "{0}", "${", "{{", "</", "://",
+];
 const KINDS: [&str; 6] = ["comment", "name", "none", "string", "text", "quoted"];
+const LONG_SENTENCE: usize = 60;
 const NAME_CHARS: [char; 20] = [
     'a', 'B', 'z', 'Z', '0', '9', '-', '_', '.', '\u{e9}', '\u{c9}', '\u{df}', '\u{1c5}',
     '\u{301}', '\u{436}', '\u{416}', '\u{7528}', 'v', 'I', 'P',
@@ -63,6 +71,7 @@ const NAME_TAILS: [char; 10] = [
     'a', 'k', 'z', '\u{e9}', '\u{f6}', '\u{436}', '\u{3bb}', '0', '9', '\u{301}',
 ];
 
+const OVER_TIMES: usize = 10;
 const PATTERNS: [&str; 22] = [
     "",
     ".*",
@@ -109,6 +118,7 @@ const REGION_KEYS: [&str; 16] = [
     "token",
     "words",
 ];
+const REPORT_TOP: usize = 20;
 const STRESS: [&str; 16] = [
     "\"",
     "'",
@@ -208,6 +218,16 @@ type Field = (
 );
 
 type Pick = (&'static str, bool, Value);
+
+#[derive(Debug, Default)]
+struct Sample {
+    escapes: Vec<Str>,
+    failed: Vec<Str>,
+    kinds: HashMap<Str, (usize, usize, usize, usize)>,
+    limit: u64,
+    long: Vec<(usize, Str)>,
+    long_runs: Vec<(usize, Str)>,
+}
 
 type Spoil = (&'static str, Value);
 
@@ -777,6 +797,57 @@ fn fuzz_parsers(steps: &Sender<Step>) -> Result<Vec<Str>> {
         Ok(())
     });
     failures(run.err())
+}
+
+fn fuzz_sample(steps: &Sender<Step>) -> Result<Vec<Str>> {
+    let Some(root) = env::var_os("JARGONLINT_REPOS") else {
+        return Ok(Vec::with_capacity(usize::MIN));
+    };
+    let out = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join("repos")
+        .join(Path::new(&root).file_name().or_fail()?);
+    fs::create_dir_all(&out).or_fail()?;
+    let (state, lexers) = strip_setup()?;
+    let mut sample = Sample {
+        limit: layered("").or_fail()?.skip.larger_than_bytes,
+        ..Sample::default()
+    };
+    let mut repos = Vec::with_capacity(usize::MIN);
+    for entry in fs::read_dir(&root).or_fail()? {
+        repos.push(entry.or_fail()?.path());
+    }
+    repos.sort();
+    for repo in &repos {
+        steps
+            .send(Step::Case(Str::from(repo.to_str().or_fail()?)))
+            .or_fail()?;
+        sample_threads(repo, &out, &mut sample)?;
+        let mut files = Vec::with_capacity(usize::MIN);
+        sample_files(repo, &mut files)?;
+        for file in &files {
+            sample_file(steps, (&state, &lexers), file, &mut sample)?;
+        }
+    }
+    let mut parsers: Vec<Str> = state
+        .try_read()
+        .or_fail()?
+        .rules
+        .syntax
+        .parsers
+        .keys()
+        .filter(|parser| !sample.kinds.contains_key(*parser))
+        .map(|parser| Str::from(parser.as_ref()))
+        .collect();
+    parsers.sort();
+    let report = sample_report(&mut sample, &parsers)?;
+    let mut prefix = StrBuf::new();
+    write!(prefix, "{}/", root.to_str().or_fail()?).or_fail()?;
+    let mut plain = StrBuf::new();
+    for piece in report.split(prefix.as_str()) {
+        plain.push_str(piece);
+    }
+    fs::write(out.join("report.md"), plain.as_str()).or_fail()?;
+    Ok(sample.failed)
 }
 
 fn fuzz_strip_fixtures(steps: &Sender<Step>) -> Result<Vec<Str>> {
@@ -1358,6 +1429,250 @@ fn respell(rules: &NameRuleSet, case: &NameCase, name: &str) -> Option<Str> {
     let lower: Vec<Str> = pieces.iter().map(|piece| Str::lowercase(piece)).collect();
     let words: Vec<&str> = lower.iter().map(AsRef::as_ref).collect();
     Casing::render(rules, case, &words)
+}
+
+fn sample_fail(sample: &mut Sample, name: &str, error: impl Display) -> Result<()> {
+    let mut message = StrBuf::new();
+    write!(message, "{name}: {error}").or_fail()?;
+    sample.failed.push(message.take());
+    Ok(())
+}
+
+fn sample_file(
+    steps: &Sender<Step>,
+    setup: (&RwLock<Lint>, &Memo<Lexer>),
+    path: &Path,
+    sample: &mut Sample,
+) -> Result<()> {
+    let (Ok(bytes), Some(name)) = (fs::read(path), path.to_str()) else {
+        return Ok(());
+    };
+    if u64::try_from(bytes.len()).or_fail()? > sample.limit {
+        return Ok(());
+    }
+    let Ok(text) = Str::from_utf8(bytes) else {
+        return Ok(());
+    };
+    let file = FilePath::from(name);
+    let read = setup.0.try_read().or_fail()?;
+    let lint = &*read;
+    let kind = match Parsing::language(&file, &text, &lint.rules.syntax) {
+        Ok(Some(parser)) => Str::from(parser),
+        Ok(None) => return Ok(()),
+        Err(error) => return sample_fail(sample, name, error),
+    };
+    steps.send(Step::Case(Str::from(name))).or_fail()?;
+    let start = Instant::now();
+    let checked = LintService::check(lint, setup.1, FilePath::from(name), &text);
+    let wait = usize::try_from(start.elapsed().as_micros()).or_fail()?;
+    let mut tally = (text.len(), usize::MIN, usize::MIN, wait);
+    let lines: Vec<usize> = text.split('\n').map(|row| row.chars().count()).collect();
+    match checked {
+        Ok(found) => {
+            for hit in &found.hits {
+                tally.1 += usize::from(matches!(
+                    &hit.problem,
+                    Problem::UnknownWord {
+                        word: _word,
+                        kind: _kind
+                    }
+                ));
+                let row = hit.line.checked_sub(1).and_then(|at| lines.get(at));
+                let inside = row.is_some_and(|width| hit.col <= width + 1);
+                let named = matches!(
+                    &hit.problem,
+                    Problem::Name {
+                        fault: _fault,
+                        rename: _rename
+                    }
+                );
+                if !inside && !named {
+                    let mut message = StrBuf::new();
+                    write!(
+                        message,
+                        "hit at {}:{} is after the line end",
+                        hit.line, hit.col
+                    )
+                    .or_fail()?;
+                    sample_fail(sample, name, message.as_str())?;
+                }
+            }
+        }
+        Err(error) => sample_fail(sample, name, error)?,
+    }
+    match ParseService::spans(setup.1, &file, &text, &lint.rules.syntax) {
+        Ok(spans) => {
+            if let Err(error) = spans_ok(&text, &spans) {
+                sample_fail(sample, name, error)?;
+            }
+            for sentence in lint.graded(&text, &spans) {
+                let words = sentence.text.split_whitespace().count();
+                tally.2 += words;
+                let mut place = StrBuf::new();
+                let snippet = Str::snippet(&sentence.text, 300, lint.rules.words.ellipsis);
+                write!(place, "{name}:{}: {snippet}", sentence.line).or_fail()?;
+                let escape = ESCAPES.iter().any(|leak| sentence.text.contains(leak));
+                match (words > LONG_SENTENCE, escape) {
+                    (true, _) => sample.long.push((words, place.take())),
+                    (false, true) => sample.escapes.push(place.take()),
+                    (false, false) => {}
+                }
+            }
+        }
+        Err(error) => sample_fail(sample, name, error)?,
+    }
+    drop(read);
+    let all = (
+        vec![CommentForm::Block, CommentForm::Line],
+        vec![CommentKind::Doc, CommentKind::Plain],
+        vec![CommentPlace::OwnLine, CommentPlace::Trailing],
+    );
+    if let Err(error) = strip_ok(steps, setup, (name, &text), all) {
+        sample_fail(sample, name, error)?;
+    }
+    if let Some(time) = (wait * 1024).checked_div(text.len()) {
+        sample.long_runs.push((time, Str::from(name)));
+    }
+    let kind_tally = sample.kinds.entry(kind).or_default();
+    kind_tally.0 += tally.0;
+    kind_tally.1 += tally.1;
+    kind_tally.2 += tally.2;
+    kind_tally.3 += tally.3;
+    Ok(())
+}
+
+fn sample_files(dir: &Path, files: &mut Vec<PathBuf>) -> Result<()> {
+    for entry in fs::read_dir(dir).or_fail()? {
+        let entry = entry.or_fail()?;
+        let kind = entry.file_type().or_fail()?;
+        match (kind.is_dir(), entry.file_name() == ".git") {
+            (false, _) => files.push(entry.path()),
+            (true, false) => sample_files(&entry.path(), files)?,
+            (true, true) => {}
+        }
+    }
+    Ok(())
+}
+
+fn sample_middle(mut values: Vec<usize>) -> usize {
+    values.sort_unstable();
+    values.get(values.len() >> 1).copied().into_iter().sum()
+}
+
+fn sample_report(sample: &mut Sample, none: &[Str]) -> Result<Str> {
+    let mut out = StrBuf::new();
+    writeln!(
+        out,
+        "# Sample repos\n\n## Failures: {}\n",
+        sample.failed.len()
+    )
+    .or_fail()?;
+    for failed in &sample.failed {
+        writeln!(out, "- {failed}").or_fail()?;
+    }
+    sample.long.sort_by_key(|(words, _place)| Reverse(*words));
+    writeln!(out, "\n## Long sentences: {}\n", sample.long.len()).or_fail()?;
+    for (words, place) in sample.long.iter().take(REPORT_TOP) {
+        writeln!(out, "- {words} words, {place}").or_fail()?;
+    }
+    sample.escapes.sort();
+    writeln!(out, "\n## Escapes in text: {}\n", sample.escapes.len()).or_fail()?;
+    for place in sample.escapes.iter().take(REPORT_TOP) {
+        writeln!(out, "- {place}").or_fail()?;
+    }
+    let per_kb = |count: usize, bytes: usize| (count * 1024).checked_div(bytes).into_iter().sum();
+    let mut kinds: Vec<_> = sample.kinds.iter().collect();
+    kinds.sort();
+    let times: Vec<[usize; 3]> = kinds
+        .iter()
+        .map(|(_kind, tally)| {
+            [
+                per_kb(tally.1, tally.0),
+                per_kb(tally.2, tally.0),
+                per_kb(tally.3, tally.0),
+            ]
+        })
+        .collect();
+    let normal: Vec<usize> = (0..3)
+        .map(|at| {
+            sample_middle(
+                times
+                    .iter()
+                    .filter_map(|time| time.get(at).copied())
+                    .collect(),
+            )
+        })
+        .collect();
+    writeln!(out, "\n## File types\n\n| Parser | KB | Checked words/KB | Graded words/KB | Time us/KB | Odd |\n| --- | --- | --- | --- | --- | --- |").or_fail()?;
+    for ((kind, tally), per) in kinds.iter().zip(&times) {
+        let [checked, graded, time] = *per;
+        let over = per
+            .iter()
+            .zip(&normal)
+            .any(|(value, middle)| *value > middle * OVER_TIMES);
+        let odd = if over || (tally.1 == 0 && tally.2 == 0) {
+            "yes"
+        } else {
+            ""
+        };
+        writeln!(
+            out,
+            "| {kind} | {} | {checked} | {graded} | {time} | {odd} |",
+            tally.0.div_ceil(1024)
+        )
+        .or_fail()?;
+    }
+    let middle = sample_middle(sample.long_runs.iter().map(|(time, _name)| *time).collect());
+    sample
+        .long_runs
+        .retain(|(time, _name)| *time > middle * OVER_TIMES);
+    sample.long_runs.sort_by_key(|(time, _name)| Reverse(*time));
+    writeln!(out, "\n## Long runs: {}\n", sample.long_runs.len()).or_fail()?;
+    for (time, name) in sample.long_runs.iter().take(REPORT_TOP) {
+        writeln!(out, "- {time} us/KB, {name}").or_fail()?;
+    }
+    writeln!(out, "\n## Parsers with no files: {}\n", none.len()).or_fail()?;
+    for parser in none {
+        writeln!(out, "- {parser}").or_fail()?;
+    }
+    Ok(out.take())
+}
+
+fn sample_threads(repo: &Path, out: &Path, sample: &mut Sample) -> Result<()> {
+    let name = repo.to_str().or_fail()?;
+    let mut reports = Vec::with_capacity(2);
+    for (config, report, threads) in [
+        ("one.toml", "one.txt", "threads = 1\n"),
+        ("many.toml", "many.txt", "threads = 64\n"),
+    ] {
+        let (config, report) = (out.join(config), out.join(report));
+        fs::write(&config, threads).or_fail()?;
+        let _gone = fs::remove_file(&report);
+        let response = LintController::lint(LintRequest {
+            command: None,
+            format: Some(Format::Unix),
+            input: Input {
+                config: Some(config),
+                ignore_patterns: Vec::with_capacity(usize::MIN),
+                paths: vec![repo.to_path_buf()],
+                stdin: false,
+                stdin_filename: None,
+            },
+            list_files: false,
+            output_file: Some(out.join(&report)),
+            overrides: OverrideSet::default(),
+        });
+        let (Ok(written), false) = (fs::read(report), matches!(response, LintResponse::Broken))
+        else {
+            sample_fail(sample, name, "the lint run failed")?;
+            continue;
+        };
+        reports.push(written);
+    }
+    if reports.first() != reports.last() {
+        sample_fail(sample, name, "threads = 1 and threads = 64 differ")?;
+    }
+    Ok(())
 }
 
 fn snap(text: &str, at: usize) -> usize {
@@ -2177,6 +2492,11 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
             Ok(())
         })
         .or_fail()
+}
+
+#[gtest]
+fn sample_repos_hold() -> Result<()> {
+    watched(fuzz_sample)
 }
 
 #[gtest]
