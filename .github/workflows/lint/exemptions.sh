@@ -8,7 +8,7 @@ a cfg_attr with one in it, and #[must_use] in any form. In shell scripts,
 the justfile and workflow files it is a ShellCheck line that skips a check, or
 a source line that names /dev/null. In workflow files it is also a zizmor ignore. In site/ it is a stylelint-disable,
 html-validate-disable, markuplint-disable or prettier-ignore comment. In infra/
-it is a tflint-ignore, tfsec:ignore, trivy:ignore or checkov:skip comment. Code that fails a lint is changed so it
+it is a tflint-ignore comment. Code that fails a lint is changed so it
 can pass. A lint that cannot pass in this repo is set off in Cargo.toml
 [lints] or .shellcheckrc. Test code must pass the same lints. No allow list.
 
@@ -34,7 +34,7 @@ esac
 attribute='#!?\[(cfg_attr\(.*)?(expect|allow|warn)\(|#!?\[(cfg_attr\(.*)?must_use'
 directive='(^|[[:space:]])# *shellcheck +(.* )?(disable=|source=/dev/null)'
 site_skip='(stylelint|html-validate|markuplint)-disable|prettier-ignore'
-tofu_skip='tflint-ignore|(tfsec|trivy):ignore|checkov:skip'
+tofu_skip='tflint-ignore'
 
 FILE_LIST="$(mktemp)" || exit 2
 git ls-files -z >"${FILE_LIST}" || exit 2

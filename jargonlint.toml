@@ -42,9 +42,9 @@ skip_longer_than = 30
 allowed = [
     "serve", "account", "cloudflare", "cron", "executable", "google", "lycheeverse", "offline", "production",
     "puppeteer", "schedule",
-    "backend", "bucket", "checkov", "checksum", "chdir", "integrations", "lockfile", "pbkdf",
-    "provider", "providers", "requesting", "required", "sensitive", "terraform", "tflint", "tfsec",
-    "tfstate", "tofu", "trivy", "validation", "encryption", "plan", "passphrase",
+    "backend", "bucket", "checksum", "chdir", "integrations", "lockfile", "pbkdf",
+    "provider", "providers", "requesting", "required", "sensitive", "terraform", "tflint",
+    "tfstate", "tofu", "validation", "encryption", "plan", "passphrase",
     "linters", "opentofu", "wrapper",
     "access", "accounts", "active", "auth", "button", "buckets", "cloudflarestorage", "conversions",
     "days", "deployment", "dgst", "dynamic", "effect", "endpoint", "environments", "events",
