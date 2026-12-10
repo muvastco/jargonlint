@@ -119,6 +119,7 @@ const REGION_KEYS: [&str; 16] = [
     "words",
 ];
 const REPORT_TOP: usize = 20;
+const RUN_MIN_BYTES: usize = 1024;
 const STRESS: [&str; 16] = [
     "\"",
     "'",
@@ -1530,7 +1531,10 @@ fn sample_file(
     if let Err(error) = strip_ok(steps, setup, (name, &text), all) {
         sample_fail(sample, name, error)?;
     }
-    if let Some(time) = (wait * 1024).checked_div(text.len()) {
+    if let Some(time) = (text.len() >= RUN_MIN_BYTES)
+        .then(|| (wait * 1024).checked_div(text.len()))
+        .flatten()
+    {
         sample.long_runs.push((time, Str::from(name)));
     }
     let kind_tally = sample.kinds.entry(kind).or_default();
