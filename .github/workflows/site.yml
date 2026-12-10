@@ -1,8 +1,11 @@
 name: Site
 
+# The site is out with each release: the publish job in release-plz.yml sets
+# stable once each build is on the release, so no page links a version before
+# its files are up. Run it by hand on stable to deploy again.
 on:
   push:
-    branches: [main]
+    branches: [stable]
     paths:
       - "site/**"
       - "tests/site.rs"
@@ -22,6 +25,7 @@ on:
       - ".github/workflows/lint/site.sh"
   schedule:
     - cron: "17 3 * * 1"
+  workflow_dispatch:
 
 permissions: {}
 
@@ -78,7 +82,7 @@ jobs:
           fail: true
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/stable'
         with:
           name: site
           path: site/dist
@@ -104,7 +108,7 @@ jobs:
 
   deploy:
     name: Deploy
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/stable'
     needs: lint
     permissions:
       contents: read

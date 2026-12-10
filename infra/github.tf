@@ -204,7 +204,7 @@ resource "github_repository_environment_deployment_policy" "main" {
 
   repository     = github_repository.jargonlint.name
   environment    = github_repository_environment.each[each.key].environment
-  branch_pattern = "main"
+  branch_pattern = each.key == "production" ? "stable" : "main"
 }
 
 resource "github_actions_repository_permissions" "jargonlint" {
