@@ -64,6 +64,10 @@ tofu-lint:
     tflint --chdir=infra --init >/dev/null
     tflint --chdir=infra
 
+# Once, by hand: the state bucket, the infra token, app and secrets, the first apply
+tofu-setup *args:
+    ./infra/setup.sh {{args}}
+
 # Fail on inline lint exemptions and #[must_use]
 exemptions:
     ./.github/workflows/lint/exemptions.sh
