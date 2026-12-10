@@ -1,0 +1,130 @@
+use core::fmt::Write as _;
+
+use googletest::prelude::*;
+use jargonlint::{
+    Deserialization, FilePath, Lint, Memo, ParseService, ParserRepo, Parsing, Pattern, Region, Set,
+    SettingsRepo, Source, Str, StrBuf, SyllableRepo, Traversal,
+};
+
+#[derive(Debug, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Case {
+    path: Box<str>,
+    region: usize,
+    sentences: Vec<Graded>,
+    text: Box<str>,
+}
+
+#[derive(Debug, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Cases {
+    case: Vec<Case>,
+}
+
+#[derive(Debug, PartialEq, Eq, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Graded {
+    line: usize,
+    text: Box<str>,
+}
+
+fn cases() -> Result<Vec<Case>> {
+    Ok(
+        toml::from_str::<Cases>(include_str!("fixtures/sentences.toml"))
+            .or_fail()?
+            .case,
+    )
+}
+
+fn has_holes(region: &Region) -> bool {
+    !region.hole.is_empty() && (region.holes.is_some() || region.interpolate.is_some())
+}
+
+fn lint() -> Result<Lint> {
+    let rules = SettingsRepo::rules().or_fail()?;
+    let config = Deserialization::layered(
+        SettingsRepo::defaults(),
+        Source {
+            path: FilePath::from("jargonlint.toml"),
+            text: Str::from(""),
+        },
+    )
+    .or_fail()?
+    .0;
+    Ok(Lint {
+        name_pick: Traversal::new(&rules.files, &[], &[]).or_fail()?,
+        text_pick: Traversal::new(&rules.files, &[], &[]).or_fail()?,
+        dictionary: SyllableRepo::dictionary(),
+        skip_words_shorter_than: 4,
+        skip_words_longer_than: 30,
+        grade_rules: None,
+        keep: Vec::with_capacity(usize::MIN),
+        rules,
+        strip: Vec::with_capacity(usize::MIN),
+        cut_quotes_longer_than: 60,
+        symbols: Set::new(),
+        syntax: config.syntax,
+        words: Set::new(),
+    })
+}
+
+fn opens(region: &Region, text: &str) -> bool {
+    let matched = |holes: &Pattern| {
+        text.match_indices('\n')
+            .map(|(at, _newline)| at + 1)
+            .chain([usize::MIN])
+            .filter_map(|at| text.get(at..))
+            .any(|rest| holes.is_match(rest) || holes.is_match(rest.trim_end()))
+    };
+    region.open.is_match(text)
+        && (region.holes.as_ref().is_some_and(matched)
+            || region
+                .interpolate
+                .as_ref()
+                .is_some_and(|open| text.contains(open.as_ref())))
+}
+
+#[gtest]
+fn each_case_grades_the_sentences_it_lists() -> Result<()> {
+    let lint = lint()?;
+    let lexers = Memo::default();
+    let mut failed = StrBuf::new();
+    for (at, case) in cases()?.into_iter().enumerate() {
+        let path = FilePath::from(case.path.as_ref());
+        let language = Parsing::language(&path, &case.text, &lint.rules.syntax)
+            .or_fail()?
+            .or_fail()?;
+        let lexer = ParserRepo::fetch(&lexers, language, &lint.rules.syntax)
+            .or_fail()?
+            .or_fail()?;
+        let used = lexer
+            .regions
+            .get(case.region)
+            .is_some_and(|region| has_holes(region) && opens(region, &case.text));
+        let spans =
+            ParseService::spans(&lexers, &path, &case.text, &lint.rules.syntax).or_fail()?;
+        let found: Vec<Graded> = lint
+            .graded(&case.text, &spans)
+            .into_iter()
+            .map(|sentence| Graded {
+                line: sentence.line,
+                text: Box::from(sentence.text.as_ref()),
+            })
+            .collect();
+        if !used {
+            writeln!(
+                failed,
+                "case {at}, {language} {}: the region does not hole the text",
+                case.region
+            )
+            .or_fail()?;
+        }
+        if found != case.sentences {
+            writeln!(failed, "case {at}, {language} {}:", case.region).or_fail()?;
+            for sentence in &found {
+                writeln!(failed, "  {}: {}", sentence.line, sentence.text).or_fail()?;
+            }
+        }
+    }
+    verify_that!(failed.as_str(), eq(""))
+}
