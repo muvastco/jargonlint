@@ -97,6 +97,7 @@ impl<'words> SwapLookup<'_, 'words> {
                         continue;
                     };
                     if key == word
+                        || uses == usize::MIN
                         || skip.contains(key)
                         || targets.iter().any(|found| found.word == key)
                     {
