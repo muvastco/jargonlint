@@ -1,6 +1,6 @@
-use crate::infra::{Deserialization, Memo, NonZeroUsize, Parallelism};
 use crate::model::{AppError, Lexer, RunError, Set, Str, SyntaxRuleSet};
 use crate::repo::SettingsRepo;
+use crate::shared::{Deserialization, Memo, NonZeroUsize, Parallelism};
 
 #[derive(Debug)]
 pub struct ParserRepo;

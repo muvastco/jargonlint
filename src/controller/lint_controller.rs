@@ -1,6 +1,6 @@
-use crate::infra::LintResponse;
 use crate::model::{Command, LintRequest};
 use crate::service::{InitService, LintService, PruneService, StripService};
+use crate::shared::LintResponse;
 
 #[derive(Debug)]
 pub struct LintController;

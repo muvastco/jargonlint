@@ -20,7 +20,7 @@ pub use structs::{
     Sniff, Source, Span, StripFile, StripTarget,
 };
 
-pub use crate::infra::{
+pub use crate::shared::{
     CommentForm, CommentKind, CommentPlace, Dictionary, FileHitSet, FilePath, NameFault, Num,
     PartsOfSpeech, Pattern, Problem, RunError, Set, SniffPattern, Str, StrBuf, Tally, Traversal,
     UseKind,

@@ -1,5 +1,4 @@
 use crate::domain::ReadingLevel;
-use crate::infra::{Deserialization, LintResponse, Log, Memo, Report, Serialization};
 use crate::model::{
     AppError, Builtin, Config, FileHitSet, FilePath, Format, Input, PruneFilter, PruneRequest,
     Source, Tally, Traversal,
@@ -7,6 +6,7 @@ use crate::model::{
 use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::service::ParseService;
 use crate::service::lint_service::{build, walk};
+use crate::shared::{Deserialization, LintResponse, Log, Memo, Report, Serialization};
 
 #[derive(Debug)]
 pub struct PruneService;

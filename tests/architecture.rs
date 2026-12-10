@@ -211,5 +211,5 @@ fn model_pure() -> Result<()> {
         }
     }
     verify_that!(problems, is_empty())
-        .failure_message("src/model holds data only: move each impl to infra or domain")
+        .failure_message("src/model holds data only: move each impl to shared or domain")
 }

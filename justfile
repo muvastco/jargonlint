@@ -5,7 +5,7 @@ default:
     @just --list
 
 # Each lint on the whole tree
-lint: comments inline-tests types infra layers shellcheck exemptions zizmor literals architecture plugin-version
+lint: comments inline-tests types shared layers shellcheck exemptions zizmor literals architecture plugin-version
 
 # Fail on comments in code files; `jargonlint strip` cuts them
 comments:
@@ -23,11 +23,11 @@ types:
 commits range="HEAD":
     ./.github/workflows/lint/commits.sh "{{range}}"
 
-# Use outside crates and std only in src/infra, each crate in files of one job
-infra:
-    ./.github/workflows/lint/infra.sh
+# Use outside crates and std only in src/shared, each crate in files of one job
+shared:
+    ./.github/workflows/lint/shared.sh
 
-# Domain and infra use only model; repo, service and controller only the layers below them
+# Domain and shared use only model; repo, service and controller only the layers below them
 layers:
     ./.github/workflows/lint/layers.sh
 

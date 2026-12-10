@@ -1,5 +1,5 @@
-use crate::infra::{FileList, Report};
 use crate::model::{AppError, FilePath, Source, Str, Tally};
+use crate::shared::{FileList, Report};
 
 #[derive(Debug)]
 pub struct ConsoleRepo;

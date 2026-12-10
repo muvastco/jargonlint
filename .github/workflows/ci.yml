@@ -37,8 +37,8 @@ jobs:
       - name: Where to put each type
         run: ./.github/workflows/lint/types.sh
 
-      - name: Crates and std only in src/infra, each crate in one job
-        run: ./.github/workflows/lint/infra.sh
+      - name: Crates and std only in src/shared, each crate in one job
+        run: ./.github/workflows/lint/shared.sh
 
       - name: Which layers can use which layers
         run: ./.github/workflows/lint/layers.sh

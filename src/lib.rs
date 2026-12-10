@@ -1,16 +1,12 @@
 mod controller;
 mod domain;
-mod infra;
 mod model;
 mod repo;
 mod service;
+mod shared;
 
 pub use controller::LintController;
 pub use domain::{Casing, Lint, Naming, Parsing, ReadingLevel, Strip, Tokenization};
-pub use infra::{
-    Cause, ConfigCheck, Deserialization, FileList, LintCli, LintResponse, Log, Memo, NameFault,
-    Report, Serialization,
-};
 pub use model::{
     AppError, Builtin, Command, Comment, CommentConfig, CommentForm, CommentKind, CommentPlace,
     CommentRuleSet, CommentTarget, CommentToken, Config, Cut, Dictionary, Embed, FileHitSet,
@@ -24,3 +20,7 @@ pub use model::{
 };
 pub use repo::{ConsoleRepo, FileRepo, ParserRepo, PosRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use service::{InitService, LintService, ParseService, PruneService, StripService};
+pub use shared::{
+    Cause, ConfigCheck, Deserialization, FileList, LintCli, LintResponse, Log, Memo, NameFault,
+    Report, Serialization,
+};

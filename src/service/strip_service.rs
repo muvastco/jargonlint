@@ -1,5 +1,4 @@
 use crate::domain::{Lint, Strip};
-use crate::infra::{LintResponse, Log, Memo, Parallelism, Report};
 use crate::model::{
     AppError, Config, Cut, FileHitSet, FilePath, Format, Input, Lexer, OverrideSet, Source, Str,
     StripFile, StripRequest,
@@ -7,6 +6,7 @@ use crate::model::{
 use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::service::lint_service::{build, config, walk};
 use crate::service::{LintService, ParseService};
+use crate::shared::{LintResponse, Log, Memo, Parallelism, Report};
 
 #[derive(Debug)]
 pub struct StripService;
