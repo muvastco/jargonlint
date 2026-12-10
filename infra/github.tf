@@ -5,7 +5,7 @@ locals {
 
   github_actions_app = 15368
 
-  environments = toset(["production", "release"])
+  environments = toset(["release"])
 
   actions = [
     "Swatinem/rust-cache@*",
@@ -215,12 +215,6 @@ resource "github_repository_environment_deployment_policy" "main" {
 
   repository     = github_repository.jargonlint.name
   environment    = github_repository_environment.each[each.key].environment
-  branch_pattern = each.key == "production" ? "stable" : "main"
-}
-
-resource "github_repository_environment_deployment_policy" "site_by_hand" {
-  repository     = github_repository.jargonlint.name
-  environment    = github_repository_environment.each["production"].environment
   branch_pattern = "main"
 }
 

@@ -5,11 +5,14 @@ first, and it can not set them up on its own. This folder does that. You
 run it from your own host. No workflow runs it.
 
 It sets up the `infra` and `infra-plan` environments. Only main can use
-them. You must say yes to each run in `infra`.
+them. You must say yes to each run in `infra`. It sets up the `production`
+environment too. The site is put up from it, on stable or by hand on main.
 
-It sets up three tokens: one for the state, one for `infra` and one for
-`infra-plan`. The last can only read, so a plan can not change what is in
-Cloudflare. It sets their secrets too.
+It sets up four tokens: one for the state, one for `infra`, one for
+`infra-plan` and one to deploy the site. The `infra-plan` one can only
+read, so a plan can not change what is in Cloudflare. It sets their
+secrets too. Cloudflare will not let a token from a token add tokens of
+its own. So the Infra workflow can not add them.
 
 The tokens last 365 days. Run it again before 330 days are up. It then
 sets up new tokens and will delete the old ones. Tofu in infra/ does not

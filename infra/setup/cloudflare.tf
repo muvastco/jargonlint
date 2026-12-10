@@ -5,13 +5,18 @@ locals {
   tokens = {
     infra = {
       name       = "jargonlint-infra"
-      on_account = ["Account API Tokens Write", "Workers Scripts Write"]
+      on_account = ["Workers Scripts Write"]
       on_zone    = ["Zone Read", "Zone Settings Write", "DNS Write", "Workers Routes Write", "Dynamic URL Redirects Write", "Bot Management Write"]
     }
     infra-plan = {
       name       = "jargonlint-infra-read"
-      on_account = ["Account API Tokens Read", "Workers Scripts Read"]
+      on_account = ["Workers Scripts Read"]
       on_zone    = ["Zone Read", "Zone Settings Read", "DNS Read", "Workers Routes Read", "Dynamic URL Redirects Read", "Bot Management Read"]
+    }
+    production = {
+      name       = "jargonlint-site-deploy"
+      on_account = ["Workers Scripts Write"]
+      on_zone    = []
     }
   }
 
@@ -71,16 +76,18 @@ resource "cloudflare_account_token" "each" {
   expires_on = local.expires
 
   policies = [
-    {
-      effect            = "allow"
-      permission_groups = [for name in each.value.on_account : { id = local.right_id[name] }]
-      resources         = jsonencode({ (local.account) = "*" })
-    },
-    {
-      effect            = "allow"
-      permission_groups = [for name in each.value.on_zone : { id = local.right_id[name] }]
-      resources         = jsonencode({ "com.cloudflare.api.account.zone.${data.cloudflare_zone.site.zone_id}" = "*" })
-    },
+    for policy in [
+      {
+        effect            = "allow"
+        permission_groups = [for name in each.value.on_account : { id = local.right_id[name] }]
+        resources         = jsonencode({ (local.account) = "*" })
+      },
+      {
+        effect            = "allow"
+        permission_groups = [for name in each.value.on_zone : { id = local.right_id[name] }]
+        resources         = jsonencode({ "com.cloudflare.api.account.zone.${data.cloudflare_zone.site.zone_id}" = "*" })
+      },
+    ] : policy if length(policy.permission_groups) > 0
   ]
 
   lifecycle {

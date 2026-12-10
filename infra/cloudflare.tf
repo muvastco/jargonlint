@@ -1,8 +1,6 @@
 locals {
   zone = "jargonlint.com"
 
-  deploy_rights = "Workers Scripts Write"
-
   issuers = ["letsencrypt.org", "pki.goog", "ssl.com", "sectigo.com"]
 
   zone_settings = {
@@ -32,49 +30,6 @@ data "cloudflare_zone" "site" {
   filter = {
     name = local.zone
   }
-}
-
-data "cloudflare_account_api_token_permission_groups_list" "deploy" {
-  account_id = var.cloudflare_account_id
-  name       = replace(urlencode(local.deploy_rights), "+", "%20")
-}
-
-resource "time_rotating" "deploy" {
-  rotation_days = 90
-}
-
-resource "cloudflare_account_token" "deploy" {
-  account_id = var.cloudflare_account_id
-  name       = "jargonlint-site-deploy"
-  expires_on = timeadd(time_rotating.deploy.rotation_rfc3339, "720h")
-
-  policies = [{
-    effect = "allow"
-    permission_groups = [{
-      id = one([for group in data.cloudflare_account_api_token_permission_groups_list.deploy.result : group.id if group.name == local.deploy_rights])
-    }]
-    resources = jsonencode({
-      "com.cloudflare.api.account.${var.cloudflare_account_id}" = "*"
-    })
-  }]
-
-  lifecycle {
-    replace_triggered_by = [time_rotating.deploy]
-  }
-}
-
-resource "github_actions_environment_secret" "deploy_token" {
-  repository  = github_repository.jargonlint.name
-  environment = github_repository_environment.each["production"].environment
-  secret_name = "CLOUDFLARE_API_TOKEN"
-  value       = cloudflare_account_token.deploy.value
-}
-
-resource "github_actions_environment_secret" "account_id" {
-  repository  = github_repository.jargonlint.name
-  environment = github_repository_environment.each["production"].environment
-  secret_name = "CLOUDFLARE_ACCOUNT_ID"
-  value       = var.cloudflare_account_id
 }
 
 resource "cloudflare_worker" "site" {

@@ -10,7 +10,7 @@ locals {
 
   secrets = merge([
     for env in keys(local.tokens) : {
-      for name in concat(keys(local.shared), ["CLOUDFLARE_API_TOKEN"]) :
+      for name in concat(env == "production" ? ["CLOUDFLARE_ACCOUNT_ID"] : keys(local.shared), ["CLOUDFLARE_API_TOKEN"]) :
       "${env} ${name}" => { env = env, name = name }
     }
   ]...)
@@ -47,6 +47,12 @@ resource "github_repository_environment_deployment_policy" "main" {
   repository     = local.repo
   environment    = github_repository_environment.each[each.key].environment
   branch_pattern = "main"
+}
+
+resource "github_repository_environment_deployment_policy" "stable" {
+  repository     = local.repo
+  environment    = github_repository_environment.each["production"].environment
+  branch_pattern = "stable"
 }
 
 resource "github_actions_environment_secret" "each" {
