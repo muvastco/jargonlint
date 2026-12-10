@@ -34,7 +34,7 @@ env:
 
 jobs:
   lint:
-    name: Lint
+    name: Site lint
     if: github.event_name != 'schedule'
     permissions:
       contents: read
