@@ -24,7 +24,8 @@ Run it: just tofu-setup
      and is set in infra-plan, so a plan can not make a change. Tofu does not
      own the two tokens, so a bad plan can not lock tofu out.
   6. Sets up the key for the state file. Keep the copy it shows you:
-     without it no one can read the state.
+     without it no one can read the state. If infra already has a key,
+     you paste your copy instead, so tofu can still read the state.
   7. Runs the first tofu apply with your gh login. Each change after that
      runs in the Infra workflow.
 
@@ -34,12 +35,14 @@ are the read ones in infra-plan and the write ones in infra. The rest are
 the same in both. infra-plan can still read the state, and with it the
 deploy token, but it runs only code on main. None is written to a
 file or shown, but the state key.
-If a step fails, run this again: it keeps the app and the bucket, but
-delete in Cloudflare each token from the failed run.
+If a step fails, run this again: it keeps the app, the bucket and the
+state key, and it will delete the tokens of the run before.
 
   just tofu-setup rotate
 
-sets up a new value for each of the two tokens, each in its own environment.
+sets up the R2 token and the two tofu tokens again, each for 365 days,
+sets them in their environments and will delete the old ones. Run it
+before 365 days are up, or the Infra workflow will fail.
 
 Needs gh with the login of a repo owner, jq, openssl, npx and tofu.
 EOF2
@@ -55,7 +58,6 @@ BUCKET=jargonlint-tofu-state
 INFRA=jargonlint-infra
 READ=jargonlint-infra-read
 ENVIRONMENTS=(infra infra-plan)
-declare -A TOKEN_ENV=(["${INFRA}"]=infra ["${READ}"]=infra-plan)
 INFRA_ON_ACCOUNT=("Account API Tokens Write" "Workers Scripts Write")
 INFRA_ON_ZONE=(
   "Zone Read" "Zone Settings Write" "DNS Write" "Workers Routes Write"
@@ -96,6 +98,8 @@ groups() {
 
 days_out() { jq -rn 'now + 365 * 86400 | todate'; }
 
+secret_names() { gh secret list --env "$1" --repo "${REPO}" --json name --jq '.[].name'; }
+
 put_secret() {
   local name="$1" value="$2" where=("${@:3}")
   ((${#where[@]})) || where=("${ENVIRONMENTS[@]}")
@@ -124,23 +128,15 @@ infra_token() {
   make_token "$1" "${policy}"
 }
 
-rotate() {
-  local list id value
-  list="$(cf accounts tokens list)"
-  for name in "${!TOKEN_ENV[@]}"; do
-    id="$(first id name "${name}" <<<"${list}")"
-    [[ -n "${id}" ]] || die "no token named ${name}"
-    value="$(cf accounts tokens roll "${id}" | jq -er 'if type == "string" then . else .result end')"
-    put_secret CLOUDFLARE_API_TOKEN "${value}" "${TOKEN_ENV[${name}]}"
-    echo "tofu-setup: ${name} has a new value in ${TOKEN_ENV[${name}]}"
-  done
+token_ids() {
+  cf accounts tokens list | jq -r --arg state "${BUCKET}" --arg infra "${INFRA}" --arg read "${READ}" \
+    '.. | objects | select(.name? == $state or .name? == $infra or .name? == $read) | .id // empty'
 }
 
 github_app() {
-  local manifest="$1" env="$2" dir form code app client_id pem slug
-  if gh secret list --env "${env}" --repo "${REPO}" --json name --jq '.[].name' | grep -qx INFRA_APP_CLIENT_ID; then
-    return
-  fi
+  local manifest="$1" env="$2" dir form code app client_id pem slug known
+  known="$(secret_names "${env}")"
+  grep -qx INFRA_APP_CLIENT_ID <<<"${known}" && return
   dir="$(mktemp -d)"
   form="${dir}/app.html"
   jq -rn --rawfile manifest "${manifest}" --arg owner "${OWNER}" '
@@ -190,10 +186,6 @@ if [[ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
 fi
 export CLOUDFLARE_ACCOUNT_ID
 [[ -n "${CLOUDFLARE_API_TOKEN:-}" ]] || cf auth login
-if [[ "${1:-}" == rotate ]]; then
-  rotate
-  exit 0
-fi
 
 account="com.cloudflare.api.account.${CLOUDFLARE_ACCOUNT_ID}"
 zones="$(cf zones list --name "${ZONE}")"
@@ -206,14 +198,17 @@ write_account="$(groups "${INFRA_ON_ACCOUNT[@]}")"
 write_zone="$(groups "${INFRA_ON_ZONE[@]}")"
 read_account="$(groups "${READ_ON_ACCOUNT[@]}")"
 read_zone="$(groups "${READ_ON_ZONE[@]}")"
+old_tokens="$(token_ids)"
 
-environments
-github_app infra/github-app.json infra
-github_app infra/github-app-read.json infra-plan
+if [[ "${1:-}" != rotate ]]; then
+  environments
+  github_app infra/github-app.json infra
+  github_app infra/github-app-read.json infra-plan
 
-buckets="$(cf r2 buckets list)"
-known="$(first name name "${BUCKET}" <<<"${buckets}")"
-[[ -n "${known}" ]] || cf r2 buckets create --name "${BUCKET}" --location-hint oc >/dev/null
+  buckets="$(cf r2 buckets list)"
+  known="$(first name name "${BUCKET}" <<<"${buckets}")"
+  [[ -n "${known}" ]] || cf r2 buckets create --name "${BUCKET}" --location-hint oc >/dev/null
+fi
 state_policy="$(jq -n --arg bucket "${bucket}" --argjson rights "${state_rights}" \
   '[{effect: "allow", permission_groups: $rights, resources: {($bucket): "*"}}]')"
 state_token="$(make_token "${BUCKET}" "${state_policy}")"
@@ -231,13 +226,27 @@ read_out="$(infra_token "${READ}" "${read_account}" "${read_zone}")"
 read_token="$(pick_value <<<"${read_out}")"
 put_secret CLOUDFLARE_API_TOKEN "${read_token}" infra-plan
 put_secret CLOUDFLARE_ACCOUNT_ID "${CLOUDFLARE_ACCOUNT_ID}"
+while read -r id; do
+  [[ -z "${id}" ]] || cf accounts tokens delete "${id}" >/dev/null
+done <<<"${old_tokens}"
+if [[ "${1:-}" == rotate ]]; then
+  echo "tofu-setup: the R2 and tofu tokens are new for 365 days, the old ones are gone"
+  exit 0
+fi
 
-state_key="$(openssl rand -base64 32)"
-put_secret TF_VAR_STATE_KEY "${state_key}"
-echo "Keep this state key now, in a place of your own. You will not see it again:"
-echo "  ${state_key}"
-read -rp "Type ok once it is kept: "
-clear
+infra_secrets="$(secret_names infra)"
+if grep -qx TF_VAR_STATE_KEY <<<"${infra_secrets}"; then
+  read -rsp "The state key you kept: " state_key
+  echo
+  [[ -n "${state_key}" ]] || die "the state key is empty"
+else
+  state_key="$(openssl rand -base64 32)"
+  put_secret TF_VAR_STATE_KEY "${state_key}"
+  echo "Keep this state key now, in a place of your own. You will not see it again:"
+  echo "  ${state_key}"
+  read -rp "Type ok once it is kept: "
+  clear
+fi
 
 gh_token="$(gh auth token)"
 AWS_ACCESS_KEY_ID="${state_key_id}" AWS_SECRET_ACCESS_KEY="${state_secret}" \
