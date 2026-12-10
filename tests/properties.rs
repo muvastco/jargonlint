@@ -19,7 +19,7 @@ use jargonlint::{
     LintController, LintRequest, LintResponse, LintService, Memo, NameCase, NameRule, NameRuleSet,
     Naming, Num, OverrideSet, ParseService, ParserRepo, Parsing, Pattern, PosRepo, Problem,
     ReadingLevel, RuleSet, RunError, Set, SettingsRepo, Source, Span, Str, StrBuf, Strip,
-    StripService, StripTarget, SyllableRepo, Tokenization, Traversal,
+    StripService, StripTarget, SyllableRepo, Tokenization, Traversal, WordTreeRepo,
 };
 use proptest::collection::vec;
 use proptest::option::weighted;
@@ -2121,6 +2121,32 @@ fn words_never_hold_a_split_point() -> Result<()> {
                     matches!(pair, [before, ch] if split_at(*before, *ch, next))
                 });
                 verify_that!(split, eq(false))?;
+            }
+            Ok(())
+        })
+        .or_fail()
+}
+
+#[gtest]
+fn known_words_skip_the_suffix_rules() -> Result<()> {
+    let rules = SettingsRepo::rules().or_fail()?;
+    let tree = WordTreeRepo::tree();
+    TestRunner::new(config())
+        .run(&"[a-z]{1,8}(s|es|ed|d|ing)?", |word| {
+            let known = tree.known(&word, &rules.prune.suffixes);
+            if tree.class(&word).is_some() || known != word {
+                verify_that!(tree.class(known), some(anything()))?;
+            }
+            if known != word {
+                verify_that!(
+                    rules
+                        .prune
+                        .suffixes
+                        .iter()
+                        .any(|suffix| { word.strip_suffix(suffix.as_ref()) == Some(known) }),
+                    eq(true)
+                )?;
+                verify_that!(tree.class(&word), none())?;
             }
             Ok(())
         })

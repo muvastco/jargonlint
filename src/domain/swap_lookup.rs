@@ -20,9 +20,9 @@ impl<'words> SwapLookup<'_, 'words> {
         }
     }
 
-    fn keep(&self, word: &str) -> Option<SwapKeep> {
+    fn keep(&self, word: &str, class: Option<WordClass>) -> Option<SwapKeep> {
         let texts = Self::count(self.texts, word);
-        if self.tree.class(word) == Some(WordClass::Name) {
+        if class == Some(WordClass::Name) {
             Some(SwapKeep::Name)
         } else if texts == usize::MIN {
             Some(SwapKeep::NamesOnly)
@@ -46,14 +46,15 @@ impl<'words> SwapLookup<'_, 'words> {
         let swaps: Vec<Swap<'words>> = rare
             .iter()
             .map(|&word| {
-                let keep = self.keep(word);
+                let class = self.tree.class(self.tree.known(word, &self.rules.suffixes));
+                let keep = self.keep(word, class);
                 let targets = if keep.is_some() {
                     Vec::with_capacity(usize::MIN)
                 } else {
                     self.targets(word, &skip)
                 };
                 Swap {
-                    class: self.tree.class(word),
+                    class,
                     keep,
                     targets,
                     uses: Self::count(self.tally, word),
@@ -76,7 +77,10 @@ impl<'words> SwapLookup<'_, 'words> {
     }
 
     fn targets(&self, word: &str, skip: &Set<&str>) -> Vec<SwapTarget<'words>> {
-        let mut senses: Vec<Sense> = self.tree.senses(word).collect();
+        let mut senses: Vec<Sense> = self
+            .tree
+            .senses(self.tree.known(word, &self.rules.suffixes))
+            .collect();
         senses.sort_by_key(|sense| (sense.number, sense.set));
         let mut targets: Vec<SwapTarget<'words>> = Vec::with_capacity(self.rules.max_targets);
         for sense in &senses {

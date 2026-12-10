@@ -1,7 +1,7 @@
 use core::iter;
 use core::str::SplitWhitespace;
 
-use crate::model::{Dictionary, Sense, WordClass};
+use crate::model::{Dictionary, Sense, Str, WordClass};
 use crate::shared::NonZeroUsize;
 
 #[derive(Debug)]
@@ -51,6 +51,20 @@ impl WordTree {
 
     fn entry(&self, word: &str) -> Option<&'static str> {
         line(self.entries, self.entry_ends, self.words.position(word)?)
+    }
+
+    pub fn known<'word>(&self, word: &'word str, suffixes: &[Str]) -> &'word str {
+        if self.class(word).is_some() {
+            return word;
+        }
+        for suffix in suffixes {
+            if let Some(base) = word.strip_suffix(suffix.as_ref())
+                && self.class(base).is_some()
+            {
+                return base;
+            }
+        }
+        word
     }
 
     pub(crate) const fn new(
