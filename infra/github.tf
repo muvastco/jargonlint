@@ -20,7 +20,7 @@ locals {
   code_scanning = jsonencode({
     state       = "configured"
     query_suite = "default"
-    languages   = ["actions", "rust"]
+    languages   = ["actions"]
   })
 }
 
