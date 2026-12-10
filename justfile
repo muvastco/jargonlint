@@ -125,6 +125,10 @@ profile runs="200" *paths=".":
     cargo build --release --example profile
     JARGONLINT_PROFILE_RUNS={{runs}} ./target/release/examples/profile {{paths}}
 
+# Download the Open English WordNet named in its license, then write assets/wordnet from it
+wordnet:
+    dir="$(mktemp -d)"; curl -sSfL "$(grep -o 'https://.*\.zip' assets/wordnet/LICENSE)" -o "$dir/wordnet.zip"; unzip -q "$dir/wordnet.zip" -d "$dir"; cargo run --release --example wordnet -- "$dir"/*/; rm -r "$dir"
+
 # Write the spec snapshot of each fixture to tests/fixtures/spec
 spec:
     cargo run --release --example spec

@@ -11,6 +11,7 @@ use crate::shared::overrides_cli::OverridesCli;
 #[derive(Debug, Parser)]
 #[command(
     version,
+    long_version = include_str!(concat!(env!("OUT_DIR"), "/version.txt")),
     about,
     args_conflicts_with_subcommands = true,
     after_help = "Exit code 0 means clean, 1 means hits, and 2 means a config, read or write error."

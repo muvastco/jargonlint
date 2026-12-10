@@ -8,6 +8,7 @@ const CMUDICT: &str = include_str!("assets/cmudict/cmudict.dict");
 const DEFAULTS: &str = include_str!("assets/defaults.toml");
 const FORMS: &str = include_str!("assets/12dicts/forms.txt");
 const KNOWN: &str = include_str!("assets/12dicts/known.txt");
+const NOTICE: &str = include_str!("assets/wordnet/notice.txt");
 const PARSER: &str = "[rules.syntax.parsers.";
 const TABLE: &str = "[rules.syntax.parsers]\n\n";
 
@@ -74,10 +75,15 @@ fn main() -> io::Result<()> {
     println!("cargo::rerun-if-changed=assets/12dicts/known.txt");
     println!("cargo::rerun-if-changed=assets/cmudict/cmudict.dict");
     println!("cargo::rerun-if-changed=assets/defaults.toml");
+    println!("cargo::rerun-if-changed=assets/wordnet/notice.txt");
     println!("cargo::rerun-if-changed=build.rs");
     let out = env::var_os("OUT_DIR").ok_or_else(|| io::Error::other("OUT_DIR is not set"))?;
     split_parsers(&PathBuf::from(&out))?;
     write_pos(&PathBuf::from(&out))?;
+    let version = env::var("CARGO_PKG_VERSION").map_err(io::Error::other)?;
+    let mut version_file = File::create(PathBuf::from(&out).join("version.txt"))?;
+    writeln!(version_file, "{version}")?;
+    version_file.write_all(NOTICE.as_bytes())?;
     let mut file = BufWriter::new(File::create(PathBuf::from(out).join("cmudict.rs"))?);
     let lines = CMUDICT.lines().count();
     let mut seen = HashSet::with_capacity(lines);

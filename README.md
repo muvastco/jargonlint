@@ -200,3 +200,5 @@ See the [tool table](https://jargonlint.com/compare) on the site.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+The word data in `assets/wordnet` is from [Open English WordNet](https://en-word.net/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [its license](assets/wordnet/LICENSE).

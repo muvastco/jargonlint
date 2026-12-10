@@ -321,6 +321,7 @@ allowed = [
     "breaking", "date", "deprecate", "deprecated", "endfor", "endif",
     "security", "striptags", "timestamp",
     "allowlist", "comparing", "dependency", "eslint", "performance", "prompt", "real", "retry", "review", "solution", "team", "your",
+    "broader", "sense", "senses", "wordnet",
 ]
 
 [rules.words]

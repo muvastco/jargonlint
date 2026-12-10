@@ -1,4 +1,4 @@
-"README.md" = 1206
+"README.md" = 1236
 "src/lib.rs" = 112
 "tests/fixtures/tokens/abap/input.abap" = 71
 "tests/fixtures/tokens/abnf/input.abnf" = 32
@@ -11,7 +11,7 @@
 "tests/fixtures/tokens/apl/input.apl" = 36
 "tests/fixtures/tokens/applescript/input.applescript" = 48
 "tests/fixtures/tokens/asciidoc/input.adoc" = 150
-"tests/fixtures/tokens/asm/input.asm" = 25
+"tests/fixtures/tokens/asm/input.asm" = 24
 "tests/fixtures/tokens/asp/input.asp" = 54
 "tests/fixtures/tokens/aspectj/input.aj" = 31
 "tests/fixtures/tokens/aspnet/input.aspx" = 61
@@ -94,13 +94,13 @@
 "tests/fixtures/tokens/gcode/input.gcode" = 32
 "tests/fixtures/tokens/gemini/input.gmi" = 35
 "tests/fixtures/tokens/genero/input.4gl" = 41
-"tests/fixtures/tokens/gettext/input.po" = 52
-"tests/fixtures/tokens/gherkin/input.feature" = 51
+"tests/fixtures/tokens/gettext/input.po" = 51
+"tests/fixtures/tokens/gherkin/input.feature" = 50
 "tests/fixtures/tokens/gitattributes/input.gitattributes" = 19
 "tests/fixtures/tokens/gitcommit/input" = 20
 "tests/fixtures/tokens/gleam/input.gleam" = 39
 "tests/fixtures/tokens/glsl/input.glsl" = 49
-"tests/fixtures/tokens/gnuplot/input.gp" = 37
+"tests/fixtures/tokens/gnuplot/input.gp" = 36
 "tests/fixtures/tokens/go/input.go" = 37
 "tests/fixtures/tokens/gomod/input.mod" = 18
 "tests/fixtures/tokens/gotemplate/input.gohtml" = 25
@@ -127,7 +127,7 @@
 "tests/fixtures/tokens/j/input.ijs" = 29
 "tests/fixtures/tokens/java/input.java" = 36
 "tests/fixtures/tokens/javascript/input.js" = 43
-"tests/fixtures/tokens/jcl/input.jcl" = 33
+"tests/fixtures/tokens/jcl/input.jcl" = 32
 "tests/fixtures/tokens/jinja2/input.j2" = 47
 "tests/fixtures/tokens/jq/input.jq" = 32
 "tests/fixtures/tokens/jsdoc/input.jsdoc" = 33
@@ -185,7 +185,7 @@
 "tests/fixtures/tokens/papyrus/input.psc" = 39
 "tests/fixtures/tokens/pascal/input.pas" = 68
 "tests/fixtures/tokens/pawn/input.pwn" = 34
-"tests/fixtures/tokens/perl/input.pm" = 75
+"tests/fixtures/tokens/perl/input.pm" = 74
 "tests/fixtures/tokens/php/input.php" = 44
 "tests/fixtures/tokens/pig/input.pig" = 31
 "tests/fixtures/tokens/pike/input.pike" = 29
@@ -225,7 +225,7 @@
 "tests/fixtures/tokens/rtf/input.rtf" = 31
 "tests/fixtures/tokens/ruby/input.rb" = 47
 "tests/fixtures/tokens/rust/input.rs" = 35
-"tests/fixtures/tokens/sas/input.sas" = 44
+"tests/fixtures/tokens/sas/input.sas" = 43
 "tests/fixtures/tokens/scala/input.scala" = 41
 "tests/fixtures/tokens/scheme/input.scm" = 31
 "tests/fixtures/tokens/scss/input.scss" = 54
