@@ -17,11 +17,11 @@ pub use setting::{
 };
 pub use structs::{
     Comment, CommentToken, Cut, Embed, GradeRuleSet, Hit, Lexer, Merge, Paragraph, Region, Sense,
-    Sentence, Sniff, Source, Span, StripFile, StripTarget,
+    Sentence, Sniff, Source, Span, StripFile, StripTarget, Swap, SwapList, SwapTarget,
 };
 
 pub use crate::shared::{
     CommentForm, CommentKind, CommentPlace, Dictionary, FileHitSet, FilePath, NameFault, Num,
-    PartsOfSpeech, Pattern, Problem, RunError, Set, SniffPattern, Str, StrBuf, Tally, Traversal,
-    UseKind, WordTree,
+    PartsOfSpeech, Pattern, Problem, RunError, Set, SniffPattern, Str, StrBuf, SwapKeep, SwapLink,
+    Tally, Traversal, UseKind, WordTree,
 };

@@ -15,6 +15,9 @@ mod source;
 mod span;
 mod strip_file;
 mod strip_target;
+mod swap;
+mod swap_list;
+mod swap_target;
 
 pub use comment::Comment;
 pub use comment_token::CommentToken;
@@ -33,3 +36,6 @@ pub use source::Source;
 pub use span::Span;
 pub use strip_file::StripFile;
 pub use strip_target::StripTarget;
+pub use swap::Swap;
+pub use swap_list::SwapList;
+pub use swap_target::SwapTarget;

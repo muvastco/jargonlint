@@ -102,7 +102,7 @@ impl Lint {
 
     fn each_use<Apply>(&self, path: &FilePath, text: &str, spans: &[Span], mut apply: Apply)
     where
-        Apply: FnMut(usize, usize, &str, UseKind),
+        Apply: FnMut(usize, usize, &str, UseKind, bool),
     {
         let rules = &self.rules.words;
         let picks = self.picks(path);
@@ -111,7 +111,12 @@ impl Lint {
         for (line, number) in text.lines().zip(rules.first_line..) {
             for (col, piece) in Tokenization::words(rules, line) {
                 if let Some(kind) = self.kind(&mut rest, Str::offset(text, piece), picks) {
-                    apply(number, col, lowered(piece, &mut lower), kind);
+                    let upper = piece.starts_with(char::is_uppercase)
+                        && line
+                            .get(..Str::offset(line, piece))
+                            .and_then(|before| before.trim_end().chars().next_back())
+                            .is_some_and(char::is_alphabetic);
+                    apply(number, col, lowered(piece, &mut lower), kind, upper);
                 }
             }
         }
@@ -239,7 +244,7 @@ impl Lint {
     }
 
     pub fn names(&self, path: &FilePath, text: &str, spans: &[Span], tally: &mut Tally<'_>) {
-        self.each_use(path, text, spans, |_, _, word, kind| {
+        self.each_use(path, text, spans, |_, _, word, kind, _| {
             if kind == UseKind::Name {
                 tally.add(word);
             }
@@ -330,6 +335,23 @@ impl Lint {
         self.strip.iter().find(|target| target.files.matches(path))
     }
 
+    pub fn texts(
+        &self,
+        path: &FilePath,
+        text: &str,
+        spans: &[Span],
+        (texts, upper): (&mut Tally<'_>, &mut Tally<'_>),
+    ) {
+        self.each_use(path, text, spans, |_, _, word, kind, is_upper| {
+            if kind == UseKind::Text {
+                texts.add(word);
+                if is_upper {
+                    upper.add(word);
+                }
+            }
+        });
+    }
+
     pub fn uses(
         &self,
         path: FilePath,
@@ -338,7 +360,7 @@ impl Lint {
         drop: &Set<&str>,
     ) -> FileHitSet<'_> {
         let mut hits = Vec::with_capacity(usize::MIN);
-        self.each_use(&path, text, spans, |line, col, word, kind| {
+        self.each_use(&path, text, spans, |line, col, word, kind, _| {
             if drop.contains(word) {
                 hits.push(Hit {
                     line,

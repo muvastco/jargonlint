@@ -6,7 +6,7 @@ mod service;
 mod shared;
 
 pub use controller::LintController;
-pub use domain::{Casing, Lint, Naming, Parsing, ReadingLevel, Strip, Tokenization};
+pub use domain::{Casing, Lint, Naming, Parsing, ReadingLevel, Strip, SwapLookup, Tokenization};
 pub use model::{
     AppError, Builtin, Command, Comment, CommentConfig, CommentForm, CommentKind, CommentPlace,
     CommentRuleSet, CommentTarget, CommentToken, Config, Cut, Dictionary, Embed, FileHitSet,
@@ -15,8 +15,9 @@ pub use model::{
     NameStyle, Num, Output, OverrideSet, Paragraph, PartsOfSpeech, PathConfig, Pattern, PickConfig,
     Portability, PortableRuleSet, Problem, PruneFilter, PruneRequest, PruneRuleSet, Region, Render,
     RuleSet, RunError, Sense, Sentence, Set, SkipConfig, Sniff, SniffPattern, Source, Span,
-    SpanKind, Str, StrBuf, StripFile, StripRequest, StripTarget, SyllableRuleSet, SymbolConfig,
-    Syntax, SyntaxRuleSet, Tally, TextRuleSet, Traversal, UseKind, WordClass, WordConfig, WordTree,
+    SpanKind, Str, StrBuf, StripFile, StripRequest, StripTarget, Swap, SwapKeep, SwapLink,
+    SwapList, SwapTarget, SyllableRuleSet, SymbolConfig, Syntax, SyntaxRuleSet, Tally, TextRuleSet,
+    Traversal, UseKind, WordClass, WordConfig, WordTree,
 };
 pub use repo::{
     ConsoleRepo, FileRepo, ParserRepo, PosRepo, SettingsRepo, SyllableRepo, WordRepo, WordTreeRepo,
