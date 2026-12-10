@@ -85,7 +85,7 @@ mixed or little controlled data. Rule numbers match the skill.
     Moderate. Negatives take longer to verify than positives (Clark and
     Chase, 1972, Cognitive Psychology 3(3)). Not checked against the full text.
 
-13. Say the noun again; no "It" to point back
+13. Start with the noun; no "It" or "This" to point back
     Weak. Style guides only, with no data on technical text. Google says to
     make each pronoun clearly refer to its antecedent: "The name does not
     include parentheses", not "It does not include parentheses".
