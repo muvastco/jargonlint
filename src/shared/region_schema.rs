@@ -1,6 +1,7 @@
 use serde::Deserialize;
 
-use crate::model::{Pattern, Region, Str};
+use crate::model::{AppError, Pattern, Region, RunError, Str};
+use crate::shared::hole_schema::HoleSchema;
 use crate::shared::pattern_schema::PatternSchema;
 
 #[derive(Deserialize)]
@@ -16,7 +17,7 @@ pub(crate) struct RegionSchema {
     follow: Option<PatternSchema>,
     #[serde(default)]
     groups: Vec<Box<str>>,
-    hole: Option<Box<str>>,
+    hole: Option<HoleSchema>,
     holes: Option<PatternSchema>,
     #[serde(default)]
     indent: bool,
@@ -40,10 +41,29 @@ impl RegionSchema {
             .ok_or_else(|| Str::from(name))
     }
 
-    pub(crate) fn into_region(self, tokens: &[Box<str>]) -> Result<Region, Str> {
+    pub(crate) fn into_region(self, language: &str, tokens: &[Box<str>]) -> AppError<Region> {
+        let token = |token: Str| RunError::Token {
+            language: Str::from(language),
+            token,
+        };
         let lookup = |name: Option<Box<str>>| {
             name.map_or(Ok(None), |name| Self::index(tokens, &name).map(Some))
+                .map_err(token)
         };
+        let (names, each) = self
+            .hole
+            .map_or_else(Default::default, HoleSchema::into_names);
+        let holes = self.holes.map(Pattern::from);
+        let fits = holes
+            .as_ref()
+            .is_some_and(|holes| holes.group_count() == names.len())
+            && self.interpolate.is_none();
+        if each && !fits {
+            return Err(RunError::Hole {
+                language: Str::from(language),
+                open: Str::from(self.open.0.text()),
+            });
+        }
         Ok(Region {
             close: Str::from(self.close),
             embed: Str::from(self.embed),
@@ -54,9 +74,14 @@ impl RegionSchema {
                 .groups
                 .iter()
                 .map(|name| Self::index(tokens, name))
-                .collect::<Result<Vec<usize>, Str>>()?,
-            hole: lookup(self.hole)?,
-            holes: self.holes.map(Pattern::from),
+                .collect::<Result<Vec<usize>, Str>>()
+                .map_err(token)?,
+            hole: names
+                .iter()
+                .map(|name| Self::index(tokens, name))
+                .collect::<Result<Vec<usize>, Str>>()
+                .map_err(token)?,
+            holes,
             indent: self.indent,
             inner: self.inner.map(Pattern::from),
             interpolate: self.interpolate.map(Str::from),

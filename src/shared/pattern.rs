@@ -64,6 +64,25 @@ impl Pattern {
         })
     }
 
+    pub fn group_count(&self) -> usize {
+        self.0
+            .captures_len()
+            .saturating_sub(NonZeroUsize::MIN.get())
+    }
+
+    pub fn groups<'text>(
+        &'text self,
+        text: &'text str,
+    ) -> impl Iterator<Item = (usize, usize, usize)> + 'text {
+        self.0.captures_iter(text).flat_map(|found| {
+            (NonZeroUsize::MIN.get()..found.len()).filter_map(move |slot| {
+                found
+                    .get(slot)
+                    .map(|group| (slot - NonZeroUsize::MIN.get(), group.start(), group.end()))
+            })
+        })
+    }
+
     pub fn is_match(&self, text: &str) -> bool {
         self.0.is_match(text)
     }
@@ -136,6 +155,10 @@ impl Pattern {
             }
         }
         kept
+    }
+
+    pub fn text(&self) -> &str {
+        self.0.as_str()
     }
 }
 

@@ -134,13 +134,18 @@ impl<'run> Scan<'run> {
     fn cuts(&mut self, region: &Region, from: usize, to: usize) -> Vec<(usize, usize)> {
         let mut cuts = Vec::with_capacity(usize::MIN);
         let text = self.text;
-        for (hole_from, hole_to) in region
+        for (group, hole_from, hole_to) in region
             .holes
             .iter()
             .zip(text.get(from..to))
-            .flat_map(|(names, body)| names.first_groups(body))
+            .flat_map(|(names, body)| names.groups(body))
         {
-            self.emit(from + hole_from, from + hole_to, region.hole);
+            let kind = region
+                .hole
+                .get(group)
+                .or_else(|| region.hole.first())
+                .copied();
+            self.emit(from + hole_from, from + hole_to, kind);
             if !region.embed.is_empty() {
                 cuts.push((from + hole_from, from + hole_to));
             }
@@ -221,7 +226,7 @@ impl<'run> Scan<'run> {
         (fill_start, fill_end): (usize, usize),
         holes: &[(usize, usize)],
     ) {
-        let (open, close) = match (&region.interpolate, &self.lexer.braces, region.hole) {
+        let (open, close) = match (&region.interpolate, &self.lexer.braces, region.hole.first()) {
             (Some(open), Some((_open, close)), Some(_hole)) => (open.len(), close.len()),
             _ => (usize::MIN, usize::MIN),
         };
@@ -234,7 +239,7 @@ impl<'run> Scan<'run> {
     }
 
     fn hole(&mut self, mark: usize, region: &Region, start: usize, end: usize) {
-        if let Some(index) = region.hole
+        if let Some(&index) = region.hole.first()
             && start < end
         {
             self.out.insert(mark, Lexeme::Token { start, end, index });

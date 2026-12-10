@@ -29,6 +29,7 @@ mod formulas_check;
 mod formulas_schema;
 mod grade_check;
 mod grade_schema;
+mod hole_schema;
 mod init_cli;
 mod input_cli;
 mod language_schema;

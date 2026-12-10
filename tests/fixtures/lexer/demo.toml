@@ -20,4 +20,5 @@ regions = [
     { open = '(?m)^(\w+) := [^\n$]*(\$)', close = "\n", escape = '\', groups = ["identifier"], words = "number" },
     { open = '~\w+', token = "comment", scope = "raw" },
     { open = '\$(\w*)\$()', close = "$$${1}$$", groups = ["keyword"], words = "raw" },
+    { open = '`', close = '`', token = "string", holes = '(<)(\w+)(>)|(!)', hole = ["keyword", "identifier", "keyword", "number"] },
 ]

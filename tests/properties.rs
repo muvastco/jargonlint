@@ -1299,6 +1299,10 @@ fn name_words() -> BoxedStrategy<Vec<Str>> {
 fn named<Value>(result: AppError<Value>, language: Option<&Str>) -> Result<Option<Value>> {
     let name = match result {
         Ok(value) => return Ok(Some(value)),
+        Err(RunError::Hole {
+            language: name,
+            open: _open,
+        }) => name,
         Err(RunError::NoParser { language: name }) => name,
         Err(RunError::Parser {
             language: name,

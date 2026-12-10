@@ -9,6 +9,7 @@ pub enum RunError {
     Builtin { source: Cause },
     Config { path: FilePath, source: Cause },
     Exists { path: FilePath },
+    Hole { language: Str, open: Str },
     ExitFailed { path: FilePath, code: u8 },
     Invalid { source: Cause },
     NameAffix { case: Str },
@@ -39,6 +40,10 @@ impl Display for RunError {
                 source: _source,
             } => write!(f, "cannot parse {path}"),
             Self::Exists { path } => write!(f, "{path} already exists"),
+            Self::Hole { language, open } => write!(
+                f,
+                "the {language} region {open} lists a hole kind per group, so it needs a holes pattern with that many groups and no interpolate"
+            ),
             Self::ExitFailed { path, code } => write!(
                 f,
                 "{path} sets rules.exit_failed to {code}, which clean or hits use"
@@ -134,6 +139,10 @@ impl Error for RunError {
             } => None,
             Self::NoParser {
                 language: _language,
+            } => None,
+            Self::Hole {
+                language: _language,
+                open: _open,
             } => None,
             Self::NameAffix { case: _case }
             | Self::NameCase { case: _case }

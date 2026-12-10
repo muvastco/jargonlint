@@ -1,0 +1,7 @@
+tokens = { identifier = "name", keyword = "none", string = "string" }
+keyword = "keyword"
+identifier = "identifier"
+braces = ["{", "}"]
+regions = [
+    { open = "\"", close = "\"", token = "string", interpolate = "${", holes = '(%)(\w+)', hole = ["keyword", "identifier"] },
+]

@@ -64,10 +64,7 @@ impl Deserialization {
         let schema = Value::Table(table)
             .try_into::<LanguageSchema>()
             .map_err(fail)?;
-        schema.into_lexer().map_err(|token| RunError::Token {
-            language: Str::from(language),
-            token,
-        })
+        schema.into_lexer(language)
     }
 
     fn merge(base: &mut Table, top: Table) {

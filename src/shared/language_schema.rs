@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
-use crate::model::{Lexer, Pattern, Set, Str};
+use crate::model::{AppError, Lexer, Pattern, RunError, Set, Str};
 use crate::shared::pattern_schema::PatternSchema;
 use crate::shared::region_schema::RegionSchema;
 use crate::shared::token_kind_schema::TokenKindSchema;
@@ -26,19 +26,23 @@ pub(crate) struct LanguageSchema {
 }
 
 impl LanguageSchema {
-    pub(crate) fn into_lexer(self) -> Result<Lexer, Str> {
+    pub(crate) fn into_lexer(self, language: &str) -> AppError<Lexer> {
         let (tokens, kinds): (Vec<Box<str>>, Vec<_>) = self
             .tokens
             .into_iter()
             .map(|(name, kind)| (name, kind.into_kind()))
             .unzip();
-        let identifier = RegionSchema::index(&tokens, &self.identifier)?;
-        let keyword = RegionSchema::index(&tokens, &self.keyword)?;
+        let token = |token: Str| RunError::Token {
+            language: Str::from(language),
+            token,
+        };
+        let identifier = RegionSchema::index(&tokens, &self.identifier).map_err(token)?;
+        let keyword = RegionSchema::index(&tokens, &self.keyword).map_err(token)?;
         let regions = self
             .regions
             .into_iter()
-            .map(|region| region.into_region(&tokens))
-            .collect::<Result<Vec<_>, Str>>()?;
+            .map(|region| region.into_region(language, &tokens))
+            .collect::<AppError<Vec<_>>>()?;
         Ok(Lexer {
             braces: self
                 .braces
