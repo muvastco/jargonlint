@@ -40,6 +40,16 @@ site-lint *args:
     cd site && npm ci --ignore-scripts
     ./.github/workflows/lint/site.sh {{args}}
 
+# Copy the image files into site/public; then site/public/index.html opens with no server
+site-copy:
+    mkdir -p site/public/img
+    cp assets/icon.svg site/public/icon.svg
+    cp assets/img/{go,rust,js,ts}.svg site/public/img/
+
+# Serve the site with its Cloudflare headers on http://localhost:8787
+site-serve: site-copy
+    cd site && npm ci --ignore-scripts && npx wrangler dev
+
 # Fail on inline lint exemptions and #[must_use]
 exemptions:
     ./.github/workflows/lint/exemptions.sh

@@ -39,7 +39,7 @@ allowed = ["✅", "❌", "×"]
 skip_shorter_than = 4
 skip_longer_than = 30
 allowed = [
-    "account", "cloudflare", "cron", "executable", "google", "lycheeverse", "offline", "production",
+    "serve", "account", "cloudflare", "cron", "executable", "google", "lycheeverse", "offline", "production",
     "puppeteer", "schedule",
     "accessibility", "also", "assertions", "autorun", "categories", "chrome", "compound",
     "crossorigin", "deploy", "descriptionless", "disables", "dist", "extends", "extensions",

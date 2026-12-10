@@ -212,6 +212,17 @@ fn site_pages_match_the_crate() -> Result<()> {
 }
 
 #[gtest]
+fn site_pages_link_each_page_by_its_url() -> Result<()> {
+    let bad = Regex::new(r#"(?:href|src)="/[^"]*\.\w+[#"]|href="[^"]*\.html[#"]"#).or_fail()?;
+    for page in pages()? {
+        let mut name = StrBuf::new();
+        write!(name, "site/public/{}", page.file).or_fail()?;
+        verify_that!(bad.is_match(&read(&path(name.as_str()))?), eq(false))?;
+    }
+    Ok(())
+}
+
+#[gtest]
 fn pages_toml_lists_each_page() -> Result<()> {
     let root = path("site/public");
     let mut files = BTreeSet::new();
