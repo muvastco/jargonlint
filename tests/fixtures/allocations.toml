@@ -114,7 +114,7 @@
 "tests/fixtures/tokens/hlsl/input.hlsl" = 44
 "tests/fixtures/tokens/hocon/input.hocon" = 21
 "tests/fixtures/tokens/hoon/input.hoon" = 25
-"tests/fixtures/tokens/html/input.html" = 34
+"tests/fixtures/tokens/html/input.html" = 43
 "tests/fixtures/tokens/http-request/input.http" = 35
 "tests/fixtures/tokens/hurl/input.hurl" = 43
 "tests/fixtures/tokens/idris/input.idr" = 36
