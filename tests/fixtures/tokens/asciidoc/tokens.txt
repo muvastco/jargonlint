@@ -1,10 +1,16 @@
 Text	= Garden Notebook\n:author: Wren Hollis\n:toc: left\n
+Keyword	:
 Identifier	author
+Keyword	:
+Keyword	:
 Identifier	toc
+Keyword	:
 Comment	// keep the intro short
 Text	Seeds go in after the last frost.
 Text	The {author} keeps a log of every bed.
-Identifier	{author}
+Inline	{
+Identifier	author
+Inline	}
 Text	Second Level Title
 Keyword	------------------
 Text	Water the beds before noon.
@@ -26,11 +32,20 @@ Keyword	----
 python	def harvest(bed):\n    return bed.yield
 Keyword	----\nlisting without a language\n----
 Text	Read `garden.toml` or visit https://example.org/beds for more.
-Identifier	`garden.toml`
+Inline	`
+Identifier	garden.toml
+Inline	`
+Inline	 
 Identifier	https://example.org/beds
 Text	See <<tools>> and link:notes.html[the notes].
-Identifier	<<tools>>
-Identifier	link:notes.html[the notes]
+Inline	<<
+Identifier	tools
+Inline	>>
+Inline	 
+Identifier	link:notes.html
+Inline	[
+Identifier	the notes
+Inline	]
 Keyword	 indented literal stays plain
 Text	* Prune the hedge
 Text	+

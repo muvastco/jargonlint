@@ -2553,7 +2553,7 @@ keywords = []
 regions = [
     { open = '(?m)^(/{4,})[ \t]*$', close = "\n${1}", token = "BlockComment" },
     { open = '(?m)^//.*', token = "Comment" },
-    { open = '(?m)^(=[ \t].*\n(?::.*\n)+)', groups = ["Text"], hole = "Identifier", holes = '(?m)^:!?([\w-]+)!?:' },
+    { open = '(?m)^(=[ \t].*\n(?::.*\n)+)', groups = ["Text"], hole = ["Keyword", "Identifier", "Keyword"], holes = '(?m)^(:!?)([\w-]+)(!?:)' },
     { open = '(?m:^)(=+[ \t].*)(\n\s*\n\w+::)?', groups = ["Text", "Keyword"] },
     { open = '(?m)^([^\s\[./:|*<+-][^\n]*)\n(-+|=+|~+|\^+|\++)[ \t]*$', groups = ["Text", "Keyword"] },
     { open = '(?m:^):!?([\w-]+)!?:(.*)', groups = ["Identifier", "Keyword"] },
@@ -2571,7 +2571,7 @@ regions = [
     { open = '(?:\A|\n[ \t]*\n|\n\+\n)([ \t]+[^\s*.\-].*(?:\n[ \t]+\S.*)*)', groups = ["Keyword"] },
     { open = '(?m:^)(\|=+)[ \t]*\n', close = "\n${1}", groups = ["Keyword"], token = "Identifier", hole = "Text", holes = '(?m)^a\|\ninclude::([^\[\n]*)\[' },
     { open = '(?m)^\w+::([^\[\n]+(?:\n+[^.\[\n][^\[\n]*)*|\n[^\[]*\n)\n*\[([^\]\n]*)\][ \t]*$', groups = ["Text", "Identifier"] },
-    { open = '(?m)^[^\n]+', token = "Text", hole = "Identifier", holes = '(\{[\w-]+\}|`[^`\n]*`|https?://\S+|<<[^>\n]*>>|\b[a-z]+:[^\s\[]*\[[^\]\n]*\])' },
+    { open = '(?m)^[^\n]+', token = "Text", hole = ["Inline", "Identifier", "Inline", "Inline", "Identifier", "Inline", "Inline", "Identifier", "Inline", "Identifier", "Inline", "Inline", "Identifier", "Inline", "Identifier", "Inline"], holes = '(\{)([\w-]+)(\})|(`)([^`\n]*)(`)|([ \t]?)(https?://\S+)|(<<)([^>\n]*)(>>)|([ \t]?)(\b[a-z]+:[^\s\[]*)(\[)([^\]\n]*)(\])' },
 ]
 
 [rules.syntax.parsers.asm]
@@ -3706,7 +3706,7 @@ regions = [
     { open = '(?m)^[ \t]*(?:@[^\n]*|\|[^\n]*)', token = "Keyword" },
     { open = '(?m)^[ \t]*("""|```)[^\n]*\n', close = "${1}", token = "Quoted" },
     { open = '(?m)^[ \t]*(?:Feature|Background|Scenario Outline|Scenario Template|Scenario|Examples|Example|Scenarios|Rule|Ability|Business Need):[ \t]*([^\n]*)', token = "Text" },
-    { open = '(?m)^[ \t]*(?:Given|When|Then|And|But|\*)[ \t]+([^\n]*)', token = "Text", hole = "Identifier", holes = '<([^>\n]+)>' },
+    { open = '(?m)^[ \t]*(?:Given|When|Then|And|But|\*)[ \t]+([^\n]*)', token = "Text", hole = ["Inline", "Identifier", "Inline"], holes = '(<)([^>\n]+)(>)' },
     { open = '(?m)^[ \t]*[^\s#@|][^\n]*', token = "Text" },
 ]
 
@@ -5359,7 +5359,7 @@ regions = [
     { open = '(?m)^(?:Library|Resource|Variables|Suite Setup|Suite Teardown|Test Setup|Test Teardown|Test Template|Test Timeout|Force Tags|Default Tags|Test Tags|Keyword Tags)(?:[ \t]{2,}|\t)[^\n]*', token = "Keyword" },
     { open = '\[(?:Arguments|Return|Setup|Teardown|Template|Timeout|Tags)\][^\n]*', token = "Keyword" },
     { open = '`([^`\n]+)`', token = "Identifier" },
-    { open = '(?m)[^\s#][^\n#]*', token = "Text", hole = "Identifier", holes = '([$@&%]\{[^}\n]*\}|\[Documentation\]|^Documentation|^\.\.\.)' },
+    { open = '(?m)[^\s#][^\n#]*', token = "Text", hole = ["Inline", "Identifier", "Inline", "Keyword"], holes = '([$@&%]\{)([^}\n]*)(\})|(\[Documentation\]|^Documentation|^\.\.\.)' },
 ]
 
 [rules.syntax.parsers.roc]
@@ -6175,7 +6175,7 @@ regions = [
     { open = '\{', close = "}", words = "Identifier", scope = "Identifier" },
     { open = '\[', close = "]", words = "Markup", scope = "Identifier" },
     { open = '\[', close = "]", words = "Markup", scope = "Markup" },
-    { open = '(?m:^)[ \t]*(=+[ \t](?:[^/\n]|/[^/\n])*)', groups = ["Text"], hole = "Identifier", holes = '(?:\x23|<)([\w.:-]+)' },
+    { open = '(?m:^)[ \t]*(=+[ \t](?:[^/\n]|/[^/\n])*)', groups = ["Text"], hole = ["Inline", "Identifier", "Inline"], holes = '(\x23|<)([\w.:-]+)(>?)' },
     { open = '\$', close = "$", escape = '\', words = "Math" },
     { open = '\x23(?:let|set|show|import|include|return|context|if|for|while)\b', close = "\n", words = "Identifier" },
     { open = '\x23\{', close = "}", words = "Identifier" },

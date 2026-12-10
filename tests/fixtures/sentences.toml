@@ -5,6 +5,18 @@ text = "WRITE |Your total is { sum } for the day.|.\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
+path = "a.adoc"
+region = 2
+text = "= The Guide\n:author-name: Pat\n\nYour total is due for the day.\n"
+sentences = [{ line = 1, text = "= The Guide" }, { line = 2, text = "Pat" }, { line = 4, text = "Your total is due for the day." }]
+
+[[case]]
+path = "a.adoc"
+region = 20
+text = "Your total is `sum` for the day and {attr} is here.\n"
+sentences = [{ line = 1, text = "Your total is for the day and is here." }]
+
+[[case]]
 path = "a.ahk"
 region = 2
 text = "MsgBox \"Your total is %sum% for the day.\"\n"
@@ -201,6 +213,12 @@ path = "a.po"
 region = 2
 text = "msgid \"Your total is %d for the day.\"\nmsgstr \"\"\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.feature"
+region = 4
+text = "Feature: Totals\n  Scenario: Pay\n    Given your total is <sum> for the day\n"
+sentences = [{ line = 1, text = "Totals" }, { line = 2, text = "Pay" }, { line = 3, text = "your total is for the day" }]
 
 [[case]]
 path = "a.go"
@@ -713,6 +731,12 @@ text = "const note = `Your total is ${sum} for the day.`;\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
 
 [[case]]
+path = "a.typ"
+region = 13
+text = "= Your total is #sum for the day\n"
+sentences = [{ line = 1, text = "= Your total is for the day" }]
+
+[[case]]
 path = "a.vb"
 region = 2
 text = "Dim note = $\"Your total is {sum} for the day.\"\n"
@@ -879,3 +903,33 @@ path = "a.xml"
 region = 13
 text = "<note title=\"Your total is &#38; for the day.\"/>\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.adoc"
+region = 20
+text = "See https://example.com for your total, or <<totals>> for the day.\n"
+sentences = [{ line = 1, text = "See for your total, or for the day." }]
+
+[[case]]
+path = "a.feature"
+region = 4
+text = "Feature: Totals\n  Scenario Outline: Pay\n    Then <name> sees the total for the day\n"
+sentences = [{ line = 1, text = "Totals" }, { line = 2, text = "Pay" }, { line = 3, text = "sees the total for the day" }]
+
+[[case]]
+path = "a.robot"
+region = 5
+text = "*** Test Cases ***\nPay\n    [Documentation]    Your total is ${sum} for the day.\n"
+sentences = [{ line = 2, text = "Pay" }, { line = 3, text = "Your total is for the day." }]
+
+[[case]]
+path = "a.typ"
+region = 13
+text = "== Your total is <sum> for the day\n"
+sentences = [{ line = 1, text = "== Your total is for the day" }]
+
+[[case]]
+path = "a.adoc"
+region = 20
+text = "Your total is in link:totals.html[the totals page] for the day.\n"
+sentences = [{ line = 1, text = "Your total is in for the day." }]

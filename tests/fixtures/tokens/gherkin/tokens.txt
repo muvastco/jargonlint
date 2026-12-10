@@ -4,7 +4,9 @@ Text	Plain zork feature
 Text	  A zork story about text.
 Text	The zork case
 Text	a zork user named <name>
+Inline	<
 Identifier	name
+Inline	>
 Text	they open the zork page
 Text	they see zork words
 Quoted	    \"\"\"\n    zork doc text\n    \"\"\"
