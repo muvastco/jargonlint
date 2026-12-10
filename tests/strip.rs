@@ -54,7 +54,7 @@ fn each_case_cuts_to_its_expected_text() -> Result<()> {
         let golden = dir
             .join("expected")
             .with_extension(input.extension().or_fail()?);
-        if env::var_os("JARGONLINT_BLESS").is_some() {
+        if env::var_os("JARGONLINT_UPDATE_SNAPSHOTS").is_some() {
             fs::write(&golden, got.as_ref()).or_fail()?;
         }
         let want = Str::from_utf8(fs::read(&golden).or_fail()?).or_fail()?;

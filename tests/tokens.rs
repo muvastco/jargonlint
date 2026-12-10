@@ -50,7 +50,7 @@ fn render(language: &str, rules: &RuleSet, lexers: &Memo<Lexer>) -> Result<(StrB
         writeln!(out, "{label}\t{part}").or_fail()?;
     }
     let golden = dir.join("tokens.txt");
-    if env::var_os("JARGONLINT_BLESS").is_some() {
+    if env::var_os("JARGONLINT_UPDATE_SNAPSHOTS").is_some() {
         fs::write(&golden, out.as_str()).or_fail()?;
     }
     Ok((out, Str::from_utf8(fs::read(golden).or_fail()?).or_fail()?))

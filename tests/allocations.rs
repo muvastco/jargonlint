@@ -34,7 +34,7 @@ fn each_source_keeps_its_allocation_count() -> Result<()> {
         let _old = got.insert(Box::<str>::from(path.to_string_lossy()), count);
     }
     let golden = root().join("tests/fixtures/allocations.toml");
-    if env::var_os("JARGONLINT_BLESS").is_some() {
+    if env::var_os("JARGONLINT_UPDATE_SNAPSHOTS").is_some() {
         fs::write(&golden, toml::to_string(&got).or_fail()?).or_fail()?;
     }
     let want: BTreeMap<Box<str>, u64> =

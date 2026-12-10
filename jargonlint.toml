@@ -233,7 +233,7 @@ allowed = [
     "parent", "sibling", "sitter", "shebang", "compiled", "bashrc", "zshrc",
     "starlark", "cmake", "makefile", "javascript", "parsers", "grammar", "fixture", "fixtures", "zork",
     "added", "agreement", "agrees", "alphanumeric", "anything", "architecture", "attributes",
-    "away", "belongs", "beside", "best", "bless", "block", "bodies", "boundary", "brace", "braces",
+    "away", "belongs", "beside", "best", "block", "bodies", "boundary", "brace", "braces",
     "built", "close", "closer", "compare", "crash", "deep", "delete", "demo", "deserialization",
     "detection", "divergence", "divergences", "does", "duration", "edits", "element", "embed",
     "embeds", "emit", "escapes", "expand", "expanded", "expression", "feff", "floor", "fluent",

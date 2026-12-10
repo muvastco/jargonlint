@@ -89,8 +89,8 @@ spec-sources language:
     tests/fixtures/spec/tools/{{language}}.sh
 
 # Write the token snapshots, the file types table and the heap block counts again
-bless:
-    JARGONLINT_BLESS=1 cargo test --test tokens --test readme --test allocations
+update-snapshots:
+    JARGONLINT_UPDATE_SNAPSHOTS=1 cargo test --test tokens --test readme --test allocations
 
 # Write the snapshots of one parser: its tokens input from its first syntax fixture, then each snapshot
 parser name:
@@ -103,4 +103,4 @@ parser name:
         mkdir -p "$tokens"
         if [[ "$file" == *.* ]]; then cp "$first" "$tokens/input.${file##*.}"; else cp "$first" "$tokens/input"; fi
     fi
-    just bless spec
+    just update-snapshots spec
