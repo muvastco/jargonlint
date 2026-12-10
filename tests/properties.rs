@@ -2096,7 +2096,7 @@ fn words_match_the_hand_split() -> Result<()> {
                 ch.is_alphabetic() != rules.words.word.is_match(ch.encode_utf8(&mut [0_u8; 4]))
             }) {
                 return Err(TestCaseError::reject(
-                    "std and regex disagree on Unicode version",
+                    "std and regex differ on Unicode version",
                 ));
             }
             let mut hand = expected(&text, &rules);

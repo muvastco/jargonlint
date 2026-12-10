@@ -109,7 +109,7 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-      - name: Fail on drift
+      - name: Fail if the setup no longer matches infra/
         if: github.event_name == 'schedule' && steps.plan.outputs.changes == 'true'
         run: |
           echo "::error::The setup in Cloudflare or GitHub no longer matches infra/. Run this workflow by hand to apply the plan."

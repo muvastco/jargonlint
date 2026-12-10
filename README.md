@@ -112,7 +112,7 @@ your own list. But they only check words. They do not check:
 - the [grade](https://en.wikipedia.org/wiki/Readability) of a doc
 - the comments you want gone
 
-## The real solution
+## The fix
 
 Add jargonlint. You keep a list of the words your code may use. Each word off the
 list will be reported. It checks names, comments, text in quotes, docs and file
@@ -193,7 +193,7 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 | [File types](https://jargonlint.com/docs/file-types) | Each file end it can read |
 | [Changelog](CHANGELOG.md) | What is new in each release |
 
-## Comparing tools
+## Compare tools
 
 See the [tool table](https://jargonlint.com/compare) on the site.
 
