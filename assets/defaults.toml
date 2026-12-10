@@ -64,10 +64,11 @@ space = " "
 splice = '\'
 
 [rules.comments.tokens]
-BlockComment = { form = "block", kind = "plain" }
-BlockDocComment = { form = "block", kind = "doc" }
-Comment = { form = "line", kind = "plain" }
-DocComment = { form = "line", kind = "doc" }
+BlockComment = { form = "block", join = false, kind = "plain" }
+BlockDocComment = { form = "block", join = false, kind = "doc" }
+Comment = { form = "line", join = false, kind = "plain" }
+DocComment = { form = "line", join = false, kind = "doc" }
+JoinComment = { form = "line", join = true, kind = "plain" }
 
 [rules.files]
 allowed = "allowed"
@@ -6007,14 +6008,14 @@ regions = [
 ]
 
 [rules.syntax.parsers.tex]
-tokens = { Inline = "inline", Text = "text" }
+tokens = { Inline = "inline", JoinComment = "comment", Text = "text" }
 keywords = []
 regions = [
     { open = '(?m)^\\begin\{((?:equation|align|alignat|gather|multline|eqnarray|displaymath|math|verbatim|Verbatim|lstlisting|minted|tikzpicture|algorithmic)\*?)\}', close = '\end{${1}}', token = "Keyword" },
     { open = '(?m)^\\begin\{comment\}', close = '\end{comment}', token = "BlockComment" },
     { open = '\$\$', close = "$$", token = "Keyword" },
     { open = '\\\[', close = '\]', token = "Keyword" },
-    { open = '%.*', token = "Comment" },
+    { open = '%.*', token = "JoinComment" },
     { open = '(?:[^\n%\\$]|\\[^\n\[]|\$[^$\n]+\$)+', token = "Text", hole = "Inline", holes = '(\\(?:begin|end|label|ref|eqref|pageref|autoref|cref|Cref|cite[a-zA-Z]*|usepackage|RequirePackage|documentclass|input|include|includegraphics|bibliography|bibliographystyle|newcommand|renewcommand|providecommand|newenvironment|url|href|hypersetup|setlength|addtolength|setcounter|ProvidesPackage|ProvidesFile)\*?(?:\[[^\]\n]*\])*(?:\{[^}\n]*\})?|\\[a-zA-Z@]+\*?|\\.|\$[^$\n]*\$|\\\([^\n]*?\\\)|[{}\[\]~&#^_])' },
 ]
 

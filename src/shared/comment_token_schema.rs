@@ -7,8 +7,9 @@ use crate::shared::comment_kind_schema::CommentKindSchema;
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct CommentTokenSchema {
-    kind: CommentKindSchema,
     form: CommentFormSchema,
+    join: bool,
+    kind: CommentKindSchema,
 }
 
 impl CommentTokenSchema {
@@ -16,6 +17,7 @@ impl CommentTokenSchema {
         CommentToken {
             kind: self.kind.into_comment_kind(),
             form: self.form.into_comment_form(),
+            join: self.join,
         }
     }
 }

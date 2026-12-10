@@ -307,7 +307,9 @@ keep = [&#39;^// SAFETY:&#39;]
       <p>
         A parser names its comments, like <code>Comment</code> or <code>BlockDocComment</code>.
         <code>rules.comments.tokens</code> sets the form and kind for each name. For doc comments,
-        add a region with a doc name.
+        add a region with a doc name. A comment with <code>join = true</code> keeps its line on the
+        next, like <code>%</code> in TeX. Strip keeps the mark at the end of a line, so the two
+        lines stay joined.
       </p>
       <p>
         A tool needs some comments, like <code>#!</code>, <code>//go:build</code> or

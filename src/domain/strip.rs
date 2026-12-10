@@ -36,7 +36,13 @@ impl Strip {
             return (start, end, false);
         };
         let gap_after = after.len() - after.trim_start().len();
+        let mark = text
+            .get(start..end)
+            .and_then(|body| body.chars().next())
+            .filter(|_mark| comment.token.join)
+            .map_or(usize::MIN, char::len_utf8);
         match (before.trim().is_empty(), after.trim().is_empty()) {
+            (false, true) if mark > usize::MIN => (start + mark, line_end, false),
             (true, true) => {
                 let keep_line = text
                     .get(..line_start)
@@ -119,6 +125,9 @@ impl Strip {
             if target.form.contains(&comment.token.form)
                 && target.kind.contains(&comment.token.kind)
                 && target.place.contains(&place)
+                && (own_line
+                    || !comment.token.join
+                    || body.trim_end().chars().nth(usize::from(true)).is_some())
                 && !keep
                     .iter()
                     .chain(&target.keep)

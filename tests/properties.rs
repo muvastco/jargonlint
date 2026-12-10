@@ -1804,7 +1804,12 @@ fn strip_ok(
     let mut kept = StrBuf::new();
     let mut cursor = 0;
     for cut in &cuts {
-        kept.push_str(text.get(cursor..cut.comment.start).or_fail()?);
+        let mark = text
+            .get(cut.comment.start..)
+            .and_then(|body| body.chars().next())
+            .filter(|_mark| cut.comment.token.join && cut.place == CommentPlace::Trailing)
+            .map_or(0, char::len_utf8);
+        kept.push_str(text.get(cursor..cut.comment.start + mark).or_fail()?);
         cursor = cursor.max(cut.comment.end);
     }
     kept.push_str(text.get(cursor..).or_fail()?);
