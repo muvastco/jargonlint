@@ -234,6 +234,12 @@ sentences = [{ line = 1, text = "Your total is for the day." }]
 
 [[case]]
 path = "a.md"
+region = 9
+text = "| Name | Note |\n| --- | --- |\n| Pat | Your total is `sum` for the day. |\n"
+sentences = [{ line = 1, text = "Name" }, { line = 1, text = "Note" }, { line = 3, text = "Pat" }, { line = 3, text = "Your total is for the day." }]
+
+[[case]]
+path = "a.md"
 region = 10
 text = "Your total is `sum` for the day.\n"
 sentences = [{ line = 1, text = "Your total is for the day." }]
@@ -315,6 +321,12 @@ path = "a.org"
 region = 9
 text = "* Your total is =sum= for the day\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.org"
+region = 10
+text = "| Name | Note |\n|------+------|\n| Pat | Your total is =sum= for the day. |\n"
+sentences = [{ line = 1, text = "Name" }, { line = 1, text = "Note" }, { line = 3, text = "Pat" }, { line = 3, text = "Your total is for the day." }]
 
 [[case]]
 path = "a.org"
@@ -516,6 +528,12 @@ sentences = [{ line = 1, text = "Your total is for the day." }]
 
 [[case]]
 path = "a.textile"
+region = 8
+text = "|_. Name |_. Note |\n| Pat | Your total is @sum@ for the day. |\n"
+sentences = [{ line = 1, text = "Name" }, { line = 1, text = "Note" }, { line = 2, text = "Pat" }, { line = 2, text = "Your total is for the day." }]
+
+[[case]]
+path = "a.textile"
 region = 9
 text = "Your total is @sum@ for the day.\n"
 sentences = [{ line = 1, text = "Your total is for the day." }]
@@ -552,6 +570,12 @@ sentences = [{ line = 4, text = "Your total is sum for the day." }]
 
 [[case]]
 path = "a.wiki"
+region = 6
+text = "{|\n|-\n| Your total is [[Sum|due]] for the day.\n|}\n"
+sentences = [{ line = 3, text = "Your total is due for the day." }]
+
+[[case]]
+path = "a.wiki"
 region = 7
 text = "! Name !! Note\n"
 sentences = [{ line = 1, text = "Name" }, { line = 1, text = "Note" }]
@@ -585,3 +609,51 @@ path = "a.yml"
 region = 2
 text = "note: Your total is ${{ env.SUM }} for the day.\n"
 sentences = [{ line = 1, text = "Your total is for the day" }]
+
+[[case]]
+path = "a.md"
+region = 9
+text = "| Name | Note |\n| --- | --- |\n| `sum` is your total for the day. | Your total for the day is `sum` |\n"
+sentences = [{ line = 1, text = "Name" }, { line = 1, text = "Note" }, { line = 3, text = "is your total for the day." }, { line = 3, text = "Your total for the day is" }]
+
+[[case]]
+path = "a.md"
+region = 9
+text = "|Name|Note|\n|---|---|\n|Pat|Your total is `sum`|\n"
+sentences = [{ line = 1, text = "Name" }, { line = 1, text = "Note" }, { line = 3, text = "Pat" }, { line = 3, text = "Your total is" }]
+
+[[case]]
+path = "a.md"
+region = 9
+text = "| Your total is **due** for the day. | See [the guide](a.md) for more. |\n"
+sentences = [{ line = 1, text = "Your total is due for the day." }, { line = 1, text = "See the guide for more." }]
+
+[[case]]
+path = "a.org"
+region = 10
+text = "|Pat|Your total is ~sum~ for the day.|\n"
+sentences = [{ line = 1, text = "Pat" }, { line = 1, text = "Your total is for the day." }]
+
+[[case]]
+path = "a.textile"
+region = 8
+text = "|Pat|Your total is @sum@ for the day.|\n"
+sentences = [{ line = 1, text = "Pat" }, { line = 1, text = "Your total is for the day." }]
+
+[[case]]
+path = "a.wiki"
+region = 7
+text = "| Pat || Your total is [[Sum|due]] for the day.\n"
+sentences = [{ line = 1, text = "Pat" }, { line = 1, text = "Your total is due for the day." }]
+
+[[case]]
+path = "a.wiki"
+region = 6
+text = "| Your total is [https://example.com due] for the day.\n"
+sentences = [{ line = 1, text = "Your total is due for the day." }]
+
+[[case]]
+path = "a.creole"
+region = 4
+text = "|Pat|Your total is due for the day.|\n"
+sentences = [{ line = 1, text = "Pat" }, { line = 1, text = "Your total is due for the day." }]

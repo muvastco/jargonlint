@@ -4554,7 +4554,7 @@ regions = [
     { open = '(?m)^[ \t]{0,3}\[[^\]\n]+\]:[^\n]*', token = "Keyword" },
     { open = '(?:\A|\n[ \t]*\n)((?: {4}|\t)[^-+*0-9 \t\n][^\n]*(?:\n(?:(?: {4}|\t)[^\n]*|[ \t]*))*)', groups = ["Keyword"] },
     { open = '(?m)^[ \t]*(?:[-+*]|\d+[.)])[ \t]+(?:\[[ xX]\][ \t]+)?([^\n]*)', groups = ["Text"], hole = "Inline", holes = '(?m)(``[^`\n]*``|`[^`\n]*`|\]\([^)\n]*\)|!?\[|\]|<[a-z]+://[^>\s]*>|[^\s()\[\]<>]+://[^\s()<>]+|</?[A-Za-z][^<>\n]*>|\*+|\b_{1,3}\B|\B_{1,3}\b|^[ \t]*>+[ \t]?)' },
-    { open = '(?m)^[ \t]*\|[^\n]*', token = "Text", hole = "Keyword", holes = '(\||``[^`\n]*``|`[^`\n]*`|\]\([^)\n]*\)|!?\[|\]|</?[A-Za-z][^<>\n]*>|\*+|\b_{1,3}\B|\B_{1,3}\b)' },
+    { open = '(?m)^[ \t]*\|[^\n]*', token = "Text", hole = ["Keyword", "Inline"], holes = '(\|)|(``[^`\n]*``|`[^`\n]*`|\]\([^)\n]*\)|!?\[|\]|</?[A-Za-z][^<>\n]*>|\*+|\b_{1,3}\B|\B_{1,3}\b)' },
     { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(?m)(``[^`\n]*``|`[^`\n]*`|\]\([^)\n]*\)|!?\[|\]|<[a-z]+://[^>\s]*>|[^\s()\[\]<>]+://[^\s()<>]+|</?[A-Za-z][^<>\n]*>|\*+|\b_{1,3}\B|\B_{1,3}\b|^[ \t]*>+[ \t]?)' },
 ]
 
@@ -4867,7 +4867,7 @@ regions = [
     { open = '(?m)^[ \t]*:[\w+-]+:[^\n]*', token = "Keyword" },
     { open = '(?m)^[ \t]*(?:CLOSED|DEADLINE|SCHEDULED):[^\n]*', token = "Keyword" },
     { open = '(?m)^\*+[ \t]+(?:(?:TODO|DONE|NEXT|WAITING)[ \t]+)?(?:\[#[A-Z]\][ \t]+)?([^\n]*?)(?:[ \t]+:[\w@#%:]+:)?[ \t]*$', groups = ["Text"], hole = "Inline", holes = '(=[^=\n]+=|~[^~\n]+~|\[\[[^\]\n]*\]\[?|\]\]|https?://\S+)' },
-    { open = '(?m)^[ \t]*\|[^\n]*', token = "Text", hole = "Keyword", holes = '(\||-{2,}|\+|=[^=\n]+=|~[^~\n]+~)' },
+    { open = '(?m)^[ \t]*\|[^\n]*', token = "Text", hole = ["Keyword", "Inline"], holes = '(\||-{2,}|\+)|(=[^=\n]+=|~[^~\n]+~)' },
     { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(=[^=\n]+=|~[^~\n]+~|\[\[[^\]\n]*\]\[?|\]\]|https?://\S+|<[\d-]+[^>\n]*>|\[fn:[^\]\n]*\])' },
 ]
 
@@ -6051,7 +6051,7 @@ regions = [
     { open = '(?m)^\[[^\]\n]+\]\S+$', token = "Keyword" },
     { open = '(?m)^(?:h[1-6]|p|bq|fn\d+|table)[<>=()\[\]{}\w.;:#-]*\.[ \t]+([^\n]*)', groups = ["Text"], hole = "Inline", holes = '(@[^@\n]+@|"(?:[^"\n]*)":\S+|![^!\s]+!|\[\d+\]|<[^>\n]+>|%\{[^}\n]*\}|\{[^}\n]*\}|\([\w#. -]+\))' },
     { open = '(?m)^[ \t]*(?:\*+|#+)[ \t]+([^\n]*)', groups = ["Text"], hole = "Inline", holes = '(@[^@\n]+@|"(?:[^"\n]*)":\S+|![^!\s]+!|\[\d+\]|<[^>\n]+>)' },
-    { open = '(?m)^[ \t]*\|[^\n]*', token = "Text", hole = "Keyword", holes = '(\||_\.|@[^@\n]+@)' },
+    { open = '(?m)^[ \t]*\|[^\n]*', token = "Text", hole = ["Keyword", "Inline"], holes = '(\||_\.)|(@[^@\n]+@)' },
     { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(@[^@\n]+@|"(?:[^"\n]*)":\S+|![^!\s]+!|\[\d+\]|<[^>\n]+>)' },
 ]
 
@@ -6440,8 +6440,8 @@ regions = [
     { open = '<ref\b[^>]*/>', token = "Keyword" },
     { open = '\{\{', close = "}}", nest = true, token = "Keyword" },
     { open = '(?m)^\{\|[^\n]*', token = "Keyword" },
-    { open = '(?m)^\|[-}+]?[^\n]*', token = "Text", hole = "Keyword", holes = '(\|[-}+]?|\b[\w-]+="[^"\n]*"[ \t]*(?:\|)?|\[\[[^\]|\n]*\||\]\]|\[\S+|\])' },
-    { open = '(?m)^!?[^\n]*?(?:\|\||!!)[^\n]*', token = "Text", hole = "Keyword", holes = '(\|\||!!|^!)' },
+    { open = '(?m)^\|[-}+]?[^\n]*', token = "Text", hole = ["Keyword", "Inline"], holes = '(\|[-}+]?|\b[\w-]+="[^"\n]*"[ \t]*(?:\|)?)|(\[\[[^\]|\n]*\||\]\]|\[\S+|\])' },
+    { open = '(?m)^!?[^\n]*?(?:\|\||!!)[^\n]*', token = "Text", hole = ["Keyword", "Inline"], holes = '(\|\||!!|^!)|(\[\[(?:[^\]|\n]*\|)?|\]\]|\[[a-z]+://\S+|\])' },
     { open = '(?m)^(={1,6})[ \t]*([^\n]*?)[ \t]*={1,6}[ \t]*$', groups = ["Keyword", "Text"] },
     { open = '(?m)^-{4,}[ \t]*$', token = "Keyword" },
     { open = '(?m)^[ \t]*[*#:;]+[ \t]*([^\n]*)', groups = ["Text"], hole = "Inline", holes = '(\[\[(?:[^\]|\n]*\|)?|\]\]|\[[a-z]+://\S+|\]|\x27{2,}|</?[A-Za-z][^<>\n]*>|__[A-Z]+__|~{3,5})' },

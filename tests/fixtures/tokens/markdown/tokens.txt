@@ -17,7 +17,7 @@ Keyword	|
 Text	| 1 | `cell` |
 Keyword	|
 Keyword	|
-Keyword	`cell`
+Inline	`cell`
 Keyword	|
 Text	Use `cargo run` and [the zork docs](https://example.com).
 Inline	`cargo run`
