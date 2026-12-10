@@ -37,11 +37,17 @@ impl Strip {
         };
         let gap_after = after.len() - after.trim_start().len();
         match (before.trim().is_empty(), after.trim().is_empty()) {
-            (true, true) => (
-                line_start,
-                text.len().min(line_end + newline.len_utf8()),
-                false,
-            ),
+            (true, true) => {
+                let keep_line = text
+                    .get(..line_start)
+                    .is_some_and(|head| Self::odd(head.trim_end(), words.escape));
+                let gap = if keep_line {
+                    usize::MIN
+                } else {
+                    newline.len_utf8()
+                };
+                (line_start, text.len().min(line_end + gap), false)
+            }
             (true, false) => (start, end + gap_after, false),
             (false, true) => (
                 line_start + Self::kept(before, words.escape),
@@ -63,15 +69,10 @@ impl Strip {
 
     fn kept(before: &str, escape: char) -> usize {
         let code = before.trim_end();
-        let odd = code
-            .chars()
-            .rev()
-            .take_while(|&ch| ch == escape)
-            .fold(false, |odd, _ch| !odd);
         let space = before
             .get(code.len()..)
             .and_then(|gap| gap.chars().next())
-            .filter(|_gap| odd);
+            .filter(|_gap| Self::odd(code, escape));
         code.len() + space.map_or(usize::MIN, char::len_utf8)
     }
 
@@ -79,6 +80,13 @@ impl Strip {
         text.get(..at)
             .and_then(|head| head.rfind(newline))
             .map_or(usize::MIN, |found| found + newline.len_utf8())
+    }
+
+    fn odd(code: &str, escape: char) -> bool {
+        code.chars()
+            .rev()
+            .take_while(|&ch| ch == escape)
+            .fold(false, |odd, _ch| !odd)
     }
 
     pub fn select(
