@@ -6,3 +6,6 @@ Key	zork_field
 Quoted	1
 Key	zork_list
 Identifier	zork_item
+Key	zork_steps
+Key	run
+bash	\n      zork_cmd --zork \"zork text\"\n

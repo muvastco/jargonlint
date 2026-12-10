@@ -4,3 +4,6 @@ zork_map:
   zork_field: 1
 zork_list:
   - zork_item
+zork_steps:
+  - run: |
+      zork_cmd --zork "zork text"
