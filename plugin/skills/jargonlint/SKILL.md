@@ -37,11 +37,15 @@ Do each step in order. If the user names paths, pass them to each run.
    `text`, and its first use. A `name` word can go on the list. List those
    for the user and ask which to put in `words.allowed`. Each other hit is
    text to rewrite in step 8.
-6. Run `jargonlint prune --dry-run --uses -f words --max-count 3 --only-text`.
-   `prune` lists the rare words in text only. Each has its count and first use.
-   Give the user a table of those words. Put a common word to use in place
-   of each one. Ask which words to cut. Pass each one with `--word`, and run
-   it once more with no `--dry-run`.
+6. Run `jargonlint swap -f words --max-count 3 --only-text`. `swap` changes
+   no file. A `merge` row names words on the list that mean the same, or forms
+   of one word. Keep the first one, and cut the rest. A `keep` row names a
+   name, or a word used only in names or in upper case. Skip those. Each
+   other row is a rare word and the words to use in its place. A row with
+   `none` has no word to swap in. The last row has the count now and the
+   best case. Give the user a table of merges, then one of swaps. Show them
+   the count now, the cuts and the best case. Ask which words to cut. Pass
+   each one with `--word` to `jargonlint prune`.
 7. Run `jargonlint -f unix`. The words you cut are now hits.
 8. Fix each hit. First see if you can cut it, as in "Cut first".
    Then use the plain English rules. Check new text
@@ -207,13 +211,16 @@ count. `--uses` lists each use too. Each use ends in `(text)` or
 `-f` sets the format of the uses. Check the list with the user, then run it
 with no `--dry-run`.
 
+`jargonlint swap` takes the same flags. For each word it picks, it finds a
+word on the list to use in its place. It changes no file.
+
 To cut comments, add a `[[comments.strip]]` target. Give it `check` globs.
 Add `form`, `kind` or `place` lists to pick some comments. Then `jargonlint` lists
 each comment to cut as a hit. Run `jargonlint strip --dry-run` first, then
 `jargonlint strip`.
 
-To lint a folder named `init`, `prune` or `strip`, pass `./init`, `./prune`
-or `./strip`.
+To lint a folder named `init`, `prune`, `strip` or `swap`, pass `./init`,
+`./prune`, `./strip` or `./swap`.
 
 ## Config
 
