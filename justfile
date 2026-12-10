@@ -100,9 +100,9 @@ allocations:
 architecture:
     cargo test --test architecture
 
-# Property tests with many cases, split into one part per CPU
-fuzz cases="20000" jobs=`nproc` filter="":
-    ./.github/workflows/lint/fuzz.sh {{cases}} {{jobs}} {{filter}}
+# Property tests with many cases, the tests run at once on all CPUs
+fuzz cases="20000" filter="":
+    PROPTEST_CASES={{cases}} cargo nextest run --locked --cargo-profile ci --test properties {{filter}}
 
 # Clone the sample repos from a GitHub search, then run the checks over each file
 repos *args:
