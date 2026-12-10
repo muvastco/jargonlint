@@ -163,6 +163,12 @@ resource "github_repository_ruleset" "stable" {
     required_signatures     = true
   }
 
+  bypass_actors {
+    actor_id    = var.release_app_id
+    actor_type  = "Integration"
+    bypass_mode = "always"
+  }
+
   lifecycle {
     prevent_destroy = true
   }

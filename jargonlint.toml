@@ -58,7 +58,7 @@ allowed = [
     "policies", "policy", "post",
     "redirect", "redirects", "resources", "reviewers", "rights", "routes",
     "secret", "storage", "workers", "zone", "apps", "shows",
-    "admins", "alerts", "analysis", "blank", "bypass", "conditions", "configured", "deletion",
+    "actor", "actors", "admins", "alerts", "analysis", "blank", "bypass", "conditions", "configured", "deletion",
     "dependabot", "depends", "destroy", "discussions", "enforcement", "exec", "forward", "history",
     "integration", "interpreter", "issues", "jsonencode", "lifecycle", "linear", "locals",
     "pinning", "prevent", "projects", "protect", "protection", "provisioner", "rebase", "reporting",
