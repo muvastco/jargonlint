@@ -4,6 +4,7 @@ use crate::model::{AppError, Config, RunError};
 use crate::shared::Cause;
 use crate::shared::comments_check::CommentsCheck;
 use crate::shared::grade_check::GradeCheck;
+use crate::shared::join_check::JoinCheck;
 use crate::shared::output_check::OutputCheck;
 use crate::shared::rules_check::RulesCheck;
 use crate::shared::skip_check::SkipCheck;
@@ -22,6 +23,8 @@ pub struct ConfigCheck {
     #[garde(dive)]
     skip: SkipCheck,
     #[garde(dive)]
+    syntax: JoinCheck,
+    #[garde(dive)]
     words: WordsCheck,
 }
 
@@ -33,6 +36,7 @@ impl ConfigCheck {
             output: OutputCheck::new(&config.output),
             rules: RulesCheck::new(&config.rules),
             skip: SkipCheck::new(&config.skip),
+            syntax: JoinCheck::new(&config.syntax),
             words: WordsCheck::new(&config.words),
         }
         .validate()

@@ -807,6 +807,7 @@ fn values_out_of_range_are_invalid() -> Result<()> {
         ),
         ("[rules.syllables]\nvowels = []", "rules.syllables.vowels"),
         ("[rules.syntax]\nnesting = 1025", "rules.syntax.nesting"),
+        ("[syntax]\njoin = [\"inline\", \"string\"]", "syntax.join"),
         (
             "[rules.words]\nsentence_ends = \"\"",
             "rules.words.sentence_ends",

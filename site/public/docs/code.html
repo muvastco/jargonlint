@@ -65,6 +65,16 @@
             <td><code>comment</code>, <code>string</code>, <code>text</code></td>
             <td>Parts to grade in <code>grade.check</code></td>
           </tr>
+          <tr>
+            <td><code>syntax.join</code></td>
+            <td><code>inline</code></td>
+            <td>Parts a sentence runs on through</td>
+          </tr>
+          <tr>
+            <td><code>syntax.gap_kinds</code></td>
+            <td><code>text</code></td>
+            <td>Parts that run on over a <code>rules.words.gap</code> match</td>
+          </tr>
         </tbody>
       </table>
       <p>
@@ -81,7 +91,8 @@ Comment = "none"
       <p>
         A token is <code>comment</code>, <code>name</code>, <code>string</code>, <code>text</code>,
         <code>inline</code> or <code>none</code>. Words in an <code>inline</code> token are not
-        checked. The text on both ends is one sentence.
+        checked. The text on both ends is one sentence. You can change both in
+        <code>[syntax]</code>.
       </p>
       <p>
         Each parser starts from the keys in <code>[rules.syntax.parser]</code>. A key you set in it

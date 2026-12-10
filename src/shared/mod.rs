@@ -32,6 +32,7 @@ mod grade_schema;
 mod hole_schema;
 mod init_cli;
 mod input_cli;
+mod join_check;
 mod language_schema;
 mod length_check;
 mod lint_cli;

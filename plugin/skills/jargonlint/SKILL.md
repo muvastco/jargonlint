@@ -234,7 +234,7 @@ In `jargonlint.toml`, you are most apt to need:
 | `grade.max_file_bytes` | The most bytes a file in `grade.check` can have; 15,000 by default |
 | `grade.max_words` | The most words in a sentence |
 | `grade.max_negative_words` | The most `no` words in a sentence |
-| `syntax.check` | Parts of code to check for words: `comment`, `name`, `string`, `text` |
+| `syntax.check` | Parts of code to check for words: `comment`, `inline`, `name`, `string`, `text` |
 | `syntax.grade` | Parts of code to grade: `comment`, `string`, `text` by default |
 | `syntax.join` | Parts of code a sentence runs on through: `inline` by default |
 | `syntax.gap_kinds` | Parts of code that run on over a `rules.words.gap` match: `text` by default |
