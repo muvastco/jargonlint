@@ -102,9 +102,16 @@ fn heads(source: &str) -> Result<Vec<Head>> {
     let mut found = Vec::with_capacity(usize::MIN);
     for (at, tree) in trees.iter().enumerate() {
         let back = at.checked_sub(1).and_then(|before| trees.get(before));
+        let mark = at.checked_sub(2).and_then(|before| trees.get(before));
+        let part = at.checked_sub(3).and_then(|before| trees.get(before));
+        let root = punct_is(mark, ':')
+            && mark.zip(part).is_none_or(|(mark, part)| {
+                !(matches!(part, TokenTree::Ident(_)) || punct_is(Some(part), '>'))
+                    || part.span().end() != mark.span().start()
+            });
         match tree {
             TokenTree::Ident(ident)
-                if !punct_is(back, ':')
+                if (!punct_is(back, ':') || root)
                     && punct_is(trees.get(at + 1), ':')
                     && punct_is(trees.get(at + 2), ':') =>
             {
@@ -516,7 +523,7 @@ fn gate_flags_planted_shared() -> Result<()> {
     let sources = [
         (
             "src/domain/planted.rs",
-            "use serde::Kept; fn f() { std::mem::take(); }",
+            "use serde::Kept; use ::std::fmt; fn f(x: &mut ::core::X) { std::mem::take(); a::alloc::b(); Vec::<u8>::core::c(); let y: Vec<::alloc::Z> = &::std::q; }",
         ),
         (
             "src/model/planted.rs",
@@ -536,6 +543,10 @@ fn gate_flags_planted_shared() -> Result<()> {
         lines,
         elements_are![
             ends_with("domain/planted.rs: serde::"),
+            ends_with("domain/planted.rs: std::"),
+            ends_with("domain/planted.rs: core::"),
+            ends_with("domain/planted.rs: std::"),
+            ends_with("domain/planted.rs: alloc::"),
             ends_with("domain/planted.rs: std::"),
             ends_with("model/planted.rs: std::"),
             ends_with("model/planted.rs: core::"),
