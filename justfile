@@ -52,6 +52,18 @@ site-dev:
 site-serve: site-build
     cd site && npm ci --ignore-scripts && npx wrangler dev
 
+# Lint the OpenTofu files in infra/: format, a check with the locked versions, tflint
+tofu-lint:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    data="$(mktemp -d)"
+    trap 'rm -rf "$data"' EXIT
+    tofu fmt -check -diff -recursive infra
+    TF_DATA_DIR="$data" tofu -chdir=infra init -backend=false -input=false -lockfile=readonly >/dev/null
+    TF_DATA_DIR="$data" tofu -chdir=infra validate
+    tflint --chdir=infra --init >/dev/null
+    tflint --chdir=infra
+
 # Fail on inline lint exemptions and #[must_use]
 exemptions:
     ./.github/workflows/lint/exemptions.sh

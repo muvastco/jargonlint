@@ -7,3 +7,6 @@
 /site/.lighthouseci/
 /site/dev/
 /site/dist/
+/infra/.terraform/
+*.tfstate*
+tfplan

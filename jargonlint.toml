@@ -6,7 +6,8 @@ larger_than_bytes = 1_048_576
 [text]
 check = [
     "**/*.rs", "**/*.md", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
-    "**/*.html", "**/*.css", ".githooks/*", ".gitignore", ".shellcheckrc", "justfile",
+    "**/*.html", "**/*.css", "**/*.tf", "infra/.tflint.hcl", ".githooks/*", ".gitignore", ".shellcheckrc",
+    "justfile",
 ]
 skip = ["CHANGELOG.md", "Cargo.toml", "assets/defaults.toml", "site/package-lock.json"]
 
@@ -14,13 +15,13 @@ skip = ["CHANGELOG.md", "Cargo.toml", "assets/defaults.toml", "site/package-lock
 keep = ['SAFETY: ', 'shellcheck (enable|shell|source)=']
 
 [[comments.strip]]
-check = ["**/*.rs", "**/*.sh", "**/*.toml"]
+check = ["**/*.rs", "**/*.sh", "**/*.toml", "**/*.tf", "infra/.tflint.hcl"]
 skip = ["tests/fixtures/**"]
 
 [name]
 check = [
     "**/*.rs", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
-    "**/*.html", "**/*.css", ".githooks/*", "justfile",
+    "**/*.html", "**/*.css", "**/*.tf", ".githooks/*", "justfile",
 ]
 skip = ["Cargo.toml", "assets/defaults.toml", "site/package-lock.json"]
 
@@ -41,6 +42,10 @@ skip_longer_than = 30
 allowed = [
     "serve", "account", "cloudflare", "cron", "executable", "google", "lycheeverse", "offline", "production",
     "puppeteer", "schedule",
+    "backend", "bucket", "checkov", "checksum", "chdir", "integrations", "lockfile", "pbkdf",
+    "provider", "providers", "requesting", "required", "sensitive", "terraform", "tflint", "tfsec",
+    "tfstate", "tofu", "trivy", "validation", "encryption", "plan", "passphrase",
+    "linters", "opentofu", "wrapper",
     "accessibility", "also", "assertions", "autorun", "categories", "chrome", "compound",
     "crossorigin", "deploy", "descriptionless", "disables", "dist", "extends", "extensions",
     "fragments", "htmlcs", "htmlvalidate", "important", "jsonc", "justify", "kebabcase", "kill",
