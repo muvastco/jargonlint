@@ -192,10 +192,12 @@ impl Lint {
             let joined_inline = gap.is_some() && (span.kind == SpanKind::Inline || in_hole);
             let decode = span.kind == SpanKind::Quoted;
             match (last, gap) {
-                (Some((joined, _open)), Some(gap)) if joined_inline => {
-                    push_text(&mut body, gap, joined.end, None);
-                    for (at, newline) in part.match_indices(rules.newline) {
-                        push_text(&mut body, newline, span.start + at, None);
+                (Some((joined, open)), Some(gap)) if joined_inline => {
+                    if *open {
+                        push_text(&mut body, gap, joined.end, None);
+                        for (at, newline) in part.match_indices(rules.newline) {
+                            push_text(&mut body, newline, span.start + at, None);
+                        }
                     }
                     joined.end = span.end;
                 }

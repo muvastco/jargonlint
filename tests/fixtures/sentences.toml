@@ -1131,3 +1131,9 @@ path = "a.adoc"
 region = 20
 text = "Your total is in link:totals.html[the totals page] for the day.\n"
 sentences = [{ line = 1, text = "Your total is in for the day." }]
+
+[[case]]
+path = "a.sh"
+region = 2
+text = "run x \"$(cat a)\" --flag 3\n# Your total is due for the day.\n"
+sentences = [{ line = 2, text = "Your total is due for the day." }]
