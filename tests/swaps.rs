@@ -26,7 +26,7 @@ fn swaps_keep_names_and_count_each_cut_once() -> Result<()> {
         ("header", 1),
         ("linux", 3),
     ]));
-    let upper = Tally(HashMap::from([("clippy", 2)]));
+    let upper = Tally(HashMap::from([("area", 1), ("clippy", 2)]));
     let lookup = SwapLookup {
         rules: &rules.prune,
         tally: &tally,

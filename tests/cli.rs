@@ -1068,6 +1068,11 @@ fn swap_lists_merges_keeps_and_targets() -> Result<()> {
             "summary: 8 words, 2 merges (cut 3), 1 keep, 1 with a target, best case 4\n",
         ))
     )?;
+    let word = swap(&dir, &["-f", "unix", "--word", "header"])?;
+    verify_that!(
+        Str::from_utf8(word.stdout).or_fail()?.as_ref(),
+        eq("swap:header:1:common:heading:same:1:7:2\nsummary:8:0:0:0:1:7\n")
+    )?;
     let unix = swap(&dir, &["-f", "unix", "--max-count", "1"])?;
     verify_that!(
         Str::from_utf8(unix.stdout).or_fail()?.as_ref(),

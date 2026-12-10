@@ -57,19 +57,17 @@ fn run(
     let picked = tally.matching(filter, &outside, rules, |word| {
         ReadingLevel::syllables(word, lint.dictionary, &lint.rules.syllables)
     });
-    let mut rare: Vec<&str> = picked.0.into_iter().collect();
+    let mut rare: Vec<&str> = picked.0.iter().copied().collect();
     rare.sort_by_key(|&word| (tally.0.get(word).copied(), word));
     let tree = WordTreeRepo::tree();
     let mut merges = tally.merges(tree, rules);
-    if let Some(max) = filter.max_count {
-        merges.retain(|merge| {
-            merge
-                .uses
-                .iter()
-                .skip(NonZeroUsize::MIN.get())
-                .all(|&(_, uses)| uses <= max)
-        });
-    }
+    merges.retain(|merge| {
+        merge
+            .uses
+            .iter()
+            .skip(NonZeroUsize::MIN.get())
+            .all(|&(word, _)| picked.contains(word))
+    });
     let lookup = SwapLookup {
         rules,
         tally: &tally,

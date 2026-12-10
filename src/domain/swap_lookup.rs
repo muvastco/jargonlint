@@ -26,7 +26,7 @@ impl<'words> SwapLookup<'_, 'words> {
             Some(SwapKeep::Name)
         } else if texts == usize::MIN && Self::count(self.tally, word) > usize::MIN {
             Some(SwapKeep::NamesOnly)
-        } else if texts > usize::MIN && Self::count(self.upper, word) == texts {
+        } else if class.is_none() && texts > usize::MIN && Self::count(self.upper, word) == texts {
             Some(SwapKeep::UpperCase)
         } else {
             None
