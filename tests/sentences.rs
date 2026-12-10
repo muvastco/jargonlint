@@ -50,7 +50,6 @@ fn has_holes(region: &Region) -> bool {
 }
 
 fn lint(user: &str) -> Result<Lint> {
-    let rules = SettingsRepo::rules().or_fail()?;
     let config = Deserialization::layered(
         SettingsRepo::defaults(),
         Source {
@@ -61,14 +60,14 @@ fn lint(user: &str) -> Result<Lint> {
     .or_fail()?
     .0;
     Ok(Lint {
-        name_pick: Traversal::new(&rules.files, &[], &[]).or_fail()?,
-        text_pick: Traversal::new(&rules.files, &[], &[]).or_fail()?,
+        name_pick: Traversal::new(&config.rules.files, &[], &[]).or_fail()?,
+        text_pick: Traversal::new(&config.rules.files, &[], &[]).or_fail()?,
         dictionary: SyllableRepo::dictionary(),
         skip_words_shorter_than: 4,
         skip_words_longer_than: 30,
         grade_rules: None,
         keep: Vec::with_capacity(usize::MIN),
-        rules,
+        rules: config.rules,
         strip: Vec::with_capacity(usize::MIN),
         cut_quotes_longer_than: 60,
         symbols: Set::new(),
@@ -138,27 +137,54 @@ fn each_case_grades_the_sentences_it_lists() -> Result<()> {
     verify_that!(failed.as_str(), eq(""))
 }
 
-#[gtest]
-fn join_sets_the_kinds_a_sentence_runs_through() -> Result<()> {
-    let text = "Your total is `sum` for the day.\n";
-    let path = FilePath::from("a.md");
-    let mut found = Vec::with_capacity(usize::MIN);
-    for user in ["", "[syntax]\njoin = []\n"] {
-        let lint = lint(user)?;
-        let spans =
-            ParseService::spans(&Memo::default(), &path, text, &lint.rules.syntax).or_fail()?;
-        found.push(
-            lint.graded(text, &spans)
+fn sentences(users: &[&str], path: &str, text: &str) -> Result<Vec<Vec<Str>>> {
+    let path = FilePath::from(path);
+    users
+        .iter()
+        .map(|user| {
+            let lint = lint(user)?;
+            let spans =
+                ParseService::spans(&Memo::default(), &path, text, &lint.rules.syntax).or_fail()?;
+            Ok(lint
+                .graded(text, &spans)
                 .into_iter()
                 .map(|sentence| sentence.text)
-                .collect::<Vec<_>>(),
-        );
-    }
+                .collect())
+        })
+        .collect()
+}
+
+#[gtest]
+fn join_sets_the_kinds_a_sentence_runs_through() -> Result<()> {
     verify_that!(
-        found,
+        sentences(
+            &["", "[syntax]\njoin = []\n"],
+            "a.md",
+            "Your total is `sum` for the day.\n"
+        )?,
         elements_are![
             elements_are![eq("Your total is for the day.")],
             elements_are![eq("Your total is"), eq("for the day.")],
+        ]
+    )
+}
+
+#[gtest]
+fn gap_kinds_and_gap_set_the_code_a_sentence_runs_over() -> Result<()> {
+    verify_that!(
+        sentences(
+            &[
+                "",
+                "[syntax]\ngap_kinds = []\n",
+                "[rules.words]\ngap = '\\A\\z'\n",
+            ],
+            "a.rtf",
+            "{\\rtf1 Your total is \\b sum\\b0 for the day.}\n"
+        )?,
+        elements_are![
+            elements_are![eq("Your total is sum for the day.}")],
+            elements_are![eq("Your total is sum for the day.")],
+            elements_are![eq("Your total is sum for the day.")],
         ]
     )
 }
