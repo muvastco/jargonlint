@@ -26,3 +26,4 @@ pub use crate::shared::{
     PartsOfSpeech, Pattern, Problem, RunError, Set, SniffPattern, Str, StrBuf, SwapKeep, SwapLink,
     Tally, Traversal, UseKind, WordTree,
 };
+pub(crate) use crate::shared::{Map, NonZeroUsize, PathBuf};

@@ -38,6 +38,7 @@ mod length_check;
 mod lint_cli;
 mod lint_response;
 mod log;
+mod map;
 mod memo;
 mod name_case_schema;
 mod name_fault;
@@ -105,6 +106,7 @@ mod words_check;
 mod words_schema;
 
 pub(crate) use core::num::NonZeroUsize;
+pub(crate) use std::path::PathBuf;
 
 pub use cause::Cause;
 pub use comment_form::CommentForm;
@@ -119,6 +121,7 @@ pub use file_path::FilePath;
 pub use lint_cli::LintCli;
 pub use lint_response::LintResponse;
 pub use log::Log;
+pub(crate) use map::Map;
 pub use memo::Memo;
 pub use name_fault::NameFault;
 pub use num::Num;

@@ -1,8 +1,6 @@
-use core::num::NonZeroUsize;
-
 use crate::model::{
-    CommentConfig, GradeConfig, Output, PathConfig, PickConfig, RuleSet, SkipConfig, SymbolConfig,
-    Syntax, WordConfig,
+    CommentConfig, GradeConfig, NonZeroUsize, Output, PathConfig, PickConfig, RuleSet, SkipConfig,
+    SymbolConfig, Syntax, WordConfig,
 };
 
 #[derive(Debug)]

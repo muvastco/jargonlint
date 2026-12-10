@@ -26,7 +26,6 @@ const STD: [&str; 3] = ["std", "core", "alloc"];
 struct Head {
     name: Str,
     next: Str,
-    used: bool,
 }
 
 struct Items {
@@ -101,12 +100,9 @@ fn has_inline_test(source: &str) -> Result<bool> {
 fn heads(source: &str) -> Result<Vec<Head>> {
     let trees = flat_source(source)?;
     let mut found = Vec::with_capacity(usize::MIN);
-    let mut used = false;
     for (at, tree) in trees.iter().enumerate() {
         let back = at.checked_sub(1).and_then(|before| trees.get(before));
         match tree {
-            TokenTree::Ident(ident) if ident == "use" => used = true,
-            TokenTree::Punct(punct) if punct.as_char() == ';' => used = false,
             TokenTree::Ident(ident)
                 if !punct_is(back, ':')
                     && punct_is(trees.get(at + 1), ':')
@@ -119,7 +115,6 @@ fn heads(source: &str) -> Result<Vec<Head>> {
                 found.push(Head {
                     name: text(ident)?,
                     next,
-                    used,
                 });
             }
             TokenTree::Group(_)
@@ -275,7 +270,6 @@ fn shared_problems(sources: &[(PathBuf, Str)], crates: &[Str]) -> Result<Vec<Str
     let mut places: BTreeMap<&str, BTreeSet<&Path>> = BTreeMap::new();
     for (path, source) in sources {
         let shared = path.starts_with("src/shared");
-        let model = path.starts_with("src/model");
         for head in heads(source)? {
             let outside = crates.iter().any(|name| name == &head.name);
             let std = STD.iter().any(|&name| head.name.as_ref() == name);
@@ -286,7 +280,7 @@ fn shared_problems(sources: &[(PathBuf, Str)], crates: &[Str]) -> Result<Vec<Str
                     .or_default()
                     .extend([path.as_path()]);
             }
-            if !shared && (outside || std && !(model && head.used)) {
+            if !shared && (outside || std) {
                 problems.push(text(format_args!("{}: {}::", path.display(), head.name))?);
             }
         }
@@ -441,7 +435,7 @@ fn model_pure() -> Result<()> {
 fn crates_and_std_only_in_shared() -> Result<()> {
     let problems = shared_problems(&sources()?, &crates()?)?;
     verify_that!(problems, is_empty()).failure_message(
-        "outside crates, std, core and alloc go in src/shared/<job>.rs, named for the job and not the crate, and each crate stays in files of one job (one file, or files that share a _job suffix); src/model may import std, core and alloc but no outside crate",
+        "outside crates, std, core and alloc go in src/shared/<job>.rs, named for the job and not the crate, and each crate stays in files of one job (one file, or files that share a _job suffix); other layers use shared types like Map, Set and FilePath",
     )
 }
 
@@ -543,6 +537,7 @@ fn gate_flags_planted_shared() -> Result<()> {
         elements_are![
             ends_with("domain/planted.rs: serde::"),
             ends_with("domain/planted.rs: std::"),
+            ends_with("model/planted.rs: std::"),
             ends_with("model/planted.rs: core::"),
             starts_with("serde is named in files with more than one job"),
         ]
