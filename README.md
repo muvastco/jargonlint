@@ -195,7 +195,7 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 
 ## Comparing tools
 
-See the [tool table](https://jargonlint.com/#compare) on the site.
+See the [tool table](https://jargonlint.com/compare) on the site.
 
 ## License
 

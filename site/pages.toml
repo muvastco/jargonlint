@@ -4,6 +4,16 @@ url = "/"
 nav = "Home"
 
 [[pages]]
+file = "why.html"
+url = "/why"
+nav = "Why"
+
+[[pages]]
+file = "compare.html"
+url = "/compare"
+nav = "Compare"
+
+[[pages]]
 file = "docs/commands.html"
 url = "/docs/commands"
 nav = "Commands"

@@ -44,7 +44,7 @@ site-lint *args:
 site-copy:
     mkdir -p site/public/img
     cp assets/icon.svg site/public/icon.svg
-    cp assets/img/{go,rust,js,ts}.svg site/public/img/
+    cp assets/img/*.svg site/public/img/
 
 # Serve the site with its Cloudflare headers on http://localhost:8787
 site-serve: site-copy

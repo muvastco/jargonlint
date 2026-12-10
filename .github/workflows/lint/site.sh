@@ -30,7 +30,7 @@ esac
 
 mkdir -p public/img
 cp ../assets/icon.svg public/icon.svg
-cp ../assets/img/{go,rust,js,ts}.svg public/img/
+cp ../assets/img/*.svg public/img/
 
 npx prettier --check .htmlvalidate.json .markuplintrc.json .pa11yci.json .prettierrc.json .stylelintrc.json lighthouserc.json package.json wrangler.jsonc 'public/**/*.css'
 npx html-validate --max-warnings 0 'public/**/*.html'

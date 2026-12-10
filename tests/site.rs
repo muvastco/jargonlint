@@ -115,7 +115,7 @@ fn html_files(dir: &Path, root: &Path, files: &mut BTreeSet<Str>) -> Result<()> 
 fn nav(pages: &[Page], current: &Page) -> Result<StrBuf> {
     let mut out = StrBuf::new();
     writeln!(out, "<ul>").or_fail()?;
-    for page in pages {
+    for page in pages.iter().filter(|page| page.url.as_ref() != "/") {
         let mark = if page.file == current.file {
             " aria-current=\"page\""
         } else {

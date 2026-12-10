@@ -106,7 +106,7 @@ jobs:
         run: |
           mkdir -p site/public/img
           cp assets/icon.svg site/public/icon.svg
-          cp assets/img/{go,rust,js,ts}.svg site/public/img/
+          cp assets/img/*.svg site/public/img/
 
       - name: Deploy to Cloudflare
         env:
