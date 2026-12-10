@@ -230,3 +230,47 @@ fn pages_toml_lists_each_page() -> Result<()> {
     let listed: BTreeSet<Str> = pages()?.into_iter().map(|page| page.file).collect();
     verify_that!(listed, eq(&files))
 }
+
+#[gtest]
+fn config_page_shows_each_default() -> Result<()> {
+    let defaults: Table = toml::from_str(&read(&path("assets/defaults.toml"))?).or_fail()?;
+    let page = read(&path("site/public/docs/config.html"))?;
+    let (table, _rest) = page.split_once("</table>").or_fail()?;
+    let row = Regex::new(r"<td><code>([a-z_.]+)</code></td>\s*<td>(.*?)</td>").or_fail()?;
+    let marks = Regex::new("</?code>|_").or_fail()?;
+    let mut rows = 0;
+    for found in row.captures_iter(table) {
+        let key = found.get(1).or_fail()?.as_str();
+        let shown = marks.replace_all(found.get(2).or_fail()?.as_str(), "");
+        let mut parts = key.split('.');
+        let first = defaults.get(parts.next().or_fail()?).or_fail()?;
+        let value = parts
+            .try_fold(first, |value, part| value.get(part))
+            .or_fail()?;
+        rows += 1;
+        if shown.is_empty() {
+            continue;
+        }
+        let mut want = StrBuf::new();
+        if let Some(items) = value.as_array() {
+            if items.is_empty() {
+                want.push_str("none");
+            }
+            for (index, item) in items.iter().enumerate() {
+                if index > 0 {
+                    want.push_str(", ");
+                }
+                want.push_str(item.as_str().or_fail()?);
+            }
+        } else if let Some(text) = value.as_str() {
+            want.push_str(text);
+        } else if let Some(number) = value.as_integer() {
+            write!(want, "{number}").or_fail()?;
+        } else {
+            write!(want, "{}", value.as_bool().or_fail()?).or_fail()?;
+        }
+        let want = marks.replace_all(want.as_str(), "");
+        verify_that!((key, shown.as_ref()), eq((key, want.as_ref())))?;
+    }
+    verify_that!(rows, gt(0))
+}
