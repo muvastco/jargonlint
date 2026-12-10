@@ -899,6 +899,23 @@ fn yaml_key_is_a_name() -> Result<()> {
 }
 
 #[gtest]
+fn yaml_run_skips_templates() -> Result<()> {
+    verify_that!(
+        report(
+            &[check(
+                &lint(None, Set::new(), Set::new())?,
+                "a.yaml",
+                "run: |\n  zork \"some ${{ other.zork }} text\"\n"
+            )?],
+            Format::Unix
+        )?,
+        eq(
+            "a.yaml:2:3: unknown word \"zork\" (name)\na.yaml:2:9: unknown word \"some\" (text)\na.yaml:2:32: unknown word \"text\" (text)\n"
+        )
+    )
+}
+
+#[gtest]
 fn long_sentences_and_negative_words_are_hits() -> Result<()> {
     let grade_rules = |max_words: usize, max_negative_words: usize| -> Result<GradeRuleSet> {
         Ok(GradeRuleSet {

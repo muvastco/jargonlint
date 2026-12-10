@@ -131,12 +131,30 @@ impl<'run> Scan<'run> {
             .map(|_stop| to)
     }
 
+    fn cuts(&mut self, region: &Region, from: usize, to: usize) -> Vec<(usize, usize)> {
+        let mut cuts = Vec::with_capacity(usize::MIN);
+        let text = self.text;
+        for (hole_from, hole_to) in region
+            .holes
+            .iter()
+            .zip(text.get(from..to))
+            .flat_map(|(names, body)| names.first_groups(body))
+        {
+            self.emit(from + hole_from, from + hole_to, region.hole);
+            if !region.embed.is_empty() {
+                cuts.push((from + hole_from, from + hole_to));
+            }
+        }
+        cuts
+    }
+
     fn embed(
         &mut self,
         region: &Region,
         language: Str,
         (start, end, after): (usize, usize, usize),
         holes: &[(usize, usize)],
+        cuts: &[(usize, usize)],
     ) {
         if region.embed.is_empty()
             || region.follow.as_ref().is_some_and(|follow| {
@@ -156,13 +174,22 @@ impl<'run> Scan<'run> {
             .braces
             .as_ref()
             .map_or(usize::MIN, |(_open, close)| close.len());
+        let mut all = Vec::with_capacity(holes.len() + cuts.len());
+        all.extend(
+            holes
+                .iter()
+                .map(|&(hole_start, hole_end)| (hole_start - skip, (hole_end + close).min(end))),
+        );
+        all.extend(
+            cuts.iter()
+                .copied()
+                .filter(|&(hole_start, hole_end)| start <= hole_start && hole_end <= end),
+        );
+        all.sort_unstable();
         self.out.push(Lexeme::Embed {
             start,
             end,
-            holes: holes
-                .iter()
-                .map(|&(hole_start, hole_end)| (hole_start - skip, (hole_end + close).min(end)))
-                .collect(),
+            holes: all,
             language,
             token: region.token,
         });
@@ -479,19 +506,14 @@ impl<'run> Scan<'run> {
         } else {
             (open_end, body_end)
         };
+        let cuts = self.cuts(region, fill_start, end);
         self.embed(
             region,
             language.take(),
             (embed_start, embed_end, end),
             &holes,
+            &cuts,
         );
-        if let Some(names) = &region.holes
-            && let Some(body) = self.text.get(fill_start..end)
-        {
-            for (hole_from, hole_to) in names.first_groups(body) {
-                self.emit(fill_start + hole_from, fill_start + hole_to, region.hole);
-            }
-        }
         end
     }
 

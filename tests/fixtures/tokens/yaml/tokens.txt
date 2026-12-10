@@ -22,3 +22,11 @@ Inline	${{ matrix.zorkplain }}
 Key	zork_four
 Quoted	 |\n  zork {{ .Values.zorkblock }} text\n
 Inline	{{ .Values.zorkblock }}
+Key	zork_five
+Quoted	 >-\n  ${{ zork(matrix.zorkos == \'zork\'\n  && \'zork\' || \'zork\') }}\n
+Inline	${{ zork(matrix.zorkos == \'zork\'\n  && \'zork\' || \'zork\') }}
+Key	zork_more_steps
+Key	run
+Inline	${{ secrets.ZORKKEY }}
+Inline	${{ matrix.zorkflavor }}
+bash	\n      zork_cmd -H \"zork: ${{ secrets.ZORKKEY }}\" \"zork/${{ matrix.zorkflavor }}\"\n

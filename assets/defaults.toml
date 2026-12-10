@@ -6571,12 +6571,12 @@ tokens = { Identifier = "string", Inline = "inline", Key = "name", Label = "name
 keywords = ["FALSE", "False", "NULL", "Null", "TRUE", "True", "false", "null", "true"]
 regions = [
     { open = '(?m)(?:^|[ \t])#[^\n]*', token = "Comment" },
-    { open = '(?m)^[ \t]*(?:-[ \t]+)?(run)[ \t]*:[ \t]+[|>][-+1-9]*[ \t]*(#[^\n]*)?$', groups = ["Key", "Comment"], indent = true, embed = "bash" },
-    { open = '''(?m)^[ \t]*(?:-[ \t]+)*("(?:[^"\\\n]|\\.)*"|'(?:[^'\n]|'')*'|[^\s#'"\[\]{},&*!|>%@`-][^\n#]*?)[ \t]*:(?:[ \t]+([^\s#'"\[\]{},&*!|>%@`](?:\S|[ \t]+[^\s#])*)|[ \t]|$)''', groups = ["Key", "Quoted"], hole = "Inline", holes = '(\$?\{\{.*?\}\}|\$\{[^}\n]*\})' },
+    { open = '(?m)^[ \t]*(?:-[ \t]+)?(run)[ \t]*:[ \t]+[|>][-+1-9]*[ \t]*(#[^\n]*)?$', groups = ["Key", "Comment"], indent = true, embed = "bash", hole = "Inline", holes = '(\$?\{\{(?s:.*?)\}\})' },
+    { open = '''(?m)^[ \t]*(?:-[ \t]+)*("(?:[^"\\\n]|\\.)*"|'(?:[^'\n]|'')*'|[^\s#'"\[\]{},&*!|>%@`-][^\n#]*?)[ \t]*:(?:[ \t]+([^\s#'"\[\]{},&*!|>%@`](?:\S|[ \t]+[^\s#])*)|[ \t]|$)''', groups = ["Key", "Quoted"], hole = "Inline", holes = '(\$?\{\{(?s:.*?)\}\}|\$\{[^}\n]*\})' },
     { open = '''[{,][ \t]*("(?:[^"\\\n]|\\.)*"|'(?:[^'\n]|'')*'|[^\s#'"\[\]{},&*!|>%@`:-][^\n#,\[\]{}]*?)[ \t]*:(?:[ \t]|$)''', groups = ["Key"] },
-    { open = '(?m)(?:^|[ \t])[|>][-+1-9]*[ \t]*(#[^\n]*)?$', groups = ["Comment"], token = "Quoted", indent = true, hole = "Inline", holes = '(\$?\{\{.*?\}\}|\$\{[^}\n]*\})' },
-    { open = '(?m)(?:^|[\s\[{,])"', close = '"', escape = '\', token = "Quoted", hole = "Inline", holes = '(\$?\{\{.*?\}\}|\$\{[^}\n]*\})' },
-    { open = "(?m)(?:^|[\\s\\[{,])'", close = "'", token = "Quoted", hole = "Inline", holes = '(\$?\{\{.*?\}\}|\$\{[^}\n]*\})' },
+    { open = '(?m)(?:^|[ \t])[|>][-+1-9]*[ \t]*(#[^\n]*)?$', groups = ["Comment"], token = "Quoted", indent = true, hole = "Inline", holes = '(\$?\{\{(?s:.*?)\}\}|\$\{[^}\n]*\})' },
+    { open = '(?m)(?:^|[\s\[{,])"', close = '"', escape = '\', token = "Quoted", hole = "Inline", holes = '(\$?\{\{(?s:.*?)\}\}|\$\{[^}\n]*\})' },
+    { open = "(?m)(?:^|[\\s\\[{,])'", close = "'", token = "Quoted", hole = "Inline", holes = '(\$?\{\{(?s:.*?)\}\}|\$\{[^}\n]*\})' },
     { open = '[&*][^\s,\[\]{}]+', token = "Label" },
     { open = '!\S*', token = "Label" },
     { open = '(?m)^%[^\n]*', token = "Label" },

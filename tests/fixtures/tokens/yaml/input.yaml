@@ -12,3 +12,9 @@ zork_two: 'zork ${ZORKVAR} text'
 zork_three: zork ${{ matrix.zorkplain }} text
 zork_four: |
   zork {{ .Values.zorkblock }} text
+zork_five: >-
+  ${{ zork(matrix.zorkos == 'zork'
+  && 'zork' || 'zork') }}
+zork_more_steps:
+  - run: |
+      zork_cmd -H "zork: ${{ secrets.ZORKKEY }}" "zork/${{ matrix.zorkflavor }}"
