@@ -4,6 +4,7 @@ use serde::de::Error as _;
 use serde::{Deserialize, Deserializer};
 
 use crate::model::{Num, StrBuf};
+use crate::shared::RunFault;
 
 pub(crate) struct NumSchema(Num);
 
@@ -23,6 +24,6 @@ impl<'de> Deserialize<'de> for NumSchema {
         write!(text, "{value}").map_err(De::Error::custom)?;
         Num::finite(Some(value), || text.take())
             .map(Self)
-            .map_err(De::Error::custom)
+            .map_err(|error| De::Error::custom(RunFault(error)))
     }
 }

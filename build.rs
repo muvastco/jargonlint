@@ -5,15 +5,20 @@ use std::fs::{File, create_dir_all};
 use std::io::{self, BufWriter, Write};
 use std::path::{Path, PathBuf};
 
+const BASE: &str = include_str!("assets/12dicts/words.txt");
 const CMUDICT: &str = include_str!("assets/cmudict/cmudict.dict");
+const CODE: &str = include_str!("assets/cspell/code.txt");
 const COMMON: &str = "w";
+const CSPELL: &str = include_str!("assets/cspell/words.txt");
 const DEFAULTS: &str = include_str!("assets/defaults.toml");
+const ES_ENDS: [&str; 5] = ["s", "x", "z", "ch", "sh"];
 const FORMS: &str = include_str!("assets/12dicts/forms.txt");
 const KNOWN: &str = include_str!("assets/12dicts/known.txt");
 const NAME: &str = "n";
 const NONE: &str = "-";
 const NOTICE: &str = include_str!("assets/wordnet/notice.txt");
 const PARSER: &str = "[rules.syntax.parsers.";
+const SKIP_ENDS: [&str; 3] = ["ed", "ing", "s"];
 const TABLE: &str = "[rules.syntax.parsers]\n\n";
 const WORDNET_FORMS: &str = include_str!("assets/wordnet/forms.txt");
 const WORDNET_SETS: &str = include_str!("assets/wordnet/sets.txt");
@@ -78,6 +83,21 @@ fn letters() -> BTreeMap<Box<str>, BTreeSet<char>> {
             }
         }
     }
+    let cspell: BTreeSet<Box<str>> = CSPELL.lines().filter_map(lowercase).collect();
+    for word in cspell
+        .iter()
+        .filter(|word| !SKIP_ENDS.iter().any(|end| word.ends_with(end)))
+    {
+        let end = if ES_ENDS.iter().any(|end| word.ends_with(end)) {
+            "es"
+        } else {
+            "s"
+        };
+        let plural: Box<str> = word.chars().chain(end.chars()).collect();
+        if cspell.contains(&plural) && !tags.contains_key(word) && !tags.contains_key(&plural) {
+            let _new = tags.entry(plural).or_default().insert('p');
+        }
+    }
     tags
 }
 
@@ -90,12 +110,23 @@ fn main() -> io::Result<()> {
     println!("cargo::rerun-if-changed=assets/12dicts/forms.txt");
     println!("cargo::rerun-if-changed=assets/12dicts/known.txt");
     println!("cargo::rerun-if-changed=assets/cmudict/cmudict.dict");
+    println!("cargo::rerun-if-changed=assets/cspell/code.txt");
+    println!("cargo::rerun-if-changed=assets/cspell/words.txt");
     println!("cargo::rerun-if-changed=assets/defaults.toml");
     println!("cargo::rerun-if-changed=assets/wordnet/forms.txt");
     println!("cargo::rerun-if-changed=assets/wordnet/notice.txt");
     println!("cargo::rerun-if-changed=assets/wordnet/sets.txt");
     println!("cargo::rerun-if-changed=build.rs");
     let out = env::var_os("OUT_DIR").ok_or_else(|| io::Error::other("OUT_DIR is not set"))?;
+    let base: BTreeSet<&str> = BASE
+        .split_inclusive('\n')
+        .chain(CSPELL.split_inclusive('\n'))
+        .chain(CODE.split_inclusive('\n'))
+        .collect();
+    write_lines(
+        &PathBuf::from(&out).join("base.txt"),
+        &base.into_iter().collect::<Vec<_>>(),
+    )?;
     split_parsers(&PathBuf::from(&out))?;
     write_pos(&PathBuf::from(&out))?;
     write_tree(&PathBuf::from(&out))?;

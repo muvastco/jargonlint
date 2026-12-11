@@ -245,9 +245,7 @@ fn place_problems(path: &Path, source: &str) -> Result<Vec<Str>> {
         .into_iter()
         .collect();
     let inside = |dirs: &[&str]| dirs.iter().any(|dir| path.starts_with(dir));
-    let model = inside(&["src/model"]);
-    let enum_home = inside(&["src/model/enums", "src/model/error", "src/model/response"]);
-    let no_struct = inside(&["src/model/enums", "src/model/response"]);
+    let home = inside(&["src/model/kind"]);
     let layer = inside(&["src/repo", "src/service", "src/controller"]);
     let mut problems = Vec::with_capacity(usize::MIN);
     for (at, tree) in trees.iter().enumerate() {
@@ -257,8 +255,8 @@ fn place_problems(path: &Path, source: &str) -> Result<Vec<Str>> {
         };
         let unit = punct_is(trees.get(at + 2), ';');
         let bad = match text(kind)?.as_ref() {
-            "enum" => model && !enum_home || layer,
-            "struct" => no_struct || layer && !unit,
+            "enum" => !home,
+            "struct" => home || layer && !unit,
             _ => false,
         };
         if bad {
@@ -491,9 +489,10 @@ fn gate_flags_planted_layers() -> Result<()> {
 #[gtest]
 fn gate_flags_planted_places() -> Result<()> {
     let cases = [
-        ("src/model/structs/planted.rs", "pub enum Planted {}"),
+        ("src/model/record/planted.rs", "pub enum Planted {}"),
+        ("src/shared/planted.rs", "pub(crate) enum Planted {}"),
         (
-            "src/model/enums/planted.rs",
+            "src/model/kind/planted.rs",
             "pub enum Kept {} struct Planted;",
         ),
         (
@@ -510,8 +509,9 @@ fn gate_flags_planted_places() -> Result<()> {
     verify_that!(
         lines,
         elements_are![
-            ends_with("structs/planted.rs: enum Planted"),
-            ends_with("enums/planted.rs: struct Planted"),
+            ends_with("record/planted.rs: enum Planted"),
+            ends_with("shared/planted.rs: enum Planted"),
+            ends_with("kind/planted.rs: struct Planted"),
             ends_with("service/planted.rs: struct Planted"),
             ends_with("repo/planted.rs: enum Planted"),
         ]
@@ -599,6 +599,6 @@ fn types_in_their_place() -> Result<()> {
         problems.extend(place_problems(&path, &source)?);
     }
     verify_that!(problems, is_empty()).failure_message(
-        "enums go in src/model/enums, src/model/error or src/model/response; src/repo, src/service and src/controller may hold one unit struct per file",
+        "enums go only in src/model/kind; src/repo, src/service and src/controller may hold one unit struct per file",
     )
 }

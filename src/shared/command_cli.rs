@@ -1,34 +1,70 @@
-use clap::Subcommand;
+use clap::error::ErrorKind;
+use clap::{ArgMatches, CommandFactory as _, Error, FromArgMatches, Subcommand};
 
 use crate::model::Command;
 use crate::shared::init_cli::InitCli;
 use crate::shared::prune_cli::PruneCli;
 use crate::shared::strip_cli::StripCli;
 use crate::shared::swap_cli::SwapCli;
+use crate::shared::term_cli::TermCli;
 
-#[derive(Debug, Subcommand)]
-pub(crate) enum CommandCli {
-    #[command(about = "Write a new config with the base words as its words list")]
-    Init(InitCli),
-    #[command(
-        about = "Count each allowed word, list them fewest first, and drop the rare ones from the config"
-    )]
-    Prune(PruneCli),
-    #[command(about = "Strip the comments that comments.strip targets from each file")]
-    Strip(StripCli),
-    #[command(
-        about = "List words on the list that mean the same, and common words to use in place of rare ones"
-    )]
-    Swap(SwapCli),
-}
+#[derive(Debug)]
+pub(crate) struct CommandCli(Command);
 
 impl CommandCli {
+    fn commands() -> Vec<clap::Command> {
+        vec![
+            InitCli::command(),
+            PruneCli::command(),
+            StripCli::command(),
+            SwapCli::command(),
+            TermCli::command(),
+        ]
+    }
+
     pub(crate) fn into_command(self) -> Command {
-        match self {
-            Self::Init(init) => Command::Init(init.into_init_request()),
-            Self::Prune(prune) => Command::Prune(prune.into_prune_request()),
-            Self::Strip(strip) => Command::Strip(strip.into_strip_request()),
-            Self::Swap(swap) => Command::Swap(swap.into_swap_request()),
-        }
+        self.0
+    }
+}
+
+impl FromArgMatches for CommandCli {
+    fn from_arg_matches(matches: &ArgMatches) -> Result<Self, Error> {
+        let Some((name, sub)) = matches.subcommand() else {
+            return Err(Error::new(ErrorKind::MissingSubcommand));
+        };
+        let named = |cli: clap::Command| cli.get_name() == name;
+        let command = if named(InitCli::command()) {
+            Command::Init(InitCli::from_arg_matches(sub)?.into_init_request())
+        } else if named(PruneCli::command()) {
+            Command::Prune(PruneCli::from_arg_matches(sub)?.into_prune_request())
+        } else if named(StripCli::command()) {
+            Command::Strip(StripCli::from_arg_matches(sub)?.into_strip_request())
+        } else if named(SwapCli::command()) {
+            Command::Swap(SwapCli::from_arg_matches(sub)?.into_swap_request())
+        } else if named(TermCli::command()) {
+            Command::Terms(TermCli::from_arg_matches(sub)?.into_term_request())
+        } else {
+            return Err(Error::new(ErrorKind::InvalidSubcommand));
+        };
+        Ok(Self(command))
+    }
+
+    fn update_from_arg_matches(&mut self, matches: &ArgMatches) -> Result<(), Error> {
+        *self = Self::from_arg_matches(matches)?;
+        Ok(())
+    }
+}
+
+impl Subcommand for CommandCli {
+    fn augment_subcommands(cmd: clap::Command) -> clap::Command {
+        cmd.subcommands(Self::commands())
+    }
+
+    fn augment_subcommands_for_update(cmd: clap::Command) -> clap::Command {
+        Self::augment_subcommands(cmd)
+    }
+
+    fn has_subcommand(name: &str) -> bool {
+        Self::commands().iter().any(|cli| cli.get_name() == name)
     }
 }

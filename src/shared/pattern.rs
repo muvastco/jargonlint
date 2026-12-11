@@ -105,6 +105,16 @@ impl Pattern {
         Ok(Self(regex))
     }
 
+    pub fn pairs<'text>(
+        &'text self,
+        text: &'text str,
+    ) -> impl Iterator<Item = (&'text str, &'text str)> + 'text {
+        self.0.captures_iter(text).filter_map(|found| {
+            let mut groups = found.iter().skip(NonZeroUsize::MIN.get()).flatten();
+            Some((groups.next()?.as_str(), groups.next()?.as_str()))
+        })
+    }
+
     fn strip(
         &self,
         text: &str,

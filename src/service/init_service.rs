@@ -1,10 +1,11 @@
 use crate::domain::ReadingLevel;
 use crate::model::{
-    AppError, Config, FilePath, InitRequest, Input, PruneFilter, RuleSet, Str, StrBuf, Tally,
+    AppError, Config, FilePath, InitRequest, Input, LintResponse, PruneFilter, RuleSet, Str,
+    StrBuf, Tally,
 };
 use crate::repo::{FileRepo, SettingsRepo, WordRepo};
 use crate::service::lint_service::{build, walk};
-use crate::shared::{Deserialization, LintResponse, Log, Serialization, Traversal};
+use crate::shared::{Deserialization, Log, Serialization, Traversal};
 
 #[derive(Debug)]
 pub struct InitService;
@@ -14,14 +15,14 @@ impl InitService {
         let rules = match SettingsRepo::rules() {
             Ok(rules) => rules,
             Err(error) => {
-                Log::failed(&error);
+                Log::failed(error);
                 return LintResponse::Broken;
             }
         };
         match run(request, &rules) {
             Ok(()) => LintResponse::Clean,
             Err(error) => {
-                Log::failed(&error);
+                Log::failed(error);
                 LintResponse::Failed(rules.exit_failed)
             }
         }
@@ -53,8 +54,15 @@ fn presets(config: &Config) -> AppError<(Vec<Str>, Vec<Str>)> {
     sets.sort_by(|left, right| left.0.cmp(right.0));
     let mut presets = Vec::with_capacity(usize::MIN);
     let mut globs = Vec::with_capacity(usize::MIN);
+    let dot = config.rules.path.dot.as_ref();
     for (name, set) in sets {
-        let mut ends: Vec<&Str> = set.scope.ends.keys().collect();
+        let mut ends: Vec<&Str> = set
+            .paths
+            .iter()
+            .map(|(_path, scope)| scope)
+            .chain([&set.scope])
+            .flat_map(|scope| scope.ends.keys())
+            .collect();
         let used = found.iter().any(|path| {
             path.ends()
                 .iter()
@@ -65,7 +73,14 @@ fn presets(config: &Config) -> AppError<(Vec<Str>, Vec<Str>)> {
         }
         presets.push(Str::from(name.as_ref()));
         ends.sort();
-        for end in ends {
+        ends.dedup();
+        let covered = |end: &str| {
+            ends.iter().any(|other| {
+                end.strip_suffix(other.as_ref())
+                    .is_some_and(|head| head.ends_with(dot))
+            })
+        };
+        for end in ends.iter().filter(|end| !covered(end)) {
             let mut glob = StrBuf::new();
             glob.push_str(&files.end_glob);
             glob.push_str(end);
@@ -99,11 +114,16 @@ fn run(request: InitRequest, rules: &RuleSet) -> AppError<()> {
         stdin_filename: None,
     };
     let paths = walk(input, &config)?;
-    let bom = config.rules.files.byte_order_mark;
+    let (bom, binary) = (
+        config.rules.files.byte_order_mark,
+        config.rules.files.binary_bytes,
+    );
     let lint = build(config)?;
     let mut tally = Tally::new(&lint.words);
     for path in paths {
-        lint.tally(&FileRepo::read_text(path, bom)?.text, &mut tally);
+        if let Some(text) = FileRepo::read_text(path, bom, binary)? {
+            lint.tally(&text.text, &mut tally);
+        }
     }
     let drop = tally.matching(
         &PruneFilter::default(),

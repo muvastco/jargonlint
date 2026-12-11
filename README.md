@@ -17,7 +17,7 @@ You ask an AI model for a short change:
 Add a function to get a URL. If it fails, try again.
 ```
 
-It writes `src/fetchOrchestrator.js`:
+The model writes `src/fetchOrchestrator.js`:
 
 ```
 // Orchestrates resilient fetch operations.
@@ -29,7 +29,7 @@ export async function executeResilientFetch(endpoint, maxRetries = 3) {
 }
 ```
 
-The code runs. But your team writes `src/get-with-retry.js`:
+The code runs. But you write `src/get-with-retry.js`:
 
 ```js
 export async function getWithRetry(url, tries = 3) {
@@ -42,8 +42,8 @@ export async function getWithRetry(url, tries = 3) {
 
 The model added new words: `orchestrate`, `resilient`, `execute` and
 `endpoint`. The file name is in the wrong case. The comment is one you did
-not want. None of it is big. But they add up, job by job. In time, the
-code is full of words you do not use.
+not want. None of the changes is big. But the changes add up, job by job. In time,
+the code is full of words you do not use.
 
 Then the words come back to you. On the next job, the model opens its own
 code. So it uses the new words with you:
@@ -52,7 +52,7 @@ code. So it uses the new words with you:
 The orchestrator's resilient fetch layer drops the endpoint on retry.
 ```
 
-It is not wrong. But what does the `orchestrator` do? Who wrote it? You
+The sentence is not wrong. But what does the `orchestrator` do? Who wrote it? You
 did, with one prompt, long ago. Now the problems start:
 
 - **Your review fails.** You read code in words you do not use. You can not
@@ -63,7 +63,7 @@ did, with one prompt, long ago. Now the problems start:
   more code that does not fit. Some of it is already in the code, with a
   name you use. Each job uses more tokens than the last. The work takes
   longer, and you pay more.
-- **Your team splits.** One of you writes "get". The next writes `resilientFetch`.
+- **Your code splits.** One file uses "get". The next uses `resilientFetch`.
   Each bug report starts with: what does this word mean?
 
 ## Fix 1: review each line
@@ -75,7 +75,7 @@ You can read each line the model writes, and rename by hand:
 + export async function getWithRetry(url, tries = 3) {
 ```
 
-This can work for one file. But the model writes ten files in the time you
+A review by hand can work for one file. But the model writes ten files in the time you
 read one. Each review takes back the time you set out to save. And after 40
 files in a day, you no longer see the words.
 
@@ -89,9 +89,10 @@ You can put your rules in a `SPEC.md` or `CLAUDE.md`:
 - No comments that say what the code does.
 ```
 
-This is good on short jobs. On a long job, the spec is one part of a big
+A spec is good on short jobs. On a long job, the spec is one part of a big
 context. A model can miss rules in the middle of a long prompt. Ten files
-in, it writes `handleEndpointHydration`. A spec can ask. It can not check.
+in, the model writes `handleEndpointHydration`. A spec can ask, but only a
+lint can check.
 
 ## Fix 3: add a lint
 
@@ -105,7 +106,7 @@ export default [{ rules: { "id-denylist": ["error", "execute"] } }];
 
 But `executeResilientFetch` is not the name `execute`, so it passes. No
 ESLint rule checks the words in a comment or a doc. Some word lints can use
-your own list. But they only check words. They do not check:
+your own list. But those lints only check words, and miss:
 
 - the case of a file or folder name
 - the kind of word in a file name, like a noun at the end
@@ -114,9 +115,9 @@ your own list. But they only check words. They do not check:
 
 ## The fix
 
-Add jargonlint. You keep a list of the words your code may use. Each word off the
-list will be reported. It checks names, comments, text in quotes, docs and file
-names. It has 303 parsers, from Ada to Zsh.
+Add jargonlint. You keep a list of the words your code may use. The lint
+reports each word off the list. The lint checks names, comments, text in quotes,
+docs and file names. The lint has 303 parsers, from Ada to Zsh.
 
 ```toml
 # jargonlint.toml
@@ -131,7 +132,7 @@ check = ["src/**"]
 files = "kebab"
 
 [words]
-allowed = ["fetch", "get", "response", "retry", "tries", "url"]
+common = ["fetch", "get", "response", "retry", "tries", "url"]
 ```
 
 Run it on the code the model wrote:
@@ -202,3 +203,5 @@ See the [tool table](https://jargonlint.com/compare) on the site.
 MIT. See [LICENSE](LICENSE).
 
 The word data in `assets/wordnet` is from [Open English WordNet](https://en-word.net/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [its license](assets/wordnet/LICENSE).
+
+The code words in `assets/cspell` are from [cspell](https://github.com/streetsidesoftware/cspell-dicts). They are MIT. See [their license](assets/cspell/LICENSE).

@@ -12,7 +12,7 @@ use proc_macro2::{Delimiter, TokenStream, TokenTree};
 
 use source::rust_files;
 
-const LABELS: [&str; 12] = [
+const LABELS: [&str; 13] = [
     "about",
     "after_help",
     "conflicts_with",
@@ -20,6 +20,7 @@ const LABELS: [&str; 12] = [
     "long",
     "max",
     "min",
+    "name",
     "remote",
     "rename",
     "rename_all",

@@ -1,10 +1,15 @@
-use clap::Args;
+use clap::Parser;
 
-use crate::model::StripRequest;
-use crate::shared::format_cli::FormatCli;
+use crate::model::{FORMATS, Format, StripRequest};
+use crate::shared::FormatName;
+use crate::shared::choice_cli::ChoiceCli;
 use crate::shared::input_cli::InputCli;
 
-#[derive(Debug, Args)]
+#[derive(Debug, Parser)]
+#[command(
+    name = "strip",
+    about = "Strip the comments that comments.strip targets from each file"
+)]
 pub(crate) struct StripCli {
     #[command(flatten)]
     input: InputCli,
@@ -13,8 +18,8 @@ pub(crate) struct StripCli {
         help = "List the comments to strip, but leave the files as they are"
     )]
     dry_run: bool,
-    #[arg(short, long, value_enum, help = "Output format for --dry-run")]
-    format: Option<FormatCli>,
+    #[arg(short, long, value_parser = ChoiceCli(FORMATS, FormatName), help = "Output format for --dry-run")]
+    format: Option<Format>,
 }
 
 impl StripCli {
@@ -22,7 +27,7 @@ impl StripCli {
         StripRequest {
             input: self.input.into_input(),
             dry_run: self.dry_run,
-            format: self.format.map(FormatCli::into_format),
+            format: self.format,
         }
     }
 }

@@ -7,13 +7,13 @@
     <meta property="og:title" content="Why | jargonlint">
     <meta
       property="og:description"
-      content="Why AI code is not in the words your team uses."
+      content="Why AI code is not in the words you use."
    >
     <meta property="og:url" content="https://jargonlint.com/why">
     <meta property="og:type" content="article">
     <meta
       name="description"
-      content="Why AI code is not in the words your team uses."
+      content="Why AI code is not in the words you use."
    >
     <link rel="stylesheet" href="style.css">
     <link rel="canonical" href="https://jargonlint.com/why">
@@ -30,7 +30,7 @@
           <li><a href="/docs/commands">Commands</a></li>
           <li><a href="/docs/config">Config</a></li>
           <li><a href="/docs/code">Code</a></li>
-          <li><a href="/docs/names">Names</a></li>
+          <li><a href="/docs/names">Paths</a></li>
           <li><a href="/docs/file-types">File types</a></li>
           <li><a href="/docs/agent-skill">Agent skill</a></li>
         </ul>
@@ -42,14 +42,14 @@
         <h1 id="top">Keep AI code in your own words</h1>
         <p class="lead">
           jargonlint is a fast lint for the words, symbols and grade of a file. You keep a list of
-          the words your code may use. Each word off the list will be reported.
+          the words your code may use. The lint reports each word off the list.
         </p>
         <pre><code>cargo install jargonlint
 jargonlint init    # write a config and a word list from your code
 jargonlint         # lint the repo</code></pre>
-        <p>It checks names, comments, text in quotes, docs and file names.</p>
+        <p>The lint checks names, comments, text in quotes, docs and file names.</p>
         <p>
-          It has
+          The lint has
           <!-- gen:parsers -->303<!-- /gen -->
           parsers, from Ada to Zsh.
         </p>
@@ -59,7 +59,7 @@ jargonlint         # lint the repo</code></pre>
         <h2 id="pitfalls">Pitfalls of AI code</h2>
         <p>
           You ask a model for a short change. The code runs, but it is not in the words you use.
-          None of it is big. But job by job, you get more of it. Here is each trap, and the lines of
+          None of the changes is big. But job by job, the changes add up. Here is each trap, and the lines of
           <code>jargonlint.toml</code>
           that find it.
         </p>
@@ -67,12 +67,12 @@ jargonlint         # lint the repo</code></pre>
         <article aria-labelledby="new-words">
           <h3 id="new-words">New words</h3>
           <p>
-            You ask for code to get a page, and to try once more if it fails. The model names it
+            You ask for code to get a page, and to try once more if it fails. The model names the code
             with words you never use:
           </p>
           <pre><code>export async function executeResilientFetch(endpoint, maxRetries = 3) {</code></pre>
           <p>
-            On the next job, the model opens its own code. So it uses those words with you too. You
+            On the next job, the model opens its own code. So the model uses those words with you too. You
             review code you can not follow. Add the words you use to a list, and check names and
             text:
           </p>
@@ -83,7 +83,7 @@ check = ["src/**/*.js"]
 check = ["src/**/*.js"]
 
 [words]
-allowed = ["fetch", "get", "response", "retry", "tries", "url"]</code></pre>
+common = ["fetch", "get", "response", "retry", "tries", "url"]</code></pre>
           <pre><code>2:23  error  unknown word "execute" (name)
 2:30  error  unknown word "resilient" (name)
 2:45  error  unknown word "endpoint" (name)</code></pre>
@@ -92,7 +92,7 @@ allowed = ["fetch", "get", "response", "retry", "tries", "url"]</code></pre>
         <article aria-labelledby="file-names">
           <h3 id="file-names">File names in the wrong case</h3>
           <p>
-            Your team writes <code>src/get-with-retry.js</code>. The model writes
+            You write <code>src/get-with-retry.js</code>. The model writes
             <code>src/fetchOrchestrator.js</code>. Set the case for each file and folder:
           </p>
           <pre><code>[path]
@@ -101,7 +101,7 @@ files = "kebab"</code></pre>
           <pre><code>1:1  error  name is not kebab (rename to "fetch-orchestrator.js")</code></pre>
           <p>
             A rule can ask for more, like a noun at the end of a name. See
-            <a href="/docs/names">Names</a>.
+            <a href="/docs/names">Paths</a>.
           </p>
         </article>
 
@@ -115,7 +115,7 @@ files = "kebab"</code></pre>
           </p>
           <pre><code>[[comments.strip]]
 check = ["src/**/*.js"]
-kind = ["plain"]
+kind = ["normal"]
 keep = ['^// TODO:']</code></pre>
           <p>See <a href="/docs/commands#strip">Strip</a>.</p>
         </article>
@@ -131,16 +131,16 @@ check = ["**/*.md"]
 max = 5
 max_words = 25</code></pre>
           <p>
-            It reports each sentence over the grade, or with too many words. Five tests set the grade,
-            so one odd score can not fail it.
+            The lint lists each sentence over the grade, or with too many words. Five tests set the
+            grade, so one odd score can not fail a sentence.
           </p>
         </article>
 
         <article aria-labelledby="odd-symbols">
           <h3 id="odd-symbols">Odd symbols</h3>
           <p>
-            A model writes symbols you can not type, like a long line. You type plain keys. Any
-            symbol not on the list will be reported:
+            A model writes symbols you can not type, like a long line. You type plain keys. The lint
+            reports each symbol off the list:
           </p>
           <pre><code>[symbols]
 allowed = []</code></pre>
@@ -150,8 +150,8 @@ allowed = []</code></pre>
           <h3 id="dropped-rules">Rules dropped on long jobs</h3>
           <p>
             You can put your rules in a <code>CLAUDE.md</code> file. But on a long job, the model
-            can miss a rule in the middle of a big prompt. A spec can ask. It can not check. A lint
-            checks each time it runs. So ask the model to run it:
+            can miss a rule in the middle of a big prompt. A spec can ask, but only a lint can
+            check. A lint checks each time it runs. So ask the model to run the lint:
           </p>
           <pre><code>Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.</code></pre>
           <p>The <a href="/docs/agent-skill">agent skill</a> can fix each hit in plain English.</p>

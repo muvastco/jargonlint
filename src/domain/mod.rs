@@ -6,6 +6,7 @@ mod reading_level;
 mod scan;
 mod strip;
 mod swap_lookup;
+mod term_lookup;
 mod tokenization;
 
 pub use casing::Casing;
@@ -16,4 +17,5 @@ pub use reading_level::ReadingLevel;
 pub(crate) use scan::Scan;
 pub use strip::Strip;
 pub use swap_lookup::SwapLookup;
+pub use term_lookup::TermLookup;
 pub use tokenization::Tokenization;

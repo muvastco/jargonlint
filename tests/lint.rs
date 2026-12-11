@@ -4,8 +4,9 @@ use core::fmt::Write as _;
 use googletest::prelude::*;
 use jargonlint::{
     Config, ConfigCheck, Deserialization, FileHitSet, FilePath, Format, GradeRuleSet, Hit, Lint,
-    LintService, Memo, Num, ParseService, Problem, ReadingLevel, Report, RuleSet, RunError, Set,
-    SettingsRepo, Source, Str, StrBuf, SyllableRepo, Tokenization, Traversal, UseKind,
+    LintService, Memo, Num, ParseService, Problem, ReadingLevel, Report, RuleSet, RunError,
+    RunFault, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo, Tokenization, Traversal,
+    UseKind,
 };
 
 fn check<'lint>(lint: &'lint Lint, path: &str, text: &str) -> Result<FileHitSet<'lint>> {
@@ -38,6 +39,7 @@ fn lint(grade_rules: Option<GradeRuleSet>, symbols: Set<char>, words: Set<Str>) 
         cut_quotes_longer_than: 60,
         symbols,
         syntax: config("").or_fail()?.syntax,
+        terms: None,
         words,
     })
 }
@@ -157,7 +159,7 @@ fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
 fn readability_grade_parse() -> Result<()> {
     let grade = |value: &str| {
         let mut text = StrBuf::new();
-        text.push_str("[text]\ncheck = []\n[words]\nallowed = []\n[grade]\nmax = ");
+        text.push_str("[text]\ncheck = []\n[words]\ncommon = []\n[grade]\nmax = ");
         text.push_str(value);
         text.push_str("\n");
         config(text.as_str()).map(|config| config.grade.max).ok()
@@ -186,9 +188,10 @@ fn report_formats() -> Result<()> {
                 Hit {
                     line: 10,
                     col: 3,
-                    problem: Problem::Symbol('\u{e9}'),
+                    problem: Problem::Symbol(Str::from("\u{e9}")),
                 },
             ],
+            heads: Vec::with_capacity(usize::MIN),
         },
         FileHitSet {
             path: FilePath::from("b.rs"),
@@ -203,6 +206,7 @@ fn report_formats() -> Result<()> {
                     sentence: Str::from("Long one."),
                 },
             }],
+            heads: Vec::with_capacity(usize::MIN),
         },
     ];
     verify_that!(
@@ -241,7 +245,7 @@ fn words_format_lists_most_used_first() -> Result<()> {
                 Hit {
                     line: 4,
                     col: 5,
-                    problem: Problem::Symbol('\u{e9}'),
+                    problem: Problem::Symbol(Str::from("\u{e9}")),
                 },
             ],
         ),
@@ -728,10 +732,11 @@ fn symbols_outside_list_are_hits() -> Result<()> {
 
 #[gtest]
 fn unknown_config_key_fails() -> Result<()> {
-    let error = config("wrods = []\n[text]\ncheck = []\n[words]\nallowed = []\n")
+    let error = config("wrods = []\n[text]\ncheck = []\n[words]\ncommon = []\n")
         .err()
         .or_fail()?;
     let mut text = StrBuf::new();
+    let error = RunFault(error);
     let source = Error::source(&error).or_fail()?;
     write!(text, "{source}").or_fail()?;
     verify_that!(text.as_str(), contains_substring("unknown field"))
@@ -740,7 +745,7 @@ fn unknown_config_key_fails() -> Result<()> {
 #[gtest]
 fn user_config_overrides_rules() -> Result<()> {
     let config =
-        config("[text]\ncheck = []\n[words]\nallowed = []\n[rules.words]\nsentence_ends = \".\"\n")
+        config("[text]\ncheck = []\n[words]\ncommon = []\n[rules.words]\nsentence_ends = \".\"\n")
             .or_fail()?;
     verify_that!(config.rules.words.sentence_ends.as_ref(), eq("."))?;
     verify_that!(config.rules.formulas.fog_weight, eq(&num("0.4")?))
@@ -748,10 +753,11 @@ fn user_config_overrides_rules() -> Result<()> {
 
 #[gtest]
 fn unknown_rules_key_fails() -> Result<()> {
-    let error = config("[text]\ncheck = []\n[words]\nallowed = []\n[rules.formulas]\nsilent = 1\n")
+    let error = config("[text]\ncheck = []\n[words]\ncommon = []\n[rules.formulas]\nsilent = 1\n")
         .err()
         .or_fail()?;
     let mut text = StrBuf::new();
+    let error = RunFault(error);
     let source = Error::source(&error).or_fail()?;
     write!(text, "{source}").or_fail()?;
     verify_that!(text.as_str(), contains_substring("unknown field"))
@@ -760,7 +766,7 @@ fn unknown_rules_key_fails() -> Result<()> {
 #[gtest]
 fn user_config_sets_text_patterns() -> Result<()> {
     let custom = config(
-        "[text]\ncheck = []\n[words]\nallowed = []\n[rules.words]\nhide = ['(?m)^NOTE.*$']\n",
+        "[text]\ncheck = []\n[words]\ncommon = []\n[rules.words]\nhide = ['(?m)^NOTE.*$']\n",
     )
     .or_fail()?;
     let texts: Vec<Str> =
@@ -769,10 +775,11 @@ fn user_config_sets_text_patterns() -> Result<()> {
             .map(|found| found.text)
             .collect();
     verify_that!(texts, eq(&vec![Str::from("Keep me.")]))?;
-    let error = config("[text]\ncheck = []\n[words]\nallowed = []\n[rules.words]\nhide = ['(']\n")
+    let error = config("[text]\ncheck = []\n[words]\ncommon = []\n[rules.words]\nhide = ['(']\n")
         .err()
         .or_fail()?;
     let mut text = StrBuf::new();
+    let error = RunFault(error);
     let source = Error::source(&error).or_fail()?;
     write!(text, "{source}").or_fail()?;
     verify_that!(text.as_str(), contains_substring("regex parse error"))
@@ -809,6 +816,10 @@ fn values_out_of_range_are_invalid() -> Result<()> {
         ("[rules.syntax]\nnesting = 1025", "rules.syntax.nesting"),
         ("[syntax]\njoin = [\"inline\", \"string\"]", "syntax.join"),
         (
+            "[words]\ncommon = [\"path\", \"name\"]\nterms = [\"Path\"]",
+            "words.common: has \"Path\" in terms too",
+        ),
+        (
             "[rules.words]\nsentence_ends = \"\"",
             "rules.words.sentence_ends",
         ),
@@ -837,7 +848,7 @@ fn syntax_kind_must_be_valid() -> Result<()> {
 fn exit_failed_must_not_shadow_clean_or_hits() -> Result<()> {
     let code = |value: &str| {
         let mut text = StrBuf::new();
-        text.push_str("[text]\ncheck = []\n[words]\nallowed = []\n[rules]\nexit_failed = ");
+        text.push_str("[text]\ncheck = []\n[words]\ncommon = []\n[rules]\nexit_failed = ");
         text.push_str(value);
         text.push_str("\n");
         config(text.as_str())

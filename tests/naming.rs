@@ -2,8 +2,8 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Casing, Config, Deserialization, FilePath, NameRule, NameRuleSet, Naming, Pattern,
-    PosRepo, SettingsRepo, Source, Str, StrBuf,
+    AppError, Casing, Config, Deserialization, FilePath, NameRule, Naming, PathRuleSet, Pattern,
+    PosRepo, ProblemText, RunFault, SettingsRepo, Source, Str, StrBuf,
 };
 use toml::{Table, Value};
 
@@ -26,12 +26,34 @@ const WORDS: &str = "[path]\ncheck = [\"**\"]\nportable = []\n";
 
 fn checked(text: &str, names: &[&str], folder: bool) -> Result<Vec<Str>> {
     let config = layered(text).or_fail()?;
-    let naming = Naming::new(&config, PosRepo::parts_of_speech()).or_fail()?;
+    let mut naming = Naming::new(&config, PosRepo::parts_of_speech()).or_fail()?;
+    if folder {
+        let mut found = Vec::with_capacity(usize::MIN);
+        for preset in &config.path.presets {
+            let set = config.rules.path.presets.get(preset).or_fail()?;
+            let mut ends: Vec<&Str> = set
+                .paths
+                .iter()
+                .map(|(_path, scope)| scope)
+                .chain([&set.scope])
+                .flat_map(|scope| scope.ends.keys())
+                .collect();
+            ends.sort();
+            for end in ends {
+                for name in names {
+                    let mut file = StrBuf::new();
+                    write!(file, "{name}/kept.{end}").or_fail()?;
+                    found.push((FilePath::from(file.take().as_ref()), false));
+                }
+            }
+        }
+        naming.hold(&found);
+    }
     let mut out = Vec::with_capacity(usize::MIN);
     for name in names {
         let mut line = StrBuf::new();
         if let Some(problem) = naming.check(&FilePath::from(*name), folder) {
-            write!(line, "{problem}").or_fail()?;
+            write!(line, "{}", ProblemText(&problem)).or_fail()?;
         }
         out.push(line.take());
     }
@@ -57,13 +79,32 @@ fn failure(text: &str) -> Result<Option<Str>> {
         return Ok(None);
     };
     let mut out = StrBuf::new();
-    write!(out, "{error}").or_fail()?;
+    write!(out, "{}", RunFault(error)).or_fail()?;
     Ok(Some(out.take()))
 }
 
 fn inner<'name>(sigils: &[Pattern], name: &'name str) -> Option<&'name str> {
     let (start, end) = Casing::unwrap(sigils, name)?;
     name.get(start..end)
+}
+
+fn kept(text: &str, files: &[&str], folders: &[&str]) -> Result<Vec<Str>> {
+    let config = layered(text).or_fail()?;
+    let mut naming = Naming::new(&config, PosRepo::parts_of_speech()).or_fail()?;
+    let found: Vec<(FilePath, bool)> = files
+        .iter()
+        .map(|file| (FilePath::from(*file), false))
+        .collect();
+    naming.hold(&found);
+    let mut got = Vec::with_capacity(usize::MIN);
+    for folder in folders {
+        let mut line = StrBuf::new();
+        if let Some(problem) = naming.check(&FilePath::from(*folder), true) {
+            write!(line, "{}", ProblemText(&problem)).or_fail()?;
+        }
+        got.push(line.take());
+    }
+    Ok(got)
 }
 
 fn layered(text: &str) -> AppError<Config> {
@@ -75,12 +116,12 @@ fn layered(text: &str) -> AppError<Config> {
         },
     )?;
     Casing::check_names(&config.rules.path, &config.path)?;
-    config.words.allowed.extend(
+    config.words.common.extend(
         PosRepo::parts_of_speech()
             .entries()
             .map(|(word, _letters)| Str::from(word)),
     );
-    config.words.allowed.extend(KNOWN.map(Str::from));
+    config.words.common.extend(KNOWN.map(Str::from));
     Ok(config)
 }
 
@@ -105,7 +146,7 @@ fn portable(names: &[&str]) -> Result<Vec<Str>> {
     for (path, folder) in &found {
         let mut line = StrBuf::new();
         if let Some(problem) = naming.check(path, *folder) {
-            write!(line, "{problem}").or_fail()?;
+            write!(line, "{}", ProblemText(&problem)).or_fail()?;
         }
         out.push(line.take());
     }
@@ -115,7 +156,7 @@ fn portable(names: &[&str]) -> Result<Vec<Str>> {
         .collect();
     for (index, problem) in Naming::clashes(keys) {
         let mut line = StrBuf::new();
-        write!(line, "{index}: {problem}").or_fail()?;
+        write!(line, "{index}: {}", ProblemText(&problem)).or_fail()?;
         out.push(line.take());
     }
     Ok(out)
@@ -136,7 +177,7 @@ fn render(case: &str, words: &[&str]) -> Result<Option<Str>> {
     Ok(Casing::render(&rules, case, words))
 }
 
-fn rules() -> Result<NameRuleSet> {
+fn rules() -> Result<PathRuleSet> {
     Ok(SettingsRepo::rules().or_fail()?.path)
 }
 
@@ -537,6 +578,19 @@ fn affix_words_have_no_kind() -> Result<()> {
 }
 
 #[gtest]
+fn code_words_from_cspell_count_as_plural() -> Result<()> {
+    let text = words("folders = [{ case = \"kebab\", last = [\"noun\"] }]");
+    verify_that!(
+        checked(&text, &["enums", "structs", "lexes"], true)?,
+        elements_are![
+            eq(misfit("enums", "plural").as_ref()),
+            eq(misfit("structs", "plural").as_ref()),
+            eq(misfit("lexes", "plural").as_ref())
+        ]
+    )
+}
+
+#[gtest]
 fn plural_folders_take_irregular_and_short_forms() -> Result<()> {
     let text = words("folders = [{ case = \"kebab\", last = [\"plural\", \"verb\"] }]");
     verify_that!(
@@ -775,19 +829,51 @@ fn preset_ends_beat_user_files() -> Result<()> {
 }
 
 #[gtest]
+fn preset_folders_check_only_folders_with_their_files() -> Result<()> {
+    let mut text = StrBuf::new();
+    text.push_str(WORDS);
+    text.push_str("presets = [\"csharp\", \"go\"]\n");
+    let got = kept(
+        text.as_str(),
+        &["app/Models/User.cs", "src/store/store.go", "docs/notes.md"],
+        &["app", "app/Models", "src", "src/store", "docs"],
+    )?;
+    verify_that!(
+        got,
+        elements_are![
+            starts_with("name is not pascal_acronyms"),
+            eq(""),
+            eq(""),
+            eq(""),
+            eq("")
+        ]
+    )
+}
+
+#[gtest]
 fn deeper_rules_beat_preset_order() -> Result<()> {
     let mut text = StrBuf::new();
     text.push_str(WORDS);
     text.push_str("presets = [\"go\", \"rust\"]\n");
+    let got = kept(
+        text.as_str(),
+        &[
+            "src/my_mod/store.rs",
+            "my-crate/store.go",
+            "my-crate/store.rs",
+            "my-app/store.go",
+        ],
+        &["src/my_mod", "my-crate", "my-app"],
+    )?;
     verify_that!(
-        checked(text.as_str(), &["src/my_mod", "my-crate"], true)?,
-        elements_are![eq(""), starts_with("name is not flat")]
+        got,
+        elements_are![eq(""), eq(""), starts_with("name is not flat")]
     )
 }
 
 #[gtest]
 fn name_words_must_be_on_the_word_list() -> Result<()> {
-    let text = words("files = \"kebab\"\nfolders = \"kebab\"\n[words]\nallowed = [\"Clippy\"]");
+    let text = words("files = \"kebab\"\nfolders = \"kebab\"\n[words]\ncommon = [\"Clippy\"]");
     verify_that!(
         checked(
             &text,

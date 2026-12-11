@@ -52,9 +52,10 @@ check = ["**/*.md"]
 skip = []
 
 [words]
-allowed = []
+common = []
 skip_longer_than = 30
 skip_shorter_than = 4
+terms = []
 
 [rules]
 exit_failed = 2
@@ -66,14 +67,15 @@ space = " "
 splice = '\'
 
 [rules.comments.tokens]
-BlockComment = { form = "block", join = false, kind = "plain" }
+BlockComment = { form = "block", join = false, kind = "normal" }
 BlockDocComment = { form = "block", join = false, kind = "doc" }
-Comment = { form = "line", join = false, kind = "plain" }
+Comment = { form = "line", join = false, kind = "normal" }
 DocComment = { form = "line", join = false, kind = "doc" }
-JoinComment = { form = "line", join = true, kind = "plain" }
+JoinComment = { form = "line", join = true, kind = "normal" }
 
 [rules.files]
-allowed = "allowed"
+common = "common"
+binary_bytes = 8000
 byte_order_mark = "\uFEFF"
 check = "check"
 config = "jargonlint.toml"
@@ -95,6 +97,7 @@ root = "."
 skip = "skip"
 stdin = "<text>"
 stdout = "-"
+stdout_bytes = 1048576
 symbols = "symbols"
 text = "text"
 words = "words"
@@ -153,6 +156,7 @@ folders = "snake"
 ends = { go = "snake" }
 folders = { case = "flat", last = ["adjective", "noun", "verb"] }
 skip = ["docs", "examples", "scripts", "tools"]
+sigils = ['([^.]+)\..+']
 
 [rules.path.presets.go.in.cmd]
 folders = "kebab"
@@ -223,10 +227,10 @@ folders = "pascal_acronyms"
 ends = { tf = "snake", tfvars = "snake" }
 
 [rules.path.presets.typescript]
-ends = { "d.ts" = ["kebab", "camel"], "spec.ts" = ["kebab", "camel"], "spec.tsx" = "pascal", "stories.tsx" = "pascal", "test.ts" = ["kebab", "camel"], "test.tsx" = "pascal", ts = ["kebab", "camel"], tsx = "pascal" }
+ends = { ts = ["kebab", "camel"], tsx = ["pascal", "kebab", "camel"] }
 skip = ["index.ts", "index.tsx"]
 folders = "kebab"
-sigils = ['__(.+)__']
+sigils = ['__(.+)__', '([^.]+)\..+']
 
 [rules.path.presets.typescript.in."src/hooks"]
 ends = { ts = { case = "camel", prefix = ["use"] }, tsx = { case = "camel", prefix = ["use"] } }
@@ -291,6 +295,55 @@ max_senses = 6
 max_targets = 3
 merge_pos = ["n", "v"]
 suffixes = ["s", "es", "ed", "d", "ing"]
+
+[rules.terms]
+consistent_letters = "np"
+consistent_pos = "n"
+max_consistent = 20
+max_heading_words = 3
+max_line_gap = 2
+min_code = 3
+min_siblings = 2
+min_word = 3
+pascal = '\b[A-Z][a-z][A-Za-z0-9]*\b'
+roles = [
+    "builder", "check", "config", "context", "data", "entry", "error", "factory", "handler",
+    "impl", "info", "kind", "list", "map", "model", "option", "options", "provider", "ref",
+    "result", "rule", "service", "set", "settings", "spec", "state", "type",
+]
+nested = '<[^<>]*<'
+share = 2
+stop = [
+    "and", "array", "async", "case", "class", "common", "const", "default", "defer", "else",
+    "enum", "expected", "for", "func", "function", "import", "let", "maybe", "new", "object",
+    "package", "return", "string", "struct", "sub", "test", "the", "throw", "todo", "trait",
+    "type", "val", "var",
+]
+suffixes = [["s", ""], ["es", ""], ["ies", "y"]]
+title_skip = '<[^>]+>|`[^`]*`'
+
+[[rules.terms.fields]]
+languages = ["dart", "kotlin", "python", "rust", "scala", "swift", "tsx", "typescript"]
+pattern = '(?m)^[ \t]*(?:pub(?:\([a-z]+\))?\s+|val\s+|var\s+|let\s+|readonly\s+|private\s+|public\s+)*([a-z][A-Za-z0-9_]*)\??[ \t]*:[ \t]*([^,;=\n{}(]*)'
+
+[[rules.terms.fields]]
+languages = ["go"]
+pattern = '(?m)^[ \t]*([A-Za-z][A-Za-z0-9_]*)[ \t]+[\[\]*]*(?:[a-z]+\.)?([A-Z][A-Za-z0-9_]*)\b'
+
+[[rules.terms.fields]]
+languages = ["c", "c-sharp", "cpp", "java"]
+pattern = '(?m)^[ \t]*(?:(?:public|private|protected|internal|static|final|readonly|const|mutable)\s+)*([A-Z][A-Za-z0-9_]*)(?:<[^;(){}\n]*>)?[*&\s]+([a-z][A-Za-z0-9_]*)\s*[;=]'
+type_first = true
+
+[[rules.terms.sections]]
+code = '`([^`\n]+)`'
+heading = '(?m)^#{1,6}[ \t]+(.+)$'
+languages = ["markdown"]
+
+[[rules.terms.sections]]
+code = '(?s)<code>(.*?)</code>'
+heading = '(?is)<h[1-6][^>]*>(.*?)</h[1-6]>'
+languages = ["html"]
 
 [rules.syllables]
 before_le = "l"
@@ -5167,7 +5220,7 @@ keep = { coding = '^\x23.*\bcoding[:=]', noqa = '\bnoqa\b', type = '\btype:', py
 braces = ["{", "}"]
 keywords = ["False", "None", "True", "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del", "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while", "with", "yield"]
 regions = [
-    { open = '(?m:^)[ \t]*(@[^\n\x23]*)', groups = ["Identifier"], hole = "Quoted", holes = '("(?:[^"\\\n]|\\.)*"|\x27(?:[^\x27\\\n]|\\.)*\x27)' },
+    { open = '(?m:^)[ \t]*(@(?:[^\n\x23"\x27]|"(?:[^"\\\n]|\\.)*"|\x27(?:[^\x27\\\n]|\\.)*\x27)*)', groups = ["Identifier"], hole = "Quoted", holes = '("(?:[^"\\\n]|\\.)*"|\x27(?:[^\x27\\\n]|\\.)*\x27)' },
     { open = '(?m:^)[ \t]*(match|case)[ \t]+()[^\s=.,)\]:]', groups = ["Keyword", "Keyword"] },
     { open = '(?m:^)[ \t]*(print)[ \t]+()[^\s(=.,)\]:]', groups = ["Keyword", "Keyword"] },
     { open = '\b__future__\b', token = "Keyword" },

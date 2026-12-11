@@ -1,13 +1,14 @@
-use crate::domain::{Casing, Lint, Naming, Parsing, Strip};
+use crate::domain::{Casing, Lint, Naming, Parsing, Strip, TermLookup};
 use crate::model::{
     AppError, Builtin, Config, Cut, FileHitSet, FilePath, FileRuleSet, Format, GradeRuleSet, Hit,
-    Input, Lexer, LintRequest, OverrideSet, Problem, Str, StripTarget, Traversal,
+    Input, Lexer, LintRequest, LintResponse, Map, NonZeroUsize, OverrideSet, Problem, RuleSet, Set,
+    Str, StripTarget, TermSet, Traversal,
 };
-use crate::repo::{ConsoleRepo, FileRepo, ParserRepo, PosRepo, SettingsRepo, SyllableRepo};
+use crate::repo::{
+    ConsoleRepo, FileRepo, ParserRepo, PosRepo, SettingsRepo, SyllableRepo, WordTreeRepo,
+};
 use crate::service::ParseService;
-use crate::shared::{
-    ConfigCheck, Deserialization, FileList, LintResponse, Log, Memo, Parallelism, Report,
-};
+use crate::shared::{ConfigCheck, Deserialization, FileList, Log, Memo, Parallelism, Report};
 
 #[derive(Debug)]
 pub struct LintService;
@@ -48,7 +49,7 @@ impl LintService {
         let builtin = match SettingsRepo::builtin() {
             Ok(builtin) => builtin,
             Err(error) => {
-                Log::failed(&error);
+                Log::failed(error);
                 return LintResponse::Broken;
             }
         };
@@ -60,10 +61,11 @@ impl LintService {
             overrides,
             command: _unused,
         } = request;
+        let output_file = output_file.map(FilePath::absolute);
         let config = match config(&mut input, overrides, &builtin) {
             Ok(config) => config,
             Err(error) => {
-                Log::failed(&error);
+                Log::failed(error);
                 return LintResponse::Failed(builtin.exit_failed);
             }
         };
@@ -72,15 +74,15 @@ impl LintService {
             return match list(input, &config) {
                 Ok(()) => LintResponse::Clean,
                 Err(error) => {
-                    Log::failed(&error);
+                    Log::failed(error);
                     LintResponse::Failed(failed)
                 }
             };
         }
-        match run(format, input, output_file.map(FilePath), config) {
+        match run(format, input, output_file, config) {
             Ok(response) => response,
             Err(error) => {
-                Log::failed(&error);
+                Log::failed(error);
                 LintResponse::Failed(failed)
             }
         }
@@ -120,6 +122,7 @@ const fn apply(config: &mut Config, overrides: OverrideSet) {
 pub(crate) fn build(config: Config) -> AppError<Lint> {
     let grade = config.grade;
     let rules = config.rules;
+    let terms = term_set(&config.words.terms, &rules);
     let grade_rules = if grade.check.is_empty() {
         None
     } else {
@@ -161,11 +164,13 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
         cut_quotes_longer_than: config.output.cut_quotes_longer_than,
         symbols: config.symbols.allowed.into_iter().collect(),
         syntax: config.syntax,
+        terms,
         text_pick,
         words: config
             .words
-            .allowed
+            .common
             .iter()
+            .chain(&config.words.terms)
             .map(|word| Str::lowercase(word))
             .collect(),
     })
@@ -176,6 +181,7 @@ pub(crate) fn config(
     overrides: OverrideSet,
     builtin: &Builtin,
 ) -> AppError<Config> {
+    find_config(input, &builtin.files, true)?;
     let user = match input.config.take() {
         Some(path) => FileRepo::read(FilePath(path))?,
         None => FileRepo::read_or_empty(FilePath::from(builtin.files.config.as_ref()))?,
@@ -211,11 +217,32 @@ const fn exit(clean: bool) -> LintResponse {
     }
 }
 
+pub(crate) fn find_config(input: &mut Input, files: &FileRuleSet, here_only: bool) -> AppError<()> {
+    if input.config.is_some() {
+        return Ok(());
+    }
+    let Some(inside) = FileRepo::find_config(&files.config, &files.git)? else {
+        return Ok(());
+    };
+    input.paths = input
+        .paths
+        .drain(..)
+        .map(|path| FilePath::rebase(&inside, path))
+        .collect();
+    input.stdin_filename = input
+        .stdin_filename
+        .take()
+        .map(|path| FilePath::rebase(&inside, path));
+    if here_only && input.paths.is_empty() {
+        input.paths.push(inside);
+    }
+    Ok(())
+}
+
 fn list(input: Input, config: &Config) -> AppError<()> {
     let mut paths = walk(input, config)?;
     paths.sort();
-    let stdout = FilePath::from(config.rules.files.stdout.as_ref());
-    ConsoleRepo::files(stdout, &FileList(&paths))
+    ConsoleRepo::files(&config.rules.files, &FileList(&paths))
 }
 
 fn merge<'lint>(files: &mut Vec<FileHitSet<'lint>>, named: Vec<FileHitSet<'lint>>) {
@@ -237,7 +264,7 @@ fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static
         return Ok(Vec::with_capacity(usize::MIN));
     }
     let file_rules = &config.rules.files;
-    let naming = Naming::new(config, PosRepo::parts_of_speech())?;
+    let mut naming = Naming::new(config, PosRepo::parts_of_speech())?;
     let skip: Vec<Str> = config
         .skip
         .paths
@@ -253,6 +280,7 @@ fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static
         (file_rules, &config.skip, config.threads),
         roots,
     )?;
+    naming.hold(&found);
     let (checked, keys): (Vec<_>, Vec<_>) =
         Parallelism::map(config.threads, found.iter().collect(), |(path, folder)| {
             (naming.check(path, *folder), naming.key(path))
@@ -284,16 +312,39 @@ fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static
     Ok(files)
 }
 
+fn pair(files: &mut Vec<FileHitSet<'_>>) {
+    let pairs: Set<(Str, Str)> = files
+        .iter()
+        .flat_map(|file| &file.hits)
+        .filter_map(|hit| {
+            if let Problem::Term { term, word } = &hit.problem {
+                Some((Str::from(term.as_ref()), Str::from(word.as_ref())))
+            } else {
+                None
+            }
+        })
+        .collect();
+    for file in files.iter_mut() {
+        let heads = file.heads.split_off(usize::MIN);
+        file.hits.extend(heads.into_iter().filter(|head| {
+            matches!(&head.problem, Problem::Term { term, word }
+                if pairs.contains(&(Str::from(term.as_ref()), Str::from(word.as_ref()))))
+        }));
+        file.hits.sort();
+    }
+    files.retain(|file| !file.hits.is_empty());
+}
+
 fn report(
     files: &[FileHitSet<'_>],
     format: Format,
     output: Option<FilePath>,
-    stdout: FilePath,
+    file_rules: &FileRuleSet,
 ) -> AppError<bool> {
     let report = Report { files, format };
     match output {
         Some(path) => FileRepo::write(path, &report)?,
-        None => ConsoleRepo::stdout(stdout, &report)?,
+        None => ConsoleRepo::stdout(file_rules, &report)?,
     }
     Ok(files.is_empty())
 }
@@ -321,7 +372,6 @@ fn run(
         None => config.output.format,
     };
     let file_rules = &config.rules.files;
-    let stdout = FilePath::from(file_rules.stdout.as_ref());
     let mut files = Vec::with_capacity(usize::MIN);
     if input.stdin {
         let source = ConsoleRepo::read_stdin(
@@ -331,17 +381,23 @@ fn run(
             file_rules.byte_order_mark,
         )?;
         let lint = build(config)?;
-        let found = LintService::check(&lint, &Memo::default(), source.path, &source.text)?;
-        if !found.hits.is_empty() {
-            files.push(found);
-        }
-        return Ok(exit(report(&files, format, output, stdout)?));
+        files.push(LintService::check(
+            &lint,
+            &Memo::default(),
+            source.path,
+            &source.text,
+        )?);
+        pair(&mut files);
+        return Ok(exit(report(&files, format, output, &lint.rules.files)?));
     }
     let roots = roots(input, &config.rules.files);
     let (named, paths) = Parallelism::both(|| names(&roots, &config), || content(&roots, &config));
     let (named, paths) = (named?, paths?);
     let failed = config.rules.exit_failed;
-    let bom = config.rules.files.byte_order_mark;
+    let (bom, binary) = (
+        config.rules.files.byte_order_mark,
+        config.rules.files.binary_bytes,
+    );
     let threads = config.threads;
     let lint = build(config)?;
     let lexers = Memo::default();
@@ -358,26 +414,72 @@ fn run(
         threads,
     )?;
     let checked = Parallelism::map(threads, paths, |path| {
-        let source = FileRepo::read_text(path, bom)?;
-        LintService::check(&lint, &lexers, source.path, &source.text)
+        let Some(source) = FileRepo::read_text(path, bom, binary)? else {
+            return Ok(None);
+        };
+        LintService::check(&lint, &lexers, source.path, &source.text).map(Some)
     });
     let mut broken = false;
     for found in checked {
         match found {
-            Ok(found) if !found.hits.is_empty() => files.push(found),
+            Ok(Some(found)) if !found.hits.is_empty() || !found.heads.is_empty() => {
+                files.push(found);
+            }
             Ok(_clean) => {}
             Err(error) => {
-                Log::failed(&error);
+                Log::failed(error);
                 broken = true;
             }
         }
     }
+    pair(&mut files);
     merge(&mut files, named);
-    let clean = report(&files, format, output, stdout)?;
+    let clean = report(&files, format, output, &lint.rules.files)?;
     Ok(if broken {
         LintResponse::Failed(failed)
     } else {
         exit(clean)
+    })
+}
+
+fn term_set(terms: &[Str], rules: &RuleSet) -> Option<TermSet> {
+    if terms.is_empty() {
+        return None;
+    }
+    let tree = WordTreeRepo::tree();
+    let lookup = TermLookup {
+        rules: &rules.terms,
+        text_rules: &rules.words,
+        tree,
+    };
+    let stems: Vec<Str> = terms.iter().map(|term| lookup.stem(term)).collect();
+    let words: Set<Str> = stems.iter().map(|term| Str::from(term.as_ref())).collect();
+    let rules = &rules.prune;
+    let mut synonyms = Map::with_capacity(usize::MIN);
+    for term in &stems {
+        let senses = tree.senses(term).count();
+        for sense in tree.senses(term).filter(|sense| {
+            sense.number == NonZeroUsize::MIN.get()
+                && tree
+                    .pos(sense.set)
+                    .is_some_and(|pos| rules.merge_pos.iter().any(|kind| kind.as_ref() == pos))
+        }) {
+            for (word, number) in tree.words(sense.set) {
+                if number == NonZeroUsize::MIN.get()
+                    && !words.contains(word)
+                    && tree.senses(word).count().min(senses) <= rules.max_senses
+                {
+                    let _kept = synonyms
+                        .entry(Str::from(word))
+                        .or_insert_with(|| Str::from(term.as_ref()));
+                }
+            }
+        }
+    }
+    Some(TermSet {
+        synonyms,
+        tree,
+        words,
     })
 }
 

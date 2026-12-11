@@ -16,10 +16,10 @@ use googletest::prelude::*;
 use jargonlint::{
     AppError, Casing, CommentForm, CommentKind, CommentPlace, Config, ConfigCheck, Cut,
     Deserialization, FilePath, Format, GradeRuleSet, Hit, Input, Lexeme, Lexer, Lint,
-    LintController, LintRequest, LintResponse, LintService, Memo, NameCase, NameRule, NameRuleSet,
-    Naming, Num, OverrideSet, ParseService, ParserRepo, Parsing, Pattern, PosRepo, Problem,
-    ReadingLevel, RuleSet, RunError, Set, SettingsRepo, Source, Span, Str, StrBuf, Strip,
-    StripService, StripTarget, SyllableRepo, Tokenization, Traversal, WordTreeRepo,
+    LintController, LintRequest, LintResponse, LintService, Memo, NameCase, NameRule, Naming, Num,
+    OverrideSet, ParseService, ParserRepo, Parsing, PathRuleSet, Pattern, PosRepo, Problem,
+    ProblemText, ReadingLevel, RuleSet, RunError, RunFault, Set, SettingsRepo, Source, Span, Str,
+    StrBuf, Strip, StripService, StripTarget, SyllableRepo, Tokenization, Traversal, WordTreeRepo,
 };
 use proptest::collection::vec;
 use proptest::option::weighted;
@@ -368,7 +368,7 @@ fn clash_lines(naming: &Naming<'_>, found: &[(FilePath, bool)]) -> Result<Vec<St
     for (index, problem) in Naming::clashes(keys) {
         let (path, _folder) = found.get(index).or_fail()?;
         let mut line = StrBuf::new();
-        write!(line, "{path} {problem}").or_fail()?;
+        write!(line, "{path} {}", ProblemText(&problem)).or_fail()?;
         lines.push(line.take());
     }
     lines.sort();
@@ -454,8 +454,8 @@ fn coded() -> Result<Vec<(Str, Str, Str)>> {
     let rules = SettingsRepo::rules().or_fail()?;
     let mut coded = Vec::with_capacity(usize::MIN);
     for (path, text) in fixtures()? {
-        if let Some(language) =
-            Parsing::language(&FilePath::from(path.as_ref()), "", &rules.syntax)?
+        if let Some(language) = Parsing::language(&FilePath::from(path.as_ref()), "", &rules.syntax)
+            .map_err(RunFault)?
         {
             let language = Str::from(language);
             coded.push((path, text, language));
@@ -1116,6 +1116,7 @@ fn lint(
         cut_quotes_longer_than: 60,
         symbols: Set::new(),
         syntax: layered("").or_fail()?.syntax,
+        terms: None,
         words,
     })
 }
@@ -1176,6 +1177,7 @@ fn merged_lint(merged: Config) -> Result<Lint> {
         cut_quotes_longer_than: merged.output.cut_quotes_longer_than,
         symbols: Set::new(),
         syntax: merged.syntax,
+        terms: None,
         words: Set::new(),
     })
 }
@@ -1318,7 +1320,7 @@ fn named<Value>(result: AppError<Value>, language: Option<&Str>) -> Result<Optio
     Ok(None)
 }
 
-fn oracle_kinds(rules: &NameRuleSet, pos: &HashMap<&str, &str>, word: &str) -> Vec<Str> {
+fn oracle_kinds(rules: &PathRuleSet, pos: &HashMap<&str, &str>, word: &str) -> Vec<Str> {
     if let Some(kinds) = rules.kinds_of.get(word) {
         return kinds.iter().map(|kind| Str::from(kind.as_ref())).collect();
     }
@@ -1364,7 +1366,7 @@ fn picks() -> BoxedStrategy<(Vec<CommentForm>, Vec<CommentKind>, Vec<CommentPlac
             1..3_usize,
         ),
         vec(
-            select(vec![CommentKind::Doc, CommentKind::Plain]),
+            select(vec![CommentKind::Doc, CommentKind::Normal]),
             1..3_usize,
         ),
         vec(
@@ -1375,7 +1377,7 @@ fn picks() -> BoxedStrategy<(Vec<CommentForm>, Vec<CommentKind>, Vec<CommentPlac
         .boxed()
 }
 
-fn plain_cases(rules: &NameRuleSet) -> Vec<(&Str, &NameCase)> {
+fn plain_cases(rules: &PathRuleSet) -> Vec<(&Str, &NameCase)> {
     let mut cases: Vec<(&Str, &NameCase)> = rules
         .cases
         .iter()
@@ -1429,7 +1431,7 @@ fn regions(table: &mut Table) -> Option<&mut Vec<Value>> {
     }
 }
 
-fn respell(rules: &NameRuleSet, case: &NameCase, name: &str) -> Option<Str> {
+fn respell(rules: &PathRuleSet, case: &NameCase, name: &str) -> Option<Str> {
     let pieces = Casing::split(rules, case, name)?;
     let lower: Vec<Str> = pieces.iter().map(|piece| Str::lowercase(piece)).collect();
     let words: Vec<&str> = lower.iter().map(AsRef::as_ref).collect();
@@ -1464,7 +1466,7 @@ fn sample_file(
     let kind = match Parsing::language(&file, &text, &lint.rules.syntax) {
         Ok(Some(parser)) => Str::from(parser),
         Ok(None) => return Ok(()),
-        Err(error) => return sample_fail(sample, name, error),
+        Err(error) => return sample_fail(sample, name, RunFault(error)),
     };
     steps.send(Step::Case(Str::from(name))).or_fail()?;
     let start = Instant::now();
@@ -1503,7 +1505,7 @@ fn sample_file(
                 }
             }
         }
-        Err(error) => sample_fail(sample, name, error)?,
+        Err(error) => sample_fail(sample, name, RunFault(error))?,
     }
     match ParseService::spans(setup.1, &file, &text, &lint.rules.syntax) {
         Ok(spans) => {
@@ -1524,12 +1526,12 @@ fn sample_file(
                 }
             }
         }
-        Err(error) => sample_fail(sample, name, error)?,
+        Err(error) => sample_fail(sample, name, RunFault(error))?,
     }
     drop(read);
     let all = (
         vec![CommentForm::Block, CommentForm::Line],
-        vec![CommentKind::Doc, CommentKind::Plain],
+        vec![CommentKind::Doc, CommentKind::Normal],
         vec![CommentPlace::OwnLine, CommentPlace::Trailing],
     );
     if let Err(error) = strip_ok(steps, setup, (name, &text), all) {
@@ -1747,14 +1749,12 @@ fn strip_ok(
     let mut case = StrBuf::new();
     write!(case, "{path}\n{text}").or_fail()?;
     steps.send(Step::Case(case.take())).or_fail()?;
-    {
-        let mut lint = state.try_write().or_fail()?;
-        let target = lint.strip.first_mut().or_fail()?;
-        target.form = form;
-        target.kind = kind;
-        target.place = place;
-        drop(lint);
-    }
+    let mut write = state.try_write().or_fail()?;
+    let picked = write.strip.first_mut().or_fail()?;
+    picked.form = form;
+    picked.kind = kind;
+    picked.place = place;
+    drop(write);
     let read = state.try_read().or_fail()?;
     let lint = &*read;
     let file = FilePath::from(path);
@@ -1775,7 +1775,9 @@ fn strip_ok(
         verify_that!(second.as_ref(), eq(done.as_ref()))?;
     }
     let space_text = Strip::space(text, &cuts, &lint.rules.comments.space);
-    let language = Parsing::language(&file, text, &lint.rules.syntax)?.or_fail()?;
+    let language = Parsing::language(&file, text, &lint.rules.syntax)
+        .or_fail()?
+        .or_fail()?;
     let (mut before, mut space_tokens, mut after) = (
         Vec::with_capacity(usize::MIN),
         Vec::with_capacity(usize::MIN),
@@ -2267,19 +2269,31 @@ fn check_reports_each_non_ascii_symbol_once() -> Result<()> {
     let lexers = Memo::default();
     TestRunner::new(config())
         .run(&multi_line(), |text| {
-            let mut want = Vec::with_capacity(usize::MIN);
+            let mut want: Vec<(usize, usize, StrBuf)> = Vec::with_capacity(usize::MIN);
             for (row, number) in text.lines().zip(rules.words.first_line..) {
+                let mut last = false;
                 for (ch, col) in row.chars().zip(rules.words.first_col..) {
-                    if !ch.is_ascii() {
-                        want.push((number, col, ch));
+                    if ch.is_ascii() {
+                        last = false;
+                    } else if let (true, Some((_, _, run))) = (last, want.last_mut()) {
+                        run.push(ch);
+                    } else {
+                        let mut run = StrBuf::new();
+                        run.push(ch);
+                        want.push((number, col, run));
+                        last = true;
                     }
                 }
             }
-            let found: Vec<(usize, usize, char)> = hits(&lint, &lexers, "a.txt", &text)?
+            let want: Vec<(usize, usize, Str)> = want
+                .into_iter()
+                .map(|(number, col, mut run)| (number, col, run.take()))
+                .collect();
+            let found: Vec<(usize, usize, Str)> = hits(&lint, &lexers, "a.txt", &text)?
                 .into_iter()
                 .filter_map(|found| {
-                    if let Problem::Symbol(ch) = found.problem {
-                        Some((found.line, found.col, ch))
+                    if let Problem::Symbol(run) = found.problem {
+                        Some((found.line, found.col, run))
                     } else {
                         None
                     }
@@ -2941,7 +2955,6 @@ fn rust_modules_end_in_a_word_that_is_not_plural() -> Result<()> {
     let words: &'static [&'static str] = words.leak();
     let loaded =
         unchecked("[path]\ncheck = [\"**\"]\nportable = []\npresets = [\"rust\"]\n").or_fail()?;
-    let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
     let word = prop_oneof![
         select(words).prop_map(Str::from),
         "[a-z]{1,9}".prop_map(|word| Str::from(word.as_str())),
@@ -2955,6 +2968,10 @@ fn rust_modules_end_in_a_word_that_is_not_plural() -> Result<()> {
             write!(file, "src/{name}.rs").or_fail()?;
             let mut folder = StrBuf::new();
             write!(folder, "src/{name}").or_fail()?;
+            let mut kept = StrBuf::new();
+            write!(kept, "src/{name}/kept.rs").or_fail()?;
+            let mut naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
+            naming.hold(&[(FilePath::from(kept.take().as_ref()), false)]);
             let (file_passed, _file_rename) = name_check(&naming, &file.take(), false);
             let (folder_passed, _folder_rename) = name_check(&naming, &folder.take(), true);
             verify_that!((&name, file_passed, folder_passed), eq((&name, want, want)))?;

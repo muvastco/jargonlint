@@ -1,12 +1,12 @@
 use crate::domain::{Lint, ReadingLevel};
 use crate::model::{
-    AppError, Builtin, Config, FileHitSet, FilePath, Format, Input, PruneFilter, PruneRequest,
-    Source, Span, Tally, Traversal,
+    AppError, Builtin, Config, FileHitSet, FilePath, Format, Input, LintResponse, PruneFilter,
+    PruneRequest, Source, Span, Tally, Traversal,
 };
 use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::service::ParseService;
-use crate::service::lint_service::{build, walk};
-use crate::shared::{Deserialization, LintResponse, Log, Memo, Report, Serialization};
+use crate::service::lint_service::{build, find_config, walk};
+use crate::shared::{Deserialization, Log, Memo, Report, Serialization};
 
 #[derive(Debug)]
 pub struct PruneService;
@@ -27,6 +27,7 @@ impl PruneService {
 }
 
 pub(crate) fn config(input: &mut Input, builtin: &Builtin) -> AppError<(Config, Source)> {
+    find_config(input, &builtin.files, false)?;
     let path = input
         .config
         .take()
@@ -104,7 +105,7 @@ fn run(
             spans.push(found);
         }
     }
-    ConsoleRepo::tally(FilePath::from(lint.rules.files.stdout.as_ref()), &tally)?;
+    ConsoleRepo::tally(&lint.rules.files, &tally)?;
     let drop = tally.matching(filter, &outside, &lint.rules.prune, |word| {
         ReadingLevel::syllables(word, lint.dictionary, &lint.rules.syllables)
     });
@@ -115,9 +116,8 @@ fn run(
             .map(|(source, found)| lint.uses(source.path, &source.text, found, &drop))
             .filter(|file| !file.hits.is_empty())
             .collect();
-        let stdout = FilePath::from(lint.rules.files.stdout.as_ref());
         ConsoleRepo::stdout(
-            stdout,
+            &lint.rules.files,
             &Report {
                 files: &files,
                 format,
@@ -140,14 +140,14 @@ where
     let builtin = match SettingsRepo::builtin() {
         Ok(builtin) => builtin,
         Err(error) => {
-            Log::failed(&error);
+            Log::failed(error);
             return LintResponse::Broken;
         }
     };
     let (config, user) = match config(&mut input, &builtin) {
         Ok(pair) => pair,
         Err(error) => {
-            Log::failed(&error);
+            Log::failed(error);
             return LintResponse::Failed(builtin.exit_failed);
         }
     };
@@ -155,7 +155,7 @@ where
     match run(input, user, config) {
         Ok(()) => LintResponse::Clean,
         Err(error) => {
-            Log::failed(&error);
+            Log::failed(error);
             LintResponse::Failed(failed)
         }
     }
@@ -173,8 +173,12 @@ pub(crate) fn sources(input: Input, config: &Config, user: &Source) -> AppError<
         )?);
     } else {
         for path in walk(input, config)? {
-            if !path.same(&user.path) {
-                sources.push(FileRepo::read_text(path, file_rules.byte_order_mark)?);
+            if path.0.file_name() != user.path.0.file_name() || !path.same(&user.path) {
+                sources.extend(FileRepo::read_text(
+                    path,
+                    file_rules.byte_order_mark,
+                    file_rules.binary_bytes,
+                )?);
             }
         }
     }

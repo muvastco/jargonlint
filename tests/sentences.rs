@@ -72,6 +72,7 @@ fn lint(user: &str) -> Result<Lint> {
         cut_quotes_longer_than: 60,
         symbols: Set::new(),
         syntax: config.syntax,
+        terms: None,
         words: Set::new(),
     })
 }

@@ -1,11 +1,16 @@
-use clap::Args;
+use clap::Parser;
 
-use crate::model::SwapRequest;
-use crate::shared::format_cli::FormatCli;
+use crate::model::{FORMATS, Format, SwapRequest};
+use crate::shared::FormatName;
+use crate::shared::choice_cli::ChoiceCli;
 use crate::shared::input_cli::InputCli;
 use crate::shared::prune_filter_cli::PruneFilterCli;
 
-#[derive(Debug, Args)]
+#[derive(Debug, Parser)]
+#[command(
+    name = "swap",
+    about = "List words on the list that mean the same, and common words to use in place of rare ones"
+)]
 pub(crate) struct SwapCli {
     #[command(flatten)]
     input: InputCli,
@@ -14,10 +19,10 @@ pub(crate) struct SwapCli {
     #[arg(
         short,
         long,
-        value_enum,
+        value_parser = ChoiceCli(FORMATS, FormatName),
         help = "Output format: unix for one record per line"
     )]
-    format: Option<FormatCli>,
+    format: Option<Format>,
 }
 
 impl SwapCli {
@@ -25,7 +30,7 @@ impl SwapCli {
         SwapRequest {
             input: self.input.into_input(),
             filter: self.filter.into_prune_filter(),
-            format: self.format.map(FormatCli::into_format),
+            format: self.format,
         }
     }
 }

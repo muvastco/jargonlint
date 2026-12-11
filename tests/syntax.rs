@@ -7,8 +7,8 @@ use std::fs;
 
 use googletest::prelude::*;
 use jargonlint::{
-    Deserialization, FilePath, Memo, ParseService, Parsing, SettingsRepo, Source, SpanKind, Str,
-    StrBuf,
+    Deserialization, FilePath, Memo, ParseService, Parsing, RunFault, SettingsRepo, Source,
+    SpanKind, Str, StrBuf,
 };
 
 use crate::agreement::fixtures;
@@ -91,7 +91,7 @@ fn an_unknown_end_uses_the_default_parser() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     let plain = rules.syntax.files.get(&rules.syntax.default).or_fail()?;
     verify_that!(
-        Parsing::language(&FilePath::from("a.unknown"), "", &rules.syntax)?,
+        Parsing::language(&FilePath::from("a.unknown"), "", &rules.syntax).map_err(RunFault)?,
         some(eq(plain.as_ref()))
     )
 }
@@ -118,7 +118,8 @@ fn a_dotted_key_maps_as_an_end() -> Result<()> {
         verify_that!(
             (
                 key,
-                Parsing::language(&FilePath::from(path.as_str()), "", &rules.syntax)?
+                Parsing::language(&FilePath::from(path.as_str()), "", &rules.syntax)
+                    .map_err(RunFault)?
             ),
             eq((key, Some(parser.as_ref())))
         )?;
@@ -205,7 +206,8 @@ fn each_fixture_picks_the_parser_of_its_folder() -> Result<()> {
     for (parser, path) in fixtures().or_fail()? {
         let name = path.to_str().or_fail()?;
         let text = Str::from_utf8(fs::read(&path).or_fail()?).or_fail()?;
-        let picked = Parsing::language(&FilePath::from(name), &text, &rules.syntax)?;
+        let picked =
+            Parsing::language(&FilePath::from(name), &text, &rules.syntax).map_err(RunFault)?;
         if picked != Some(parser.as_ref()) {
             failed.push(Str::from(name));
         }

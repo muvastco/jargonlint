@@ -1,12 +1,12 @@
 use crate::domain::{ReadingLevel, SwapLookup};
 use crate::model::{
-    AppError, Config, FilePath, Format, Input, PruneFilter, Source, SwapRequest, Tally,
+    AppError, Config, Format, Input, LintResponse, PruneFilter, Source, SwapRequest, Tally,
 };
 use crate::repo::{ConsoleRepo, WordTreeRepo};
 use crate::service::ParseService;
 use crate::service::lint_service::build;
 use crate::service::prune_service::{count, only_in, serve, sources};
-use crate::shared::{LintResponse, Memo, NonZeroUsize, SwapReport};
+use crate::shared::{Memo, NonZeroUsize, SwapReport};
 
 #[derive(Debug)]
 pub struct SwapService;
@@ -77,7 +77,7 @@ fn run(
     };
     let swaps = lookup.list(&rare, merges);
     ConsoleRepo::swaps(
-        FilePath::from(lint.rules.files.stdout.as_ref()),
+        &lint.rules.files,
         &SwapReport {
             format,
             list: &swaps,

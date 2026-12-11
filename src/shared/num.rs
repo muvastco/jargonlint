@@ -6,6 +6,7 @@ use core::ops::{Add, Div, Mul, Sub};
 use core::str::FromStr;
 
 use crate::model::{AppError, RunError, Str};
+use crate::shared::RunFault;
 
 #[derive(Debug)]
 pub struct Num(pub f64);
@@ -80,10 +81,10 @@ impl From<usize> for Num {
 }
 
 impl FromStr for Num {
-    type Err = RunError;
+    type Err = RunFault;
 
-    fn from_str(text: &str) -> AppError<Self> {
-        Self::finite(text.parse().ok(), || Str::from(text))
+    fn from_str(text: &str) -> Result<Self, RunFault> {
+        Self::finite(text.parse().ok(), || Str::from(text)).map_err(RunFault)
     }
 }
 

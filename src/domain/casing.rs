@@ -1,5 +1,5 @@
 use crate::model::{
-    AppError, NameCase, NameRule, NameRuleSet, NameScope, NameSet, PathConfig, Pattern, Render,
+    AppError, NameCase, NameRule, NameScope, NameSet, PathConfig, PathRuleSet, Pattern, Render,
     RunError, Str, StrBuf,
 };
 
@@ -8,7 +8,7 @@ pub struct Casing;
 
 impl Casing {
     fn affixed(
-        rules: &NameRuleSet,
+        rules: &PathRuleSet,
         pieces: &[&str],
         affixes: &[Str],
         front: bool,
@@ -31,7 +31,7 @@ impl Casing {
         })
     }
 
-    fn check(rules: &NameRuleSet) -> AppError<()> {
+    fn check(rules: &PathRuleSet) -> AppError<()> {
         let mut cases: Vec<(&Str, &NameCase)> = rules.cases.iter().collect();
         cases.sort_by(|left, right| left.0.cmp(right.0));
         for (name, case) in cases {
@@ -78,7 +78,7 @@ impl Casing {
         Ok(())
     }
 
-    fn check_kinds(rules: &NameRuleSet, kinds: &[Str]) -> AppError<()> {
+    fn check_kinds(rules: &PathRuleSet, kinds: &[Str]) -> AppError<()> {
         if let Some(kind) = kinds.iter().find(|kind| {
             !rules.word_kinds.contains_key(*kind) && !rules.word_sets.contains_key(*kind)
         }) {
@@ -89,7 +89,7 @@ impl Casing {
         Ok(())
     }
 
-    pub fn check_names(rules: &NameRuleSet, names: &PathConfig) -> AppError<()> {
+    pub fn check_names(rules: &PathRuleSet, names: &PathConfig) -> AppError<()> {
         Self::check(rules)?;
         if let Some(preset) = names
             .presets
@@ -104,7 +104,7 @@ impl Casing {
         Self::check_set(rules, &names.set)
     }
 
-    fn check_scope(rules: &NameRuleSet, scope: &NameScope) -> AppError<()> {
+    fn check_scope(rules: &PathRuleSet, scope: &NameScope) -> AppError<()> {
         let mut ends: Vec<_> = scope.ends.iter().collect();
         ends.sort_by(|left, right| left.0.cmp(right.0));
         let all = ends
@@ -130,7 +130,7 @@ impl Casing {
         Ok(())
     }
 
-    fn check_set(rules: &NameRuleSet, set: &NameSet) -> AppError<()> {
+    fn check_set(rules: &PathRuleSet, set: &NameSet) -> AppError<()> {
         Self::check_scope(rules, &set.scope)?;
         set.paths
             .iter()
@@ -138,7 +138,7 @@ impl Casing {
     }
 
     pub fn matched<'name>(
-        rules: &NameRuleSet,
+        rules: &PathRuleSet,
         rule: &NameRule,
         stem: &'name str,
     ) -> Option<Vec<&'name str>> {
@@ -182,7 +182,7 @@ impl Casing {
         pieces
     }
 
-    fn probe(rules: &NameRuleSet, case: &NameCase) -> bool {
+    fn probe(rules: &PathRuleSet, case: &NameCase) -> bool {
         let count = case
             .max_words
             .map_or(rules.probe.len(), |most| most.min(rules.probe.len()));
@@ -205,7 +205,7 @@ impl Casing {
             .is_some_and(|same| same)
     }
 
-    pub fn render(rules: &NameRuleSet, case: &NameCase, words: &[&str]) -> Option<Str> {
+    pub fn render(rules: &PathRuleSet, case: &NameCase, words: &[&str]) -> Option<Str> {
         if case.pattern.is_some() || words.is_empty() {
             return None;
         }
@@ -257,7 +257,7 @@ impl Casing {
     }
 
     pub fn split<'name>(
-        rules: &NameRuleSet,
+        rules: &PathRuleSet,
         case: &NameCase,
         name: &'name str,
     ) -> Option<Vec<&'name str>> {
@@ -286,7 +286,7 @@ impl Casing {
         fits.then_some(pieces)
     }
 
-    pub fn styled(rules: &NameRuleSet, styles: &[Str], word: &str) -> bool {
+    pub fn styled(rules: &PathRuleSet, styles: &[Str], word: &str) -> bool {
         styles.iter().any(|style| {
             rules
                 .styles
@@ -311,7 +311,7 @@ impl Casing {
         ch.is_uppercase() || (!ch.is_lowercase() && ch.to_lowercase().ne([ch]))
     }
 
-    pub fn words(rules: &NameRuleSet, name: &str) -> Vec<Str> {
+    pub fn words(rules: &PathRuleSet, name: &str) -> Vec<Str> {
         rules
             .word
             .find_iter(name)

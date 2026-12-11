@@ -24,7 +24,7 @@
           <li><a href="/docs/commands">Commands</a></li>
           <li><a href="/docs/config">Config</a></li>
           <li><a href="/docs/code">Code</a></li>
-          <li><a href="/docs/names">Names</a></li>
+          <li><a href="/docs/names">Paths</a></li>
           <li><a href="/docs/file-types">File types</a></li>
           <li><a href="/docs/agent-skill" aria-current="page">Agent skill</a></li>
         </ul>
@@ -34,9 +34,9 @@
     <main>
       <h1>Agent skill</h1>
       <p>
-        The skill is in the <code>plugin</code> folder. It sets up the config and has you pick the
-        rare words to drop. Then it writes a fix for each hit in plain English. It has the same
-        version as the crate.
+        The skill is in the <code>plugin</code> folder. The skill sets up the config and has you pick
+        the rare words to drop. Then the skill writes a fix for each hit in plain English. The
+        skill has the same version as the crate.
       </p>
       <table>
         <thead>
@@ -89,7 +89,7 @@
 </code></pre>
       <p>You can copy <code>plugin/skills/jargonlint</code> into the agent too.</p>
       <p>
-        A skill is not always used. So put this in <code>CLAUDE.md</code> or
+        An agent does not always use a skill. So put this line in <code>CLAUDE.md</code> or
         <code>AGENTS.md</code> too:
       </p>
       <pre><code>Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.

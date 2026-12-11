@@ -111,7 +111,7 @@ fn check_place(
             .iter()
             .any(|hit| sentence_of(hit).is_some_and(|(_limit, text)| holds(text)))
     {
-        matrix.fail("words.allowed", place)?;
+        matrix.fail("words.common", place)?;
     }
     let off = lints.off.get(&place.kind).or_fail()?;
     let silent = hits(off, lexers, place.path, &built.text)?;
@@ -432,6 +432,7 @@ fn strict() -> Result<Lint> {
         cut_quotes_longer_than: usize::MAX,
         symbols: Set::new(),
         syntax: config.syntax,
+        terms: None,
         words: Set::new(),
     })
 }

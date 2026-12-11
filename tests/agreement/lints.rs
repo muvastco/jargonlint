@@ -50,6 +50,7 @@ pub fn lint() -> Option<Lint> {
             grade: Vec::with_capacity(usize::MIN),
             join: vec![SpanKind::Inline],
         },
+        terms: None,
         words: Set::new(),
     })
 }

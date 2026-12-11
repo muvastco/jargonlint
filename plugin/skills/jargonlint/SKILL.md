@@ -35,7 +35,7 @@ Do each step in order. If the user names paths, pass them to each run.
    name words in the list of step 5.
 5. Run `jargonlint -f words`. Each line is the count, the word, `name` or
    `text`, and its first use. A `name` word can go on the list. List those
-   for the user and ask which to put in `words.allowed`. Each other hit is
+   for the user and ask which to put in `words.common`. Each other hit is
    text to rewrite in step 8.
 6. Run `jargonlint swap -f words --max-count 3 --only-text`. `swap` changes
    no file. A `merge` row names words on the list that mean the same, or forms
@@ -46,19 +46,25 @@ Do each step in order. If the user names paths, pass them to each run.
    best case. Give the user a table of merges, then one of swaps. Show them
    the count now, the cuts and the best case. Ask which words to cut. Pass
    each one with `--word` to `jargonlint prune`.
-7. Run `jargonlint -f unix`. The words you cut are now hits.
-8. Fix each hit. First see if you can cut it, as in "Cut first".
+7. Run `jargonlint terms -f words`. `terms` changes no file. A `same thing`
+   row names two words used for one thing. Show each row to the user, with
+   its uses, and ask which word to keep. Move that word from `words.common`
+   to `words.terms`. A `consistent` row names a word used for one thing all
+   through. Ask which of those to move to `words.terms` too. A word is on one
+   list only.
+8. Run `jargonlint -f unix`. The words you cut are now hits.
+9. Fix each hit. First see if you can cut it, as in "Cut first".
    Then use the plain English rules. Check new text
    with `--stdin --stdin-filename PATH` before you put it in the file.
    Do not drop any point from the old text. If no word on the list can do,
    ask the user to add it.
-9. Check if the text can pass a lower grade. Take `grade.max` from
+10. Check if the text can pass a lower grade. Take `grade.max` from
    `jargonlint.toml`, and run `jargonlint -f unix --max-grade N` with `N`
    one below it. Show the user the count of grade hits and a few of them.
    Ask if you can set the grade to `N`. If yes, set
    `grade.max` to `N`, and ask the same for one grade lower.
-   End at the first no. The new grade hits are text to fix in step 10.
-10. Run `jargonlint` once more, and fix hits while it exits 1. At the end,
+   End at the first no. The new grade hits are text to fix in step 11.
+11. Run `jargonlint` once more, and fix hits while it exits 1. At the end,
    list for the user:
    - the words you cut with `--word`
    - the words you put on the list
@@ -88,11 +94,11 @@ error.
 
 With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
 
-- `unknown word "foo" (name)`: the word is not in the `words.allowed` list.
+- `unknown word "foo" (name)`: the word is not in the `words.common` list.
   The hit ends in `(name)` for a name in code, or `(text)` for text. The hit
   ends in `(path)` for a file or folder name.
-- `symbol 'x' not allowed`: the char is not ASCII or in
-  `symbols.allowed`.
+- `symbol 'xy' not allowed`: each char is not ASCII or in
+  `symbols.allowed`. One hit names a run of the chars in a row.
 - `grade 9.2 (3/5 formulas over 7): "..."`: the sentence at this place is
   too hard to read.
 - `too big (9120/8500 bytes)`: the file has more bytes than
@@ -105,6 +111,11 @@ With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
   Words that end in `n't` count too.
 - `name is not kebab (rename to "a-b")`: a file or folder name does not fit
   its case in `[path]`. Rename it to the name given.
+- `use "path" for "name"`: the word is in the place of a term in
+  `words.terms`. Use the term.
+  A heading hits only when code pairs the same two words. Text from
+  `--stdin` has no code next to it. So check each heading in new text
+  with `words.terms` by hand.
 - `word "table" can be noun, which is not allowed here`: a word in the name
   can be a kind of word that the rule or `path.word_kinds` leaves out. Pick
   a word of a kind the rule wants.
@@ -121,7 +132,7 @@ Fix the text, not the config.
 - Symbol: use the plain ASCII form, as `-` for a long line.
 - A hit on a sentence: use the rules below.
 
-Add a word to `words.allowed` if no other word can do. A name is most apt to
+Add a word to `words.common` if no other word can do. A name is most apt to
 need a new word on the list.
 Name each word you put in to the user. Do not add paths to `skip.paths`, or
 set a new grade, to hide a hit. Only the user can make that call.
@@ -219,8 +230,8 @@ Add `form`, `kind` or `place` lists to pick some comments. Then `jargonlint` lis
 each comment to cut as a hit. Run `jargonlint strip --dry-run` first, then
 `jargonlint strip`.
 
-To lint a folder named `init`, `prune`, `strip` or `swap`, pass `./init`,
-`./prune`, `./strip` or `./swap`.
+To lint a folder named `init`, `prune`, `strip`, `swap` or `terms`, pass
+`./init`, `./prune`, `./strip`, `./swap` or `./terms`.
 
 ## Config
 
@@ -228,7 +239,8 @@ In `jargonlint.toml`, you are most apt to need:
 
 | Key | Use |
 | --- | --- |
-| `words.allowed` | The allowed words |
+| `words.common` | The allowed words |
+| `words.terms` | Allowed words kept for one thing each; not in `words.common` |
 | `words.skip_longer_than` | Skip words longer than this |
 | `words.skip_shorter_than` | Shorter words are skipped |
 | `symbols.allowed` | Chars to let pass |

@@ -55,10 +55,10 @@ impl Tokenization {
             .collect()
     }
 
-    pub fn words<'line>(
-        rules: &'line TextRuleSet,
+    pub fn words<'rules, 'line>(
+        rules: &'rules TextRuleSet,
         line: &'line str,
-    ) -> impl Iterator<Item = (usize, &'line str)> {
+    ) -> impl Iterator<Item = (usize, &'line str)> + use<'rules, 'line> {
         let mut col = rules.first_col;
         let mut seen = usize::MIN;
         rules.word.find_iter(line).flat_map(move |(start, token)| {

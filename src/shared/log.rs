@@ -3,6 +3,7 @@ use core::iter;
 use std::io;
 
 use crate::model::{FilePath, RunError};
+use crate::shared::RunFault;
 
 #[derive(Debug)]
 pub struct Log;
@@ -12,7 +13,8 @@ impl Log {
         tracing::info!("jargonlint: cut {comments} comments from {files} files");
     }
 
-    pub(crate) fn failed(error: &RunError) {
+    pub(crate) fn failed(error: RunError) {
+        let error = RunFault(error);
         tracing::error!("jargonlint: {error}");
         for inner in iter::successors(error.source(), |&inner| inner.source()) {
             tracing::error!("  caused by: {inner}");
@@ -34,7 +36,9 @@ impl Log {
     }
 
     pub(crate) fn no_config(path: &FilePath) {
-        tracing::warn!("jargonlint: no {path} found, so the defaults apply");
+        tracing::warn!(
+            "jargonlint: no {path} found here or in a parent folder, so the defaults apply"
+        );
     }
 
     pub(crate) fn pruned(count: usize, path: &FilePath) {
