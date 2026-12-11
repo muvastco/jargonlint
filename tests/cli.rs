@@ -399,20 +399,12 @@ fn the_known_file_names_pass_the_path_word_check() -> Result<()> {
         "known-names",
         "[words]\ncommon = [\"word\"]\n[path]\ncheck = [\"**/*.md\"]\npresets = [\"markdown\"]\n",
     )?;
-    for name in [
-        "README.md",
-        "CODE_OF_CONDUCT.md",
-        "NOTES.md",
-        "Changelog.md",
-    ] {
+    for name in ["README.md", "SECURITY.md", "NOTES.md", "Changelog.md"] {
         fs::write(dir.join(name), "word\n").or_fail()?;
     }
     let stdout = named(&dir)?;
     verify_that!(stdout.as_ref(), not(contains_substring("README.md")))?;
-    verify_that!(
-        stdout.as_ref(),
-        not(contains_substring("CODE_OF_CONDUCT.md"))
-    )?;
+    verify_that!(stdout.as_ref(), not(contains_substring("SECURITY.md")))?;
     verify_that!(
         stdout.as_ref(),
         contains_substring("NOTES.md:1:1: unknown word \"notes\" (path)")
@@ -427,9 +419,9 @@ fn the_known_file_names_pass_the_path_word_check() -> Result<()> {
 }
 
 #[gtest]
-fn a_missing_path_names_itself_and_a_glob_says_so() -> Result<()> {
+fn a_missing_path_fails_with_its_name_and_a_glob_path_with_a_hint() -> Result<()> {
     let dir = folder("missing-path", CONFIG)?;
-    symlink(dir.join("gone"), dir.join("dangling.md")).or_fail()?;
+    symlink(dir.join("gone"), dir.join("link.md")).or_fail()?;
     let stderr = |args: &[&str]| -> Result<(Option<i32>, Str)> {
         let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
             .args(args)
@@ -448,13 +440,13 @@ fn a_missing_path_names_itself_and_a_glob_says_so() -> Result<()> {
         contains_substring("no file or folder named nope.md")
     )?;
     verify_that!(text.as_ref(), not(contains_substring("glob")))?;
-    let (code, text) = stderr(&["*.yml"])?;
-    verify_that!(code, some(eq(2)))?;
+    let (glob_code, glob_text) = stderr(&["*.yml"])?;
+    verify_that!(glob_code, some(eq(2)))?;
     verify_that!(
-        text.as_ref(),
+        glob_text.as_ref(),
         contains_substring("no file or folder named *.yml; the shell did not expand the glob")
     )?;
-    verify_that!(stderr(&["dangling.md"])?.0, some(eq(0)))
+    verify_that!(stderr(&["link.md"])?.0, some(eq(0)))
 }
 
 #[gtest]
@@ -489,8 +481,29 @@ fn a_binary_file_with_a_code_end_is_skipped() -> Result<()> {
 }
 
 #[gtest]
-fn a_dash_path_reads_stdin() -> Result<()> {
-    let dir = folder("stdin-dash", CONFIG)?;
+fn the_config_flag_may_come_before_the_subcommand() -> Result<()> {
+    let dir = folder("config-first", RARE)?;
+    fs::write(dir.join("a.md"), "used\n").or_fail()?;
+    let run = |args: &[&str]| -> Result<Output> {
+        Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+            .args(args)
+            .current_dir(&dir)
+            .output()
+            .or_fail()
+    };
+    let output = run(&["-c", "jargonlint.toml", "prune", "--dry-run"])?;
+    verify_that!(output.status.code(), some(eq(0)))?;
+    let other = run(&["-f", "unix", "prune", "--dry-run"])?;
+    verify_that!(other.status.code(), some(eq(2)))?;
+    verify_that!(
+        Str::from_utf8(other.stderr).or_fail()?.as_ref(),
+        contains_substring("put prune first, as only -c may come before it")
+    )
+}
+
+#[gtest]
+fn the_stdout_mark_as_a_path_means_stdin() -> Result<()> {
+    let dir = folder("stdin-mark", CONFIG)?;
     let output = run(&dir, &["-f", "unix", "-"], b"zork\n")?;
     verify_that!(output.status.code(), some(eq(1)))?;
     verify_that!(
@@ -778,7 +791,7 @@ fn a_type_error_in_the_config_uses_plain_words() -> Result<()> {
             "type-words-one-up",
             "threads = 0\n",
             "a whole number of 1 or more",
-            "nonzero",
+            "usize",
         ),
         (
             "type-words-flag",
@@ -856,7 +869,7 @@ fn symlink_to_folder_is_skipped() -> Result<()> {
 }
 
 #[gtest]
-fn a_file_that_is_not_utf8_is_a_hit_and_the_rest_is_linted() -> Result<()> {
+fn a_file_that_is_not_utf8_is_a_hit_and_the_rest_is_checked() -> Result<()> {
     let dir = folder("unreadable", CONFIG)?;
     fs::write(dir.join("a.md"), b"word \xe9\n").or_fail()?;
     fs::write(dir.join("b.md"), "unknown\n").or_fail()?;
