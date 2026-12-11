@@ -32,7 +32,7 @@ pub enum Problem<'lint> {
         limit: usize,
         sentence: Str,
     },
-    Symbol(char),
+    Symbol(Str),
     Term {
         term: Str,
         word: Str,

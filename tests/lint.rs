@@ -188,7 +188,7 @@ fn report_formats() -> Result<()> {
                 Hit {
                     line: 10,
                     col: 3,
-                    problem: Problem::Symbol('\u{e9}'),
+                    problem: Problem::Symbol(Str::from("\u{e9}")),
                 },
             ],
             heads: Vec::with_capacity(usize::MIN),
@@ -245,7 +245,7 @@ fn words_format_lists_most_used_first() -> Result<()> {
                 Hit {
                     line: 4,
                     col: 5,
-                    problem: Problem::Symbol('\u{e9}'),
+                    problem: Problem::Symbol(Str::from("\u{e9}")),
                 },
             ],
         ),

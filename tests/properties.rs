@@ -2269,19 +2269,31 @@ fn check_reports_each_non_ascii_symbol_once() -> Result<()> {
     let lexers = Memo::default();
     TestRunner::new(config())
         .run(&multi_line(), |text| {
-            let mut want = Vec::with_capacity(usize::MIN);
+            let mut want: Vec<(usize, usize, StrBuf)> = Vec::with_capacity(usize::MIN);
             for (row, number) in text.lines().zip(rules.words.first_line..) {
+                let mut last = false;
                 for (ch, col) in row.chars().zip(rules.words.first_col..) {
-                    if !ch.is_ascii() {
-                        want.push((number, col, ch));
+                    if ch.is_ascii() {
+                        last = false;
+                    } else if let (true, Some((_, _, run))) = (last, want.last_mut()) {
+                        run.push(ch);
+                    } else {
+                        let mut run = StrBuf::new();
+                        run.push(ch);
+                        want.push((number, col, run));
+                        last = true;
                     }
                 }
             }
-            let found: Vec<(usize, usize, char)> = hits(&lint, &lexers, "a.txt", &text)?
+            let want: Vec<(usize, usize, Str)> = want
+                .into_iter()
+                .map(|(number, col, mut run)| (number, col, run.take()))
+                .collect();
+            let found: Vec<(usize, usize, Str)> = hits(&lint, &lexers, "a.txt", &text)?
                 .into_iter()
                 .filter_map(|found| {
-                    if let Problem::Symbol(ch) = found.problem {
-                        Some((found.line, found.col, ch))
+                    if let Problem::Symbol(run) = found.problem {
+                        Some((found.line, found.col, run))
                     } else {
                         None
                     }

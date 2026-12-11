@@ -64,16 +64,27 @@ impl Lint {
                 }
             }
             let start = Str::offset(text, line);
+            let mut run_end = None;
             for ((at, symbol), col) in line.char_indices().zip(rules.first_col..) {
                 if !symbol.is_ascii()
                     && !self.symbols.contains(&symbol)
                     && self.kind(&mut symbol_spans, start + at, picks).is_some()
                 {
-                    hits.push(Hit {
-                        line: number,
-                        col,
-                        problem: Problem::Symbol(symbol),
-                    });
+                    if run_end == Some(at)
+                        && let Some(Problem::Symbol(run)) =
+                            hits.last_mut().map(|hit| &mut hit.problem)
+                    {
+                        run.0.push(symbol);
+                    } else {
+                        let mut run = StrBuf::new();
+                        run.push(symbol);
+                        hits.push(Hit {
+                            line: number,
+                            col,
+                            problem: Problem::Symbol(run.take()),
+                        });
+                    }
+                    run_end = Some(at + symbol.len_utf8());
                 }
             }
         }

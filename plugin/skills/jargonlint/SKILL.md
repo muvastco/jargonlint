@@ -97,8 +97,8 @@ With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
 - `unknown word "foo" (name)`: the word is not in the `words.common` list.
   The hit ends in `(name)` for a name in code, or `(text)` for text. The hit
   ends in `(path)` for a file or folder name.
-- `symbol 'x' not allowed`: the char is not ASCII or in
-  `symbols.allowed`.
+- `symbol 'xy' not allowed`: each char is not ASCII or in
+  `symbols.allowed`. One hit names a run of the chars in a row.
 - `grade 9.2 (3/5 formulas over 7): "..."`: the sentence at this place is
   too hard to read.
 - `too big (9120/8500 bytes)`: the file has more bytes than
