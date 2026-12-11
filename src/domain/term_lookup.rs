@@ -161,12 +161,16 @@ impl TermLookup<'_> {
 
     fn row(&self, text: &str, field: &str, kind: &str, line: usize) -> Option<Binding> {
         let rules = self.rules;
+        if rules.nested.is_match(kind) {
+            return None;
+        }
         let (_, owner) = rules.pascal.find_iter(kind).last()?;
         let type_words = self.words(owner);
         let ((lead_piece, lead), suffix) = type_words.split_first()?;
         let lower = Str::lowercase(field);
         if suffix.is_empty()
             || rules.stop.contains(&lower)
+            || rules.stop.contains(lead)
             || !suffix.iter().any(|(_, word)| rules.roles.contains(word))
         {
             return None;
@@ -193,10 +197,10 @@ impl TermLookup<'_> {
         }
         let fits = field_words.iter().any(|(_, word)| word == lead)
             || flat == stem
-            || rules
-                .suffixes
-                .iter()
-                .any(|end| flat.strip_suffix(end.as_ref()) == Some(stem.as_ref()))
+            || rules.suffixes.iter().any(|(end, base)| {
+                flat.strip_suffix(end.as_ref())
+                    .is_some_and(|kept| stem.strip_suffix(base.as_ref()) == Some(kept))
+            })
             || stem.ends_with(flat.as_ref())
             || flat.ends_with(stem.as_ref());
         Some(Binding {
@@ -306,11 +310,15 @@ impl TermLookup<'_> {
 
     pub fn stem(&self, word: &str) -> Str {
         let lower = Str::lowercase(word);
-        for end in &self.rules.suffixes {
-            if let Some(base) = lower.strip_suffix(end.as_ref())
-                && self.tree.class(base).is_some()
-            {
-                return Str::from(base);
+        for (end, base_end) in &self.rules.suffixes {
+            if let Some(kept) = lower.strip_suffix(end.as_ref()) {
+                let mut base = StrBuf::with_capacity(lower.len());
+                base.push_str(kept);
+                base.push_str(base_end);
+                let base = base.take();
+                if self.tree.class(&base).is_some() {
+                    return base;
+                }
             }
         }
         lower
@@ -318,8 +326,8 @@ impl TermLookup<'_> {
 
     fn words<'text>(&self, text: &'text str) -> Vec<(&'text str, Str)> {
         Tokenization::words(self.text_rules, text)
-            .filter(|(_, piece)| piece.chars().count() >= self.rules.min_word)
             .map(|(_, piece)| (piece, self.stem(piece)))
+            .filter(|(_, word)| word.chars().count() >= self.rules.min_word)
             .collect()
     }
 }

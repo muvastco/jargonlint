@@ -264,6 +264,23 @@ fn a_term_used_where_it_belongs_has_no_hit() -> Result<()> {
 }
 
 #[gtest]
+fn terms_skips_false_pairs_and_short_stems() -> Result<()> {
+    let dir = term_folder("terms-skips", "[]")?;
+    fs::write(
+        dir.join("a.rs"),
+        "pub struct Site {\n    pub user: UserRef,\n    pub group: GroupRef,\n    pub file: fn(PathRef),\n}\npub struct Text {\n    pub page: PageRef,\n    pub line: LineRef,\n    pub name: TypeRef,\n}\npub struct Rules {\n    pub words: WordConfig,\n    pub paths: PathConfig,\n    pub policies: PolicyConfig,\n}\npub struct Hooks {\n    pub on_start: Option<StartData>,\n    pub on_close: Option<CloseData>,\n    pub on_exit: Option<Box<Event<StopData>>>,\n    pub tls: TlsInfo,\n}\n",
+    )
+    .or_fail()?;
+    let output = Str::from_utf8(terms(&dir, &["-f", "unix"])?.stdout).or_fail()?;
+    verify_that!(
+        output.as_ref(),
+        not(contains_substring("same:"))
+            .and(not(contains_substring("consistent:tl:")))
+            .and(contains_substring("consistent:policy:1\n"))
+    )
+}
+
+#[gtest]
 fn terms_lists_two_words_for_one_thing_and_kept_words() -> Result<()> {
     let dir = term_folder("terms-list", "[]")?;
     fs::write(

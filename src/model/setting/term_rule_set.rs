@@ -11,11 +11,12 @@ pub struct TermRuleSet {
     pub min_code: usize,
     pub min_siblings: usize,
     pub min_word: usize,
+    pub nested: Pattern,
     pub pascal: Pattern,
     pub roles: Vec<Str>,
     pub sections: Vec<SectionRule>,
     pub share: usize,
     pub stop: Vec<Str>,
-    pub suffixes: Vec<Str>,
+    pub suffixes: Vec<(Str, Str)>,
     pub title_skip: Pattern,
 }

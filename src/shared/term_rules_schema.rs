@@ -17,12 +17,13 @@ pub(crate) struct TermRulesSchema {
     min_code: usize,
     min_siblings: usize,
     min_word: usize,
+    nested: PatternSchema,
     pascal: PatternSchema,
     roles: Vec<Box<str>>,
     sections: Vec<SectionRulesSchema>,
     share: usize,
     stop: Vec<Box<str>>,
-    suffixes: Vec<Box<str>>,
+    suffixes: Vec<(Box<str>, Box<str>)>,
     title_skip: PatternSchema,
 }
 
@@ -42,6 +43,7 @@ impl TermRulesSchema {
             min_code: self.min_code,
             min_siblings: self.min_siblings,
             min_word: self.min_word,
+            nested: self.nested.0,
             pascal: self.pascal.0,
             roles: self.roles.into_iter().map(Str::from).collect(),
             sections: self
@@ -51,7 +53,11 @@ impl TermRulesSchema {
                 .collect(),
             share: self.share,
             stop: self.stop.into_iter().map(Str::from).collect(),
-            suffixes: self.suffixes.into_iter().map(Str::from).collect(),
+            suffixes: self
+                .suffixes
+                .into_iter()
+                .map(|(end, base)| (Str::from(end), Str::from(base)))
+                .collect(),
             title_skip: self.title_skip.0,
         }
     }
