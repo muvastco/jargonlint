@@ -1405,3 +1405,21 @@ fn strip_keeps_a_utf16_file_and_exits_one() -> Result<()> {
     }
     verify_that!(fs::read(&encoded).or_fail()?, eq(&utf16))
 }
+
+#[gtest]
+fn prune_uses_lists_uses_outside_the_checked_parts_as_text() -> Result<()> {
+    let dir = folder(
+        "prune-uses-code",
+        "[name]\ncheck = [\"**/*.rs\"]\n[words]\ncommon = [\"block\", \"main\"]\n",
+    )?;
+    fs::write(dir.join("a.rs"), "// block\nfn main() {}\n").or_fail()?;
+    let output = prune(
+        &dir,
+        &["--dry-run", "--uses", "-f", "unix", "--max-count", "1"],
+    )?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        contains_substring("a.rs:1:4: use of \"block\" (text)\n")
+            .and(contains_substring("a.rs:2:4: use of \"main\" (name)\n"))
+    )
+}
