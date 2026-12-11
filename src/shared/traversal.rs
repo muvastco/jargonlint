@@ -2,6 +2,7 @@ use core::cmp::Reverse;
 
 use core::num::NonZeroUsize;
 
+use std::fs;
 use std::path;
 use std::sync::Mutex;
 
@@ -126,13 +127,14 @@ impl Traversal {
         let (_files, config, _threads) = settings;
         let mut found = self.entries(settings, paths, |entry| {
             let named = entry.depth() == usize::MIN;
-            let metadata = entry.metadata().map_err(Self::error)?;
-            let file = if entry.path_is_symlink() {
-                entry.path().is_file()
-            } else {
-                metadata.is_file()
-            };
-            if !file {
+            let mut metadata = entry.metadata().map_err(Self::error)?;
+            if entry.path_is_symlink() || metadata.is_symlink() {
+                let Ok(target) = fs::metadata(entry.path()) else {
+                    return Ok(None);
+                };
+                metadata = target;
+            }
+            if !metadata.is_file() {
                 return Ok(None);
             }
             let bytes = metadata.len();

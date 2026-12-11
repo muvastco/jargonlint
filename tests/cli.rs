@@ -1382,6 +1382,22 @@ fn strip_skips_a_symlink_to_a_file() -> Result<()> {
 }
 
 #[gtest]
+fn a_named_symlink_to_a_file_is_checked() -> Result<()> {
+    let dir = folder("named-link", CONFIG)?;
+    fs::write(dir.join("a.md"), "unknown\n").or_fail()?;
+    symlink(dir.join("a.md"), dir.join("b.md")).or_fail()?;
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .args(["-f", "unix", "b.md"])
+        .current_dir(&dir)
+        .output()
+        .or_fail()?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        eq("b.md:1:1: unknown word \"unknown\" (text)\n")
+    )
+}
+
+#[gtest]
 fn strip_keeps_a_utf16_file_and_exits_one() -> Result<()> {
     let dir = folder("strip-utf16", COMMENTS)?;
     let encoded = dir.join("a.rs");
