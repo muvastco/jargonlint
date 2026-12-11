@@ -47,7 +47,7 @@ common = [
     "nosniff", "opener", "origin", "preview", "referrer", "transport", "urls",
     "serve", "account", "cloudflare", "cron", "executable", "google", "lycheeverse", "offline", "production",
     "puppeteer", "schedule",
-    "backend", "bucket", "checksum", "chdir", "integrations", "lockfile", "pbkdf",
+    "backend", "bucket", "checksum", "chdir", "integrations", "lockfile", "pbkdf", "pipe",
     "provider", "providers", "requesting", "required", "sensitive", "terraform", "tflint",
     "tfstate", "tofu", "validation", "encryption", "plan", "passphrase",
     "linters", "opentofu", "wrapper", "access", "deployment", "location", "protected", "shown",

@@ -298,6 +298,11 @@ impl FilePath {
         let mut out = BufWriter::with_capacity(bytes, io::stdout().lock());
         write!(out, "{report}")
             .and_then(|()| out.flush())
+            .or_else(|error| {
+                (error.kind() == io::ErrorKind::BrokenPipe)
+                    .then_some(())
+                    .ok_or(error)
+            })
             .map_err(|source| RunError::Write {
                 path: self,
                 source: Cause(Box::new(source)),

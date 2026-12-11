@@ -1423,3 +1423,31 @@ fn prune_uses_lists_uses_outside_the_checked_parts_as_text() -> Result<()> {
             .and(contains_substring("a.rs:2:4: use of \"main\" (name)\n"))
     )
 }
+
+#[gtest]
+fn a_closed_stdout_keeps_the_hits_exit_code() -> Result<()> {
+    let dir = folder("closed-stdout", CONFIG)?;
+    let mut text = StrBuf::new();
+    for _line in 0..300 {
+        text.push_str("unknown\n");
+    }
+    for index in 0..40 {
+        let mut name = StrBuf::new();
+        write!(name, "{index}.md").or_fail()?;
+        fs::write(dir.join(name.as_str()), text.as_str()).or_fail()?;
+    }
+    let mut child = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .args(["-f", "unix"])
+        .current_dir(&dir)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .or_fail()?;
+    drop(child.stdout.take());
+    let output = child.wait_with_output().or_fail()?;
+    verify_that!(output.status.code(), some(eq(1)))?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        not(contains_substring("cannot write"))
+    )
+}
