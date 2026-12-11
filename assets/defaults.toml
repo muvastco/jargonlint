@@ -156,6 +156,7 @@ folders = "snake"
 ends = { go = "snake" }
 folders = { case = "flat", last = ["adjective", "noun", "verb"] }
 skip = ["docs", "examples", "scripts", "tools"]
+sigils = ['([^.]+)\..+']
 
 [rules.path.presets.go.in.cmd]
 folders = "kebab"
@@ -226,10 +227,10 @@ folders = "pascal_acronyms"
 ends = { tf = "snake", tfvars = "snake" }
 
 [rules.path.presets.typescript]
-ends = { "d.ts" = ["kebab", "camel"], "spec.ts" = ["kebab", "camel"], "spec.tsx" = "pascal", "stories.tsx" = "pascal", "test.ts" = ["kebab", "camel"], "test.tsx" = "pascal", ts = ["kebab", "camel"], tsx = "pascal" }
+ends = { ts = ["kebab", "camel"], tsx = ["pascal", "kebab", "camel"] }
 skip = ["index.ts", "index.tsx"]
 folders = "kebab"
-sigils = ['__(.+)__']
+sigils = ['__(.+)__', '([^.]+)\..+']
 
 [rules.path.presets.typescript.in."src/hooks"]
 ends = { ts = { case = "camel", prefix = ["use"] }, tsx = { case = "camel", prefix = ["use"] } }

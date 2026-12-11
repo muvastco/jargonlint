@@ -1104,6 +1104,19 @@ fn init_sets_the_presets_of_the_code_it_finds() -> Result<()> {
 }
 
 #[gtest]
+fn init_skips_name_globs_that_another_glob_covers() -> Result<()> {
+    let dir = empty("init-covered")?;
+    fs::write(dir.join("Card.cs"), "class Card {}\n").or_fail()?;
+    verify_that!(init(&dir)?.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        contains_substring("[name]\ncheck = [\"**/*.cs\"]\n")
+    )
+}
+
+#[gtest]
 fn init_writes_nothing_when_a_file_fails() -> Result<()> {
     let dir = empty("init-fails")?;
     fs::write(dir.join("a.md"), [0xff]).or_fail()?;

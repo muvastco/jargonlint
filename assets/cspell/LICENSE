@@ -1,4 +1,4 @@
-cspell software dictionaries, by Street Side Software
+cspell dictionaries, by Street Side Software
 
 @cspell/dict-software-terms 5.4.11
 https://registry.npmjs.org/@cspell/dict-software-terms/-/dict-software-terms-5.4.11.tgz
@@ -6,17 +6,60 @@ https://registry.npmjs.org/@cspell/dict-software-terms/-/dict-software-terms-5.4
 @cspell/dict-fullstack 3.2.9
 https://registry.npmjs.org/@cspell/dict-fullstack/-/dict-fullstack-3.2.9.tgz
 
-words.txt holds the words of every dict/*.txt file of both packages, with
-softwareTerms.txt.gz unpacked first. Comments and entries with a
+@cspell/dict-cpp 7.2.1
+https://registry.npmjs.org/@cspell/dict-cpp/-/dict-cpp-7.2.1.tgz
+
+@cspell/dict-csharp 4.0.8
+https://registry.npmjs.org/@cspell/dict-csharp/-/dict-csharp-4.0.8.tgz
+
+@cspell/dict-css 4.1.2
+https://registry.npmjs.org/@cspell/dict-css/-/dict-css-4.1.2.tgz
+
+@cspell/dict-golang 6.0.30
+https://registry.npmjs.org/@cspell/dict-golang/-/dict-golang-6.0.30.tgz
+
+@cspell/dict-html 4.0.16
+https://registry.npmjs.org/@cspell/dict-html/-/dict-html-4.0.16.tgz
+
+@cspell/dict-node 5.0.9
+https://registry.npmjs.org/@cspell/dict-node/-/dict-node-5.0.9.tgz
+
+@cspell/dict-php 4.1.3
+https://registry.npmjs.org/@cspell/dict-php/-/dict-php-4.1.3.tgz
+
+@cspell/dict-python 4.5.4
+https://registry.npmjs.org/@cspell/dict-python/-/dict-python-4.5.4.tgz
+
+@cspell/dict-rust 4.1.2
+https://registry.npmjs.org/@cspell/dict-rust/-/dict-rust-4.1.2.tgz
+
+@cspell/dict-shell 1.2.0
+https://registry.npmjs.org/@cspell/dict-shell/-/dict-shell-1.2.0.tgz
+
+@cspell/dict-typescript 3.2.3
+https://registry.npmjs.org/@cspell/dict-typescript/-/dict-typescript-3.2.3.tgz
+
+words.txt holds the words of every dict/*.txt file of dict-software-terms
+and dict-fullstack, with softwareTerms.txt.gz unpacked first. Comments and entries with a
 digit were dropped. Each entry was split into runs of the letters a to z and
 the apostrophe, and each run was also split where a capital letter follows a
 small one. Runs were lowercased, and runs with fewer than two letters were
 dropped. Each word was given its -s, -ed and -ing forms: -es after s, x,
 z, ch or sh, -d and -ing in place of a last "e", and -ies and -ied in place
 of a "y" after a consonant. Words already in assets/12dicts/words.txt were
-dropped, and the result was sorted and deduplicated. `just cspell` writes it again from the packages above.
+dropped, and the result was sorted and deduplicated.
 
-Both packages are under the MIT license:
+code.txt holds the words of 12dicts (assets/12dicts/known.txt) that the
+dict/*.txt files of at least two of the eleven language packages use, split
+the same way. A word counts for its headword in assets/12dicts/forms.txt, and
+each headword that counts brings every form of it that known.txt holds.
+Words already in assets/12dicts/words.txt or words.txt were dropped.
+
+`just cspell` writes both files again from the packages above.
+
+All packages are under the MIT license. @cspell/dict-rust is
+Copyright (c) 2017-2020 Alexander Andreev <andreevlex.as@gmail.com>; the
+others carry the notice below:
 
 The MIT License (MIT)
 

@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 
 const BASE: &str = include_str!("assets/12dicts/words.txt");
 const CMUDICT: &str = include_str!("assets/cmudict/cmudict.dict");
+const CODE: &str = include_str!("assets/cspell/code.txt");
 const COMMON: &str = "w";
 const CSPELL: &str = include_str!("assets/cspell/words.txt");
 const DEFAULTS: &str = include_str!("assets/defaults.toml");
@@ -109,6 +110,7 @@ fn main() -> io::Result<()> {
     println!("cargo::rerun-if-changed=assets/12dicts/forms.txt");
     println!("cargo::rerun-if-changed=assets/12dicts/known.txt");
     println!("cargo::rerun-if-changed=assets/cmudict/cmudict.dict");
+    println!("cargo::rerun-if-changed=assets/cspell/code.txt");
     println!("cargo::rerun-if-changed=assets/cspell/words.txt");
     println!("cargo::rerun-if-changed=assets/defaults.toml");
     println!("cargo::rerun-if-changed=assets/wordnet/forms.txt");
@@ -119,6 +121,7 @@ fn main() -> io::Result<()> {
     let base: BTreeSet<&str> = BASE
         .split_inclusive('\n')
         .chain(CSPELL.split_inclusive('\n'))
+        .chain(CODE.split_inclusive('\n'))
         .collect();
     write_lines(
         &PathBuf::from(&out).join("base.txt"),

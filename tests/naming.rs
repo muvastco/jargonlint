@@ -26,7 +26,29 @@ const WORDS: &str = "[path]\ncheck = [\"**\"]\nportable = []\n";
 
 fn checked(text: &str, names: &[&str], folder: bool) -> Result<Vec<Str>> {
     let config = layered(text).or_fail()?;
-    let naming = Naming::new(&config, PosRepo::parts_of_speech()).or_fail()?;
+    let mut naming = Naming::new(&config, PosRepo::parts_of_speech()).or_fail()?;
+    if folder {
+        let mut found = Vec::with_capacity(usize::MIN);
+        for preset in &config.path.presets {
+            let set = config.rules.path.presets.get(preset).or_fail()?;
+            let mut ends: Vec<&Str> = set
+                .paths
+                .iter()
+                .map(|(_path, scope)| scope)
+                .chain([&set.scope])
+                .flat_map(|scope| scope.ends.keys())
+                .collect();
+            ends.sort();
+            for end in ends {
+                for name in names {
+                    let mut file = StrBuf::new();
+                    write!(file, "{name}/held.{end}").or_fail()?;
+                    found.push((FilePath::from(file.take().as_ref()), false));
+                }
+            }
+        }
+        naming.hold(&found);
+    }
     let mut out = Vec::with_capacity(usize::MIN);
     for name in names {
         let mut line = StrBuf::new();
@@ -59,6 +81,25 @@ fn failure(text: &str) -> Result<Option<Str>> {
     let mut out = StrBuf::new();
     write!(out, "{}", RunFault(error)).or_fail()?;
     Ok(Some(out.take()))
+}
+
+fn held(text: &str, files: &[&str], folders: &[&str]) -> Result<Vec<Str>> {
+    let config = layered(text).or_fail()?;
+    let mut naming = Naming::new(&config, PosRepo::parts_of_speech()).or_fail()?;
+    let found: Vec<(FilePath, bool)> = files
+        .iter()
+        .map(|file| (FilePath::from(*file), false))
+        .collect();
+    naming.hold(&found);
+    let mut got = Vec::with_capacity(usize::MIN);
+    for folder in folders {
+        let mut line = StrBuf::new();
+        if let Some(problem) = naming.check(&FilePath::from(*folder), true) {
+            write!(line, "{problem}").or_fail()?;
+        }
+        got.push(line.take());
+    }
+    Ok(got)
 }
 
 fn inner<'name>(sigils: &[Pattern], name: &'name str) -> Option<&'name str> {
@@ -788,13 +829,45 @@ fn preset_ends_beat_user_files() -> Result<()> {
 }
 
 #[gtest]
+fn preset_folders_check_only_folders_with_their_files() -> Result<()> {
+    let mut text = StrBuf::new();
+    text.push_str(WORDS);
+    text.push_str("presets = [\"csharp\", \"go\"]\n");
+    let got = held(
+        text.as_str(),
+        &["app/Models/User.cs", "src/store/store.go", "docs/guide.md"],
+        &["app", "app/Models", "src", "src/store", "docs"],
+    )?;
+    verify_that!(
+        got,
+        elements_are![
+            starts_with("name is not pascal_acronyms"),
+            eq(""),
+            eq(""),
+            eq(""),
+            eq("")
+        ]
+    )
+}
+
+#[gtest]
 fn deeper_rules_beat_preset_order() -> Result<()> {
     let mut text = StrBuf::new();
     text.push_str(WORDS);
     text.push_str("presets = [\"go\", \"rust\"]\n");
+    let got = held(
+        text.as_str(),
+        &[
+            "src/my_mod/store.rs",
+            "my-crate/store.go",
+            "my-crate/store.rs",
+            "my-app/store.go",
+        ],
+        &["src/my_mod", "my-crate", "my-app"],
+    )?;
     verify_that!(
-        checked(text.as_str(), &["src/my_mod", "my-crate"], true)?,
-        elements_are![eq(""), starts_with("name is not flat")]
+        got,
+        elements_are![eq(""), eq(""), starts_with("name is not flat")]
     )
 }
 

@@ -2955,7 +2955,6 @@ fn rust_modules_end_in_a_word_that_is_not_plural() -> Result<()> {
     let words: &'static [&'static str] = words.leak();
     let loaded =
         unchecked("[path]\ncheck = [\"**\"]\nportable = []\npresets = [\"rust\"]\n").or_fail()?;
-    let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
     let word = prop_oneof![
         select(words).prop_map(Str::from),
         "[a-z]{1,9}".prop_map(|word| Str::from(word.as_str())),
@@ -2969,6 +2968,10 @@ fn rust_modules_end_in_a_word_that_is_not_plural() -> Result<()> {
             write!(file, "src/{name}.rs").or_fail()?;
             let mut folder = StrBuf::new();
             write!(folder, "src/{name}").or_fail()?;
+            let mut held = StrBuf::new();
+            write!(held, "src/{name}/held.rs").or_fail()?;
+            let mut naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
+            naming.hold(&[(FilePath::from(held.take().as_ref()), false)]);
             let (file_passed, _file_rename) = name_check(&naming, &file.take(), false);
             let (folder_passed, _folder_rename) = name_check(&naming, &folder.take(), true);
             verify_that!((&name, file_passed, folder_passed), eq((&name, want, want)))?;

@@ -54,8 +54,15 @@ fn presets(config: &Config) -> AppError<(Vec<Str>, Vec<Str>)> {
     sets.sort_by(|left, right| left.0.cmp(right.0));
     let mut presets = Vec::with_capacity(usize::MIN);
     let mut globs = Vec::with_capacity(usize::MIN);
+    let dot = config.rules.path.dot.as_ref();
     for (name, set) in sets {
-        let mut ends: Vec<&Str> = set.scope.ends.keys().collect();
+        let mut ends: Vec<&Str> = set
+            .paths
+            .iter()
+            .map(|(_path, scope)| scope)
+            .chain([&set.scope])
+            .flat_map(|scope| scope.ends.keys())
+            .collect();
         let used = found.iter().any(|path| {
             path.ends()
                 .iter()
@@ -66,7 +73,14 @@ fn presets(config: &Config) -> AppError<(Vec<Str>, Vec<Str>)> {
         }
         presets.push(Str::from(name.as_ref()));
         ends.sort();
-        for end in ends {
+        ends.dedup();
+        let covered = |end: &str| {
+            ends.iter().any(|other| {
+                end.strip_suffix(other.as_ref())
+                    .is_some_and(|head| head.ends_with(dot))
+            })
+        };
+        for end in ends.iter().filter(|end| !covered(end)) {
             let mut glob = StrBuf::new();
             glob.push_str(&files.end_glob);
             glob.push_str(end);

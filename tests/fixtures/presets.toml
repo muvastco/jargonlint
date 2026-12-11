@@ -15,6 +15,9 @@ folders = [
 files = [
     ["user_store.go", ""],
     ["user_store_test.go", ""],
+    ["zz_generated.deep_copy.go", ""],
+    ["user.pb.go", ""],
+    ["User.pb.go", "name is not snake"],
     ["UserStore.go", "name is not snake"],
 ]
 folders = [
@@ -97,7 +100,11 @@ files = [
     ["index.tsx", ""],
     ["src/hooks/useUser.ts", ""],
     ["src/hooks/user.ts", "name is not camel"],
-    ["user_card.tsx", "name is not pascal"],
+    ["user-card.tsx", ""],
+    ["app.config.ts", ""],
+    ["user.types.ts", ""],
+    ["User.types.ts", "name is not kebab or camel"],
+    ["user_card.tsx", "name is not pascal or kebab or camel"],
 ]
 folders = [
     ["__tests__", ""],

@@ -264,7 +264,7 @@ fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static
         return Ok(Vec::with_capacity(usize::MIN));
     }
     let file_rules = &config.rules.files;
-    let naming = Naming::new(config, PosRepo::parts_of_speech())?;
+    let mut naming = Naming::new(config, PosRepo::parts_of_speech())?;
     let skip: Vec<Str> = config
         .skip
         .paths
@@ -280,6 +280,7 @@ fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static
         (file_rules, &config.skip, config.threads),
         roots,
     )?;
+    naming.hold(&found);
     let (checked, keys): (Vec<_>, Vec<_>) =
         Parallelism::map(config.threads, found.iter().collect(), |(path, folder)| {
             (naming.check(path, *folder), naming.key(path))

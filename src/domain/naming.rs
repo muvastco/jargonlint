@@ -1,6 +1,6 @@
 use crate::domain::{Casing, Tokenization};
 use crate::model::{
-    AppError, Config, FilePath, FileRuleSet, NameFault, NameRule, NameScope, NameSet,
+    AppError, Config, FilePath, FileRuleSet, Map, NameFault, NameRule, NameScope, NameSet,
     PartsOfSpeech, PathRuleSet, Portability, Problem, Str, StrBuf, TextRuleSet, Traversal, UseKind,
     WordConfig,
 };
@@ -10,19 +10,31 @@ pub struct Naming<'config> {
     common: Vec<Str>,
     allowed_kinds: &'config [Str],
     checks: &'config [Portability],
+    held: Map<Str, Vec<usize>>,
     here: FilePath,
     kinds: Vec<&'config Str>,
     pos: &'static PartsOfSpeech,
+    presets: Vec<&'config NameSet>,
     root: FilePath,
     rules: &'config PathRuleSet,
-    scopes: Vec<(Vec<&'config str>, &'config NameScope, Traversal)>,
+    scopes: Vec<(
+        Vec<&'config str>,
+        &'config NameScope,
+        Traversal,
+        Option<usize>,
+    )>,
     skip: Traversal,
     text: &'config TextRuleSet,
     words: &'config WordConfig,
 }
 
 impl<'config> Naming<'config> {
-    fn add(&mut self, files: &FileRuleSet, set: &'config NameSet) -> AppError<()> {
+    fn add(
+        &mut self,
+        files: &FileRuleSet,
+        set: &'config NameSet,
+        owner: Option<usize>,
+    ) -> AppError<()> {
         let slash = self.rules.slash.as_ref();
         let dot = self.rules.dot.as_ref();
         let mut paths: Vec<(Vec<&str>, &NameScope)> = set
@@ -40,7 +52,7 @@ impl<'config> Naming<'config> {
         paths.push((Vec::with_capacity(usize::MIN), &set.scope));
         for (parts, scope) in paths {
             let skip = Traversal::new(files, &scope.skip, &[])?;
-            self.scopes.push((parts, scope, skip));
+            self.scopes.push((parts, scope, skip, owner));
         }
         Ok(())
     }
@@ -51,10 +63,10 @@ impl<'config> Naming<'config> {
         };
         let (last, parents) = parts.split_last()?;
         let name: &str = last;
-        let chain: Vec<&(Vec<&str>, &NameScope, Traversal)> = self
+        let chain: Vec<&(Vec<&str>, &NameScope, Traversal, Option<usize>)> = self
             .scopes
             .iter()
-            .filter(|(prefix, _scope, _skip)| {
+            .filter(|(prefix, _scope, _skip, _owner)| {
                 prefix.len() <= parents.len()
                     && prefix
                         .iter()
@@ -66,7 +78,7 @@ impl<'config> Naming<'config> {
         if self.skip.matches(&named)
             || chain
                 .iter()
-                .any(|(_prefix, _scope, skip)| skip.matches(&named))
+                .any(|(_prefix, _scope, skip, _owner)| skip.matches(&named))
         {
             return None;
         }
@@ -74,14 +86,11 @@ impl<'config> Naming<'config> {
             return Some(problem);
         }
         let dot = self.rules.dot.as_ref();
-        let (rules, end) = if folder {
-            let scope = chain
-                .iter()
-                .find(|(_prefix, scope, _skip)| !scope.folders.is_empty())?;
-            (&scope.1.folders, <&str>::default())
+        let (rules, end): (Vec<&NameRule>, &str) = if folder {
+            (self.folders(&chain, &parts)?, <&str>::default())
         } else {
             match Self::pick(&chain, name)? {
-                Ok(picked) => picked,
+                Ok((picked, end)) => (picked.iter().collect(), end),
                 Err(end) => {
                     return Some(Self::problem(
                         NameFault::Forbidden {
@@ -102,13 +111,13 @@ impl<'config> Naming<'config> {
         }
         let sigils = chain
             .iter()
-            .flat_map(|(_prefix, scope, _skip)| &scope.sigils);
+            .flat_map(|(_prefix, scope, _skip, _owner)| &scope.sigils);
         let (start, stop) = Casing::unwrap(sigils, stem)?;
         let inner = stem.get(start..stop)?;
-        if let Some(problem) = self.misfits(rules, inner)?.into_iter().next() {
+        if let Some(problem) = self.misfits(&rules, inner)?.into_iter().next() {
             return Some(problem);
         }
-        let rename = self.hint(rules, inner).map(|hint| {
+        let rename = self.hint(&rules, inner).map(|hint| {
             let mut renamed = StrBuf::new();
             renamed.push_str(name.get(..start).map_or_else(<&str>::default, |head| head));
             renamed.push_str(&hint);
@@ -160,7 +169,37 @@ impl<'config> Naming<'config> {
         clashes
     }
 
-    fn hint(&self, rules: &[NameRule], inner: &str) -> Option<Str> {
+    fn folders(
+        &self,
+        chain: &[&'config (
+            Vec<&'config str>,
+            &'config NameScope,
+            Traversal,
+            Option<usize>,
+        )],
+        parts: &[Str],
+    ) -> Option<Vec<&'config NameRule>> {
+        let key = self.key_of(parts);
+        let held = self.held.get(&key);
+        let mut seen = Vec::with_capacity(usize::MIN);
+        let mut rules = Vec::with_capacity(usize::MIN);
+        for (_prefix, scope, _skip, owner) in chain {
+            if scope.folders.is_empty() {
+                continue;
+            }
+            let Some(owner) = owner else {
+                rules.extend(&scope.folders);
+                break;
+            };
+            if !seen.contains(owner) && held.is_some_and(|owners| owners.contains(owner)) {
+                seen.push(*owner);
+                rules.extend(&scope.folders);
+            }
+        }
+        (!rules.is_empty()).then_some(rules)
+    }
+
+    fn hint(&self, rules: &[&NameRule], inner: &str) -> Option<Str> {
         let words = Casing::words(self.rules, inner);
         rules.iter().find_map(|rule| {
             let mut all: Vec<Str> = Vec::with_capacity(usize::MIN);
@@ -192,6 +231,48 @@ impl<'config> Naming<'config> {
         })
     }
 
+    pub fn hold(&mut self, found: &[(FilePath, bool)]) {
+        let mut held: Map<Str, Vec<usize>> = Map::with_capacity(found.len());
+        for (path, folder) in found {
+            if *folder {
+                continue;
+            }
+            let ends = path.ends();
+            let owners: Vec<usize> = self
+                .presets
+                .iter()
+                .enumerate()
+                .filter(|(_index, set)| {
+                    set.paths
+                        .iter()
+                        .map(|(_path, scope)| scope)
+                        .chain([&set.scope])
+                        .any(|scope| ends.iter().any(|end| scope.ends.contains_key(*end)))
+                })
+                .map(|(index, _set)| index)
+                .collect();
+            if owners.is_empty() {
+                continue;
+            }
+            let Some(mut parts) = path.parts(&self.here, &self.root) else {
+                continue;
+            };
+            while parts.pop().is_some() && !parts.is_empty() {
+                let key = self.key_of(&parts);
+                let have = held.entry(key).or_default();
+                if owners.iter().all(|owner| have.contains(owner)) {
+                    break;
+                }
+                for owner in &owners {
+                    if !have.contains(owner) {
+                        have.push(*owner);
+                    }
+                }
+            }
+        }
+        self.held = held;
+    }
+
     fn is(&self, word: &str, kind: &str) -> bool {
         self.rules
             .word_kinds
@@ -214,6 +295,19 @@ impl<'config> Naming<'config> {
             parent.push_str(slash);
         }
         Some((parent.take(), Str::folded(name), Str::from(name.as_ref())))
+    }
+
+    fn key_of(&self, parts: &[Str]) -> Str {
+        let slash = self.rules.slash.as_ref();
+        let mut key =
+            StrBuf::with_capacity(parts.iter().map(|part| part.len() + slash.len()).sum());
+        for (index, part) in parts.iter().enumerate() {
+            if index > usize::MIN {
+                key.push_str(slash);
+            }
+            key.push_str(part);
+        }
+        key.take()
     }
 
     fn kinds(&self, word: &str) -> Vec<&'config str> {
@@ -305,7 +399,7 @@ impl<'config> Naming<'config> {
         None
     }
 
-    fn misfits(&self, rules: &[NameRule], inner: &str) -> Option<Vec<Problem<'static>>> {
+    fn misfits(&self, rules: &[&NameRule], inner: &str) -> Option<Vec<Problem<'static>>> {
         let mut misfits = Vec::with_capacity(usize::MIN);
         for rule in rules {
             if let Some(core) = Casing::matched(self.rules, rule, inner) {
@@ -354,11 +448,13 @@ impl<'config> Naming<'config> {
         let root = FilePath(here.0.join(files.root.as_ref()));
         let mut naming = Self {
             common,
+            held: Map::with_capacity(usize::MIN),
             allowed_kinds: &names.word_kinds,
             checks: &names.portable,
             here,
             kinds,
             pos,
+            presets: Vec::with_capacity(usize::MIN),
             root,
             rules,
             scopes: Vec::with_capacity(usize::MIN),
@@ -366,21 +462,22 @@ impl<'config> Naming<'config> {
             text: &config.rules.words,
             words: &config.words,
         };
-        naming.add(files, &names.set)?;
+        naming.add(files, &names.set, None)?;
         let mine = naming.scopes.len();
         for preset in &names.presets {
             if let Some(set) = rules.presets.get(preset) {
-                naming.add(files, set)?;
+                naming.add(files, set, Some(naming.presets.len()))?;
+                naming.presets.push(set);
             }
         }
         if let Some(presets) = naming.scopes.get_mut(mine..) {
-            presets.sort_by_key(|(parts, _scope, _skip)| usize::MAX - parts.len());
+            presets.sort_by_key(|(parts, _scope, _skip, _owner)| usize::MAX - parts.len());
         }
         Ok(naming)
     }
 
     fn pick<'scope, 'name>(
-        chain: &[&'scope (Vec<&str>, &'scope NameScope, Traversal)],
+        chain: &[&'scope (Vec<&str>, &'scope NameScope, Traversal, Option<usize>)],
         name: &'name str,
     ) -> Option<Result<(&'scope Vec<NameRule>, &'name str), &'name str>> {
         let path = FilePath::from(name);
@@ -389,7 +486,7 @@ impl<'config> Naming<'config> {
             .into_iter()
             .filter_map(|end| name.get(name.len().checked_sub(end.len())?..))
             .collect();
-        for (_prefix, scope, _skip) in chain {
+        for (_prefix, scope, _skip, _owner) in chain {
             for &end in &ends {
                 if scope.forbid.iter().any(|forbid| forbid.as_ref() == end) {
                     return Some(Err(end));
@@ -399,9 +496,9 @@ impl<'config> Naming<'config> {
                 }
             }
         }
-        let (_prefix, scope, _skip) = chain
+        let (_prefix, scope, _skip, _owner) = chain
             .iter()
-            .find(|(_prefix, scope, _skip)| !scope.files.is_empty())?;
+            .find(|(_prefix, scope, _skip, _owner)| !scope.files.is_empty())?;
         let end = ends.first().map_or_else(<&str>::default, |&end| end);
         Some(Ok((&scope.files, end)))
     }
