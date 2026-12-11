@@ -1380,3 +1380,28 @@ fn strip_skips_a_symlink_to_a_file() -> Result<()> {
         eq("./a.rs:1:1: normal comment to strip (line, on its own line)\n")
     )
 }
+
+#[gtest]
+fn strip_keeps_a_utf16_file_and_exits_one() -> Result<()> {
+    let dir = folder("strip-utf16", COMMENTS)?;
+    let encoded = dir.join("a.rs");
+    let utf16: Vec<u8> = "\u{feff}// kept\n"
+        .encode_utf16()
+        .flat_map(u16::to_le_bytes)
+        .collect();
+    fs::write(&encoded, &utf16).or_fail()?;
+    for dry_run in [true, false] {
+        let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+            .arg("strip")
+            .args(dry_run.then_some("--dry-run"))
+            .current_dir(&dir)
+            .output()
+            .or_fail()?;
+        verify_that!(output.status.code(), some(eq(1)))?;
+        verify_that!(
+            Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+            contains_substring("a.rs is UTF-16")
+        )?;
+    }
+    verify_that!(fs::read(&encoded).or_fail()?, eq(&utf16))
+}

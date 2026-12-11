@@ -1,7 +1,7 @@
 use crate::domain::{Lint, Strip};
 use crate::model::{
     AppError, Config, Cut, FileHitSet, FilePath, Format, Input, Lexer, LintResponse, OverrideSet,
-    Source, Str, StripFile, StripRequest,
+    RunError, Source, Str, StripFile, StripRequest,
 };
 use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::service::lint_service::{build, config, walk};
@@ -94,6 +94,29 @@ fn file(
     Ok(Some(StripFile { source, cuts, done }))
 }
 
+fn one(
+    lint: &Lint,
+    lexers: &Memo<Lexer>,
+    source: Source,
+    dry_run: bool,
+    format: Format,
+) -> AppError<LintResponse> {
+    let cuts = LintService::cuts(lint, lexers, &source.path, &source.text)?;
+    let done = StripService::until_done(lint, lexers, &source.path, &source.text, &cuts)?;
+    let Some((_count, text)) = done else {
+        Log::kept(&source.path);
+        if !dry_run {
+            ConsoleRepo::text(&lint.rules.files, &source.text)?;
+        }
+        return Ok(LintResponse::Hits);
+    };
+    if dry_run {
+        return report(lint, vec![(source, cuts)], format);
+    }
+    ConsoleRepo::text(&lint.rules.files, &text)?;
+    Ok(LintResponse::Clean)
+}
+
 fn report(lint: &Lint, found: Vec<(Source, Vec<Cut>)>, format: Format) -> AppError<LintResponse> {
     let files: Vec<FileHitSet<'_>> = found
         .into_iter()
@@ -152,20 +175,7 @@ fn run(
     let lint = build(config)?;
     let lexers = Memo::default();
     if let Some(source) = stdin {
-        let cuts = LintService::cuts(&lint, &lexers, &source.path, &source.text)?;
-        let done = StripService::until_done(&lint, &lexers, &source.path, &source.text, &cuts)?;
-        let Some((_count, text)) = done else {
-            Log::kept(&source.path);
-            if !dry_run {
-                ConsoleRepo::text(&lint.rules.files, &source.text)?;
-            }
-            return Ok(LintResponse::Hits);
-        };
-        if dry_run {
-            return report(&lint, vec![(source, cuts)], format);
-        }
-        ConsoleRepo::text(&lint.rules.files, &text)?;
-        return Ok(LintResponse::Clean);
+        return one(&lint, &lexers, source, dry_run, format);
     }
     let bom = lint.rules.files.byte_order_mark;
     let checked = Parallelism::map(threads, paths, |path| file(&lint, &lexers, path, bom));
@@ -188,8 +198,13 @@ fn run(
             }
             Ok(None) => {}
             Err(error) => {
+                let unreadable = matches!(&error, RunError::Utf16 { path: _path });
                 Log::failed(error);
-                broken = true;
+                if unreadable {
+                    kept = true;
+                } else {
+                    broken = true;
+                }
             }
         }
     }
