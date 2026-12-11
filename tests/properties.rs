@@ -465,9 +465,12 @@ fn coded() -> Result<Vec<(Str, Str, Str)>> {
 }
 
 fn config() -> Cases {
+    let base = Cases::default();
     Cases {
         failure_persistence: None,
-        ..Cases::default()
+        max_global_rejects: base.max_global_rejects.saturating_add(base.cases),
+        max_local_rejects: base.max_local_rejects.saturating_add(base.cases),
+        ..base
     }
 }
 

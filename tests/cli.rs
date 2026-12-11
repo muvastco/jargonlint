@@ -774,7 +774,7 @@ fn prune_lists_fewest_first_and_drops_unused_words() -> Result<()> {
     verify_that!(output.status.code(), some(eq(0)))?;
     verify_that!(
         Str::from_utf8(output.stdout).or_fail()?.as_ref(),
-        eq("   0 unused\n   1 rare\n   2 used\n")
+        eq("   0 unused\n")
     )?;
     verify_that!(
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
@@ -1117,13 +1117,27 @@ fn init_skips_name_globs_covered_by_broader_globs() -> Result<()> {
 }
 
 #[gtest]
-fn init_writes_nothing_when_a_file_fails() -> Result<()> {
-    let dir = empty("init-fails")?;
+fn init_skips_a_file_it_cannot_read() -> Result<()> {
+    let dir = empty("init-unreadable")?;
     fs::write(dir.join("a.md"), [0xff]).or_fail()?;
-    verify_that!(init(&dir)?.status.code(), some(eq(2)))?;
-    verify_that!(dir.join("jargonlint.toml").exists(), eq(false))?;
-    fs::write(dir.join("a.md"), "keep\n").or_fail()?;
-    verify_that!(init(&dir)?.status.code(), some(eq(0)))
+    fs::write(dir.join("b.md"), "keep\n").or_fail()?;
+    let output = init(&dir)?;
+    verify_that!(output.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        contains_substring("skipped ./a.md")
+    )?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        contains_substring("paths = [\"a.md\"]")
+    )?;
+    let lint = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .current_dir(&dir)
+        .output()
+        .or_fail()?;
+    verify_that!(lint.status.code(), some(eq(0)))
 }
 
 #[gtest]
@@ -1465,5 +1479,31 @@ fn a_closed_stdout_keeps_the_hits_exit_code() -> Result<()> {
     verify_that!(
         Str::from_utf8(output.stderr).or_fail()?.as_ref(),
         not(contains_substring("cannot write"))
+    )
+}
+
+#[gtest]
+fn prune_dry_run_lists_only_the_words_to_prune() -> Result<()> {
+    let dir = folder("prune-dry-list", RARE)?;
+    fs::write(dir.join("a.md"), "used\n").or_fail()?;
+    let stdout = Str::from_utf8(prune(&dir, &["--dry-run"])?.stdout).or_fail()?;
+    verify_that!(stdout.as_ref(), contains_substring("rare"))?;
+    verify_that!(stdout.as_ref(), contains_substring("unused"))?;
+    verify_that!(stdout.as_ref(), not(contains_substring(" used")))
+}
+
+#[gtest]
+fn prune_names_one_word_as_word() -> Result<()> {
+    let dir = folder("prune-one", RARE)?;
+    fs::write(dir.join("a.md"), "used\n").or_fail()?;
+    let dry = prune(&dir, &["--dry-run", "--word", "unused"])?;
+    verify_that!(
+        Str::from_utf8(dry.stderr).or_fail()?.as_ref(),
+        contains_substring("1 word to prune")
+    )?;
+    let output = prune(&dir, &["--word", "unused"])?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        contains_substring("pruned 1 word from")
     )
 }

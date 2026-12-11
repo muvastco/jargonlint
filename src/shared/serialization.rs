@@ -1,5 +1,6 @@
 use core::fmt::Write as _;
 use core::num::NonZeroUsize;
+use std::path::Path;
 
 use toml_edit::{Array, DocumentMut, Item, Table, Value};
 
@@ -128,6 +129,34 @@ impl Serialization {
         };
         let removed = retain(words, rules.words.newline, drop);
         Ok((output(&doc, path)?, removed))
+    }
+
+    pub(crate) fn skip(source: Source, rules: &RuleSet, skipped: &[FilePath]) -> AppError<Source> {
+        let (mut doc, path) = parse(source)?;
+        let files = &rules.files;
+        let root = Path::new(files.root.as_ref());
+        let mut globs: Vec<Str> = skipped
+            .iter()
+            .map(|skip| {
+                let inside = match skip.0.strip_prefix(root) {
+                    Ok(inside) => inside,
+                    Err(_outside) => skip.0.as_path(),
+                };
+                Str::from(inside.to_string_lossy().as_ref())
+            })
+            .collect();
+        globs.sort();
+        if let Some(skip) = doc
+            .entry(files.skip.as_ref())
+            .or_insert(Item::Table(Table::new()))
+            .as_table_like_mut()
+        {
+            drop(skip.insert(
+                files.skip_paths.as_ref(),
+                Item::Value(Value::Array(array(&globs))),
+            ));
+        }
+        output(&doc, path)
     }
 }
 

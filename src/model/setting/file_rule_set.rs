@@ -23,6 +23,7 @@ pub struct FileRuleSet {
     pub presets: Str,
     pub root: Str,
     pub skip: Str,
+    pub skip_paths: Str,
     pub stdin: Str,
     pub stdout: Str,
     pub stdout_bytes: usize,

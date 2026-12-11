@@ -1,7 +1,7 @@
 use crate::domain::ReadingLevel;
 use crate::model::{
-    AppError, Config, FilePath, InitRequest, Input, LintResponse, PruneFilter, RuleSet, Str,
-    StrBuf, Tally,
+    AppError, Config, FilePath, InitRequest, Input, LintResponse, PruneFilter, RuleSet, RunError,
+    Str, StrBuf, Tally,
 };
 use crate::repo::{FileRepo, SettingsRepo, WordRepo};
 use crate::service::lint_service::{build, walk};
@@ -120,11 +120,30 @@ fn run(request: InitRequest, rules: &RuleSet) -> AppError<()> {
     );
     let lint = build(config)?;
     let mut tally = Tally::new(&lint.words);
+    let mut skipped = Vec::with_capacity(usize::MIN);
     for path in paths {
-        if let Some(text) = FileRepo::read_text(path, bom, binary)? {
-            lint.tally(&text.text, &mut tally);
+        match FileRepo::read_text(path, bom, binary) {
+            Ok(Some(text)) => lint.tally(&text.text, &mut tally),
+            Ok(None) => {}
+            Err(RunError::Read {
+                path,
+                source: _source,
+            }) => {
+                Log::skipped(&path);
+                skipped.push(path);
+            }
+            Err(RunError::Utf16 { path }) => {
+                Log::skipped(&path);
+                skipped.push(path);
+            }
+            Err(error) => return Err(error),
         }
     }
+    let source = if skipped.is_empty() {
+        source
+    } else {
+        Serialization::skip(source, &lint.rules, &skipped)?
+    };
     let drop = tally.matching(
         &PruneFilter::default(),
         &Tally::new(&lint.words),

@@ -46,7 +46,7 @@ common = [
     "geolocation", "handling", "immutable", "maxdepth", "microphone", "mindepth", "mingw", "msys",
     "nosniff", "opener", "origin", "preview", "referrer", "transport", "urls",
     "serve", "account", "cloudflare", "cron", "executable", "google", "lycheeverse", "offline", "production",
-    "puppeteer", "schedule",
+    "puppeteer", "schedule", "rejects",
     "backend", "bucket", "checksum", "chdir", "integrations", "lockfile", "pbkdf", "pipe",
     "provider", "providers", "requesting", "required", "sensitive", "terraform", "tflint",
     "tfstate", "tofu", "validation", "encryption", "plan", "passphrase",
