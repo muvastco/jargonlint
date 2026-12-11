@@ -1,6 +1,6 @@
 use crate::model::{
     CommentRuleSet, FileRuleSet, FormulaConfig, NameRuleSet, Num, PruneRuleSet, SyllableRuleSet,
-    SyntaxRuleSet, TextRuleSet,
+    SyntaxRuleSet, TermRuleSet, TextRuleSet,
 };
 
 #[derive(Debug)]
@@ -14,5 +14,6 @@ pub struct RuleSet {
     pub rounding_scale: Num,
     pub syllables: SyllableRuleSet,
     pub syntax: SyntaxRuleSet,
+    pub terms: TermRuleSet,
     pub words: TextRuleSet,
 }

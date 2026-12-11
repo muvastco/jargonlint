@@ -1,8 +1,8 @@
-use crate::domain::{ReadingLevel, Tokenization};
+use crate::domain::{Parsing, ReadingLevel, TermLookup, Tokenization};
 use crate::model::{
     Cut, Dictionary, FileHitSet, FilePath, GradeRuleSet, Hit, Num, Pattern, Problem, RuleSet,
-    Sentence, Set, Span, SpanKind, Str, StrBuf, StripTarget, Syntax, Tally, TextRuleSet, Traversal,
-    UseKind,
+    Sentence, Set, Span, SpanKind, Str, StrBuf, StripTarget, Syntax, Tally, TermSet, TextRuleSet,
+    Traversal, UseKind,
 };
 
 #[derive(Debug)]
@@ -18,6 +18,7 @@ pub struct Lint {
     pub cut_quotes_longer_than: usize,
     pub symbols: Set<char>,
     pub syntax: Syntax,
+    pub terms: Option<TermSet>,
     pub text_pick: Traversal,
     pub words: Set<Str>,
 }
@@ -45,13 +46,20 @@ impl Lint {
                     && !self.words.contains(word)
                     && let Some(kind) = self.kind(&mut word_spans, Str::offset(text, piece), picks)
                 {
-                    hits.push(Hit {
-                        line: number,
-                        col,
-                        problem: Problem::UnknownWord {
+                    let problem = self.synonym(word).map_or_else(
+                        || Problem::UnknownWord {
                             word: Str::from(word),
                             kind,
                         },
+                        |term| Problem::Term {
+                            term,
+                            word: Str::from(word),
+                        },
+                    );
+                    hits.push(Hit {
+                        line: number,
+                        col,
+                        problem,
                     });
                 }
             }
@@ -74,23 +82,20 @@ impl Lint {
         {
             self.grade(text, spans, grade_rules, &mut hits);
         }
+        if let Some(terms) = &self.terms {
+            self.terms(&path, text, spans, terms, &mut hits);
+        }
         FileHitSet::new(path, hits)
     }
 
     pub fn comments<'lint>(&'lint self, text: &str, cuts: &[Cut], hits: &mut Vec<Hit<'lint>>) {
-        let rules = &self.rules.words;
         for cut in cuts {
-            let Some(head) = text.get(..cut.comment.start) else {
+            let Some((line, col)) = self.place(text, cut.comment.start) else {
                 continue;
             };
             hits.push(Hit {
-                line: rules.first_line + head.matches(rules.newline).count(),
-                col: rules.first_col
-                    + head
-                        .chars()
-                        .rev()
-                        .take_while(|&symbol| symbol != rules.newline)
-                        .count(),
+                line,
+                col,
                 problem: Problem::Comment {
                     place: cut.place,
                     kind: cut.comment.token.kind,
@@ -243,6 +248,14 @@ impl Lint {
         }
     }
 
+    const fn lookup<'lint>(&'lint self, terms: &TermSet) -> TermLookup<'lint> {
+        TermLookup {
+            rules: &self.rules.terms,
+            text_rules: &self.rules.words,
+            tree: terms.tree,
+        }
+    }
+
     pub fn names(&self, path: &FilePath, text: &str, spans: &[Span], tally: &mut Tally<'_>) {
         self.each_use(path, text, spans, |_, _, word, kind, _| {
             if kind == UseKind::Name {
@@ -258,6 +271,20 @@ impl Lint {
         } else {
             picks
         }
+    }
+
+    fn place(&self, text: &str, at: usize) -> Option<(usize, usize)> {
+        let rules = &self.rules.words;
+        let head = text.get(..at)?;
+        Some((
+            rules.first_line + head.matches(rules.newline).count(),
+            rules.first_col
+                + head
+                    .chars()
+                    .rev()
+                    .take_while(|&symbol| symbol != rules.newline)
+                    .count(),
+        ))
     }
 
     fn sentence<'lint>(
@@ -322,6 +349,15 @@ impl Lint {
         }
     }
 
+    fn synonym(&self, word: &str) -> Option<Str> {
+        let terms = self.terms.as_ref()?;
+        let lookup = self.lookup(terms);
+        terms
+            .synonyms
+            .get(lookup.stem(word).as_ref())
+            .map(|term| Str::from(term.as_ref()))
+    }
+
     pub fn tally(&self, text: &str, tally: &mut Tally<'_>) {
         let mut lower = StrBuf::new();
         for line in text.lines() {
@@ -333,6 +369,64 @@ impl Lint {
 
     pub fn target(&self, path: &FilePath) -> Option<&StripTarget> {
         self.strip.iter().find(|target| target.files.matches(path))
+    }
+
+    fn terms<'lint>(
+        &'lint self,
+        path: &FilePath,
+        text: &str,
+        spans: &[Span],
+        terms: &TermSet,
+        hits: &mut Vec<Hit<'lint>>,
+    ) {
+        let Ok(Some(language)) = Parsing::language(path, text, &self.rules.syntax) else {
+            return;
+        };
+        let lookup = self.lookup(terms);
+        let mut found = Vec::with_capacity(usize::MIN);
+        let bindings = lookup.bindings(language, text, spans);
+        for binding in bindings.iter().filter(|binding| {
+            binding.breaks
+                && !bindings.iter().any(|other| {
+                    other.breaks && other.owner == binding.owner && other.field != binding.field
+                })
+        }) {
+            match (
+                terms.words.contains(binding.field.as_ref()),
+                terms.words.contains(binding.lead.as_ref()),
+            ) {
+                (true, false) => found.push((binding.lead_at, &binding.field, &binding.lead)),
+                (false, true) => found.push((binding.field_at, &binding.lead, &binding.field)),
+                _ => {}
+            }
+        }
+        let sections = lookup.sections(language, text);
+        let rules = &self.rules.terms;
+        for section in sections
+            .iter()
+            .filter(|section| !section.fits && terms.words.contains(section.top.as_ref()))
+        {
+            for (at, word) in &section.words {
+                if !terms.words.contains(word.as_ref())
+                    && !rules.stop.contains(word)
+                    && !rules.roles.contains(word)
+                {
+                    found.push((*at, &section.top, word));
+                }
+            }
+        }
+        for (at, term, word) in found {
+            if let Some((line, col)) = self.place(text, at) {
+                hits.push(Hit {
+                    line,
+                    col,
+                    problem: Problem::Term {
+                        term: Str::from(term.as_ref()),
+                        word: Str::from(word.as_ref()),
+                    },
+                });
+            }
+        }
     }
 
     pub fn texts(

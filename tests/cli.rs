@@ -28,6 +28,7 @@ const RARE: &str =
     "# keep\n[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"Used\", \"rare\", \"unused\"]\n";
 const SWAP: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"category\", \"class\", \"header\", \"headers\", \"heading\", \"linux\", \"area\", \"region\"]\n";
 const SYLLABLES: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"short\", \"syllable\", \"unused\", \"used\"]\n";
+const TERMS: &str = "[text]\ncheck = [\"**/*.md\", \"**/*.html\"]\n[name]\ncheck = [\"**/*.rs\", \"**/*.go\", \"**/*.java\"]\n[words]\ncommon = [\"pub\", \"struct\", \"rule\", \"set\", \"grade\", \"prune\", \"name\", \"names\", \"type\", \"keys\", \"case\", \"folders\", \"again\", \"it\", \"class\", \"private\", \"code\", \"body\", \"html\"]\nterms = [\"path\", \"start\"]\n";
 
 fn empty(case: &str) -> Result<PathBuf> {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(case);
@@ -142,6 +143,75 @@ fn a_term_passes_the_word_check_and_prune_keeps_it() -> Result<()> {
             .or_fail()?
             .as_ref(),
         eq("[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = []\nterms = [\"word\"]\n")
+    )
+}
+
+#[gtest]
+fn a_second_word_for_a_term_hits_with_the_term() -> Result<()> {
+    let dir = folder("terms-hits", TERMS)?;
+    fs::write(
+        dir.join("a.rs"),
+        "pub struct RuleSet {\n    pub grade: GradeRuleSet,\n    pub prune: PruneRuleSet,\n    pub path: NameRuleSet,\n}\n",
+    )
+    .or_fail()?;
+    fs::write(
+        dir.join("b.go"),
+        "type RuleSet struct {\n\tGrade GradeRuleSet\n\tPrune PruneRuleSet\n\tPath  NameRuleSet\n}\n",
+    )
+    .or_fail()?;
+    fs::write(
+        dir.join("c.md"),
+        "# Names\n\nSet `path` keys: `path.case`, `path.folders`, `path` again.\n\nCommence it.\n",
+    )
+    .or_fail()?;
+    fs::write(
+        dir.join("d.java"),
+        "class RuleSet {\n    private GradeRuleSet grade;\n    private PruneRuleSet prune;\n    private NameRuleSet path;\n}\n",
+    )
+    .or_fail()?;
+    fs::write(
+        dir.join("e.html"),
+        "<html><body>\n<h2>Names</h2>\n<p><code>path</code> <code>path.case</code> <code>path.folders</code></p>\n</body></html>\n",
+    )
+    .or_fail()?;
+    let root = dir.to_str().or_fail()?;
+    let output = run(&dir, &["-f", "unix", root], &[])?;
+    verify_that!(output.status.code(), some(eq(1)))?;
+    let mut want = StrBuf::new();
+    for (place, term, word) in [
+        ("a.rs:4:15", "path", "name"),
+        ("b.go:4:8", "path", "name"),
+        ("c.md:1:3", "path", "name"),
+        ("c.md:5:1", "start", "commence"),
+        ("d.java:4:13", "path", "name"),
+        ("e.html:2:5", "path", "name"),
+    ] {
+        writeln!(want, "{root}/{place}: use \"{term}\" for \"{word}\"").or_fail()?;
+    }
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        eq(want.take().as_ref())
+    )
+}
+
+#[gtest]
+fn a_term_used_where_it_belongs_has_no_hit() -> Result<()> {
+    let dir = folder("terms-kept", TERMS)?;
+    fs::write(
+        dir.join("a.rs"),
+        "pub struct RuleSet {\n    pub grade: GradeRuleSet,\n    pub prune: PruneRuleSet,\n    pub path: PathRuleSet,\n}\n",
+    )
+    .or_fail()?;
+    fs::write(
+        dir.join("c.md"),
+        "# Path\n\nSet `path` keys: `path.case`, `path.folders`, `path` again.\n\nThe name of it.\n",
+    )
+    .or_fail()?;
+    fs::write(dir.join("d.md"), "# Names\n\nSet keys again.\n").or_fail()?;
+    let output = run(&dir, &["-f", "unix", dir.to_str().or_fail()?], &[])?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        not(contains_substring("use \""))
     )
 }
 

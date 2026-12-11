@@ -1,9 +1,12 @@
 use crate::domain::{Casing, Lint, Naming, Parsing, Strip};
 use crate::model::{
     AppError, Builtin, Config, Cut, FileHitSet, FilePath, FileRuleSet, Format, GradeRuleSet, Hit,
-    Input, Lexer, LintRequest, OverrideSet, Problem, Str, StripTarget, Traversal,
+    Input, Lexer, LintRequest, Map, NonZeroUsize, OverrideSet, Problem, PruneRuleSet, Set, Str,
+    StripTarget, TermSet, Traversal,
 };
-use crate::repo::{ConsoleRepo, FileRepo, ParserRepo, PosRepo, SettingsRepo, SyllableRepo};
+use crate::repo::{
+    ConsoleRepo, FileRepo, ParserRepo, PosRepo, SettingsRepo, SyllableRepo, WordTreeRepo,
+};
 use crate::service::ParseService;
 use crate::shared::{
     ConfigCheck, Deserialization, FileList, LintResponse, Log, Memo, Parallelism, Report,
@@ -120,6 +123,7 @@ const fn apply(config: &mut Config, overrides: OverrideSet) {
 pub(crate) fn build(config: Config) -> AppError<Lint> {
     let grade = config.grade;
     let rules = config.rules;
+    let terms = term_set(&config.words.terms, &rules.prune);
     let grade_rules = if grade.check.is_empty() {
         None
     } else {
@@ -161,6 +165,7 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
         cut_quotes_longer_than: config.output.cut_quotes_longer_than,
         symbols: config.symbols.allowed.into_iter().collect(),
         syntax: config.syntax,
+        terms,
         text_pick,
         words: config
             .words
@@ -379,6 +384,40 @@ fn run(
         LintResponse::Failed(failed)
     } else {
         exit(clean)
+    })
+}
+
+fn term_set(terms: &[Str], rules: &PruneRuleSet) -> Option<TermSet> {
+    if terms.is_empty() {
+        return None;
+    }
+    let tree = WordTreeRepo::tree();
+    let words: Set<Str> = terms.iter().map(|term| Str::lowercase(term)).collect();
+    let mut synonyms = Map::with_capacity(usize::MIN);
+    for term in terms.iter().map(|term| Str::lowercase(term)) {
+        let senses = tree.senses(&term).count();
+        for sense in tree.senses(&term).filter(|sense| {
+            sense.number == NonZeroUsize::MIN.get()
+                && tree
+                    .pos(sense.set)
+                    .is_some_and(|pos| rules.merge_pos.iter().any(|kind| kind.as_ref() == pos))
+        }) {
+            for (word, number) in tree.words(sense.set) {
+                if number == NonZeroUsize::MIN.get()
+                    && !words.contains(word)
+                    && tree.senses(word).count().min(senses) <= rules.max_senses
+                {
+                    let _kept = synonyms
+                        .entry(Str::from(word))
+                        .or_insert_with(|| Str::from(term.as_ref()));
+                }
+            }
+        }
+    }
+    Some(TermSet {
+        synonyms,
+        tree,
+        words,
     })
 }
 

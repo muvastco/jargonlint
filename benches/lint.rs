@@ -80,6 +80,7 @@ fn bench(criterion: &mut Criterion) {
             grade: vec![SpanKind::Comment, SpanKind::Quoted, SpanKind::Text],
             join: vec![SpanKind::Inline],
         },
+        terms: None,
         text_pick,
         words: Set::new(),
     };

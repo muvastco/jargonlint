@@ -1116,6 +1116,7 @@ fn lint(
         cut_quotes_longer_than: 60,
         symbols: Set::new(),
         syntax: layered("").or_fail()?.syntax,
+        terms: None,
         words,
     })
 }
@@ -1176,6 +1177,7 @@ fn merged_lint(merged: Config) -> Result<Lint> {
         cut_quotes_longer_than: merged.output.cut_quotes_longer_than,
         symbols: Set::new(),
         syntax: merged.syntax,
+        terms: None,
         words: Set::new(),
     })
 }

@@ -35,6 +35,10 @@ pub enum Problem<'lint> {
         sentence: Str,
     },
     Symbol(char),
+    Term {
+        term: Str,
+        word: Str,
+    },
     UnknownWord {
         word: Str,
         kind: UseKind,
@@ -84,6 +88,7 @@ impl Display for Problem<'_> {
                 "too many negative words ({count}/{limit}): \"{sentence}\""
             ),
             Self::Symbol(symbol) => write!(f, "symbol '{symbol}' not allowed"),
+            Self::Term { term, word } => write!(f, "use \"{term}\" for \"{word}\""),
             Self::UnknownWord { word, kind } => write!(f, "unknown word \"{word}\" ({kind})"),
             Self::Use { word, kind } => write!(f, "use of \"{word}\" ({kind})"),
         }

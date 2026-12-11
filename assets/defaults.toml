@@ -293,6 +293,52 @@ max_targets = 3
 merge_pos = ["n", "v"]
 suffixes = ["s", "es", "ed", "d", "ing"]
 
+[rules.terms]
+max_consistent = 20
+max_heading_words = 3
+max_line_gap = 2
+min_code = 3
+min_siblings = 2
+min_word = 3
+pascal = '\b[A-Z][a-z][A-Za-z0-9]*\b'
+roles = [
+    "builder", "check", "config", "context", "data", "entry", "error", "factory", "handler",
+    "impl", "info", "kind", "list", "map", "model", "option", "options", "provider", "ref",
+    "result", "rule", "service", "set", "settings", "spec", "state", "type",
+]
+share = 2
+stop = [
+    "and", "array", "async", "case", "class", "common", "const", "default", "defer", "else",
+    "enum", "expected", "for", "func", "function", "import", "let", "maybe", "new", "object",
+    "package", "return", "string", "struct", "sub", "test", "the", "throw", "todo", "trait",
+    "type", "val", "var",
+]
+suffixes = ["s", "es"]
+title_skip = '<[^>]+>|`[^`]*`'
+
+[[rules.terms.fields]]
+languages = ["dart", "kotlin", "python", "rust", "scala", "swift", "tsx", "typescript"]
+pattern = '(?m)^[ \t]*(?:pub(?:\([a-z]+\))?\s+|val\s+|var\s+|let\s+|readonly\s+|private\s+|public\s+)*([a-z][A-Za-z0-9_]*)\??[ \t]*:[ \t]*([^,;=\n{}]*)'
+
+[[rules.terms.fields]]
+languages = ["go"]
+pattern = '(?m)^[ \t]*([A-Za-z][A-Za-z0-9_]*)[ \t]+[\[\]*]*(?:[a-z]+\.)?([A-Z][A-Za-z0-9_]*)\b'
+
+[[rules.terms.fields]]
+languages = ["c", "c-sharp", "cpp", "java"]
+pattern = '(?m)^[ \t]*(?:(?:public|private|protected|internal|static|final|readonly|const|mutable)\s+)*([A-Z][A-Za-z0-9_]*)(?:<[^;(){}\n]*>)?[*&\s]+([a-z][A-Za-z0-9_]*)\s*[;=]'
+type_first = true
+
+[[rules.terms.sections]]
+code = '`([^`\n]+)`'
+heading = '(?m)^#{1,6}[ \t]+(.+)$'
+languages = ["markdown"]
+
+[[rules.terms.sections]]
+code = '(?s)<code>(.*?)</code>'
+heading = '(?is)<h[1-6][^>]*>(.*?)</h[1-6]>'
+languages = ["html"]
+
 [rules.syllables]
 before_le = "l"
 keep_before = ["c", "d", "g", "h", "s", "t", "x", "z"]

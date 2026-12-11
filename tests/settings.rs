@@ -432,6 +432,7 @@ fn strict() -> Result<Lint> {
         cut_quotes_longer_than: usize::MAX,
         symbols: Set::new(),
         syntax: config.syntax,
+        terms: None,
         words: Set::new(),
     })
 }

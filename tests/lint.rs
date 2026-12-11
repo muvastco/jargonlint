@@ -38,6 +38,7 @@ fn lint(grade_rules: Option<GradeRuleSet>, symbols: Set<char>, words: Set<Str>) 
         cut_quotes_longer_than: 60,
         symbols,
         syntax: config("").or_fail()?.syntax,
+        terms: None,
         words,
     })
 }
