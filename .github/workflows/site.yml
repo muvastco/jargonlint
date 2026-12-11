@@ -1,20 +1,11 @@
 name: Site
 
 # The site is out with each release: the publish job in release-plz.yml sets
-# stable once each build is on the release, so no page links a version before
-# its files are up. A change to the site only is no release, so run this by
-# hand on main to deploy it.
+# stable once each build is on the release, then runs this on main to put up
+# the site from stable, so no page links a version before its files are up.
+# Only main can use the production environment. A change to the site only is
+# no release, so run this by hand on main with `from: main` to deploy it.
 on:
-  push:
-    branches: [stable]
-    paths:
-      - "site/**"
-      - "tests/site.rs"
-      - "examples/site.rs"
-      - "assets/icon.svg"
-      - "assets/img/**"
-      - ".github/workflows/site.yml"
-      - ".github/workflows/lint/site.sh"
   pull_request:
     paths:
       - "site/**"
@@ -27,6 +18,12 @@ on:
   schedule:
     - cron: "17 3 * * 1"
   workflow_dispatch:
+    inputs:
+      from:
+        description: The branch to put up the site from
+        type: choice
+        options: [stable, main]
+        default: stable
 
 permissions: {}
 
@@ -48,6 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.from }}
           persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -83,7 +81,7 @@ jobs:
           fail: true
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.ref == 'refs/heads/stable' || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: site
           path: site/dist
@@ -109,7 +107,7 @@ jobs:
 
   deploy:
     name: Deploy
-    if: github.ref == 'refs/heads/stable' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     needs: lint
     permissions:
       contents: read
@@ -121,6 +119,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.from }}
           persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

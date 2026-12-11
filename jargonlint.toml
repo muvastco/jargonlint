@@ -6,8 +6,8 @@ larger_than_bytes = 1_048_576
 [text]
 check = [
     "**/*.rs", "**/*.md", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
-    "**/*.html", "**/*.css", "**/*.tf", "infra/.tflint.hcl", ".githooks/*", ".gitignore", ".shellcheckrc",
-    "justfile", "plugin/bin/jargonlint", "infra/setup/.tflint.hcl", "site/wrangler.jsonc",
+    "**/*.html", "**/*.css", "**/*.tf", "tofu/.tflint.hcl", ".githooks/*", ".gitignore", ".shellcheckrc",
+    "justfile", "plugin/bin/jargonlint", "tofu/setup/.tflint.hcl", "site/wrangler.jsonc",
     "site/public/_headers", "site/public/robots.txt", "site/public/sitemap.xml",
 ]
 skip = ["CHANGELOG.md", "Cargo.toml", "assets/defaults.toml", "site/package-lock.json", ".github/workflows/lint/claude/package-lock.json"]
@@ -16,7 +16,7 @@ skip = ["CHANGELOG.md", "Cargo.toml", "assets/defaults.toml", "site/package-lock
 keep = ['shellcheck (enable|shell|source)=']
 
 [[comments.strip]]
-check = ["**/*.rs", "**/*.sh", "**/*.toml", "**/*.tf", "infra/.tflint.hcl"]
+check = ["**/*.rs", "**/*.sh", "**/*.toml", "**/*.tf", "tofu/.tflint.hcl"]
 skip = ["tests/fixtures/**"]
 
 [name]
@@ -106,7 +106,7 @@ allowed = [
     "bool", "borrow", "build", "builder",
     "bytes", "cannot", "capacity", "cargo",
     "case", "cases", "cause", "center", "changelog", "changes",
-    "char", "chars", "check", "checked",
+    "char", "chars", "check", "checked", "choice",
     "chore", "clap", "claude", "clause", "clean", "clear", "clippy", "clone", "copilot",
     "cmudict", "code", "coleman", "collect",
     "command", "compact",
@@ -132,7 +132,7 @@ allowed = [
     "hard", "hash", "heading", "heap", "help", "here", "hit", "hits",
     "hide", "http", "https", "ignore", "impl",
     "include", "indent",
-    "index", "init", "inner", "input", "insert",
+    "index", "init", "inner", "input", "inputs", "insert",
     "install", "instead", "into", "item", "items", "iter",
     "iterator", "jargonlint", "join", "keeps", "kept", "kincaid",
     "kind", "last", "left", "length", "letter",
@@ -143,7 +143,7 @@ allowed = [
     "markup", "match", "matches", "matching",
     "mean", "means",
     "missing", "models", "module", "more",
-    "move", "must", "name", "named",
+    "move", "moved", "must", "name", "named",
     "next", "none",
     "number", "offset", "once", "ones", "only", "open", "option", "options",
     "order", "other",

@@ -60,7 +60,7 @@ fn rules() -> Result<Rules> {
             "(stylelint|html-validate|markuplint)-disable|prettier-ignore",
             |path, _shell| path.starts_with("site/"),
         ),
-        ("tflint-ignore", |path, _shell| path.starts_with("infra/")),
+        ("tflint-ignore", |path, _shell| path.starts_with("tofu/")),
     ];
     let mut each = Vec::with_capacity(table.len());
     for (pattern, applies) in table {
@@ -126,6 +126,6 @@ fn no_inline_lint_exemptions() -> Result<()> {
         }
     }
     verify_that!(found, is_empty()).failure_message(
-        "fix the code above, or set the lint off in Cargo.toml [lints] or .shellcheckrc or the site or infra/.tflint.hcl lint config",
+        "fix the code above, or set the lint off in Cargo.toml [lints] or .shellcheckrc or the site or tofu/.tflint.hcl lint config",
     )
 }
