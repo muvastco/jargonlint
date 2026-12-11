@@ -2962,6 +2962,15 @@ fn rust_modules_end_in_a_word_that_is_not_plural() -> Result<()> {
     let words: &'static [&'static str] = words.leak();
     let loaded =
         unchecked("[path]\ncheck = [\"**\"]\nportable = []\npresets = [\"rust\"]\n").or_fail()?;
+    let skipped: Vec<Str> = defaults
+        .presets
+        .get(loaded.path.presets.first().or_fail()?)
+        .or_fail()?
+        .paths
+        .iter()
+        .filter(|(path, _scope)| path.as_ref() == "src")
+        .flat_map(|(_path, scope)| scope.skip.iter().map(|skip| Str::from(skip.as_ref())))
+        .collect();
     let word = prop_oneof![
         select(words).prop_map(Str::from),
         "[a-z]{1,9}".prop_map(|word| Str::from(word.as_str())),
@@ -2970,18 +2979,25 @@ fn rust_modules_end_in_a_word_that_is_not_plural() -> Result<()> {
         .run(&vec(word, 1..4_usize), |parts| {
             let name = joined(&parts, "_");
             let last = parts.last().or_fail()?;
-            let want = !oracle_kinds(&defaults, &pos, last).contains(&Str::from("plural"));
+            let plain = !oracle_kinds(&defaults, &pos, last).contains(&Str::from("plural"));
             let mut file = StrBuf::new();
             write!(file, "src/{name}.rs").or_fail()?;
             let mut folder = StrBuf::new();
             write!(folder, "src/{name}").or_fail()?;
+            let mut base = StrBuf::new();
+            write!(base, "{name}.rs").or_fail()?;
+            let skips = |entry: &str| skipped.iter().any(|skip| skip.as_ref() == entry);
+            let want = (plain || skips(&base.take()), plain || skips(&name));
             let mut kept = StrBuf::new();
             write!(kept, "src/{name}/kept.rs").or_fail()?;
             let mut naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
             naming.hold(&[(FilePath::from(kept.take().as_ref()), false)]);
             let (file_passed, _file_rename) = name_check(&naming, &file.take(), false);
             let (folder_passed, _folder_rename) = name_check(&naming, &folder.take(), true);
-            verify_that!((&name, file_passed, folder_passed), eq((&name, want, want)))?;
+            verify_that!(
+                (&name, file_passed, folder_passed),
+                eq((&name, want.0, want.1))
+            )?;
             Ok(())
         })
         .or_fail()
