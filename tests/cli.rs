@@ -446,7 +446,18 @@ fn a_missing_path_fails_with_its_name_and_a_glob_path_with_a_hint() -> Result<()
         glob_text.as_ref(),
         contains_substring("no file or folder named *.yml; the shell did not expand the glob")
     )?;
-    verify_that!(stderr(&["link.md"])?.0, some(eq(0)))
+    verify_that!(stderr(&["link.md"])?.0, some(eq(0)))?;
+    let locked = dir.join("locked");
+    fs::create_dir_all(&locked).or_fail()?;
+    fs::write(locked.join("a.md"), "word\n").or_fail()?;
+    fs::set_permissions(&locked, Permissions::from_mode(u32::MIN)).or_fail()?;
+    let (locked_code, locked_text) = stderr(&["locked/a.md"])?;
+    fs::set_permissions(&locked, Permissions::from_mode(0o750)).or_fail()?;
+    verify_that!(locked_code, some(eq(2)))?;
+    verify_that!(
+        locked_text.as_ref(),
+        not(contains_substring("no file or folder named"))
+    )
 }
 
 #[gtest]

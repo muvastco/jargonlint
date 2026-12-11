@@ -93,7 +93,7 @@ impl FilePath {
     }
 
     pub(crate) fn exists(&self) -> bool {
-        fs::metadata(&self.0).is_ok()
+        !matches!(fs::metadata(&self.0), Err(error) if error.kind() == io::ErrorKind::NotFound)
     }
 
     pub(crate) fn find_config(name: &str, git: &str) -> AppError<Option<PathBuf>> {
