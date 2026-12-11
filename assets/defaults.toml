@@ -294,6 +294,7 @@ merge_pos = ["n", "v"]
 suffixes = ["s", "es", "ed", "d", "ing"]
 
 [rules.terms]
+consistent_pos = "n"
 max_consistent = 20
 max_heading_words = 3
 max_line_gap = 2

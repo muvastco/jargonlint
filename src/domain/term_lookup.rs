@@ -135,6 +135,9 @@ impl TermLookup<'_> {
                 !terms.contains(word.as_ref())
                     && !rules.stop.contains(word)
                     && !rules.roles.contains(word)
+                    && self.tree.senses(word).next().is_none_or(|sense| {
+                        self.tree.pos(sense.set) == Some(rules.consistent_pos.as_ref())
+                    })
             })
             .collect();
         words.sort();
