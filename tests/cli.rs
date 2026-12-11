@@ -1332,3 +1332,13 @@ fn swap_lists_merges_keeps_and_targets() -> Result<()> {
         ))
     )
 }
+
+#[gtest]
+fn a_bare_name_that_is_also_an_extension_uses_the_shebang() -> Result<()> {
+    let dir = folder("bare-name", "[text]\ncheck = [\"**\"]\n")?;
+    fs::write(dir.join("install"), "#!/bin/sh\n# unknown\necho unknown\n").or_fail()?;
+    verify_that!(
+        named(&dir)?.lines().map(Str::from).collect::<Vec<_>>(),
+        elements_are![eq("./install:2:3: unknown word \"unknown\" (text)")]
+    )
+}

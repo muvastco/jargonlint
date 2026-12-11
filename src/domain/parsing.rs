@@ -110,18 +110,21 @@ impl Parsing {
         text: &str,
         rules: &'path SyntaxRuleSet,
     ) -> AppError<Option<&'path str>> {
-        let tools = text
-            .lines()
-            .next()
-            .and_then(|line| line.strip_prefix(rules.shebang.as_ref()))
-            .into_iter()
-            .flat_map(str::split_whitespace)
-            .filter_map(FilePath::base);
-        for key in path
-            .name()
-            .into_iter()
-            .chain(path.ends())
-            .chain(tools)
+        let tools = || {
+            text.lines()
+                .next()
+                .and_then(|line| line.strip_prefix(rules.shebang.as_ref()))
+                .into_iter()
+                .flat_map(str::split_whitespace)
+                .filter_map(FilePath::base)
+        };
+        let ends = path.ends();
+        let first = ends.is_empty().then(tools).into_iter().flatten();
+        let last = (!ends.is_empty()).then(tools).into_iter().flatten();
+        for key in first
+            .chain(path.name())
+            .chain(ends)
+            .chain(last)
             .chain([rules.default.as_ref()])
         {
             let key = Str::lowercase(key);
