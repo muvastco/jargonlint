@@ -157,7 +157,7 @@ fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
 fn readability_grade_parse() -> Result<()> {
     let grade = |value: &str| {
         let mut text = StrBuf::new();
-        text.push_str("[text]\ncheck = []\n[words]\nallowed = []\n[grade]\nmax = ");
+        text.push_str("[text]\ncheck = []\n[words]\ncommon = []\n[grade]\nmax = ");
         text.push_str(value);
         text.push_str("\n");
         config(text.as_str()).map(|config| config.grade.max).ok()
@@ -728,7 +728,7 @@ fn symbols_outside_list_are_hits() -> Result<()> {
 
 #[gtest]
 fn unknown_config_key_fails() -> Result<()> {
-    let error = config("wrods = []\n[text]\ncheck = []\n[words]\nallowed = []\n")
+    let error = config("wrods = []\n[text]\ncheck = []\n[words]\ncommon = []\n")
         .err()
         .or_fail()?;
     let mut text = StrBuf::new();
@@ -740,7 +740,7 @@ fn unknown_config_key_fails() -> Result<()> {
 #[gtest]
 fn user_config_overrides_rules() -> Result<()> {
     let config =
-        config("[text]\ncheck = []\n[words]\nallowed = []\n[rules.words]\nsentence_ends = \".\"\n")
+        config("[text]\ncheck = []\n[words]\ncommon = []\n[rules.words]\nsentence_ends = \".\"\n")
             .or_fail()?;
     verify_that!(config.rules.words.sentence_ends.as_ref(), eq("."))?;
     verify_that!(config.rules.formulas.fog_weight, eq(&num("0.4")?))
@@ -748,7 +748,7 @@ fn user_config_overrides_rules() -> Result<()> {
 
 #[gtest]
 fn unknown_rules_key_fails() -> Result<()> {
-    let error = config("[text]\ncheck = []\n[words]\nallowed = []\n[rules.formulas]\nsilent = 1\n")
+    let error = config("[text]\ncheck = []\n[words]\ncommon = []\n[rules.formulas]\nsilent = 1\n")
         .err()
         .or_fail()?;
     let mut text = StrBuf::new();
@@ -760,7 +760,7 @@ fn unknown_rules_key_fails() -> Result<()> {
 #[gtest]
 fn user_config_sets_text_patterns() -> Result<()> {
     let custom = config(
-        "[text]\ncheck = []\n[words]\nallowed = []\n[rules.words]\nhide = ['(?m)^NOTE.*$']\n",
+        "[text]\ncheck = []\n[words]\ncommon = []\n[rules.words]\nhide = ['(?m)^NOTE.*$']\n",
     )
     .or_fail()?;
     let texts: Vec<Str> =
@@ -769,7 +769,7 @@ fn user_config_sets_text_patterns() -> Result<()> {
             .map(|found| found.text)
             .collect();
     verify_that!(texts, eq(&vec![Str::from("Keep me.")]))?;
-    let error = config("[text]\ncheck = []\n[words]\nallowed = []\n[rules.words]\nhide = ['(']\n")
+    let error = config("[text]\ncheck = []\n[words]\ncommon = []\n[rules.words]\nhide = ['(']\n")
         .err()
         .or_fail()?;
     let mut text = StrBuf::new();
@@ -809,6 +809,10 @@ fn values_out_of_range_are_invalid() -> Result<()> {
         ("[rules.syntax]\nnesting = 1025", "rules.syntax.nesting"),
         ("[syntax]\njoin = [\"inline\", \"string\"]", "syntax.join"),
         (
+            "[words]\ncommon = [\"path\", \"name\"]\nterms = [\"Path\"]",
+            "words.common: has \"Path\" in terms too",
+        ),
+        (
             "[rules.words]\nsentence_ends = \"\"",
             "rules.words.sentence_ends",
         ),
@@ -837,7 +841,7 @@ fn syntax_kind_must_be_valid() -> Result<()> {
 fn exit_failed_must_not_shadow_clean_or_hits() -> Result<()> {
     let code = |value: &str| {
         let mut text = StrBuf::new();
-        text.push_str("[text]\ncheck = []\n[words]\nallowed = []\n[rules]\nexit_failed = ");
+        text.push_str("[text]\ncheck = []\n[words]\ncommon = []\n[rules]\nexit_failed = ");
         text.push_str(value);
         text.push_str("\n");
         config(text.as_str())

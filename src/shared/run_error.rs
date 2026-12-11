@@ -74,7 +74,7 @@ impl Display for RunError {
                 "case {case} uses style {style}, which is not in rules.path.styles"
             ),
             Self::NoParser { language } => write!(f, "no parser is named {language}"),
-            Self::NoWords { path } => write!(f, "{path} has no words.allowed list"),
+            Self::NoWords { path } => write!(f, "{path} has no words.common list"),
             Self::NotFinite { text } => write!(f, "{text} is not a finite number"),
             Self::Parser {
                 language,

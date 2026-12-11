@@ -35,7 +35,7 @@ Do each step in order. If the user names paths, pass them to each run.
    name words in the list of step 5.
 5. Run `jargonlint -f words`. Each line is the count, the word, `name` or
    `text`, and its first use. A `name` word can go on the list. List those
-   for the user and ask which to put in `words.allowed`. Each other hit is
+   for the user and ask which to put in `words.common`. Each other hit is
    text to rewrite in step 8.
 6. Run `jargonlint swap -f words --max-count 3 --only-text`. `swap` changes
    no file. A `merge` row names words on the list that mean the same, or forms
@@ -88,7 +88,7 @@ error.
 
 With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
 
-- `unknown word "foo" (name)`: the word is not in the `words.allowed` list.
+- `unknown word "foo" (name)`: the word is not in the `words.common` list.
   The hit ends in `(name)` for a name in code, or `(text)` for text. The hit
   ends in `(path)` for a file or folder name.
 - `symbol 'x' not allowed`: the char is not ASCII or in
@@ -121,7 +121,7 @@ Fix the text, not the config.
 - Symbol: use the plain ASCII form, as `-` for a long line.
 - A hit on a sentence: use the rules below.
 
-Add a word to `words.allowed` if no other word can do. A name is most apt to
+Add a word to `words.common` if no other word can do. A name is most apt to
 need a new word on the list.
 Name each word you put in to the user. Do not add paths to `skip.paths`, or
 set a new grade, to hide a hit. Only the user can make that call.
@@ -228,7 +228,7 @@ In `jargonlint.toml`, you are most apt to need:
 
 | Key | Use |
 | --- | --- |
-| `words.allowed` | The allowed words |
+| `words.common` | The allowed words |
 | `words.skip_longer_than` | Skip words longer than this |
 | `words.skip_shorter_than` | Shorter words are skipped |
 | `symbols.allowed` | Chars to let pass |

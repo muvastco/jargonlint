@@ -5,7 +5,7 @@ use crate::model::{FileRuleSet, Str};
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct FileRulesSchema {
-    allowed: Box<str>,
+    common: Box<str>,
     byte_order_mark: char,
     check: Box<str>,
     config: Box<str>,
@@ -35,7 +35,7 @@ pub(crate) struct FileRulesSchema {
 impl FileRulesSchema {
     pub(crate) fn into_file_rules(self) -> FileRuleSet {
         FileRuleSet {
-            allowed: Str::from(self.allowed),
+            common: Str::from(self.common),
             byte_order_mark: self.byte_order_mark,
             check: Str::from(self.check),
             config: Str::from(self.config),

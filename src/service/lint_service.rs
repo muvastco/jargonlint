@@ -164,8 +164,9 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
         text_pick,
         words: config
             .words
-            .allowed
+            .common
             .iter()
+            .chain(&config.words.terms)
             .map(|word| Str::lowercase(word))
             .collect(),
     })

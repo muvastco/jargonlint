@@ -75,12 +75,12 @@ fn layered(text: &str) -> AppError<Config> {
         },
     )?;
     Casing::check_names(&config.rules.path, &config.path)?;
-    config.words.allowed.extend(
+    config.words.common.extend(
         PosRepo::parts_of_speech()
             .entries()
             .map(|(word, _letters)| Str::from(word)),
     );
-    config.words.allowed.extend(KNOWN.map(Str::from));
+    config.words.common.extend(KNOWN.map(Str::from));
     Ok(config)
 }
 
@@ -787,7 +787,7 @@ fn deeper_rules_beat_preset_order() -> Result<()> {
 
 #[gtest]
 fn name_words_must_be_on_the_word_list() -> Result<()> {
-    let text = words("files = \"kebab\"\nfolders = \"kebab\"\n[words]\nallowed = [\"Clippy\"]");
+    let text = words("files = \"kebab\"\nfolders = \"kebab\"\n[words]\ncommon = [\"Clippy\"]");
     verify_that!(
         checked(
             &text,

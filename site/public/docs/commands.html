@@ -196,7 +196,7 @@ jargonlint -f words               # one line per unknown word
           <tr>
             <td><code>[words]</code></td>
             <td>
-              the two skip settings; an <code>allowed</code> list of the common words in the files
+              the two skip settings; a <code>common</code> list of the common words in the files
             </td>
           </tr>
         </tbody>
@@ -216,9 +216,9 @@ jargonlint -f words               # one line per unknown word
                 [--uses] [-f FORMAT] [--dry-run] [-c PATH] [PATH...]
 </code></pre>
       <p>
-        <code>prune</code> counts the uses of each word in <code>words.allowed</code>, in the files
+        <code>prune</code> counts the uses of each word in <code>words.common</code>, in the files
         it lints. It prints each word and its count. The fewest come first. Then it drops words from
-        <code>words.allowed</code>:
+        <code>words.common</code>:
       </p>
       <table>
         <thead>
@@ -356,7 +356,7 @@ keep = [&#39;^// SAFETY:&#39;]
                [-f FORMAT] [-c PATH] [PATH...]
 </code></pre>
       <p>
-        <code>swap</code> picks words from <code>words.allowed</code> with the <code>prune</code>
+        <code>swap</code> picks words from <code>words.common</code> with the <code>prune</code>
         flags. For each one, it finds a word on the list to use in its place. It changes no file.
       </p>
       <ul>

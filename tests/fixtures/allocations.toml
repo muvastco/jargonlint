@@ -33,7 +33,7 @@
 "tests/fixtures/tokens/bsl/input.bsl" = 41
 "tests/fixtures/tokens/c-sharp/input.cs" = 34
 "tests/fixtures/tokens/c/input.c" = 36
-"tests/fixtures/tokens/caddy/input.caddy" = 102
+"tests/fixtures/tokens/caddy/input.caddy" = 101
 "tests/fixtures/tokens/caddyfile/input" = 14
 "tests/fixtures/tokens/capnp/input.capnp" = 39
 "tests/fixtures/tokens/cedar/input.cedar" = 37

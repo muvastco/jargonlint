@@ -41,7 +41,7 @@ allowed = ["✅", "❌", "×"]
 [words]
 skip_shorter_than = 4
 skip_longer_than = 30
-allowed = [
+common = [
     "ancestors", "camera", "compatibility", "control", "cross", "cygwin", "directory", "domains",
     "geolocation", "handling", "immutable", "maxdepth", "microphone", "mindepth", "mingw", "msys",
     "nosniff", "opener", "origin", "preview", "referrer", "transport", "urls",
@@ -98,7 +98,7 @@ allowed = [
     "baseline", "benchmark", "closure", "flamegraph", "frame", "frames", "guard", "hertz", "inferno", "isize", "pprof", "profiling", "throughput",
     "available", "mutex", "panic", "parallel", "parallelism", "quit", "resume", "thread", "threads", "unwind",
     "about", "adjective", "examples", "predicate", "icon", "notice", "parity", "administration", "above", "after", "agent", "alloc",
-    "elapsed", "instant", "micros", "repositories", "sleep", "align", "allocation", "allocations", "allocator", "allow", "downgrade", "upgrade", "weak", "doctype", "href", "html", "nbsp", "allowed", "alphabetic",
+    "elapsed", "instant", "micros", "repositories", "sleep", "align", "allocation", "allocations", "allocator", "allow", "downgrade", "upgrade", "weak", "doctype", "href", "html", "nbsp", "allowed", "terms", "alphabetic",
     "always", "args", "ascii",
     "assert", "assets", "back", "badge", "base",
     "before", "below", "bench", "bencher",

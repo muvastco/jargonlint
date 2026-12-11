@@ -2,7 +2,7 @@ use crate::model::Str;
 
 #[derive(Debug)]
 pub struct FileRuleSet {
-    pub allowed: Str,
+    pub common: Str,
     pub byte_order_mark: char,
     pub check: Str,
     pub config: Str,

@@ -6,7 +6,7 @@ use crate::model::{
 
 #[derive(Debug)]
 pub struct Naming<'config> {
-    allowed: Vec<Str>,
+    common: Vec<Str>,
     allowed_kinds: &'config [Str],
     checks: &'config [Portability],
     here: FilePath,
@@ -341,17 +341,18 @@ impl<'config> Naming<'config> {
         let files = &config.rules.files;
         let mut kinds: Vec<&Str> = rules.word_kinds.keys().collect();
         kinds.sort();
-        let mut allowed: Vec<Str> = config
+        let mut common: Vec<Str> = config
             .words
-            .allowed
+            .common
             .iter()
+            .chain(&config.words.terms)
             .map(|word| Str::lowercase(word))
             .collect();
-        allowed.sort();
+        common.sort();
         let here = FilePath::here();
         let root = FilePath(here.0.join(files.root.as_ref()));
         let mut naming = Self {
-            allowed,
+            common,
             allowed_kinds: &names.word_kinds,
             checks: &names.portable,
             here,
@@ -458,8 +459,8 @@ impl<'config> Naming<'config> {
             (length >= self.words.skip_shorter_than
                 && length <= self.words.skip_longer_than
                 && self
-                    .allowed
-                    .binary_search_by(|allowed| allowed.as_ref().cmp(&piece))
+                    .common
+                    .binary_search_by(|known| known.as_ref().cmp(&piece))
                     .is_err())
             .then_some(piece)
         })

@@ -52,9 +52,10 @@ check = ["**/*.md"]
 skip = []
 
 [words]
-allowed = []
+common = []
 skip_longer_than = 30
 skip_shorter_than = 4
+terms = []
 
 [rules]
 exit_failed = 2
@@ -73,7 +74,7 @@ DocComment = { form = "line", join = false, kind = "doc" }
 JoinComment = { form = "line", join = true, kind = "plain" }
 
 [rules.files]
-allowed = "allowed"
+common = "common"
 byte_order_mark = "\uFEFF"
 check = "check"
 config = "jargonlint.toml"

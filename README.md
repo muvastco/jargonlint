@@ -131,7 +131,7 @@ check = ["src/**"]
 files = "kebab"
 
 [words]
-allowed = ["fetch", "get", "response", "retry", "tries", "url"]
+common = ["fetch", "get", "response", "retry", "tries", "url"]
 ```
 
 Run it on the code the model wrote:

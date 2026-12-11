@@ -48,8 +48,8 @@ impl Serialization {
             return Err(RunError::NoWords { path });
         };
         table.decor_mut().clear();
-        drop(table.remove(&rules.files.allowed));
-        drop(table.insert(&rules.files.allowed, Item::Value(Value::Array(array))));
+        drop(table.remove(&rules.files.common));
+        drop(table.insert(&rules.files.common, Item::Value(Value::Array(array))));
         let mut doc = DocumentMut::new();
         let mut skip = Table::new();
         take(
@@ -121,7 +121,7 @@ impl Serialization {
         let Some(words) = doc
             .get_mut(&rules.files.words)
             .and_then(|item| item.as_table_like_mut())
-            .and_then(|table| table.get_mut(&rules.files.allowed))
+            .and_then(|table| table.get_mut(&rules.files.common))
             .and_then(|item| item.as_array_mut())
         else {
             return Err(RunError::NoWords { path });
