@@ -129,6 +129,10 @@ profile runs="200" *paths=".":
 wordnet:
     dir="$(mktemp -d)"; curl -sSfL "$(grep -o 'https://.*\.zip' assets/wordnet/LICENSE)" -o "$dir/wordnet.zip"; unzip -q "$dir/wordnet.zip" -d "$dir"; cargo run --release --example wordnet -- "$dir"/*/; rm -r "$dir"
 
+# Download the cspell word lists named in their license, then write assets/cspell/words.txt from them
+cspell:
+    dir="$(mktemp -d)"; for url in $(grep -o 'https://.*\.tgz' assets/cspell/LICENSE); do curl -sSfL "$url" | tar -xz -C "$(mktemp -d -p "$dir")" --strip-components=1; done; gunzip "$dir"/*/dict/*.gz; cargo run --release --example cspell -- "$dir"; rm -r "$dir"
+
 # Write the spec snapshot of each fixture to tests/fixtures/spec
 spec:
     cargo run --release --example spec
