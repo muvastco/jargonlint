@@ -57,6 +57,11 @@ ends = { ts = { case = "camel", prefix = ["use"] } }
         </li>
         <li><code>forbid</code> lists file ends to fail.</li>
         <li>
+          <code>sigils</code> lists patterns with one group. The lint checks the case of the
+          group, so with <code>'_(.+)'</code> the name <code>_app.py</code> is checked as
+          <code>app</code>.
+        </li>
+        <li>
           <code>presets</code> picks a set of keys for a language. The keys you set come first.
           A preset checks a folder name only when the folder holds its files.
         </li>
