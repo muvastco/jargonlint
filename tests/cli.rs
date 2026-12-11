@@ -28,7 +28,7 @@ const RARE: &str =
     "# keep\n[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"Used\", \"rare\", \"unused\"]\n";
 const SWAP: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"category\", \"class\", \"header\", \"headers\", \"heading\", \"linux\", \"area\", \"region\"]\n";
 const SYLLABLES: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"short\", \"syllable\", \"unused\", \"used\"]\n";
-const TERMS: &str = "[text]\ncheck = [\"**/*.md\", \"**/*.html\"]\n[name]\ncheck = [\"**/*.rs\", \"**/*.go\", \"**/*.java\"]\n[words]\ncommon = [\"pub\", \"struct\", \"rule\", \"set\", \"grade\", \"prune\", \"name\", \"names\", \"type\", \"keys\", \"case\", \"folders\", \"again\", \"it\", \"class\", \"private\", \"code\", \"body\", \"html\"]\nterms = [\"path\", \"start\"]\n";
+const TERMS: &str = "[text]\ncheck = [\"**/*.md\", \"**/*.html\"]\n[name]\ncheck = [\"**/*.rs\", \"**/*.go\", \"**/*.java\"]\n[words]\ncommon = [\"pub\", \"struct\", \"rule\", \"set\", \"grade\", \"prune\", \"name\", \"names\", \"type\", \"keys\", \"case\", \"folders\", \"again\", \"it\", \"class\", \"private\", \"code\", \"body\", \"html\"]\nterms = ";
 
 fn empty(case: &str) -> Result<PathBuf> {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(case);
@@ -120,6 +120,24 @@ fn swap(dir: &Path, args: &[&str]) -> Result<Output> {
         .or_fail()
 }
 
+fn term_folder(case: &str, terms: &str) -> Result<PathBuf> {
+    let mut config = StrBuf::new();
+    config.push_str(TERMS);
+    config.push_str(terms);
+    folder(case, &config.take())
+}
+
+fn terms(dir: &Path, args: &[&str]) -> Result<Output> {
+    Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .arg("terms")
+        .arg("--config")
+        .arg(dir.join("jargonlint.toml"))
+        .args(args)
+        .arg(dir)
+        .output()
+        .or_fail()
+}
+
 #[gtest]
 fn clean_exits_zero_and_hits_exit_one() -> Result<()> {
     let dir = folder("hits", CONFIG)?;
@@ -148,7 +166,7 @@ fn a_term_passes_the_word_check_and_prune_keeps_it() -> Result<()> {
 
 #[gtest]
 fn a_second_word_for_a_term_hits_with_the_term() -> Result<()> {
-    let dir = folder("terms-hits", TERMS)?;
+    let dir = term_folder("terms-hits", "[\"path\", \"start\"]")?;
     fs::write(
         dir.join("a.rs"),
         "pub struct RuleSet {\n    pub grade: GradeRuleSet,\n    pub prune: PruneRuleSet,\n    pub path: NameRuleSet,\n}\n",
@@ -196,7 +214,7 @@ fn a_second_word_for_a_term_hits_with_the_term() -> Result<()> {
 
 #[gtest]
 fn a_term_used_where_it_belongs_has_no_hit() -> Result<()> {
-    let dir = folder("terms-kept", TERMS)?;
+    let dir = term_folder("terms-kept", "[\"path\", \"start\"]")?;
     fs::write(
         dir.join("a.rs"),
         "pub struct RuleSet {\n    pub grade: GradeRuleSet,\n    pub prune: PruneRuleSet,\n    pub path: PathRuleSet,\n}\n",
@@ -212,6 +230,41 @@ fn a_term_used_where_it_belongs_has_no_hit() -> Result<()> {
     verify_that!(
         Str::from_utf8(output.stdout).or_fail()?.as_ref(),
         not(contains_substring("use \""))
+    )
+}
+
+#[gtest]
+fn terms_lists_two_words_for_one_thing_and_kept_words() -> Result<()> {
+    let dir = term_folder("terms-list", "[]")?;
+    fs::write(
+        dir.join("a.rs"),
+        "pub struct RuleSet {\n    pub grade: GradeRuleSet,\n    pub prune: PruneRuleSet,\n    pub path: NameRuleSet,\n}\n",
+    )
+    .or_fail()?;
+    fs::write(
+        dir.join("c.md"),
+        "# Names\n\nSet `path` keys: `path.case`, `path.folders`, `path` again.\n",
+    )
+    .or_fail()?;
+    let root = dir.to_str().or_fail()?;
+    let unix = terms(&dir, &["-f", "unix"])?;
+    verify_that!(unix.status.code(), some(eq(0)))?;
+    let mut want = StrBuf::new();
+    writeln!(want, "same:path:name:{root}/a.rs:4:{root}/c.md:1").or_fail()?;
+    writeln!(want, "consistent:grade:1\nconsistent:prune:1\nsummary:1:2").or_fail()?;
+    verify_that!(
+        Str::from_utf8(unix.stdout).or_fail()?.as_ref(),
+        eq(want.take().as_ref())
+    )?;
+    let words = terms(&dir, &["-f", "words"])?;
+    verify_that!(
+        Str::from_utf8(words.stdout).or_fail()?.as_ref(),
+        contains_substring("same thing: path ~ name (2:")
+            .and(contains_substring(") -> add path to words.terms\n"))
+            .and(contains_substring(
+                "consistent: grade (1) -> move grade to words.terms\n"
+            ))
+            .and(ends_with("summary: 1 same thing, 2 consistent\n"))
     )
 }
 

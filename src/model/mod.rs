@@ -8,7 +8,7 @@ pub use enums::{Command, Format, Lexeme, Portability, Render, SpanKind, WordClas
 pub use error::AppError;
 pub use request::{
     InitRequest, Input, LintRequest, OverrideSet, PruneFilter, PruneRequest, StripRequest,
-    SwapRequest,
+    SwapRequest, TermRequest,
 };
 pub use setting::{
     Builtin, CommentConfig, CommentRuleSet, CommentTarget, Config, FieldRule, FileRuleSet,
@@ -20,7 +20,7 @@ pub use setting::{
 pub use structs::{
     Binding, Comment, CommentToken, Cut, Embed, GradeRuleSet, Hit, Lexer, Merge, Paragraph, Region,
     Section, Sense, Sentence, Sniff, Source, Span, StripFile, StripTarget, Swap, SwapList,
-    SwapTarget, TermPair, TermSet,
+    SwapTarget, TermList, TermPair, TermSet, TermTally, TermUse,
 };
 
 pub use crate::shared::{

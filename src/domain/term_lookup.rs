@@ -1,7 +1,7 @@
 use crate::domain::Tokenization;
 use crate::model::{
-    Binding, NonZeroUsize, Pattern, Section, Span, SpanKind, Str, StrBuf, TermRuleSet, TextRuleSet,
-    WordTree,
+    Binding, NonZeroUsize, Pattern, Section, Set, Span, SpanKind, Str, StrBuf, TermList, TermPair,
+    TermRuleSet, TermTally, TermUse, TextRuleSet, WordTree,
 };
 
 #[derive(Debug)]
@@ -69,6 +69,82 @@ impl TermLookup<'_> {
                 .zip(keep)
                 .filter_map(|(row, kept)| kept.then_some(row)),
         );
+    }
+
+    pub fn list(&self, tally: TermTally, terms: &Set<Str>) -> TermList {
+        let rules = self.rules;
+        let TermTally {
+            mut breaks,
+            docs,
+            fits,
+        } = tally;
+        breaks.sort_by(|left, right| left.owner.cmp(&right.owner));
+        let mut keep = Vec::with_capacity(breaks.len());
+        for uses in breaks.chunk_by(|left, right| left.owner == right.owner) {
+            let one = uses
+                .first()
+                .is_some_and(|first| uses.iter().all(|other| other.field == first.field));
+            keep.extend(uses.iter().map(|_| one));
+        }
+        let mut kept: Vec<TermUse> = breaks
+            .into_iter()
+            .zip(keep)
+            .filter_map(|(found, one)| one.then_some(found))
+            .filter(|found| {
+                !terms.contains(found.field.as_ref()) && !terms.contains(found.lead.as_ref())
+            })
+            .collect();
+        kept.sort_by(|left, right| {
+            (&left.field, &left.lead, left.file, left.line).cmp(&(
+                &right.field,
+                &right.lead,
+                right.file,
+                right.line,
+            ))
+        });
+        let mut pairs: Vec<TermPair> = kept
+            .chunk_by(|left, right| (&left.field, &left.lead) == (&right.field, &right.lead))
+            .filter_map(|uses| {
+                let first = uses.first()?;
+                Some(TermPair {
+                    field: Str::from(first.field.as_ref()),
+                    lead: Str::from(first.lead.as_ref()),
+                    uses: uses.iter().map(|found| (found.file, found.line)).collect(),
+                })
+            })
+            .collect();
+        for found in docs {
+            if let Ok(at) = pairs.binary_search_by(|pair| {
+                (pair.field.as_ref(), pair.lead.as_ref())
+                    .cmp(&(found.field.as_ref(), found.lead.as_ref()))
+            }) && let Some(pair) = pairs.get_mut(at)
+            {
+                pair.uses.push((found.file, found.line));
+            }
+        }
+        pairs.sort_by(|left, right| {
+            right
+                .uses
+                .len()
+                .cmp(&left.uses.len())
+                .then_with(|| left.field.cmp(&right.field))
+        });
+        let mut words: Vec<Str> = fits
+            .into_iter()
+            .filter(|word| {
+                !terms.contains(word.as_ref())
+                    && !rules.stop.contains(word)
+                    && !rules.roles.contains(word)
+            })
+            .collect();
+        words.sort();
+        let mut consistent: Vec<(Str, usize)> = words
+            .chunk_by(|left, right| left == right)
+            .filter_map(|same| Some((Str::from(same.first()?.as_ref()), same.len())))
+            .collect();
+        consistent.sort_by(|left, right| right.1.cmp(&left.1).then_with(|| left.0.cmp(&right.0)));
+        consistent.truncate(rules.max_consistent);
+        TermList { consistent, pairs }
     }
 
     fn row(&self, text: &str, field: &str, kind: &str, line: usize) -> Option<Binding> {

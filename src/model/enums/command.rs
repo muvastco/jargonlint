@@ -1,4 +1,4 @@
-use crate::model::{InitRequest, PruneRequest, StripRequest, SwapRequest};
+use crate::model::{InitRequest, PruneRequest, StripRequest, SwapRequest, TermRequest};
 
 #[derive(Debug)]
 pub enum Command {
@@ -6,4 +6,5 @@ pub enum Command {
     Prune(PruneRequest),
     Strip(StripRequest),
     Swap(SwapRequest),
+    Terms(TermRequest),
 }

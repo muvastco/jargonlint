@@ -171,7 +171,7 @@ common = [
     "syllable", "syllables",
     "symbol", "symbols", "table", "take",
     "target", "test", "text", "texts",
-    "than", "that", "them", "then", "this",
+    "than", "that", "them", "then", "thing", "this",
     "three", "threshold", "title", "token", "tokens", "toml", "topics",
     "total", "tracing", "trait", "trim", "true", "type",
     "unix", "unknown",

@@ -1,8 +1,8 @@
 use crate::domain::{Parsing, ReadingLevel, TermLookup, Tokenization};
 use crate::model::{
     Cut, Dictionary, FileHitSet, FilePath, GradeRuleSet, Hit, Num, Pattern, Problem, RuleSet,
-    Sentence, Set, Span, SpanKind, Str, StrBuf, StripTarget, Syntax, Tally, TermSet, TextRuleSet,
-    Traversal, UseKind,
+    Sentence, Set, Span, SpanKind, Str, StrBuf, StripTarget, Syntax, Tally, TermSet, TermTally,
+    TermUse, TextRuleSet, Traversal, UseKind, WordTree,
 };
 
 #[derive(Debug)]
@@ -248,11 +248,11 @@ impl Lint {
         }
     }
 
-    const fn lookup<'lint>(&'lint self, terms: &TermSet) -> TermLookup<'lint> {
+    pub const fn lookup(&self, tree: &'static WordTree) -> TermLookup<'_> {
         TermLookup {
             rules: &self.rules.terms,
             text_rules: &self.rules.words,
-            tree: terms.tree,
+            tree,
         }
     }
 
@@ -351,7 +351,7 @@ impl Lint {
 
     fn synonym(&self, word: &str) -> Option<Str> {
         let terms = self.terms.as_ref()?;
-        let lookup = self.lookup(terms);
+        let lookup = self.lookup(terms.tree);
         terms
             .synonyms
             .get(lookup.stem(word).as_ref())
@@ -371,6 +371,52 @@ impl Lint {
         self.strip.iter().find(|target| target.files.matches(path))
     }
 
+    pub fn term_tally(
+        &self,
+        (file, path): (usize, &FilePath),
+        text: &str,
+        spans: &[Span],
+        tree: &'static WordTree,
+        tally: &mut TermTally,
+    ) {
+        let Ok(Some(language)) = Parsing::language(path, text, &self.rules.syntax) else {
+            return;
+        };
+        let lookup = self.lookup(tree);
+        for binding in lookup.bindings(language, text, spans) {
+            if !binding.breaks {
+                tally.fits.push(binding.lead);
+                continue;
+            }
+            if let Some((line, _)) = self.place(text, binding.field_at) {
+                tally.breaks.push(TermUse {
+                    field: binding.field,
+                    file,
+                    lead: binding.lead,
+                    line,
+                    owner: binding.owner,
+                });
+            }
+        }
+        for section in lookup.sections(language, text) {
+            if section.fits {
+                tally.fits.push(section.top);
+                continue;
+            }
+            for (at, word) in section.words {
+                if let Some((line, _)) = self.place(text, at) {
+                    tally.docs.push(TermUse {
+                        field: Str::from(section.top.as_ref()),
+                        file,
+                        lead: word,
+                        line,
+                        owner: Str::from(<&str>::default()),
+                    });
+                }
+            }
+        }
+    }
+
     fn terms<'lint>(
         &'lint self,
         path: &FilePath,
@@ -382,7 +428,7 @@ impl Lint {
         let Ok(Some(language)) = Parsing::language(path, text, &self.rules.syntax) else {
             return;
         };
-        let lookup = self.lookup(terms);
+        let lookup = self.lookup(terms.tree);
         let mut found = Vec::with_capacity(usize::MIN);
         let bindings = lookup.bindings(language, text, spans);
         for binding in bindings.iter().filter(|binding| {

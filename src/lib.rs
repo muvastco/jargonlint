@@ -19,16 +19,16 @@ pub use model::{
     PruneRuleSet, Region, Render, RuleSet, RunError, Section, SectionRule, Sense, Sentence, Set,
     SkipConfig, Sniff, SniffPattern, Source, Span, SpanKind, Str, StrBuf, StripFile, StripRequest,
     StripTarget, Swap, SwapKeep, SwapLink, SwapList, SwapRequest, SwapTarget, SyllableRuleSet,
-    SymbolConfig, Syntax, SyntaxRuleSet, Tally, TermPair, TermRuleSet, TermSet, TextRuleSet,
-    Traversal, UseKind, WordClass, WordConfig, WordTree,
+    SymbolConfig, Syntax, SyntaxRuleSet, Tally, TermList, TermPair, TermRequest, TermRuleSet,
+    TermSet, TermTally, TermUse, TextRuleSet, Traversal, UseKind, WordClass, WordConfig, WordTree,
 };
 pub use repo::{
     ConsoleRepo, FileRepo, ParserRepo, PosRepo, SettingsRepo, SyllableRepo, WordRepo, WordTreeRepo,
 };
 pub use service::{
-    InitService, LintService, ParseService, PruneService, StripService, SwapService,
+    InitService, LintService, ParseService, PruneService, StripService, SwapService, TermService,
 };
 pub use shared::{
     Cause, ConfigCheck, Deserialization, FileList, LintCli, LintResponse, Log, Memo, NameFault,
-    Report, Serialization, SwapReport,
+    Report, Serialization, SwapReport, TermReport,
 };

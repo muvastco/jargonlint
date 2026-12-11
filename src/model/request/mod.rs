@@ -6,6 +6,7 @@ mod prune_filter;
 mod prune_request;
 mod strip_request;
 mod swap_request;
+mod term_request;
 
 pub use init_request::InitRequest;
 pub use input::Input;
@@ -15,3 +16,4 @@ pub use prune_filter::PruneFilter;
 pub use prune_request::PruneRequest;
 pub use strip_request::StripRequest;
 pub use swap_request::SwapRequest;
+pub use term_request::TermRequest;
