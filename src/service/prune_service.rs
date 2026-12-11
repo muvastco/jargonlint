@@ -173,7 +173,7 @@ pub(crate) fn sources(input: Input, config: &Config, user: &Source) -> AppError<
         )?);
     } else {
         for path in walk(input, config)? {
-            if !path.same(&user.path) {
+            if path.0.file_name() != user.path.0.file_name() || !path.same(&user.path) {
                 sources.push(FileRepo::read_text(path, file_rules.byte_order_mark)?);
             }
         }
