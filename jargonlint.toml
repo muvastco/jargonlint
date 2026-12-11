@@ -1,5 +1,5 @@
 [skip]
-paths = ["target/**", "tests/fixtures/**", "site/node_modules/**"]
+paths = ["target/**", "tests/fixtures/**", "plugin/evals/**", "site/node_modules/**"]
 smaller_than_bytes = 1
 larger_than_bytes = 1_048_576
 
@@ -284,7 +284,7 @@ common = [
     "lang", "languages", "punctuation", "reverse", "rsplit",
     "saturating", "spans", "store", "advanced", "cursor", "elements", "goto", "node",
     "parent", "sibling", "sitter", "shebang", "compiled", "bashrc", "zshrc",
-    "cmake", "makefile", "parsers", "grammar", "fixture", "fixtures", "zork",
+    "cmake", "makefile", "parsers", "grammar", "fixture", "fixtures", "zork", "evals", "eval", "scaffold", "judge", "trust", "cost", "haiku",
     "added", "agreement", "agrees", "alphanumeric", "anything", "architecture", "attributes", "augment",
     "away", "belongs", "beside", "best", "block", "bodies", "boundary", "brace", "braces",
     "built", "close", "closer", "compare", "crash", "deep", "delete", "demo", "deserialization",
