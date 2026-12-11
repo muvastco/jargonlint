@@ -3,17 +3,12 @@ locals {
   bucket = "jargonlint-tofu-state"
 
   tokens = {
-    infra = {
-      name       = "jargonlint-infra"
+    tofu = {
+      name       = "jargonlint-tofu"
       on_account = ["Workers Scripts Write"]
       on_zone    = ["Zone Read", "Zone Settings Write", "DNS Write", "Workers Routes Write", "Dynamic URL Redirects Write", "Bot Management Write"]
     }
-    infra-plan = {
-      name       = "jargonlint-infra-read"
-      on_account = ["Workers Scripts Read"]
-      on_zone    = ["Zone Read", "Zone Settings Read", "DNS Read", "Workers Routes Read", "Dynamic URL Redirects Read", "Bot Management Read"]
-    }
-    production = {
+    deploy = {
       name       = "jargonlint-site-deploy"
       on_account = ["Workers Scripts Write"]
       on_zone    = []
@@ -66,6 +61,16 @@ resource "cloudflare_account_token" "state" {
   lifecycle {
     replace_triggered_by = [time_rotating.tokens]
   }
+}
+
+moved {
+  from = cloudflare_account_token.each["infra"]
+  to   = cloudflare_account_token.each["tofu"]
+}
+
+moved {
+  from = cloudflare_account_token.each["production"]
+  to   = cloudflare_account_token.each["deploy"]
 }
 
 resource "cloudflare_account_token" "each" {

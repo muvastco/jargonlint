@@ -52,13 +52,13 @@ jobs:
 
   plan:
     name: Tofu plan
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: lint
     permissions:
       contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: infra-plan
+    environment: production
     outputs:
       changes: ${{ steps.plan.outputs.changes }}
     steps:
@@ -74,8 +74,8 @@ jobs:
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app
         with:
-          client-id: ${{ secrets.INFRA_APP_CLIENT_ID }}
-          private-key: ${{ secrets.INFRA_APP_PRIVATE_KEY }}
+          client-id: ${{ secrets.TOFU_APP_CLIENT_ID }}
+          private-key: ${{ secrets.TOFU_APP_PRIVATE_KEY }}
           permission-actions: read
           permission-administration: read
           permission-environments: read
@@ -87,7 +87,7 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           AWS_ENDPOINT_URL_S3: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.TOFU_CLOUDFLARE_API_TOKEN }}
           TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TF_VAR_state_key: ${{ secrets.TF_VAR_STATE_KEY }}
           TF_VAR_release_app_id: ${{ secrets.RELEASE_APP_ID }}
@@ -102,7 +102,7 @@ jobs:
             tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.plan.outputs.changes == 'true' && github.event_name != 'schedule'
+        if: steps.plan.outputs.changes == 'true' && github.event_name == 'workflow_dispatch'
         with:
           name: tfplan
           path: tofu/tfplan
@@ -110,20 +110,20 @@ jobs:
           if-no-files-found: error
 
       - name: Fail if the setup no longer matches tofu/
-        if: github.event_name == 'schedule' && steps.plan.outputs.changes == 'true'
+        if: github.event_name != 'workflow_dispatch' && steps.plan.outputs.changes == 'true'
         run: |
-          echo "::error::The setup in Cloudflare or GitHub no longer matches tofu/. Run this workflow by hand to apply the plan."
+          echo "::error::The setup in Cloudflare or GitHub no longer matches tofu/. Run the Tofu workflow by hand on main to apply it."
           exit 1
 
   apply:
     name: Tofu apply
-    if: github.event_name != 'schedule' && needs.plan.outputs.changes == 'true'
+    if: github.event_name == 'workflow_dispatch' && needs.plan.outputs.changes == 'true'
     needs: plan
     permissions:
       contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: infra
+    environment: production
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -137,8 +137,8 @@ jobs:
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app
         with:
-          client-id: ${{ secrets.INFRA_APP_CLIENT_ID }}
-          private-key: ${{ secrets.INFRA_APP_PRIVATE_KEY }}
+          client-id: ${{ secrets.TOFU_APP_CLIENT_ID }}
+          private-key: ${{ secrets.TOFU_APP_PRIVATE_KEY }}
           permission-actions: write
           permission-administration: write
           permission-environments: write
@@ -154,7 +154,7 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           AWS_ENDPOINT_URL_S3: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.TOFU_CLOUDFLARE_API_TOKEN }}
           TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TF_VAR_state_key: ${{ secrets.TF_VAR_STATE_KEY }}
           TF_VAR_release_app_id: ${{ secrets.RELEASE_APP_ID }}
