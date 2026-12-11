@@ -15,8 +15,22 @@ use crate::shared::{Cause, Log};
 pub struct FilePath(pub PathBuf);
 
 impl FilePath {
+    pub(crate) fn absolute(path: PathBuf) -> Self {
+        match path::absolute(&path) {
+            Ok(full) => Self(full),
+            Err(_kept) => Self(path),
+        }
+    }
+
     pub fn base(path: &str) -> Option<&str> {
         Path::new(path).file_name().and_then(OsStr::to_str)
+    }
+
+    fn binary(bytes: &[u8], bom: char, binary_bytes: usize) -> bool {
+        let utf16 = u16::try_from(u32::from(bom)).is_ok_and(|unit| {
+            bytes.starts_with(&unit.to_le_bytes()) || bytes.starts_with(&unit.to_be_bytes())
+        });
+        !utf16 && bytes.iter().take(binary_bytes).any(|byte| *byte == u8::MIN)
     }
 
     pub(crate) fn create(self, text: &str) -> AppError<Self> {
@@ -73,6 +87,30 @@ impl FilePath {
         ends.iter().any(|end| path.ends_with(end.as_bytes()))
     }
 
+    pub(crate) fn find_config(name: &str, git: &str) -> AppError<Option<PathBuf>> {
+        let Ok(here) = env::current_dir() else {
+            return Ok(None);
+        };
+        let Some(found) = here
+            .ancestors()
+            .find(|folder| folder.join(name).is_file() || folder.join(git).exists())
+            .filter(|folder| folder.join(name).is_file())
+        else {
+            return Ok(None);
+        };
+        let Ok(inside) = here.strip_prefix(found) else {
+            return Ok(None);
+        };
+        if inside.as_os_str().is_empty() {
+            return Ok(None);
+        }
+        env::set_current_dir(found).map_err(|source| RunError::Read {
+            path: Self(found.join(name)),
+            source: Cause(Box::new(source)),
+        })?;
+        Ok(Some(inside.to_path_buf()))
+    }
+
     pub fn here() -> Self {
         match env::current_dir() {
             Ok(here) => Self(here),
@@ -117,8 +155,9 @@ impl FilePath {
         self.decode(read)
     }
 
-    pub(crate) fn read_if_text(self, bom: char) -> AppError<Option<Source>> {
+    pub(crate) fn read_if_text(self, bom: char, binary_bytes: usize) -> AppError<Option<Source>> {
         match fs::read(&self.0).map(Str::from_utf8) {
+            Ok(Ok(text)) if Self::binary(text.as_bytes(), bom, binary_bytes) => Ok(None),
             Ok(Ok(text)) => Ok(Some(Source { path: self, text })),
             Ok(Err(error))
                 if Str::from_utf8(Self::utf16(error.as_bytes().to_vec(), bom)).is_ok() =>
@@ -148,9 +187,41 @@ impl FilePath {
         self.decode(read)
     }
 
-    pub(crate) fn read_text(self, bom: char) -> AppError<Source> {
-        let read = fs::read(&self.0).map(|bytes| Self::utf16(bytes, bom));
-        self.decode(read)
+    pub(crate) fn read_text(self, bom: char, binary_bytes: usize) -> AppError<Option<Source>> {
+        let read = fs::read(&self.0);
+        if read
+            .as_ref()
+            .is_ok_and(|bytes| Self::binary(bytes, bom, binary_bytes))
+        {
+            return Ok(None);
+        }
+        self.decode(read.map(|bytes| Self::utf16(bytes, bom)))
+            .map(Some)
+    }
+
+    pub(crate) fn rebase(inside: &Path, path: PathBuf) -> PathBuf {
+        if path.is_absolute() {
+            return path;
+        }
+        let mut out = PathBuf::new();
+        for part in inside.join(path).components() {
+            match part {
+                Component::CurDir => {}
+                Component::ParentDir
+                    if matches!(out.components().next_back(), Some(Component::Normal(_))) =>
+                {
+                    let _gone = out.pop();
+                }
+                Component::ParentDir
+                | Component::Normal(_)
+                | Component::Prefix(_)
+                | Component::RootDir => out.push(part),
+            }
+        }
+        if out.as_os_str().is_empty() {
+            out.push(Component::CurDir);
+        }
+        out
     }
 
     fn replace(target: &Path, text: &str) -> io::Result<()> {

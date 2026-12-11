@@ -83,7 +83,7 @@ fn file(
     if lint.target(&path).is_none() {
         return Ok(None);
     }
-    let Some(source) = FileRepo::read_if_text(path, bom)? else {
+    let Some(source) = FileRepo::read_if_text(path, bom, lint.rules.files.binary_bytes)? else {
         return Ok(None);
     };
     let cuts = LintService::cuts(lint, lexers, &source.path, &source.text)?;

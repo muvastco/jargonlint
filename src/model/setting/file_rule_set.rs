@@ -3,6 +3,7 @@ use crate::model::Str;
 #[derive(Debug)]
 pub struct FileRuleSet {
     pub common: Str,
+    pub binary_bytes: usize,
     pub byte_order_mark: char,
     pub check: Str,
     pub config: Str,

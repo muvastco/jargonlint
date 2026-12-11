@@ -75,6 +75,7 @@ JoinComment = { form = "line", join = true, kind = "normal" }
 
 [rules.files]
 common = "common"
+binary_bytes = 8000
 byte_order_mark = "\uFEFF"
 check = "check"
 config = "jargonlint.toml"

@@ -318,7 +318,7 @@ fn terms_lists_two_words_for_one_thing_and_kept_words() -> Result<()> {
 #[gtest]
 fn missing_default_config_means_defaults() -> Result<()> {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("defaults");
-    fs::create_dir_all(&dir).or_fail()?;
+    fs::create_dir_all(dir.join(".git")).or_fail()?;
     fs::write(dir.join("a.md"), "word\n").or_fail()?;
     let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
         .current_dir(&dir)
@@ -330,6 +330,57 @@ fn missing_default_config_means_defaults() -> Result<()> {
         contains_substring("defaults")
     )?;
     verify_that!(lint_folder(&dir)?.status.code(), some(eq(2)))
+}
+
+#[gtest]
+fn a_folder_inside_uses_the_config_in_a_parent_folder() -> Result<()> {
+    let dir = folder("parent", "[text]\ncheck = [\"docs/**/*.md\"]\n")?;
+    fs::create_dir_all(dir.join(".git")).or_fail()?;
+    fs::create_dir_all(dir.join("docs/deep")).or_fail()?;
+    fs::create_dir_all(dir.join("other")).or_fail()?;
+    fs::write(dir.join("docs/deep/a.md"), "unknown\n").or_fail()?;
+    fs::write(dir.join("other/b.md"), "unknown\n").or_fail()?;
+    fs::write(dir.join("top.md"), "unknown\n").or_fail()?;
+    verify_that!(
+        named(&dir.join("docs"))?.as_ref(),
+        eq("docs/deep/a.md:1:1: unknown word \"unknown\" (text)\n")
+    )?;
+    verify_that!(
+        named(&dir.join("docs/deep"))?.as_ref(),
+        eq("docs/deep/a.md:1:1: unknown word \"unknown\" (text)\n")
+    )?;
+    verify_that!(named(&dir.join("other"))?.as_ref(), eq(""))
+}
+
+#[gtest]
+fn the_config_search_ends_at_the_git_root() -> Result<()> {
+    let dir = folder("parent-git", CONFIG)?;
+    fs::create_dir_all(dir.join("inner/.git")).or_fail()?;
+    fs::write(dir.join("inner/a.md"), "word\n").or_fail()?;
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .current_dir(dir.join("inner"))
+        .output()
+        .or_fail()?;
+    verify_that!(output.status.code(), some(eq(1)))?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        contains_substring("defaults")
+    )
+}
+
+#[gtest]
+fn a_binary_file_with_a_code_end_is_skipped() -> Result<()> {
+    let dir = empty("binary")?;
+    fs::create_dir_all(dir.join(".git")).or_fail()?;
+    fs::write(dir.join("word.ts"), b"G\0\0\x10unknown\xff\xfe").or_fail()?;
+    fs::write(dir.join("a.ts"), "const word = 1;\n").or_fail()?;
+    verify_that!(init(&dir)?.status.code(), some(eq(0)))?;
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .current_dir(&dir)
+        .output()
+        .or_fail()?;
+    verify_that!(output.status.code(), some(eq(0)))?;
+    verify_that!(output.stdout, is_empty())
 }
 
 #[gtest]
@@ -499,7 +550,7 @@ fn utf16_stdin_with_a_byte_order_mark_is_read() -> Result<()> {
 }
 
 #[gtest]
-fn utf16_without_a_byte_order_mark_or_whole_units_fails() -> Result<()> {
+fn utf16_without_whole_units_fails_and_without_a_mark_is_binary() -> Result<()> {
     let dir = folder("utf16-broken", CONFIG)?;
     let units =
         |text: &[u16]| -> Vec<u8> { text.iter().flat_map(|unit| unit.to_le_bytes()).collect() };
@@ -519,7 +570,7 @@ fn utf16_without_a_byte_order_mark_or_whole_units_fails() -> Result<()> {
             eq(Some(2)),
             contains_substring("/good.md"),
             all!(
-                contains_substring("nomark.md"),
+                not(contains_substring("nomark.md")),
                 contains_substring("odd.md"),
                 contains_substring("lone.md")
             )

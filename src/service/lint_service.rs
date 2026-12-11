@@ -61,6 +61,7 @@ impl LintService {
             overrides,
             command: _unused,
         } = request;
+        let output_file = output_file.map(FilePath::absolute);
         let config = match config(&mut input, overrides, &builtin) {
             Ok(config) => config,
             Err(error) => {
@@ -78,7 +79,7 @@ impl LintService {
                 }
             };
         }
-        match run(format, input, output_file.map(FilePath), config) {
+        match run(format, input, output_file, config) {
             Ok(response) => response,
             Err(error) => {
                 Log::failed(error);
@@ -180,6 +181,7 @@ pub(crate) fn config(
     overrides: OverrideSet,
     builtin: &Builtin,
 ) -> AppError<Config> {
+    find_config(input, &builtin.files, true)?;
     let user = match input.config.take() {
         Some(path) => FileRepo::read(FilePath(path))?,
         None => FileRepo::read_or_empty(FilePath::from(builtin.files.config.as_ref()))?,
@@ -213,6 +215,28 @@ const fn exit(clean: bool) -> LintResponse {
     } else {
         LintResponse::Hits
     }
+}
+
+pub(crate) fn find_config(input: &mut Input, files: &FileRuleSet, here_only: bool) -> AppError<()> {
+    if input.config.is_some() {
+        return Ok(());
+    }
+    let Some(inside) = FileRepo::find_config(&files.config, &files.git)? else {
+        return Ok(());
+    };
+    input.paths = input
+        .paths
+        .drain(..)
+        .map(|path| FilePath::rebase(&inside, path))
+        .collect();
+    input.stdin_filename = input
+        .stdin_filename
+        .take()
+        .map(|path| FilePath::rebase(&inside, path));
+    if here_only && input.paths.is_empty() {
+        input.paths.push(inside);
+    }
+    Ok(())
 }
 
 fn list(input: Input, config: &Config) -> AppError<()> {
@@ -369,7 +393,10 @@ fn run(
     let (named, paths) = Parallelism::both(|| names(&roots, &config), || content(&roots, &config));
     let (named, paths) = (named?, paths?);
     let failed = config.rules.exit_failed;
-    let bom = config.rules.files.byte_order_mark;
+    let (bom, binary) = (
+        config.rules.files.byte_order_mark,
+        config.rules.files.binary_bytes,
+    );
     let threads = config.threads;
     let lint = build(config)?;
     let lexers = Memo::default();
@@ -386,13 +413,17 @@ fn run(
         threads,
     )?;
     let checked = Parallelism::map(threads, paths, |path| {
-        let source = FileRepo::read_text(path, bom)?;
-        LintService::check(&lint, &lexers, source.path, &source.text)
+        let Some(source) = FileRepo::read_text(path, bom, binary)? else {
+            return Ok(None);
+        };
+        LintService::check(&lint, &lexers, source.path, &source.text).map(Some)
     });
     let mut broken = false;
     for found in checked {
         match found {
-            Ok(found) if !found.hits.is_empty() || !found.heads.is_empty() => files.push(found),
+            Ok(Some(found)) if !found.hits.is_empty() || !found.heads.is_empty() => {
+                files.push(found);
+            }
             Ok(_clean) => {}
             Err(error) => {
                 Log::failed(error);

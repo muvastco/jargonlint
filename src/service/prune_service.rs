@@ -5,7 +5,7 @@ use crate::model::{
 };
 use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::service::ParseService;
-use crate::service::lint_service::{build, walk};
+use crate::service::lint_service::{build, find_config, walk};
 use crate::shared::{Deserialization, Log, Memo, Report, Serialization};
 
 #[derive(Debug)]
@@ -27,6 +27,7 @@ impl PruneService {
 }
 
 pub(crate) fn config(input: &mut Input, builtin: &Builtin) -> AppError<(Config, Source)> {
+    find_config(input, &builtin.files, false)?;
     let path = input
         .config
         .take()
@@ -173,7 +174,11 @@ pub(crate) fn sources(input: Input, config: &Config, user: &Source) -> AppError<
     } else {
         for path in walk(input, config)? {
             if path.0.file_name() != user.path.0.file_name() || !path.same(&user.path) {
-                sources.push(FileRepo::read_text(path, file_rules.byte_order_mark)?);
+                sources.extend(FileRepo::read_text(
+                    path,
+                    file_rules.byte_order_mark,
+                    file_rules.binary_bytes,
+                )?);
             }
         }
     }

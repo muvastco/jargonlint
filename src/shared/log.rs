@@ -36,7 +36,9 @@ impl Log {
     }
 
     pub(crate) fn no_config(path: &FilePath) {
-        tracing::warn!("jargonlint: no {path} found, so the defaults apply");
+        tracing::warn!(
+            "jargonlint: no {path} found here or in a parent folder, so the defaults apply"
+        );
     }
 
     pub(crate) fn pruned(count: usize, path: &FilePath) {

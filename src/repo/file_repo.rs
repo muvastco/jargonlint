@@ -1,5 +1,5 @@
 use crate::model::{AppError, FilePath, FileRuleSet, SkipConfig, Source, Traversal};
-use crate::shared::{NonZeroUsize, Report};
+use crate::shared::{NonZeroUsize, PathBuf, Report};
 
 #[derive(Debug)]
 pub struct FileRepo;
@@ -7,6 +7,10 @@ pub struct FileRepo;
 impl FileRepo {
     pub(crate) fn create(source: Source) -> AppError<FilePath> {
         source.path.create(&source.text)
+    }
+
+    pub(crate) fn find_config(name: &str, git: &str) -> AppError<Option<PathBuf>> {
+        FilePath::find_config(name, git)
     }
 
     pub(crate) fn names(
@@ -22,16 +26,24 @@ impl FileRepo {
         path.read()
     }
 
-    pub(crate) fn read_if_text(path: FilePath, bom: char) -> AppError<Option<Source>> {
-        path.read_if_text(bom)
+    pub(crate) fn read_if_text(
+        path: FilePath,
+        bom: char,
+        binary_bytes: usize,
+    ) -> AppError<Option<Source>> {
+        path.read_if_text(bom, binary_bytes)
     }
 
     pub(crate) fn read_or_empty(path: FilePath) -> AppError<Source> {
         path.read_or_empty()
     }
 
-    pub(crate) fn read_text(path: FilePath, bom: char) -> AppError<Source> {
-        path.read_text(bom)
+    pub(crate) fn read_text(
+        path: FilePath,
+        bom: char,
+        binary_bytes: usize,
+    ) -> AppError<Option<Source>> {
+        path.read_text(bom, binary_bytes)
     }
 
     pub(crate) fn save(source: Source) -> AppError<()> {

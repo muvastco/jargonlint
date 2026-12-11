@@ -100,11 +100,16 @@ fn run(request: InitRequest, rules: &RuleSet) -> AppError<()> {
         stdin_filename: None,
     };
     let paths = walk(input, &config)?;
-    let bom = config.rules.files.byte_order_mark;
+    let (bom, binary) = (
+        config.rules.files.byte_order_mark,
+        config.rules.files.binary_bytes,
+    );
     let lint = build(config)?;
     let mut tally = Tally::new(&lint.words);
     for path in paths {
-        lint.tally(&FileRepo::read_text(path, bom)?.text, &mut tally);
+        if let Some(text) = FileRepo::read_text(path, bom, binary)? {
+            lint.tally(&text.text, &mut tally);
+        }
     }
     let drop = tally.matching(
         &PruneFilter::default(),
