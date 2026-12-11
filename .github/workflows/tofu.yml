@@ -100,7 +100,7 @@ jobs:
           if [ "$code" = 1 ]; then exit 1; fi
           if [ "$code" = 2 ]; then echo "changes=true"; else echo "changes=false"; fi >>"$GITHUB_OUTPUT"
           tofu -chdir=tofu show -json tfplan |
-            jq -r '.resource_changes[] | select(.change.actions != ["no-op"]) | "\(.address) \(.change.actions | join(" then "))"' |
+            jq -r -f tofu/changes.jq |
             tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
