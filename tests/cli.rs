@@ -1507,3 +1507,19 @@ fn prune_names_one_word_as_word() -> Result<()> {
         contains_substring("pruned 1 word from")
     )
 }
+
+#[gtest]
+fn the_same_path_named_twice_hits_once() -> Result<()> {
+    let dir = empty("twice")?;
+    verify_that!(init(&dir)?.status.code(), some(eq(0)))?;
+    fs::write(dir.join("a.md"), "Unknown one.\n").or_fail()?;
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .args(["-f", "unix", "a.md", "./a.md", "."])
+        .current_dir(&dir)
+        .output()
+        .or_fail()?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        eq("./a.md:1:1: unknown word \"unknown\" (text)\n")
+    )
+}
