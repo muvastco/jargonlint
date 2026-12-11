@@ -228,6 +228,20 @@ impl FilePath {
             .map(Some)
     }
 
+    pub(crate) fn present(&self) -> bool {
+        fs::symlink_metadata(&self.0).is_ok()
+    }
+
+    pub(crate) fn reachable(&self) -> bool {
+        fs::metadata(&self.0).is_ok()
+    }
+
+    pub(crate) fn has_any(&self, chars: &str) -> bool {
+        self.0
+            .to_string_lossy()
+            .contains(|ch: char| chars.contains(ch))
+    }
+
     pub(crate) fn rebase(inside: &Path, path: PathBuf) -> PathBuf {
         if path.is_absolute() {
             return path;

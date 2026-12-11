@@ -49,6 +49,11 @@ impl Display for RunFault {
                 "case {case} uses style {style}, which is not in rules.path.styles"
             ),
             RunError::NoParser { language } => write!(f, "no parser is named {language}"),
+            RunError::Missing { path, glob: false } => write!(f, "no file or folder named {path}"),
+            RunError::Missing { path, glob: true } => write!(
+                f,
+                "no file or folder named {path}; the shell did not expand the glob, so pass the files"
+            ),
             RunError::NoWords { path } => write!(f, "{path} has no words.common list"),
             RunError::NotFinite { text } => write!(f, "{text} is not a finite number"),
             RunError::Parser {
@@ -125,6 +130,10 @@ impl Error for RunFault {
             | RunError::NameCase { case: _case }
             | RunError::NameProbe { case: _case } => None,
             RunError::NameKind { kind: _kind } => None,
+            RunError::Missing {
+                path: _path,
+                glob: _glob,
+            } => None,
             RunError::NamePreset { preset: _preset } => None,
             RunError::NameSet { set: _set } => None,
             RunError::NameStyle {

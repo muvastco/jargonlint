@@ -427,6 +427,37 @@ fn the_known_file_names_pass_the_path_word_check() -> Result<()> {
 }
 
 #[gtest]
+fn a_missing_path_names_itself_and_a_glob_says_so() -> Result<()> {
+    let dir = folder("missing-path", CONFIG)?;
+    symlink(dir.join("gone"), dir.join("dangling.md")).or_fail()?;
+    let stderr = |args: &[&str]| -> Result<(Option<i32>, Str)> {
+        let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+            .args(args)
+            .current_dir(&dir)
+            .output()
+            .or_fail()?;
+        Ok((
+            output.status.code(),
+            Str::from_utf8(output.stderr).or_fail()?,
+        ))
+    };
+    let (code, text) = stderr(&["nope.md"])?;
+    verify_that!(code, some(eq(2)))?;
+    verify_that!(
+        text.as_ref(),
+        contains_substring("no file or folder named nope.md")
+    )?;
+    verify_that!(text.as_ref(), not(contains_substring("glob")))?;
+    let (code, text) = stderr(&["*.yml"])?;
+    verify_that!(code, some(eq(2)))?;
+    verify_that!(
+        text.as_ref(),
+        contains_substring("no file or folder named *.yml; the shell did not expand the glob")
+    )?;
+    verify_that!(stderr(&["dangling.md"])?.0, some(eq(0)))
+}
+
+#[gtest]
 fn the_config_search_ends_at_the_git_root() -> Result<()> {
     let dir = folder("parent-git", CONFIG)?;
     fs::create_dir_all(dir.join("inner/.git")).or_fail()?;

@@ -354,16 +354,31 @@ fn report(
     Ok(files.is_empty())
 }
 
-fn roots(input: Input, file_rules: &FileRuleSet) -> Vec<FilePath> {
+fn roots(input: Input, file_rules: &FileRuleSet) -> AppError<Vec<FilePath>> {
     if input.paths.is_empty() {
-        file_rules
+        return Ok(file_rules
             .paths
             .iter()
             .map(|path| FilePath::from(path.as_ref()))
-            .collect()
-    } else {
-        input.paths.into_iter().map(FilePath).collect()
+            .collect());
     }
+    input
+        .paths
+        .into_iter()
+        .filter_map(|path| {
+            let path = FilePath(path);
+            if path.reachable() {
+                Some(Ok(path))
+            } else if path.present() {
+                None
+            } else {
+                Some(Err(RunError::Missing {
+                    glob: path.has_any(&file_rules.glob_chars),
+                    path,
+                }))
+            }
+        })
+        .collect()
 }
 
 fn run(
@@ -395,7 +410,7 @@ fn run(
         pair(&mut files);
         return Ok(exit(report(&files, format, output, &lint.rules.files)?));
     }
-    let roots = roots(input, &config.rules.files);
+    let roots = roots(input, &config.rules.files)?;
     let (named, paths) = Parallelism::both(|| names(&roots, &config), || content(&roots, &config));
     let (named, paths) = (named?, paths?);
     let failed = config.rules.exit_failed;
@@ -501,5 +516,5 @@ fn term_set(terms: &[Str], rules: &RuleSet) -> Option<TermSet> {
 }
 
 pub(crate) fn walk(input: Input, config: &Config) -> AppError<Vec<FilePath>> {
-    content(&roots(input, &config.rules.files), config)
+    content(&roots(input, &config.rules.files)?, config)
 }

@@ -82,6 +82,7 @@ config = "jargonlint.toml"
 end_glob = "**/*."
 every = ["**"]
 git = ".git"
+glob_chars = "*?["
 grade = "grade"
 init_grade = ["max", "max_words", "max_negative_words", "max_file_bytes"]
 init_presets_skip = ["markdown"]

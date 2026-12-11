@@ -69,7 +69,18 @@ jargonlint -f words               # one line per unknown word
           </tr>
           <tr>
             <td><code>--list-files</code></td>
-            <td>List the files to lint, one per line, and lint none</td>
+            <td>
+              List the files to lint, one per line, and lint none. The name check walks every
+              entry, so a <code>(path)</code> hit can name a folder, a symlink or a file that no
+              check glob picks.
+            </td>
+          </tr>
+          <tr>
+            <td><code>PATH...</code></td>
+            <td>
+              Files and folders to lint. A named file is always read. A named folder keeps to the
+              check globs. Pass files, not a quoted glob.
+            </td>
           </tr>
           <tr>
             <td><code>-o, --output-file PATH</code></td>

@@ -10,6 +10,7 @@ pub struct FileRuleSet {
     pub end_glob: Str,
     pub every: Vec<Str>,
     pub git: Str,
+    pub glob_chars: Str,
     pub grade: Str,
     pub init_grade: Vec<Str>,
     pub init_presets_skip: Vec<Str>,

@@ -9,6 +9,7 @@ pub enum RunError {
     Hole { language: Str, open: Str },
     ExitFailed { path: FilePath, code: u8 },
     Invalid { source: Cause },
+    Missing { path: FilePath, glob: bool },
     NameAffix { case: Str },
     NameCase { case: Str },
     NameKind { kind: Str },
