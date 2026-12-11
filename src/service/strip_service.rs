@@ -80,7 +80,7 @@ fn file(
     path: FilePath,
     bom: char,
 ) -> AppError<Option<StripFile>> {
-    if lint.target(&path).is_none() {
+    if lint.target(&path).is_none() || path.is_link() {
         return Ok(None);
     }
     let Some(source) = FileRepo::read_if_text(path, bom, lint.rules.files.binary_bytes)? else {

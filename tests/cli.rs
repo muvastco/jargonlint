@@ -1364,3 +1364,19 @@ fn a_path_reports_every_unknown_word_as_path() -> Result<()> {
         eq("1 parser path ./parser-report.md:1\n1 report path ./parser-report.md:1\n")
     )
 }
+
+#[gtest]
+fn strip_skips_a_symlink_to_a_file() -> Result<()> {
+    let dir = folder("strip-link", COMMENTS)?;
+    fs::write(dir.join("a.rs"), "// gone\nfn main() {}\n").or_fail()?;
+    symlink(dir.join("a.rs"), dir.join("b.rs")).or_fail()?;
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .args(["strip", "--dry-run", "-f", "unix"])
+        .current_dir(&dir)
+        .output()
+        .or_fail()?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        eq("./a.rs:1:1: normal comment to strip (line, on its own line)\n")
+    )
+}

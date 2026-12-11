@@ -118,6 +118,10 @@ impl FilePath {
         }
     }
 
+    pub fn is_link(&self) -> bool {
+        self.0.is_symlink()
+    }
+
     pub fn name(&self) -> Option<&str> {
         self.0.file_name().and_then(OsStr::to_str)
     }
