@@ -1026,6 +1026,24 @@ fn prune_only_text_keeps_words_used_as_names() -> Result<()> {
 }
 
 #[gtest]
+fn prune_only_text_keeps_words_used_only_in_code() -> Result<()> {
+    let dir = folder(
+        "prune-code",
+        "[text]\ncheck = [\"**/*.rs\"]\n[name]\ncheck = [\"**/*.rs\"]\n[words]\ncommon = [\"rare\", \"return\", \"used\"]\n",
+    )?;
+    fs::write(dir.join("a.rs"), "fn rare(){return \"used\";}\n").or_fail()?;
+    verify_that!(prune(&dir, &["--only-text"])?.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        eq(
+            "[text]\ncheck = [\"**/*.rs\"]\n[name]\ncheck = [\"**/*.rs\"]\n[words]\ncommon = [\"rare\", \"return\"]\n"
+        )
+    )
+}
+
+#[gtest]
 fn prune_skips_the_config_words_list() -> Result<()> {
     let dir = folder(
         "prune-self",

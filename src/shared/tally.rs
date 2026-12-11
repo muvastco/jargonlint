@@ -25,7 +25,7 @@ impl<'words> Tally<'words> {
     pub fn matching<Count>(
         &self,
         filter: &PruneFilter,
-        outside: &Self,
+        (outside, texts): (&Self, &Self),
         rules: &PruneRuleSet,
         syllables: Count,
     ) -> Set<&'words str>
@@ -58,7 +58,9 @@ impl<'words> Tally<'words> {
                     && more_syllables_than.is_none_or(|most| syllables(word) > most)
                     && (!within
                         || (*count > usize::MIN
-                            && outside.0.get(word).is_none_or(|other| *other == usize::MIN)))
+                            && outside.0.get(word).is_none_or(|other| *other == usize::MIN)
+                            && (!*only_text
+                                || texts.0.get(word).is_some_and(|used| *used > usize::MIN))))
                     && (!has_base || self.has_base(word, &rules.suffixes))
                     && (words.is_empty()
                         || words.iter().any(|only| only.eq_ignore_ascii_case(word)))

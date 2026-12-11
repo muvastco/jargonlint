@@ -144,9 +144,10 @@ fn run(request: InitRequest, rules: &RuleSet) -> AppError<()> {
     } else {
         Serialization::skip(source, &lint.rules, &skipped)?
     };
+    let none = Tally::new(&lint.words);
     let drop = tally.matching(
         &PruneFilter::default(),
-        &Tally::new(&lint.words),
+        (&none, &none),
         &lint.rules.prune,
         |word| ReadingLevel::syllables(word, lint.dictionary, &lint.rules.syllables),
     );

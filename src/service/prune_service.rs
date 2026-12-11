@@ -85,6 +85,7 @@ fn run(
     let lint = build(config)?;
     let mut tally = Tally::new(&lint.words);
     let mut outside = Tally::new(&lint.words);
+    let (mut texts, mut upper) = (Tally::new(&lint.words), Tally::new(&lint.words));
     let lexers = Memo::default();
     let mut spans = Vec::with_capacity(usize::MIN);
     for source in &sources {
@@ -101,11 +102,14 @@ fn run(
             filter.only_text,
             (&mut tally, &mut outside),
         );
+        if filter.only_text {
+            lint.texts(&source.path, &source.text, &found, (&mut texts, &mut upper));
+        }
         if list_uses {
             spans.push(found);
         }
     }
-    let drop = tally.matching(filter, &outside, &lint.rules.prune, |word| {
+    let drop = tally.matching(filter, (&outside, &texts), &lint.rules.prune, |word| {
         ReadingLevel::syllables(word, lint.dictionary, &lint.rules.syllables)
     });
     let dropped = Tally(

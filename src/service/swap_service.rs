@@ -54,7 +54,7 @@ fn run(
         lint.texts(&source.path, &source.text, &found, (&mut texts, &mut upper));
     }
     let rules = &lint.rules.prune;
-    let picked = tally.matching(filter, &outside, rules, |word| {
+    let picked = tally.matching(filter, (&outside, &texts), rules, |word| {
         ReadingLevel::syllables(word, lint.dictionary, &lint.rules.syllables)
     });
     let mut rare: Vec<&str> = picked.0.iter().copied().collect();
