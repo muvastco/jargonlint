@@ -202,3 +202,5 @@ See the [tool table](https://jargonlint.com/compare) on the site.
 MIT. See [LICENSE](LICENSE).
 
 The word data in `assets/wordnet` is from [Open English WordNet](https://en-word.net/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [its license](assets/wordnet/LICENSE).
+
+The code words in `assets/cspell` are from [cspell](https://github.com/streetsidesoftware/cspell-dicts). They are MIT. See [their license](assets/cspell/LICENSE).
