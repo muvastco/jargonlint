@@ -489,6 +489,17 @@ fn a_binary_file_with_a_code_end_is_skipped() -> Result<()> {
 }
 
 #[gtest]
+fn a_dash_path_reads_stdin() -> Result<()> {
+    let dir = folder("stdin-dash", CONFIG)?;
+    let output = run(&dir, &["-f", "unix", "-"], b"zork\n")?;
+    verify_that!(output.status.code(), some(eq(1)))?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        eq("<text>:1:1: unknown word \"zork\" (text)\n")
+    )
+}
+
+#[gtest]
 fn clean_stdin_exits_zero_and_prints_nothing() -> Result<()> {
     let dir = folder("stdin", CONFIG)?;
     let output = run(&dir, &["--stdin"], b"word\n")?;

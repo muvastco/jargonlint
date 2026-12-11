@@ -16,7 +16,7 @@ pub(crate) struct InputCli {
     ignore_patterns: Vec<Str>,
     #[arg(
         conflicts_with = "stdin",
-        help = "Files and folders to lint; a named file is always read, a named folder keeps to the check globs"
+        help = "Files and folders to lint; a named file is always read, a named folder keeps to the check globs, and - reads stdin"
     )]
     paths: Vec<PathBuf>,
     #[arg(long, help = "Lint text read from stdin")]

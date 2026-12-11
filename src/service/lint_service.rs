@@ -218,6 +218,10 @@ const fn exit(clean: bool) -> LintResponse {
 }
 
 pub(crate) fn find_config(input: &mut Input, files: &FileRuleSet, here_only: bool) -> AppError<()> {
+    if matches!(input.paths.as_slice(), [one] if one.to_str() == Some(files.stdout.as_ref())) {
+        input.paths.clear();
+        input.stdin = true;
+    }
     let inside = match input.config.take() {
         Some(path) => {
             let (full, inside) = FileRepo::enter_config(path)?;
