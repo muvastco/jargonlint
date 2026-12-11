@@ -636,6 +636,32 @@ fn formulas_over_grade_flag_out_of_range_exits_two() -> Result<()> {
 }
 
 #[gtest]
+fn swap_terms_and_prune_check_the_settings() -> Result<()> {
+    let dir = folder(
+        "both-lists",
+        "[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"copy\"]\nterms = [\"copy\"]\n",
+    )?;
+    for sub in ["swap", "terms", "prune"] {
+        let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+            .args([sub, "--config"])
+            .arg(dir.join("jargonlint.toml"))
+            .arg(&dir)
+            .output()
+            .or_fail()?;
+        verify_that!(output.status.code(), some(eq(2)))?;
+        let stderr = Str::from_utf8(output.stderr).or_fail()?;
+        verify_that!(
+            stderr.as_ref(),
+            all!(
+                contains_substring("settings have invalid values"),
+                contains_substring("words.common")
+            )
+        )?;
+    }
+    Ok(())
+}
+
+#[gtest]
 fn threads_over_the_cap_exits_two() -> Result<()> {
     let dir = folder(
         "threads-cap",

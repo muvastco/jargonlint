@@ -1,4 +1,4 @@
-use crate::domain::{Lint, ReadingLevel};
+use crate::domain::{Casing, Lint, ReadingLevel};
 use crate::model::{
     AppError, Builtin, Config, FileHitSet, FilePath, Format, Input, LintResponse, PruneFilter,
     PruneRequest, Source, Span, Tally, Traversal,
@@ -6,7 +6,7 @@ use crate::model::{
 use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::service::ParseService;
 use crate::service::lint_service::{build, find_config, walk};
-use crate::shared::{Deserialization, Log, Memo, Report, Serialization};
+use crate::shared::{ConfigCheck, Deserialization, Log, Memo, Report, Serialization};
 
 #[derive(Debug)]
 pub struct PruneService;
@@ -34,6 +34,8 @@ pub(crate) fn config(input: &mut Input, builtin: &Builtin) -> AppError<(Config, 
         .map_or_else(|| FilePath::from(builtin.files.config.as_ref()), FilePath);
     let (mut config, user) =
         Deserialization::layered(SettingsRepo::defaults(), FileRepo::read(path)?)?;
+    ConfigCheck::run(&config)?;
+    Casing::check_names(&config.rules.path, &config.path)?;
     config.skip.paths.append(&mut input.ignore_patterns);
     Ok((config, user))
 }
