@@ -7,7 +7,7 @@ node_modules/
 /site/.lighthouseci/
 /site/dev/
 /site/dist/
-/infra/.terraform/
-/infra/setup/.terraform/
+/tofu/.terraform/
+/tofu/setup/.terraform/
 *.tfstate*
 tfplan

@@ -38,21 +38,21 @@ site-dev:
 site-serve: site-build
     cd site && npm ci --ignore-scripts && npx wrangler dev
 
-# Lint the OpenTofu files in infra/: format, a check with the locked versions, tflint
+# Lint the OpenTofu files in tofu/: format, a check with the locked versions, tflint
 tofu-lint:
     #!/usr/bin/env bash
     set -euo pipefail
     data="$(mktemp -d)"
     trap 'rm -rf "$data"' EXIT
-    tofu fmt -check -diff -recursive infra
-    for dir in infra infra/setup; do
+    tofu fmt -check -diff -recursive tofu
+    for dir in tofu tofu/setup; do
         TF_DATA_DIR="$data/$dir" tofu -chdir="$dir" init -backend=false -input=false -lockfile=readonly >/dev/null
         TF_DATA_DIR="$data/$dir" tofu -chdir="$dir" validate
         tflint --chdir="$dir" --init >/dev/null
         tflint --chdir="$dir"
     done
 
-# By hand, once and then each 330 days: see infra/setup/README.md
+# By hand, once and then each 330 days: see tofu/setup/README.md
 tofu-setup:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -68,8 +68,8 @@ tofu-setup:
     TF_VAR_cloudflare_account_id="$CLOUDFLARE_ACCOUNT_ID"
     GITHUB_TOKEN="$(gh auth token)"
     export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_ENDPOINT_URL_S3 TF_VAR_cloudflare_account_id GITHUB_TOKEN
-    tofu -chdir=infra/setup init -input=false
-    tofu -chdir=infra/setup apply
+    tofu -chdir=tofu/setup init -input=false
+    tofu -chdir=tofu/setup apply
 
 # Check the workflows with zizmor, each check on
 zizmor:

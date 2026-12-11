@@ -1,6 +1,6 @@
 # Setup
 
-The tofu in infra/ runs in the Infra workflow. It needs tokens and keys
+The files in tofu/ run in the Tofu workflow. It needs tokens and keys
 first, and it can not set them up on its own. This folder does that. You
 run it from your own host. No workflow runs it.
 
@@ -12,10 +12,10 @@ It sets up four tokens: one for the state, one for `infra`, one for
 `infra-plan` and one to deploy the site. The `infra-plan` one can only
 read, so a plan can not change what is in Cloudflare. It sets their
 secrets too. Cloudflare will not let a token from a token add tokens of
-its own. So the Infra workflow can not add them.
+its own. So the Tofu workflow can not add them.
 
 The tokens last 365 days. Run it again before 330 days are up. It then
-sets up new tokens and will delete the old ones. Tofu in infra/ does not
+sets up new tokens and will delete the old ones. The files in tofu/ do not
 own the tokens. So a bad plan can not lock tofu out.
 
 ## The first run
@@ -64,7 +64,7 @@ own the tokens. So a bad plan can not lock tofu out.
    file.
 
 5. Delete the token from step 3.
-6. Run the Infra workflow by hand on main. Read the plan, then say yes.
+6. Run the Tofu workflow by hand on main. Read the plan, then say yes.
 
 ## Each new token
 
