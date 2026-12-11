@@ -95,9 +95,10 @@ fn presets(config: &Config) -> AppError<(Vec<Str>, Vec<Str>)> {
 }
 
 fn run(request: InitRequest, rules: &RuleSet) -> AppError<()> {
-    let target = request
-        .config
-        .map_or_else(|| FilePath::from(rules.files.config.as_ref()), FilePath);
+    let target = match request.config {
+        Some(path) => FilePath(FileRepo::move_into_config(path)?.0),
+        None => FilePath::from(rules.files.config.as_ref()),
+    };
     let (source, count) =
         Serialization::init(target, rules, SettingsRepo::defaults(), WordRepo::base())?;
     let (mut config, mut source) =

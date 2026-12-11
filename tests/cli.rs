@@ -911,6 +911,27 @@ fn prune_skips_a_file_that_is_not_utf8() -> Result<()> {
 }
 
 #[gtest]
+fn init_with_a_config_in_a_parent_folder_counts_the_parent() -> Result<()> {
+    let dir = empty("init-parent")?;
+    fs::create_dir_all(dir.join("sub")).or_fail()?;
+    fs::write(dir.join("top.md"), "Keep the file.\n").or_fail()?;
+    fs::write(dir.join("sub/a.md"), "Keep the words.\n").or_fail()?;
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .args(["-c", "../jargonlint.toml", "init"])
+        .current_dir(dir.join("sub"))
+        .output()
+        .or_fail()?;
+    verify_that!(output.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        contains_substring("\"file\"")
+    )?;
+    verify_that!(lint_folder(&dir)?.status.code(), some(eq(0)))
+}
+
+#[gtest]
 fn strip_lists_then_cuts_comments() -> Result<()> {
     let dir = folder("strip", COMMENTS)?;
     let file = dir.join("a.rs");
