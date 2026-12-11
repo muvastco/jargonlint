@@ -213,6 +213,21 @@ fn a_second_word_for_a_term_hits_with_the_term() -> Result<()> {
 }
 
 #[gtest]
+fn a_heading_without_a_code_pair_has_no_hit() -> Result<()> {
+    let dir = term_folder("terms-heading", "[\"path\"]")?;
+    fs::write(
+        dir.join("c.md"),
+        "# Names\n\nSet `path` keys: `path.case`, `path.folders`, `path` again.\n",
+    )
+    .or_fail()?;
+    let output = run(&dir, &["-f", "unix", dir.to_str().or_fail()?], &[])?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        not(contains_substring("use \""))
+    )
+}
+
+#[gtest]
 fn a_term_used_where_it_belongs_has_no_hit() -> Result<()> {
     let dir = term_folder("terms-kept", "[\"path\", \"start\"]")?;
     fs::write(

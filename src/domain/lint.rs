@@ -82,10 +82,13 @@ impl Lint {
         {
             self.grade(text, spans, grade_rules, &mut hits);
         }
+        let mut heads = Vec::with_capacity(usize::MIN);
         if let Some(terms) = &self.terms {
-            self.terms(&path, text, spans, terms, &mut hits);
+            self.terms(&path, text, spans, terms, (&mut hits, &mut heads));
         }
-        FileHitSet::new(path, hits)
+        let mut found = FileHitSet::new(path, hits);
+        found.heads = heads;
+        found
     }
 
     pub fn comments<'lint>(&'lint self, text: &str, cuts: &[Cut], hits: &mut Vec<Hit<'lint>>) {
@@ -423,13 +426,16 @@ impl Lint {
         text: &str,
         spans: &[Span],
         terms: &TermSet,
-        hits: &mut Vec<Hit<'lint>>,
+        (hits, heads): (&mut Vec<Hit<'lint>>, &mut Vec<Hit<'lint>>),
     ) {
         let Ok(Some(language)) = Parsing::language(path, text, &self.rules.syntax) else {
             return;
         };
         let lookup = self.lookup(terms.tree);
-        let mut found = Vec::with_capacity(usize::MIN);
+        let (mut found, mut heading) = (
+            Vec::with_capacity(usize::MIN),
+            Vec::with_capacity(usize::MIN),
+        );
         let bindings = lookup.bindings(language, text, spans);
         for binding in bindings.iter().filter(|binding| {
             binding.breaks
@@ -457,20 +463,22 @@ impl Lint {
                     && !rules.stop.contains(word)
                     && !rules.roles.contains(word)
                 {
-                    found.push((*at, &section.top, word));
+                    heading.push((*at, &section.top, word));
                 }
             }
         }
-        for (at, term, word) in found {
-            if let Some((line, col)) = self.place(text, at) {
-                hits.push(Hit {
-                    line,
-                    col,
-                    problem: Problem::Term {
-                        term: Str::from(term.as_ref()),
-                        word: Str::from(word.as_ref()),
-                    },
-                });
+        for (kept, places) in [(hits, found), (heads, heading)] {
+            for (at, term, word) in places {
+                if let Some((line, col)) = self.place(text, at) {
+                    kept.push(Hit {
+                        line,
+                        col,
+                        problem: Problem::Term {
+                            term: Str::from(term.as_ref()),
+                            word: Str::from(word.as_ref()),
+                        },
+                    });
+                }
             }
         }
     }

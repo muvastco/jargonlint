@@ -190,6 +190,7 @@ fn report_formats() -> Result<()> {
                     problem: Problem::Symbol('\u{e9}'),
                 },
             ],
+            heads: Vec::with_capacity(usize::MIN),
         },
         FileHitSet {
             path: FilePath::from("b.rs"),
@@ -204,6 +205,7 @@ fn report_formats() -> Result<()> {
                     sentence: Str::from("Long one."),
                 },
             }],
+            heads: Vec::with_capacity(usize::MIN),
         },
     ];
     verify_that!(

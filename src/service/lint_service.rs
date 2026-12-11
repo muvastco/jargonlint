@@ -290,6 +290,29 @@ fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static
     Ok(files)
 }
 
+fn pair(files: &mut Vec<FileHitSet<'_>>) {
+    let pairs: Set<(Str, Str)> = files
+        .iter()
+        .flat_map(|file| &file.hits)
+        .filter_map(|hit| {
+            if let Problem::Term { term, word } = &hit.problem {
+                Some((Str::from(term.as_ref()), Str::from(word.as_ref())))
+            } else {
+                None
+            }
+        })
+        .collect();
+    for file in files.iter_mut() {
+        let heads = file.heads.split_off(usize::MIN);
+        file.hits.extend(heads.into_iter().filter(|head| {
+            matches!(&head.problem, Problem::Term { term, word }
+                if pairs.contains(&(Str::from(term.as_ref()), Str::from(word.as_ref()))))
+        }));
+        file.hits.sort();
+    }
+    files.retain(|file| !file.hits.is_empty());
+}
+
 fn report(
     files: &[FileHitSet<'_>],
     format: Format,
@@ -337,10 +360,13 @@ fn run(
             file_rules.byte_order_mark,
         )?;
         let lint = build(config)?;
-        let found = LintService::check(&lint, &Memo::default(), source.path, &source.text)?;
-        if !found.hits.is_empty() {
-            files.push(found);
-        }
+        files.push(LintService::check(
+            &lint,
+            &Memo::default(),
+            source.path,
+            &source.text,
+        )?);
+        pair(&mut files);
         return Ok(exit(report(&files, format, output, stdout)?));
     }
     let roots = roots(input, &config.rules.files);
@@ -370,7 +396,7 @@ fn run(
     let mut broken = false;
     for found in checked {
         match found {
-            Ok(found) if !found.hits.is_empty() => files.push(found),
+            Ok(found) if !found.hits.is_empty() || !found.heads.is_empty() => files.push(found),
             Ok(_clean) => {}
             Err(error) => {
                 Log::failed(&error);
@@ -378,6 +404,7 @@ fn run(
             }
         }
     }
+    pair(&mut files);
     merge(&mut files, named);
     let clean = report(&files, format, output, stdout)?;
     Ok(if broken {
