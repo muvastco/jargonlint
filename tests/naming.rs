@@ -42,7 +42,7 @@ fn checked(text: &str, names: &[&str], folder: bool) -> Result<Vec<Str>> {
             for end in ends {
                 for name in names {
                     let mut file = StrBuf::new();
-                    write!(file, "{name}/held.{end}").or_fail()?;
+                    write!(file, "{name}/kept.{end}").or_fail()?;
                     found.push((FilePath::from(file.take().as_ref()), false));
                 }
             }
@@ -83,7 +83,12 @@ fn failure(text: &str) -> Result<Option<Str>> {
     Ok(Some(out.take()))
 }
 
-fn held(text: &str, files: &[&str], folders: &[&str]) -> Result<Vec<Str>> {
+fn inner<'name>(sigils: &[Pattern], name: &'name str) -> Option<&'name str> {
+    let (start, end) = Casing::unwrap(sigils, name)?;
+    name.get(start..end)
+}
+
+fn kept(text: &str, files: &[&str], folders: &[&str]) -> Result<Vec<Str>> {
     let config = layered(text).or_fail()?;
     let mut naming = Naming::new(&config, PosRepo::parts_of_speech()).or_fail()?;
     let found: Vec<(FilePath, bool)> = files
@@ -95,16 +100,11 @@ fn held(text: &str, files: &[&str], folders: &[&str]) -> Result<Vec<Str>> {
     for folder in folders {
         let mut line = StrBuf::new();
         if let Some(problem) = naming.check(&FilePath::from(*folder), true) {
-            write!(line, "{problem}").or_fail()?;
+            write!(line, "{}", ProblemText(&problem)).or_fail()?;
         }
         got.push(line.take());
     }
     Ok(got)
-}
-
-fn inner<'name>(sigils: &[Pattern], name: &'name str) -> Option<&'name str> {
-    let (start, end) = Casing::unwrap(sigils, name)?;
-    name.get(start..end)
 }
 
 fn layered(text: &str) -> AppError<Config> {
@@ -833,9 +833,9 @@ fn preset_folders_check_only_folders_with_their_files() -> Result<()> {
     let mut text = StrBuf::new();
     text.push_str(WORDS);
     text.push_str("presets = [\"csharp\", \"go\"]\n");
-    let got = held(
+    let got = kept(
         text.as_str(),
-        &["app/Models/User.cs", "src/store/store.go", "docs/guide.md"],
+        &["app/Models/User.cs", "src/store/store.go", "docs/notes.md"],
         &["app", "app/Models", "src", "src/store", "docs"],
     )?;
     verify_that!(
@@ -855,7 +855,7 @@ fn deeper_rules_beat_preset_order() -> Result<()> {
     let mut text = StrBuf::new();
     text.push_str(WORDS);
     text.push_str("presets = [\"go\", \"rust\"]\n");
-    let got = held(
+    let got = kept(
         text.as_str(),
         &[
             "src/my_mod/store.rs",

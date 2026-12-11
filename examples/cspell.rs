@@ -16,7 +16,7 @@ const LIST: &str = "dict";
 const MIN_LETTERS: usize = 2;
 const MIN_PACKAGES: usize = 2;
 const OUT: &str = "assets/cspell/words.txt";
-const SOFTWARE: [&str; 2] = ["dict-fullstack", "dict-software-terms"];
+const TERM_LISTS: [&str; 2] = ["dict-fullstack", "dict-software-terms"];
 const VOWELS: [char; 5] = ['a', 'e', 'i', 'o', 'u'];
 
 fn add(words: &mut BTreeSet<Str>, word: &str) {
@@ -171,7 +171,7 @@ fn run(dir: &Path) -> Option<()> {
     packages.sort();
     for package in &packages {
         let name = package.file_name()?.to_str()?;
-        if !SOFTWARE.iter().any(|software| name.starts_with(software)) {
+        if !TERM_LISTS.iter().any(|prefix| name.starts_with(prefix)) {
             languages.push(package.as_path());
             continue;
         }

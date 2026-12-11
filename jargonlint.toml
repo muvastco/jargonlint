@@ -327,6 +327,7 @@ common = [
     "security", "striptags", "timestamp",
     "allowlist", "dependency", "eslint", "performance", "prompt", "retry", "review", "your",
     "broader", "sense", "senses", "wordnet",
+    "csharp", "fullstack", "software",
 ]
 terms = ["path"]
 

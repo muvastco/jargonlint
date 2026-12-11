@@ -10,7 +10,7 @@ pub struct Naming<'config> {
     common: Vec<Str>,
     allowed_kinds: &'config [Str],
     checks: &'config [Portability],
-    held: Map<Str, Vec<usize>>,
+    kept: Map<Str, Vec<usize>>,
     here: FilePath,
     kinds: Vec<&'config Str>,
     pos: &'static PartsOfSpeech,
@@ -180,7 +180,7 @@ impl<'config> Naming<'config> {
         parts: &[Str],
     ) -> Option<Vec<&'config NameRule>> {
         let key = self.key_of(parts);
-        let held = self.held.get(&key);
+        let kept = self.kept.get(&key);
         let mut seen = Vec::with_capacity(usize::MIN);
         let mut rules = Vec::with_capacity(usize::MIN);
         for (_prefix, scope, _skip, owner) in chain {
@@ -191,7 +191,7 @@ impl<'config> Naming<'config> {
                 rules.extend(&scope.folders);
                 break;
             };
-            if !seen.contains(owner) && held.is_some_and(|owners| owners.contains(owner)) {
+            if !seen.contains(owner) && kept.is_some_and(|matches| matches.contains(owner)) {
                 seen.push(*owner);
                 rules.extend(&scope.folders);
             }
@@ -232,13 +232,13 @@ impl<'config> Naming<'config> {
     }
 
     pub fn hold(&mut self, found: &[(FilePath, bool)]) {
-        let mut held: Map<Str, Vec<usize>> = Map::with_capacity(found.len());
+        let mut kept: Map<Str, Vec<usize>> = Map::with_capacity(found.len());
         for (path, folder) in found {
             if *folder {
                 continue;
             }
             let ends = path.ends();
-            let owners: Vec<usize> = self
+            let matches: Vec<usize> = self
                 .presets
                 .iter()
                 .enumerate()
@@ -251,7 +251,7 @@ impl<'config> Naming<'config> {
                 })
                 .map(|(index, _set)| index)
                 .collect();
-            if owners.is_empty() {
+            if matches.is_empty() {
                 continue;
             }
             let Some(mut parts) = path.parts(&self.here, &self.root) else {
@@ -259,18 +259,18 @@ impl<'config> Naming<'config> {
             };
             while parts.pop().is_some() && !parts.is_empty() {
                 let key = self.key_of(&parts);
-                let have = held.entry(key).or_default();
-                if owners.iter().all(|owner| have.contains(owner)) {
+                let have = kept.entry(key).or_default();
+                if matches.iter().all(|owner| have.contains(owner)) {
                     break;
                 }
-                for owner in &owners {
+                for owner in &matches {
                     if !have.contains(owner) {
                         have.push(*owner);
                     }
                 }
             }
         }
-        self.held = held;
+        self.kept = kept;
     }
 
     fn is(&self, word: &str, kind: &str) -> bool {
@@ -448,7 +448,7 @@ impl<'config> Naming<'config> {
         let root = FilePath(here.0.join(files.root.as_ref()));
         let mut naming = Self {
             common,
-            held: Map::with_capacity(usize::MIN),
+            kept: Map::with_capacity(usize::MIN),
             allowed_kinds: &names.word_kinds,
             checks: &names.portable,
             here,
