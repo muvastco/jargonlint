@@ -9,7 +9,7 @@ impl Display for CommentKindText<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self.0 {
             CommentKind::Doc => write!(f, "doc comment"),
-            CommentKind::Plain => write!(f, "plain comment"),
+            CommentKind::Normal => write!(f, "normal comment"),
         }
     }
 }

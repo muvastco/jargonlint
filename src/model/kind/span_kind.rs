@@ -1,4 +1,4 @@
-pub(crate) const SPAN_KINDS: &[SpanKind] = &[
+pub const SPAN_KINDS: &[SpanKind] = &[
     SpanKind::Comment,
     SpanKind::Inline,
     SpanKind::Name,
@@ -7,7 +7,7 @@ pub(crate) const SPAN_KINDS: &[SpanKind] = &[
     SpanKind::Text,
 ];
 
-pub(crate) const TEXT_KINDS: &[SpanKind] = &[
+pub const TEXT_KINDS: &[SpanKind] = &[
     SpanKind::Comment,
     SpanKind::Inline,
     SpanKind::Name,

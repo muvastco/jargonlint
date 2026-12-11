@@ -594,7 +594,7 @@ fn strip_lists_then_cuts_comments() -> Result<()> {
     verify_that!(output.status.code(), some(eq(1_i32)))?;
     verify_that!(
         Str::from_utf8(output.stdout).or_fail()?.as_ref(),
-        contains_substring("plain comment to strip (line, after code)")
+        contains_substring("normal comment to strip (line, after code)")
     )?;
     verify_that!(
         jargonlint(&["strip", "--dry-run"])?.status.code(),

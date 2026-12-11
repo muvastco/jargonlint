@@ -5,13 +5,10 @@ mod request;
 mod setting;
 
 pub use error::AppError;
-pub(crate) use kind::{
-    COMMENT_FORMS, COMMENT_KINDS, COMMENT_PLACES, FORMATS, PORTABILITIES, RENDERS, SPAN_KINDS,
-    TEXT_KINDS,
-};
 pub use kind::{
-    Command, CommentForm, CommentKind, CommentPlace, Format, Lexeme, LintResponse, NameFault,
-    Portability, Problem, Render, RunError, SpanKind, SwapKeep, SwapLink, UseKind, WordClass,
+    COMMENT_FORMS, COMMENT_KINDS, COMMENT_PLACES, Command, CommentForm, CommentKind, CommentPlace,
+    FORMATS, Format, Lexeme, LintResponse, NameFault, PORTABILITIES, Portability, Problem, RENDERS,
+    Render, RunError, SPAN_KINDS, SpanKind, SwapKeep, SwapLink, TEXT_KINDS, UseKind, WordClass,
 };
 pub use record::{
     Binding, Comment, CommentToken, Cut, Embed, GradeRuleSet, Hit, Lexer, Merge, Paragraph, Region,

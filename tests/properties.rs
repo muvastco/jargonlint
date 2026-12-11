@@ -1366,7 +1366,7 @@ fn picks() -> BoxedStrategy<(Vec<CommentForm>, Vec<CommentKind>, Vec<CommentPlac
             1..3_usize,
         ),
         vec(
-            select(vec![CommentKind::Doc, CommentKind::Plain]),
+            select(vec![CommentKind::Doc, CommentKind::Normal]),
             1..3_usize,
         ),
         vec(
@@ -1531,7 +1531,7 @@ fn sample_file(
     drop(read);
     let all = (
         vec![CommentForm::Block, CommentForm::Line],
-        vec![CommentKind::Doc, CommentKind::Plain],
+        vec![CommentKind::Doc, CommentKind::Normal],
         vec![CommentPlace::OwnLine, CommentPlace::Trailing],
     );
     if let Err(error) = strip_ok(steps, setup, (name, &text), all) {

@@ -1,4 +1,4 @@
-pub(crate) const PORTABILITIES: &[Portability] = &[
+pub const PORTABILITIES: &[Portability] = &[
     Portability::Chars,
     Portability::Clash,
     Portability::Length,

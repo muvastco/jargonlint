@@ -67,11 +67,11 @@ space = " "
 splice = '\'
 
 [rules.comments.tokens]
-BlockComment = { form = "block", join = false, kind = "plain" }
+BlockComment = { form = "block", join = false, kind = "normal" }
 BlockDocComment = { form = "block", join = false, kind = "doc" }
-Comment = { form = "line", join = false, kind = "plain" }
+Comment = { form = "line", join = false, kind = "normal" }
 DocComment = { form = "line", join = false, kind = "doc" }
-JoinComment = { form = "line", join = true, kind = "plain" }
+JoinComment = { form = "line", join = true, kind = "normal" }
 
 [rules.files]
 common = "common"

@@ -287,7 +287,7 @@ jargonlint -f words               # one line per unknown word
 check = ["src/**/*.rs"]
 skip = ["src/gen/**"]
 form = ["line", "block"]
-kind = ["plain"]
+kind = ["normal"]
 place = ["own_line", "trailing"]
 keep = [&#39;^// SAFETY:&#39;]
 </code></pre>
@@ -308,7 +308,7 @@ keep = [&#39;^// SAFETY:&#39;]
           </tr>
           <tr>
             <td><code>kind</code></td>
-            <td><code>doc</code> (<code>/// x</code>) or <code>plain</code></td>
+            <td><code>doc</code> (<code>/// x</code>) or <code>normal</code></td>
           </tr>
           <tr>
             <td><code>place</code></td>
