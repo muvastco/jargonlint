@@ -69,6 +69,7 @@ impl Display for RunFault {
                     "the {language} parser names {token}, which is not in its tokens"
                 )
             }
+            RunError::Encoding { path } => write!(f, "{path} is not UTF-8 text"),
             RunError::Utf16 { path } => write!(f, "{path} is UTF-16, which strip cannot write"),
             RunError::Walk { source: _source } => write!(f, "cannot list files"),
             RunError::Write {
@@ -105,7 +106,8 @@ impl Error for RunFault {
                 pattern: _pattern,
                 source,
             } => Some(source),
-            RunError::Exists { path: _path }
+            RunError::Encoding { path: _path }
+            | RunError::Exists { path: _path }
             | RunError::NoWords { path: _path }
             | RunError::Utf16 { path: _path } => None,
             RunError::ExitFailed {

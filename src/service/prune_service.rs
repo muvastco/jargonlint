@@ -1,7 +1,7 @@
 use crate::domain::{Casing, Lint, ReadingLevel};
 use crate::model::{
     AppError, Builtin, Config, FileHitSet, FilePath, Format, Input, LintResponse, PruneFilter,
-    PruneRequest, Source, Span, Tally, Traversal,
+    PruneRequest, RunError, Source, Span, Tally, Traversal,
 };
 use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::service::ParseService;
@@ -188,11 +188,12 @@ pub(crate) fn sources(input: Input, config: &Config, user: &Source) -> AppError<
     } else {
         for path in walk(input, config)? {
             if path.0.file_name() != user.path.0.file_name() || !path.same(&user.path) {
-                sources.extend(FileRepo::read_text(
-                    path,
-                    file_rules.byte_order_mark,
-                    file_rules.binary_bytes,
-                )?);
+                match FileRepo::read_text(path, file_rules.byte_order_mark, file_rules.binary_bytes)
+                {
+                    Ok(source) => sources.extend(source),
+                    Err(RunError::Encoding { path }) => Log::skipped(&path),
+                    Err(error) => return Err(error),
+                }
             }
         }
     }

@@ -561,7 +561,7 @@ fn utf16_stdin_with_a_byte_order_mark_is_read() -> Result<()> {
 }
 
 #[gtest]
-fn utf16_without_whole_units_fails_and_without_a_mark_is_binary() -> Result<()> {
+fn utf16_without_whole_units_is_a_hit_and_without_a_mark_is_binary() -> Result<()> {
     let dir = folder("utf16-broken", CONFIG)?;
     let units =
         |text: &[u16]| -> Vec<u8> { text.iter().flat_map(|unit| unit.to_le_bytes()).collect() };
@@ -572,18 +572,17 @@ fn utf16_without_whole_units_fails_and_without_a_mark_is_binary() -> Result<()> 
     fs::write(dir.join("odd.md"), odd).or_fail()?;
     fs::write(dir.join("lone.md"), units(&[0xfeff, 0xd800, 0x61])).or_fail()?;
     fs::write(dir.join("good.md"), "unknown\n").or_fail()?;
-    let output = lint_folder(&dir)?;
+    let output = run(&dir, &["-f", "unix", dir.to_str().or_fail()?], &[])?;
     let stdout = Str::from_utf8(output.stdout).or_fail()?;
-    let stderr = Str::from_utf8(output.stderr).or_fail()?;
     verify_that!(
-        (output.status.code(), stdout.as_ref(), stderr.as_ref()),
+        (output.status.code(), stdout.as_ref()),
         (
-            eq(Some(2)),
-            contains_substring("/good.md"),
+            eq(Some(1)),
             all!(
+                contains_substring("/good.md"),
                 not(contains_substring("nomark.md")),
-                contains_substring("odd.md"),
-                contains_substring("lone.md")
+                contains_substring("odd.md:1:1: not UTF-8 text"),
+                contains_substring("lone.md:1:1: not UTF-8 text")
             )
         )
     )
@@ -689,15 +688,33 @@ fn symlink_to_folder_is_skipped() -> Result<()> {
 }
 
 #[gtest]
-fn unreadable_file_still_reports_the_rest() -> Result<()> {
+fn a_file_that_is_not_utf8_is_a_hit_and_the_rest_is_linted() -> Result<()> {
     let dir = folder("unreadable", CONFIG)?;
     fs::write(dir.join("a.md"), b"word \xe9\n").or_fail()?;
     fs::write(dir.join("b.md"), "unknown\n").or_fail()?;
-    let output = lint_folder(&dir)?;
-    verify_that!(output.status.code(), some(eq(2)))?;
+    let output = run(&dir, &["-f", "unix", dir.to_str().or_fail()?], &[])?;
+    verify_that!(output.status.code(), some(eq(1)))?;
+    let stdout = Str::from_utf8(output.stdout).or_fail()?;
     verify_that!(
-        output.stdout.windows(4).any(|part| part == b"b.md"),
-        eq(true)
+        stdout.as_ref(),
+        contains_substring("a.md:1:1: not UTF-8 text")
+    )?;
+    verify_that!(
+        stdout.as_ref(),
+        contains_substring("b.md:1:1: unknown word")
+    )
+}
+
+#[gtest]
+fn prune_skips_a_file_that_is_not_utf8() -> Result<()> {
+    let dir = folder("prune-not-utf8", RARE)?;
+    fs::write(dir.join("a.md"), b"used \xe9\n").or_fail()?;
+    fs::write(dir.join("b.md"), "used\n").or_fail()?;
+    let output = prune(&dir, &["--dry-run"])?;
+    verify_that!(output.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        contains_substring("skipped")
     )
 }
 

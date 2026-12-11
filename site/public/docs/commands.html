@@ -341,7 +341,7 @@ keep = [&#39;^// SAFETY:&#39;]
         <li>A comment on its own line is cut with its line.</li>
         <li>A comment after code is cut with the space in front of it.</li>
         <li>A cut that changes the code leaves the file as it was. Then strip exits 1.</li>
-        <li>A file that is not UTF-8 text is skipped.</li>
+        <li>A file that is not UTF-8 text is skipped. The lint lists it as a hit.</li>
         <li>A file it fails to open is skipped. Then strip exits 2.</li>
         <li><code>--dry-run</code> lists the cuts and writes no file.</li>
         <li>With <code>--stdin</code>, strip prints the new text.</li>

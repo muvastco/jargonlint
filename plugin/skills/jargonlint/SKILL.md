@@ -116,6 +116,8 @@ With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
   over `grade.max_negative_words`. The words are `not`, `no`, `never`,
   `none`, `nothing`, `nobody`, `nowhere`, `neither`, `nor` and `cannot`.
   Words that end in `n't` count too.
+- `not UTF-8 text`: the file is not UTF-8, and has no byte order mark. Save
+  it as UTF-8.
 - `name is not kebab (rename to "a-b")`: a file or folder name does not fit
   its case in `[path]`. Rename it to the name given.
 - `use "path" for "name"`: the word is in the place of a term in

@@ -1,8 +1,8 @@
 use crate::domain::{Casing, Lint, Naming, Parsing, Strip, TermLookup};
 use crate::model::{
     AppError, Builtin, Config, Cut, FileHitSet, FilePath, FileRuleSet, Format, GradeRuleSet, Hit,
-    Input, Lexer, LintRequest, LintResponse, Map, NonZeroUsize, OverrideSet, Problem, RuleSet, Set,
-    Str, StripTarget, TermSet, Traversal,
+    Input, Lexer, LintRequest, LintResponse, Map, NonZeroUsize, OverrideSet, Problem, RuleSet,
+    RunError, Set, Str, StripTarget, TermSet, Traversal,
 };
 use crate::repo::{
     ConsoleRepo, FileRepo, ParserRepo, PosRepo, SettingsRepo, SyllableRepo, WordTreeRepo,
@@ -414,8 +414,20 @@ fn run(
         threads,
     )?;
     let checked = Parallelism::map(threads, paths, |path| {
-        let Some(source) = FileRepo::read_text(path, bom, binary)? else {
-            return Ok(None);
+        let source = match FileRepo::read_text(path, bom, binary) {
+            Ok(Some(source)) => source,
+            Ok(None) => return Ok(None),
+            Err(RunError::Encoding { path }) => {
+                return Ok(Some(FileHitSet::new(
+                    path,
+                    vec![Hit {
+                        line: lint.rules.words.first_line,
+                        col: lint.rules.words.first_col,
+                        problem: Problem::Encoding,
+                    }],
+                )));
+            }
+            Err(error) => return Err(error),
         };
         LintService::check(&lint, &lexers, source.path, &source.text).map(Some)
     });

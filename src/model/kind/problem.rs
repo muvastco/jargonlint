@@ -11,6 +11,7 @@ pub enum Problem<'lint> {
         kind: CommentKind,
         form: CommentForm,
     },
+    Encoding,
     Grade {
         mean: Num,
         over: usize,

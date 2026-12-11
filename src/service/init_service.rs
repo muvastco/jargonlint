@@ -132,7 +132,7 @@ fn run(request: InitRequest, rules: &RuleSet) -> AppError<()> {
                 Log::skipped(&path);
                 skipped.push(path);
             }
-            Err(RunError::Utf16 { path }) => {
+            Err(RunError::Encoding { path } | RunError::Utf16 { path }) => {
                 Log::skipped(&path);
                 skipped.push(path);
             }

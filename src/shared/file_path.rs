@@ -61,12 +61,13 @@ impl FilePath {
     }
 
     fn decode(self, read: io::Result<Vec<u8>>) -> AppError<Source> {
-        let text = read
-            .map_err(|source| Cause(Box::new(source)))
-            .and_then(|bytes| Str::from_utf8(bytes).map_err(|source| Cause(Box::new(source))));
-        match text {
-            Ok(text) => Ok(Source { path: self, text }),
-            Err(source) => Err(RunError::Read { path: self, source }),
+        match read.map(Str::from_utf8) {
+            Ok(Ok(text)) => Ok(Source { path: self, text }),
+            Ok(Err(_bytes)) => Err(RunError::Encoding { path: self }),
+            Err(source) => Err(RunError::Read {
+                path: self,
+                source: Cause(Box::new(source)),
+            }),
         }
     }
 
