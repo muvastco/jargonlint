@@ -5,8 +5,9 @@ first, and it can not set them up on its own. This folder does that. You
 run it from your own host. No workflow runs it.
 
 It sets up one environment for all of the runs: `production`.
-Only main and stable can use it. The site is put up from it, on stable or
-by hand on main. The Tofu workflow runs in it too, but only on main.
+Only main can use it, so no other branch can read its secrets. Each
+release sets up the site from stable, in a run on main. The Tofu workflow
+runs in it too.
 
 It sets up three tokens: one for the state, one for tofu and one to
 deploy the site. The deploy one can only put up the site. It sets their

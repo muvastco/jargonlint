@@ -49,12 +49,6 @@ resource "github_repository_environment_deployment_policy" "main" {
   branch_pattern = "main"
 }
 
-resource "github_repository_environment_deployment_policy" "stable" {
-  repository     = local.repo
-  environment    = github_repository_environment.production.environment
-  branch_pattern = "stable"
-}
-
 resource "github_actions_environment_secret" "each" {
   for_each = toset(keys(local.secrets))
 
