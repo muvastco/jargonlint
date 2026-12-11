@@ -325,7 +325,7 @@ common = [
     "usercard", "users", "utils", "versions", "wants", "work", "wrong", "xyzzy",
     "breaking", "date", "deprecate", "deprecated", "endfor", "endif",
     "security", "striptags", "timestamp",
-    "allowlist", "dependency", "eslint", "performance", "prompt", "retry", "review", "team", "your",
+    "allowlist", "dependency", "eslint", "performance", "prompt", "retry", "review", "your",
     "broader", "sense", "senses", "wordnet",
 ]
 terms = ["path"]

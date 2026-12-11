@@ -7,7 +7,7 @@ license = "MIT AND CC-BY-4.0"
 repository = "https://github.com/muvastco/jargonlint"
 include = ["/src", "/assets", "!/assets/img", "/build.rs", "/LICENSE", "/README.md"]
 readme = "README.md"
-keywords = ["lint", "readability", "spelling", "words", "plain-language"]
+keywords = ["lint", "readability", "naming", "plain-english", "jargon"]
 categories = ["command-line-utilities", "development-tools", "text-processing"]
 
 [lib]

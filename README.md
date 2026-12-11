@@ -29,7 +29,7 @@ export async function executeResilientFetch(endpoint, maxRetries = 3) {
 }
 ```
 
-The code runs. But your team writes `src/get-with-retry.js`:
+The code runs. But you write `src/get-with-retry.js`:
 
 ```js
 export async function getWithRetry(url, tries = 3) {
@@ -63,7 +63,7 @@ did, with one prompt, long ago. Now the problems start:
   more code that does not fit. Some of it is already in the code, with a
   name you use. Each job uses more tokens than the last. The work takes
   longer, and you pay more.
-- **Your team splits.** One of you writes "get". The next writes `resilientFetch`.
+- **Your code splits.** One file uses "get". The next uses `resilientFetch`.
   Each bug report starts with: what does this word mean?
 
 ## Fix 1: review each line
