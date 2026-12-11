@@ -1,12 +1,12 @@
 use crate::domain::{Lint, ReadingLevel};
 use crate::model::{
-    AppError, Builtin, Config, FileHitSet, FilePath, Format, Input, PruneFilter, PruneRequest,
-    Source, Span, Tally, Traversal,
+    AppError, Builtin, Config, FileHitSet, FilePath, Format, Input, LintResponse, PruneFilter,
+    PruneRequest, Source, Span, Tally, Traversal,
 };
 use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::service::ParseService;
 use crate::service::lint_service::{build, walk};
-use crate::shared::{Deserialization, LintResponse, Log, Memo, Report, Serialization};
+use crate::shared::{Deserialization, Log, Memo, Report, Serialization};
 
 #[derive(Debug)]
 pub struct PruneService;
@@ -139,14 +139,14 @@ where
     let builtin = match SettingsRepo::builtin() {
         Ok(builtin) => builtin,
         Err(error) => {
-            Log::failed(&error);
+            Log::failed(error);
             return LintResponse::Broken;
         }
     };
     let (config, user) = match config(&mut input, &builtin) {
         Ok(pair) => pair,
         Err(error) => {
-            Log::failed(&error);
+            Log::failed(error);
             return LintResponse::Failed(builtin.exit_failed);
         }
     };
@@ -154,7 +154,7 @@ where
     match run(input, user, config) {
         Ok(()) => LintResponse::Clean,
         Err(error) => {
-            Log::failed(&error);
+            Log::failed(error);
             LintResponse::Failed(failed)
         }
     }

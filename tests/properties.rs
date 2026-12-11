@@ -18,8 +18,8 @@ use jargonlint::{
     Deserialization, FilePath, Format, GradeRuleSet, Hit, Input, Lexeme, Lexer, Lint,
     LintController, LintRequest, LintResponse, LintService, Memo, NameCase, NameRule, Naming, Num,
     OverrideSet, ParseService, ParserRepo, Parsing, PathRuleSet, Pattern, PosRepo, Problem,
-    ReadingLevel, RuleSet, RunError, Set, SettingsRepo, Source, Span, Str, StrBuf, Strip,
-    StripService, StripTarget, SyllableRepo, Tokenization, Traversal, WordTreeRepo,
+    ProblemText, ReadingLevel, RuleSet, RunError, RunFault, Set, SettingsRepo, Source, Span, Str,
+    StrBuf, Strip, StripService, StripTarget, SyllableRepo, Tokenization, Traversal, WordTreeRepo,
 };
 use proptest::collection::vec;
 use proptest::option::weighted;
@@ -368,7 +368,7 @@ fn clash_lines(naming: &Naming<'_>, found: &[(FilePath, bool)]) -> Result<Vec<St
     for (index, problem) in Naming::clashes(keys) {
         let (path, _folder) = found.get(index).or_fail()?;
         let mut line = StrBuf::new();
-        write!(line, "{path} {problem}").or_fail()?;
+        write!(line, "{path} {}", ProblemText(&problem)).or_fail()?;
         lines.push(line.take());
     }
     lines.sort();
@@ -454,8 +454,8 @@ fn coded() -> Result<Vec<(Str, Str, Str)>> {
     let rules = SettingsRepo::rules().or_fail()?;
     let mut coded = Vec::with_capacity(usize::MIN);
     for (path, text) in fixtures()? {
-        if let Some(language) =
-            Parsing::language(&FilePath::from(path.as_ref()), "", &rules.syntax)?
+        if let Some(language) = Parsing::language(&FilePath::from(path.as_ref()), "", &rules.syntax)
+            .map_err(RunFault)?
         {
             let language = Str::from(language);
             coded.push((path, text, language));
@@ -1466,7 +1466,7 @@ fn sample_file(
     let kind = match Parsing::language(&file, &text, &lint.rules.syntax) {
         Ok(Some(parser)) => Str::from(parser),
         Ok(None) => return Ok(()),
-        Err(error) => return sample_fail(sample, name, error),
+        Err(error) => return sample_fail(sample, name, RunFault(error)),
     };
     steps.send(Step::Case(Str::from(name))).or_fail()?;
     let start = Instant::now();
@@ -1505,7 +1505,7 @@ fn sample_file(
                 }
             }
         }
-        Err(error) => sample_fail(sample, name, error)?,
+        Err(error) => sample_fail(sample, name, RunFault(error))?,
     }
     match ParseService::spans(setup.1, &file, &text, &lint.rules.syntax) {
         Ok(spans) => {
@@ -1526,7 +1526,7 @@ fn sample_file(
                 }
             }
         }
-        Err(error) => sample_fail(sample, name, error)?,
+        Err(error) => sample_fail(sample, name, RunFault(error))?,
     }
     drop(read);
     let all = (
@@ -1749,14 +1749,12 @@ fn strip_ok(
     let mut case = StrBuf::new();
     write!(case, "{path}\n{text}").or_fail()?;
     steps.send(Step::Case(case.take())).or_fail()?;
-    {
-        let mut lint = state.try_write().or_fail()?;
-        let target = lint.strip.first_mut().or_fail()?;
-        target.form = form;
-        target.kind = kind;
-        target.place = place;
-        drop(lint);
-    }
+    let mut write = state.try_write().or_fail()?;
+    let picked = write.strip.first_mut().or_fail()?;
+    picked.form = form;
+    picked.kind = kind;
+    picked.place = place;
+    drop(write);
     let read = state.try_read().or_fail()?;
     let lint = &*read;
     let file = FilePath::from(path);
@@ -1777,7 +1775,9 @@ fn strip_ok(
         verify_that!(second.as_ref(), eq(done.as_ref()))?;
     }
     let space_text = Strip::space(text, &cuts, &lint.rules.comments.space);
-    let language = Parsing::language(&file, text, &lint.rules.syntax)?.or_fail()?;
+    let language = Parsing::language(&file, text, &lint.rules.syntax)
+        .or_fail()?
+        .or_fail()?;
     let (mut before, mut space_tokens, mut after) = (
         Vec::with_capacity(usize::MIN),
         Vec::with_capacity(usize::MIN),

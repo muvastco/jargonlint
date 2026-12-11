@@ -1,10 +1,12 @@
 use crate::domain::{ReadingLevel, SwapLookup};
-use crate::model::{AppError, Config, Format, Input, PruneFilter, Source, SwapRequest, Tally};
+use crate::model::{
+    AppError, Config, Format, Input, LintResponse, PruneFilter, Source, SwapRequest, Tally,
+};
 use crate::repo::{ConsoleRepo, WordTreeRepo};
 use crate::service::ParseService;
 use crate::service::lint_service::build;
 use crate::service::prune_service::{count, only_in, serve, sources};
-use crate::shared::{LintResponse, Memo, NonZeroUsize, SwapReport};
+use crate::shared::{Memo, NonZeroUsize, SwapReport};
 
 #[derive(Debug)]
 pub struct SwapService;

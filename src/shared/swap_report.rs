@@ -2,6 +2,7 @@ use core::fmt::{self, Display, Formatter};
 use core::num::NonZeroUsize;
 
 use crate::model::{Format, Merge, Swap, SwapList, WordClass};
+use crate::shared::{SwapKeepText, SwapLinkText};
 
 #[derive(Debug)]
 pub struct SwapReport<'run> {
@@ -75,7 +76,7 @@ fn unix_swap(out: &mut Formatter<'_>, swap: &Swap<'_>) -> fmt::Result {
     if let Some(keep) = swap.keep {
         write!(out, "keep:{word}:{uses}:")?;
         class(out, swap.class)?;
-        return writeln!(out, ":{keep}");
+        return writeln!(out, ":{}", SwapKeepText(&keep));
     }
     write!(out, "swap:{word}:{uses}:")?;
     class(out, swap.class)?;
@@ -83,7 +84,11 @@ fn unix_swap(out: &mut Formatter<'_>, swap: &Swap<'_>) -> fmt::Result {
         write!(
             out,
             ":{}:{}:{}:{}:{}",
-            target.word, target.link, target.sense, target.senses, target.uses
+            target.word,
+            SwapLinkText(&target.link),
+            target.sense,
+            target.senses,
+            target.uses
         )?;
     }
     writeln!(out)
@@ -115,7 +120,7 @@ fn words_swap(out: &mut Formatter<'_>, swap: &Swap<'_>) -> fmt::Result {
     class(out, swap.class)?;
     write!(out, " ->")?;
     if let Some(keep) = swap.keep {
-        return writeln!(out, " keep ({keep})");
+        return writeln!(out, " keep ({})", SwapKeepText(&keep));
     }
     if swap.targets.is_empty() {
         return writeln!(out, " none");
@@ -127,7 +132,11 @@ fn words_swap(out: &mut Formatter<'_>, swap: &Swap<'_>) -> fmt::Result {
         write!(
             out,
             " {} ({}, sense {}/{}, {} uses",
-            target.word, target.link, target.sense, target.senses, target.uses
+            target.word,
+            SwapLinkText(&target.link),
+            target.sense,
+            target.senses,
+            target.uses
         )?;
         if !target.hint.is_empty() {
             write!(out, ", like:")?;

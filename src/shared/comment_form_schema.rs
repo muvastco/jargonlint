@@ -1,26 +1,28 @@
-use serde::Deserialize;
+use serde::{Deserialize, Deserializer};
 
-use crate::model::CommentForm;
+use crate::model::{COMMENT_FORMS, CommentForm};
+use crate::shared::CommentFormName;
+use crate::shared::choice_schema::ChoiceSchema;
 
-#[derive(Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub(crate) enum CommentFormSchema {
-    Block,
-    Line,
-}
+pub(crate) struct CommentFormSchema(CommentForm);
 
 impl CommentFormSchema {
     pub(crate) fn all() -> Vec<CommentForm> {
-        [Self::Block, Self::Line]
-            .into_iter()
-            .map(Self::into_comment_form)
-            .collect()
+        COMMENT_FORMS.to_vec()
     }
 
     pub(crate) const fn into_comment_form(self) -> CommentForm {
-        match self {
-            Self::Block => CommentForm::Block,
-            Self::Line => CommentForm::Line,
-        }
+        self.0
+    }
+}
+
+impl<'de> Deserialize<'de> for CommentFormSchema {
+    fn deserialize<De>(deserializer: De) -> Result<Self, De::Error>
+    where
+        De: Deserializer<'de>,
+    {
+        deserializer
+            .deserialize_str(ChoiceSchema(COMMENT_FORMS, CommentFormName))
+            .map(Self)
     }
 }

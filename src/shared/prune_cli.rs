@@ -1,11 +1,16 @@
-use clap::Args;
+use clap::Parser;
 
-use crate::model::PruneRequest;
-use crate::shared::format_cli::FormatCli;
+use crate::model::{FORMATS, Format, PruneRequest};
+use crate::shared::FormatName;
+use crate::shared::choice_cli::ChoiceCli;
 use crate::shared::input_cli::InputCli;
 use crate::shared::prune_filter_cli::PruneFilterCli;
 
-#[derive(Debug, Args)]
+#[derive(Debug, Parser)]
+#[command(
+    name = "prune",
+    about = "Count each allowed word, list them fewest first, and drop the rare ones from the config"
+)]
 pub(crate) struct PruneCli {
     #[command(flatten)]
     input: InputCli,
@@ -13,8 +18,8 @@ pub(crate) struct PruneCli {
     dry_run: bool,
     #[command(flatten)]
     filter: PruneFilterCli,
-    #[arg(short, long, value_enum, help = "Output format for --uses")]
-    format: Option<FormatCli>,
+    #[arg(short, long, value_parser = ChoiceCli(FORMATS, FormatName), help = "Output format for --uses")]
+    format: Option<Format>,
     #[arg(long, help = "List each use of each word to drop")]
     uses: bool,
 }
@@ -25,7 +30,7 @@ impl PruneCli {
             input: self.input.into_input(),
             dry_run: self.dry_run,
             filter: self.filter.into_prune_filter(),
-            format: self.format.map(FormatCli::into_format),
+            format: self.format,
             uses: self.uses,
         }
     }

@@ -1,35 +1,67 @@
-use serde::Deserialize;
+use core::fmt::{self, Formatter};
+
+use serde::de::value::MapAccessDeserializer;
+use serde::de::{Error, MapAccess, SeqAccess, Visitor};
+use serde::{Deserialize, Deserializer};
 
 use crate::model::{NameRule, Str};
 use crate::shared::name_rule_table_schema::NameRuleTableSchema;
 
-#[derive(Deserialize)]
-#[serde(untagged)]
-pub(crate) enum NameRuleSchema {
-    Case(Box<str>),
-    List(Vec<Self>),
-    Table(NameRuleTableSchema),
-}
+pub(crate) struct NameRuleSchema(Vec<NameRule>);
 
 impl NameRuleSchema {
     pub(crate) fn into_name_rules(self) -> Vec<NameRule> {
-        let mut rules = Vec::with_capacity(usize::MIN);
-        self.push_to(&mut rules);
-        rules
+        self.0
+    }
+}
+
+impl<'de> Deserialize<'de> for NameRuleSchema {
+    fn deserialize<De>(deserializer: De) -> Result<Self, De::Error>
+    where
+        De: Deserializer<'de>,
+    {
+        deserializer.deserialize_any(Self(Vec::with_capacity(usize::MIN)))
+    }
+}
+
+impl<'de> Visitor<'de> for NameRuleSchema {
+    type Value = Self;
+
+    fn expecting(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        write!(formatter, "a case, a rule table or a list of them")
     }
 
-    fn push_to(self, rules: &mut Vec<NameRule>) {
-        match self {
-            Self::Case(case) => rules.push(NameRule {
-                case: Str::from(case),
-                each: Vec::with_capacity(usize::MIN),
-                first: Vec::with_capacity(usize::MIN),
-                last: Vec::with_capacity(usize::MIN),
-                prefix: Vec::with_capacity(usize::MIN),
-                suffix: Vec::with_capacity(usize::MIN),
-            }),
-            Self::List(list) => list.into_iter().for_each(|rule| rule.push_to(rules)),
-            Self::Table(table) => rules.push(table.into_name_rule()),
+    fn visit_map<Map>(mut self, map: Map) -> Result<Self, Map::Error>
+    where
+        Map: MapAccess<'de>,
+    {
+        let table = NameRuleTableSchema::deserialize(MapAccessDeserializer::new(map))?;
+        self.0.push(table.into_name_rule());
+        Ok(self)
+    }
+
+    fn visit_seq<Seq>(mut self, mut seq: Seq) -> Result<Self, Seq::Error>
+    where
+        Seq: SeqAccess<'de>,
+    {
+        while let Some(rule) = seq.next_element::<Self>()? {
+            self.0.extend(rule.0);
         }
+        Ok(self)
+    }
+
+    fn visit_str<E>(mut self, v: &str) -> Result<Self, E>
+    where
+        E: Error,
+    {
+        self.0.push(NameRule {
+            case: Str::from(v),
+            each: Vec::with_capacity(usize::MIN),
+            first: Vec::with_capacity(usize::MIN),
+            last: Vec::with_capacity(usize::MIN),
+            prefix: Vec::with_capacity(usize::MIN),
+            suffix: Vec::with_capacity(usize::MIN),
+        });
+        Ok(self)
     }
 }

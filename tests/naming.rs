@@ -3,7 +3,7 @@ use core::fmt::Write as _;
 use googletest::prelude::*;
 use jargonlint::{
     AppError, Casing, Config, Deserialization, FilePath, NameRule, Naming, PathRuleSet, Pattern,
-    PosRepo, SettingsRepo, Source, Str, StrBuf,
+    PosRepo, ProblemText, RunFault, SettingsRepo, Source, Str, StrBuf,
 };
 use toml::{Table, Value};
 
@@ -31,7 +31,7 @@ fn checked(text: &str, names: &[&str], folder: bool) -> Result<Vec<Str>> {
     for name in names {
         let mut line = StrBuf::new();
         if let Some(problem) = naming.check(&FilePath::from(*name), folder) {
-            write!(line, "{problem}").or_fail()?;
+            write!(line, "{}", ProblemText(&problem)).or_fail()?;
         }
         out.push(line.take());
     }
@@ -57,7 +57,7 @@ fn failure(text: &str) -> Result<Option<Str>> {
         return Ok(None);
     };
     let mut out = StrBuf::new();
-    write!(out, "{error}").or_fail()?;
+    write!(out, "{}", RunFault(error)).or_fail()?;
     Ok(Some(out.take()))
 }
 
@@ -105,7 +105,7 @@ fn portable(names: &[&str]) -> Result<Vec<Str>> {
     for (path, folder) in &found {
         let mut line = StrBuf::new();
         if let Some(problem) = naming.check(path, *folder) {
-            write!(line, "{problem}").or_fail()?;
+            write!(line, "{}", ProblemText(&problem)).or_fail()?;
         }
         out.push(line.take());
     }
@@ -115,7 +115,7 @@ fn portable(names: &[&str]) -> Result<Vec<Str>> {
         .collect();
     for (index, problem) in Naming::clashes(keys) {
         let mut line = StrBuf::new();
-        write!(line, "{index}: {problem}").or_fail()?;
+        write!(line, "{index}: {}", ProblemText(&problem)).or_fail()?;
         out.push(line.take());
     }
     Ok(out)

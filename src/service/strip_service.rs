@@ -1,12 +1,12 @@
 use crate::domain::{Lint, Strip};
 use crate::model::{
-    AppError, Config, Cut, FileHitSet, FilePath, Format, Input, Lexer, OverrideSet, Source, Str,
-    StripFile, StripRequest,
+    AppError, Config, Cut, FileHitSet, FilePath, Format, Input, Lexer, LintResponse, OverrideSet,
+    Source, Str, StripFile, StripRequest,
 };
 use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::service::lint_service::{build, config, walk};
 use crate::service::{LintService, ParseService};
-use crate::shared::{LintResponse, Log, Memo, Parallelism, Report};
+use crate::shared::{Log, Memo, Parallelism, Report};
 
 #[derive(Debug)]
 pub struct StripService;
@@ -16,7 +16,7 @@ impl StripService {
         let builtin = match SettingsRepo::builtin() {
             Ok(builtin) => builtin,
             Err(error) => {
-                Log::failed(&error);
+                Log::failed(error);
                 return LintResponse::Broken;
             }
         };
@@ -28,7 +28,7 @@ impl StripService {
         let config = match config(&mut input, OverrideSet::default(), &builtin) {
             Ok(config) => config,
             Err(error) => {
-                Log::failed(&error);
+                Log::failed(error);
                 return LintResponse::Failed(builtin.exit_failed);
             }
         };
@@ -36,7 +36,7 @@ impl StripService {
         match run(input, dry_run, format, config) {
             Ok(response) => response,
             Err(error) => {
-                Log::failed(&error);
+                Log::failed(error);
                 LintResponse::Failed(failed)
             }
         }
@@ -188,7 +188,7 @@ fn run(
             }
             Ok(None) => {}
             Err(error) => {
-                Log::failed(&error);
+                Log::failed(error);
                 broken = true;
             }
         }
@@ -206,7 +206,7 @@ fn run(
                 path: source.path,
                 text,
             }) {
-                Log::failed(&error);
+                Log::failed(error);
                 broken = true;
             } else {
                 counts.push(count);

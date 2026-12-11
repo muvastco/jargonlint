@@ -1,16 +1,14 @@
 use crate::domain::{Casing, Lint, Naming, Parsing, Strip, TermLookup};
 use crate::model::{
     AppError, Builtin, Config, Cut, FileHitSet, FilePath, FileRuleSet, Format, GradeRuleSet, Hit,
-    Input, Lexer, LintRequest, Map, NonZeroUsize, OverrideSet, Problem, RuleSet, Set, Str,
-    StripTarget, TermSet, Traversal,
+    Input, Lexer, LintRequest, LintResponse, Map, NonZeroUsize, OverrideSet, Problem, RuleSet, Set,
+    Str, StripTarget, TermSet, Traversal,
 };
 use crate::repo::{
     ConsoleRepo, FileRepo, ParserRepo, PosRepo, SettingsRepo, SyllableRepo, WordTreeRepo,
 };
 use crate::service::ParseService;
-use crate::shared::{
-    ConfigCheck, Deserialization, FileList, LintResponse, Log, Memo, Parallelism, Report,
-};
+use crate::shared::{ConfigCheck, Deserialization, FileList, Log, Memo, Parallelism, Report};
 
 #[derive(Debug)]
 pub struct LintService;
@@ -51,7 +49,7 @@ impl LintService {
         let builtin = match SettingsRepo::builtin() {
             Ok(builtin) => builtin,
             Err(error) => {
-                Log::failed(&error);
+                Log::failed(error);
                 return LintResponse::Broken;
             }
         };
@@ -66,7 +64,7 @@ impl LintService {
         let config = match config(&mut input, overrides, &builtin) {
             Ok(config) => config,
             Err(error) => {
-                Log::failed(&error);
+                Log::failed(error);
                 return LintResponse::Failed(builtin.exit_failed);
             }
         };
@@ -75,7 +73,7 @@ impl LintService {
             return match list(input, &config) {
                 Ok(()) => LintResponse::Clean,
                 Err(error) => {
-                    Log::failed(&error);
+                    Log::failed(error);
                     LintResponse::Failed(failed)
                 }
             };
@@ -83,7 +81,7 @@ impl LintService {
         match run(format, input, output_file.map(FilePath), config) {
             Ok(response) => response,
             Err(error) => {
-                Log::failed(&error);
+                Log::failed(error);
                 LintResponse::Failed(failed)
             }
         }
@@ -397,7 +395,7 @@ fn run(
             Ok(found) if !found.hits.is_empty() || !found.heads.is_empty() => files.push(found),
             Ok(_clean) => {}
             Err(error) => {
-                Log::failed(&error);
+                Log::failed(error);
                 broken = true;
             }
         }

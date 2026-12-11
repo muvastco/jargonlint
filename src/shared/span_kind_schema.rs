@@ -1,26 +1,24 @@
-use serde::Deserialize;
+use serde::{Deserialize, Deserializer};
 
-use crate::model::SpanKind;
+use crate::model::{SpanKind, TEXT_KINDS};
+use crate::shared::SpanKindName;
+use crate::shared::choice_schema::ChoiceSchema;
 
-#[derive(Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub(crate) enum SpanKindSchema {
-    Comment,
-    Inline,
-    Name,
-    #[serde(rename = "string")]
-    Quoted,
-    Text,
-}
+pub(crate) struct SpanKindSchema(SpanKind);
 
 impl SpanKindSchema {
     pub(crate) const fn into_span_kind(self) -> SpanKind {
-        match self {
-            Self::Comment => SpanKind::Comment,
-            Self::Inline => SpanKind::Inline,
-            Self::Name => SpanKind::Name,
-            Self::Quoted => SpanKind::Quoted,
-            Self::Text => SpanKind::Text,
-        }
+        self.0
+    }
+}
+
+impl<'de> Deserialize<'de> for SpanKindSchema {
+    fn deserialize<De>(deserializer: De) -> Result<Self, De::Error>
+    where
+        De: Deserializer<'de>,
+    {
+        deserializer
+            .deserialize_str(ChoiceSchema(TEXT_KINDS, SpanKindName))
+            .map(Self)
     }
 }

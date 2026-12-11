@@ -3,6 +3,7 @@ use core::num::NonZeroUsize;
 use std::collections::HashMap;
 
 use crate::model::{FileHitSet, FilePath, Format, Hit, Problem, Str, StrBuf, UseKind};
+use crate::shared::{ProblemText, UseKindText};
 
 #[derive(Debug)]
 pub struct Report<'run> {
@@ -20,7 +21,9 @@ impl Display for Report<'_> {
                         writeln!(
                             f,
                             "{path}: line {}, col {}, Error - {}",
-                            found.line, found.col, found.problem
+                            found.line,
+                            found.col,
+                            ProblemText(&found.problem)
                         )?;
                     }
                 }
@@ -40,7 +43,7 @@ impl Display for Report<'_> {
                             found.line,
                             found.col,
                             <&str>::default(),
-                            found.problem
+                            ProblemText(&found.problem)
                         )?;
                     }
                     writeln!(f)?;
@@ -80,17 +83,29 @@ impl Display for Report<'_> {
                 let mut words: Vec<_> = words.into_iter().collect();
                 words.sort_by(|left, right| right.1.0.cmp(&left.1.0).then(left.0.cmp(right.0)));
                 for (word, (count, kind, path, line)) in words {
-                    writeln!(f, "{count} {word} {kind} {path}:{line}")?;
+                    writeln!(f, "{count} {word} {} {path}:{line}", UseKindText(&kind))?;
                 }
                 for (path, found) in rest {
-                    writeln!(f, "{path}:{}:{}: {}", found.line, found.col, found.problem)?;
+                    writeln!(
+                        f,
+                        "{path}:{}:{}: {}",
+                        found.line,
+                        found.col,
+                        ProblemText(&found.problem)
+                    )?;
                 }
             }
             Format::Unix => {
                 for file in self.files {
                     let path = file.path.0.to_string_lossy();
                     for found in &file.hits {
-                        writeln!(f, "{path}:{}:{}: {}", found.line, found.col, found.problem)?;
+                        writeln!(
+                            f,
+                            "{path}:{}:{}: {}",
+                            found.line,
+                            found.col,
+                            ProblemText(&found.problem)
+                        )?;
                     }
                 }
             }

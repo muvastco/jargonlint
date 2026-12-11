@@ -2,9 +2,10 @@ use std::path::PathBuf;
 
 use clap::Parser;
 
-use crate::model::LintRequest;
+use crate::model::{FORMATS, Format, LintRequest};
+use crate::shared::FormatName;
+use crate::shared::choice_cli::ChoiceCli;
 use crate::shared::command_cli::CommandCli;
-use crate::shared::format_cli::FormatCli;
 use crate::shared::input_cli::InputCli;
 use crate::shared::overrides_cli::OverridesCli;
 
@@ -19,8 +20,8 @@ use crate::shared::overrides_cli::OverridesCli;
 pub struct LintCli {
     #[command(subcommand)]
     command: Option<CommandCli>,
-    #[arg(short, long, value_enum, help = "Output format")]
-    format: Option<FormatCli>,
+    #[arg(short, long, value_parser = ChoiceCli(FORMATS, FormatName), help = "Output format")]
+    format: Option<Format>,
     #[command(flatten)]
     input: InputCli,
     #[arg(
@@ -45,7 +46,7 @@ impl LintCli {
     fn into_lint_request(self) -> LintRequest {
         LintRequest {
             command: self.command.map(CommandCli::into_command),
-            format: self.format.map(FormatCli::into_format),
+            format: self.format,
             input: self.input.into_input(),
             list_files: self.list_files,
             output_file: self.output_file,

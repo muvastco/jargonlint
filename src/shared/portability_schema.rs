@@ -1,27 +1,24 @@
-use serde::Deserialize;
+use serde::{Deserialize, Deserializer};
 
-use crate::model::Portability;
+use crate::model::{PORTABILITIES, Portability};
+use crate::shared::PortabilityName;
+use crate::shared::choice_schema::ChoiceSchema;
 
-#[derive(Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub(crate) enum PortabilitySchema {
-    Chars,
-    Clash,
-    Length,
-    Nfc,
-    Reserved,
-    Scripts,
-}
+pub(crate) struct PortabilitySchema(Portability);
 
 impl PortabilitySchema {
     pub(crate) const fn into_portability(self) -> Portability {
-        match self {
-            Self::Chars => Portability::Chars,
-            Self::Clash => Portability::Clash,
-            Self::Length => Portability::Length,
-            Self::Nfc => Portability::Nfc,
-            Self::Reserved => Portability::Reserved,
-            Self::Scripts => Portability::Scripts,
-        }
+        self.0
+    }
+}
+
+impl<'de> Deserialize<'de> for PortabilitySchema {
+    fn deserialize<De>(deserializer: De) -> Result<Self, De::Error>
+    where
+        De: Deserializer<'de>,
+    {
+        deserializer
+            .deserialize_str(ChoiceSchema(PORTABILITIES, PortabilityName))
+            .map(Self)
     }
 }

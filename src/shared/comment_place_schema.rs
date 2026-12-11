@@ -1,26 +1,28 @@
-use serde::Deserialize;
+use serde::{Deserialize, Deserializer};
 
-use crate::model::CommentPlace;
+use crate::model::{COMMENT_PLACES, CommentPlace};
+use crate::shared::CommentPlaceName;
+use crate::shared::choice_schema::ChoiceSchema;
 
-#[derive(Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub(crate) enum CommentPlaceSchema {
-    OwnLine,
-    Trailing,
-}
+pub(crate) struct CommentPlaceSchema(CommentPlace);
 
 impl CommentPlaceSchema {
     pub(crate) fn all() -> Vec<CommentPlace> {
-        [Self::OwnLine, Self::Trailing]
-            .into_iter()
-            .map(Self::into_comment_place)
-            .collect()
+        COMMENT_PLACES.to_vec()
     }
 
     pub(crate) const fn into_comment_place(self) -> CommentPlace {
-        match self {
-            Self::OwnLine => CommentPlace::OwnLine,
-            Self::Trailing => CommentPlace::Trailing,
-        }
+        self.0
+    }
+}
+
+impl<'de> Deserialize<'de> for CommentPlaceSchema {
+    fn deserialize<De>(deserializer: De) -> Result<Self, De::Error>
+    where
+        De: Deserializer<'de>,
+    {
+        deserializer
+            .deserialize_str(ChoiceSchema(COMMENT_PLACES, CommentPlaceName))
+            .map(Self)
     }
 }

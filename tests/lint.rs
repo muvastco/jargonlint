@@ -4,8 +4,9 @@ use core::fmt::Write as _;
 use googletest::prelude::*;
 use jargonlint::{
     Config, ConfigCheck, Deserialization, FileHitSet, FilePath, Format, GradeRuleSet, Hit, Lint,
-    LintService, Memo, Num, ParseService, Problem, ReadingLevel, Report, RuleSet, RunError, Set,
-    SettingsRepo, Source, Str, StrBuf, SyllableRepo, Tokenization, Traversal, UseKind,
+    LintService, Memo, Num, ParseService, Problem, ReadingLevel, Report, RuleSet, RunError,
+    RunFault, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo, Tokenization, Traversal,
+    UseKind,
 };
 
 fn check<'lint>(lint: &'lint Lint, path: &str, text: &str) -> Result<FileHitSet<'lint>> {
@@ -735,6 +736,7 @@ fn unknown_config_key_fails() -> Result<()> {
         .err()
         .or_fail()?;
     let mut text = StrBuf::new();
+    let error = RunFault(error);
     let source = Error::source(&error).or_fail()?;
     write!(text, "{source}").or_fail()?;
     verify_that!(text.as_str(), contains_substring("unknown field"))
@@ -755,6 +757,7 @@ fn unknown_rules_key_fails() -> Result<()> {
         .err()
         .or_fail()?;
     let mut text = StrBuf::new();
+    let error = RunFault(error);
     let source = Error::source(&error).or_fail()?;
     write!(text, "{source}").or_fail()?;
     verify_that!(text.as_str(), contains_substring("unknown field"))
@@ -776,6 +779,7 @@ fn user_config_sets_text_patterns() -> Result<()> {
         .err()
         .or_fail()?;
     let mut text = StrBuf::new();
+    let error = RunFault(error);
     let source = Error::source(&error).or_fail()?;
     write!(text, "{source}").or_fail()?;
     verify_that!(text.as_str(), contains_substring("regex parse error"))

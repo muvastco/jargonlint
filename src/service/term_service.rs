@@ -1,9 +1,11 @@
-use crate::model::{AppError, Config, Format, Input, Set, Source, TermRequest, TermTally};
+use crate::model::{
+    AppError, Config, Format, Input, LintResponse, Set, Source, TermRequest, TermTally,
+};
 use crate::repo::{ConsoleRepo, PosRepo, WordTreeRepo};
 use crate::service::ParseService;
 use crate::service::lint_service::build;
 use crate::service::prune_service::{serve, sources};
-use crate::shared::{LintResponse, Memo, Parallelism, TermReport};
+use crate::shared::{Memo, Parallelism, TermReport};
 
 #[derive(Debug)]
 pub struct TermService;

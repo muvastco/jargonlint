@@ -3,6 +3,7 @@ use core::iter;
 use std::io;
 
 use crate::model::{FilePath, RunError};
+use crate::shared::RunFault;
 
 #[derive(Debug)]
 pub struct Log;
@@ -12,7 +13,8 @@ impl Log {
         tracing::info!("jargonlint: cut {comments} comments from {files} files");
     }
 
-    pub(crate) fn failed(error: &RunError) {
+    pub(crate) fn failed(error: RunError) {
+        let error = RunFault(error);
         tracing::error!("jargonlint: {error}");
         for inner in iter::successors(error.source(), |&inner| inner.source()) {
             tracing::error!("  caused by: {inner}");

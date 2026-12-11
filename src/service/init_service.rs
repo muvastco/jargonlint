@@ -1,10 +1,11 @@
 use crate::domain::ReadingLevel;
 use crate::model::{
-    AppError, Config, FilePath, InitRequest, Input, PruneFilter, RuleSet, Str, StrBuf, Tally,
+    AppError, Config, FilePath, InitRequest, Input, LintResponse, PruneFilter, RuleSet, Str,
+    StrBuf, Tally,
 };
 use crate::repo::{FileRepo, SettingsRepo, WordRepo};
 use crate::service::lint_service::{build, walk};
-use crate::shared::{Deserialization, LintResponse, Log, Serialization, Traversal};
+use crate::shared::{Deserialization, Log, Serialization, Traversal};
 
 #[derive(Debug)]
 pub struct InitService;
@@ -14,14 +15,14 @@ impl InitService {
         let rules = match SettingsRepo::rules() {
             Ok(rules) => rules,
             Err(error) => {
-                Log::failed(&error);
+                Log::failed(error);
                 return LintResponse::Broken;
             }
         };
         match run(request, &rules) {
             Ok(()) => LintResponse::Clean,
             Err(error) => {
-                Log::failed(&error);
+                Log::failed(error);
                 LintResponse::Failed(rules.exit_failed)
             }
         }
