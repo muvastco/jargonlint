@@ -11,12 +11,19 @@ const ES_ENDS: [&str; 5] = ["s", "x", "z", "ch", "sh"];
 const LIST: &str = "dict";
 const MIN_LETTERS: usize = 2;
 const OUT: &str = "assets/cspell/words.txt";
+const VOWELS: [char; 5] = ['a', 'e', 'i', 'o', 'u'];
 
 fn add(words: &mut BTreeSet<Str>, word: &str) {
     if word.chars().filter(char::is_ascii_lowercase).count() < MIN_LETTERS {
         return;
     }
-    if let Some(stem) = word.strip_suffix('e') {
+    if let Some(stem) = word.strip_suffix('y')
+        && !stem.ends_with(VOWELS)
+    {
+        insert(words, stem, "ies");
+        insert(words, stem, "ied");
+        insert(words, word, "ing");
+    } else if let Some(stem) = word.strip_suffix('e') {
         insert(words, word, "s");
         insert(words, word, "d");
         insert(words, stem, "ing");
@@ -25,11 +32,6 @@ fn add(words: &mut BTreeSet<Str>, word: &str) {
         insert(words, word, if es { "es" } else { "s" });
         insert(words, word, "ed");
         insert(words, word, "ing");
-    }
-    if let Some(stem) = word.strip_suffix('y')
-        && !stem.ends_with(['a', 'e', 'i', 'o', 'u'])
-    {
-        insert(words, stem, "ies");
     }
     insert(words, word, "");
 }
