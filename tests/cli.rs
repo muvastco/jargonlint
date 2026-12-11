@@ -268,7 +268,7 @@ fn terms_lists_two_words_for_one_thing_and_kept_words() -> Result<()> {
     let dir = term_folder("terms-list", "[]")?;
     fs::write(
         dir.join("a.rs"),
-        "pub struct RuleSet {\n    pub grade: GradeRuleSet,\n    pub prune: PruneRuleSet,\n    pub path: NameRuleSet,\n    pub open: OpenRuleSet,\n}\n",
+        "pub struct RuleSet {\n    pub grade: GradeRuleSet,\n    pub prune: PruneRuleSet,\n    pub nested: NestedRuleSet,\n    pub path: NameRuleSet,\n    pub open: OpenRuleSet,\n}\n",
     )
     .or_fail()?;
     fs::write(
@@ -280,7 +280,7 @@ fn terms_lists_two_words_for_one_thing_and_kept_words() -> Result<()> {
     let unix = terms(&dir, &["-f", "unix"])?;
     verify_that!(unix.status.code(), some(eq(0)))?;
     let mut want = StrBuf::new();
-    writeln!(want, "same:path:name:{root}/a.rs:4:{root}/c.md:1").or_fail()?;
+    writeln!(want, "same:path:name:{root}/a.rs:5:{root}/c.md:1").or_fail()?;
     writeln!(want, "consistent:grade:1\nconsistent:prune:1\nsummary:1:2").or_fail()?;
     verify_that!(
         Str::from_utf8(unix.stdout).or_fail()?.as_ref(),

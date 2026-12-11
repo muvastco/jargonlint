@@ -8,6 +8,7 @@ use crate::shared::section_rules_schema::SectionRulesSchema;
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct TermRulesSchema {
+    consistent_letters: Box<str>,
     consistent_pos: Box<str>,
     fields: Vec<FieldRulesSchema>,
     max_consistent: usize,
@@ -28,6 +29,7 @@ pub(crate) struct TermRulesSchema {
 impl TermRulesSchema {
     pub(crate) fn into_term_rules(self) -> TermRuleSet {
         TermRuleSet {
+            consistent_letters: Str::from(self.consistent_letters),
             consistent_pos: Str::from(self.consistent_pos),
             fields: self
                 .fields

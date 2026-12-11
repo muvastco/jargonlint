@@ -2,6 +2,7 @@ use crate::model::{FieldRule, Pattern, SectionRule, Str};
 
 #[derive(Debug)]
 pub struct TermRuleSet {
+    pub consistent_letters: Str,
     pub consistent_pos: Str,
     pub fields: Vec<FieldRule>,
     pub max_consistent: usize,

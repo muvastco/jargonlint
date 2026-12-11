@@ -1,7 +1,7 @@
 use crate::model::{
     AppError, Config, FilePath, Format, Input, Set, Source, TermRequest, TermTally,
 };
-use crate::repo::{ConsoleRepo, WordTreeRepo};
+use crate::repo::{ConsoleRepo, PosRepo, WordTreeRepo};
 use crate::service::ParseService;
 use crate::service::lint_service::build;
 use crate::service::prune_service::{serve, sources};
@@ -48,7 +48,9 @@ fn run(input: Input, format: Option<Format>, user: &Source, config: Config) -> A
     }
     let empty = Set::default();
     let terms = lint.terms.as_ref().map_or(&empty, |terms| &terms.words);
-    let found = lint.lookup(tree).list(tally, terms);
+    let found = lint
+        .lookup(tree)
+        .list(tally, terms, PosRepo::parts_of_speech());
     ConsoleRepo::terms(
         FilePath::from(lint.rules.files.stdout.as_ref()),
         &TermReport {

@@ -1,7 +1,7 @@
 use crate::domain::Tokenization;
 use crate::model::{
-    Binding, Map, NonZeroUsize, Pattern, Section, Set, Span, SpanKind, Str, StrBuf, TermList,
-    TermPair, TermRuleSet, TermTally, TermUse, TextRuleSet, WordTree,
+    Binding, Map, NonZeroUsize, PartsOfSpeech, Pattern, Section, Set, Span, SpanKind, Str, StrBuf,
+    TermList, TermPair, TermRuleSet, TermTally, TermUse, TextRuleSet, WordTree,
 };
 
 #[derive(Debug)]
@@ -71,7 +71,7 @@ impl TermLookup<'_> {
         );
     }
 
-    pub fn list(&self, tally: TermTally, terms: &Set<Str>) -> TermList {
+    pub fn list(&self, tally: TermTally, terms: &Set<Str>, pos: &PartsOfSpeech) -> TermList {
         let rules = self.rules;
         let TermTally { breaks, docs, fits } = tally;
         let lone = Self::lone(breaks.iter().map(|found| (&found.owner, &found.field)));
@@ -124,6 +124,9 @@ impl TermLookup<'_> {
                 !terms.contains(word.as_ref())
                     && !rules.stop.contains(word)
                     && !rules.roles.contains(word)
+                    && pos.letters(word).is_none_or(|letters| {
+                        letters.contains(|letter| rules.consistent_letters.contains(letter))
+                    })
                     && self.tree.senses(word).next().is_none_or(|sense| {
                         self.tree.pos(sense.set) == Some(rules.consistent_pos.as_ref())
                     })
