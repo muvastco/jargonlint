@@ -9,6 +9,10 @@ impl FileRepo {
         source.path.create(&source.text)
     }
 
+    pub(crate) fn enter_config(config: PathBuf) -> AppError<(PathBuf, Option<PathBuf>)> {
+        FilePath::enter_config(config)
+    }
+
     pub(crate) fn find_config(name: &str, git: &str) -> AppError<Option<PathBuf>> {
         FilePath::find_config(name, git)
     }

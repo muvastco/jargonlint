@@ -103,6 +103,13 @@ impl FilePath {
         else {
             return Ok(None);
         };
+        Self::enter(found, &found.join(name))
+    }
+
+    fn enter(found: &Path, config: &Path) -> AppError<Option<PathBuf>> {
+        let Ok(here) = env::current_dir() else {
+            return Ok(None);
+        };
         let Ok(inside) = here.strip_prefix(found) else {
             return Ok(None);
         };
@@ -110,11 +117,23 @@ impl FilePath {
             return Ok(None);
         }
         env::set_current_dir(found).map_err(|source| RunError::Read {
-            path: Self(found.join(name)),
+            path: Self(config.to_path_buf()),
             source: Cause(Box::new(source)),
         })?;
         let _set: Result<(), PathBuf> = SHOWN_FROM.set(inside.to_path_buf());
         Ok(Some(inside.to_path_buf()))
+    }
+
+    pub(crate) fn enter_config(config: PathBuf) -> AppError<(PathBuf, Option<PathBuf>)> {
+        let full = match env::current_dir() {
+            Ok(here) => Self::rebase(&here, config),
+            Err(_unknown) => Self::absolute(config).0,
+        };
+        let inside = match full.parent() {
+            Some(folder) => Self::enter(folder, &full)?,
+            None => None,
+        };
+        Ok((full, inside))
     }
 
     pub fn here() -> Self {

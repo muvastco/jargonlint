@@ -364,6 +364,36 @@ fn a_folder_inside_uses_the_config_in_a_parent_folder() -> Result<()> {
 }
 
 #[gtest]
+fn a_named_config_in_a_parent_folder_is_the_root() -> Result<()> {
+    let dir = folder("parent-named", "[text]\ncheck = [\"docs/**/*.md\"]\n")?;
+    fs::create_dir_all(dir.join("docs/deep")).or_fail()?;
+    fs::create_dir_all(dir.join("other")).or_fail()?;
+    fs::write(dir.join("docs/deep/a.md"), "unknown\n").or_fail()?;
+    fs::write(dir.join("other/b.md"), "unknown\n").or_fail()?;
+    fs::write(
+        dir.join("other/jargonlint.toml"),
+        "[text]\ncheck = [\"**/*.md\"]\n",
+    )
+    .or_fail()?;
+    verify_that!(
+        named_paths(&dir.join("docs"), &["-c", "../jargonlint.toml"])?.as_ref(),
+        eq("deep/a.md:1:1: unknown word \"unknown\" (text)\n")
+    )?;
+    verify_that!(
+        named_paths(
+            &dir.join("docs/deep"),
+            &["-c", "../../jargonlint.toml", "."]
+        )?
+        .as_ref(),
+        eq("a.md:1:1: unknown word \"unknown\" (text)\n")
+    )?;
+    verify_that!(
+        named_paths(&dir.join("docs"), &["-c", "../other/jargonlint.toml"])?.as_ref(),
+        eq("./deep/a.md:1:1: unknown word \"unknown\" (text)\n")
+    )
+}
+
+#[gtest]
 fn the_config_search_ends_at_the_git_root() -> Result<()> {
     let dir = folder("parent-git", CONFIG)?;
     fs::create_dir_all(dir.join("inner/.git")).or_fail()?;
