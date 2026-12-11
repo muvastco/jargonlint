@@ -77,7 +77,9 @@ jobs:
           client-id: ${{ secrets.TOFU_APP_CLIENT_ID }}
           private-key: ${{ secrets.TOFU_APP_PRIVATE_KEY }}
           permission-actions: read
-          permission-administration: read
+          # GitHub shows the security settings of the repo and the bypass list
+          # of a ruleset only to admins. With read, each plan has changes.
+          permission-administration: write
           permission-environments: read
 
       - name: Plan
