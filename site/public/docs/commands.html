@@ -53,7 +53,7 @@ jargonlint -f words               # one line per unknown word
             <td>
               Config file. By default, <code>jargonlint.toml</code> here or in a parent folder, up
               to the git root. Globs and paths in a config start at its folder when you run inside it.
-              With <code>-c</code> and a config elsewhere, they start at the folder you run in.
+              With <code>-c</code> and a config in some other folder, they start at the folder you run in.
             </td>
           </tr>
           <tr>
@@ -70,8 +70,8 @@ jargonlint -f words               # one line per unknown word
           <tr>
             <td><code>--list-files</code></td>
             <td>
-              List the files to lint, one per line, and lint none. The name check walks every
-              entry, so a <code>(path)</code> hit can name a folder, a symlink or a file that no
+              List the files to lint, one per line, and lint none. The name check runs on every
+              entry. So a <code>(path)</code> hit can name a folder, a symlink or a file that no
               check glob picks.
             </td>
           </tr>
@@ -79,7 +79,7 @@ jargonlint -f words               # one line per unknown word
             <td><code>PATH...</code></td>
             <td>
               Files and folders to lint. A named file is always read. A named folder keeps to the
-              check globs. Pass files, not a quoted glob. <code>-</code> reads stdin, as
+              check globs. Pass files, not a quoted glob. <code>-</code> means stdin, as
               <code>--stdin</code> does.
             </td>
           </tr>

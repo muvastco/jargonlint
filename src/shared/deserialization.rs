@@ -1,15 +1,16 @@
+use core::fmt::Write as _;
 use core::num::NonZeroU8;
 
 use toml::de::Error;
 use toml::{Table, Value};
 
 use crate::model::{AppError, Builtin, Config, FileRuleSet, Lexer, RuleSet, RunError, Source, Str};
-use crate::shared::Cause;
 use crate::shared::builtin_schema::BuiltinSchema;
 use crate::shared::config_schema::ConfigSchema;
 use crate::shared::defaults_schema::DefaultsSchema;
 use crate::shared::language_schema::LanguageSchema;
 use crate::shared::rules_schema::RulesSchema;
+use crate::shared::{Cause, StrBuf};
 
 #[derive(Debug)]
 pub struct Deserialization;
@@ -34,13 +35,21 @@ impl Deserialization {
     ) -> AppError<(Config, Source)> {
         let mut merged: Table = toml::from_str(defaults).map_err(Self::builtin_error)?;
         let fail = |error: Error, path| {
-            let mut text = error.to_string();
+            let mut text = StrBuf::new();
+            let _: Option<()> = write!(text, "{error}").ok();
             for (from, to) in &files.type_words {
-                text = text.replace(from.as_ref(), to.as_ref());
+                let mut next = StrBuf::new();
+                for (index, piece) in text.as_str().split(from.as_ref()).enumerate() {
+                    if index > usize::MIN {
+                        next.push_str(to);
+                    }
+                    next.push_str(piece);
+                }
+                text = next;
             }
             RunError::Config {
                 path,
-                source: Cause(Box::from(text)),
+                source: Cause(Box::from(text.as_str())),
             }
         };
         match toml::from_str::<Table>(&user.text) {

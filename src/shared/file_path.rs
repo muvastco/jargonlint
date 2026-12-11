@@ -92,6 +92,10 @@ impl FilePath {
         ends.iter().any(|end| path.ends_with(end.as_bytes()))
     }
 
+    pub(crate) fn exists(&self) -> bool {
+        fs::metadata(&self.0).is_ok()
+    }
+
     pub(crate) fn find_config(name: &str, git: &str) -> AppError<Option<PathBuf>> {
         let Ok(here) = env::current_dir() else {
             return Ok(None);
@@ -103,10 +107,27 @@ impl FilePath {
         else {
             return Ok(None);
         };
-        Self::enter(found, &found.join(name))
+        Self::move_into(found, &found.join(name))
     }
 
-    fn enter(found: &Path, config: &Path) -> AppError<Option<PathBuf>> {
+    pub(crate) fn has_any(&self, chars: &str) -> bool {
+        self.0
+            .to_string_lossy()
+            .contains(|ch: char| chars.contains(ch))
+    }
+
+    pub fn here() -> Self {
+        match env::current_dir() {
+            Ok(here) => Self(here),
+            Err(_gone) => Self(PathBuf::default()),
+        }
+    }
+
+    pub fn is_link(&self) -> bool {
+        self.0.is_symlink()
+    }
+
+    fn move_into(found: &Path, config: &Path) -> AppError<Option<PathBuf>> {
         let Ok(here) = env::current_dir() else {
             return Ok(None);
         };
@@ -124,27 +145,16 @@ impl FilePath {
         Ok(Some(inside.to_path_buf()))
     }
 
-    pub(crate) fn enter_config(config: PathBuf) -> AppError<(PathBuf, Option<PathBuf>)> {
+    pub(crate) fn move_into_config(config: PathBuf) -> AppError<(PathBuf, Option<PathBuf>)> {
         let full = match env::current_dir() {
             Ok(here) => Self::rebase(&here, config),
             Err(_unknown) => Self::absolute(config).0,
         };
         let inside = match full.parent() {
-            Some(folder) => Self::enter(folder, &full)?,
+            Some(folder) => Self::move_into(folder, &full)?,
             None => None,
         };
         Ok((full, inside))
-    }
-
-    pub fn here() -> Self {
-        match env::current_dir() {
-            Ok(here) => Self(here),
-            Err(_gone) => Self(PathBuf::default()),
-        }
-    }
-
-    pub fn is_link(&self) -> bool {
-        self.0.is_symlink()
     }
 
     pub fn name(&self) -> Option<&str> {
@@ -226,20 +236,6 @@ impl FilePath {
         }
         self.decode(read.map(|bytes| Self::utf16(bytes, bom)))
             .map(Some)
-    }
-
-    pub(crate) fn present(&self) -> bool {
-        fs::symlink_metadata(&self.0).is_ok()
-    }
-
-    pub(crate) fn reachable(&self) -> bool {
-        fs::metadata(&self.0).is_ok()
-    }
-
-    pub(crate) fn has_any(&self, chars: &str) -> bool {
-        self.0
-            .to_string_lossy()
-            .contains(|ch: char| chars.contains(ch))
     }
 
     pub(crate) fn rebase(inside: &Path, path: PathBuf) -> PathBuf {

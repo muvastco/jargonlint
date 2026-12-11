@@ -224,7 +224,7 @@ pub(crate) fn find_config(input: &mut Input, files: &FileRuleSet, here_only: boo
     }
     let inside = match input.config.take() {
         Some(path) => {
-            let (full, inside) = FileRepo::enter_config(path)?;
+            let (full, inside) = FileRepo::move_into_config(path)?;
             input.config = Some(full);
             inside
         }
@@ -371,9 +371,9 @@ fn roots(input: Input, file_rules: &FileRuleSet) -> AppError<Vec<FilePath>> {
         .into_iter()
         .filter_map(|path| {
             let path = FilePath(path);
-            if path.reachable() {
+            if path.exists() {
                 Some(Ok(path))
-            } else if path.present() {
+            } else if path.is_link() {
                 None
             } else {
                 Some(Err(RunError::Missing {

@@ -13,7 +13,7 @@ pub(crate) struct NameRulesCheck {
 }
 
 impl NameRulesCheck {
-    pub(crate) fn new(rules: &PathRuleSet) -> Self {
+    pub(crate) const fn new(rules: &PathRuleSet) -> Self {
         Self {
             portable: PortableCheck::new(&rules.portable),
             probe: LengthCheck::new(rules.probe.len()),
