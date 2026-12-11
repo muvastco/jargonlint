@@ -24,6 +24,7 @@ pub struct FileRuleSet {
     pub skip: Str,
     pub stdin: Str,
     pub stdout: Str,
+    pub stdout_bytes: usize,
     pub symbols: Str,
     pub text: Str,
     pub words: Str,

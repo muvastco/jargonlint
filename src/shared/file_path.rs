@@ -216,11 +216,11 @@ impl FilePath {
         })
     }
 
-    pub(crate) fn write_stdout<Text>(self, report: &Text) -> AppError<()>
+    pub(crate) fn write_stdout<Text>(self, report: &Text, bytes: usize) -> AppError<()>
     where
         Text: Display,
     {
-        let mut out = BufWriter::new(io::stdout().lock());
+        let mut out = BufWriter::with_capacity(bytes, io::stdout().lock());
         write!(out, "{report}")
             .and_then(|()| out.flush())
             .map_err(|source| RunError::Write {

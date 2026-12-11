@@ -94,12 +94,7 @@ fn file(
     Ok(Some(StripFile { source, cuts, done }))
 }
 
-fn report(
-    lint: &Lint,
-    found: Vec<(Source, Vec<Cut>)>,
-    format: Format,
-    stdout: FilePath,
-) -> AppError<LintResponse> {
+fn report(lint: &Lint, found: Vec<(Source, Vec<Cut>)>, format: Format) -> AppError<LintResponse> {
     let files: Vec<FileHitSet<'_>> = found
         .into_iter()
         .filter(|(_source, cuts)| !cuts.is_empty())
@@ -110,7 +105,7 @@ fn report(
         })
         .collect();
     ConsoleRepo::stdout(
-        stdout,
+        &lint.rules.files,
         &Report {
             files: &files,
             format,
@@ -134,7 +129,6 @@ fn run(
         None => config.output.format,
     };
     let file_rules = &config.rules.files;
-    let stdout = FilePath::from(file_rules.stdout.as_ref());
     let (stdin, paths) = if input.stdin {
         let source = ConsoleRepo::read_stdin(
             input
@@ -163,14 +157,14 @@ fn run(
         let Some((_count, text)) = done else {
             Log::kept(&source.path);
             if !dry_run {
-                ConsoleRepo::text(stdout, &source.text)?;
+                ConsoleRepo::text(&lint.rules.files, &source.text)?;
             }
             return Ok(LintResponse::Hits);
         };
         if dry_run {
-            return report(&lint, vec![(source, cuts)], format, stdout);
+            return report(&lint, vec![(source, cuts)], format);
         }
-        ConsoleRepo::text(stdout, &text)?;
+        ConsoleRepo::text(&lint.rules.files, &text)?;
         return Ok(LintResponse::Clean);
     }
     let bom = lint.rules.files.byte_order_mark;
@@ -204,7 +198,7 @@ fn run(
             .into_iter()
             .map(|(source, cuts, _done)| (source, cuts))
             .collect();
-        report(&lint, picked, format, stdout)?
+        report(&lint, picked, format)?
     } else {
         let mut counts = Vec::with_capacity(usize::MIN);
         for (source, _cuts, (count, text)) in found {

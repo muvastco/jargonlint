@@ -220,8 +220,7 @@ const fn exit(clean: bool) -> LintResponse {
 fn list(input: Input, config: &Config) -> AppError<()> {
     let mut paths = walk(input, config)?;
     paths.sort();
-    let stdout = FilePath::from(config.rules.files.stdout.as_ref());
-    ConsoleRepo::files(stdout, &FileList(&paths))
+    ConsoleRepo::files(&config.rules.files, &FileList(&paths))
 }
 
 fn merge<'lint>(files: &mut Vec<FileHitSet<'lint>>, named: Vec<FileHitSet<'lint>>) {
@@ -317,12 +316,12 @@ fn report(
     files: &[FileHitSet<'_>],
     format: Format,
     output: Option<FilePath>,
-    stdout: FilePath,
+    file_rules: &FileRuleSet,
 ) -> AppError<bool> {
     let report = Report { files, format };
     match output {
         Some(path) => FileRepo::write(path, &report)?,
-        None => ConsoleRepo::stdout(stdout, &report)?,
+        None => ConsoleRepo::stdout(file_rules, &report)?,
     }
     Ok(files.is_empty())
 }
@@ -350,7 +349,6 @@ fn run(
         None => config.output.format,
     };
     let file_rules = &config.rules.files;
-    let stdout = FilePath::from(file_rules.stdout.as_ref());
     let mut files = Vec::with_capacity(usize::MIN);
     if input.stdin {
         let source = ConsoleRepo::read_stdin(
@@ -367,7 +365,7 @@ fn run(
             &source.text,
         )?);
         pair(&mut files);
-        return Ok(exit(report(&files, format, output, stdout)?));
+        return Ok(exit(report(&files, format, output, &lint.rules.files)?));
     }
     let roots = roots(input, &config.rules.files);
     let (named, paths) = Parallelism::both(|| names(&roots, &config), || content(&roots, &config));
@@ -406,7 +404,7 @@ fn run(
     }
     pair(&mut files);
     merge(&mut files, named);
-    let clean = report(&files, format, output, stdout)?;
+    let clean = report(&files, format, output, &lint.rules.files)?;
     Ok(if broken {
         LintResponse::Failed(failed)
     } else {

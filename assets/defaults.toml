@@ -96,6 +96,7 @@ root = "."
 skip = "skip"
 stdin = "<text>"
 stdout = "-"
+stdout_bytes = 1048576
 symbols = "symbols"
 text = "text"
 words = "words"

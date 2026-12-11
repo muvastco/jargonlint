@@ -104,7 +104,7 @@ fn run(
             spans.push(found);
         }
     }
-    ConsoleRepo::tally(FilePath::from(lint.rules.files.stdout.as_ref()), &tally)?;
+    ConsoleRepo::tally(&lint.rules.files, &tally)?;
     let drop = tally.matching(filter, &outside, &lint.rules.prune, |word| {
         ReadingLevel::syllables(word, lint.dictionary, &lint.rules.syllables)
     });
@@ -115,9 +115,8 @@ fn run(
             .map(|(source, found)| lint.uses(source.path, &source.text, found, &drop))
             .filter(|file| !file.hits.is_empty())
             .collect();
-        let stdout = FilePath::from(lint.rules.files.stdout.as_ref());
         ConsoleRepo::stdout(
-            stdout,
+            &lint.rules.files,
             &Report {
                 files: &files,
                 format,

@@ -1,35 +1,35 @@
-use crate::model::{AppError, FilePath, Source, Str, Tally};
+use crate::model::{AppError, FilePath, FileRuleSet, Source, Str, Tally};
 use crate::shared::{FileList, Report, SwapReport, TermReport};
 
 #[derive(Debug)]
 pub struct ConsoleRepo;
 
 impl ConsoleRepo {
-    pub(crate) fn files(path: FilePath, files: &FileList<'_>) -> AppError<()> {
-        path.write_stdout(files)
+    pub(crate) fn files(rules: &FileRuleSet, files: &FileList<'_>) -> AppError<()> {
+        FilePath::from(rules.stdout.as_ref()).write_stdout(files, rules.stdout_bytes)
     }
 
     pub(crate) fn read_stdin(path: FilePath, bom: char) -> AppError<Source> {
         path.read_stdin(bom)
     }
 
-    pub(crate) fn stdout(path: FilePath, report: &Report<'_>) -> AppError<()> {
-        path.write_stdout(report)
+    pub(crate) fn stdout(rules: &FileRuleSet, report: &Report<'_>) -> AppError<()> {
+        FilePath::from(rules.stdout.as_ref()).write_stdout(report, rules.stdout_bytes)
     }
 
-    pub(crate) fn swaps(path: FilePath, report: &SwapReport<'_>) -> AppError<()> {
-        path.write_stdout(report)
+    pub(crate) fn swaps(rules: &FileRuleSet, report: &SwapReport<'_>) -> AppError<()> {
+        FilePath::from(rules.stdout.as_ref()).write_stdout(report, rules.stdout_bytes)
     }
 
-    pub(crate) fn tally(path: FilePath, tally: &Tally<'_>) -> AppError<()> {
-        path.write_stdout(tally)
+    pub(crate) fn tally(rules: &FileRuleSet, tally: &Tally<'_>) -> AppError<()> {
+        FilePath::from(rules.stdout.as_ref()).write_stdout(tally, rules.stdout_bytes)
     }
 
-    pub(crate) fn terms(path: FilePath, report: &TermReport<'_>) -> AppError<()> {
-        path.write_stdout(report)
+    pub(crate) fn terms(rules: &FileRuleSet, report: &TermReport<'_>) -> AppError<()> {
+        FilePath::from(rules.stdout.as_ref()).write_stdout(report, rules.stdout_bytes)
     }
 
-    pub(crate) fn text(path: FilePath, text: &Str) -> AppError<()> {
-        path.write_stdout(text)
+    pub(crate) fn text(rules: &FileRuleSet, text: &Str) -> AppError<()> {
+        FilePath::from(rules.stdout.as_ref()).write_stdout(text, rules.stdout_bytes)
     }
 }
