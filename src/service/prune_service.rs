@@ -105,10 +105,18 @@ fn run(
             spans.push(found);
         }
     }
-    ConsoleRepo::tally(&lint.rules.files, &tally)?;
     let drop = tally.matching(filter, &outside, &lint.rules.prune, |word| {
         ReadingLevel::syllables(word, lint.dictionary, &lint.rules.syllables)
     });
+    let dropped = Tally(
+        tally
+            .0
+            .iter()
+            .filter(|(word, _count)| drop.contains(*word))
+            .map(|(&word, &count)| (word, count))
+            .collect(),
+    );
+    ConsoleRepo::tally(&lint.rules.files, &dropped)?;
     if list_uses {
         let files: Vec<FileHitSet<'_>> = sources
             .into_iter()

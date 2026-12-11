@@ -50,7 +50,11 @@ jargonlint -f words               # one line per unknown word
         <tbody>
           <tr>
             <td><code>-c, --config PATH</code></td>
-            <td>Config file. By default, <code>jargonlint.toml</code> here or in a parent folder, up to the git root</td>
+            <td>
+              Config file. By default, <code>jargonlint.toml</code> here or in a parent folder, up
+              to the git root. Globs and paths in a found config start at its folder. With
+              <code>-c</code>, they start at the folder you run in.
+            </td>
           </tr>
           <tr>
             <td><code>-f, --format FORMAT</code></td>
@@ -220,7 +224,7 @@ jargonlint -f words               # one line per unknown word
 </code></pre>
       <p>
         <code>prune</code> counts the uses of each word in <code>words.common</code>, in the files
-        it lints. <code>prune</code> prints each word and its count, the fewest first. Then
+        it lints. <code>prune</code> prints each word it drops and its count, the fewest first.
         <code>prune</code> drops words from
         <code>words.common</code>:
       </p>
@@ -279,7 +283,7 @@ jargonlint -f words               # one line per unknown word
           last, in the <code>-f</code> form. Each use ends in <code>(text)</code> or
           <code>(name)</code>.
         </li>
-        <li><code>--dry-run</code> counts and lists, and keeps the config as it is.</li>
+        <li><code>--dry-run</code> lists the words to drop, and keeps the config as it is.</li>
       </ul>
       <p>Then run <code>jargonlint</code> to find each use of a word you cut.</p>
       <p>To lint a folder named <code>prune</code>, pass it as <code>./prune</code>.</p>
