@@ -10,3 +10,5 @@ Check new text with `jargonlint --stdin --stdin-filename PATH`.
 Keep `jargonlint.toml` as it is.
 
 Text: $ARGUMENTS
+
+@${CLAUDE_PLUGIN_ROOT}/skills/jargonlint/SKILL.md

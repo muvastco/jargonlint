@@ -8,3 +8,5 @@ the user names. If the user names no path, do them on each file.
 Keep the list and the grade as they are.
 
 Paths: $ARGUMENTS
+
+@${CLAUDE_PLUGIN_ROOT}/skills/jargonlint/SKILL.md

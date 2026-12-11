@@ -8,3 +8,5 @@ Use the jargonlint skill. Run
 Show the user each use, and a word to use in its place.
 Ask if you can cut the word. If yes, run it with no `--dry-run`.
 Then fix the new hits as in step 9.
+
+@${CLAUDE_PLUGIN_ROOT}/skills/jargonlint/SKILL.md

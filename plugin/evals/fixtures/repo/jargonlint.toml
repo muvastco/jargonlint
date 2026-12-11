@@ -1,5 +1,5 @@
 [skip]
-paths = []
+paths = [".claude/**"]
 smaller_than_bytes = 1
 larger_than_bytes = 1_048_576
 
