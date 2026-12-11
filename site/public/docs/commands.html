@@ -82,11 +82,11 @@ jargonlint -f words               # one line per unknown word
         </tbody>
       </table>
       <p>
-        An unknown word ends in <code>(name)</code> if code uses it as a name. It ends in
-        <code>(path)</code> if it is in the name of a file. If not, it ends in <code>(text)</code>.
-        In the <code>-f words</code> form, the line has the count, the word, <code>name</code> or
-        <code>text</code>, and the first use. The most used words come first. The rest of the hits
-        come next, in <code>unix</code> form.
+        An unknown word ends in <code>(name)</code> if code uses it as a name. The word ends in
+        <code>(path)</code> if it is in the name of a file. If not, the word ends in
+        <code>(text)</code>. In the <code>-f words</code> form, the line has the count, the word,
+        <code>name</code> or <code>text</code>, and the first use. The most used words come first.
+        The rest of the hits come next, in <code>unix</code> form.
       </p>
       <p>Each hit names the file, the line and the column:</p>
       <table>
@@ -151,8 +151,8 @@ jargonlint -f words               # one line per unknown word
       <pre><code>jargonlint init [-c PATH]
 </code></pre>
       <p>
-        <code>init</code> writes a config. It has each key below, at its default. It writes
-        <code>[name]</code> and <code>[path]</code> only if it finds code.
+        <code>init</code> writes a config with each key below, at its default. <code>init</code>
+        writes <code>[name]</code> and <code>[path]</code> only if it finds code.
       </p>
       <table>
         <thead>
@@ -206,10 +206,10 @@ jargonlint -f words               # one line per unknown word
         file, it writes nothing. Then run <code>jargonlint</code> to find the other words you need.
       </p>
       <p>
-        The base list is the top 2,807 words of 12dicts and the code words of cspell. It also has
-        each 12dicts word that two or more cspell code language lists use. It has each form of
-        those words. Alan Beale wrote 12dicts. See <code>assets/12dicts/LICENSE</code> for
-        its license. The cspell words are MIT. See <code>assets/cspell/LICENSE</code>.
+        The base list is the top 2,807 words of 12dicts and the code words of cspell. The base list
+        also has each 12dicts word that two or more cspell code language lists use. The list has
+        each form of those words. Alan Beale wrote 12dicts. See <code>assets/12dicts/LICENSE</code>
+        for its license. The cspell words are MIT. See <code>assets/cspell/LICENSE</code>.
       </p>
       <p>To lint a folder named <code>init</code>, pass it as <code>./init</code>.</p>
       <h2 id="prune">Prune</h2>
@@ -219,7 +219,8 @@ jargonlint -f words               # one line per unknown word
 </code></pre>
       <p>
         <code>prune</code> counts the uses of each word in <code>words.common</code>, in the files
-        it lints. It prints each word and its count. The fewest come first. Then it drops words from
+        it lints. <code>prune</code> prints each word and its count, the fewest first. Then
+        <code>prune</code> drops words from
         <code>words.common</code>:
       </p>
       <table>
@@ -266,11 +267,11 @@ jargonlint -f words               # one line per unknown word
       <ul>
         <li>
           <code>--has-base</code> cuts each end in <code>rules.prune.suffixes</code> from the word.
-          It only cuts the end, so <code>dropped</code> finds no base.
+          The flag only cuts the end, so <code>dropped</code> finds no base.
         </li>
         <li>
-          A file with no parser uses the <code>txt</code> one. It is all text. A word used as a name
-          in code is kept.
+          A file with no parser uses the <code>txt</code> parser, so the file is all text. A word
+          used as a name in code is kept.
         </li>
         <li>
           <code>--uses</code> lists each use of each word it drops. The uses come last, in the
@@ -322,22 +323,22 @@ keep = [&#39;^// SAFETY:&#39;]
         </tbody>
       </table>
       <p>
-        The first target to fit a file is the one used. A comment is cut when its form, kind and
+        A file uses the first target that fits it. A comment is cut when its form, kind and
         place are on the lists. And <code>comments.keep</code> is a list of regex to keep in each
         file.
       </p>
       <p>
         Then <code>jargonlint</code> lists each comment to cut as a hit, in the files it lints.
-        <code>jargonlint strip</code> opens the files a target names. It cuts the comments:
+        <code>jargonlint strip</code> opens the files a target names, and cuts the comments:
       </p>
       <ul>
         <li>A comment on its own line is cut with its line.</li>
-        <li>One after code is cut with the space in front of it.</li>
+        <li>A comment after code is cut with the space in front of it.</li>
         <li>A cut that changes the code leaves the file as it was. Then strip exits 1.</li>
         <li>A file that is not UTF-8 text is skipped.</li>
         <li>A file it fails to open is skipped. Then strip exits 2.</li>
-        <li><code>--dry-run</code> lists them and does not write.</li>
-        <li>With <code>--stdin</code>, it prints the new text.</li>
+        <li><code>--dry-run</code> lists the cuts and writes no file.</li>
+        <li>With <code>--stdin</code>, strip prints the new text.</li>
       </ul>
       <p>
         A parser names its comments, like <code>Comment</code> or <code>BlockDocComment</code>.
@@ -348,8 +349,9 @@ keep = [&#39;^// SAFETY:&#39;]
       </p>
       <p>
         A tool needs some comments, like <code>#!</code>, <code>//go:build</code> or
-        <code># noqa</code>. Each parser keeps them. Its <code>keep</code> table has a regex for
-        each one. Code in a string keeps its comments. See <code>rules.comments.keep_inside</code>.
+        <code># noqa</code>. Each parser keeps those comments. The parser has a regex for each one in its
+        <code>keep</code> table. Code in a string keeps its comments. See
+        <code>rules.comments.keep_inside</code>.
       </p>
       <p>To lint a folder named <code>strip</code>, pass it as <code>./strip</code>.</p>
       <h2 id="swap">Swap</h2>
@@ -359,7 +361,8 @@ keep = [&#39;^// SAFETY:&#39;]
 </code></pre>
       <p>
         <code>swap</code> picks words from <code>words.common</code> with the <code>prune</code>
-        flags. For each one, it finds a word on the list to use in its place. It changes no file.
+        flags. For each word, <code>swap</code> finds a word on the list to use in its place.
+        <code>swap</code> changes no file.
       </p>
       <ul>
         <li>
@@ -368,7 +371,7 @@ keep = [&#39;^// SAFETY:&#39;]
           first.
         </li>
         <li>
-          A keep row names a word to keep. It is a name, or it is only in names or in upper case.
+          A keep row names a word to keep: a name, or a word used only in names or in upper case.
         </li>
         <li>
           A swap row names up to <code>rules.prune.max_targets</code> words to use in its place.

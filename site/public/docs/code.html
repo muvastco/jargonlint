@@ -33,18 +33,19 @@
     </header>
     <main>
       <h1>Code</h1>
-      <p>It can read each file end in <a href="/docs/file-types">this list</a>.</p>
-      <p>In code, it checks three parts:</p>
+      <p>The lint can read each file end in <a href="/docs/file-types">this list</a>.</p>
+      <p>In code, the lint checks three parts:</p>
       <ul>
         <li>names</li>
         <li>text in quotes</li>
         <li>comments</li>
       </ul>
       <p>
-        It checks text in the files in <code>text.check</code>. It checks names in the files in
-        <code>name.check</code>. Code words like <code>fn</code> are not checked. If the end of a
-        file is not in <code>rules.syntax.files</code>, it uses the end in
-        <code>rules.syntax.default</code>. That end is <code>txt</code>, so the whole file is text.
+        The lint checks text in the files in <code>text.check</code>. The lint checks names in the
+        files in <code>name.check</code>. The lint skips code words like <code>fn</code>. If the end
+        of a file is not in <code>rules.syntax.files</code>, the lint uses the end in
+        <code>rules.syntax.default</code>. The default end is <code>txt</code>, so the whole file is
+        text.
       </p>
       <table>
         <thead>
@@ -83,20 +84,20 @@
       <h2 id="parsers">Parsers</h2>
       <p>
         Each parser is a table in <code>assets/defaults.toml</code>. Set a key of a table in
-        <code>jargonlint.toml</code> to use a new value. This skips the comments in Rust:
+        <code>jargonlint.toml</code> to use a new value. To skip the comments in Rust, set:
       </p>
       <pre><code>[rules.syntax.parsers.rust.tokens]
 Comment = "none"
 </code></pre>
       <p>
         A token is <code>comment</code>, <code>name</code>, <code>string</code>, <code>text</code>,
-        <code>inline</code> or <code>none</code>. Words in an <code>inline</code> token are not
-        checked. The text on both ends is one sentence. You can change both in
+        <code>inline</code> or <code>none</code>. The lint skips the words in an <code>inline</code>
+        token. The text on both ends of the token is one sentence. You can change both rules in
         <code>[syntax]</code>.
       </p>
       <p>
-        Each parser starts from the keys in <code>[rules.syntax.parser]</code>. A key you set in it
-        is used by each parser.
+        Each parser starts from the keys in <code>[rules.syntax.parser]</code>. Each parser uses a
+        key you set in that table.
       </p>
       <p>
         To add a parser, add a new table. Then map a file end to it in
@@ -104,20 +105,20 @@ Comment = "none"
         start.
       </p>
       <p>
-        It checks the file name, then each end. So for <code>a.blade.php</code> it checks
+        The lint checks the file name, then each end. So for <code>a.blade.php</code> it checks
         <code>blade.php</code>, then <code>php</code>.
       </p>
       <p>
-        Each key you set is used in place of its default, a list too. So to add one item to a list,
+        Each key you set takes the place of its default. A list does too. So to add one item to a list,
         copy the whole list.
       </p>
-      <p>A broken parser you set ends the run with code <code>2</code>. The error names it.</p>
+      <p>A broken parser you set ends the run with code <code>2</code>. The error names the parser.</p>
       <p>
-        An end like <code>.h</code> can be in more than one language. For it, add a list to
-        <code>[rules.syntax.sniff]</code>. Each item is <code>[regex, parser]</code>. It picks the
-        first item found in the file. An item can add one more regex,
-        <code>[regex, parser, not]</code>. It skips the item when <code>not</code> is found too. If
-        none is found, it uses <code>rules.syntax.files</code>.
+        An end like <code>.h</code> can be in more than one language. For that kind of end, add a list to
+        <code>[rules.syntax.sniff]</code>. Each item is <code>[regex, parser]</code>. The lint picks
+        the first item found in the file. An item can add one more regex,
+        <code>[regex, parser, not]</code>. The lint skips the item when <code>not</code> is found too.
+        If no item is found, the lint uses <code>rules.syntax.files</code>.
       </p>
     </main>
     <footer class="site-footer">

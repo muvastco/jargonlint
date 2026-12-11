@@ -36,8 +36,8 @@
       <p>
         Each key has a default in <code>assets/defaults.toml</code>. A key in
         <code>jargonlint.toml</code>
-        is used in place of the default. A flag is used in place of both. With no
-        <code>jargonlint.toml</code>, it reports each word of 4 to 30 letters. Run
+        takes the place of the default. A flag takes the place of both. With no
+        <code>jargonlint.toml</code>, the lint reports each word of 4 to 30 letters. Run
         <code>jargonlint init</code> first.
       </p>
       <table>
@@ -250,24 +250,24 @@
         <code>skip.paths</code>.
       </p>
       <p>
-        The grade check uses the kinds in <code>syntax.grade</code>. They are the comments, strings
-        and text in each file type. A tag in a sentence stays in it, like <code>&lt;em&gt;</code> in
-        HTML. So does a hole in a string, like <code>${total}</code>. The code in it does not count
-        as words. An escape in a string, like <code>\n</code> or <code>\"</code>, is its char. The
-        escapes are in <code>rules.words.escapes</code>.
+        The grade check uses the kinds in <code>syntax.grade</code>. The kinds are the comments,
+        strings and text in each file type. A tag in a sentence stays in it, like
+        <code>&lt;em&gt;</code> in HTML. A hole in a string stays too, like <code>${total}</code>.
+        The code in the hole does not count as words. An escape in a string, like <code>\n</code> or
+        <code>\"</code>, is its char. The escapes are in <code>rules.words.escapes</code>.
       </p>
       <p>
         A sentence runs on through the kinds in <code>syntax.join</code>, which is
-        <code>inline</code> by default. Their words do not count, and the text before and after is
-        one sentence. Text of a kind in <code>syntax.gap_kinds</code> also runs on over a gap of
-        code that <code>rules.words.gap</code> matches. Set the keys to fix how a file type
+        <code>inline</code> by default. Words of those kinds do not count. The text before and after
+        them is one sentence. Text of a kind in <code>syntax.gap_kinds</code> also runs on over a
+        gap of code that <code>rules.words.gap</code> matches. Set the keys to fix how a file type
         splits text. A kind can not be in both <code>syntax.join</code> and
         <code>syntax.grade</code>.
       </p>
       <h2 id="text-patterns">Text patterns</h2>
       <p>
-        In <code>[rules.words]</code>, a regex finds the words, and the text to grade. They apply to
-        the text of each file. The <code>markdown</code> parser finds code in
+        In <code>[rules.words]</code>, a regex finds the words, and the text to grade, in
+        each file. The <code>markdown</code> parser finds code in
         <code>.md</code> files.
       </p>
       <table>

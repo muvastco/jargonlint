@@ -44,20 +44,20 @@ folders = "kebab"
 [path.in."src/hooks"]
 ends = { ts = { case = "camel", prefix = ["use"] } }
 </code></pre>
-      <p>With it, each name is checked.</p>
+      <p>With the table, the lint checks each name.</p>
       <ul>
         <li><code>files</code> and <code>folders</code> set the case of each name.</li>
         <li>
           <code>ends</code> sets the case for a file end, as <code>rs</code> or <code>d.ts</code>.
-          An end is used first, then <code>files</code>.
+          The lint uses an end first, then <code>files</code>.
         </li>
         <li><code>in</code> sets keys for one folder and all below it.</li>
         <li>
-          <code>skip</code> lists globs of names to skip. In <code>in</code>, it is for that folder.
+          <code>skip</code> lists globs of names to skip. In <code>in</code>, the list is for that folder.
         </li>
         <li><code>forbid</code> lists file ends to fail.</li>
         <li>
-          <code>presets</code> picks a set of keys for a language. The keys you set are used first.
+          <code>presets</code> picks a set of keys for a language. The keys you set come first.
           A preset checks a folder name only when the folder holds its files.
         </li>
       </ul>
@@ -70,8 +70,8 @@ ends = { ts = { case = "camel", prefix = ["use"] } }
         A rule can be a table too. <code>prefix</code> and <code>suffix</code> add a word at one
         end, so <code>{ case = "pascal", prefix = ["i"] }</code> wants <code>IReader.cs</code>.
         <code>first</code>, <code>last</code> and <code>each</code> list the kinds a word can be:
-        <code>noun</code>, <code>verb</code>, <code>adjective</code> or <code>plural</code>. This
-        wants <code>UserCard.java</code>, but not <code>Users.java</code>:
+        <code>noun</code>, <code>verb</code>, <code>adjective</code> or <code>plural</code>. The rule
+        below wants <code>UserCard.java</code>, but not <code>Users.java</code>:
       </p>
       <pre><code>[path.in."src/main/java"]
 ends = { java = { case = "pascal", last = ["noun", "verb"] } }
@@ -80,9 +80,9 @@ ends = { java = { case = "pascal", last = ["noun", "verb"] } }
         A word can be more than one kind, as <code>test</code> is a noun and a verb. Each kind of
         the word must be on the list. The kinds come from the 12dicts list. So
         <code>parsed</code> and <code>parsing</code> are each a verb. A word off the list, or a
-        number, has no kind. It can pass any list.
+        number, has no kind, so the word can pass any list.
       </p>
-      <p>To set the kind of one word, add it here. This kind is used first:</p>
+      <p>To set the kind of one word, add the word here. The lint uses this kind first:</p>
       <pre><code>[rules.path.kinds_of]
 error = ["noun"]
 </code></pre>
@@ -90,13 +90,13 @@ error = ["noun"]
         A list can name a set of words too. The sets are in <code>[rules.path.word_sets]</code>, as
         <code>predicate</code> (<code>is</code>, <code>has</code>, <code>can</code>) or
         <code>container</code> (<code>list</code>, <code>map</code>). A word in the set passes, of
-        any kind. This wants <code>is_empty.rs</code>, but not <code>empty.rs</code>:
+        any kind. The rule below wants <code>is_empty.rs</code>, but not <code>empty.rs</code>:
       </p>
       <pre><code>[path]
 ends = { rs = { case = "snake", first = ["predicate"] } }
 </code></pre>
       <p>
-        To add a set, add a key. This wants <code>Runnable.java</code>, but not
+        To add a set, add a key. The config below wants <code>Runnable.java</code>, but not
         <code>Table.java</code>:
       </p>
       <pre><code>[rules.path.word_sets]
@@ -113,7 +113,7 @@ ends = { java = { case = "pascal", last = ["able"] } }
 word_kinds = ["adjective", "noun", "verb"]
 </code></pre>
       <p>
-        A tool picks a name that starts with a dot, so it is skipped. To check it, set
+        A tool picks a name that starts with a dot, so the lint skips the name. To check the name, set
         <code>skip = []</code> in <code>[rules.path]</code>.
       </p>
       <p>
