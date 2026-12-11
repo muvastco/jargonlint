@@ -18,6 +18,8 @@ pub(crate) struct RulesCheck {
     prune: PruneCheck,
     #[garde(range(min = 1.0_f64))]
     rounding_scale: f64,
+    #[garde(range(max = 1_000_000_000))]
+    stdout_bytes: usize,
     #[garde(dive)]
     syllables: SyllablesCheck,
     #[garde(dive)]
@@ -33,6 +35,7 @@ impl RulesCheck {
             path: NameRulesCheck::new(&rules.path),
             prune: PruneCheck::new(&rules.prune),
             rounding_scale: rules.rounding_scale.0,
+            stdout_bytes: rules.files.stdout_bytes,
             syllables: SyllablesCheck::new(&rules.syllables),
             syntax: SyntaxCheck::new(&rules.syntax),
             words: TextCheck::new(&rules.words),

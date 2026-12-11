@@ -24,6 +24,8 @@ pub struct ConfigCheck {
     skip: SkipCheck,
     #[garde(dive)]
     syntax: JoinCheck,
+    #[garde(range(max = 1024))]
+    threads: usize,
     #[garde(dive)]
     words: WordsCheck,
 }
@@ -37,6 +39,7 @@ impl ConfigCheck {
             rules: RulesCheck::new(&config.rules),
             skip: SkipCheck::new(&config.skip),
             syntax: JoinCheck::new(&config.syntax),
+            threads: config.threads.get(),
             words: WordsCheck::new(&config.words),
         }
         .validate()

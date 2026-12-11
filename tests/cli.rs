@@ -625,6 +625,24 @@ fn formulas_over_grade_flag_out_of_range_exits_two() -> Result<()> {
 }
 
 #[gtest]
+fn threads_over_the_cap_exits_two() -> Result<()> {
+    let dir = folder(
+        "threads-cap",
+        "threads = 1_000_000_000_000\n[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = []\n",
+    )?;
+    let output = run(&dir, &["--stdin"], b"word\n")?;
+    verify_that!(output.status.code(), some(eq(2)))?;
+    let stderr = Str::from_utf8(output.stderr).or_fail()?;
+    verify_that!(
+        stderr.as_ref(),
+        all!(
+            contains_substring("settings have invalid values"),
+            contains_substring("threads")
+        )
+    )
+}
+
+#[gtest]
 fn symlink_to_folder_is_skipped() -> Result<()> {
     let dir = folder("symlink", CONFIG)?;
     fs::create_dir_all(dir.join("docs")).or_fail()?;
