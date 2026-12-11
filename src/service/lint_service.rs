@@ -1,7 +1,7 @@
-use crate::domain::{Casing, Lint, Naming, Parsing, Strip};
+use crate::domain::{Casing, Lint, Naming, Parsing, Strip, TermLookup};
 use crate::model::{
     AppError, Builtin, Config, Cut, FileHitSet, FilePath, FileRuleSet, Format, GradeRuleSet, Hit,
-    Input, Lexer, LintRequest, Map, NonZeroUsize, OverrideSet, Problem, PruneRuleSet, Set, Str,
+    Input, Lexer, LintRequest, Map, NonZeroUsize, OverrideSet, Problem, RuleSet, Set, Str,
     StripTarget, TermSet, Traversal,
 };
 use crate::repo::{
@@ -123,7 +123,7 @@ const fn apply(config: &mut Config, overrides: OverrideSet) {
 pub(crate) fn build(config: Config) -> AppError<Lint> {
     let grade = config.grade;
     let rules = config.rules;
-    let terms = term_set(&config.words.terms, &rules.prune);
+    let terms = term_set(&config.words.terms, &rules);
     let grade_rules = if grade.check.is_empty() {
         None
     } else {
@@ -414,16 +414,23 @@ fn run(
     })
 }
 
-fn term_set(terms: &[Str], rules: &PruneRuleSet) -> Option<TermSet> {
+fn term_set(terms: &[Str], rules: &RuleSet) -> Option<TermSet> {
     if terms.is_empty() {
         return None;
     }
     let tree = WordTreeRepo::tree();
-    let words: Set<Str> = terms.iter().map(|term| Str::lowercase(term)).collect();
+    let lookup = TermLookup {
+        rules: &rules.terms,
+        text_rules: &rules.words,
+        tree,
+    };
+    let stems: Vec<Str> = terms.iter().map(|term| lookup.stem(term)).collect();
+    let words: Set<Str> = stems.iter().map(|term| Str::from(term.as_ref())).collect();
+    let rules = &rules.prune;
     let mut synonyms = Map::with_capacity(usize::MIN);
-    for term in terms.iter().map(|term| Str::lowercase(term)) {
-        let senses = tree.senses(&term).count();
-        for sense in tree.senses(&term).filter(|sense| {
+    for term in &stems {
+        let senses = tree.senses(term).count();
+        for sense in tree.senses(term).filter(|sense| {
             sense.number == NonZeroUsize::MIN.get()
                 && tree
                     .pos(sense.set)

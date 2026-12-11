@@ -401,7 +401,9 @@ keep = [&#39;^// SAFETY:&#39;]
       <p>
         With <code>words.terms</code> set, the lint hits each word in the place of a term:
         <code>use "path" for "name"</code>. A heading hits only when code pairs the same two
-        words. The lint also hits a new word that WordNet lists with a term.
+        words. So once the code uses the term, a heading on its own passes. Text from
+        <code>--stdin</code> has no code next to it, so a heading in it passes too. The lint also
+        hits a new word that WordNet lists with a term.
       </p>
       <p>To lint a folder named <code>terms</code>, pass it as <code>./terms</code>.</p>
     </main>

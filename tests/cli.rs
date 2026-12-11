@@ -228,6 +228,21 @@ fn a_heading_without_a_code_pair_has_no_hit() -> Result<()> {
 }
 
 #[gtest]
+fn a_plural_term_hits_like_its_stem() -> Result<()> {
+    let dir = term_folder("terms-plural", "[\"paths\"]")?;
+    fs::write(
+        dir.join("a.rs"),
+        "pub struct RuleSet {\n    pub grade: GradeRuleSet,\n    pub prune: PruneRuleSet,\n    pub path: NameRuleSet,\n}\n",
+    )
+    .or_fail()?;
+    let output = run(&dir, &["-f", "unix", dir.to_str().or_fail()?], &[])?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        contains_substring("a.rs:4:15: use \"path\" for \"name\"")
+    )
+}
+
+#[gtest]
 fn a_term_used_where_it_belongs_has_no_hit() -> Result<()> {
     let dir = term_folder("terms-kept", "[\"path\", \"start\"]")?;
     fs::write(
@@ -253,7 +268,7 @@ fn terms_lists_two_words_for_one_thing_and_kept_words() -> Result<()> {
     let dir = term_folder("terms-list", "[]")?;
     fs::write(
         dir.join("a.rs"),
-        "pub struct RuleSet {\n    pub grade: GradeRuleSet,\n    pub prune: PruneRuleSet,\n    pub path: NameRuleSet,\n}\n",
+        "pub struct RuleSet {\n    pub grade: GradeRuleSet,\n    pub prune: PruneRuleSet,\n    pub path: NameRuleSet,\n    pub open: OpenRuleSet,\n}\n",
     )
     .or_fail()?;
     fs::write(

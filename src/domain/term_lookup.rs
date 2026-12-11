@@ -1,7 +1,7 @@
 use crate::domain::Tokenization;
 use crate::model::{
-    Binding, NonZeroUsize, Pattern, Section, Set, Span, SpanKind, Str, StrBuf, TermList, TermPair,
-    TermRuleSet, TermTally, TermUse, TextRuleSet, WordTree,
+    Binding, Map, NonZeroUsize, Pattern, Section, Set, Span, SpanKind, Str, StrBuf, TermList,
+    TermPair, TermRuleSet, TermTally, TermUse, TextRuleSet, WordTree,
 };
 
 #[derive(Debug)]
@@ -73,25 +73,14 @@ impl TermLookup<'_> {
 
     pub fn list(&self, tally: TermTally, terms: &Set<Str>) -> TermList {
         let rules = self.rules;
-        let TermTally {
-            mut breaks,
-            docs,
-            fits,
-        } = tally;
-        breaks.sort_by(|left, right| left.owner.cmp(&right.owner));
-        let mut keep = Vec::with_capacity(breaks.len());
-        for uses in breaks.chunk_by(|left, right| left.owner == right.owner) {
-            let one = uses
-                .first()
-                .is_some_and(|first| uses.iter().all(|other| other.field == first.field));
-            keep.extend(uses.iter().map(|_| one));
-        }
+        let TermTally { breaks, docs, fits } = tally;
+        let lone = Self::lone(breaks.iter().map(|found| (&found.owner, &found.field)));
         let mut kept: Vec<TermUse> = breaks
             .into_iter()
-            .zip(keep)
-            .filter_map(|(found, one)| one.then_some(found))
             .filter(|found| {
-                !terms.contains(found.field.as_ref()) && !terms.contains(found.lead.as_ref())
+                lone.contains(&found.owner)
+                    && !terms.contains(found.field.as_ref())
+                    && !terms.contains(found.lead.as_ref())
             })
             .collect();
         kept.sort_by(|left, right| {
@@ -148,6 +137,23 @@ impl TermLookup<'_> {
         consistent.sort_by(|left, right| right.1.cmp(&left.1).then_with(|| left.0.cmp(&right.0)));
         consistent.truncate(rules.max_consistent);
         TermList { consistent, pairs }
+    }
+
+    pub fn lone<'row, Rows>(rows: Rows) -> Set<Str>
+    where
+        Rows: Iterator<Item = (&'row Str, &'row Str)>,
+    {
+        let mut fields: Map<&Str, Option<&Str>> = Map::with_capacity(usize::MIN);
+        for (owner, field) in rows {
+            let seen = fields.entry(owner).or_insert(Some(field));
+            if *seen != Some(field) {
+                *seen = None;
+            }
+        }
+        fields
+            .into_iter()
+            .filter_map(|(owner, field)| field.map(|_| Str::from(owner.as_ref())))
+            .collect()
     }
 
     fn row(&self, text: &str, field: &str, kind: &str, line: usize) -> Option<Binding> {

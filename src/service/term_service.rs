@@ -5,7 +5,7 @@ use crate::repo::{ConsoleRepo, WordTreeRepo};
 use crate::service::ParseService;
 use crate::service::lint_service::build;
 use crate::service::prune_service::{serve, sources};
-use crate::shared::{LintResponse, Memo, TermReport};
+use crate::shared::{LintResponse, Memo, Parallelism, TermReport};
 
 #[derive(Debug)]
 pub struct TermService;
@@ -25,13 +25,26 @@ fn run(input: Input, format: Option<Format>, user: &Source, config: Config) -> A
         None => config.output.format,
     };
     let sources = sources(input, &config, user)?;
+    let threads = config.threads;
     let lint = build(config)?;
     let tree = WordTreeRepo::tree();
     let lexers = Memo::default();
     let mut tally = TermTally::default();
-    for (file, source) in sources.iter().enumerate() {
-        let found = ParseService::spans(&lexers, &source.path, &source.text, &lint.rules.syntax)?;
-        lint.term_tally((file, &source.path), &source.text, &found, tree, &mut tally);
+    for found in Parallelism::map(
+        threads,
+        sources.iter().enumerate().collect(),
+        |(file, source)| {
+            let spans =
+                ParseService::spans(&lexers, &source.path, &source.text, &lint.rules.syntax)?;
+            let mut found = TermTally::default();
+            lint.term_tally((file, &source.path), &source.text, &spans, tree, &mut found);
+            Ok(found)
+        },
+    ) {
+        let found: TermTally = found?;
+        tally.breaks.extend(found.breaks);
+        tally.docs.extend(found.docs);
+        tally.fits.extend(found.fits);
     }
     let empty = Set::default();
     let terms = lint.terms.as_ref().map_or(&empty, |terms| &terms.words);

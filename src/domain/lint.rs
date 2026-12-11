@@ -437,12 +437,9 @@ impl Lint {
             Vec::with_capacity(usize::MIN),
         );
         let bindings = lookup.bindings(language, text, spans);
-        for binding in bindings.iter().filter(|binding| {
-            binding.breaks
-                && !bindings.iter().any(|other| {
-                    other.breaks && other.owner == binding.owner && other.field != binding.field
-                })
-        }) {
+        let breaks = || bindings.iter().filter(|binding| binding.breaks);
+        let lone = TermLookup::lone(breaks().map(|binding| (&binding.owner, &binding.field)));
+        for binding in breaks().filter(|binding| lone.contains(&binding.owner)) {
             match (
                 terms.words.contains(binding.field.as_ref()),
                 terms.words.contains(binding.lead.as_ref()),

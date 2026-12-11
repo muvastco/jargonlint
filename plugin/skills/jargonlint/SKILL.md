@@ -113,6 +113,9 @@ With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
   its case in `[path]`. Rename it to the name given.
 - `use "path" for "name"`: the word is in the place of a term in
   `words.terms`. Use the term.
+  A heading hits only when code pairs the same two words. Text from
+  `--stdin` has no code next to it. So check each heading in new text
+  with `words.terms` by hand.
 - `word "table" can be noun, which is not allowed here`: a word in the name
   can be a kind of word that the rule or `path.word_kinds` leaves out. Pick
   a word of a kind the rule wants.
