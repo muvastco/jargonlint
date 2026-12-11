@@ -7,7 +7,7 @@ use std::process::ExitCode;
 use jargonlint::{Str, StrBuf};
 
 const BASE: &str = "assets/12dicts/words.txt";
-const ENDS: [&str; 5] = ["s", "es", "ed", "d", "ing"];
+const ES_ENDS: [&str; 5] = ["s", "x", "z", "ch", "sh"];
 const LIST: &str = "dict";
 const MIN_LETTERS: usize = 2;
 const OUT: &str = "assets/cspell/words.txt";
@@ -16,25 +16,22 @@ fn add(words: &mut BTreeSet<Str>, word: &str) {
     if word.chars().filter(char::is_ascii_lowercase).count() < MIN_LETTERS {
         return;
     }
-    for end in ENDS {
-        let mut form = StrBuf::new();
-        form.push_str(word);
-        form.push_str(end);
-        let _new = words.insert(form.take());
-    }
     if let Some(stem) = word.strip_suffix('e') {
-        let mut form = StrBuf::new();
-        form.push_str(stem);
-        form.push_str("ing");
-        let _new = words.insert(form.take());
+        insert(words, word, "s");
+        insert(words, word, "d");
+        insert(words, stem, "ing");
+    } else {
+        let es = ES_ENDS.iter().any(|end| word.ends_with(end));
+        insert(words, word, if es { "es" } else { "s" });
+        insert(words, word, "ed");
+        insert(words, word, "ing");
     }
-    if let Some(stem) = word.strip_suffix('y') {
-        let mut form = StrBuf::new();
-        form.push_str(stem);
-        form.push_str("ies");
-        let _new = words.insert(form.take());
+    if let Some(stem) = word.strip_suffix('y')
+        && !stem.ends_with(['a', 'e', 'i', 'o', 'u'])
+    {
+        insert(words, stem, "ies");
     }
-    let _new = words.insert(Str::from(word));
+    insert(words, word, "");
 }
 
 fn entry(words: &mut BTreeSet<Str>, line: &str) {
@@ -55,6 +52,13 @@ fn entry(words: &mut BTreeSet<Str>, line: &str) {
         }
         add(words, &Str::lowercase(&part.take()));
     }
+}
+
+fn insert(words: &mut BTreeSet<Str>, stem: &str, end: &str) {
+    let mut form = StrBuf::new();
+    form.push_str(stem);
+    form.push_str(end);
+    let _new = words.insert(form.take());
 }
 
 fn main() -> ExitCode {

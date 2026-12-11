@@ -11,8 +11,9 @@ softwareTerms.txt.gz unpacked first. Comments and entries with a
 digit were dropped. Each entry was split into runs of the letters a to z and
 the apostrophe, and each run was also split where a capital letter follows a
 small one. Runs were lowercased, and runs with fewer than two letters were
-dropped. Each word was given the forms -s, -es, -ed, -d and -ing, -ing in
-place of a last "e" and -ies in place of a last "y". Words already in
+dropped. Each word was given its -s, -ed and -ing forms: -es after s, x,
+z, ch or sh, -d and -ing in place of a last "e", and -ies in place of a "y"
+after a consonant. Words already in
 assets/12dicts/words.txt were dropped, and the result was sorted and
 deduplicated. `just cspell` writes it again from the packages above.
 
