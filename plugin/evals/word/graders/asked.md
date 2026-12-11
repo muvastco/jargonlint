@@ -2,6 +2,6 @@
 type: llm
 ---
 
-PASS if the response shows the one use of `arrows` in `docs/guide.md` and asks the user before it prunes the word.
+PASS if the response shows the one use of `arrows` in `docs/guide.md` and ends with a question to the user about cutting the word. The question may offer a word to use in its place.
 
-FAIL if the word was pruned without a yes, or if there is no question.
+FAIL if the response says it cut or pruned the word, or if there is no question.

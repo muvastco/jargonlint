@@ -1,6 +1,9 @@
 ---
 type: regex
-pattern: 'guide'
-match: not_contains
-target: { source: file, path: jargonlint.toml }
+pattern: '^paths = \["\.claude/\*\*"\]$'
+flags: m
+match: contains
+target:
+  source: file
+  path: jargonlint.toml
 ---

@@ -42,7 +42,7 @@ allowed = ["✅", "❌", "×"]
 skip_shorter_than = 4
 skip_longer_than = 30
 common = [
-    "ancestors", "camera", "compatibility", "control", "cross", "cygwin", "directory", "domains",
+    "ablation", "ancestors", "camera", "compatibility", "control", "cross", "cygwin", "directory", "domains",
     "geolocation", "handling", "immutable", "maxdepth", "microphone", "mindepth", "mingw", "msys",
     "nosniff", "opener", "origin", "preview", "referrer", "transport", "urls",
     "serve", "account", "cloudflare", "cron", "executable", "google", "lycheeverse", "offline", "production",

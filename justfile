@@ -86,7 +86,7 @@ plugin-version:
 # Run the plugin evals with the release build first on PATH; the eval sandbox never has the plugin bin
 evals model="haiku" runs="3":
     cargo build --release --locked
-    PATH="$PWD/target/release:$PATH" claude plugin eval ./plugin --model {{model}} --judge-model {{model}} --scaffold --trust-plugin --allow-tools Bash Edit Write --runs {{runs}} -j 2 --max-cost-usd 10 --no-publish
+    PATH="$PWD/target/release:$PATH" claude plugin eval ./plugin --model {{model}} --judge-model {{model}} --scaffold --trust-plugin --allow-tools Bash Edit Write --runs {{runs}} -j 2 --ablation none --max-cost-usd 10 --no-publish
 
 # The strict check of Claude Code on the plugin and marketplace manifest files
 plugin-validate:
