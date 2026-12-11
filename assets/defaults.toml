@@ -4092,7 +4092,7 @@ regions = [
 [rules.syntax.parsers.ini]
 regions = [
     { open = '=[^\n]*', token = "Identifier" },
-    { open = '[;#][^\n]*', token = "Comment" },
+    { open = '(?m)^[ \t]*[;#][^\n]*', token = "Comment" },
 ]
 require = '[=\[\];#]'
 

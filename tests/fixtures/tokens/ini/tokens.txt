@@ -4,3 +4,6 @@ Identifier	zork_key
 Identifier	= zork_value
 Identifier	zork_text
 Identifier	= \"zork string\"
+Identifier	zork
+Identifier	key
+Identifier	= zork value
