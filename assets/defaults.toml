@@ -5217,7 +5217,7 @@ keep = { coding = '^\x23.*\bcoding[:=]', noqa = '\bnoqa\b', type = '\btype:', py
 braces = ["{", "}"]
 keywords = ["False", "None", "True", "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del", "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while", "with", "yield"]
 regions = [
-    { open = '(?m:^)[ \t]*(@[^\n\x23]*)', groups = ["Identifier"], hole = "Quoted", holes = '("(?:[^"\\\n]|\\.)*"|\x27(?:[^\x27\\\n]|\\.)*\x27)' },
+    { open = '(?m:^)[ \t]*(@(?:[^\n\x23"\x27]|"(?:[^"\\\n]|\\.)*"|\x27(?:[^\x27\\\n]|\\.)*\x27)*)', groups = ["Identifier"], hole = "Quoted", holes = '("(?:[^"\\\n]|\\.)*"|\x27(?:[^\x27\\\n]|\\.)*\x27)' },
     { open = '(?m:^)[ \t]*(match|case)[ \t]+()[^\s=.,)\]:]', groups = ["Keyword", "Keyword"] },
     { open = '(?m:^)[ \t]*(print)[ \t]+()[^\s(=.,)\]:]', groups = ["Keyword", "Keyword"] },
     { open = '\b__future__\b', token = "Keyword" },
