@@ -4978,6 +4978,8 @@ regions = [
     { open = '(?m:^)=[A-Za-z]\w*', close = "\n=cut", token = "BlockComment" },
     { open = '(?m:^)__(?:END|DATA)__\b[\s\S]*', token = "Data" },
     { open = '\$\x23' },
+    { open = '\b(?:m|q[qwrx]?)\x23[^\x23\n]*\x23' },
+    { open = '\b(?:s|tr|y)\x23[^\x23\n]*\x23[^\x23\n]*\x23' },
     { open = '\x23.*', token = "Comment" },
     { open = '<<~[ \t]*\x27([A-Za-z_]\w*)\x27', close = "${1}\n", token = "Quoted" },
     { open = '<<\x27([A-Za-z_]\w*)\x27', close = "\n${1}", token = "Quoted" },

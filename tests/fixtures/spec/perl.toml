@@ -155,3 +155,32 @@ words = """
 4 zork quoted
 4 text quoted
 """
+
+[[fixture]]
+path = "delimiters.pl"
+words = """
+1 zork comment
+1 comment comment
+2 my none
+2 zork name
+2 vms name
+2 if none
+2 zork name
+2 m none
+3 zork name
+3 s none
+3 old none
+3 new none
+3 g name
+4 my none
+4 zork name
+4 words name
+4 qw none
+4 one none
+4 two none
+5 print none
+5 zork quoted
+5 text quoted
+5 zork comment
+5 note comment
+"""
