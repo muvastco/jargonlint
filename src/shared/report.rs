@@ -12,18 +12,17 @@ pub struct Report<'run> {
 
 impl Display for Report<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        let all = self
-            .files
-            .iter()
-            .flat_map(|file| file.hits.iter().map(move |found| (&file.path, found)));
         match self.format {
             Format::Compact => {
-                for (path, found) in all {
-                    writeln!(
-                        f,
-                        "{path}: line {}, col {}, Error - {}",
-                        found.line, found.col, found.problem
-                    )?;
+                for file in self.files {
+                    let path = file.path.0.to_string_lossy();
+                    for found in &file.hits {
+                        writeln!(
+                            f,
+                            "{path}: line {}, col {}, Error - {}",
+                            found.line, found.col, found.problem
+                        )?;
+                    }
                 }
             }
             Format::Stylish => {
@@ -58,6 +57,10 @@ impl Display for Report<'_> {
                 let mut words: HashMap<&Str, (usize, UseKind, &FilePath, usize)> =
                     HashMap::with_capacity(usize::MIN);
                 let mut rest = Vec::with_capacity(usize::MIN);
+                let all = self
+                    .files
+                    .iter()
+                    .flat_map(|file| file.hits.iter().map(move |found| (&file.path, found)));
                 for (path, found) in all {
                     let (Problem::UnknownWord { word, kind } | Problem::Use { word, kind }) =
                         &found.problem
@@ -84,8 +87,11 @@ impl Display for Report<'_> {
                 }
             }
             Format::Unix => {
-                for (path, found) in all {
-                    writeln!(f, "{path}:{}:{}: {}", found.line, found.col, found.problem)?;
+                for file in self.files {
+                    let path = file.path.0.to_string_lossy();
+                    for found in &file.hits {
+                        writeln!(f, "{path}:{}:{}: {}", found.line, found.col, found.problem)?;
+                    }
                 }
             }
         }
