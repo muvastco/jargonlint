@@ -33,10 +33,10 @@ Do each step in order. If the user names paths, pass them to each run.
    with its count of files and of hits. Ask which presets to keep.
    Ask if they want `markdown` too, as it is not set at the start. Put the
    name words in the list of step 5.
-5. Run `jargonlint -f words`. Each line is the count, the word, `name` or
-   `text`, and its first use. A `name` word can go on the list. List those
-   for the user and ask which to put in `words.common`. Each other hit is
-   text to rewrite in step 8.
+5. Run `jargonlint -f words`. Each line is the count, the word, `name`,
+   `path` or `text`, and its first use. A `name` or `path` word can go on
+   the list. List those for the user and ask which to put in `words.common`.
+   Each other hit is text to rewrite in step 8.
 6. Run `jargonlint swap -f words --max-count 3 --only-text`. `swap` changes
    no file. A `merge` row names words on the list that mean the same, or forms
    of one word. Keep the first one, and cut the rest. A `keep` row names a

@@ -1232,7 +1232,11 @@ fn mutate(text: &str, edits: Vec<Edit>, fixtures: &[(Str, Str)]) -> Option<Str> 
 }
 
 fn name_check(naming: &Naming<'_>, name: &str, folder: bool) -> (bool, Option<Str>) {
-    match naming.check(&FilePath::from(name), folder) {
+    match naming
+        .check(&FilePath::from(name), folder)
+        .into_iter()
+        .next()
+    {
         None => (true, None),
         Some(Problem::Name {
             fault: _fault,

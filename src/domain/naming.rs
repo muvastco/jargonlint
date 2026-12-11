@@ -57,9 +57,13 @@ impl<'config> Naming<'config> {
         Ok(())
     }
 
-    pub fn check(&self, path: &FilePath, folder: bool) -> Option<Problem<'static>> {
+    pub fn check(&self, path: &FilePath, folder: bool) -> Vec<Problem<'static>> {
+        self.checks(path, folder).into_iter().flatten().collect()
+    }
+
+    fn checks(&self, path: &FilePath, folder: bool) -> Option<Vec<Problem<'static>>> {
         let Some(parts) = path.parts(&self.here, &self.root) else {
-            return Some(Self::problem(NameFault::Utf8, None));
+            return Some(vec![Self::problem(NameFault::Utf8, None)]);
         };
         let (last, parents) = parts.split_last()?;
         let name: &str = last;
@@ -83,7 +87,7 @@ impl<'config> Naming<'config> {
             return None;
         }
         if let Some(problem) = self.portable(&parts, name) {
-            return Some(problem);
+            return Some(vec![problem]);
         }
         let dot = self.rules.dot.as_ref();
         let (rules, end): (Vec<&NameRule>, &str) = if folder {
@@ -92,12 +96,12 @@ impl<'config> Naming<'config> {
             match Self::pick(&chain, name)? {
                 Ok((picked, end)) => (picked.iter().collect(), end),
                 Err(end) => {
-                    return Some(Self::problem(
+                    return Some(vec![Self::problem(
                         NameFault::Forbidden {
                             end: Str::from(end),
                         },
                         None,
-                    ));
+                    )]);
                 }
             }
         };
@@ -114,8 +118,9 @@ impl<'config> Naming<'config> {
             .flat_map(|(_prefix, scope, _skip, _owner)| &scope.sigils);
         let (start, stop) = Casing::unwrap(sigils, stem)?;
         let inner = stem.get(start..stop)?;
-        if let Some(problem) = self.misfits(&rules, inner)?.into_iter().next() {
-            return Some(problem);
+        let misfits = self.misfits(&rules, inner)?;
+        if !misfits.is_empty() {
+            return Some(misfits);
         }
         let rename = self.hint(&rules, inner).map(|hint| {
             let mut renamed = StrBuf::new();
@@ -131,12 +136,12 @@ impl<'config> Naming<'config> {
             }
             cases.push_str(&rule.case);
         }
-        Some(Self::problem(
+        Some(vec![Self::problem(
             NameFault::Case {
                 cases: cases.take(),
             },
             rename,
-        ))
+        )])
     }
 
     pub fn clashes(keys: Vec<Option<(Str, Str, Str)>>) -> Vec<(usize, Problem<'static>)> {
@@ -226,7 +231,7 @@ impl<'config> Naming<'config> {
             let case = self.rules.cases.get(&rule.case)?;
             let hint = Casing::render(self.rules, case, &all)?;
             Casing::matched(self.rules, rule, &hint)
-                .is_some_and(|core| self.misfit(rule, &core, false).is_none())
+                .is_some_and(|core| self.misfit(rule, &core, false).is_empty())
                 .then_some(hint)
         })
     }
@@ -347,7 +352,7 @@ impl<'config> Naming<'config> {
         self.pos.letters(word)
     }
 
-    fn misfit(&self, rule: &NameRule, core: &[&str], listed: bool) -> Option<Problem<'static>> {
+    fn misfit(&self, rule: &NameRule, core: &[&str], listed: bool) -> Vec<Problem<'static>> {
         let words: Vec<Str> = core
             .iter()
             .filter(|piece| {
@@ -360,12 +365,14 @@ impl<'config> Naming<'config> {
             .map(|piece| Str::lowercase(piece))
             .collect();
         let last = words.len().checked_sub(usize::from(true));
+        let mut found = Vec::with_capacity(usize::MIN);
         for (index, word) in words.iter().enumerate() {
             if let Some(unknown) = self.unknown(word).filter(|_unknown| listed) {
-                return Some(Problem::UnknownWord {
+                found.push(Problem::UnknownWord {
                     word: unknown,
                     kind: UseKind::Path,
                 });
+                continue;
             }
             let lists = [
                 (rule.first.as_slice(), index == usize::MIN),
@@ -387,26 +394,33 @@ impl<'config> Naming<'config> {
                 })
             });
             if let Some(kind) = wrong {
-                return Some(Self::problem(
+                found.push(Self::problem(
                     NameFault::Word {
                         word: Str::from(word.as_ref()),
                         kind: Str::from(kind),
                     },
                     None,
                 ));
+                return found;
             }
         }
-        None
+        found
     }
 
     fn misfits(&self, rules: &[&NameRule], inner: &str) -> Option<Vec<Problem<'static>>> {
-        let mut misfits = Vec::with_capacity(usize::MIN);
+        let mut first = Vec::with_capacity(usize::MIN);
         for rule in rules {
             if let Some(core) = Casing::matched(self.rules, rule, inner) {
-                misfits.push(self.misfit(rule, &core, true)?);
+                let found = self.misfit(rule, &core, true);
+                if found.is_empty() {
+                    return None;
+                }
+                if first.is_empty() {
+                    first = found;
+                }
             }
         }
-        Some(misfits)
+        Some(first)
     }
 
     fn mixed(&self, name: &str) -> Option<NameFault> {
