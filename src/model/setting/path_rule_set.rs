@@ -6,6 +6,7 @@ pub struct PathRuleSet {
     pub dot: Str,
     pub either: Str,
     pub kinds_of: Map<Str, Vec<Str>>,
+    pub known_names: Vec<Str>,
     pub portable: PortableRuleSet,
     pub presets: Map<Str, NameSet>,
     pub probe: Vec<Str>,

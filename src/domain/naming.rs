@@ -365,9 +365,16 @@ impl<'config> Naming<'config> {
             .map(|piece| Str::lowercase(piece))
             .collect();
         let last = words.len().checked_sub(usize::from(true));
+        let known = self.rules.known_names.iter().any(|name| {
+            self.rules
+                .word
+                .find_iter(name)
+                .map(|(_at, piece)| piece)
+                .eq(words.iter().map(AsRef::as_ref))
+        });
         let mut found = Vec::with_capacity(usize::MIN);
         for (index, word) in words.iter().enumerate() {
-            if let Some(unknown) = self.unknown(word).filter(|_unknown| listed) {
+            if let Some(unknown) = self.unknown(word).filter(|_unknown| listed && !known) {
                 found.push(Problem::UnknownWord {
                     word: unknown,
                     kind: UseKind::Path,

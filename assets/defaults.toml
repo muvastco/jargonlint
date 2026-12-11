@@ -124,6 +124,7 @@ smog_weight = 1.043
 [rules.path]
 dot = "."
 either = " or "
+known_names = ["authors", "changelog", "citation", "code_of_conduct", "codeowners", "contributing", "contributors", "copying", "funding", "governance", "license", "maintainers", "notice", "readme", "security", "support"]
 probe = ["user", "card", "item"]
 skip = [".*"]
 slash = "/"

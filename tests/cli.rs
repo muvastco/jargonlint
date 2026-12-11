@@ -394,6 +394,39 @@ fn a_named_config_in_a_parent_folder_is_the_root() -> Result<()> {
 }
 
 #[gtest]
+fn the_known_file_names_pass_the_path_word_check() -> Result<()> {
+    let dir = folder(
+        "known-names",
+        "[words]\ncommon = [\"word\"]\n[path]\ncheck = [\"**/*.md\"]\npresets = [\"markdown\"]\n",
+    )?;
+    for name in [
+        "README.md",
+        "CODE_OF_CONDUCT.md",
+        "NOTES.md",
+        "Changelog.md",
+    ] {
+        fs::write(dir.join(name), "word\n").or_fail()?;
+    }
+    let stdout = named(&dir)?;
+    verify_that!(stdout.as_ref(), not(contains_substring("README.md")))?;
+    verify_that!(
+        stdout.as_ref(),
+        not(contains_substring("CODE_OF_CONDUCT.md"))
+    )?;
+    verify_that!(
+        stdout.as_ref(),
+        contains_substring("NOTES.md:1:1: unknown word \"notes\" (path)")
+    )?;
+    verify_that!(
+        stdout.as_ref(),
+        contains_substring(
+            "Changelog.md:1:1: name is not screaming_snake (rename to \"CHANGELOG.md\")"
+        )
+    )?;
+    verify_that!(stdout.as_ref(), not(contains_substring("\"changelog\"")))
+}
+
+#[gtest]
 fn the_config_search_ends_at_the_git_root() -> Result<()> {
     let dir = folder("parent-git", CONFIG)?;
     fs::create_dir_all(dir.join("inner/.git")).or_fail()?;
