@@ -62,8 +62,13 @@ fn lint_folder(dir: &Path) -> Result<Output> {
 }
 
 fn named(dir: &Path) -> Result<Str> {
+    named_paths(dir, &[])
+}
+
+fn named_paths(dir: &Path, paths: &[&str]) -> Result<Str> {
     let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
         .args(["-f", "unix"])
+        .args(paths)
         .current_dir(dir)
         .output()
         .or_fail()?;
@@ -343,11 +348,17 @@ fn a_folder_inside_uses_the_config_in_a_parent_folder() -> Result<()> {
     fs::write(dir.join("top.md"), "unknown\n").or_fail()?;
     verify_that!(
         named(&dir.join("docs"))?.as_ref(),
-        eq("docs/deep/a.md:1:1: unknown word \"unknown\" (text)\n")
+        eq("deep/a.md:1:1: unknown word \"unknown\" (text)\n")
     )?;
     verify_that!(
         named(&dir.join("docs/deep"))?.as_ref(),
-        eq("docs/deep/a.md:1:1: unknown word \"unknown\" (text)\n")
+        eq("a.md:1:1: unknown word \"unknown\" (text)\n")
+    )?;
+    verify_that!(
+        named_paths(&dir.join("docs/deep"), &["../../top.md", "."])?.as_ref(),
+        eq(
+            "a.md:1:1: unknown word \"unknown\" (text)\n../../top.md:1:1: unknown word \"unknown\" (text)\n"
+        )
     )?;
     verify_that!(named(&dir.join("other"))?.as_ref(), eq(""))
 }

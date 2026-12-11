@@ -284,7 +284,7 @@ common = [
     "lang", "languages", "punctuation", "reverse", "rsplit",
     "saturating", "spans", "store", "advanced", "cursor", "elements", "goto", "node",
     "parent", "sibling", "sitter", "shebang", "compiled", "bashrc", "zshrc",
-    "cmake", "makefile", "parsers", "grammar", "fixture", "fixtures", "zork", "evals", "eval", "scaffold", "judge", "trust", "cost", "haiku",
+    "cmake", "makefile", "parsers", "grammar", "fixture", "fixtures", "zork", "evals", "eval", "scaffold", "judge", "trust", "cost", "haiku", "relative",
     "added", "agreement", "agrees", "alphanumeric", "anything", "architecture", "attributes", "augment",
     "away", "belongs", "beside", "best", "block", "bodies", "boundary", "brace", "braces",
     "built", "close", "closer", "compare", "crash", "deep", "delete", "demo", "deserialization",

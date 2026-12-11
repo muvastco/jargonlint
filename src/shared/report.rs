@@ -16,7 +16,8 @@ impl Display for Report<'_> {
         match self.format {
             Format::Compact => {
                 for file in self.files {
-                    let path = file.path.0.to_string_lossy();
+                    let path = file.path.shown();
+                    let path = path.display();
                     for found in &file.hits {
                         writeln!(
                             f,
@@ -94,7 +95,8 @@ impl Display for Report<'_> {
             }
             Format::Unix => {
                 for file in self.files {
-                    let path = file.path.0.to_string_lossy();
+                    let path = file.path.shown();
+                    let path = path.display();
                     for found in &file.hits {
                         writeln!(
                             f,
