@@ -65,7 +65,7 @@ own the tokens. So a bad plan can not lock tofu out.
    Then delete the key file.
 
 5. Delete the token from step 3.
-6. Run the Tofu workflow by hand on main. Read the plan in its log.
+6. Run the Tofu workflow by hand on main. It runs the plan and the apply in one go.
 
 ## Each new token
 

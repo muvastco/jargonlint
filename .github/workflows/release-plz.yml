@@ -7,14 +7,16 @@ name: release-plz
 # of that PR is the release. Then the `release` job has three steps: put the
 # crate on crates.io, push the v* tag and make the GitHub release. Next the
 # `build` job runs once for each target. The `publish` job
-# has two steps: upload each build and its sha256 file to the release, and
-# move the `stable` branch fast to the release commit. The Claude plugin list
+# has three steps: upload each build and its sha256 file to the release,
+# move the `stable` branch fast to the release commit, and start Site on main,
+# which sets up the site from stable. The Claude plugin list
 # has to read `stable`, so it can see a new plugin version only once the crate
 # is out and each build is on the release. The plugin fetch script,
 # plugin/bin/jargonlint, can then get it.
 #
 # Both run with a GitHub App token, not GITHUB_TOKEN. The default token
-# cannot start workflows. With it, the release PR has no CI.
+# cannot start workflows through a push. With it, the release PR has no CI.
+# It can start one by `workflow_dispatch`, which is how publish starts Site.
 # The app client id and key are in the `release` environment. Its branch
 # rules allow only main.
 #
