@@ -4,8 +4,8 @@ use crate::model::{RuleSet, Str};
 use crate::shared::comment_rules_schema::CommentRulesSchema;
 use crate::shared::file_rules_schema::FileRulesSchema;
 use crate::shared::formulas_schema::FormulasSchema;
-use crate::shared::name_rules_schema::NameRulesSchema;
 use crate::shared::num_schema::NumSchema;
+use crate::shared::path_rules_schema::PathRulesSchema;
 use crate::shared::prune_rules_schema::PruneRulesSchema;
 use crate::shared::syllable_rules_schema::SyllableRulesSchema;
 use crate::shared::syntax_rules_schema::SyntaxRulesSchema;
@@ -19,7 +19,7 @@ pub(crate) struct RulesSchema<Parser> {
     exit_failed: u8,
     files: FileRulesSchema,
     formulas: FormulasSchema,
-    path: NameRulesSchema,
+    path: PathRulesSchema,
     prune: PruneRulesSchema,
     rounding_scale: NumSchema,
     syllables: SyllableRulesSchema,

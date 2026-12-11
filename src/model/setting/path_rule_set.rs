@@ -1,7 +1,7 @@
 use crate::model::{Map, NameCase, NameSet, NameStyle, Pattern, PortableRuleSet, Str};
 
 #[derive(Debug)]
-pub struct NameRuleSet {
+pub struct PathRuleSet {
     pub cases: Map<Str, NameCase>,
     pub dot: Str,
     pub either: Str,

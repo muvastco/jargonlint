@@ -1,7 +1,8 @@
 use crate::domain::{Casing, Tokenization};
 use crate::model::{
-    AppError, Config, FilePath, FileRuleSet, NameFault, NameRule, NameRuleSet, NameScope, NameSet,
-    PartsOfSpeech, Portability, Problem, Str, StrBuf, TextRuleSet, Traversal, UseKind, WordConfig,
+    AppError, Config, FilePath, FileRuleSet, NameFault, NameRule, NameScope, NameSet,
+    PartsOfSpeech, PathRuleSet, Portability, Problem, Str, StrBuf, TextRuleSet, Traversal, UseKind,
+    WordConfig,
 };
 
 #[derive(Debug)]
@@ -13,7 +14,7 @@ pub struct Naming<'config> {
     kinds: Vec<&'config Str>,
     pos: &'static PartsOfSpeech,
     root: FilePath,
-    rules: &'config NameRuleSet,
+    rules: &'config PathRuleSet,
     scopes: Vec<(Vec<&'config str>, &'config NameScope, Traversal)>,
     skip: Traversal,
     text: &'config TextRuleSet,
@@ -216,7 +217,7 @@ impl<'config> Naming<'config> {
     }
 
     fn kinds(&self, word: &str) -> Vec<&'config str> {
-        let rules: &'config NameRuleSet = self.rules;
+        let rules: &'config PathRuleSet = self.rules;
         if let Some(kinds) = rules.kinds_of.get(word) {
             return kinds.iter().map(AsRef::as_ref).collect();
         }

@@ -12,8 +12,8 @@ pub use request::{
 };
 pub use setting::{
     Builtin, CommentConfig, CommentRuleSet, CommentTarget, Config, FieldRule, FileRuleSet,
-    FormulaConfig, GradeConfig, NameCase, NameRule, NameRuleSet, NameScope, NameSet, NameStyle,
-    Output, PathConfig, PickConfig, PortableRuleSet, PruneRuleSet, RuleSet, SectionRule,
+    FormulaConfig, GradeConfig, NameCase, NameRule, NameScope, NameSet, NameStyle, Output,
+    PathConfig, PathRuleSet, PickConfig, PortableRuleSet, PruneRuleSet, RuleSet, SectionRule,
     SkipConfig, SyllableRuleSet, SymbolConfig, Syntax, SyntaxRuleSet, TermRuleSet, TextRuleSet,
     WordConfig,
 };

@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use serde::Deserialize;
 
-use crate::model::{NameRuleSet, Pattern, Str};
+use crate::model::{PathRuleSet, Pattern, Str};
 use crate::shared::name_case_schema::NameCaseSchema;
 use crate::shared::name_set_schema::NameSetSchema;
 use crate::shared::name_style_schema::NameStyleSchema;
@@ -11,7 +11,7 @@ use crate::shared::portable_rules_schema::PortableRulesSchema;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct NameRulesSchema {
+pub(crate) struct PathRulesSchema {
     cases: HashMap<Box<str>, NameCaseSchema>,
     dot: Box<str>,
     either: Box<str>,
@@ -28,9 +28,9 @@ pub(crate) struct NameRulesSchema {
     word_sets: HashMap<Box<str>, Vec<Box<str>>>,
 }
 
-impl NameRulesSchema {
-    pub(crate) fn into_name_rules(self) -> NameRuleSet {
-        NameRuleSet {
+impl PathRulesSchema {
+    pub(crate) fn into_name_rules(self) -> PathRuleSet {
+        PathRuleSet {
             cases: self
                 .cases
                 .into_iter()

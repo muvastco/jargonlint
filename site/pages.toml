@@ -31,7 +31,7 @@ nav = "Code"
 [[pages]]
 file = "docs/names.html"
 url = "/docs/names"
-nav = "Names"
+nav = "Paths"
 
 [[pages]]
 file = "docs/file-types.html"

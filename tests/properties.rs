@@ -16,8 +16,8 @@ use googletest::prelude::*;
 use jargonlint::{
     AppError, Casing, CommentForm, CommentKind, CommentPlace, Config, ConfigCheck, Cut,
     Deserialization, FilePath, Format, GradeRuleSet, Hit, Input, Lexeme, Lexer, Lint,
-    LintController, LintRequest, LintResponse, LintService, Memo, NameCase, NameRule, NameRuleSet,
-    Naming, Num, OverrideSet, ParseService, ParserRepo, Parsing, Pattern, PosRepo, Problem,
+    LintController, LintRequest, LintResponse, LintService, Memo, NameCase, NameRule, Naming, Num,
+    OverrideSet, ParseService, ParserRepo, Parsing, PathRuleSet, Pattern, PosRepo, Problem,
     ReadingLevel, RuleSet, RunError, Set, SettingsRepo, Source, Span, Str, StrBuf, Strip,
     StripService, StripTarget, SyllableRepo, Tokenization, Traversal, WordTreeRepo,
 };
@@ -1320,7 +1320,7 @@ fn named<Value>(result: AppError<Value>, language: Option<&Str>) -> Result<Optio
     Ok(None)
 }
 
-fn oracle_kinds(rules: &NameRuleSet, pos: &HashMap<&str, &str>, word: &str) -> Vec<Str> {
+fn oracle_kinds(rules: &PathRuleSet, pos: &HashMap<&str, &str>, word: &str) -> Vec<Str> {
     if let Some(kinds) = rules.kinds_of.get(word) {
         return kinds.iter().map(|kind| Str::from(kind.as_ref())).collect();
     }
@@ -1377,7 +1377,7 @@ fn picks() -> BoxedStrategy<(Vec<CommentForm>, Vec<CommentKind>, Vec<CommentPlac
         .boxed()
 }
 
-fn plain_cases(rules: &NameRuleSet) -> Vec<(&Str, &NameCase)> {
+fn plain_cases(rules: &PathRuleSet) -> Vec<(&Str, &NameCase)> {
     let mut cases: Vec<(&Str, &NameCase)> = rules
         .cases
         .iter()
@@ -1431,7 +1431,7 @@ fn regions(table: &mut Table) -> Option<&mut Vec<Value>> {
     }
 }
 
-fn respell(rules: &NameRuleSet, case: &NameCase, name: &str) -> Option<Str> {
+fn respell(rules: &PathRuleSet, case: &NameCase, name: &str) -> Option<Str> {
     let pieces = Casing::split(rules, case, name)?;
     let lower: Vec<Str> = pieces.iter().map(|piece| Str::lowercase(piece)).collect();
     let words: Vec<&str> = lower.iter().map(AsRef::as_ref).collect();

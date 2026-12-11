@@ -2,7 +2,7 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Casing, Config, Deserialization, FilePath, NameRule, NameRuleSet, Naming, Pattern,
+    AppError, Casing, Config, Deserialization, FilePath, NameRule, Naming, PathRuleSet, Pattern,
     PosRepo, SettingsRepo, Source, Str, StrBuf,
 };
 use toml::{Table, Value};
@@ -136,7 +136,7 @@ fn render(case: &str, words: &[&str]) -> Result<Option<Str>> {
     Ok(Casing::render(&rules, case, words))
 }
 
-fn rules() -> Result<NameRuleSet> {
+fn rules() -> Result<PathRuleSet> {
     Ok(SettingsRepo::rules().or_fail()?.path)
 }
 

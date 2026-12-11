@@ -150,7 +150,7 @@ common = [
     "output", "outside", "over", "override",
     "overrides", "owned",
     "paragraph", "parse", "parser", "partial", "pass",
-    "path", "paths", "pattern", "patterns", "peek",
+    "paths", "pattern", "patterns", "peek",
     "people", "picks", "piece", "pieces", "place", "plain",
     "polysyllables", "pred", "prelude", "prev",
     "problem",
@@ -328,6 +328,7 @@ common = [
     "allowlist", "dependency", "eslint", "performance", "prompt", "retry", "review", "team", "your",
     "broader", "sense", "senses", "wordnet",
 ]
+terms = ["path"]
 
 [rules.words]
 word = '[0-9a-f]{32,}|\\\p{Alphabetic}|\p{Alphabetic}+(?:\x27\p{Alphabetic}+)*'
