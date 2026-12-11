@@ -537,6 +537,19 @@ fn affix_words_have_no_kind() -> Result<()> {
 }
 
 #[gtest]
+fn code_words_from_cspell_count_as_plural() -> Result<()> {
+    let text = words("folders = [{ case = \"kebab\", last = [\"noun\"] }]");
+    verify_that!(
+        checked(&text, &["enums", "structs", "lexes"], true)?,
+        elements_are![
+            eq(misfit("enums", "plural").as_ref()),
+            eq(misfit("structs", "plural").as_ref()),
+            eq(misfit("lexes", "plural").as_ref())
+        ]
+    )
+}
+
+#[gtest]
 fn plural_folders_take_irregular_and_short_forms() -> Result<()> {
     let text = words("folders = [{ case = \"kebab\", last = [\"plural\", \"verb\"] }]");
     verify_that!(

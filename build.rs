@@ -10,12 +10,14 @@ const CMUDICT: &str = include_str!("assets/cmudict/cmudict.dict");
 const COMMON: &str = "w";
 const CSPELL: &str = include_str!("assets/cspell/words.txt");
 const DEFAULTS: &str = include_str!("assets/defaults.toml");
+const ES_ENDS: [&str; 5] = ["s", "x", "z", "ch", "sh"];
 const FORMS: &str = include_str!("assets/12dicts/forms.txt");
 const KNOWN: &str = include_str!("assets/12dicts/known.txt");
 const NAME: &str = "n";
 const NONE: &str = "-";
 const NOTICE: &str = include_str!("assets/wordnet/notice.txt");
 const PARSER: &str = "[rules.syntax.parsers.";
+const SKIP_ENDS: [&str; 3] = ["ed", "ing", "s"];
 const TABLE: &str = "[rules.syntax.parsers]\n\n";
 const WORDNET_FORMS: &str = include_str!("assets/wordnet/forms.txt");
 const WORDNET_SETS: &str = include_str!("assets/wordnet/sets.txt");
@@ -78,6 +80,21 @@ fn letters() -> BTreeMap<Box<str>, BTreeSet<char>> {
             if known.contains(&word) {
                 let _new = tags.entry(word).or_default().insert(tag);
             }
+        }
+    }
+    let cspell: BTreeSet<Box<str>> = CSPELL.lines().filter_map(lowercase).collect();
+    for word in cspell
+        .iter()
+        .filter(|word| !SKIP_ENDS.iter().any(|end| word.ends_with(end)))
+    {
+        let end = if ES_ENDS.iter().any(|end| word.ends_with(end)) {
+            "es"
+        } else {
+            "s"
+        };
+        let plural: Box<str> = word.chars().chain(end.chars()).collect();
+        if cspell.contains(&plural) && !tags.contains_key(word) && !tags.contains_key(&plural) {
+            let _new = tags.entry(plural).or_default().insert('p');
         }
     }
     tags

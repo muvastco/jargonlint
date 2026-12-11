@@ -333,10 +333,6 @@ terms = ["path"]
 [rules.words]
 word = '[0-9a-f]{32,}|\\\p{Alphabetic}|\p{Alphabetic}+(?:\x27\p{Alphabetic}+)*'
 
-[rules.path.kinds_of]
-enums = ["plural"]
-structs = ["plural"]
-
 [path]
 check = ["**"]
 skip = [
