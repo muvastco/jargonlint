@@ -119,7 +119,7 @@
 "tests/fixtures/tokens/hurl/input.hurl" = 43
 "tests/fixtures/tokens/idris/input.idr" = 37
 "tests/fixtures/tokens/inform7/input.i7x" = 36
-"tests/fixtures/tokens/ini/input.ini" = 25
+"tests/fixtures/tokens/ini/input.ini" = 30
 "tests/fixtures/tokens/ink/input.ink" = 30
 "tests/fixtures/tokens/inno/input.iss" = 42
 "tests/fixtures/tokens/io/input.io" = 41

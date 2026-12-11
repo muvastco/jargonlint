@@ -100,11 +100,12 @@ fn run(request: InitRequest, rules: &RuleSet) -> AppError<()> {
         .map_or_else(|| FilePath::from(rules.files.config.as_ref()), FilePath);
     let (source, count) =
         Serialization::init(target, rules, SettingsRepo::defaults(), WordRepo::base())?;
-    let (mut config, mut source) = Deserialization::layered(SettingsRepo::defaults(), source)?;
+    let (mut config, mut source) =
+        Deserialization::layered(SettingsRepo::defaults(), &rules.files, source)?;
     let (presets, globs) = presets(&config)?;
     if !presets.is_empty() {
         let found = Serialization::path(source, rules, &presets, &globs)?;
-        (config, source) = Deserialization::layered(SettingsRepo::defaults(), found)?;
+        (config, source) = Deserialization::layered(SettingsRepo::defaults(), &rules.files, found)?;
     }
     let input = Input {
         config: None,

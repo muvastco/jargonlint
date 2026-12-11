@@ -23,6 +23,7 @@ fn path_for(extension: &str) -> Str {
 fn spans(path: &str, text: &str) -> Result<Vec<(SpanKind, Str)>> {
     let (config, _) = Deserialization::layered(
         SettingsRepo::defaults(),
+        &SettingsRepo::builtin().or_fail()?.files,
         Source {
             path: FilePath::from("jargonlint.toml"),
             text: Str::from(""),

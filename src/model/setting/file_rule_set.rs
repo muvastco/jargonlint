@@ -30,5 +30,6 @@ pub struct FileRuleSet {
     pub stdout_bytes: usize,
     pub symbols: Str,
     pub text: Str,
+    pub type_words: Vec<(Str, Str)>,
     pub words: Str,
 }

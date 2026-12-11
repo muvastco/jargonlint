@@ -36,6 +36,7 @@ fn str_buf_api() -> Result<()> {
 fn str_from_toml() -> Result<()> {
     let (config, _) = jargonlint::Deserialization::layered(
         jargonlint::SettingsRepo::defaults(),
+        &jargonlint::SettingsRepo::builtin().or_fail()?.files,
         jargonlint::Source {
             path: jargonlint::FilePath::from("jargonlint.toml"),
             text: Str::from("[text]\ncheck = [\"*.md\"]\n[words]\ncommon = [\"Word\"]\n"),

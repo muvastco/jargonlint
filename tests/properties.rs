@@ -1064,6 +1064,7 @@ where
 fn layered(text: &str) -> AppError<Config> {
     let (config, _) = Deserialization::layered(
         SettingsRepo::defaults(),
+        &SettingsRepo::builtin()?.files,
         Source {
             path: FilePath::from("jargonlint.toml"),
             text: Str::from(text),

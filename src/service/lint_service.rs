@@ -186,7 +186,7 @@ pub(crate) fn config(
         Some(path) => FileRepo::read(FilePath(path))?,
         None => FileRepo::read_or_empty(FilePath::from(builtin.files.config.as_ref()))?,
     };
-    let (mut config, _) = Deserialization::layered(SettingsRepo::defaults(), user)?;
+    let (mut config, _) = Deserialization::layered(SettingsRepo::defaults(), &builtin.files, user)?;
     apply(&mut config, overrides);
     ConfigCheck::run(&config)?;
     Casing::check_names(&config.rules.path, &config.path)?;

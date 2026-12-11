@@ -32,8 +32,11 @@ pub(crate) fn config(input: &mut Input, builtin: &Builtin) -> AppError<(Config, 
         .config
         .take()
         .map_or_else(|| FilePath::from(builtin.files.config.as_ref()), FilePath);
-    let (mut config, user) =
-        Deserialization::layered(SettingsRepo::defaults(), FileRepo::read(path)?)?;
+    let (mut config, user) = Deserialization::layered(
+        SettingsRepo::defaults(),
+        &builtin.files,
+        FileRepo::read(path)?,
+    )?;
     ConfigCheck::run(&config)?;
     Casing::check_names(&config.rules.path, &config.path)?;
     config.skip.paths.append(&mut input.ignore_patterns);

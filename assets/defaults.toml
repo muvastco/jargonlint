@@ -102,6 +102,13 @@ stdout = "-"
 stdout_bytes = 1048576
 symbols = "symbols"
 text = "text"
+type_words = [
+  ["a nonzero usize", "a whole number of 1 or more"],
+  ["usize", "a whole number"],
+  ["u8", "a whole number up to 255"],
+  ["f64", "a number"],
+  ["a boolean", "true or false"],
+]
 words = "words"
 
 [rules.formulas]

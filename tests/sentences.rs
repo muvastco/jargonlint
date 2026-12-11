@@ -52,6 +52,7 @@ fn has_holes(region: &Region) -> bool {
 fn lint(user: &str) -> Result<Lint> {
     let config = Deserialization::layered(
         SettingsRepo::defaults(),
+        &SettingsRepo::builtin().or_fail()?.files,
         Source {
             path: FilePath::from("jargonlint.toml"),
             text: Str::from(user),

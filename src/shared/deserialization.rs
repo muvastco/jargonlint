@@ -3,7 +3,7 @@ use core::num::NonZeroU8;
 use toml::de::Error;
 use toml::{Table, Value};
 
-use crate::model::{AppError, Builtin, Config, Lexer, RuleSet, RunError, Source, Str};
+use crate::model::{AppError, Builtin, Config, FileRuleSet, Lexer, RuleSet, RunError, Source, Str};
 use crate::shared::Cause;
 use crate::shared::builtin_schema::BuiltinSchema;
 use crate::shared::config_schema::ConfigSchema;
@@ -27,11 +27,21 @@ impl Deserialization {
         }
     }
 
-    pub fn layered(defaults: &str, user: Source) -> AppError<(Config, Source)> {
+    pub fn layered(
+        defaults: &str,
+        files: &FileRuleSet,
+        user: Source,
+    ) -> AppError<(Config, Source)> {
         let mut merged: Table = toml::from_str(defaults).map_err(Self::builtin_error)?;
-        let fail = |error: Error, path| RunError::Config {
-            path,
-            source: Cause(Box::new(error)),
+        let fail = |error: Error, path| {
+            let mut text = error.to_string();
+            for (from, to) in &files.type_words {
+                text = text.replace(from.as_ref(), to.as_ref());
+            }
+            RunError::Config {
+                path,
+                source: Cause(Box::from(text)),
+            }
         };
         match toml::from_str::<Table>(&user.text) {
             Ok(top) => Self::merge(&mut merged, top),

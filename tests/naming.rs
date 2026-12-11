@@ -110,6 +110,7 @@ fn kept(text: &str, files: &[&str], folders: &[&str]) -> Result<Vec<Str>> {
 fn layered(text: &str) -> AppError<Config> {
     let (mut config, _) = Deserialization::layered(
         SettingsRepo::defaults(),
+        &SettingsRepo::builtin()?.files,
         Source {
             path: FilePath::from("jargonlint.toml"),
             text: Str::from(text),

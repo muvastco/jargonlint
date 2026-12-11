@@ -33,6 +33,7 @@ pub(crate) struct FileRulesSchema {
     stdout_bytes: usize,
     symbols: Box<str>,
     text: Box<str>,
+    type_words: Vec<(Box<str>, Box<str>)>,
     words: Box<str>,
 }
 
@@ -67,6 +68,11 @@ impl FileRulesSchema {
             stdout_bytes: self.stdout_bytes,
             symbols: Str::from(self.symbols),
             text: Str::from(self.text),
+            type_words: self
+                .type_words
+                .into_iter()
+                .map(|(from, to)| (Str::from(from), Str::from(to)))
+                .collect(),
             words: Str::from(self.words),
         }
     }

@@ -1,6 +1,7 @@
 use garde::Validate;
 
 use crate::model::RuleSet;
+use crate::shared::files_check::FilesCheck;
 use crate::shared::formulas_check::FormulasCheck;
 use crate::shared::name_rules_check::NameRulesCheck;
 use crate::shared::prune_check::PruneCheck;
@@ -10,6 +11,8 @@ use crate::shared::text_check::TextCheck;
 
 #[derive(Debug, Validate)]
 pub(crate) struct RulesCheck {
+    #[garde(dive)]
+    files: FilesCheck,
     #[garde(dive)]
     formulas: FormulasCheck,
     #[garde(dive)]
@@ -31,6 +34,7 @@ pub(crate) struct RulesCheck {
 impl RulesCheck {
     pub(crate) fn new(rules: &RuleSet) -> Self {
         Self {
+            files: FilesCheck::new(&rules.files),
             formulas: FormulasCheck::new(&rules.formulas),
             path: NameRulesCheck::new(&rules.path),
             prune: PruneCheck::new(&rules.prune),

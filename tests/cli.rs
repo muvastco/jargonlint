@@ -766,6 +766,69 @@ fn swap_terms_and_prune_check_the_settings() -> Result<()> {
 }
 
 #[gtest]
+fn a_type_error_in_the_config_uses_plain_words() -> Result<()> {
+    let cases = [
+        (
+            "type-words-whole",
+            "[grade]\nmax_words = \"x\"\n",
+            "a whole number",
+            "usize",
+        ),
+        (
+            "type-words-one-up",
+            "threads = 0\n",
+            "a whole number of 1 or more",
+            "nonzero",
+        ),
+        (
+            "type-words-flag",
+            "[skip]\ngitignored = 1\n",
+            "true or false",
+            "boolean",
+        ),
+    ];
+    for (name, text, plain, jargon) in cases {
+        let dir = folder(name, text)?;
+        let output = run(&dir, &["--stdin"], b"word\n")?;
+        verify_that!(output.status.code(), some(eq(2)))?;
+        let stderr = Str::from_utf8(output.stderr).or_fail()?;
+        verify_that!(stderr.as_ref(), contains_substring(plain))?;
+        verify_that!(stderr.as_ref(), not(contains_substring(jargon)))?;
+    }
+    Ok(())
+}
+
+#[gtest]
+fn an_empty_root_or_probe_list_names_its_key() -> Result<()> {
+    let cases = [
+        (
+            "empty-root",
+            "[rules.files]\nroot = \"\"\n",
+            "rules.files.root",
+        ),
+        (
+            "empty-probe",
+            "[rules.path]\nprobe = []\n",
+            "rules.path.probe",
+        ),
+    ];
+    for (name, text, key) in cases {
+        let dir = folder(name, text)?;
+        let output = run(&dir, &["--stdin"], b"word\n")?;
+        verify_that!(output.status.code(), some(eq(2)))?;
+        let stderr = Str::from_utf8(output.stderr).or_fail()?;
+        verify_that!(
+            stderr.as_ref(),
+            all!(
+                contains_substring("settings have invalid values"),
+                contains_substring(key)
+            )
+        )?;
+    }
+    Ok(())
+}
+
+#[gtest]
 fn threads_over_the_cap_exits_two() -> Result<()> {
     let dir = folder(
         "threads-cap",
