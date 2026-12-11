@@ -379,6 +379,31 @@ keep = [&#39;^// SAFETY:&#39;]
         <code>assets/wordnet/LICENSE</code> for its license.
       </p>
       <p>To lint a folder named <code>swap</code>, pass it as <code>./swap</code>.</p>
+      <h2 id="terms">Terms</h2>
+      <pre><code>jargonlint terms [-f FORMAT] [-c PATH] [PATH...]
+</code></pre>
+      <p>
+        <code>terms</code> finds two words used for one thing. It changes no file, and it exits 0.
+      </p>
+      <ul>
+        <li>
+          A same thing row names two words for one thing. In code, the field
+          <code>path: NameRuleSet</code> is next to <code>grade: GradeRuleSet</code>, where the
+          field and the type use one word. In text, the heading <code>Names</code> is over code
+          that is most of all <code>path</code>. Pick one word and put it in
+          <code>words.terms</code>.
+        </li>
+        <li>
+          A consistent row names a word kept for one thing in each file. Move it from
+          <code>words.common</code> to <code>words.terms</code>.
+        </li>
+      </ul>
+      <p>
+        With <code>words.terms</code> set, the lint hits each word in the place of a term:
+        <code>use "path" for "name"</code>. A heading hits only when code pairs the same two
+        words. The lint also hits a new word that WordNet lists with a term.
+      </p>
+      <p>To lint a folder named <code>terms</code>, pass it as <code>./terms</code>.</p>
     </main>
     <footer class="site-footer">
       <p>jargonlint, MIT license.</p>
