@@ -22,7 +22,7 @@ const KIND: &str =
     "[words]\ncommon = [\"word\"]\n[rules.syntax.parsers.rust.tokens]\nKeyword = \"name\"\n";
 const LONG: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"short\", \"allowed\", \"used\", \"unknown\"]\n";
 const MISSING: &str = "[rules.syntax.files]\nrs = \"nope\"\n";
-const NAMES: &str = "[words]\ncommon = [\"card\", \"docs\", \"home\", \"types\", \"user\", \"word\"]\n[text]\ncheck = [\"**/*.md\"]\n[path]\ncheck = [\"**\"]\nfiles = \"kebab\"\nfolders = \"kebab\"\nskip = [\"jargonlint.toml\", \"Makefile\"]\n[path.in.src]\nforbid = [\"js\"]\n[path.in.\"src/types\"]\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] } }\n";
+const NAMES: &str = "[words]\ncommon = [\"card\", \"docs\", \"home\", \"src\", \"types\", \"user\", \"word\"]\n[text]\ncheck = [\"**/*.md\"]\n[path]\ncheck = [\"**\"]\nfiles = \"kebab\"\nfolders = \"kebab\"\nskip = [\"jargonlint.toml\", \"Makefile\"]\n[path.in.src]\nforbid = [\"js\"]\n[path.in.\"src/types\"]\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] } }\n";
 const NO_DEFAULT: &str = "[rules.syntax]\ndefault = \"nope2\"\n";
 const RARE: &str =
     "# keep\n[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"Used\", \"rare\", \"unused\"]\n";
@@ -492,7 +492,7 @@ fn a_binary_file_with_a_code_end_is_skipped() -> Result<()> {
     let dir = empty("binary")?;
     fs::create_dir_all(dir.join(".git")).or_fail()?;
     fs::write(dir.join("word.ts"), b"G\0\0\x10unknown\xff\xfe").or_fail()?;
-    fs::write(dir.join("a.ts"), "const word = 1;\n").or_fail()?;
+    fs::write(dir.join("const.ts"), "const word = 1;\n").or_fail()?;
     verify_that!(init(&dir)?.status.code(), some(eq(0)))?;
     let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
         .current_dir(&dir)
@@ -1482,7 +1482,7 @@ fn init_writes_only_the_base_words_in_use() -> Result<()> {
             .or_fail()?
             .as_ref(),
         eq(
-            "[skip]\npaths = []\nsmaller_than_bytes = 1\nlarger_than_bytes = 1_048_576\n\n[text]\ncheck = [\"**/*.md\"]\nskip = []\n\n[grade]\ncheck = [\"**/*.md\"]\nmax = 9\nmax_words = 25\nmax_negative_words = 1\nmax_file_bytes = 15_000\n\n[symbols]\nallowed = []\n\n[words]\nskip_longer_than = 30\nskip_shorter_than = 4\nterms = []\ncommon = [\n    \"keep\",\n    \"the\",\n    \"words\",\n]\n"
+            "[skip]\npaths = []\nsmaller_than_bytes = 1\nlarger_than_bytes = 1_048_576\n\n[text]\ncheck = [\"**/*.md\"]\nskip = []\n\n[grade]\ncheck = [\"**/*.md\"]\nmax = 9\nmax_words = 25\nmax_negative_words = 1\nmax_file_bytes = 15_000\n\n[symbols]\nallowed = []\n\n[words]\nskip_longer_than = 30\nskip_shorter_than = 1\nterms = []\ncommon = [\n    \"keep\",\n    \"the\",\n    \"words\",\n]\n"
         )
     )?;
     verify_that!(lint_folder(&dir)?.status.code(), some(eq(1)))
@@ -1637,7 +1637,7 @@ fn broken_parser_config_exits_two_and_names_it() -> Result<()> {
 fn deep_nesting_does_not_crash() -> Result<()> {
     let dir = folder("deep-nesting", CONFIG)?;
     let mut text = StrBuf::new();
-    text.push_str("x = `");
+    text.push_str("word = `");
     for _level in 0..20_000 {
         text.push_str("${`");
     }
@@ -1751,7 +1751,10 @@ fn swap_lists_merges_keeps_and_targets() -> Result<()> {
 
 #[gtest]
 fn a_bare_name_that_is_also_an_extension_uses_the_shebang() -> Result<()> {
-    let dir = folder("bare-name", "[text]\ncheck = [\"**\"]\n")?;
+    let dir = folder(
+        "bare-name",
+        "[text]\ncheck = [\"**\"]\n[words]\ncommon = [\"bin\", \"sh\"]\n",
+    )?;
     fs::write(dir.join("install"), "#!/bin/sh\n# unknown\necho unknown\n").or_fail()?;
     verify_that!(
         named(&dir)?.lines().map(Str::from).collect::<Vec<_>>(),
@@ -1914,7 +1917,7 @@ fn prune_names_one_word_as_word() -> Result<()> {
 fn the_same_path_named_twice_hits_once() -> Result<()> {
     let dir = empty("twice")?;
     verify_that!(init(&dir)?.status.code(), some(eq(0)))?;
-    fs::write(dir.join("a.md"), "Unknown one.\n").or_fail()?;
+    fs::write(dir.join("a.md"), "Unknown.\n").or_fail()?;
     let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
         .args(["-f", "unix", "a.md", "./a.md", "."])
         .current_dir(&dir)
