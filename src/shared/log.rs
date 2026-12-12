@@ -1,5 +1,6 @@
 use core::error::Error as _;
 use core::iter;
+use core::num::NonZeroUsize;
 use std::io;
 
 use crate::model::{FilePath, RunError};
@@ -42,16 +43,34 @@ impl Log {
     }
 
     pub(crate) fn pruned(count: usize, path: &FilePath) {
-        tracing::info!("jargonlint: pruned {count} words from {path}");
+        if count == NonZeroUsize::MIN.get() {
+            tracing::info!("jargonlint: pruned 1 word from {path}");
+        } else {
+            tracing::info!("jargonlint: pruned {count} words from {path}");
+        }
+    }
+
+    pub(crate) fn skipped(path: &FilePath) {
+        tracing::warn!("jargonlint: skipped {path}, as it cannot be read as text");
     }
 
     pub(crate) fn to_prune(count: usize, path: &FilePath) {
-        tracing::info!("jargonlint: {count} words to prune from {path}");
+        if count == NonZeroUsize::MIN.get() {
+            tracing::info!("jargonlint: 1 word to prune from {path}");
+        } else {
+            tracing::info!("jargonlint: {count} words to prune from {path}");
+        }
     }
 
     pub(crate) fn wrote(count: usize, unused: usize, path: &FilePath) {
-        tracing::info!(
-            "jargonlint: wrote {count} words to {path}, and left out {unused} that no file uses"
-        );
+        if count == NonZeroUsize::MIN.get() {
+            tracing::info!(
+                "jargonlint: wrote 1 word to {path}, and left out {unused} that no file uses"
+            );
+        } else {
+            tracing::info!(
+                "jargonlint: wrote {count} words to {path}, and left out {unused} that no file uses"
+            );
+        }
     }
 }

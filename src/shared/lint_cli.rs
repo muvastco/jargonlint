@@ -1,6 +1,8 @@
 use std::path::PathBuf;
 
-use clap::Parser;
+use clap::error::ErrorKind;
+use clap::parser::ValueSource;
+use clap::{CommandFactory as _, FromArgMatches as _, Parser};
 
 use crate::model::{FORMATS, Format, LintRequest};
 use crate::shared::FormatName;
@@ -14,12 +16,19 @@ use crate::shared::overrides_cli::OverridesCli;
     version,
     long_version = include_str!(concat!(env!("OUT_DIR"), "/version.txt")),
     about,
-    args_conflicts_with_subcommands = true,
     after_help = "Exit code 0 means clean, 1 means hits, and 2 means a config, read or write error."
 )]
 pub struct LintCli {
     #[command(subcommand)]
     command: Option<CommandCli>,
+    #[arg(
+        short,
+        long,
+        value_name = "PATH",
+        global = true,
+        help = "Use this config file; init writes it"
+    )]
+    config: Option<PathBuf>,
     #[arg(short, long, value_parser = ChoiceCli(FORMATS, FormatName), help = "Output format")]
     format: Option<Format>,
     #[command(flatten)]
@@ -44,10 +53,14 @@ pub struct LintCli {
 
 impl LintCli {
     fn into_lint_request(self) -> LintRequest {
+        let mut input = self.input.into_input();
+        input.config.clone_from(&self.config);
         LintRequest {
-            command: self.command.map(CommandCli::into_command),
+            command: self
+                .command
+                .map(|command| command.into_command(self.config)),
             format: self.format,
-            input: self.input.into_input(),
+            input,
             list_files: self.list_files,
             output_file: self.output_file,
             overrides: self.overrides.into_overrides(),
@@ -55,6 +68,27 @@ impl LintCli {
     }
 
     pub fn request() -> LintRequest {
-        Self::parse().into_lint_request()
+        let matches = Self::command().get_matches();
+        let mut cli = Self::command();
+        if let Some((name, _sub)) = matches.subcommand() {
+            let local = matches
+                .ids()
+                .filter(|id| matches.value_source(id.as_str()) == Some(ValueSource::CommandLine))
+                .any(|id| {
+                    cli.get_arguments()
+                        .any(|arg| arg.get_id() == id && !arg.is_global_set())
+                });
+            if local {
+                cli.error(
+                    ErrorKind::InvalidSubcommand,
+                    format_args!("put {name} first, as only -c may come before it"),
+                )
+                .exit();
+            }
+        }
+        match Self::from_arg_matches(&matches) {
+            Ok(parsed) => parsed.into_lint_request(),
+            Err(error) => error.exit(),
+        }
     }
 }

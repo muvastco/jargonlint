@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use clap::error::ErrorKind;
 use clap::{ArgMatches, CommandFactory as _, Error, FromArgMatches, Subcommand};
 
@@ -22,8 +24,16 @@ impl CommandCli {
         ]
     }
 
-    pub(crate) fn into_command(self) -> Command {
-        self.0
+    pub(crate) fn into_command(self, config: Option<PathBuf>) -> Command {
+        let mut command = self.0;
+        match &mut command {
+            Command::Init(init) => init.config = config,
+            Command::Prune(prune) => prune.input.config = config,
+            Command::Strip(strip) => strip.input.config = config,
+            Command::Swap(swap) => swap.input.config = config,
+            Command::Terms(terms) => terms.input.config = config,
+        }
+        command
     }
 }
 
@@ -34,7 +44,8 @@ impl FromArgMatches for CommandCli {
         };
         let named = |cli: clap::Command| cli.get_name() == name;
         let command = if named(InitCli::command()) {
-            Command::Init(InitCli::from_arg_matches(sub)?.into_init_request())
+            let InitCli = InitCli::from_arg_matches(sub)?;
+            Command::Init(InitCli::init_request())
         } else if named(PruneCli::command()) {
             Command::Prune(PruneCli::from_arg_matches(sub)?.into_prune_request())
         } else if named(StripCli::command()) {

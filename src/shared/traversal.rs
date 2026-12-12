@@ -2,13 +2,14 @@ use core::cmp::Reverse;
 
 use core::num::NonZeroUsize;
 
-use std::path;
+use std::fs;
+use std::path::{self, PathBuf};
 use std::sync::Mutex;
 
 use ignore::overrides::{Override, OverrideBuilder};
 use ignore::{DirEntry, WalkBuilder, WalkState};
 
-use crate::model::{AppError, FilePath, FileRuleSet, RunError, SkipConfig, Str, StrBuf};
+use crate::model::{AppError, FilePath, FileRuleSet, RunError, Set, SkipConfig, Str, StrBuf};
 use crate::shared::Cause;
 
 #[derive(Debug)]
@@ -79,6 +80,14 @@ impl Traversal {
         }
     }
 
+    fn first<Found, Picked>(found: &mut Vec<Found>, path: Picked)
+    where
+        Picked: Fn(&Found) -> &FilePath,
+    {
+        let mut seen: Set<PathBuf> = Set::new();
+        found.retain(|one| path::absolute(&path(one).0).is_ok_and(|full| seen.0.insert(full)));
+    }
+
     pub fn matches(&self, path: &FilePath) -> bool {
         self.0.matched(&path.0, false).is_whitelist()
     }
@@ -89,7 +98,7 @@ impl Traversal {
         settings: (&FileRuleSet, &SkipConfig, NonZeroUsize),
         paths: &[FilePath],
     ) -> AppError<Vec<(FilePath, bool)>> {
-        let found = self.entries(settings, paths, |entry| {
+        let mut found = self.entries(settings, paths, |entry| {
             if entry.depth() == usize::MIN {
                 return Ok(None);
             }
@@ -97,6 +106,8 @@ impl Traversal {
             let path = FilePath(entry.into_path());
             Ok(include.matches(&path).then_some((path, folder)))
         })?;
+        found.sort();
+        Self::first(&mut found, |(path, _folder)| path);
         Ok(found)
     }
 
@@ -126,13 +137,14 @@ impl Traversal {
         let (_files, config, _threads) = settings;
         let mut found = self.entries(settings, paths, |entry| {
             let named = entry.depth() == usize::MIN;
-            let metadata = entry.metadata().map_err(Self::error)?;
-            let file = if entry.path_is_symlink() {
-                entry.path().is_file()
-            } else {
-                metadata.is_file()
-            };
-            if !file {
+            let mut metadata = entry.metadata().map_err(Self::error)?;
+            if entry.path_is_symlink() || metadata.is_symlink() {
+                let Ok(target) = fs::metadata(entry.path()) else {
+                    return Ok(None);
+                };
+                metadata = target;
+            }
+            if !metadata.is_file() {
                 return Ok(None);
             }
             let bytes = metadata.len();
@@ -144,6 +156,7 @@ impl Traversal {
                 .then_some((Reverse(bytes), path)))
         })?;
         found.sort();
+        Self::first(&mut found, |(_bytes, path)| path);
         Ok(found.into_iter().map(|(_bytes, path)| path).collect())
     }
 }

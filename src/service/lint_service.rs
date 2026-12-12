@@ -1,8 +1,8 @@
 use crate::domain::{Casing, Lint, Naming, Parsing, Strip, TermLookup};
 use crate::model::{
     AppError, Builtin, Config, Cut, FileHitSet, FilePath, FileRuleSet, Format, GradeRuleSet, Hit,
-    Input, Lexer, LintRequest, LintResponse, Map, NonZeroUsize, OverrideSet, Problem, RuleSet, Set,
-    Str, StripTarget, TermSet, Traversal,
+    Input, Lexer, LintRequest, LintResponse, Map, NonZeroUsize, OverrideSet, Problem, RuleSet,
+    RunError, Set, Str, StripTarget, TermSet, Traversal,
 };
 use crate::repo::{
     ConsoleRepo, FileRepo, ParserRepo, PosRepo, SettingsRepo, SyllableRepo, WordTreeRepo,
@@ -186,7 +186,7 @@ pub(crate) fn config(
         Some(path) => FileRepo::read(FilePath(path))?,
         None => FileRepo::read_or_empty(FilePath::from(builtin.files.config.as_ref()))?,
     };
-    let (mut config, _) = Deserialization::layered(SettingsRepo::defaults(), user)?;
+    let (mut config, _) = Deserialization::layered(SettingsRepo::defaults(), &builtin.files, user)?;
     apply(&mut config, overrides);
     ConfigCheck::run(&config)?;
     Casing::check_names(&config.rules.path, &config.path)?;
@@ -218,10 +218,19 @@ const fn exit(clean: bool) -> LintResponse {
 }
 
 pub(crate) fn find_config(input: &mut Input, files: &FileRuleSet, here_only: bool) -> AppError<()> {
-    if input.config.is_some() {
-        return Ok(());
+    if matches!(input.paths.as_slice(), [one] if one.to_str() == Some(files.stdout.as_ref())) {
+        input.paths.clear();
+        input.stdin = true;
     }
-    let Some(inside) = FileRepo::find_config(&files.config, &files.git)? else {
+    let inside = match input.config.take() {
+        Some(path) => {
+            let (full, inside) = FileRepo::move_into_config(path)?;
+            input.config = Some(full);
+            inside
+        }
+        None => FileRepo::find_config(&files.config, &files.git)?,
+    };
+    let Some(inside) = inside else {
         return Ok(());
     };
     input.paths = input
@@ -349,16 +358,31 @@ fn report(
     Ok(files.is_empty())
 }
 
-fn roots(input: Input, file_rules: &FileRuleSet) -> Vec<FilePath> {
+fn roots(input: Input, file_rules: &FileRuleSet) -> AppError<Vec<FilePath>> {
     if input.paths.is_empty() {
-        file_rules
+        return Ok(file_rules
             .paths
             .iter()
             .map(|path| FilePath::from(path.as_ref()))
-            .collect()
-    } else {
-        input.paths.into_iter().map(FilePath).collect()
+            .collect());
     }
+    input
+        .paths
+        .into_iter()
+        .filter_map(|path| {
+            let path = FilePath(path);
+            if path.exists() {
+                Some(Ok(path))
+            } else if path.is_link() {
+                None
+            } else {
+                Some(Err(RunError::Missing {
+                    glob: path.has_any(&file_rules.glob_chars),
+                    path,
+                }))
+            }
+        })
+        .collect()
 }
 
 fn run(
@@ -390,7 +414,7 @@ fn run(
         pair(&mut files);
         return Ok(exit(report(&files, format, output, &lint.rules.files)?));
     }
-    let roots = roots(input, &config.rules.files);
+    let roots = roots(input, &config.rules.files)?;
     let (named, paths) = Parallelism::both(|| names(&roots, &config), || content(&roots, &config));
     let (named, paths) = (named?, paths?);
     let failed = config.rules.exit_failed;
@@ -414,8 +438,20 @@ fn run(
         threads,
     )?;
     let checked = Parallelism::map(threads, paths, |path| {
-        let Some(source) = FileRepo::read_text(path, bom, binary)? else {
-            return Ok(None);
+        let source = match FileRepo::read_text(path, bom, binary) {
+            Ok(Some(source)) => source,
+            Ok(None) => return Ok(None),
+            Err(RunError::Encoding { path }) => {
+                return Ok(Some(FileHitSet::new(
+                    path,
+                    vec![Hit {
+                        line: lint.rules.words.first_line,
+                        col: lint.rules.words.first_col,
+                        problem: Problem::Encoding,
+                    }],
+                )));
+            }
+            Err(error) => return Err(error),
         };
         LintService::check(&lint, &lexers, source.path, &source.text).map(Some)
     });
@@ -484,5 +520,5 @@ fn term_set(terms: &[Str], rules: &RuleSet) -> Option<TermSet> {
 }
 
 pub(crate) fn walk(input: Input, config: &Config) -> AppError<Vec<FilePath>> {
-    content(&roots(input, &config.rules.files), config)
+    content(&roots(input, &config.rules.files)?, config)
 }

@@ -49,6 +49,11 @@ impl Display for RunFault {
                 "case {case} uses style {style}, which is not in rules.path.styles"
             ),
             RunError::NoParser { language } => write!(f, "no parser is named {language}"),
+            RunError::Missing { path, glob: false } => write!(f, "no file or folder named {path}"),
+            RunError::Missing { path, glob: true } => write!(
+                f,
+                "no file or folder named {path}; the shell did not expand the glob, so pass the files"
+            ),
             RunError::NoWords { path } => write!(f, "{path} has no words.common list"),
             RunError::NotFinite { text } => write!(f, "{text} is not a finite number"),
             RunError::Parser {
@@ -69,6 +74,7 @@ impl Display for RunFault {
                     "the {language} parser names {token}, which is not in its tokens"
                 )
             }
+            RunError::Encoding { path } => write!(f, "{path} is not UTF-8 text"),
             RunError::Utf16 { path } => write!(f, "{path} is UTF-16, which strip cannot write"),
             RunError::Walk { source: _source } => write!(f, "cannot list files"),
             RunError::Write {
@@ -105,7 +111,8 @@ impl Error for RunFault {
                 pattern: _pattern,
                 source,
             } => Some(source),
-            RunError::Exists { path: _path }
+            RunError::Encoding { path: _path }
+            | RunError::Exists { path: _path }
             | RunError::NoWords { path: _path }
             | RunError::Utf16 { path: _path } => None,
             RunError::ExitFailed {
@@ -123,6 +130,10 @@ impl Error for RunFault {
             | RunError::NameCase { case: _case }
             | RunError::NameProbe { case: _case } => None,
             RunError::NameKind { kind: _kind } => None,
+            RunError::Missing {
+                path: _path,
+                glob: _glob,
+            } => None,
             RunError::NamePreset { preset: _preset } => None,
             RunError::NameSet { set: _set } => None,
             RunError::NameStyle {

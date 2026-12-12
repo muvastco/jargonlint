@@ -1,0 +1,4 @@
+Notes
+
+The app saves each note once an hour.
+When the server is not found, the app keeps the local copy and tries once more.

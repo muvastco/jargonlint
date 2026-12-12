@@ -50,7 +50,11 @@ jargonlint -f words               # one line per unknown word
         <tbody>
           <tr>
             <td><code>-c, --config PATH</code></td>
-            <td>Config file. By default, <code>jargonlint.toml</code> here or in a parent folder, up to the git root</td>
+            <td>
+              Config file. By default, <code>jargonlint.toml</code> here or in a parent folder, up
+              to the git root. Globs and paths in a config start at its folder when you run inside it.
+              With <code>-c</code> and a config in some other folder, they start at the folder you run in.
+            </td>
           </tr>
           <tr>
             <td><code>-f, --format FORMAT</code></td>
@@ -65,7 +69,19 @@ jargonlint -f words               # one line per unknown word
           </tr>
           <tr>
             <td><code>--list-files</code></td>
-            <td>List the files to lint, one per line, and lint none</td>
+            <td>
+              List the files to lint, one per line, and lint none. The name check runs on every
+              entry. So a <code>(path)</code> hit can name a folder, a symlink or a file that no
+              check glob picks.
+            </td>
+          </tr>
+          <tr>
+            <td><code>PATH...</code></td>
+            <td>
+              Files and folders to lint. A named file is always read. A named folder keeps to the
+              check globs. Pass files, not a quoted glob. <code>-</code> means stdin, as
+              <code>--stdin</code> does.
+            </td>
           </tr>
           <tr>
             <td><code>-o, --output-file PATH</code></td>
@@ -85,7 +101,8 @@ jargonlint -f words               # one line per unknown word
         An unknown word ends in <code>(name)</code> if code uses it as a name. The word ends in
         <code>(path)</code> if it is in the name of a file. If not, the word ends in
         <code>(text)</code>. In the <code>-f words</code> form, the line has the count, the word,
-        <code>name</code> or <code>text</code>, and the first use. The most used words come first.
+        <code>name</code>, <code>path</code> or <code>text</code>, and the first use. The most used
+        words come first.
         The rest of the hits come next, in <code>unix</code> form.
       </p>
       <p>Each hit names the file, the line and the column:</p>
@@ -219,7 +236,7 @@ jargonlint -f words               # one line per unknown word
 </code></pre>
       <p>
         <code>prune</code> counts the uses of each word in <code>words.common</code>, in the files
-        it lints. <code>prune</code> prints each word and its count, the fewest first. Then
+        it lints. <code>prune</code> prints each word it drops and its count, the fewest first.
         <code>prune</code> drops words from
         <code>words.common</code>:
       </p>
@@ -274,10 +291,11 @@ jargonlint -f words               # one line per unknown word
           used as a name in code is kept.
         </li>
         <li>
-          <code>--uses</code> lists each use of each word it drops. The uses come last, in the
-          <code>-f</code> form. Each use ends in <code>(text)</code> or <code>(name)</code>.
+          <code>--uses</code> lists each use of each word it drops, in code too. The uses come
+          last, in the <code>-f</code> form. Each use ends in <code>(text)</code> or
+          <code>(name)</code>.
         </li>
-        <li><code>--dry-run</code> counts and lists, and keeps the config as it is.</li>
+        <li><code>--dry-run</code> lists the words to drop, and keeps the config as it is.</li>
       </ul>
       <p>Then run <code>jargonlint</code> to find each use of a word you cut.</p>
       <p>To lint a folder named <code>prune</code>, pass it as <code>./prune</code>.</p>
@@ -335,7 +353,7 @@ keep = [&#39;^// SAFETY:&#39;]
         <li>A comment on its own line is cut with its line.</li>
         <li>A comment after code is cut with the space in front of it.</li>
         <li>A cut that changes the code leaves the file as it was. Then strip exits 1.</li>
-        <li>A file that is not UTF-8 text is skipped.</li>
+        <li>A file that is not UTF-8 text is skipped. The lint lists it as a hit.</li>
         <li>A file it fails to open is skipped. Then strip exits 2.</li>
         <li><code>--dry-run</code> lists the cuts and writes no file.</li>
         <li>With <code>--stdin</code>, strip prints the new text.</li>

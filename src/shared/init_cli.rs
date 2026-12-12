@@ -1,5 +1,3 @@
-use std::path::PathBuf;
-
 use clap::Parser;
 
 use crate::model::InitRequest;
@@ -9,20 +7,10 @@ use crate::model::InitRequest;
     name = "init",
     about = "Write a new config with the base words as its words list"
 )]
-pub(crate) struct InitCli {
-    #[arg(
-        short,
-        long,
-        value_name = "PATH",
-        help = "Write this config file instead of jargonlint.toml"
-    )]
-    config: Option<PathBuf>,
-}
+pub(crate) struct InitCli;
 
 impl InitCli {
-    pub(crate) fn into_init_request(self) -> InitRequest {
-        InitRequest {
-            config: self.config,
-        }
+    pub(crate) const fn init_request() -> InitRequest {
+        InitRequest { config: None }
     }
 }

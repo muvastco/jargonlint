@@ -1,0 +1,127 @@
+[skip]
+paths = [".claude/**"]
+smaller_than_bytes = 1
+larger_than_bytes = 1_048_576
+
+[text]
+check = ["**/*.md"]
+skip = []
+
+[grade]
+check = ["**/*.md"]
+max = 7
+max_words = 25
+max_negative_words = 1
+max_file_bytes = 15_000
+
+[symbols]
+allowed = []
+
+[name]
+check = ["**/*.py"]
+
+[path]
+check = ["**"]
+presets = ["markdown", "python"]
+
+[words]
+skip_longer_than = 30
+skip_shorter_than = 4
+terms = []
+common = [
+    "a",
+    "an",
+    "and",
+    "app",
+    "arrows",
+    "as",
+    "body",
+    "both",
+    "changed",
+    "copies",
+    "copy",
+    "def",
+    "deletes",
+    "docs",
+    "each",
+    "error",
+    "except",
+    "exit",
+    "file",
+    "files",
+    "folder",
+    "found",
+    "from",
+    "guide",
+    "has",
+    "hour",
+    "if",
+    "import",
+    "in",
+    "install",
+    "it",
+    "json",
+    "keeps",
+    "last",
+    "learn",
+    "len",
+    "load",
+    "local",
+    "log",
+    "main",
+    "mark",
+    "marks",
+    "moves",
+    "must",
+    "name",
+    "never",
+    "newer",
+    "none",
+    "not",
+    "note",
+    "notes",
+    "of",
+    "once",
+    "one",
+    "open",
+    "or",
+    "path",
+    "print",
+    "py",
+    "python",
+    "read",
+    "readme",
+    "repo",
+    "return",
+    "root",
+    "rules",
+    "run",
+    "same",
+    "saves",
+    "scripts",
+    "server",
+    "setup",
+    "sides",
+    "since",
+    "small",
+    "src",
+    "start",
+    "step",
+    "stop",
+    "sync",
+    "syncs",
+    "sys",
+    "text",
+    "that",
+    "the",
+    "then",
+    "three",
+    "time",
+    "to",
+    "trash",
+    "try",
+    "typing",
+    "when",
+    "with",
+    "you",
+]

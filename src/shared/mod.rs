@@ -31,6 +31,7 @@ mod file_hit_set;
 mod file_list;
 mod file_path;
 mod file_rules_schema;
+mod files_check;
 mod format_name;
 mod format_schema;
 mod formulas_check;

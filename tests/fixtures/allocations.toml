@@ -21,7 +21,7 @@
 "tests/fixtures/tokens/awk/input.awk" = 37
 "tests/fixtures/tokens/ballerina/input.bal" = 30
 "tests/fixtures/tokens/baml/input.baml" = 39
-"tests/fixtures/tokens/bash/input" = 25
+"tests/fixtures/tokens/bash/input" = 24
 "tests/fixtures/tokens/batch/input.bat" = 26
 "tests/fixtures/tokens/bbcode/input.bbcode" = 34
 "tests/fixtures/tokens/bicep/input.bicep" = 24
@@ -119,7 +119,7 @@
 "tests/fixtures/tokens/hurl/input.hurl" = 43
 "tests/fixtures/tokens/idris/input.idr" = 37
 "tests/fixtures/tokens/inform7/input.i7x" = 36
-"tests/fixtures/tokens/ini/input.ini" = 25
+"tests/fixtures/tokens/ini/input.ini" = 30
 "tests/fixtures/tokens/ink/input.ink" = 30
 "tests/fixtures/tokens/inno/input.iss" = 42
 "tests/fixtures/tokens/io/input.io" = 41

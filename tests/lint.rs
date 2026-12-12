@@ -16,6 +16,7 @@ fn check<'lint>(lint: &'lint Lint, path: &str, text: &str) -> Result<FileHitSet<
 fn config(text: &str) -> jargonlint::AppError<Config> {
     Deserialization::layered(
         SettingsRepo::defaults(),
+        &SettingsRepo::builtin()?.files,
         Source {
             path: FilePath::from("jargonlint.toml"),
             text: Str::from(text),

@@ -1,13 +1,18 @@
 ---
 name: jargonlint
-description: Run the jargonlint CLI on a repo, prune its word list with the user, and rewrite each hit in plain English at the target reading grade. Use it for /jargonlint, when a repo has a jargonlint.toml, when jargonlint fails in CI, to set up, run or prune jargonlint, or to rewrite text in plain English to a reading level.
+description: Use this skill first for anything about jargonlint, the plain English lint. Call it when CI fails on jargonlint, when a repo has a jargonlint.toml, for /jargonlint, when the user names jargonlint, to run, set up, prune or fix the lint, or to rewrite text in plain English to a reading level.
 ---
 
 # jargonlint
 
 jargonlint checks text files. The lint finds words that are not on a list.
 The lint also finds text that is hard to read. The list and the grade are in
-`jargonlint.toml` at the repo root.
+`jargonlint.toml` at the repo root. Run it from the repo root.
+
+The repo is the folder your shell starts in. Run each command in that
+folder, with no `cd`. Never `cd` to the skill folder or the plugin folder.
+Both are in the "Base directory" line.
+If a step has an ask, end your turn at the ask. Wait for the user.
 
 ## Run /jargonlint
 
@@ -20,23 +25,25 @@ Do each step in order. If the user names paths, pass them to each run.
    the common words in the files. `init` also sets the grade to run on
    Markdown, and sets `path.presets` and `name.check` for the code in the
    repo. Say to the user that `init` wrote the file.
-3. See which files the lint checks. Run `jargonlint --list-files` and
-   `git ls-files`. Find the text files that only `git` lists.
-   Group them by type, as in `*.sh` or `*.yml`.
-   Run `jargonlint -f words PATHS` on each group to count its new words.
-   Give the user a table with a row for each group. Show its count of files
-   and of new words. Ask which globs to put in `text.check`, and which code to put in
-   `name.check`. Ask the same of `grade.check` for files of plain text, as
-   in `*.txt`.
+3. See which files the lint checks. Run `git ls-files`. Group the files by
+   type, as in `*.sh` or `*.yml`. Skip binary files. Skip the groups that
+   `text.check` matches. Run `jargonlint -f words PATHS` on each
+   group left to count its new words. Pass the files, not a glob or a
+   folder, as in `git ls-files '*.yml' | xargs jargonlint -f words`.
+   A folder you name keeps to the check globs, so a new type in it is
+   skipped. Give the user a table with a row for each group. Show its count
+   of files and of new words. Then ask, word for word: "Which of the
+   globs go in `text.check`, and which in `name.check`? Is any of them
+   plain text, as `*.txt`, for `grade.check`?"
 4. If `init` set `path.presets`, run `jargonlint -f unix` and count the
    hits that end in `(path)`. Give the user a table. Each row is a preset,
    with its count of files and of hits. Ask which presets to keep.
    Ask if they want `markdown` too, as it is not set at the start. Put the
    name words in the list of step 5.
-5. Run `jargonlint -f words`. Each line is the count, the word, `name` or
-   `text`, and its first use. A `name` word can go on the list. List those
-   for the user and ask which to put in `words.common`. Each other hit is
-   text to rewrite in step 8.
+5. Run `jargonlint -f words`. Each line is the count, the word, `name`,
+   `path` or `text`, and its first use. A `name` or `path` word can go on
+   the list. List those for the user and ask which to put in `words.common`.
+   Each other hit is text to rewrite in step 8.
 6. Run `jargonlint swap -f words --max-count 3 --only-text`. `swap` changes
    no file. A `merge` row names words on the list that mean the same, or forms
    of one word. Keep the first one, and cut the rest. A `keep` row names a
@@ -60,8 +67,8 @@ Do each step in order. If the user names paths, pass them to each run.
    ask the user to add it.
 10. Check if the text can pass a lower grade. Take `grade.max` from
    `jargonlint.toml`, and run `jargonlint -f unix --max-grade N` with `N`
-   one below it. Show the user the count of grade hits and a few of them.
-   Ask if you can set the grade to `N`. If yes, set
+   one below it. Run this before you ask. Then show the user the count of
+   grade hits and a few of them. Ask if you can set the grade to `N`. If yes, set
    `grade.max` to `N`, and ask the same for one grade lower.
    End at the first no. The new grade hits are text to fix in step 11.
 11. Run `jargonlint` once more, and fix hits while it exits 1. At the end,
@@ -109,6 +116,7 @@ With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
   over `grade.max_negative_words`. The words are `not`, `no`, `never`,
   `none`, `nothing`, `nobody`, `nowhere`, `neither`, `nor` and `cannot`.
   Words that end in `n't` count too.
+- `not UTF-8 text`: the bytes are not UTF-8. Save the file as UTF-8.
 - `name is not kebab (rename to "a-b")`: a file or folder name does not fit
   its case in `[path]`. Rename it to the name given.
 - `use "path" for "name"`: the word is in the place of a term in
@@ -125,7 +133,8 @@ code.
 
 ## Fix the hits
 
-Fix the text, not the config.
+Fix the text, not the config. Keep each point of the text. A word that is
+on the list needs no change.
 
 - Unknown word: use words on the list. Then check the
   text once more, as the new words may not be on the list.
@@ -141,7 +150,8 @@ set a new grade, to hide a hit. Only the user can make that call.
 
 Before you rewrite a hit, see if you can cut it. Try each size in this order:
 
-1. The word. Cut it if the sentence means the same with it gone.
+1. The word. Cut it if the sentence means the same with it gone. A part
+   that names the time, the place or the count is a point. Keep it.
 2. The sentence. Cut it if its point is in the text in some other place.
    If the point is in no other place, ask the user first.
 3. The paragraph. Cut it if each point in it is in some other place.
@@ -152,6 +162,10 @@ End at the first size you can cut. Rewrite only the text you keep.
 ## Write plain English
 
 Use the rules below in this order. Use them each time you write or fix text.
+Keep each point of the old text, as in "each day". First write each point
+of the old text on its own line. When the new text is done, check that each
+point is in it.
+If a point has no words on the list, ask the user for a word.
 The sources for the rules are in `assets/plain-english/sources.txt` in the
 `jargonlint` repo.
 

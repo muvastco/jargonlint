@@ -16,7 +16,8 @@ impl Display for Report<'_> {
         match self.format {
             Format::Compact => {
                 for file in self.files {
-                    let path = file.path.0.to_string_lossy();
+                    let path = file.path.shown();
+                    let path = path.display();
                     for found in &file.hits {
                         writeln!(
                             f,
@@ -71,14 +72,11 @@ impl Display for Report<'_> {
                         rest.push((path, found));
                         continue;
                     };
-                    let entry =
-                        words
-                            .entry(word)
-                            .or_insert((usize::MIN, UseKind::Text, path, found.line));
+                    let entry = words
+                        .entry(word)
+                        .or_insert((usize::MIN, *kind, path, found.line));
                     entry.0 += NonZeroUsize::MIN.get();
-                    if *kind == UseKind::Name {
-                        entry.1 = UseKind::Name;
-                    }
+                    entry.1 = entry.1.min(*kind);
                 }
                 let mut words: Vec<_> = words.into_iter().collect();
                 words.sort_by(|left, right| right.1.0.cmp(&left.1.0).then(left.0.cmp(right.0)));
@@ -97,7 +95,8 @@ impl Display for Report<'_> {
             }
             Format::Unix => {
                 for file in self.files {
-                    let path = file.path.0.to_string_lossy();
+                    let path = file.path.shown();
+                    let path = path.display();
                     for found in &file.hits {
                         writeln!(
                             f,

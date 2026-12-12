@@ -13,6 +13,10 @@ impl FileRepo {
         FilePath::find_config(name, git)
     }
 
+    pub(crate) fn move_into_config(config: PathBuf) -> AppError<(PathBuf, Option<PathBuf>)> {
+        FilePath::move_into_config(config)
+    }
+
     pub(crate) fn names(
         exclude: Traversal,
         include: &Traversal,

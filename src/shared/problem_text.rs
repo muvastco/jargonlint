@@ -21,6 +21,7 @@ impl Display for ProblemText<'_, '_> {
                     CommentPlaceText(place)
                 )
             }
+            Problem::Encoding => write!(f, "not UTF-8 text"),
             Problem::Grade {
                 mean,
                 over,

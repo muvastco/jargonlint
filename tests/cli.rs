@@ -62,8 +62,13 @@ fn lint_folder(dir: &Path) -> Result<Output> {
 }
 
 fn named(dir: &Path) -> Result<Str> {
+    named_paths(dir, &[])
+}
+
+fn named_paths(dir: &Path, paths: &[&str]) -> Result<Str> {
     let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
         .args(["-f", "unix"])
+        .args(paths)
         .current_dir(dir)
         .output()
         .or_fail()?;
@@ -343,13 +348,116 @@ fn a_folder_inside_uses_the_config_in_a_parent_folder() -> Result<()> {
     fs::write(dir.join("top.md"), "unknown\n").or_fail()?;
     verify_that!(
         named(&dir.join("docs"))?.as_ref(),
-        eq("docs/deep/a.md:1:1: unknown word \"unknown\" (text)\n")
+        eq("deep/a.md:1:1: unknown word \"unknown\" (text)\n")
     )?;
     verify_that!(
         named(&dir.join("docs/deep"))?.as_ref(),
-        eq("docs/deep/a.md:1:1: unknown word \"unknown\" (text)\n")
+        eq("a.md:1:1: unknown word \"unknown\" (text)\n")
+    )?;
+    verify_that!(
+        named_paths(&dir.join("docs/deep"), &["../../top.md", "."])?.as_ref(),
+        eq(
+            "a.md:1:1: unknown word \"unknown\" (text)\n../../top.md:1:1: unknown word \"unknown\" (text)\n"
+        )
     )?;
     verify_that!(named(&dir.join("other"))?.as_ref(), eq(""))
+}
+
+#[gtest]
+fn a_named_config_in_a_parent_folder_is_the_root() -> Result<()> {
+    let dir = folder("parent-named", "[text]\ncheck = [\"docs/**/*.md\"]\n")?;
+    fs::create_dir_all(dir.join("docs/deep")).or_fail()?;
+    fs::create_dir_all(dir.join("other")).or_fail()?;
+    fs::write(dir.join("docs/deep/a.md"), "unknown\n").or_fail()?;
+    fs::write(dir.join("other/b.md"), "unknown\n").or_fail()?;
+    fs::write(
+        dir.join("other/jargonlint.toml"),
+        "[text]\ncheck = [\"**/*.md\"]\n",
+    )
+    .or_fail()?;
+    verify_that!(
+        named_paths(&dir.join("docs"), &["-c", "../jargonlint.toml"])?.as_ref(),
+        eq("deep/a.md:1:1: unknown word \"unknown\" (text)\n")
+    )?;
+    verify_that!(
+        named_paths(
+            &dir.join("docs/deep"),
+            &["-c", "../../jargonlint.toml", "."]
+        )?
+        .as_ref(),
+        eq("a.md:1:1: unknown word \"unknown\" (text)\n")
+    )?;
+    verify_that!(
+        named_paths(&dir.join("docs"), &["-c", "../other/jargonlint.toml"])?.as_ref(),
+        eq("./deep/a.md:1:1: unknown word \"unknown\" (text)\n")
+    )
+}
+
+#[gtest]
+fn the_known_file_names_pass_the_path_word_check() -> Result<()> {
+    let dir = folder(
+        "known-names",
+        "[words]\ncommon = [\"word\"]\n[path]\ncheck = [\"**/*.md\"]\npresets = [\"markdown\"]\n",
+    )?;
+    for name in ["README.md", "SECURITY.md", "NOTES.md", "Changelog.md"] {
+        fs::write(dir.join(name), "word\n").or_fail()?;
+    }
+    let stdout = named(&dir)?;
+    verify_that!(stdout.as_ref(), not(contains_substring("README.md")))?;
+    verify_that!(stdout.as_ref(), not(contains_substring("SECURITY.md")))?;
+    verify_that!(
+        stdout.as_ref(),
+        contains_substring("NOTES.md:1:1: unknown word \"notes\" (path)")
+    )?;
+    verify_that!(
+        stdout.as_ref(),
+        contains_substring(
+            "Changelog.md:1:1: name is not screaming_snake (rename to \"CHANGELOG.md\")"
+        )
+    )?;
+    verify_that!(stdout.as_ref(), not(contains_substring("\"changelog\"")))
+}
+
+#[gtest]
+fn a_missing_path_fails_with_its_name_and_a_glob_path_with_a_hint() -> Result<()> {
+    let dir = folder("missing-path", CONFIG)?;
+    symlink(dir.join("gone"), dir.join("link.md")).or_fail()?;
+    let stderr = |args: &[&str]| -> Result<(Option<i32>, Str)> {
+        let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+            .args(args)
+            .current_dir(&dir)
+            .output()
+            .or_fail()?;
+        Ok((
+            output.status.code(),
+            Str::from_utf8(output.stderr).or_fail()?,
+        ))
+    };
+    let (code, text) = stderr(&["nope.md"])?;
+    verify_that!(code, some(eq(2)))?;
+    verify_that!(
+        text.as_ref(),
+        contains_substring("no file or folder named nope.md")
+    )?;
+    verify_that!(text.as_ref(), not(contains_substring("glob")))?;
+    let (glob_code, glob_text) = stderr(&["*.yml"])?;
+    verify_that!(glob_code, some(eq(2)))?;
+    verify_that!(
+        glob_text.as_ref(),
+        contains_substring("no file or folder named *.yml; the shell did not expand the glob")
+    )?;
+    verify_that!(stderr(&["link.md"])?.0, some(eq(0)))?;
+    let locked = dir.join("locked");
+    fs::create_dir_all(&locked).or_fail()?;
+    fs::write(locked.join("a.md"), "word\n").or_fail()?;
+    fs::set_permissions(&locked, Permissions::from_mode(u32::MIN)).or_fail()?;
+    let (locked_code, locked_text) = stderr(&["locked/a.md"])?;
+    fs::set_permissions(&locked, Permissions::from_mode(0o750)).or_fail()?;
+    verify_that!(locked_code, some(eq(2)))?;
+    verify_that!(
+        locked_text.as_ref(),
+        not(contains_substring("no file or folder named"))
+    )
 }
 
 #[gtest]
@@ -381,6 +489,38 @@ fn a_binary_file_with_a_code_end_is_skipped() -> Result<()> {
         .or_fail()?;
     verify_that!(output.status.code(), some(eq(0)))?;
     verify_that!(output.stdout, is_empty())
+}
+
+#[gtest]
+fn the_config_flag_may_come_before_the_subcommand() -> Result<()> {
+    let dir = folder("config-first", RARE)?;
+    fs::write(dir.join("a.md"), "used\n").or_fail()?;
+    let run = |args: &[&str]| -> Result<Output> {
+        Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+            .args(args)
+            .current_dir(&dir)
+            .output()
+            .or_fail()
+    };
+    let output = run(&["-c", "jargonlint.toml", "prune", "--dry-run"])?;
+    verify_that!(output.status.code(), some(eq(0)))?;
+    let other = run(&["-f", "unix", "prune", "--dry-run"])?;
+    verify_that!(other.status.code(), some(eq(2)))?;
+    verify_that!(
+        Str::from_utf8(other.stderr).or_fail()?.as_ref(),
+        contains_substring("put prune first, as only -c may come before it")
+    )
+}
+
+#[gtest]
+fn the_stdout_mark_as_a_path_means_stdin() -> Result<()> {
+    let dir = folder("stdin-mark", CONFIG)?;
+    let output = run(&dir, &["-f", "unix", "-"], b"zork\n")?;
+    verify_that!(output.status.code(), some(eq(1)))?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        eq("<text>:1:1: unknown word \"zork\" (text)\n")
+    )
 }
 
 #[gtest]
@@ -550,7 +690,7 @@ fn utf16_stdin_with_a_byte_order_mark_is_read() -> Result<()> {
 }
 
 #[gtest]
-fn utf16_without_whole_units_fails_and_without_a_mark_is_binary() -> Result<()> {
+fn utf16_without_whole_units_is_a_hit_and_without_a_mark_is_binary() -> Result<()> {
     let dir = folder("utf16-broken", CONFIG)?;
     let units =
         |text: &[u16]| -> Vec<u8> { text.iter().flat_map(|unit| unit.to_le_bytes()).collect() };
@@ -561,18 +701,17 @@ fn utf16_without_whole_units_fails_and_without_a_mark_is_binary() -> Result<()> 
     fs::write(dir.join("odd.md"), odd).or_fail()?;
     fs::write(dir.join("lone.md"), units(&[0xfeff, 0xd800, 0x61])).or_fail()?;
     fs::write(dir.join("good.md"), "unknown\n").or_fail()?;
-    let output = lint_folder(&dir)?;
+    let output = run(&dir, &["-f", "unix", dir.to_str().or_fail()?], &[])?;
     let stdout = Str::from_utf8(output.stdout).or_fail()?;
-    let stderr = Str::from_utf8(output.stderr).or_fail()?;
     verify_that!(
-        (output.status.code(), stdout.as_ref(), stderr.as_ref()),
+        (output.status.code(), stdout.as_ref()),
         (
-            eq(Some(2)),
-            contains_substring("/good.md"),
+            eq(Some(1)),
             all!(
+                contains_substring("/good.md"),
                 not(contains_substring("nomark.md")),
-                contains_substring("odd.md"),
-                contains_substring("lone.md")
+                contains_substring("odd.md:1:1: not UTF-8 text"),
+                contains_substring("lone.md:1:1: not UTF-8 text")
             )
         )
     )
@@ -625,6 +764,113 @@ fn formulas_over_grade_flag_out_of_range_exits_two() -> Result<()> {
 }
 
 #[gtest]
+fn swap_terms_and_prune_check_the_settings() -> Result<()> {
+    let dir = folder(
+        "both-lists",
+        "[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"copy\"]\nterms = [\"copy\"]\n",
+    )?;
+    for sub in ["swap", "terms", "prune"] {
+        let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+            .args([sub, "--config"])
+            .arg(dir.join("jargonlint.toml"))
+            .arg(&dir)
+            .output()
+            .or_fail()?;
+        verify_that!(output.status.code(), some(eq(2)))?;
+        let stderr = Str::from_utf8(output.stderr).or_fail()?;
+        verify_that!(
+            stderr.as_ref(),
+            all!(
+                contains_substring("settings have invalid values"),
+                contains_substring("words.common")
+            )
+        )?;
+    }
+    Ok(())
+}
+
+#[gtest]
+fn a_type_error_in_the_config_uses_plain_words() -> Result<()> {
+    let cases = [
+        (
+            "type-words-whole",
+            "[grade]\nmax_words = \"x\"\n",
+            "a whole number",
+            "usize",
+        ),
+        (
+            "type-words-one-up",
+            "threads = 0\n",
+            "a whole number of 1 or more",
+            "usize",
+        ),
+        (
+            "type-words-flag",
+            "[skip]\ngitignored = 1\n",
+            "true or false",
+            "boolean",
+        ),
+    ];
+    for (name, text, plain, jargon) in cases {
+        let dir = folder(name, text)?;
+        let output = run(&dir, &["--stdin"], b"word\n")?;
+        verify_that!(output.status.code(), some(eq(2)))?;
+        let stderr = Str::from_utf8(output.stderr).or_fail()?;
+        verify_that!(stderr.as_ref(), contains_substring(plain))?;
+        verify_that!(stderr.as_ref(), not(contains_substring(jargon)))?;
+    }
+    Ok(())
+}
+
+#[gtest]
+fn an_empty_root_or_probe_list_names_its_key() -> Result<()> {
+    let cases = [
+        (
+            "empty-root",
+            "[rules.files]\nroot = \"\"\n",
+            "rules.files.root",
+        ),
+        (
+            "empty-probe",
+            "[rules.path]\nprobe = []\n",
+            "rules.path.probe",
+        ),
+    ];
+    for (name, text, key) in cases {
+        let dir = folder(name, text)?;
+        let output = run(&dir, &["--stdin"], b"word\n")?;
+        verify_that!(output.status.code(), some(eq(2)))?;
+        let stderr = Str::from_utf8(output.stderr).or_fail()?;
+        verify_that!(
+            stderr.as_ref(),
+            all!(
+                contains_substring("settings have invalid values"),
+                contains_substring(key)
+            )
+        )?;
+    }
+    Ok(())
+}
+
+#[gtest]
+fn threads_over_the_cap_exits_two() -> Result<()> {
+    let dir = folder(
+        "threads-cap",
+        "threads = 1_000_000_000_000\n[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = []\n",
+    )?;
+    let output = run(&dir, &["--stdin"], b"word\n")?;
+    verify_that!(output.status.code(), some(eq(2)))?;
+    let stderr = Str::from_utf8(output.stderr).or_fail()?;
+    verify_that!(
+        stderr.as_ref(),
+        all!(
+            contains_substring("settings have invalid values"),
+            contains_substring("threads")
+        )
+    )
+}
+
+#[gtest]
 fn symlink_to_folder_is_skipped() -> Result<()> {
     let dir = folder("symlink", CONFIG)?;
     fs::create_dir_all(dir.join("docs")).or_fail()?;
@@ -634,16 +880,55 @@ fn symlink_to_folder_is_skipped() -> Result<()> {
 }
 
 #[gtest]
-fn unreadable_file_still_reports_the_rest() -> Result<()> {
+fn a_file_that_is_not_utf8_is_a_hit_and_the_rest_is_checked() -> Result<()> {
     let dir = folder("unreadable", CONFIG)?;
     fs::write(dir.join("a.md"), b"word \xe9\n").or_fail()?;
     fs::write(dir.join("b.md"), "unknown\n").or_fail()?;
-    let output = lint_folder(&dir)?;
-    verify_that!(output.status.code(), some(eq(2)))?;
+    let output = run(&dir, &["-f", "unix", dir.to_str().or_fail()?], &[])?;
+    verify_that!(output.status.code(), some(eq(1)))?;
+    let stdout = Str::from_utf8(output.stdout).or_fail()?;
     verify_that!(
-        output.stdout.windows(4).any(|part| part == b"b.md"),
-        eq(true)
+        stdout.as_ref(),
+        contains_substring("a.md:1:1: not UTF-8 text")
+    )?;
+    verify_that!(
+        stdout.as_ref(),
+        contains_substring("b.md:1:1: unknown word")
     )
+}
+
+#[gtest]
+fn prune_skips_a_file_that_is_not_utf8() -> Result<()> {
+    let dir = folder("prune-not-utf8", RARE)?;
+    fs::write(dir.join("a.md"), b"used \xe9\n").or_fail()?;
+    fs::write(dir.join("b.md"), "used\n").or_fail()?;
+    let output = prune(&dir, &["--dry-run"])?;
+    verify_that!(output.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        contains_substring("skipped")
+    )
+}
+
+#[gtest]
+fn init_with_a_config_in_a_parent_folder_counts_the_parent() -> Result<()> {
+    let dir = empty("init-parent")?;
+    fs::create_dir_all(dir.join("sub")).or_fail()?;
+    fs::write(dir.join("top.md"), "Keep the file.\n").or_fail()?;
+    fs::write(dir.join("sub/a.md"), "Keep the words.\n").or_fail()?;
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .args(["-c", "../jargonlint.toml", "init"])
+        .current_dir(dir.join("sub"))
+        .output()
+        .or_fail()?;
+    verify_that!(output.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        contains_substring("\"file\"")
+    )?;
+    verify_that!(lint_folder(&dir)?.status.code(), some(eq(0)))
 }
 
 #[gtest]
@@ -774,7 +1059,7 @@ fn prune_lists_fewest_first_and_drops_unused_words() -> Result<()> {
     verify_that!(output.status.code(), some(eq(0)))?;
     verify_that!(
         Str::from_utf8(output.stdout).or_fail()?.as_ref(),
-        eq("   0 unused\n   1 rare\n   2 used\n")
+        eq("   0 unused\n")
     )?;
     verify_that!(
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
@@ -1008,6 +1293,24 @@ fn prune_only_text_keeps_words_used_as_names() -> Result<()> {
 }
 
 #[gtest]
+fn prune_only_text_keeps_words_used_only_in_code() -> Result<()> {
+    let dir = folder(
+        "prune-code",
+        "[text]\ncheck = [\"**/*.rs\"]\n[name]\ncheck = [\"**/*.rs\"]\n[words]\ncommon = [\"rare\", \"return\", \"used\"]\n",
+    )?;
+    fs::write(dir.join("a.rs"), "fn rare(){return \"used\";}\n").or_fail()?;
+    verify_that!(prune(&dir, &["--only-text"])?.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        eq(
+            "[text]\ncheck = [\"**/*.rs\"]\n[name]\ncheck = [\"**/*.rs\"]\n[words]\ncommon = [\"rare\", \"return\"]\n"
+        )
+    )
+}
+
+#[gtest]
 fn prune_skips_the_config_words_list() -> Result<()> {
     let dir = folder(
         "prune-self",
@@ -1117,13 +1420,27 @@ fn init_skips_name_globs_covered_by_broader_globs() -> Result<()> {
 }
 
 #[gtest]
-fn init_writes_nothing_when_a_file_fails() -> Result<()> {
-    let dir = empty("init-fails")?;
+fn init_skips_a_file_it_cannot_read() -> Result<()> {
+    let dir = empty("init-unreadable")?;
     fs::write(dir.join("a.md"), [0xff]).or_fail()?;
-    verify_that!(init(&dir)?.status.code(), some(eq(2)))?;
-    verify_that!(dir.join("jargonlint.toml").exists(), eq(false))?;
-    fs::write(dir.join("a.md"), "keep\n").or_fail()?;
-    verify_that!(init(&dir)?.status.code(), some(eq(0)))
+    fs::write(dir.join("b.md"), "keep\n").or_fail()?;
+    let output = init(&dir)?;
+    verify_that!(output.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        contains_substring("skipped ./a.md")
+    )?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        contains_substring("paths = [\"a.md\"]")
+    )?;
+    let lint = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .current_dir(&dir)
+        .output()
+        .or_fail()?;
+    verify_that!(lint.status.code(), some(eq(0)))
 }
 
 #[gtest]
@@ -1330,5 +1647,182 @@ fn swap_lists_merges_keeps_and_targets() -> Result<()> {
             "keep:linux:1:name:a name\n",
             "summary:8:2:3:1:1:4\n",
         ))
+    )
+}
+
+#[gtest]
+fn a_bare_name_that_is_also_an_extension_uses_the_shebang() -> Result<()> {
+    let dir = folder("bare-name", "[text]\ncheck = [\"**\"]\n")?;
+    fs::write(dir.join("install"), "#!/bin/sh\n# unknown\necho unknown\n").or_fail()?;
+    verify_that!(
+        named(&dir)?.lines().map(Str::from).collect::<Vec<_>>(),
+        elements_are![eq("./install:2:3: unknown word \"unknown\" (text)")]
+    )
+}
+
+#[gtest]
+fn a_path_reports_every_unknown_word_as_path() -> Result<()> {
+    let dir = folder("path-words", NAMES)?;
+    fs::write(dir.join("parser-report.md"), "word\n").or_fail()?;
+    verify_that!(
+        named(&dir)?.lines().map(Str::from).collect::<Vec<_>>(),
+        elements_are![
+            eq("./parser-report.md:1:1: unknown word \"parser\" (path)"),
+            eq("./parser-report.md:1:1: unknown word \"report\" (path)"),
+        ]
+    )?;
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .args(["-f", "words"])
+        .current_dir(&dir)
+        .output()
+        .or_fail()?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        eq("1 parser path ./parser-report.md:1\n1 report path ./parser-report.md:1\n")
+    )
+}
+
+#[gtest]
+fn strip_skips_a_symlink_to_a_file() -> Result<()> {
+    let dir = folder("strip-link", COMMENTS)?;
+    fs::write(dir.join("a.rs"), "// gone\nfn main() {}\n").or_fail()?;
+    symlink(dir.join("a.rs"), dir.join("b.rs")).or_fail()?;
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .args(["strip", "--dry-run", "-f", "unix"])
+        .current_dir(&dir)
+        .output()
+        .or_fail()?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        eq("./a.rs:1:1: normal comment to strip (line, on its own line)\n")
+    )
+}
+
+#[gtest]
+fn a_named_symlink_to_a_file_is_checked() -> Result<()> {
+    let dir = folder("named-link", CONFIG)?;
+    fs::write(dir.join("a.md"), "unknown\n").or_fail()?;
+    symlink(dir.join("a.md"), dir.join("b.md")).or_fail()?;
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .args(["-f", "unix", "b.md"])
+        .current_dir(&dir)
+        .output()
+        .or_fail()?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        eq("b.md:1:1: unknown word \"unknown\" (text)\n")
+    )
+}
+
+#[gtest]
+fn strip_keeps_a_utf16_file_and_exits_one() -> Result<()> {
+    let dir = folder("strip-utf16", COMMENTS)?;
+    let encoded = dir.join("a.rs");
+    let utf16: Vec<u8> = "\u{feff}// kept\n"
+        .encode_utf16()
+        .flat_map(u16::to_le_bytes)
+        .collect();
+    fs::write(&encoded, &utf16).or_fail()?;
+    for dry_run in [true, false] {
+        let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+            .arg("strip")
+            .args(dry_run.then_some("--dry-run"))
+            .current_dir(&dir)
+            .output()
+            .or_fail()?;
+        verify_that!(output.status.code(), some(eq(1)))?;
+        verify_that!(
+            Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+            contains_substring("a.rs is UTF-16")
+        )?;
+    }
+    verify_that!(fs::read(&encoded).or_fail()?, eq(&utf16))
+}
+
+#[gtest]
+fn prune_uses_lists_uses_outside_the_checked_parts_as_text() -> Result<()> {
+    let dir = folder(
+        "prune-uses-code",
+        "[name]\ncheck = [\"**/*.rs\"]\n[words]\ncommon = [\"block\", \"main\"]\n",
+    )?;
+    fs::write(dir.join("a.rs"), "// block\nfn main() {}\n").or_fail()?;
+    let output = prune(
+        &dir,
+        &["--dry-run", "--uses", "-f", "unix", "--max-count", "1"],
+    )?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        contains_substring("a.rs:1:4: use of \"block\" (text)\n")
+            .and(contains_substring("a.rs:2:4: use of \"main\" (name)\n"))
+    )
+}
+
+#[gtest]
+fn a_closed_stdout_keeps_the_hits_exit_code() -> Result<()> {
+    let dir = folder("closed-stdout", CONFIG)?;
+    let mut text = StrBuf::new();
+    for _line in 0..300 {
+        text.push_str("unknown\n");
+    }
+    for index in 0..40 {
+        let mut name = StrBuf::new();
+        write!(name, "{index}.md").or_fail()?;
+        fs::write(dir.join(name.as_str()), text.as_str()).or_fail()?;
+    }
+    let mut child = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .args(["-f", "unix"])
+        .current_dir(&dir)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .or_fail()?;
+    drop(child.stdout.take());
+    let output = child.wait_with_output().or_fail()?;
+    verify_that!(output.status.code(), some(eq(1)))?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        not(contains_substring("cannot write"))
+    )
+}
+
+#[gtest]
+fn prune_dry_run_lists_only_the_words_to_prune() -> Result<()> {
+    let dir = folder("prune-dry-list", RARE)?;
+    fs::write(dir.join("a.md"), "used\n").or_fail()?;
+    let stdout = Str::from_utf8(prune(&dir, &["--dry-run"])?.stdout).or_fail()?;
+    verify_that!(stdout.as_ref(), contains_substring("rare"))?;
+    verify_that!(stdout.as_ref(), contains_substring("unused"))?;
+    verify_that!(stdout.as_ref(), not(contains_substring(" used")))
+}
+
+#[gtest]
+fn prune_names_one_word_as_word() -> Result<()> {
+    let dir = folder("prune-one", RARE)?;
+    fs::write(dir.join("a.md"), "used\n").or_fail()?;
+    let dry = prune(&dir, &["--dry-run", "--word", "unused"])?;
+    verify_that!(
+        Str::from_utf8(dry.stderr).or_fail()?.as_ref(),
+        contains_substring("1 word to prune")
+    )?;
+    let output = prune(&dir, &["--word", "unused"])?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        contains_substring("pruned 1 word from")
+    )
+}
+
+#[gtest]
+fn the_same_path_named_twice_hits_once() -> Result<()> {
+    let dir = empty("twice")?;
+    verify_that!(init(&dir)?.status.code(), some(eq(0)))?;
+    fs::write(dir.join("a.md"), "Unknown one.\n").or_fail()?;
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .args(["-f", "unix", "a.md", "./a.md", "."])
+        .current_dir(&dir)
+        .output()
+        .or_fail()?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        eq("./a.md:1:1: unknown word \"unknown\" (text)\n")
     )
 }

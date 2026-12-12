@@ -13,6 +13,7 @@ pub(crate) struct FileRulesSchema {
     end_glob: Box<str>,
     every: Vec<Box<str>>,
     git: Box<str>,
+    glob_chars: Box<str>,
     grade: Box<str>,
     init_grade: Vec<Box<str>>,
     init_presets_skip: Vec<Box<str>>,
@@ -26,11 +27,13 @@ pub(crate) struct FileRulesSchema {
     presets: Box<str>,
     root: Box<str>,
     skip: Box<str>,
+    skip_paths: Box<str>,
     stdin: Box<str>,
     stdout: Box<str>,
     stdout_bytes: usize,
     symbols: Box<str>,
     text: Box<str>,
+    type_words: Vec<(Box<str>, Box<str>)>,
     words: Box<str>,
 }
 
@@ -45,6 +48,7 @@ impl FileRulesSchema {
             end_glob: Str::from(self.end_glob),
             every: self.every.into_iter().map(Str::from).collect(),
             git: Str::from(self.git),
+            glob_chars: Str::from(self.glob_chars),
             grade: Str::from(self.grade),
             init_grade: self.init_grade.into_iter().map(Str::from).collect(),
             init_presets_skip: self.init_presets_skip.into_iter().map(Str::from).collect(),
@@ -58,11 +62,17 @@ impl FileRulesSchema {
             presets: Str::from(self.presets),
             root: Str::from(self.root),
             skip: Str::from(self.skip),
+            skip_paths: Str::from(self.skip_paths),
             stdin: Str::from(self.stdin),
             stdout: Str::from(self.stdout),
             stdout_bytes: self.stdout_bytes,
             symbols: Str::from(self.symbols),
             text: Str::from(self.text),
+            type_words: self
+                .type_words
+                .into_iter()
+                .map(|(from, to)| (Str::from(from), Str::from(to)))
+                .collect(),
             words: Str::from(self.words),
         }
     }

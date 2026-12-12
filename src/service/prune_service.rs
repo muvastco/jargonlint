@@ -1,12 +1,12 @@
-use crate::domain::{Lint, ReadingLevel};
+use crate::domain::{Casing, Lint, ReadingLevel};
 use crate::model::{
     AppError, Builtin, Config, FileHitSet, FilePath, Format, Input, LintResponse, PruneFilter,
-    PruneRequest, Source, Span, Tally, Traversal,
+    PruneRequest, RunError, Source, Span, Tally, Traversal,
 };
 use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::service::ParseService;
 use crate::service::lint_service::{build, find_config, walk};
-use crate::shared::{Deserialization, Log, Memo, Report, Serialization};
+use crate::shared::{ConfigCheck, Deserialization, Log, Memo, Report, Serialization};
 
 #[derive(Debug)]
 pub struct PruneService;
@@ -32,8 +32,13 @@ pub(crate) fn config(input: &mut Input, builtin: &Builtin) -> AppError<(Config, 
         .config
         .take()
         .map_or_else(|| FilePath::from(builtin.files.config.as_ref()), FilePath);
-    let (mut config, user) =
-        Deserialization::layered(SettingsRepo::defaults(), FileRepo::read(path)?)?;
+    let (mut config, user) = Deserialization::layered(
+        SettingsRepo::defaults(),
+        &builtin.files,
+        FileRepo::read(path)?,
+    )?;
+    ConfigCheck::run(&config)?;
+    Casing::check_names(&config.rules.path, &config.path)?;
     config.skip.paths.append(&mut input.ignore_patterns);
     Ok((config, user))
 }
@@ -85,6 +90,7 @@ fn run(
     let lint = build(config)?;
     let mut tally = Tally::new(&lint.words);
     let mut outside = Tally::new(&lint.words);
+    let (mut texts, mut upper) = (Tally::new(&lint.words), Tally::new(&lint.words));
     let lexers = Memo::default();
     let mut spans = Vec::with_capacity(usize::MIN);
     for source in &sources {
@@ -101,14 +107,25 @@ fn run(
             filter.only_text,
             (&mut tally, &mut outside),
         );
+        if filter.only_text {
+            lint.texts(&source.path, &source.text, &found, (&mut texts, &mut upper));
+        }
         if list_uses {
             spans.push(found);
         }
     }
-    ConsoleRepo::tally(&lint.rules.files, &tally)?;
-    let drop = tally.matching(filter, &outside, &lint.rules.prune, |word| {
+    let drop = tally.matching(filter, (&outside, &texts), &lint.rules.prune, |word| {
         ReadingLevel::syllables(word, lint.dictionary, &lint.rules.syllables)
     });
+    let dropped = Tally(
+        tally
+            .0
+            .iter()
+            .filter(|(word, _count)| drop.contains(*word))
+            .map(|(&word, &count)| (word, count))
+            .collect(),
+    );
+    ConsoleRepo::tally(&lint.rules.files, &dropped)?;
     if list_uses {
         let files: Vec<FileHitSet<'_>> = sources
             .into_iter()
@@ -174,11 +191,12 @@ pub(crate) fn sources(input: Input, config: &Config, user: &Source) -> AppError<
     } else {
         for path in walk(input, config)? {
             if path.0.file_name() != user.path.0.file_name() || !path.same(&user.path) {
-                sources.extend(FileRepo::read_text(
-                    path,
-                    file_rules.byte_order_mark,
-                    file_rules.binary_bytes,
-                )?);
+                match FileRepo::read_text(path, file_rules.byte_order_mark, file_rules.binary_bytes)
+                {
+                    Ok(source) => sources.extend(source),
+                    Err(RunError::Encoding { path }) => Log::skipped(&path),
+                    Err(error) => return Err(error),
+                }
             }
         }
     }

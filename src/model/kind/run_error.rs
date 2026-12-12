@@ -4,10 +4,12 @@ use crate::model::{Cause, FilePath, Str};
 pub enum RunError {
     Builtin { source: Cause },
     Config { path: FilePath, source: Cause },
+    Encoding { path: FilePath },
     Exists { path: FilePath },
     Hole { language: Str, open: Str },
     ExitFailed { path: FilePath, code: u8 },
     Invalid { source: Cause },
+    Missing { path: FilePath, glob: bool },
     NameAffix { case: Str },
     NameCase { case: Str },
     NameKind { kind: Str },

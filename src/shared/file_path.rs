@@ -1,15 +1,19 @@
 use core::cmp::Ordering;
 use core::fmt::{self, Display, Formatter, Write as _};
 use core::iter;
+use std::borrow::Cow;
 use std::env;
 use std::ffi::{OsStr, OsString};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufWriter, Read as _, Write as _};
 use std::path::{self, Component, Path, PathBuf};
 use std::process;
+use std::sync::OnceLock;
 
 use crate::model::{AppError, RunError, Source, Str};
 use crate::shared::{Cause, Log};
+
+static SHOWN_FROM: OnceLock<PathBuf> = OnceLock::new();
 
 #[derive(Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub struct FilePath(pub PathBuf);
@@ -57,12 +61,13 @@ impl FilePath {
     }
 
     fn decode(self, read: io::Result<Vec<u8>>) -> AppError<Source> {
-        let text = read
-            .map_err(|source| Cause(Box::new(source)))
-            .and_then(|bytes| Str::from_utf8(bytes).map_err(|source| Cause(Box::new(source))));
-        match text {
-            Ok(text) => Ok(Source { path: self, text }),
-            Err(source) => Err(RunError::Read { path: self, source }),
+        match read.map(Str::from_utf8) {
+            Ok(Ok(text)) => Ok(Source { path: self, text }),
+            Ok(Err(_bytes)) => Err(RunError::Encoding { path: self }),
+            Err(source) => Err(RunError::Read {
+                path: self,
+                source: Cause(Box::new(source)),
+            }),
         }
     }
 
@@ -87,6 +92,10 @@ impl FilePath {
         ends.iter().any(|end| path.ends_with(end.as_bytes()))
     }
 
+    pub(crate) fn exists(&self) -> bool {
+        !matches!(fs::metadata(&self.0), Err(error) if error.kind() == io::ErrorKind::NotFound)
+    }
+
     pub(crate) fn find_config(name: &str, git: &str) -> AppError<Option<PathBuf>> {
         let Ok(here) = env::current_dir() else {
             return Ok(None);
@@ -98,17 +107,13 @@ impl FilePath {
         else {
             return Ok(None);
         };
-        let Ok(inside) = here.strip_prefix(found) else {
-            return Ok(None);
-        };
-        if inside.as_os_str().is_empty() {
-            return Ok(None);
-        }
-        env::set_current_dir(found).map_err(|source| RunError::Read {
-            path: Self(found.join(name)),
-            source: Cause(Box::new(source)),
-        })?;
-        Ok(Some(inside.to_path_buf()))
+        Self::move_into(found, &found.join(name))
+    }
+
+    pub(crate) fn has_any(&self, chars: &str) -> bool {
+        self.0
+            .to_string_lossy()
+            .contains(|ch: char| chars.contains(ch))
     }
 
     pub fn here() -> Self {
@@ -116,6 +121,40 @@ impl FilePath {
             Ok(here) => Self(here),
             Err(_gone) => Self(PathBuf::default()),
         }
+    }
+
+    pub fn is_link(&self) -> bool {
+        self.0.is_symlink()
+    }
+
+    fn move_into(found: &Path, config: &Path) -> AppError<Option<PathBuf>> {
+        let Ok(here) = env::current_dir() else {
+            return Ok(None);
+        };
+        let Ok(inside) = here.strip_prefix(found) else {
+            return Ok(None);
+        };
+        if inside.as_os_str().is_empty() {
+            return Ok(None);
+        }
+        env::set_current_dir(found).map_err(|source| RunError::Read {
+            path: Self(config.to_path_buf()),
+            source: Cause(Box::new(source)),
+        })?;
+        let _set: Result<(), PathBuf> = SHOWN_FROM.set(inside.to_path_buf());
+        Ok(Some(inside.to_path_buf()))
+    }
+
+    pub(crate) fn move_into_config(config: PathBuf) -> AppError<(PathBuf, Option<PathBuf>)> {
+        let full = match env::current_dir() {
+            Ok(here) => Self::rebase(&here, config),
+            Err(_unknown) => Self::absolute(config).0,
+        };
+        let inside = match full.parent() {
+            Some(folder) => Self::move_into(folder, &full)?,
+            None => None,
+        };
+        Ok((full, inside))
     }
 
     pub fn name(&self) -> Option<&str> {
@@ -255,6 +294,29 @@ impl FilePath {
         })
     }
 
+    pub(crate) fn shown(&self) -> Cow<'_, Path> {
+        let Some(from) = SHOWN_FROM.get().filter(|_from| self.0.is_relative()) else {
+            return Cow::Borrowed(self.0.as_path());
+        };
+        let mut from = from.components().peekable();
+        let mut path = self
+            .0
+            .components()
+            .filter(|part| *part != Component::CurDir)
+            .peekable();
+        while let (Some(left), Some(right)) = (from.peek(), path.peek())
+            && left == right
+        {
+            let _same = (from.next(), path.next());
+        }
+        let mut out: PathBuf = from.map(|_up| Component::ParentDir).collect();
+        out.extend(path);
+        if out.as_os_str().is_empty() {
+            out.push(Component::CurDir);
+        }
+        Cow::Owned(out)
+    }
+
     fn utf16(bytes: Vec<u8>, bom: char) -> Vec<u8> {
         [u16::from_le_bytes, u16::from_be_bytes]
             .into_iter()
@@ -294,6 +356,11 @@ impl FilePath {
         let mut out = BufWriter::with_capacity(bytes, io::stdout().lock());
         write!(out, "{report}")
             .and_then(|()| out.flush())
+            .or_else(|error| {
+                (error.kind() == io::ErrorKind::BrokenPipe)
+                    .then_some(())
+                    .ok_or(error)
+            })
             .map_err(|source| RunError::Write {
                 path: self,
                 source: Cause(Box::new(source)),
@@ -303,7 +370,7 @@ impl FilePath {
 
 impl Display for FilePath {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        Display::fmt(&self.0.display(), f)
+        Display::fmt(&self.shown().display(), f)
     }
 }
 

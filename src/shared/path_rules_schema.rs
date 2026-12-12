@@ -16,6 +16,7 @@ pub(crate) struct PathRulesSchema {
     dot: Box<str>,
     either: Box<str>,
     kinds_of: HashMap<Box<str>, Vec<Box<str>>>,
+    known_names: Vec<Box<str>>,
     portable: PortableRulesSchema,
     presets: HashMap<Box<str>, NameSetSchema>,
     probe: Vec<Box<str>>,
@@ -47,6 +48,11 @@ impl PathRulesSchema {
                         kinds.iter().map(|kind| Str::lowercase(kind)).collect(),
                     )
                 })
+                .collect(),
+            known_names: self
+                .known_names
+                .iter()
+                .map(|name| Str::lowercase(name))
                 .collect(),
             portable: self.portable.into_portable_rules(),
             presets: self

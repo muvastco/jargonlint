@@ -153,6 +153,7 @@ fn check_place(
 fn config(text: &str) -> Result<Config> {
     Deserialization::layered(
         SettingsRepo::defaults(),
+        &SettingsRepo::builtin().or_fail()?.files,
         Source {
             path: FilePath::from("jargonlint.toml"),
             text: Str::from(text),

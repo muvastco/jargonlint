@@ -52,8 +52,8 @@ fn checked(text: &str, names: &[&str], folder: bool) -> Result<Vec<Str>> {
     let mut out = Vec::with_capacity(usize::MIN);
     for name in names {
         let mut line = StrBuf::new();
-        if let Some(problem) = naming.check(&FilePath::from(*name), folder) {
-            write!(line, "{}", ProblemText(&problem)).or_fail()?;
+        if let Some(problem) = naming.check(&FilePath::from(*name), folder).first() {
+            write!(line, "{}", ProblemText(problem)).or_fail()?;
         }
         out.push(line.take());
     }
@@ -99,8 +99,8 @@ fn kept(text: &str, files: &[&str], folders: &[&str]) -> Result<Vec<Str>> {
     let mut got = Vec::with_capacity(usize::MIN);
     for folder in folders {
         let mut line = StrBuf::new();
-        if let Some(problem) = naming.check(&FilePath::from(*folder), true) {
-            write!(line, "{}", ProblemText(&problem)).or_fail()?;
+        if let Some(problem) = naming.check(&FilePath::from(*folder), true).first() {
+            write!(line, "{}", ProblemText(problem)).or_fail()?;
         }
         got.push(line.take());
     }
@@ -110,6 +110,7 @@ fn kept(text: &str, files: &[&str], folders: &[&str]) -> Result<Vec<Str>> {
 fn layered(text: &str) -> AppError<Config> {
     let (mut config, _) = Deserialization::layered(
         SettingsRepo::defaults(),
+        &SettingsRepo::builtin()?.files,
         Source {
             path: FilePath::from("jargonlint.toml"),
             text: Str::from(text),
@@ -145,8 +146,8 @@ fn portable(names: &[&str]) -> Result<Vec<Str>> {
     let mut out = Vec::with_capacity(usize::MIN);
     for (path, folder) in &found {
         let mut line = StrBuf::new();
-        if let Some(problem) = naming.check(path, *folder) {
-            write!(line, "{}", ProblemText(&problem)).or_fail()?;
+        if let Some(problem) = naming.check(path, *folder).first() {
+            write!(line, "{}", ProblemText(problem)).or_fail()?;
         }
         out.push(line.take());
     }
@@ -522,7 +523,7 @@ fn names_that_differ_only_in_case_clash() -> Result<()> {
 fn portable_checks_turn_off() -> Result<()> {
     let config = layered("[path]\ncheck = [\"**\"]\nportable = [\"clash\"]\n").or_fail()?;
     let naming = Naming::new(&config, PosRepo::parts_of_speech()).or_fail()?;
-    verify_that!(naming.check(&FilePath::from("aux.c"), false), none())?;
+    verify_that!(naming.check(&FilePath::from("aux.c"), false), is_empty())?;
     verify_that!(
         failure("[path]\nportable = [\"nope\"]\n")?,
         some(eq("cannot parse jargonlint.toml"))

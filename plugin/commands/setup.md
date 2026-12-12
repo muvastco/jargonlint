@@ -2,5 +2,5 @@
 description: Set up the lint, and pick the files it checks.
 ---
 
-Use the jargonlint skill. Do steps 1 to 3 of the skill.
-Then list for the user what you did.
+First call the `Skill` tool with `jargonlint:jargonlint`. Do steps 1 to 3 of the skill.
+End your turn at the ask of step 3.

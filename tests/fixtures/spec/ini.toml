@@ -108,6 +108,10 @@ words = """
 4 text name
 4 zork name
 4 string name
+5 zork name
+5 key name
+5 zork name
+5 value name
 """
 
 [[fixture]]

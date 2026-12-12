@@ -6,15 +6,16 @@ use crate::model::{Input, Str};
 
 #[derive(Debug, Args)]
 pub(crate) struct InputCli {
-    #[arg(short, long, value_name = "PATH", help = "Use this config file")]
-    config: Option<PathBuf>,
     #[arg(
         long = "ignore-pattern",
         value_name = "GLOB",
         help = "Skip paths matching this glob, on top of skip.paths"
     )]
     ignore_patterns: Vec<Str>,
-    #[arg(conflicts_with = "stdin", help = "Files and folders to lint")]
+    #[arg(
+        conflicts_with = "stdin",
+        help = "Files and folders to lint; a named file is always read, a named folder keeps to the check globs, and - means stdin"
+    )]
     paths: Vec<PathBuf>,
     #[arg(long, help = "Lint text read from stdin")]
     stdin: bool,
@@ -30,7 +31,7 @@ pub(crate) struct InputCli {
 impl InputCli {
     pub(crate) fn into_input(self) -> Input {
         Input {
-            config: self.config,
+            config: None,
             ignore_patterns: self.ignore_patterns,
             paths: self.paths,
             stdin: self.stdin,
