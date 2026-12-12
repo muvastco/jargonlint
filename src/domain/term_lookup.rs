@@ -1,8 +1,9 @@
 use crate::domain::Tokenization;
 use crate::model::{
-    Binding, Map, NonZeroUsize, PartsOfSpeech, Pattern, Section, Set, Span, SpanKind, Str, StrBuf,
-    TermList, TermPair, TermRuleSet, TermTally, TermUse, TextRuleSet, WordTree,
+    Binding, Section, Span, SpanKind, TermList, TermPair, TermRuleSet, TermTally, TermUse,
+    TextRuleSet,
 };
+use crate::shared::{Map, NonZeroUsize, PartsOfSpeech, Pattern, Set, Str, StrBuf, WordTree};
 
 #[derive(Debug)]
 pub struct TermLookup<'run> {

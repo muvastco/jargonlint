@@ -1,4 +1,4 @@
-use crate::model::Dictionary;
+use crate::shared::Dictionary;
 
 #[derive(Debug)]
 pub struct PartsOfSpeech {

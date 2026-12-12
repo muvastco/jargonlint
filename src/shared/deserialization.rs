@@ -4,13 +4,13 @@ use core::num::NonZeroU8;
 use toml::de::Error;
 use toml::{Table, Value};
 
-use crate::model::{AppError, Builtin, Config, FileRuleSet, Lexer, RuleSet, RunError, Source, Str};
+use crate::model::{AppError, Builtin, Config, FileRuleSet, Lexer, RuleSet, RunError, Source};
 use crate::shared::builtin_schema::BuiltinSchema;
 use crate::shared::config_schema::ConfigSchema;
 use crate::shared::defaults_schema::DefaultsSchema;
 use crate::shared::language_schema::LanguageSchema;
 use crate::shared::rules_schema::RulesSchema;
-use crate::shared::{Cause, StrBuf};
+use crate::shared::{Cause, Str, StrBuf};
 
 #[derive(Debug)]
 pub struct Deserialization;

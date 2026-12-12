@@ -1,6 +1,6 @@
 use phf_shared::{get_index, hash};
 
-use crate::model::Str;
+use crate::shared::Str;
 
 #[derive(Debug)]
 pub struct Dictionary {

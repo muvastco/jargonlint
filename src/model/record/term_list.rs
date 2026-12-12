@@ -1,4 +1,5 @@
-use crate::model::{Str, TermPair};
+use crate::model::TermPair;
+use crate::shared::Str;
 
 #[derive(Debug)]
 pub struct TermList {

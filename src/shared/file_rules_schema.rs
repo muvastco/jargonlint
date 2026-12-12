@@ -1,6 +1,7 @@
 use serde::Deserialize;
 
-use crate::model::{FileRuleSet, Str};
+use crate::model::FileRuleSet;
+use crate::shared::Str;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

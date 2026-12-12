@@ -1,6 +1,6 @@
 use core::fmt::{self, Display, Formatter};
 
-use crate::model::FilePath;
+use crate::shared::FilePath;
 
 #[derive(Debug)]
 pub struct FileList<'run>(pub &'run [FilePath]);

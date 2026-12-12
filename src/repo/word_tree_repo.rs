@@ -1,4 +1,4 @@
-use crate::model::{Dictionary, WordTree};
+use crate::shared::{Dictionary, WordTree};
 
 static TREE: WordTree = include!(concat!(env!("OUT_DIR"), "/wordnet.rs"));
 

@@ -1,7 +1,7 @@
 use core::fmt;
 use core::mem;
 
-use crate::model::Str;
+use crate::shared::Str;
 
 #[derive(Debug, Default)]
 pub struct StrBuf(pub String);

@@ -1,4 +1,5 @@
-use crate::model::{Str, TermUse};
+use crate::model::TermUse;
+use crate::shared::Str;
 
 #[derive(Debug, Default)]
 pub struct TermTally {

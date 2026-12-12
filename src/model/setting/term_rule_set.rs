@@ -1,4 +1,5 @@
-use crate::model::{FieldRule, Pattern, SectionRule, Str};
+use crate::model::{FieldRule, SectionRule};
+use crate::shared::{Pattern, Str};
 
 #[derive(Debug)]
 pub struct TermRuleSet {

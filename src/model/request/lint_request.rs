@@ -1,5 +1,5 @@
-use crate::model::{Command, Format, PathBuf};
-use crate::model::{Input, OverrideSet};
+use crate::model::{Command, Format, Input, OverrideSet};
+use crate::shared::PathBuf;
 
 #[derive(Debug)]
 pub struct LintRequest {

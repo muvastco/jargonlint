@@ -1,6 +1,7 @@
 use garde::Validate;
 
-use crate::model::{Str, WordConfig};
+use crate::model::WordConfig;
+use crate::shared::Str;
 
 #[derive(Debug, Validate)]
 pub(crate) struct WordsCheck {

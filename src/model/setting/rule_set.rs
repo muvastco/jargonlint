@@ -1,7 +1,8 @@
 use crate::model::{
-    CommentRuleSet, FileRuleSet, FormulaConfig, Num, PathRuleSet, PruneRuleSet, SyllableRuleSet,
+    CommentRuleSet, FileRuleSet, FormulaConfig, PathRuleSet, PruneRuleSet, SyllableRuleSet,
     SyntaxRuleSet, TermRuleSet, TextRuleSet,
 };
+use crate::shared::Num;
 
 #[derive(Debug)]
 pub struct RuleSet {

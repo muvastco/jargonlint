@@ -1,6 +1,7 @@
 use serde::Deserialize;
 
-use crate::model::{RuleSet, Str};
+use crate::model::RuleSet;
+use crate::shared::Str;
 use crate::shared::comment_rules_schema::CommentRulesSchema;
 use crate::shared::file_rules_schema::FileRulesSchema;
 use crate::shared::formulas_schema::FormulasSchema;

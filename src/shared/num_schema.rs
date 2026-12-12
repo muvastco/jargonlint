@@ -3,8 +3,7 @@ use core::fmt::Write as _;
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer};
 
-use crate::model::{Num, StrBuf};
-use crate::shared::RunFault;
+use crate::shared::{Num, RunFault, StrBuf};
 
 pub(crate) struct NumSchema(Num);
 

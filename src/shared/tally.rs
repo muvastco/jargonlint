@@ -3,7 +3,8 @@ use core::mem;
 use core::num::NonZeroUsize;
 use std::collections::{BTreeMap, HashMap};
 
-use crate::model::{Merge, PruneFilter, PruneRuleSet, Set, Str, WordTree};
+use crate::model::{Merge, PruneFilter, PruneRuleSet};
+use crate::shared::{Set, Str, WordTree};
 
 #[derive(Debug)]
 pub struct Tally<'words>(pub HashMap<&'words str, usize>);

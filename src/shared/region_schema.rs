@@ -1,8 +1,9 @@
 use serde::Deserialize;
 
-use crate::model::{AppError, Pattern, Region, RunError, Str};
+use crate::model::{AppError, Region, RunError};
 use crate::shared::hole_schema::HoleSchema;
 use crate::shared::pattern_schema::PatternSchema;
+use crate::shared::{Pattern, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

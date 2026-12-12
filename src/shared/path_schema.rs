@@ -2,7 +2,8 @@ use std::collections::HashMap;
 
 use serde::Deserialize;
 
-use crate::model::{NameSet, PathConfig, Str};
+use crate::model::{NameSet, PathConfig};
+use crate::shared::Str;
 use crate::shared::anchored_schema::AnchoredSchema;
 use crate::shared::name_rule_schema::NameRuleSchema;
 use crate::shared::name_scope_schema::NameScopeSchema;

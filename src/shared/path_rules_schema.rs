@@ -2,12 +2,13 @@ use std::collections::HashMap;
 
 use serde::Deserialize;
 
-use crate::model::{PathRuleSet, Pattern, Str};
+use crate::model::PathRuleSet;
 use crate::shared::name_case_schema::NameCaseSchema;
 use crate::shared::name_set_schema::NameSetSchema;
 use crate::shared::name_style_schema::NameStyleSchema;
 use crate::shared::pattern_schema::PatternSchema;
 use crate::shared::portable_rules_schema::PortableRulesSchema;
+use crate::shared::{Pattern, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

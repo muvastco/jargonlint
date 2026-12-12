@@ -1,4 +1,5 @@
-use crate::model::{Pattern, Region, Set, SpanKind, Str};
+use crate::model::{Region, SpanKind};
+use crate::shared::{Pattern, Set, Str};
 
 #[derive(Debug)]
 pub struct Lexer {

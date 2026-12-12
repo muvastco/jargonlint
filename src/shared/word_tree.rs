@@ -1,8 +1,8 @@
 use core::iter;
 use core::str::SplitWhitespace;
 
-use crate::model::{Dictionary, Sense, Str, WordClass};
-use crate::shared::NonZeroUsize;
+use crate::model::{Sense, WordClass};
+use crate::shared::{Dictionary, NonZeroUsize, Str};
 
 #[derive(Debug)]
 pub struct WordTree {

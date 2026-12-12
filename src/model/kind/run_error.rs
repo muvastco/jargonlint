@@ -1,4 +1,4 @@
-use crate::model::{Cause, FilePath, Str};
+use crate::shared::{Cause, FilePath, Str};
 
 #[derive(Debug)]
 pub enum RunError {

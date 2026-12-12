@@ -1,7 +1,7 @@
 use crate::model::{
-    Merge, PruneRuleSet, Sense, Set, Swap, SwapKeep, SwapLink, SwapList, SwapTarget, Tally,
-    WordClass, WordTree,
+    Merge, PruneRuleSet, Sense, Swap, SwapKeep, SwapLink, SwapList, SwapTarget, WordClass,
 };
+use crate::shared::{Set, Tally, WordTree};
 
 #[derive(Debug)]
 pub struct SwapLookup<'lookup, 'words> {

@@ -9,8 +9,8 @@ use std::sync::Mutex;
 use ignore::overrides::{Override, OverrideBuilder};
 use ignore::{DirEntry, WalkBuilder, WalkState};
 
-use crate::model::{AppError, FilePath, FileRuleSet, RunError, Set, SkipConfig, Str, StrBuf};
-use crate::shared::Cause;
+use crate::model::{AppError, FileRuleSet, RunError, SkipConfig};
+use crate::shared::{Cause, FilePath, Set, Str, StrBuf};
 
 #[derive(Debug)]
 pub struct Traversal(Override);

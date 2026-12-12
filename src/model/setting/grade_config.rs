@@ -1,4 +1,4 @@
-use crate::model::{Num, Str};
+use crate::shared::{Num, Str};
 
 #[derive(Debug)]
 pub struct GradeConfig {

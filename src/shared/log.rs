@@ -3,8 +3,8 @@ use core::iter;
 use core::num::NonZeroUsize;
 use std::io;
 
-use crate::model::{FilePath, RunError};
-use crate::shared::RunFault;
+use crate::model::RunError;
+use crate::shared::{FilePath, RunFault};
 
 #[derive(Debug)]
 pub struct Log;

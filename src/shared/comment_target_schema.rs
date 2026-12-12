@@ -1,10 +1,11 @@
 use serde::Deserialize;
 
-use crate::model::{CommentTarget, Pattern, Str};
+use crate::model::CommentTarget;
 use crate::shared::comment_form_schema::CommentFormSchema;
 use crate::shared::comment_kind_schema::CommentKindSchema;
 use crate::shared::comment_place_schema::CommentPlaceSchema;
 use crate::shared::pattern_schema::PatternSchema;
+use crate::shared::{Pattern, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

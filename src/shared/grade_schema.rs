@@ -1,6 +1,7 @@
 use serde::Deserialize;
 
-use crate::model::{GradeConfig, Str};
+use crate::model::GradeConfig;
+use crate::shared::Str;
 use crate::shared::num_schema::NumSchema;
 
 #[derive(Deserialize)]

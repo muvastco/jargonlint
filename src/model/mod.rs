@@ -26,9 +26,3 @@ pub use setting::{
     SkipConfig, SyllableRuleSet, SymbolConfig, Syntax, SyntaxRuleSet, TermRuleSet, TextRuleSet,
     WordConfig,
 };
-
-pub use crate::shared::{
-    Cause, Dictionary, FileHitSet, FilePath, Num, PartsOfSpeech, Pattern, Set, SniffPattern, Str,
-    StrBuf, Tally, Traversal, WordTree,
-};
-pub(crate) use crate::shared::{Map, NonZeroUsize, PathBuf};

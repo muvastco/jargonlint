@@ -5,8 +5,8 @@ use core::iter::Sum;
 use core::ops::{Add, Div, Mul, Sub};
 use core::str::FromStr;
 
-use crate::model::{AppError, RunError, Str};
-use crate::shared::RunFault;
+use crate::model::{AppError, RunError};
+use crate::shared::{RunFault, Str};
 
 #[derive(Debug)]
 pub struct Num(pub f64);

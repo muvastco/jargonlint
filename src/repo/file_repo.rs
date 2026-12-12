@@ -1,5 +1,5 @@
-use crate::model::{AppError, FilePath, FileRuleSet, SkipConfig, Source, Traversal};
-use crate::shared::{NonZeroUsize, PathBuf, Report};
+use crate::model::{AppError, FileRuleSet, SkipConfig, Source};
+use crate::shared::{FilePath, NonZeroUsize, PathBuf, Report, Traversal};
 
 #[derive(Debug)]
 pub struct FileRepo;

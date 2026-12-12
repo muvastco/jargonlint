@@ -1,4 +1,5 @@
-use crate::model::{CommentForm, CommentKind, CommentPlace, Pattern, Traversal};
+use crate::model::{CommentForm, CommentKind, CommentPlace};
+use crate::shared::{Pattern, Traversal};
 
 #[derive(Debug)]
 pub struct StripTarget {

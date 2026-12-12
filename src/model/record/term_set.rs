@@ -1,4 +1,4 @@
-use crate::model::{Map, Set, Str, WordTree};
+use crate::shared::{Map, Set, Str, WordTree};
 
 #[derive(Debug)]
 pub struct TermSet {

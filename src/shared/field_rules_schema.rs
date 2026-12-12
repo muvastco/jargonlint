@@ -1,6 +1,7 @@
 use serde::Deserialize;
 
-use crate::model::{FieldRule, Str};
+use crate::model::FieldRule;
+use crate::shared::Str;
 use crate::shared::pattern_schema::PatternSchema;
 
 #[derive(Deserialize)]

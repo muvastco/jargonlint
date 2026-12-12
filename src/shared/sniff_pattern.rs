@@ -2,8 +2,8 @@ use std::sync::OnceLock;
 
 use regex_syntax::ast::parse::Parser;
 
-use crate::model::{AppError, RunError, Str};
-use crate::shared::{Cause, Pattern};
+use crate::model::{AppError, RunError};
+use crate::shared::{Cause, Pattern, Str};
 
 #[derive(Debug)]
 pub struct SniffPattern {

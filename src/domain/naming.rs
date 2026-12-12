@@ -1,9 +1,9 @@
 use crate::domain::{Casing, Tokenization};
 use crate::model::{
-    AppError, Config, FilePath, FileRuleSet, Map, NameFault, NameRule, NameScope, NameSet,
-    PartsOfSpeech, PathRuleSet, Portability, Problem, Str, StrBuf, TextRuleSet, Traversal, UseKind,
-    WordConfig,
+    AppError, Config, FileRuleSet, NameFault, NameRule, NameScope, NameSet, PathRuleSet,
+    Portability, Problem, TextRuleSet, UseKind, WordConfig,
 };
+use crate::shared::{FilePath, Map, PartsOfSpeech, Str, StrBuf, Traversal};
 
 #[derive(Debug)]
 pub struct Naming<'config> {

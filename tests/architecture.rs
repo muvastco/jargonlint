@@ -15,7 +15,7 @@ use source::rust_files;
 const KINDS: [&str; 5] = ["enum", "struct", "trait", "type", "union"];
 const LAYERS: [(&str, &[&str]); 6] = [
     ("controller", &["controller", "shared", "service", "model"]),
-    ("domain", &["domain", "model"]),
+    ("domain", &["domain", "shared", "model"]),
     ("model", &["model", "shared"]),
     ("repo", &["repo", "shared", "model"]),
     ("service", &["service", "shared", "domain", "model", "repo"]),
@@ -261,6 +261,30 @@ fn place_problems(path: &Path, source: &str) -> Result<Vec<Str>> {
         };
         if bad {
             problems.push(text(format_args!("{}: {kind} {name}", path.display()))?);
+        }
+    }
+    Ok(problems)
+}
+
+fn pub_use_problems(path: &Path, source: &str) -> Result<Vec<Str>> {
+    let trees: Vec<TokenTree> = TokenStream::from_str(source)
+        .or_fail()?
+        .into_iter()
+        .collect();
+    let named = |at: Option<usize>, name: &str| matches!(at.and_then(|at| trees.get(at)), Some(TokenTree::Ident(ident)) if ident == name);
+    let mut problems = Vec::with_capacity(usize::MIN);
+    for at in 0..trees.len() {
+        let scoped = matches!(
+            at.checked_sub(1).and_then(|back| trees.get(back)),
+            Some(TokenTree::Group(_))
+        );
+        let public = named(at.checked_sub(1), "pub") || scoped && named(at.checked_sub(2), "pub");
+        if public && named(Some(at), "use") && named(at.checked_add(1), "crate") {
+            let from = trees.get(at + 4).or_fail()?;
+            problems.push(text(format_args!(
+                "{}: pub use crate::{from}",
+                path.display()
+            ))?);
         }
     }
     Ok(problems)
@@ -519,6 +543,28 @@ fn gate_flags_planted_places() -> Result<()> {
 }
 
 #[gtest]
+fn gate_flags_planted_pub_uses() -> Result<()> {
+    let source = "
+        mod child;
+        pub use child::Kept;
+        use crate::shared::Kept;
+        pub use crate::shared::{Away, Gone};
+        pub(crate) use crate::model::Away;
+        pub(in crate::model) use crate::repo::Away;
+    ";
+    let problems = pub_use_problems(Path::new("src/model/mod.rs"), source)?;
+    let lines = problems.iter().map(Str::as_ref).collect::<Vec<&str>>();
+    verify_that!(
+        lines,
+        elements_are![
+            ends_with("pub use crate::shared"),
+            ends_with("pub use crate::model"),
+            ends_with("pub use crate::repo"),
+        ]
+    )
+}
+
+#[gtest]
 fn gate_flags_planted_shared() -> Result<()> {
     let sources = [
         (
@@ -562,7 +608,18 @@ fn layers_use_only_layers_below() -> Result<()> {
         problems.extend(layer_problems(&path, &source)?);
     }
     verify_that!(problems, is_empty()).failure_message(
-        "name the module in each crate path; domain and shared use model; model uses shared types; repo uses shared and model; service uses shared, domain, model and repo; controller uses shared, service and model",
+        "name the module in each crate path; each layer uses shared; shared and domain use model; repo uses shared and model; service uses shared, domain, model and repo; controller uses shared, service and model",
+    )
+}
+
+#[gtest]
+fn pub_use_names_child_modules_only() -> Result<()> {
+    let mut problems = Vec::with_capacity(usize::MIN);
+    for (path, source) in sources()? {
+        problems.extend(pub_use_problems(&path, &source)?);
+    }
+    verify_that!(problems, is_empty()).failure_message(
+        "a pub use names a child module only: use each type from the layer that holds it, like crate::shared::Str",
     )
 }
 

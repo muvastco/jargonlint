@@ -1,7 +1,8 @@
 use crate::model::{
-    CommentConfig, GradeConfig, NonZeroUsize, Output, PathConfig, PickConfig, RuleSet, SkipConfig,
-    SymbolConfig, Syntax, WordConfig,
+    CommentConfig, GradeConfig, Output, PathConfig, PickConfig, RuleSet, SkipConfig, SymbolConfig,
+    Syntax, WordConfig,
 };
+use crate::shared::NonZeroUsize;
 
 #[derive(Debug)]
 pub struct Config {

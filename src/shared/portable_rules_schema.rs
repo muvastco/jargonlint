@@ -1,8 +1,9 @@
 use serde::Deserialize;
 
-use crate::model::{Pattern, PortableRuleSet, Str};
+use crate::model::PortableRuleSet;
 use crate::shared::anchored_schema::AnchoredSchema;
 use crate::shared::pattern_schema::PatternSchema;
+use crate::shared::{Pattern, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

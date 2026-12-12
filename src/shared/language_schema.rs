@@ -2,10 +2,11 @@ use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
-use crate::model::{AppError, Lexer, Pattern, RunError, Set, Str};
+use crate::model::{AppError, Lexer, RunError};
 use crate::shared::pattern_schema::PatternSchema;
 use crate::shared::region_schema::RegionSchema;
 use crate::shared::token_kind_schema::TokenKindSchema;
+use crate::shared::{Pattern, Set, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

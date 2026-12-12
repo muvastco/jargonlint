@@ -1,4 +1,4 @@
-use crate::model::{Dictionary, PartsOfSpeech};
+use crate::shared::{Dictionary, PartsOfSpeech};
 
 static POS: PartsOfSpeech = include!(concat!(env!("OUT_DIR"), "/pos.rs"));
 

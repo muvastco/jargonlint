@@ -1,4 +1,5 @@
-use crate::model::{CommentTarget, Pattern};
+use crate::model::CommentTarget;
+use crate::shared::Pattern;
 
 #[derive(Debug)]
 pub struct CommentConfig {

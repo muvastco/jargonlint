@@ -1,6 +1,7 @@
 use serde::Deserialize;
 
-use crate::model::{Str, TermRuleSet};
+use crate::model::TermRuleSet;
+use crate::shared::Str;
 use crate::shared::field_rules_schema::FieldRulesSchema;
 use crate::shared::pattern_schema::PatternSchema;
 use crate::shared::section_rules_schema::SectionRulesSchema;

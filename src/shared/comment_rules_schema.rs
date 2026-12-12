@@ -2,7 +2,8 @@ use std::collections::HashMap;
 
 use serde::Deserialize;
 
-use crate::model::{CommentRuleSet, Str};
+use crate::model::CommentRuleSet;
+use crate::shared::Str;
 use crate::shared::comment_token_schema::CommentTokenSchema;
 use crate::shared::span_kind_schema::SpanKindSchema;
 

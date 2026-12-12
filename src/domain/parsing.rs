@@ -1,8 +1,8 @@
 use crate::domain::Scan;
 use crate::model::{
-    AppError, Comment, CommentRuleSet, Embed, FilePath, Lexeme, Lexer, Span, SpanKind, Str, StrBuf,
-    SyntaxRuleSet,
+    AppError, Comment, CommentRuleSet, Embed, Lexeme, Lexer, Span, SpanKind, SyntaxRuleSet,
 };
+use crate::shared::{FilePath, Str, StrBuf};
 
 #[derive(Debug)]
 pub struct Parsing;

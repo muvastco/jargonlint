@@ -1,4 +1,4 @@
-use crate::model::Str;
+use crate::shared::Str;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Sentence {

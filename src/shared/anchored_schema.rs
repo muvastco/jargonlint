@@ -3,7 +3,7 @@ use core::fmt::Write as _;
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer};
 
-use crate::model::{Pattern, StrBuf};
+use crate::shared::{Pattern, StrBuf};
 
 pub(crate) struct AnchoredSchema(Pattern);
 

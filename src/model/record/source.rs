@@ -1,4 +1,4 @@
-use crate::model::{FilePath, Str};
+use crate::shared::{FilePath, Str};
 
 #[derive(Debug)]
 pub struct Source {

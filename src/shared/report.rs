@@ -2,8 +2,8 @@ use core::fmt::{self, Display, Formatter, Write as _};
 use core::num::NonZeroUsize;
 use std::collections::HashMap;
 
-use crate::model::{FileHitSet, FilePath, Format, Hit, Problem, Str, StrBuf, UseKind};
-use crate::shared::{ProblemText, UseKindText};
+use crate::model::{Format, Hit, Problem, UseKind};
+use crate::shared::{FileHitSet, FilePath, ProblemText, Str, StrBuf, UseKindText};
 
 #[derive(Debug)]
 pub struct Report<'run> {

@@ -1,8 +1,10 @@
 use crate::domain::{Parsing, ReadingLevel, TermLookup, Tokenization};
 use crate::model::{
-    Cut, Dictionary, FileHitSet, FilePath, GradeRuleSet, Hit, Num, Pattern, Problem, RuleSet,
-    Sentence, Set, Span, SpanKind, Str, StrBuf, StripTarget, Syntax, Tally, TermSet, TermTally,
-    TermUse, TextRuleSet, Traversal, UseKind, WordTree,
+    Cut, GradeRuleSet, Hit, Problem, RuleSet, Sentence, Span, SpanKind, StripTarget, Syntax,
+    TermSet, TermTally, TermUse, TextRuleSet, UseKind,
+};
+use crate::shared::{
+    Dictionary, FileHitSet, FilePath, Num, Pattern, Set, Str, StrBuf, Tally, Traversal, WordTree,
 };
 
 #[derive(Debug)]

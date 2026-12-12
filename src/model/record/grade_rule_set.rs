@@ -1,4 +1,4 @@
-use crate::model::{Num, Traversal};
+use crate::shared::{Num, Traversal};
 
 #[derive(Debug)]
 pub struct GradeRuleSet {

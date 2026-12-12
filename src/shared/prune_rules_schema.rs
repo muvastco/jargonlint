@@ -1,6 +1,7 @@
 use serde::Deserialize;
 
-use crate::model::{PruneRuleSet, Str};
+use crate::model::PruneRuleSet;
+use crate::shared::Str;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

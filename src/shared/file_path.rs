@@ -10,8 +10,8 @@ use std::path::{self, Component, Path, PathBuf};
 use std::process;
 use std::sync::OnceLock;
 
-use crate::model::{AppError, RunError, Source, Str};
-use crate::shared::{Cause, Log};
+use crate::model::{AppError, RunError, Source};
+use crate::shared::{Cause, Log, Str};
 
 static SHOWN_FROM: OnceLock<PathBuf> = OnceLock::new();
 

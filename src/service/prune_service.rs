@@ -1,12 +1,15 @@
 use crate::domain::{Casing, Lint, ReadingLevel};
 use crate::model::{
-    AppError, Builtin, Config, FileHitSet, FilePath, Format, Input, LintResponse, PruneFilter,
-    PruneRequest, RunError, Source, Span, Tally, Traversal,
+    AppError, Builtin, Config, Format, Input, LintResponse, PruneFilter, PruneRequest, RunError,
+    Source, Span,
 };
 use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::service::ParseService;
 use crate::service::lint_service::{build, find_config, walk};
-use crate::shared::{ConfigCheck, Deserialization, Log, Memo, Report, Serialization};
+use crate::shared::{
+    ConfigCheck, Deserialization, FileHitSet, FilePath, Log, Memo, Report, Serialization, Tally,
+    Traversal,
+};
 
 #[derive(Debug)]
 pub struct PruneService;
