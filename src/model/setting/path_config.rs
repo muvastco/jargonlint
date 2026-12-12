@@ -18,7 +18,6 @@ pub struct PathConfig {
     pub preset: Map<Str, NameSet>,
     pub probe: Vec<Str>,
     pub short_words: Map<Str, Str>,
-    pub skip_names: Vec<Str>,
     pub slash: Str,
     pub styles: Map<Str, NameStyle>,
     pub word: Pattern,

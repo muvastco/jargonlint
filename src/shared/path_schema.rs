@@ -35,7 +35,6 @@ pub(crate) struct PathSchema {
     preset: HashMap<Box<str>, NameSetSchema>,
     probe: Vec<Box<str>>,
     short_words: HashMap<Box<str>, Box<str>>,
-    skip_names: Vec<Box<str>>,
     slash: Box<str>,
     styles: HashMap<Box<str>, NameStyleSchema>,
     word: PatternSchema,
@@ -103,7 +102,6 @@ impl PathSchema {
                 .iter()
                 .map(|(short, full)| (Str::lowercase(short), Str::lowercase(full)))
                 .collect(),
-            skip_names: self.skip_names.into_iter().map(Str::from).collect(),
             slash: Str::from(self.slash),
             styles: self
                 .styles

@@ -22,7 +22,7 @@ const KIND: &str =
     "[words]\ncommon = [\"word\"]\n[syntax.parsers.rust.tokens]\nKeyword = \"name\"\n";
 const LONG: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"short\", \"allowed\", \"used\", \"unknown\"]\n";
 const MISSING: &str = "[syntax.files]\nrs = \"nope\"\n";
-const NAMES: &str = "[words]\ncommon = [\"card\", \"docs\", \"home\", \"src\", \"types\", \"user\", \"word\"]\n[text]\ncheck = [\"**/*.md\"]\n[path]\ncheck = [\"**\"]\nfiles = \"kebab\"\nfolders = \"kebab\"\nskip = [\"jargonlint.toml\", \"Makefile\"]\n[path.in.src]\nforbid = [\"js\"]\n[path.in.\"src/types\"]\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] } }\n";
+const NAMES: &str = "[words]\ncommon = [\"card\", \"docs\", \"home\", \"src\", \"types\", \"user\", \"word\"]\n[text]\ncheck = [\"**/*.md\"]\n[path]\ncheck = [\"**\"]\nfiles = \"kebab\"\nfolders = \"kebab\"\nskip = [\".*\", \"jargonlint.toml\", \"Makefile\"]\n[path.in.src]\nforbid = [\"js\"]\n[path.in.\"src/types\"]\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] } }\n";
 const NO_DEFAULT: &str = "[syntax]\ndefault = \"nope2\"\n";
 const RARE: &str =
     "# keep\n[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"Used\", \"rare\", \"unused\"]\n";
@@ -1525,7 +1525,7 @@ fn init_sets_the_presets_of_the_code_in_the_repo() -> Result<()> {
             .or_fail()?
             .as_ref(),
         contains_substring(
-            "[name]\ncheck = [\"**/*.py\", \"**/*.rs\"]\n\n[path]\ncheck = [\"**\"]\npresets = [\"python\", \"rust\"]\n"
+            "[name]\ncheck = [\"**/*.py\", \"**/*.rs\"]\n\n[path]\ncheck = [\"**\"]\nskip = [\".*\"]\npresets = [\"python\", \"rust\"]\n"
         )
     )
 }

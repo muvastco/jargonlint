@@ -36,7 +36,7 @@
       <p>To lint the name of each file and folder, add a <code>[path]</code> table:</p>
       <pre><code>[path]
 check = ["**"]
-skip = ["target/**", "LICENSE"]
+skip = [".*", "target/**", "LICENSE"]
 presets = ["rust", "markdown"]
 files = "kebab"
 folders = "kebab"
@@ -118,8 +118,10 @@ ends = { java = { case = "pascal", last = ["able"] } }
 word_kinds = ["adjective", "noun", "verb"]
 </code></pre>
       <p>
-        A tool picks a name that starts with a dot, so the lint skips the name. To check the name, set
-        <code>skip_names = []</code> in <code>[path]</code>.
+        A tool picks a name that starts with a dot, so <code>skip</code> starts as
+        <code>[".*"]</code>. The lint skips each name with a dot at the start, and each file in a
+        folder with that name. A new <code>skip</code> list takes the place of the first list, so
+        keep <code>".*"</code> in the new list.
       </p>
       <p>
         Each word in the name of a file must be on the <code>words.common</code> list. The same is

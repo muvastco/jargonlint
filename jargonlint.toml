@@ -367,7 +367,7 @@ Comment = "none"
 [path]
 check = ["**"]
 skip = [
-    ".githooks/**", ".claude-plugin/**", "plugin/.claude-plugin/**", ".github/**",
+    ".*",
     "Cargo.toml", "Cargo.lock", "LICENSE", "site/public/_headers", "assets/defaults.toml.d/**",
 ]
 presets = ["rust", "markdown"]

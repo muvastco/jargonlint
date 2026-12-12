@@ -6,13 +6,12 @@ in = {}
 portable = ["chars", "clash", "length", "nfc", "reserved", "scripts"]
 presets = []
 sigils = []
-skip = []
+skip = [".*"]
 word_kinds = ["adjective", "noun", "plural", "verb"]
 dot = "."
 either = " or "
 known_names = ["authors", "changelog", "citation", "code_of_conduct", "codeowners", "contributing", "contributors", "copying", "funding", "governance", "license", "maintainers", "notice", "readme", "security", "support"]
 probe = ["user", "card", "item"]
-skip_names = [".*"]
 slash = "/"
 word = '(?:\p{L}|\p{M}|\p{Nd})+'
 

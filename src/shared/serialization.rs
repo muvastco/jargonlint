@@ -107,6 +107,10 @@ impl Serialization {
         drop(doc.insert(&files.name, Item::Table(name)));
         let mut names = Table::new();
         drop(names.insert(&files.check, Item::Value(Value::Array(array(&files.every)))));
+        drop(names.insert(
+            &files.skip,
+            Item::Value(Value::Array(array(&config.path.skip))),
+        ));
         drop(names.insert(&files.presets, Item::Value(Value::Array(array(presets)))));
         drop(doc.insert(&files.path, Item::Table(names)));
         if let Some(words) = words {

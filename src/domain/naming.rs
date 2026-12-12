@@ -23,7 +23,6 @@ pub struct Naming<'config> {
         PickTree,
         Option<usize>,
     )>,
-    skip: PickTree,
     text: &'config WordConfig,
     words: &'config WordConfig,
 }
@@ -79,10 +78,9 @@ impl<'config> Naming<'config> {
             })
             .collect();
         let named = FilePath::from(name);
-        if self.skip.matches(&named)
-            || chain
-                .iter()
-                .any(|(_prefix, _scope, skip, _owner)| skip.matches(&named))
+        if chain
+            .iter()
+            .any(|(_prefix, _scope, skip, _owner)| skip.matches(&named))
         {
             return None;
         }
@@ -485,7 +483,6 @@ impl<'config> Naming<'config> {
             root,
             config: names,
             scopes: Vec::with_capacity(usize::MIN),
-            skip: PickTree::new(files, &names.skip_names, &[])?,
             text: &config.words,
             words: &config.words,
         };
