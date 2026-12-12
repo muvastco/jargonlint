@@ -33,7 +33,7 @@ impl Log {
     }
 
     pub(crate) fn kept(path: &FilePath) {
-        tracing::warn!("jargonlint: left {path} as it was, as a cut changes its code");
+        tracing::warn!("jargonlint: left {path} as the file was, as a cut changes its code");
     }
 
     pub(crate) fn no_config(path: &FilePath) {
@@ -51,7 +51,7 @@ impl Log {
     }
 
     pub(crate) fn skipped(path: &FilePath) {
-        tracing::warn!("jargonlint: skipped {path}, as it cannot be read as text");
+        tracing::warn!("jargonlint: skipped {path}, as the file cannot be read as text");
     }
 
     pub(crate) fn to_prune(count: usize, path: &FilePath) {

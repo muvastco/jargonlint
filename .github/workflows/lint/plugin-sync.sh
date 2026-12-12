@@ -4,14 +4,14 @@ help_text() {
   cat <<'EOF2'
 Sets the plugin version in both plugin.json files and the marketplace
 entry on the release PR branch to the version that release-plz set, in one
-commit from the GitHub API that GitHub can verify. If all match already, it
-writes no commit.
+commit from the GitHub API that GitHub can verify. If all match already, the
+script writes no commit.
 
-Run it: plugin-sync.sh [--dry-run]
+Run: plugin-sync.sh [--dry-run]
 
-It uses the `pr` output of the release-plz step from $PR, and the repo from
-$GITHUB_REPOSITORY. It uses gh for the API, so GH_TOKEN must be set.
-With --dry-run it uses the files and head from the local checkout, and
+The script takes the `pr` output of the release-plz step from $PR, and the repo
+from $GITHUB_REPOSITORY. The script uses gh for the API, so GH_TOKEN must be set.
+With --dry-run the script uses the files and head from the local checkout, and
 prints the API request in place of a send.
 EOF2
 }

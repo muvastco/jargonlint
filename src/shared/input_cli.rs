@@ -24,7 +24,7 @@ pub(crate) struct InputCli {
         long,
         value_name = "PATH",
         requires = "stdin",
-        help = "Path to report for stdin text; the check globs match it"
+        help = "Path to report for stdin text; the check globs match that path"
     )]
     stdin_filename: Option<PathBuf>,
 }

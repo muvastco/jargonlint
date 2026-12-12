@@ -4,7 +4,7 @@ name: Site
 # stable once each build is on the release, then runs this on main to put up
 # the site from stable, so no page links a version before its files are up.
 # Only main can use the production environment. A change to the site only is
-# no release, so run this by hand on main with `from: main` to deploy it.
+# no release, so run this by hand on main with `from: main` to deploy the site.
 on:
   pull_request:
     paths:

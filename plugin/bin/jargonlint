@@ -4,7 +4,7 @@ set -uo pipefail
 me=jargonlint
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || exit 2
 # pinned.txt is part of the plugin from the repo: the build version on line 1,
-# then the sha256 of each build. A release file must match it to run.
+# then the sha256 of each build. A release file must match that sha256 to run.
 pinned="${here}/pinned.txt"
 version="$(head -n 1 "${pinned}")"
 [[ -n "${version}" ]] || {

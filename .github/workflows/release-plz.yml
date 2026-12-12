@@ -11,21 +11,21 @@ name: release-plz
 # the `stable` branch fast to the release commit, start Site on main, which
 # sets up the site from stable, and last open a PR to pin the sha256 of each
 # build in plugin/bin/pinned.txt. The Claude plugin list
-# has to read `stable`, so it can see a new plugin version only once the crate
+# has to read `stable`, so the list can see a new plugin version only once the crate
 # is out and each build is on the release. The plugin fetch script,
-# plugin/bin/jargonlint, uses the version in pinned.txt, so it runs a new build
+# plugin/bin/jargonlint, uses the version in pinned.txt, so the script runs a new build
 # only once the pin PR is merged.
 #
 # Both run with a GitHub App token, not GITHUB_TOKEN. The default token
-# cannot start workflows through a push. With it, the release PR has no CI.
-# It can start one by `workflow_dispatch`, which is how publish starts Site.
+# cannot start workflows through a push. With that token, the release PR has no CI.
+# The app token can start one by `workflow_dispatch`, which is how publish starts Site.
 # The app client id and key are in the `release` environment. Its branch
 # rules allow only main.
 #
 # crates.io can count on this repo as a source. With `id-token: write`,
 # release-plz can give the job OIDC token to crates.io and get a short token
 # back, so no crates.io token is kept here. crates.io must list this repo, this
-# workflow file and the `release` environment as a source it can count on.
+# workflow file and the `release` environment as a source to count on.
 
 on:
   push:
@@ -79,7 +79,7 @@ jobs:
         if: steps.creds.outputs.enabled == '1'
         run: rustup toolchain install
 
-      - name: Open the release PR, or set it to the new state
+      - name: Open the release PR, or set the PR to the new state
         if: steps.creds.outputs.enabled == '1'
         id: release-plz
         uses: release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b # v0.5.148
@@ -88,7 +88,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ steps.app.outputs.token }}
 
-      # release-plz can force a push over bot commits each time it sets the PR
+      # release-plz can force a push over bot commits each time release-plz sets the PR
       # to the new state. So this step has to run each time, and not only when
       # the version changes.
       - name: Set the plugin version on the release PR
@@ -142,7 +142,7 @@ jobs:
         if: steps.creds.outputs.enabled == '1'
         run: rustup toolchain install
 
-      - name: Put the crate on crates.io, tag it and make the release
+      - name: Put the crate on crates.io, tag the release and make the release
         if: steps.creds.outputs.enabled == '1'
         id: release-plz
         uses: release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b # v0.5.148
@@ -277,7 +277,7 @@ jobs:
         run: gh workflow run site.yml --repo "${GITHUB_REPOSITORY}" --ref main -f from=stable
 
       # Last, so a rerun after a failed step above can not end at the pin
-      # branch it set up the first time.
+      # branch the step set up the first time.
       - name: Open a PR to pin each build for the plugin
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}

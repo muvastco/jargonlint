@@ -520,7 +520,7 @@ fn impl_beside_type_and_one_type_per_file() -> Result<()> {
         problems.extend(type_problems(&path, &source)?);
     }
     verify_that!(problems, is_empty())
-        .failure_message("give each type its own file, named for it, with its impls")
+        .failure_message("give each type its own file, named for the type, with its impls")
 }
 
 #[gtest]
@@ -748,7 +748,7 @@ fn pub_use_names_child_modules_only() -> Result<()> {
         problems.extend(pub_use_problems(&path, &source)?);
     }
     verify_that!(problems, is_empty()).failure_message(
-        "a pub use names a child module only, and never the io module, which stays a private mod: use each type from the layer that holds it, like crate::shared::Str, and use src/repo/io through a repo type",
+        "a pub use names a child module only, and never the io module, which stays a private mod: use each type from the layer that holds the type, like crate::shared::Str, and use src/repo/io through a repo type",
     )
 }
 

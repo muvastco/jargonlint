@@ -3,7 +3,7 @@ name: Commits
 on:
   push:
     branches: [main]
-  # `edited` lints a new PR title; the squash merge uses it as the subject.
+  # `edited` lints a new PR title; the squash merge uses the title as the subject.
   pull_request:
     types: [opened, synchronize, reopened, edited]
 

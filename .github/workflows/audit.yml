@@ -1,7 +1,7 @@
 name: Audit
 
 # cargo deny checks each crate in Cargo.lock for known holes, a license we do
-# not allow, and a source other than crates.io. It runs on each change and on
+# not allow, and a source other than crates.io. The check runs on each change and on
 # a schedule: a new hole can show up in a crate that did not change.
 
 on:

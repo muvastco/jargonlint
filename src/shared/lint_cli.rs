@@ -26,7 +26,7 @@ pub struct LintCli {
         long,
         value_name = "PATH",
         global = true,
-        help = "Use this config file; init writes it"
+        help = "Use this config file; init writes the file"
     )]
     config: Option<PathBuf>,
     #[arg(short, long, value_parser = ChoiceCli(FORMATS, FormatName), help = "Output format")]
@@ -81,7 +81,7 @@ impl LintCli {
             if local {
                 cli.error(
                     ErrorKind::InvalidSubcommand,
-                    format_args!("put {name} first, as only -c may come before it"),
+                    format_args!("put {name} first, as only -c may come before the subcommand"),
                 )
                 .exit();
             }

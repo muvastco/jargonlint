@@ -33,7 +33,7 @@
     </header>
     <main>
       <h1>Commands</h1>
-      <h2 id="run-it">Run it</h2>
+      <h2 id="run-it">Run the lint</h2>
       <pre><code>jargonlint                        # lint the files in each check list
 jargonlint docs/ src/main.rs      # lint only the paths you name
 jargonlint --stdin &lt; file.md      # lint text from stdin
@@ -52,7 +52,7 @@ jargonlint -f words               # one line per unknown word
             <td><code>-c, --config PATH</code></td>
             <td>
               Config file. By default, <code>jargonlint.toml</code> here or in a parent folder, up
-              to the git root. Globs and paths in a config start at its folder when you run inside it.
+              to the git root. Globs and paths in a config start at its folder when you run in that folder.
               With <code>-c</code> and a config in some other folder, they start at the folder you run in.
             </td>
           </tr>
@@ -98,8 +98,8 @@ jargonlint -f words               # one line per unknown word
         </tbody>
       </table>
       <p>
-        An unknown word ends in <code>(name)</code> if code uses it as a name. The word ends in
-        <code>(path)</code> if it is in the name of a file. If not, the word ends in
+        An unknown word ends in <code>(name)</code> if code uses the word as a name. The word ends in
+        <code>(path)</code> if the word is in the name of a file. If not, the word ends in
         <code>(text)</code>. In the <code>-f words</code> form, the line has the count, the word,
         <code>name</code>, <code>path</code> or <code>text</code>, and the first use. The most used
         words come first.
@@ -133,10 +133,10 @@ jargonlint -f words               # one line per unknown word
         word. A grade or long sentence hit is at the first letter of the sentence.
       </p>
       <p>
-        A sentence hit has the sentence as the check read it. Code, links and list marks are gone.
+        A sentence hit has the sentence as the check read the text. Code, links and list marks are gone.
         An escape in a string is its char: <code>\"</code> is <code>"</code>, and
         <code>\n</code> starts a new line. A sentence longer than
-        <code>output.cut_quotes_longer_than</code> chars is cut, and it ends in <code>…</code>.
+        <code>output.cut_quotes_longer_than</code> chars is cut, and ends in <code>…</code>.
       </p>
       <table>
         <thead>
@@ -162,14 +162,14 @@ jargonlint -f words               # one line per unknown word
       </table>
       <p>
         A value out of range is an error too. The message is
-        <code>settings have invalid values</code>, and it names each bad key.
+        <code>settings have invalid values</code>, and names each bad key.
       </p>
       <h2 id="init">Init</h2>
       <pre><code>jargonlint init [-c PATH]
 </code></pre>
       <p>
         <code>init</code> writes a config with each key below, at its default. <code>init</code>
-        writes <code>[name]</code> and <code>[path]</code> only if it finds code.
+        writes <code>[name]</code> and <code>[path]</code> only if <code>init</code> finds code.
       </p>
       <table>
         <thead>
@@ -201,12 +201,12 @@ jargonlint -f words               # one line per unknown word
           </tr>
           <tr>
             <td><code>[name]</code></td>
-            <td><code>check</code>, set to the ends of the code it finds</td>
+            <td><code>check</code>, set to the ends of the code in the repo</td>
           </tr>
           <tr>
             <td><code>[path]</code></td>
             <td>
-              <code>check</code> and the <code>presets</code> of the code it finds, but not
+              <code>check</code> and the <code>presets</code> of the code in the repo, but not
               <code>markdown</code>
             </td>
           </tr>
@@ -219,8 +219,8 @@ jargonlint -f words               # one line per unknown word
         </tbody>
       </table>
       <p>
-        If the file exists, <code>init</code> fails and keeps it as it was. If it fails to read a
-        file, it writes nothing. Then run <code>jargonlint</code> to find the other words you need.
+        If the file exists, <code>init</code> fails and keeps the old file as is. If
+        <code>init</code> fails to read a file, <code>init</code> writes nothing. Then run <code>jargonlint</code> to find the other words you need.
       </p>
       <p>
         The base list is the top 2,807 words of 12dicts and the code words of cspell. The base list
@@ -228,7 +228,7 @@ jargonlint -f words               # one line per unknown word
         each form of those words. Alan Beale wrote 12dicts. See <code>assets/12dicts/LICENSE</code>
         for its license. The cspell words are MIT. See <code>assets/cspell/LICENSE</code>.
       </p>
-      <p>To lint a folder named <code>init</code>, pass it as <code>./init</code>.</p>
+      <p>To lint a folder named <code>init</code>, pass the folder as <code>./init</code>.</p>
       <h2 id="prune">Prune</h2>
       <pre><code>jargonlint prune [--max-count COUNT] [--longer-than LENGTH] [--more-syllables-than COUNT]
                 [--word WORD]... [--only-in GLOB]... [--has-base] [--only-text]
@@ -236,7 +236,7 @@ jargonlint -f words               # one line per unknown word
 </code></pre>
       <p>
         <code>prune</code> counts the uses of each word in <code>words.common</code>, in the files
-        it lints. <code>prune</code> prints each word it drops and its count, the fewest first.
+        to lint. <code>prune</code> prints each word to drop and its count, the fewest first.
         <code>prune</code> drops words from
         <code>words.common</code>:
       </p>
@@ -262,7 +262,7 @@ jargonlint -f words               # one line per unknown word
           </tr>
           <tr>
             <td><code>--word WORD</code></td>
-            <td>Only this word; pass it once for each word</td>
+            <td>Only this word; pass the flag once for each word</td>
           </tr>
           <tr>
             <td><code>--only-in GLOB</code></td>
@@ -291,14 +291,14 @@ jargonlint -f words               # one line per unknown word
           used as a name in code is kept.
         </li>
         <li>
-          <code>--uses</code> lists each use of each word it drops, in code too. The uses come
+          <code>--uses</code> lists each use of each word to drop, in code too. The uses come
           last, in the <code>-f</code> form. Each use ends in <code>(text)</code> or
           <code>(name)</code>.
         </li>
-        <li><code>--dry-run</code> lists the words to drop, and keeps the config as it is.</li>
+        <li><code>--dry-run</code> lists the words to drop, and keeps the config as is.</li>
       </ul>
       <p>Then run <code>jargonlint</code> to find each use of a word you cut.</p>
-      <p>To lint a folder named <code>prune</code>, pass it as <code>./prune</code>.</p>
+      <p>To lint a folder named <code>prune</code>, pass the folder as <code>./prune</code>.</p>
       <h2 id="strip">Strip</h2>
       <pre><code>jargonlint strip [-f FORMAT] [--dry-run] [-c PATH] [PATH...]
 </code></pre>
@@ -341,20 +341,20 @@ keep = [&#39;^// SAFETY:&#39;]
         </tbody>
       </table>
       <p>
-        A file uses the first target that fits it. A comment is cut when its form, kind and
+        A file uses the first target that fits the file. A comment is cut when its form, kind and
         place are on the lists. And <code>comments.keep</code> is a list of regex to keep in each
         file.
       </p>
       <p>
-        Then <code>jargonlint</code> lists each comment to cut as a hit, in the files it lints.
+        Then <code>jargonlint</code> lists each comment to cut as a hit, in the files to lint.
         <code>jargonlint strip</code> opens the files a target names, and cuts the comments:
       </p>
       <ul>
         <li>A comment on its own line is cut with its line.</li>
-        <li>A comment after code is cut with the space in front of it.</li>
-        <li>A cut that changes the code leaves the file as it was. Then strip exits 1.</li>
-        <li>A file that is not UTF-8 text is skipped. The lint lists it as a hit.</li>
-        <li>A file it fails to open is skipped. Then strip exits 2.</li>
+        <li>A comment after code is cut with the space in front of the comment.</li>
+        <li>A cut that changes the code leaves the file as is. Then strip exits 1.</li>
+        <li>A file that is not UTF-8 text is skipped. The lint lists the file as a hit.</li>
+        <li>A file strip fails to open is skipped. Then strip exits 2.</li>
         <li><code>--dry-run</code> lists the cuts and writes no file.</li>
         <li>With <code>--stdin</code>, strip prints the new text.</li>
       </ul>
@@ -371,7 +371,7 @@ keep = [&#39;^// SAFETY:&#39;]
         <code>keep</code> table. Code in a string keeps its comments. See
         <code>rules.comments.keep_inside</code>.
       </p>
-      <p>To lint a folder named <code>strip</code>, pass it as <code>./strip</code>.</p>
+      <p>To lint a folder named <code>strip</code>, pass the folder as <code>./strip</code>.</p>
       <h2 id="swap">Swap</h2>
       <pre><code>jargonlint swap [--max-count COUNT] [--longer-than LENGTH] [--more-syllables-than COUNT]
                [--word WORD]... [--only-in GLOB]... [--has-base] [--only-text]
@@ -401,7 +401,7 @@ keep = [&#39;^// SAFETY:&#39;]
         The word data is from Open English WordNet, CC BY 4.0. See
         <code>assets/wordnet/LICENSE</code> for its license.
       </p>
-      <p>To lint a folder named <code>swap</code>, pass it as <code>./swap</code>.</p>
+      <p>To lint a folder named <code>swap</code>, pass the folder as <code>./swap</code>.</p>
       <h2 id="terms">Terms</h2>
       <pre><code>jargonlint terms [-f FORMAT] [-c PATH] [PATH...]
 </code></pre>
@@ -413,11 +413,11 @@ keep = [&#39;^// SAFETY:&#39;]
           A same thing row names two words for one thing. In code, the field
           <code>path: NameRuleSet</code> is next to <code>grade: GradeRuleSet</code>, where the
           field and the type use one word. In text, the heading <code>Paths</code> is over code
-          that is most of all <code>path</code>. Pick one word and put it in
+          that is most of all <code>path</code>. Pick one word and put that word in
           <code>words.terms</code>.
         </li>
         <li>
-          A consistent row names a word kept for one thing in each file. Move it from
+          A consistent row names a word kept for one thing in each file. Move the word from
           <code>words.common</code> to <code>words.terms</code>.
         </li>
       </ul>
@@ -425,10 +425,10 @@ keep = [&#39;^// SAFETY:&#39;]
         With <code>words.terms</code> set, the lint hits each word in the place of a term:
         <code>use "path" for "name"</code>. A heading hits only when code pairs the same two
         words. So once the code uses the term, a heading on its own passes. Text from
-        <code>--stdin</code> has no code next to it, so a heading in it passes too. The lint also
+        <code>--stdin</code> has no code next to the text, so a heading in that text passes too. The lint also
         hits a new word that WordNet lists with a term.
       </p>
-      <p>To lint a folder named <code>terms</code>, pass it as <code>./terms</code>.</p>
+      <p>To lint a folder named <code>terms</code>, pass the folder as <code>./terms</code>.</p>
     </main>
     <footer class="site-footer">
       <p>jargonlint, MIT license.</p>

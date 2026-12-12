@@ -2,7 +2,7 @@
 # git-cliff need to write CHANGELOG.md.
 # commitlint-rs cannot check the whole-subject length or the empty line before
 # the body; .githooks/commit-msg checks those two.
-# To run .githooks/commit-msg in a clone, set it up once:
+# To run .githooks/commit-msg in a clone, set the hook up once:
 #   git config core.hooksPath .githooks
 rules:
   type-empty: { level: error }

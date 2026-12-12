@@ -95,7 +95,7 @@ fn opens(region: &Region, text: &str) -> bool {
 }
 
 #[gtest]
-fn each_case_grades_the_sentences_it_lists() -> Result<()> {
+fn each_case_grades_the_sentences_on_its_list() -> Result<()> {
     let lint = lint("")?;
     let lexers = Memo::default();
     let mut failed = StrBuf::new();

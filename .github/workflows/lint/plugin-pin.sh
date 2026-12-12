@@ -4,14 +4,14 @@ help_text() {
   cat <<'EOF2'
 Opens a PR to main that sets plugin/bin/pinned.txt to the new release: the
 version on line 1, then the sha256 of each build. The plugin fetch script
-runs a build only when it matches this file, so a swap of a release file
-cannot run. The commit is from the GitHub API, so GitHub can verify it.
+runs a build only when the build matches this file, so a swap of a release file
+cannot run. The commit is from the GitHub API, so GitHub can verify the commit.
 
-Run it from the folder with each jargonlint-*.tar.gz build:
+Run the script from the folder with each jargonlint-*.tar.gz build:
   plugin-pin.sh [--dry-run]
 
-It takes the tag from $TAG and the repo from $GITHUB_REPOSITORY. It uses gh
-for the API, so GH_TOKEN must be set. With --dry-run it prints pinned.txt and
+The script takes the tag from $TAG and the repo from $GITHUB_REPOSITORY, and
+uses gh for the API, so GH_TOKEN must be set. With --dry-run the script prints pinned.txt and
 the API request in place of a send.
 EOF2
 }

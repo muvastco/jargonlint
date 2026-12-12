@@ -5,7 +5,7 @@ help_text() {
 Writes site/dist and site/dev, then runs each site lint and fails on any
 warning: prettier on CSS and JSON, html-validate, markuplint and stylelint
 on site/public, then vnu and a wrangler dry run on site/dist. With
---browser it runs site/dist, then pa11y-ci and lhci in a browser.
+--browser the script runs site/dist, then pa11y-ci and lhci in a browser.
 Run npm ci in site/ first.
 
 Run: just site-lint

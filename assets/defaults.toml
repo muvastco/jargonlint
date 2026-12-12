@@ -54,7 +54,7 @@ skip = []
 [words]
 common = []
 skip_longer_than = 30
-skip_shorter_than = 4
+skip_shorter_than = 1
 terms = []
 
 [rules]

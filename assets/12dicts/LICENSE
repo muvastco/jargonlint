@@ -7,7 +7,8 @@ to 11 of Lemmatized/2+2+3frq.txt) and every form that Lemmatized/2+2+3lem.txt
 lists for them. Markers ("!", "*", "-> [...]") and parentheses were removed,
 forms holding anything other than the letters a to z or an apostrophe (for
 example "long-term") were dropped, and the result was lowercased, sorted and
-deduplicated.
+deduplicated. The word "it" was then removed, so the lint asks the writer to
+name the noun.
 
 known.txt is American/2of12inf.txt of 12dicts 6.0.2, as released. forms.txt
 is infl.txt of AGID 2016.01.19 with its CRLF line ends made LF
