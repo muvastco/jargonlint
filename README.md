@@ -19,7 +19,7 @@ Add a function to get a URL. If it fails, try again.
 
 The model writes `src/fetchOrchestrator.js`:
 
-```
+```js
 // Orchestrates resilient fetch operations.
 export async function executeResilientFetch(endpoint, maxRetries = 3) {
   for (let i = 0; i < maxRetries; i++) {
@@ -46,22 +46,22 @@ not want. None of the changes is big. But the changes add up, job by job. In tim
 the code is full of words you do not use.
 
 Then the words come back to you. On the next job, the model opens its own
-code. So it uses the new words with you:
+code. So the model uses the new words with you:
 
 ```
 The orchestrator's resilient fetch layer drops the endpoint on retry.
 ```
 
-The sentence is not wrong. But what does the `orchestrator` do? Who wrote it? You
+The sentence is not wrong. But what does the `orchestrator` do? Who wrote that code? You
 did, with one prompt, long ago. Now the problems start:
 
 - **Your review fails.** You read code in words you do not use. You can not
-  follow how it runs, so you pass it as is. To follow the new steps, you
+  follow how the code runs, so you pass the code as is. To follow the new steps, you
   must read each line. In AI work, no step takes more time.
 - **You ask for the wrong features.** You take `orchestrator` as a true part
-  of the code. So you ask the model to add to it. The model writes more and
-  more code that does not fit. Some of it is already in the code, with a
-  name you use. Each job uses more tokens than the last. The work takes
+  of the code. So you ask the model to add to that part. The model
+  writes more and more code that does not fit. Some of that code is already
+  in the repo, with a name you use. Each job uses more tokens than the last. The work takes
   longer, and you pay more.
 - **Your code splits.** One file uses "get". The next uses `resilientFetch`.
   Each bug report starts with: what does this word mean?
@@ -96,7 +96,7 @@ lint can check.
 
 ## Fix 3: add a lint
 
-ESLint checks the code each time it runs. Its `id-denylist` rule blocks whole
+ESLint checks the code each time ESLint runs. Its `id-denylist` rule blocks whole
 names:
 
 ```
@@ -104,7 +104,7 @@ names:
 export default [{ rules: { "id-denylist": ["error", "execute"] } }];
 ```
 
-But `executeResilientFetch` is not the name `execute`, so it passes. No
+But `executeResilientFetch` is not the name `execute`, so the name passes. No
 ESLint rule checks the words in a comment or a doc. Some word lints can use
 your own list. But those lints only check words, and miss:
 
@@ -135,7 +135,7 @@ files = "kebab"
 common = ["fetch", "get", "response", "retry", "tries", "url"]
 ```
 
-Run it on the code the model wrote:
+Run the lint on the code the model wrote:
 
 ```
 $ jargonlint src
@@ -176,7 +176,7 @@ In Claude Code, add the plugin. Then run `/jargonlint` in a repo:
 /plugin install jargonlint@jargonlint
 ```
 
-Put this in `CLAUDE.md` or `AGENTS.md`, so the model runs it each time:
+Put this in `CLAUDE.md` or `AGENTS.md`, so the model runs the lint each time:
 
 ```md
 Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
@@ -184,14 +184,14 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 
 ## Docs
 
-| Doc | What is in it |
+| Doc | What the doc holds |
 | --- | --- |
 | [Commands](https://jargonlint.com/docs/commands) | Each command, its flags and its exit code |
 | [Agent skill](https://jargonlint.com/docs/agent-skill) | The plugin and its commands |
 | [Config](https://jargonlint.com/docs/config) | Each key, its default and its range |
-| [Code](https://jargonlint.com/docs/code) | The parsers, and the parts of code it checks |
+| [Code](https://jargonlint.com/docs/code) | The parsers, and the parts of code the lint checks |
 | [Paths](https://jargonlint.com/docs/names) | Rules for the names of files and folders |
-| [File types](https://jargonlint.com/docs/file-types) | Each file end it can read |
+| [File types](https://jargonlint.com/docs/file-types) | Each file end the lint can read |
 | [Changelog](CHANGELOG.md) | What is new in each release |
 | [Security](SECURITY.md) | How to report a hole, and what the tool can read, write and send |
 
@@ -211,4 +211,4 @@ The base words in `assets/12dicts` are from [12dicts](http://wordlist.aspell.net
 
 The syllable data in `assets/cmudict` is from [`CMUdict`](https://github.com/cmusphinx/cmudict), BSD style. See [its license](assets/cmudict/LICENSE).
 
-We check the file type map with [GitHub Linguist](https://github.com/github-linguist/linguist). It is MIT. See [its license](assets/linguist/LICENSE).
+We check the file type map with [GitHub Linguist](https://github.com/github-linguist/linguist). Linguist is MIT. See [its license](assets/linguist/LICENSE).

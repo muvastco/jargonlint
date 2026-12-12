@@ -39,7 +39,7 @@ max_file_bytes = 15_000
 allowed = ["✅", "❌", "×"]
 
 [words]
-skip_shorter_than = 4
+skip_shorter_than = 1
 skip_longer_than = 30
 common = [
     "ablation", "ancestors", "camera", "compatibility", "control", "cross", "cygwin", "directory", "domains",
@@ -134,7 +134,7 @@ common = [
     "include", "indent",
     "index", "init", "inner", "input", "inputs", "insert",
     "install", "instead", "into", "item", "items", "iter",
-    "iterator", "jargonlint", "join", "keeps", "kept", "kincaid",
+    "iterator", "jargonlint", "javascript", "join", "keeps", "kept", "kincaid",
     "kind", "last", "left", "length", "letter",
     "letters", "level", "license", "limit",
     "like", "line", "lines", "lint", "lints", "list",
@@ -330,11 +330,41 @@ common = [
     "csharp", "fullstack", "software",
     "advisory", "assume", "audit", "claim", "claims", "linguist", "network", "risk", "risks",
     "advisories", "apache", "bans", "confidence", "graph", "licenses", "registry", "unlicense", "wildcards", "yanked",
+    "a", "aaa", "ab", "abc", "act", "ada", "add", "adj", "adv", "aes", "age", "ago", "ai", "aim", "all",
+    "alt", "amd", "amp", "an", "and", "any", "api", "app", "apt", "arc", "are", "arg", "ari", "arm", "as",
+    "ask", "asm", "ast", "at", "aux", "awk", "aws", "axe", "b", "ba", "bad", "ban", "bar", "baz", "bb", "bc",
+    "bcp", "be", "bf", "bg", "big", "bin", "bom", "bot", "box", "br", "bsd", "bug", "but", "by", "c", "ca",
+    "caa", "caf", "can", "cap", "cat", "cc", "cd", "cfg", "ch", "ci", "cmd", "cmp", "col", "com", "con",
+    "cow", "cp", "cs", "css", "cur", "cut", "cve", "czf", "d", "day", "dd", "de", "deg", "dev", "df", "did",
+    "dim", "dir", "div", "dl", "dns", "do", "doc", "dog", "don", "dot", "dry", "dt", "e", "eac", "ed", "ef",
+    "em", "en", "end", "env", "eof", "eq", "er", "err", "es", "euo", "exc", "exe", "ext", "f", "fa", "far",
+    "fc", "fe", "few", "ff", "ffi", "fig", "fit", "fix", "fly", "fmt", "fn", "fog", "foo", "for", "fox", "fr",
+    "fs", "ftl", "g", "gap", "gcm", "ge", "gen", "get", "gh", "git", "gnu", "go", "got", "gt", "gz", "h",
+    "has", "hcl", "hex", "how", "htm", "hub", "i", "id", "ids", "ied", "ies", "if", "ifs", "ily", "img", "in",
+    "inf", "ing", "int", "io", "ip", "is", "iso", "its", "j", "jar", "job", "jq", "js", "jsx", "k", "kb",
+    "key", "l", "le", "len", "let", "lex", "lf", "li", "lib", "loc", "log", "low", "ls", "lt", "lto", "lua",
+    "ly", "m", "mac", "man", "map", "mat", "max", "may", "mb", "md", "mdx", "me", "mem", "men", "mi", "mid",
+    "min", "mit", "mod", "mph", "ms", "msg", "mul", "mut", "mv", "mx", "my", "n", "n't", "na", "nan", "nav",
+    "ne", "neg", "net", "new", "nf", "nfc", "nfd", "no", "non", "nor", "not", "now", "npm", "npx", "nr",
+    "nth", "nul", "o", "oc", "odd", "of", "off", "oid", "ok", "old", "on", "one", "op", "ops", "or", "ord",
+    "org", "os", "our", "out", "own", "p", "pa", "pad", "pay", "pc", "per", "phf", "pin", "pkg", "pki", "plz",
+    "png", "pop", "pos", "pp", "pr", "pre", "prs", "pt", "ptr", "pub", "put", "pwd", "py", "q", "qx", "r",
+    "ran", "raw", "rc", "red", "ref", "rel", "rem", "rev", "rf", "rfc", "rgb", "rhs", "rm", "row", "rs",
+    "rst", "rtf", "rtt", "run", "rw", "s", "sat", "say", "sc", "sed", "see", "seo", "sep", "seq", "set", "sf",
+    "sh", "sha", "six", "sl", "so", "sp", "spf", "sql", "src", "sri", "ssa", "ssl", "std", "sub", "sum",
+    "svg", "syn", "t", "tab", "tag", "tar", "td", "te", "tee", "ten", "tex", "tf", "tgz", "th", "the", "tl",
+    "tls", "tmp", "to", "too", "top", "tr", "try", "ts", "tsv", "ttl", "tw", "two", "txt", "ty", "u", "ui",
+    "ul", "uo", "up", "uri", "url", "us", "usd", "use", "usr", "utf", "uu", "v", "var", "ve", "vec", "vh",
+    "vnu", "vs", "vv", "vw", "w", "was", "way", "we", "web", "who", "why", "win", "ww", "www", "x", "xml",
+    "xz", "xzf", "y", "yci", "yes", "yml", "you", "z", "zh", "zip", "zq", "zsh", "zst", "zz",
 ]
 terms = ["path"]
 
 [rules.words]
 word = '[0-9a-f]{32,}|\\\p{Alphabetic}|\p{Alphabetic}+(?:\x27\p{Alphabetic}+)*'
+
+[rules.syntax.parsers.javascript.tokens]
+Comment = "none"
 
 [path]
 check = ["**"]

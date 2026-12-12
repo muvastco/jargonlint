@@ -22,13 +22,13 @@ const KIND: &str =
     "[words]\ncommon = [\"word\"]\n[rules.syntax.parsers.rust.tokens]\nKeyword = \"name\"\n";
 const LONG: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"short\", \"allowed\", \"used\", \"unknown\"]\n";
 const MISSING: &str = "[rules.syntax.files]\nrs = \"nope\"\n";
-const NAMES: &str = "[words]\ncommon = [\"card\", \"docs\", \"home\", \"types\", \"user\", \"word\"]\n[text]\ncheck = [\"**/*.md\"]\n[path]\ncheck = [\"**\"]\nfiles = \"kebab\"\nfolders = \"kebab\"\nskip = [\"jargonlint.toml\", \"Makefile\"]\n[path.in.src]\nforbid = [\"js\"]\n[path.in.\"src/types\"]\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] } }\n";
+const NAMES: &str = "[words]\ncommon = [\"card\", \"docs\", \"home\", \"src\", \"types\", \"user\", \"word\"]\n[text]\ncheck = [\"**/*.md\"]\n[path]\ncheck = [\"**\"]\nfiles = \"kebab\"\nfolders = \"kebab\"\nskip = [\"jargonlint.toml\", \"Makefile\"]\n[path.in.src]\nforbid = [\"js\"]\n[path.in.\"src/types\"]\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] } }\n";
 const NO_DEFAULT: &str = "[rules.syntax]\ndefault = \"nope2\"\n";
 const RARE: &str =
     "# keep\n[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"Used\", \"rare\", \"unused\"]\n";
 const SWAP: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"category\", \"class\", \"header\", \"headers\", \"heading\", \"linux\", \"area\", \"region\"]\n";
 const SYLLABLES: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"short\", \"syllable\", \"unused\", \"used\"]\n";
-const TERMS: &str = "[text]\ncheck = [\"**/*.md\", \"**/*.html\"]\n[name]\ncheck = [\"**/*.rs\", \"**/*.go\", \"**/*.java\"]\n[words]\ncommon = [\"pub\", \"struct\", \"rule\", \"set\", \"grade\", \"prune\", \"name\", \"names\", \"type\", \"keys\", \"case\", \"folders\", \"again\", \"it\", \"class\", \"private\", \"code\", \"body\", \"html\"]\nterms = ";
+const TERMS: &str = "[text]\ncheck = [\"**/*.md\", \"**/*.html\"]\n[name]\ncheck = [\"**/*.rs\", \"**/*.go\", \"**/*.java\"]\n[words]\ncommon = [\"pub\", \"struct\", \"rule\", \"set\", \"grade\", \"prune\", \"name\", \"names\", \"type\", \"keys\", \"case\", \"folders\", \"again\", \"class\", \"private\", \"code\", \"body\", \"html\"]\nterms = ";
 
 fn empty(case: &str) -> Result<PathBuf> {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(case);
@@ -111,6 +111,12 @@ fn run(dir: &Path, args: &[&str], stdin: &[u8]) -> Result<Output> {
     child.wait_with_output().or_fail()
 }
 
+fn short_word_text(dir: &Path) -> Result<()> {
+    let text = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/words/short.md");
+    let _bytes = fs::copy(text, dir.join("a.md")).or_fail()?;
+    Ok(())
+}
+
 fn skipped_tree(case: &str, config: &str) -> Result<Str> {
     let dir = folder(case, config)?;
     fs::create_dir_all(dir.join(".git")).or_fail()?;
@@ -164,7 +170,7 @@ fn clean_exits_zero_and_hits_exit_one() -> Result<()> {
 }
 
 #[gtest]
-fn a_term_passes_the_word_check_and_prune_keeps_it() -> Result<()> {
+fn a_term_passes_the_word_check_and_prune_keeps_the_term() -> Result<()> {
     let dir = folder(
         "terms",
         "[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"rare\"]\nterms = [\"word\"]\n",
@@ -195,7 +201,7 @@ fn a_second_word_for_a_term_hits_with_the_term() -> Result<()> {
     .or_fail()?;
     fs::write(
         dir.join("c.md"),
-        "# Names\n\nSet `path` keys: `path.case`, `path.folders`, `path` again.\n\nCommence it.\n",
+        "# Names\n\nSet `path` keys: `path.case`, `path.folders`, `path` again.\n\nCommence again.\n",
     )
     .or_fail()?;
     fs::write(
@@ -259,7 +265,7 @@ fn a_plural_term_hits_like_its_stem() -> Result<()> {
 }
 
 #[gtest]
-fn a_term_used_where_it_belongs_has_no_hit() -> Result<()> {
+fn a_term_used_in_its_place_has_no_hit() -> Result<()> {
     let dir = term_folder("terms-kept", "[\"path\", \"start\"]")?;
     fs::write(
         dir.join("a.rs"),
@@ -268,7 +274,7 @@ fn a_term_used_where_it_belongs_has_no_hit() -> Result<()> {
     .or_fail()?;
     fs::write(
         dir.join("c.md"),
-        "# Path\n\nSet `path` keys: `path.case`, `path.folders`, `path` again.\n\nThe name of it.\n",
+        "# Path\n\nSet `path` keys: `path.case`, `path.folders`, `path` again.\n\nThe name again.\n",
     )
     .or_fail()?;
     fs::write(dir.join("d.md"), "# Names\n\nSet keys again.\n").or_fail()?;
@@ -492,7 +498,7 @@ fn a_binary_file_with_a_code_end_is_skipped() -> Result<()> {
     let dir = empty("binary")?;
     fs::create_dir_all(dir.join(".git")).or_fail()?;
     fs::write(dir.join("word.ts"), b"G\0\0\x10unknown\xff\xfe").or_fail()?;
-    fs::write(dir.join("a.ts"), "const word = 1;\n").or_fail()?;
+    fs::write(dir.join("const.ts"), "const word = 1;\n").or_fail()?;
     verify_that!(init(&dir)?.status.code(), some(eq(0)))?;
     let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
         .current_dir(&dir)
@@ -519,7 +525,7 @@ fn the_config_flag_may_come_before_the_subcommand() -> Result<()> {
     verify_that!(other.status.code(), some(eq(2)))?;
     verify_that!(
         Str::from_utf8(other.stderr).or_fail()?.as_ref(),
-        contains_substring("put prune first, as only -c may come before it")
+        contains_substring("put prune first, as only -c may come before the subcommand")
     )
 }
 
@@ -1482,14 +1488,41 @@ fn init_writes_only_the_base_words_in_use() -> Result<()> {
             .or_fail()?
             .as_ref(),
         eq(
-            "[skip]\npaths = []\nsmaller_than_bytes = 1\nlarger_than_bytes = 1_048_576\n\n[text]\ncheck = [\"**/*.md\"]\nskip = []\n\n[grade]\ncheck = [\"**/*.md\"]\nmax = 9\nmax_words = 25\nmax_negative_words = 1\nmax_file_bytes = 15_000\n\n[symbols]\nallowed = []\n\n[words]\nskip_longer_than = 30\nskip_shorter_than = 4\nterms = []\ncommon = [\n    \"keep\",\n    \"the\",\n    \"words\",\n]\n"
+            "[skip]\npaths = []\nsmaller_than_bytes = 1\nlarger_than_bytes = 1_048_576\n\n[text]\ncheck = [\"**/*.md\"]\nskip = []\n\n[grade]\ncheck = [\"**/*.md\"]\nmax = 9\nmax_words = 25\nmax_negative_words = 1\nmax_file_bytes = 15_000\n\n[symbols]\nallowed = []\n\n[words]\nskip_longer_than = 30\nskip_shorter_than = 1\nterms = []\ncommon = [\n    \"keep\",\n    \"the\",\n    \"words\",\n]\n"
         )
     )?;
     verify_that!(lint_folder(&dir)?.status.code(), some(eq(1)))
 }
 
 #[gtest]
-fn init_sets_the_presets_of_the_code_it_finds() -> Result<()> {
+fn init_writes_only_words_on_the_base_list() -> Result<()> {
+    let dir = empty("init-short")?;
+    short_word_text(&dir)?;
+    verify_that!(init(&dir)?.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        ends_with("skip_shorter_than = 1\nterms = []\ncommon = [\n    \"runs\",\n]\n")
+    )?;
+    verify_that!(
+        named(&dir)?.lines().map(Str::from).collect::<Vec<_>>(),
+        elements_are![starts_with("./a.md:1:1: unknown word")]
+    )
+}
+
+#[gtest]
+fn short_words_are_checked_by_default() -> Result<()> {
+    let dir = folder("short-default", "[words]\ncommon = [\"runs\"]\n")?;
+    short_word_text(&dir)?;
+    verify_that!(
+        named(&dir)?.lines().map(Str::from).collect::<Vec<_>>(),
+        elements_are![starts_with("./a.md:1:1: unknown word")]
+    )
+}
+
+#[gtest]
+fn init_sets_the_presets_of_the_code_in_the_repo() -> Result<()> {
     let dir = empty("init-presets")?;
     fs::write(dir.join("a.rs"), "fn main() {}\n").or_fail()?;
     fs::write(dir.join("b.py"), "x = 1\n").or_fail()?;
@@ -1519,7 +1552,7 @@ fn init_skips_name_globs_covered_by_broader_globs() -> Result<()> {
 }
 
 #[gtest]
-fn init_skips_a_file_it_cannot_read() -> Result<()> {
+fn init_skips_a_file_that_cannot_be_read() -> Result<()> {
     let dir = empty("init-unreadable")?;
     fs::write(dir.join("a.md"), [0xff]).or_fail()?;
     fs::write(dir.join("b.md"), "keep\n").or_fail()?;
@@ -1611,7 +1644,7 @@ fn parser_added_in_config_lints_its_files() -> Result<()> {
 }
 
 #[gtest]
-fn broken_parser_config_exits_two_and_names_it() -> Result<()> {
+fn broken_parser_config_exits_two_and_names_the_parser() -> Result<()> {
     let args = ["--stdin", "--stdin-filename", "a.rs"];
     for (case, config, named) in [
         ("parser-regex", BAD_REGEX, "the rust parser"),
@@ -1637,7 +1670,7 @@ fn broken_parser_config_exits_two_and_names_it() -> Result<()> {
 fn deep_nesting_does_not_crash() -> Result<()> {
     let dir = folder("deep-nesting", CONFIG)?;
     let mut text = StrBuf::new();
-    text.push_str("x = `");
+    text.push_str("word = `");
     for _level in 0..20_000 {
         text.push_str("${`");
     }
@@ -1751,7 +1784,10 @@ fn swap_lists_merges_keeps_and_targets() -> Result<()> {
 
 #[gtest]
 fn a_bare_name_that_is_also_an_extension_uses_the_shebang() -> Result<()> {
-    let dir = folder("bare-name", "[text]\ncheck = [\"**\"]\n")?;
+    let dir = folder(
+        "bare-name",
+        "[text]\ncheck = [\"**\"]\n[words]\ncommon = [\"bin\", \"sh\"]\n",
+    )?;
     fs::write(dir.join("install"), "#!/bin/sh\n# unknown\necho unknown\n").or_fail()?;
     verify_that!(
         named(&dir)?.lines().map(Str::from).collect::<Vec<_>>(),
@@ -1914,7 +1950,7 @@ fn prune_names_one_word_as_word() -> Result<()> {
 fn the_same_path_named_twice_hits_once() -> Result<()> {
     let dir = empty("twice")?;
     verify_that!(init(&dir)?.status.code(), some(eq(0)))?;
-    fs::write(dir.join("a.md"), "Unknown one.\n").or_fail()?;
+    fs::write(dir.join("a.md"), "Unknown.\n").or_fail()?;
     let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
         .args(["-f", "unix", "a.md", "./a.md", "."])
         .current_dir(&dir)

@@ -117,11 +117,11 @@ fuzz cases="20000" filter="":
 repos *args:
     ./.github/workflows/lint/repos.sh {{args}}
 
-# Time each bench and save it as the named baseline in target/criterion
+# Time each bench and save the times as the named baseline in target/criterion
 bench name="main" filter="":
     cargo bench --bench lint -- --save-baseline {{name}} {{filter}}
 
-# Time each bench and compare it with the named baseline
+# Time each bench and compare the times with the named baseline
 bench-diff name="main" filter="":
     cargo bench --bench lint -- --baseline {{name}} {{filter}}
 
@@ -134,7 +134,7 @@ profile runs="200" *paths=".":
     cargo build --release --example profile
     JARGONLINT_PROFILE_RUNS={{runs}} ./target/release/examples/profile {{paths}}
 
-# Download the Open English WordNet named in its license, check its sha256, then write assets/wordnet from it
+# Download the Open English WordNet named in its license, check its sha256, then write assets/wordnet from that file
 wordnet:
     dir="$(mktemp -d)"; read -r url _ sum < <(grep -o 'https://.*\.zip sha256 .*' assets/wordnet/LICENSE); curl -sSfL "$url" -o "$dir/wordnet.zip"; echo "$sum  $dir/wordnet.zip" | sha256sum -c --quiet; unzip -q "$dir/wordnet.zip" -d "$dir"; cargo run --release --example wordnet -- "$dir"/*/; rm -r "$dir"
 

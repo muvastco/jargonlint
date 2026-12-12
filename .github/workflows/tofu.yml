@@ -114,7 +114,7 @@ jobs:
       - name: Fail if the setup no longer matches tofu/
         if: github.event_name != 'workflow_dispatch' && steps.plan.outputs.changes == 'true'
         run: |
-          echo "::error::The setup in Cloudflare or GitHub no longer matches tofu/. Run the Tofu workflow by hand on main to apply it."
+          echo "::error::The setup in Cloudflare or GitHub no longer matches tofu/. Run the Tofu workflow by hand on main to apply the change."
           exit 1
 
   apply:

@@ -51,7 +51,7 @@ ends = { ts = { case = "camel", prefix = ["use"] } }
           <code>ends</code> sets the case for a file end, as <code>rs</code> or <code>d.ts</code>.
           The lint uses an end first, then <code>files</code>.
         </li>
-        <li><code>in</code> sets keys for one folder and all below it.</li>
+        <li><code>in</code> sets keys for one folder and all folders below.</li>
         <li>
           <code>skip</code> lists globs of names to skip. In <code>in</code>, the list is for that folder.
         </li>
@@ -112,7 +112,7 @@ ends = { java = { case = "pascal", last = ["able"] } }
 </code></pre>
       <p>
         <code>path.word_kinds</code> lists the kinds that each word in a name can be. All kinds are
-        on at the start. To ban a kind, cut it from the list:
+        on at the start. To ban a kind, cut the kind from the list:
       </p>
       <pre><code>[path]
 word_kinds = ["adjective", "noun", "verb"]
@@ -125,13 +125,13 @@ word_kinds = ["adjective", "noun", "verb"]
         Each word in the name of a file must be on the <code>words.common</code> list. The same is
         true for a folder.
       </p>
-      <p>A name fails if it can break a checkout:</p>
+      <p>A name fails if the name can break a checkout:</p>
       <ul>
-        <li><code>aux.c</code>, as Windows can not use it</li>
+        <li><code>aux.c</code>, as Windows can not use that name</li>
         <li><code>Foo.md</code> and <code>foo.md</code> in one folder</li>
         <li>chars like <code>:</code> or <code>?</code>, and names or paths that are too long</li>
       </ul>
-      <p>To skip one of the checks, cut it from the <code>path.portable</code> list.</p>
+      <p>To skip one of the checks, cut the check from the <code>path.portable</code> list.</p>
     </main>
     <footer class="site-footer">
       <p>jargonlint, MIT license.</p>

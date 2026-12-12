@@ -7,19 +7,24 @@ use jargonlint::{
 };
 use toml::{Table, Value};
 
-const KNOWN: [&str; 12] = [
+const KNOWN: [&str; 17] = [
+    "app",
     "closeable",
+    "com",
     "comparable",
     "http",
     "init",
     "iterable",
+    "num",
     "parsable",
     "parseable",
     "readme",
     "runnable",
+    "src",
     "uncomment",
     "unreadable",
     "utils",
+    "zz",
 ];
 
 const WORDS: &str = "[path]\ncheck = [\"**\"]\nportable = []\n";
@@ -316,7 +321,7 @@ fn a_case_that_cannot_split_fails_at_load() -> Result<()> {
     verify_that!(
         failure("[rules.path.cases.glued]\nfirst = [\"lower\"]\nrest = [\"lower\"]\n")?,
         some(eq(
-            "case glued does not split back into the words it renders"
+            "case glued does not split back into the words the case renders"
         ))
     )
 }
@@ -892,7 +897,7 @@ fn name_words_must_be_on_the_word_list() -> Result<()> {
             eq("unknown word \"jargonlint\" (path)"),
             eq(""),
             eq("unknown word \"jargonlint\" (path)"),
-            eq(""),
+            eq("unknown word \"io\" (path)"),
         ]
     )?;
     verify_that!(

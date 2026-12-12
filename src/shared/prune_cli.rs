@@ -14,7 +14,7 @@ use crate::shared::prune_filter_cli::PruneFilterCli;
 pub(crate) struct PruneCli {
     #[command(flatten)]
     input: InputCli,
-    #[arg(long, help = "Count and list, but keep the config as it is")]
+    #[arg(long, help = "Count and list, but keep the config as is")]
     dry_run: bool,
     #[command(flatten)]
     filter: PruneFilterCli,

@@ -7,7 +7,7 @@ description: Use this skill first for anything about jargonlint, the plain Engli
 
 jargonlint checks text files. The lint finds words that are not on a list.
 The lint also finds text that is hard to read. The list and the grade are in
-`jargonlint.toml` at the repo root. Run it from the repo root.
+`jargonlint.toml` at the repo root. Run the tool from the repo root.
 
 The repo is the folder your shell starts in. Run each command in that
 folder, with no `cd`. Never `cd` to the skill folder or the plugin folder.
@@ -19,7 +19,7 @@ If a step has an ask, end your turn at the ask. Wait for the user.
 Do each step in order. If the user names paths, pass them to each run.
 
 1. Run `jargonlint --version`. In Claude Code, the plugin can get the tool
-   for you. If it fails, ask the user to run `cargo install jargonlint`,
+   for you. If that fails, ask the user to run `cargo install jargonlint`,
    and end the run.
 2. If the repo has no `jargonlint.toml`, run `jargonlint init`. Its list is
    the common words in the files. `init` also sets the grade to run on
@@ -30,7 +30,7 @@ Do each step in order. If the user names paths, pass them to each run.
    `text.check` matches. Run `jargonlint -f words PATHS` on each
    group left to count its new words. Pass the files, not a glob or a
    folder, as in `git ls-files '*.yml' | xargs jargonlint -f words`.
-   A folder you name keeps to the check globs, so a new type in it is
+   A folder you name keeps to the check globs, so a new type in that folder is
    skipped. Give the user a table with a row for each group. Show its count
    of files and of new words. Then ask, word for word: "Which of the
    globs go in `text.check`, and which in `name.check`? Is any of them
@@ -38,7 +38,7 @@ Do each step in order. If the user names paths, pass them to each run.
 4. If `init` set `path.presets`, run `jargonlint -f unix` and count the
    hits that end in `(path)`. Give the user a table. Each row is a preset,
    with its count of files and of hits. Ask which presets to keep.
-   Ask if they want `markdown` too, as it is not set at the start. Put the
+   Ask if they want `markdown` too, as `markdown` is not set at the start. Put the
    name words in the list of step 5.
 5. Run `jargonlint -f words`. Each line is the count, the word, `name`,
    `path` or `text`, and its first use. A `name` or `path` word can go on
@@ -60,38 +60,38 @@ Do each step in order. If the user names paths, pass them to each run.
    through. Ask which of those to move to `words.terms` too. A word is on one
    list only.
 8. Run `jargonlint -f unix`. The words you cut are now hits.
-9. Fix each hit. First see if you can cut it, as in "Cut first".
+9. Fix each hit. First see if you can cut the text, as in "Cut first".
    Then use the plain English rules. Check new text
-   with `--stdin --stdin-filename PATH` before you put it in the file.
+   with `--stdin --stdin-filename PATH` before you put the text in the file.
    Do not drop any point from the old text. If no word on the list can do,
-   ask the user to add it.
+   ask the user to add a word.
 10. Check if the text can pass a lower grade. Take `grade.max` from
    `jargonlint.toml`, and run `jargonlint -f unix --max-grade N` with `N`
-   one below it. Run this before you ask. Then show the user the count of
+   one below `grade.max`. Run this before you ask. Then show the user the count of
    grade hits and a few of them. Ask if you can set the grade to `N`. If yes, set
    `grade.max` to `N`, and ask the same for one grade lower.
    End at the first no. The new grade hits are text to fix in step 11.
-11. Run `jargonlint` once more, and fix hits while it exits 1. At the end,
+11. Run `jargonlint` once more, and fix hits while the lint exits 1. At the end,
    list for the user:
    - the words you cut with `--word`
    - the words you put on the list
    - the globs you put in `text.check`, `name.check` or `grade.check`
    - the grade at the start and at the end
    - the count of lines you changed
-   - each hit left, and the reason for it
+   - each hit left, and the reason for each
 
-## Run it
+## Run the lint
 
 ```sh
 jargonlint                     # the files in each check list
 jargonlint docs/ src/main.rs   # only the paths you name
 jargonlint -f unix             # one hit per line
 jargonlint -f words            # one line per word, most used first
-jargonlint --list-files        # the files it lints, and no lint
+jargonlint --list-files        # the files to lint, and no lint
 jargonlint --stdin --stdin-filename docs/NEW.md < text.md
 ```
 
-Use `--stdin` to check text before you write it to a file. The name you pass
+Use `--stdin` to check text before you write the text to a file. The name you pass
 to `--stdin-filename` picks the rules, so use the path the file is to have.
 
 Exit code 0 means clean and 1 means hits. 2 means a config, read or write
@@ -118,11 +118,11 @@ With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
   Words that end in `n't` count too.
 - `not UTF-8 text`: the bytes are not UTF-8. Save the file as UTF-8.
 - `name is not kebab (rename to "a-b")`: a file or folder name does not fit
-  its case in `[path]`. Rename it to the name given.
+  its case in `[path]`. Rename the path to the name given.
 - `use "path" for "name"`: the word is in the place of a term in
   `words.terms`. Use the term.
   A heading hits only when code pairs the same two words. Text from
-  `--stdin` has no code next to it. So check each heading in new text
+  `--stdin` has no code next to the text. So check each heading in new text
   with `words.terms` by hand.
 - `word "table" can be noun, which is not allowed here`: a word in the name
   can be a kind of word that the rule or `path.word_kinds` leaves out. Pick
@@ -148,13 +148,14 @@ set a new grade, to hide a hit. Only the user can make that call.
 
 ## Cut first
 
-Before you rewrite a hit, see if you can cut it. Try each size in this order:
+Before you rewrite a hit, see if you can cut the text. Try each size in this order:
 
-1. The word. Cut it if the sentence means the same with it gone. A part
-   that names the time, the place or the count is a point. Keep it.
-2. The sentence. Cut it if its point is in the text in some other place.
+1. The word. Cut the word if the sentence means the same without the word.
+   A part that names the time, the place or the count is a point. Keep
+   each point.
+2. The sentence. Cut the sentence if its point is in the text in some other place.
    If the point is in no other place, ask the user first.
-3. The paragraph. Cut it if each point in it is in some other place.
+3. The paragraph. Cut the whole block if each point is in some other place.
    If a point is in no other place, ask the user first.
 
 End at the first size you can cut. Rewrite only the text you keep.
@@ -164,7 +165,7 @@ End at the first size you can cut. Rewrite only the text you keep.
 Use the rules below in this order. Use them each time you write or fix text.
 Keep each point of the old text, as in "each day". First write each point
 of the old text on its own line. When the new text is done, check that each
-point is in it.
+point is in the new text.
 If a point has no words on the list, ask the user for a word.
 The sources for the rules are in `assets/plain-english/sources.txt` in the
 `jargonlint` repo.
@@ -184,12 +185,13 @@ The sources for the rules are in `assets/plain-english/sources.txt` in the
 12. Say what to do. Use at most one "not" in a sentence. The lint checks
     this one.
 13. Start a sentence with the noun, as in "The lint checks". Do not use
-    "It", "This", "That" or "They" to point back, or start with an empty
-    "It is".
+    `It`, `This`, `That` or `They` to point back, or start with an empty
+    `It is`. The lint flags each `it`, so use the noun in its place. Never
+    put `it` on the list.
 
 The grade is a limit only. Do not cut a sentence up just to pass the grade.
 If you do, the parts drop the words that link them. Make a long sentence
-plain first. Then split it only where you can keep the link.
+plain first. Then split the sentence only where you can keep the link.
 
 Each pair below has a hard form, then the plain one:
 
@@ -210,7 +212,7 @@ jargonlint reads the config. It then checks each file.
 jargonlint reads the config. Then jargonlint checks each file.
 ```
 
-## Set it up
+## Set up the lint
 
 ```sh
 jargonlint init     # list the words in use in a new config
@@ -223,23 +225,23 @@ jargonlint prune    # drop each word on the list that no file has
 - `--max-count N`: words used `N` times or fewer, or `0` if no other flag
 - `--longer-than N`: words of more than `N` chars
 - `--more-syllables-than N`: words of more than `N` `syllables`
-- `--word WORD`: only this word; pass it once for each word
+- `--word WORD`: only this word; pass the flag once for each word
 - `--only-in GLOB`: words used only in files that match, as in `'tests/**'`
 - `--has-base`: words with a base form on the list, as in `exits` for `exit`
 - `--only-text`: words used only as text, and never as a name in code
 
-With two or more, it drops the words that match all.
+With two or more, prune drops the words that match all.
 
 Pass `--dry-run --uses` first. The dry run prints each word to drop and its
 count. `--uses` lists each use too. Each use ends in `(text)` or
-`(name)`. The dry run keeps the config as it is.
-`-f` sets the format of the uses. Check the list with the user, then run it
+`(name)`. The dry run keeps the config as is.
+`-f` sets the format of the uses. Check the list with the user, then run the same command
 with no `--dry-run`.
 
-`jargonlint swap` takes the same flags. For each word it picks, it finds a
-word on the list to use in its place. It changes no file.
+`jargonlint swap` takes the same flags. For each word swap picks, swap finds a
+word on the list to use in its place. Swap changes no file.
 
-To cut comments, add a `[[comments.strip]]` target. Give it `check` globs.
+To cut comments, add a `[[comments.strip]]` target. Give the target `check` globs.
 Add `form`, `kind` or `place` lists to pick some comments. Then `jargonlint` lists
 each comment to cut as a hit. Run `jargonlint strip --dry-run` first, then
 `jargonlint strip`.
