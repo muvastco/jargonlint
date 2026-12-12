@@ -1,0 +1,76 @@
+[rules.syntax.files]
+_js = "javascript"
+asddls = "javascript"
+bones = "javascript"
+chakra = "javascript"
+cjs = "javascript"
+clue = "javascript"
+cy = "javascript"
+d8 = "javascript"
+dwl = "javascript"
+eclxml = "javascript"
+epj = "javascript"
+es6 = "javascript"
+"firestore.rules" = "javascript"
+gjs = "javascript"
+grace = "javascript"
+gsx = "javascript"
+ijm = "javascript"
+jake = "javascript"
+jakefile = "javascript"
+javascript = "javascript"
+js = "javascript"
+jsb = "javascript"
+jscad = "javascript"
+jsfl = "javascript"
+jslib = "javascript"
+jsm = "javascript"
+jsonld = "javascript"
+jspre = "javascript"
+jss = "javascript"
+kql = "javascript"
+mask = "javascript"
+mint = "javascript"
+mjs = "javascript"
+njs = "javascript"
+node = "javascript"
+nodejs = "javascript"
+pac = "javascript"
+peggy = "javascript"
+pegjs = "javascript"
+pogo = "javascript"
+qbs = "javascript"
+qjs = "javascript"
+qml = "javascript"
+rascript = "javascript"
+rhino = "javascript"
+sj = "javascript"
+sjs = "javascript"
+slint = "javascript"
+snap = "javascript"
+ssjs = "javascript"
+toit = "javascript"
+ucode = "javascript"
+v8 = "javascript"
+v8-shell = "javascript"
+vark = "javascript"
+wlk = "javascript"
+xsjs = "javascript"
+xsjslib = "javascript"
+
+[rules.syntax.parsers.javascript]
+keep = { reference = '^///[ \t]*<(?:reference|amd-)', eslint = '\beslint-', ts = '@ts-', prettier = '\bprettier-ignore\b', pure = '[\x23@]__(?:PURE|NO_SIDE_EFFECTS)__', source_map = '^//[\x23@][ \t]*source(?:Mapping)?URL=', jsx = '@jsx', flow = '@flow\b', bundler = '\b(?:webpack[A-Z]\w*|vite-ignore)\b', coverage = '\b(?:istanbul|c8|v8)[ \t]+ignore\b', license = '^/\*!|@license\b|@preserve\b', biome = '\bbiome-ignore\b', deno = '\bdeno-(?:lint|fmt)-ignore', oxlint = '\boxlint-' }
+braces = ["{", "}"]
+word = '[A-Za-z_$][\w$]*'
+keywords = ["as", "async", "await", "break", "case", "catch", "class", "const", "continue", "debugger", "default", "delete", "do", "else", "export", "extends", "false", "finally", "for", "from", "function", "get", "if", "import", "in", "instanceof", "let", "new", "null", "of", "return", "set", "static", "switch", "throw", "true", "try", "typeof", "undefined", "using", "var", "void", "while", "with", "yield"]
+regions = [
+    { open = '\A\x23!.*', token = "Comment" },
+    { open = '//.*', token = "Comment" },
+    { open = '(/\*\*(?:[^*/](?:[^*]|\*+[^*/])*)?\*+/)', groups = ["BlockDocComment"], embed = "jsdoc" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '`', close = '`', escape = '\', token = "Quoted", interpolate = '${', hole = "Inline" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '(?:(?m:^)|[=(,:;!&|?\[+\-*%<>~^]|\breturn|\btypeof|\bcase)[ \t]*/((?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[])*)/([a-z]*)', groups = ["Quoted", "Quoted"], embed = "regex" },
+    { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*|\.[0-9][0-9A-Za-z_]*' },
+]

@@ -1,0 +1,12 @@
+[rules.syntax.files]
+mcr = "maxscript"
+
+[rules.syntax.parsers.maxscript]
+keywords = ["and", "by", "case", "collect", "do", "else", "exit", "fn", "for", "function", "global", "if", "in", "local", "macroScript", "not", "of", "on", "or", "return", "rollout", "struct", "then", "to", "try", "catch", "where", "while", "with"]
+regions = [
+    { open = '--[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '@"', close = '"', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

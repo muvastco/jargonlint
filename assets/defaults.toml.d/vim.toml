@@ -1,0 +1,57 @@
+[rules.syntax.files]
+".exrc" = "vim"
+".gvimrc" = "vim"
+".nvimrc" = "vim"
+".vimrc" = "vim"
+_vimrc = "vim"
+gvimrc = "vim"
+nvimrc = "vim"
+vim = "vim"
+vim9 = "vim"
+viml = "vim"
+vimrc = "vim"
+vimscript = "vim"
+vmb = "vim"
+
+[rules.syntax.parsers.vim]
+tokens = { Name = "name" }
+word = '(?:[abglstvw]:|&(?:[lg]:)?)?[A-Za-z_][\w#]*'
+member = ""
+braces = ["{", "}"]
+keywords = ["call", "catch", "const", "continue", "echo", "echoerr", "echohl", "echomsg", "echon", "else", "elseif", "endfor", "endfunction", "endif", "endtry", "endwhile", "execute", "finally", "for", "function", "if", "in", "is", "isnot", "let", "return", "set", "setlocal", "silent", "throw", "try", "unlet", "while"]
+regions = [
+    { open = '(?m:^)[ \t]*"[^\n]*', token = "Comment" },
+    { open = '(?m:^)[ \t:]*(?:silent!?[ \t]+)?[nvxsoilct]?(?:nore)?map!?(?:[ \t]*<\w+>)*[ \t]*<expr>(?:[ \t]*<\w+>)*[ \t]+(\S+)', groups = ["Keyword"] },
+    { open = '(?m:^)[ \t:]*(?:silent!?[ \t]+)?[nvxsoilct]?(?:nore)?map!?(?:[ \t]*<(?:buffer|nowait|silent|script|unique|special)>)*[ \t]+(?:(\S*<\S*)|(\S+))[ \t]+(?:([^\n]*<[^\n]*)|([^\n]*))', groups = ["Keyword", "Identifier", "Keyword", "Identifier"] },
+    { open = '(?m:^)[ \t:]*(?:silent!?[ \t]+)?[nvxsoilct]?(?:nore)?map!?[^\n]*' },
+    { open = '(?m:^)[ \t:]*(com(?:mand)?)!?((?:[ \t]+-\S+)*)[ \t]+(\w+)[ \t]+([^\n]*)', groups = ["Keyword", "Identifier", "Identifier", "Quoted"] },
+    { open = '(?m:^)[ \t:]*(au(?:tocmd)?)!?[ \t]+((?:\w+[ \t]+)?[A-Z]\w*(?:,\w+)*)[ \t]+(\S+)', groups = ["Keyword", "Identifier", "Quoted"] },
+    { open = '(?m:^)[ \t:]*(catch)[ \t]+/((?:\\.|[^/\\\n])*)/', groups = ["Keyword", "Quoted"] },
+    { open = '\b(scriptencoding|colo(?:rscheme)?)[ \t]+(\S+)', groups = ["Keyword", "Quoted"] },
+    { open = '(?m:^)[ \t:]*(sy(?:n(?:t(?:ax?)?)?)?)[ \t]+(keyword)[ \t]+(\w+)', groups = ["Keyword", "Keyword", "Identifier"], close = "\n", words = "Quoted" },
+    { open = '(?m:^)[ \t:]*(sy(?:n(?:t(?:ax?)?)?)?)[ \t]+(include)[ \t]+(@\w+[ \t]+)?([^\n|"]*[^ \t\n|"])', groups = ["Keyword", "Keyword", "Identifier", "Quoted"] },
+    { open = '(?m:^)[ \t:]*(sy(?:n(?:t(?:ax?)?)?)?|hi(?:ghlight)?!?)\b', groups = ["Keyword"], close = "\n", words = "Identifier" },
+    { open = '(?m:^)[ \t]*\\', close = "\n", words = "Name" },
+    { open = '=<<[ \t]*(?:(trim)[ \t]+)?(?:(eval)[ \t]+)?(\S+)\n', close = "${3}\n", groups = ["Keyword", "Keyword", "Identifier"], token = "Quoted", hole = "Identifier", holes = '\n[ \t]*(\S+)\n\z' },
+    { open = '(?m:^)[ \t:]*(so(?:urce)?|ru(?:ntime)?|e(?:dit)?)!?[ \t]+([^\n|"]*[^ \t\n|"])', groups = ["Keyword", "Quoted"] },
+    { open = '(?m:^)[ \t:]*(set(?:l(?:ocal)?|g(?:lobal)?)?)[ \t]+([^\n|"]*)', groups = ["Keyword", "Identifier"] },
+    { open = '\b(execute|range|call|function|eval)\(', groups = ["Identifier"] },
+    { open = '(?:^|[^|])\|[ \t]*([a-z]+)\b', groups = ["Keyword"] },
+    { open = '[ \t]"[ \t][^"\n]*(?m:$)', token = "Comment" },
+    { open = '=([/+!~^*.?:;])', close = "${1}", escape = '\', token = "Quoted", scope = "Identifier" },
+    { open = '[ \t]([/+])', close = "${1}", escape = '\', token = "Quoted", scope = "Identifier" },
+    { open = '\b[a-z]+=[0-9]+\b', scope = "Identifier" },
+    { open = ',(?:bold|underline|undercurl|underdouble|underdotted|underdashed|strikethrough|reverse|inverse|italic|standout|nocombine|NONE)\b', scope = "Identifier" },
+    { open = '\)[ \t]*(?:(?:range|abort|dict|closure)\b[ \t]*)+' },
+    { open = '\b(?:ms|me|hs|he|rs|re|lc)=[se]\b', scope = "Identifier" },
+    { open = '\b(?:nextgroup|contains|containedin)=([\w@,.*-]+)', groups = ["Identifier"], scope = "Quoted" },
+    { open = '\b(?:contained|containedin|contains|nextgroup|skipwhite|skipnl|skipempty|transparent|oneline|keepend|extend|excludenl|display|fold|concealends|conceal|cchar|matchgroup|start|end|skip|match|region|cluster|keyword|clear|case|ignore|include|sync|minlines|maxlines|linebreaks|fromstart|ccomment|spell|iskeyword|foldlevel|enable|on|off|reset|add|remove|grouphere|groupthere|linecont|toplevel|notoplevel|default|def|link|ms|me|hs|he|rs|re|lc)\b', scope = "Quoted" },
+    { open = '\b(?:contained|containedin|contains|nextgroup|skipwhite|skipnl|skipempty|transparent|oneline|keepend|extend|excludenl|display|fold|concealends|conceal|cchar|matchgroup|start|end|skip|match|region|cluster|keyword|clear|case|ignore|include|sync|minlines|maxlines|linebreaks|fromstart|ccomment|spell|iskeyword|foldlevel|enable|on|off|reset|add|remove|grouphere|groupthere|linecont|toplevel|notoplevel|default|def|link|ms|me|hs|he|rs|re|lc)\b', scope = "Identifier" },
+    { open = '\b(?:contained|containedin|contains|nextgroup|skipwhite|skipnl|skipempty|transparent|oneline|keepend|extend|excludenl|display|fold|concealends|conceal|cchar|matchgroup|start|end|skip|match|region|cluster|keyword|clear|case|ignore|include|sync|minlines|maxlines|linebreaks|fromstart|ccomment|spell|iskeyword|foldlevel|enable|on|off|reset|add|remove|grouphere|groupthere|linecont|toplevel|notoplevel|default|def|link|ms|me|hs|he|rs|re|lc)\b', scope = "Name" },
+    { open = '[A-Za-z_]\w*', token = "Quoted", scope = "Quoted" },
+    { open = '(?m:^)[ \t:]*[%.$,0-9]*(s(?:ubstitute)?)/((?:\\.|[^/\\\n])*)/((?:\\.|[^/\\\n])*)', groups = ["Keyword", "Quoted", "Quoted"] },
+    { open = '(?m:^)[ \t:]*([a-z]+)\b', groups = ["Keyword"] },
+    { open = "'", close = "'", token = "Quoted", line = true },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b0[xXbB][0-9A-Fa-f]+|\b[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?' },
+]

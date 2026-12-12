@@ -1,0 +1,16 @@
+[rules.syntax.files]
+r2 = "rebol"
+r3 = "rebol"
+reb = "rebol"
+rebol = "rebol"
+red = "rebol"
+
+[rules.syntax.parsers.rebol]
+word = '[A-Za-z_][\w?!*-]*'
+keywords = ["REBOL", "all", "any", "compose", "context", "do", "does", "either", "false", "forall", "foreach", "func", "function", "get", "has", "if", "loop", "make", "none", "not", "object", "print", "probe", "reduce", "repeat", "return", "set", "to", "true", "unless", "while"]
+regions = [
+    { open = ';.*', token = "Comment" },
+    { open = '"', close = '"', escape = '^', token = "Quoted", line = true },
+    { open = '\{', close = '}', nest = true, escape = '^', token = "Quoted" },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

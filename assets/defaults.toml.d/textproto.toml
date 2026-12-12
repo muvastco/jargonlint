@@ -1,0 +1,15 @@
+[rules.syntax.files]
+pbtxt = "textproto"
+textpb = "textproto"
+textproto = "textproto"
+txtpb = "textproto"
+
+[rules.syntax.parsers.textproto]
+tokens = { Field = "name", Identifier = "none" }
+regions = [
+    { open = '#[^\n]*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '([A-Za-z_]\w*)\s*[:{<]', groups = ["Field"] },
+    { open = '\[[^\]\n]*\]', token = "Field" },
+]

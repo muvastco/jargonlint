@@ -1,0 +1,16 @@
+[rules.syntax.files]
+ua = "uiua"
+uiua = "uiua"
+
+[rules.syntax.parsers.uiua]
+word = '[A-Za-z]+'
+keywords = ["Arch", "DllExt", "ExeExt", "Family", "NumProcs", "Os", "Sep", "above", "anti", "astar", "below", "both", "bracket", "by", "content", "cross", "deal", "do", "each", "f", "fill", "fold", "fork", "group", "inventory", "obverse", "off", "on", "partition", "path", "pool", "quote", "rectify", "reduce", "repeat", "rerank", "rows", "scan", "self", "signature", "spawn", "stringify", "table", "try", "tuples", "un", "under", "unpack", "with"]
+regions = [
+    { open = '\x23.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\$ .*', token = "Quoted" },
+    { open = '\b(?:PrideFlagNames|LeanMonthDays|ThisFileName|ThisFileDir|PrideFlags|WorkingDir|MonthDays|ThisFile|numprocs|osfamily|Agender|Lesbian|Magenta|Planets|pathsep|Aroace|Months|Orange|People|Purple|Yellow|Zodiac|dllext|exeext|Black|Cards|Chess|False|Fluid|Green|Lorem|Music|Queer|Suits|Trans|White|Blue|Cats|Cyan|Days|Enby|Hair|Lena|Logo|Moon|NULL|Skin|True|arch|Ace|Aro|Gay|Pan|Red|Bi|os)\b', token = "Quoted" },
+    { open = '@(?:\\.|.)', token = "Identifier" },
+    { open = '[°˙∵≡⌅⌝⍚⍥◇◠◡⟜⤙⤚⧅⧈∧∩⊃⊓⊕⊜⊞⊸⍜⍢⍣⬚·λ→↰∷⊐⊝⊠⋊⌂⍛☇❥⸮←↚]', token = "Keyword" },
+    { open = '[^\x00-\x7F\s]|[-!=%*+.:<>?`]|[0-9]+(?:\.[0-9]+)?(?:[eE]¯?[0-9]+)?', token = "Identifier" },
+]

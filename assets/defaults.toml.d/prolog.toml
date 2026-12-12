@@ -1,0 +1,23 @@
+[rules.syntax.files]
+clingo = "prolog"
+dzn = "prolog"
+lgt = "prolog"
+logtalk = "prolog"
+lp = "prolog"
+mmi = "prolog"
+mzn = "prolog"
+pro = "prolog"
+prolog = "prolog"
+swipl = "prolog"
+yap = "prolog"
+
+[rules.syntax.parsers.prolog]
+word = '[A-Za-z_]\w*'
+keywords = ["div", "is", "mod", "rdiv", "rem", "xor"]
+regions = [
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '%.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = "'", close = "'", escape = '\', token = "Identifier" },
+    { open = "\\b0'(?:\\\\.|.)|\\b[0-9][0-9.eE_]*" },
+]

@@ -1,0 +1,169 @@
+[rules.path]
+dot = "."
+either = " or "
+known_names = ["authors", "changelog", "citation", "code_of_conduct", "codeowners", "contributing", "contributors", "copying", "funding", "governance", "license", "maintainers", "notice", "readme", "security", "support"]
+probe = ["user", "card", "item"]
+skip = [".*"]
+slash = "/"
+word = '(?:\p{L}|\p{M}|\p{Nd})+'
+
+[rules.path.kinds_of]
+
+[rules.path.portable]
+chars = '[<>:"/\\|?*\p{Cc}\p{Cf}]|[. ]$|^[-\s]|\s$'
+max_name_bytes = 255
+max_path_bytes = 260
+reserved = ["aux", "con", "nul", "prn", "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8", "com9", "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9"]
+scripts = ['\p{scx=Latin}', '\p{scx=Greek}', '\p{scx=Cyrillic}', '\p{scx=Armenian}', '\p{scx=Georgian}', '\p{scx=Cherokee}', '[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}]', '[\p{scx=Han}\p{scx=Hangul}]', '[\p{scx=Han}\p{scx=Bopomofo}]']
+
+[rules.path.presets.csharp]
+ends = { cs = "pascal_acronyms", "Designer.cs" = "pascal_acronyms", "g.cs" = "pascal_acronyms", "xaml.cs" = "pascal_acronyms" }
+folders = "pascal_acronyms"
+
+[rules.path.presets.csharp.in.Interfaces]
+ends = { cs = { case = "pascal_acronyms", prefix = ["i"] } }
+
+[rules.path.presets.dart]
+ends = { dart = "snake" }
+folders = "snake"
+
+[rules.path.presets.elixir]
+ends = { ex = "snake", exs = "snake" }
+folders = "snake"
+
+[rules.path.presets.go]
+ends = { go = "snake" }
+folders = { case = "flat", last = ["adjective", "noun", "verb"] }
+skip = ["docs", "examples", "scripts", "tools"]
+sigils = ['([^.]+)\..+']
+
+[rules.path.presets.go.in.cmd]
+folders = "kebab"
+
+[rules.path.presets.java]
+ends = { java = "pascal_acronyms" }
+skip = ["package-info.java", "module-info.java"]
+
+[rules.path.presets.java.in."src/main/java"]
+folders = "flat"
+
+[rules.path.presets.java.in."src/test/java"]
+folders = "flat"
+
+[rules.path.presets.kotlin]
+ends = { kt = "pascal_acronyms", "android.kt" = "pascal_acronyms", "ios.kt" = "pascal_acronyms", "jvm.kt" = "pascal_acronyms" }
+
+[rules.path.presets.kotlin.in."src/main/kotlin"]
+folders = "flat"
+
+[rules.path.presets.markdown]
+ends = { md = "screaming_snake" }
+
+[rules.path.presets.markdown.in.docs]
+ends = { md = "kebab" }
+
+[rules.path.presets.php.in.src]
+ends = { php = "pascal_acronyms" }
+folders = "pascal_acronyms"
+
+[rules.path.presets.php.in."resources/views"]
+ends = { "blade.php" = "kebab" }
+
+[rules.path.presets.python]
+ends = { py = "snake" }
+folders = "snake"
+sigils = ['__(.+)__', '_(.+)']
+
+[rules.path.presets.ruby]
+ends = { rb = "snake", "html.erb" = "snake" }
+folders = "snake"
+sigils = ['_(.+)']
+
+[rules.path.presets.ruby.in."app/controllers"]
+ends = { rb = { case = "snake", suffix = ["controller"], last = ["plural", "uncountable", "verb"] } }
+skip = ["application_controller.rb"]
+
+[rules.path.presets.ruby.in."app/models"]
+ends = { rb = { case = "snake", last = ["adjective", "noun", "uncountable", "verb"] } }
+
+[rules.path.presets.rust]
+ends = { rs = "snake" }
+folders = "kebab"
+
+[rules.path.presets.rust.in.src]
+ends = { rs = { case = "snake", last = ["adjective", "noun", "verb"] } }
+folders = { case = "snake", last = ["adjective", "noun", "verb"] }
+skip = ["tests", "tests.rs"]
+
+[rules.path.presets.shell]
+ends = { bash = "kebab", sh = "kebab" }
+
+[rules.path.presets.swift]
+ends = { swift = "pascal_acronyms" }
+folders = "pascal_acronyms"
+
+[rules.path.presets.terraform]
+ends = { tf = "snake", tfvars = "snake" }
+
+[rules.path.presets.typescript]
+ends = { ts = ["kebab", "camel"], tsx = ["pascal", "kebab", "camel"] }
+skip = ["index.ts", "index.tsx"]
+folders = "kebab"
+sigils = ['__(.+)__', '([^.]+)\..+']
+
+[rules.path.presets.typescript.in."src/hooks"]
+ends = { ts = { case = "camel", prefix = ["use"] }, tsx = { case = "camel", prefix = ["use"] } }
+
+[rules.path.cases]
+ada = { first = ["title"], rest = ["title"], separator = "_", numbers = ["number", "version", "alnum"] }
+bcp47 = { pattern = '[a-z]{2,3}(?:[-_](?:[A-Z][a-z]{3}|[A-Z]{2}|[0-9]{3}))*' }
+camel = { first = ["lower"], rest = ["title"], numbers = ["number", "version", "alnum"] }
+camel_acronyms = { first = ["lower"], rest = ["title", "upper"], numbers = ["number", "version", "alnum"] }
+cobol = { first = ["upper"], rest = ["upper"], separator = "-", numbers = ["number", "version", "alnum"] }
+dot = { first = ["lower"], rest = ["lower"], separator = ".", numbers = ["number", "alnum"] }
+flat = { first = ["lower"], rest = ["lower"], max_words = 1, numbers = ["number", "alnum"] }
+kebab = { first = ["lower"], rest = ["lower"], separator = "-", numbers = ["number", "version", "alnum"] }
+pascal = { first = ["title"], rest = ["title"], numbers = ["number", "version", "alnum"] }
+pascal_acronyms = { first = ["title", "upper"], rest = ["title", "upper"], numbers = ["number", "version", "alnum"] }
+screaming_snake = { first = ["upper"], rest = ["upper"], separator = "_", numbers = ["number", "version", "alnum"] }
+snake = { first = ["lower"], rest = ["lower"], separator = "_", numbers = ["number", "version", "alnum"] }
+train = { first = ["title"], rest = ["title"], separator = "-", numbers = ["number", "version", "alnum"] }
+
+[rules.path.short_words]
+args = "arguments"
+auth = "authentication"
+cmd = "command"
+configs = "configurations"
+db = "database"
+deps = "dependencies"
+docs = "documents"
+env = "environment"
+impl = "implementation"
+lib = "library"
+msg = "message"
+pkg = "package"
+repos = "repositories"
+src = "source"
+utils = "utilities"
+
+[rules.path.styles]
+alnum = { pattern = '\p{Nd}+\p{Ll}+', render = "lower" }
+lower = { pattern = '(?:\p{Ll}|\p{Lo})(?:\p{Ll}|\p{Lo}|\p{M}|\p{Nd})*', render = "lower" }
+number = { pattern = '\p{Nd}+', render = "keep" }
+title = { pattern = '(?:\p{Lu}|\p{Lt}|\p{Lo})(?:\p{Ll}|\p{Lo}|\p{M}|\p{Nd})*', render = "title" }
+upper = { pattern = '(?:\p{Lu}|\p{Lo})(?:\p{Lu}|\p{Lo}|\p{M}|\p{Nd})*', render = "upper" }
+version = { pattern = 'v?\p{Nd}+(?:\.\p{Nd}+)+', render = "keep" }
+
+[rules.path.word_kinds]
+adjective = "a"
+noun = "n"
+plural = "p"
+verb = "v"
+
+[rules.path.word_sets]
+container = ["list", "map", "set", "array", "queue", "stack", "cache", "index"]
+conversion = ["into", "as", "to", "from"]
+predicate = ["is", "has", "can", "should", "will", "did"]
+role = ["provider", "context", "store", "service", "controller", "handler", "factory", "builder", "impl", "exception", "helper", "helpers", "job", "mailer", "utils"]
+uncountable = ["equipment", "information", "news", "series"]
+unit = ["ms", "sec", "bytes", "px", "kb", "mb"]

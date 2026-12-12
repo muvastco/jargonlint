@@ -1,0 +1,16 @@
+[rules.syntax.files]
+hlean = "lean"
+lean = "lean"
+
+[rules.syntax.parsers.lean]
+word = "[\\p{L}_][\\p{L}\\p{N}_'!?]*"
+member = ""
+braces = ["{", "}"]
+keywords = ["abbrev", "arg", "attribute", "axiom", "builtin_initialize", "catch", "class", "command", "constant", "def", "deriving", "do", "elab", "else", "end", "example", "export", "extends", "extern", "false", "finally", "for", "fun", "have", "if", "import", "in", "inductive", "infix", "infixl", "infixr", "inline", "instance", "lead", "let", "local", "macro", "macro_rules", "match", "max", "min", "mut", "namespace", "noncomputable", "notation", "open", "partial", "postfix", "prefix", "private", "protected", "return", "scoped", "section", "sorry", "structure", "syntax", "tactic", "then", "theorem", "true", "try", "universe", "unless", "unsafe", "variable", "where", "with", "λ"]
+regions = [
+    { open = '/-', close = "-/", nest = true, token = "BlockComment" },
+    { open = '--.*', token = "Comment" },
+    { open = '(?:\b(s!))?"', close = '"', escape = '\', groups = ["Keyword"], token = "Quoted", interpolate = '{', hole = "Inline" },
+    { open = "'(?:\\\\.|[^'\\\\\\n])'" },
+    { open = '\x23[a-z_]+' },
+]

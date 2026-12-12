@@ -1,0 +1,22 @@
+[rules.syntax.files]
+mediawiki = "wikitext"
+wiki = "wikitext"
+wikitext = "wikitext"
+
+[rules.syntax.parsers.wikitext]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '<!--', close = "-->", token = "BlockComment" },
+    { open = '<(syntaxhighlight|source)\b[^>]*\blang="?([\w+#.-]+)"?[^>]*>', close = "</${1}>", token = "Keyword", embed = "${2}" },
+    { open = '<(pre|nowiki|math|code|syntaxhighlight|source|gallery|templatedata|ref)\b[^>/]*>', close = "</${1}>", token = "Keyword" },
+    { open = '<ref\b[^>]*/>', token = "Keyword" },
+    { open = '\{\{', close = "}}", nest = true, token = "Keyword" },
+    { open = '(?m)^\{\|[^\n]*', token = "Keyword" },
+    { open = '(?m)^\|[-}+]?[^\n]*', token = "Text", hole = ["Keyword", "Inline"], holes = '(\|[-}+]?|\b[\w-]+="[^"\n]*"[ \t]*(?:\|)?)|(\[\[[^\]|\n]*\||\]\]|\[\S+|\])' },
+    { open = '(?m)^!?[^\n]*?(?:\|\||!!)[^\n]*', token = "Text", hole = ["Keyword", "Inline"], holes = '(\|\||!!|^!)|(\[\[(?:[^\]|\n]*\|)?|\]\]|\[[a-z]+://\S+|\])' },
+    { open = '(?m)^(={1,6})[ \t]*([^\n]*?)[ \t]*={1,6}[ \t]*$', groups = ["Keyword", "Text"] },
+    { open = '(?m)^-{4,}[ \t]*$', token = "Keyword" },
+    { open = '(?m)^[ \t]*[*#:;]+[ \t]*([^\n]*)', groups = ["Text"], hole = "Inline", holes = '(\[\[(?:[^\]|\n]*\|)?|\]\]|\[[a-z]+://\S+|\]|\x27{2,}|</?[A-Za-z][^<>\n]*>|__[A-Z]+__|~{3,5})' },
+    { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(\[\[(?:[^\]|\n]*\|)?|\]\]|\[[a-z]+://\S+|\]|\x27{2,}|</?[A-Za-z][^<>\n]*>|__[A-Z]+__|~{3,5})' },
+]

@@ -1,0 +1,11 @@
+[rules.syntax.files]
+praat = "praat"
+
+[rules.syntax.parsers.praat]
+keywords = []
+regions = [
+    { open = '(?m)^[ \t]*[\x23;][^\n]*', token = "Comment" },
+    { open = '"(?:[^"\n]|"")*"', token = "Quoted" },
+    { open = '(?i)\b(?:do|else|elsif|endfor|endif|endproc|endwhile|for|from|if|procedure|repeat|then|to|until|while)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

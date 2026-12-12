@@ -1,0 +1,13 @@
+[rules.syntax.files]
+vto = "vento"
+
+[rules.syntax.parsers.vento]
+tokens = { Text = "text" }
+identifier = "Text"
+keywords = []
+regions = [
+    { open = '\{\{\x23', close = "#}}", token = "BlockComment" },
+    { open = '\{\{', close = "}}", token = "Inline" },
+    { open = '<!--', close = "-->", token = "BlockComment" },
+    { open = '</?[A-Za-z][^>]*>' },
+]

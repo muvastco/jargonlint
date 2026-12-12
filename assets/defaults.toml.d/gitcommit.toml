@@ -1,0 +1,15 @@
+[rules.syntax.files]
+".gitmessage" = "gitcommit"
+commit_editmsg = "gitcommit"
+merge_msg = "gitcommit"
+tag_editmsg = "gitcommit"
+
+[rules.syntax.parsers.gitcommit]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)^# -+ >8 -+[\s\S]*', token = "Keyword" },
+    { open = '(?m)^#[^\n]*', token = "Comment" },
+    { open = '(?m)^[A-Z][\w-]*-by:[^\n]*|^(?:Fixes|Refs|Closes|Change-Id):[^\n]*', token = "Keyword" },
+    { open = '(?m)^[^\n]+', token = "Text" },
+]

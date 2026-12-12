@@ -1,0 +1,19 @@
+[rules.syntax.files]
+cbl = "cobol"
+ccp = "cobol"
+cob = "cobol"
+cobol = "cobol"
+cpy = "cobol"
+
+[rules.syntax.parsers.cobol]
+word = '[A-Za-z][\w-]*'
+keywords = []
+regions = [
+    { open = '(?m)^[^\n]{6}[*/].*', token = "Comment" },
+    { open = '\*>.*', token = "Comment" },
+    { open = '(?m)^[0-9]{6}' },
+    { open = '"(?:[^"\n]|"")*"', token = "Quoted" },
+    { open = '\x27(?:[^\x27\n]|\x27\x27)*\x27', token = "Quoted" },
+    { open = '(?i)\bPIC(?:TURE)?\s+\S+' },
+    { open = '(?i)\b(?:working-storage|identification|configuration|end-perform|environment|program-id|procedure|division|multiply|subtract|compute|display|linkage|perform|picture|program|section|storage|varying|accept|divide|end-if|giving|goback|spaces|space|until|using|value|zeros|call|copy|data|else|exit|file|from|into|move|stop|then|when|zero|add|pic|run|by|fd|if|is|of|to)\b' },
+]

@@ -1,0 +1,15 @@
+[rules.syntax.files]
+spin = "spin"
+
+[rules.syntax.parsers.spin]
+keywords = []
+regions = [
+    { open = '\{\{', close = "}}", token = "BlockDocComment" },
+    { open = '\{', close = "}", token = "BlockComment" },
+    { open = "''[^\n]*", token = "DocComment" },
+    { open = "'[^\n]*", token = "Comment" },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = '(?im)^(?:CON|VAR|OBJ|PUB|PRI|DAT)\b' },
+    { open = '[$%][0-9A-Fa-f_]+' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

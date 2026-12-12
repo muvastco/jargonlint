@@ -1,0 +1,25 @@
+[rules.syntax.files]
+fs = "fsharp"
+fsi = "fsharp"
+fsscript = "fsharp"
+fst = "fsharp"
+fsti = "fsharp"
+fsx = "fsharp"
+
+[rules.syntax.parsers.fsharp]
+word = '[A-Za-z_][\w\x27]*'
+braces = ["{", "}"]
+keywords = ["abstract", "and", "as", "assert", "base", "begin", "class", "default", "delegate", "do", "done", "downcast", "downto", "elif", "else", "end", "exception", "extern", "false", "finally", "fixed", "for", "fun", "function", "global", "if", "in", "inherit", "inline", "interface", "internal", "lazy", "let", "match", "member", "module", "mutable", "namespace", "new", "not", "null", "of", "open", "or", "override", "private", "public", "rec", "return", "select", "sig", "static", "struct", "then", "to", "true", "try", "type", "upcast", "use", "val", "void", "when", "while", "with", "yield"]
+regions = [
+    { open = '\(\*\)' },
+    { open = '\(\*', close = '*)', nest = true, token = "BlockComment" },
+    { open = '//.*', token = "Comment" },
+    { open = '\$"""', close = '"""', interpolate = '{', token = "Quoted", hole = "Inline" },
+    { open = '\$"', close = '"', escape = '\', interpolate = '{', token = "Quoted", hole = "Inline" },
+    { open = '"""', close = '"""', token = "Quoted" },
+    { open = '@"(?:[^"]|"")*"', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '\x27(?:[^\x27\\\n]|\\[^\n]+?)\x27' },
+    { open = '``[^`\n]*``', token = "Identifier" },
+    { open = '\b0[xob][0-9A-Fa-f_]+[A-Za-z]*|\b[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9]+)?[A-Za-z]*' },
+]

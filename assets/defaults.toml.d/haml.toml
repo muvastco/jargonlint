@@ -1,0 +1,23 @@
+[rules.syntax.files]
+haml = "haml"
+"haml.deface" = "haml"
+scaml = "haml"
+
+[rules.syntax.parsers.haml]
+tokens = { Text = "text" }
+identifier = "Text"
+keywords = []
+regions = [
+    { open = '(?m)^[ \t]*-#', indent = true, token = "Comment" },
+    { open = '(?m)^[ \t]*/', indent = true, token = "Comment" },
+    { open = '(?m)^[ \t]*(?:[-=~]|[!&]=)', close = "\n", embed = "ruby" },
+    { open = '(?m)^[ \t]*!!!.*' },
+    { open = '(?m)^[ \t]*:javascript\b', indent = true, embed = "javascript" },
+    { open = '(?m)^[ \t]*:css\b', indent = true, embed = "css" },
+    { open = '(?m)^[ \t]*:ruby\b', indent = true, embed = "ruby" },
+    { open = '(?m)^[ \t]*:\w+' },
+    { open = '(?:%[\w:-]+|[.#][\w-]+)+[<>/]*' },
+    { open = '\{', close = "}", nest = true, embed = "ruby" },
+    { open = '\(', close = ")", token = "Inline" },
+    { open = '#\{', close = "}", token = "Inline" },
+]

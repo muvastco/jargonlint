@@ -1,0 +1,17 @@
+[rules.syntax.files]
+snip = "snippet"
+snippet = "snippet"
+snippets = "snippet"
+yasnippet = "snippet"
+
+[rules.syntax.parsers.snippet]
+tokens = { Text = "text" }
+identifier = "Text"
+keywords = []
+regions = [
+    { open = '(?m)^\x23[^\n]*', token = "Comment" },
+    { open = '(?m)^snippet[ \t]+(\S+)(?:[ \t]+([^\n]+))?', groups = ["Identifier", "Quoted"] },
+    { open = '(?m)^(?:extends|priority|global|endglobal|endsnippet|clearsnippets)\b[^\n]*', token = "Keyword" },
+    { open = '\$\{?[0-9]+:?|\$\{VISUAL\}|\$VISUAL', token = "Keyword" },
+    { open = '`[^`\n]*`', token = "Keyword" },
+]

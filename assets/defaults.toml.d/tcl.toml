@@ -1,0 +1,26 @@
+[rules.syntax.files]
+adp = "tcl"
+glf = "tcl"
+itcl = "tcl"
+owh = "tcl"
+sdc = "tcl"
+starfield = "tcl"
+tcl = "tcl"
+"tcl.in" = "tcl"
+tclsh = "tcl"
+tk = "tcl"
+tm = "tcl"
+wish = "tcl"
+xdc = "tcl"
+
+[rules.syntax.parsers.tcl]
+word = '[A-Za-z_][\w:]*'
+braces = ["{", "}"]
+member = ""
+keywords = ["after", "append", "apply", "array", "break", "catch", "cd", "close", "concat", "continue", "dict", "else", "elseif", "encoding", "eof", "error", "eval", "exec", "exit", "expr", "fconfigure", "file", "flush", "for", "foreach", "format", "gets", "glob", "global", "if", "incr", "info", "interp", "join", "lappend", "lassign", "lindex", "linsert", "list", "llength", "lmap", "load", "lrange", "lrepeat", "lreplace", "lreverse", "lsearch", "lset", "lsort", "namespace", "open", "package", "proc", "puts", "pwd", "read", "regexp", "regsub", "rename", "return", "scan", "seek", "set", "socket", "source", "split", "string", "subst", "switch", "tell", "then", "throw", "time", "trace", "try", "unset", "update", "uplevel", "upvar", "variable", "vwait", "while", "yield"]
+regions = [
+    { open = '\A\x23!.*' },
+    { open = '(?:(?m:^)|;)[ \t]*(\x23(?:\\\n|[^\n])*)', groups = ["Comment"] },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = ["Inline", "Identifier", "Inline", "Inline", "Identifier", "Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\$\{)([^}]*)(\})|(\$)([A-Za-z_][\w:]*)|(\[)([^\[\]]*)(\])' },
+    { open = '\b0[xob][0-9A-Fa-f]+|\b[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?' },
+]

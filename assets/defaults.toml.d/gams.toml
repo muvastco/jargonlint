@@ -1,0 +1,14 @@
+[rules.syntax.files]
+gms = "gams"
+
+[rules.syntax.parsers.gams]
+keywords = []
+regions = [
+    { open = '(?ims)^\$ontext\b.*?^\$offtext\b', token = "BlockComment" },
+    { open = '(?m)^\*[^\n]*', token = "Comment" },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = "'", close = "'", token = "Quoted", line = true },
+    { open = '(?im)^\$\w+' },
+    { open = '(?i)\b(?:alias|binary|display|else|equation|equations|free|if|integer|loop|maximizing|minimizing|model|option|parameter|parameters|positive|scalar|scalars|set|sets|solve|sum|table|using|variable|variables)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

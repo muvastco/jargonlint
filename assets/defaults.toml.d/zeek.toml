@@ -1,0 +1,11 @@
+[rules.syntax.files]
+bro = "zeek"
+zeek = "zeek"
+
+[rules.syntax.parsers.zeek]
+keywords = ["F", "T", "add", "addr", "any", "bool", "break", "case", "const", "count", "default", "delete", "double", "else", "enum", "event", "export", "fallthrough", "file", "for", "function", "global", "hook", "if", "in", "int", "interval", "local", "module", "next", "of", "opaque", "pattern", "port", "print", "record", "redef", "return", "schedule", "set", "string", "subnet", "switch", "table", "time", "type", "vector", "when", "while"]
+regions = [
+    { open = '\x23.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

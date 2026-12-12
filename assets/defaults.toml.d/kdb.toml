@@ -1,0 +1,9 @@
+[rules.syntax.parsers.kdb]
+keywords = []
+regions = [
+    { open = '(?m)^/[ \t]*\n', close = "\n\\", token = "BlockComment" },
+    { open = '(?m)(?:^|[ \t])/[^\n]*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '`[\w.:/]*' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?[a-z]?' },
+]

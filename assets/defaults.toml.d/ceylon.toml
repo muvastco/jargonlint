@@ -1,0 +1,13 @@
+[rules.syntax.files]
+ceylon = "ceylon"
+
+[rules.syntax.parsers.ceylon]
+keywords = ["abstract", "actual", "annotation", "assert", "assign", "case", "catch", "class", "default", "dynamic", "else", "exists", "extends", "false", "final", "finally", "for", "formal", "function", "given", "if", "import", "in", "interface", "is", "late", "let", "module", "native", "new", "nonempty", "null", "object", "of", "outer", "package", "return", "satisfies", "sealed", "shared", "super", "switch", "then", "this", "throw", "true", "try", "value", "variable", "void", "while"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', nest = true, token = "BlockComment" },
+    { open = '"""', close = '"""', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\x27(?:\\.|[^\x27\\\n])\x27' },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

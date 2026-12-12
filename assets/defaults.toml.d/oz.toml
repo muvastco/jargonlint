@@ -1,0 +1,12 @@
+[rules.syntax.files]
+oz = "oz"
+
+[rules.syntax.parsers.oz]
+keywords = ["andthen", "at", "attr", "case", "catch", "class", "declare", "define", "dis", "else", "elsecase", "elseif", "end", "export", "fail", "false", "feat", "finally", "from", "fun", "functor", "if", "import", "in", "local", "lock", "meth", "nil", "not", "of", "or", "orelse", "prepare", "proc", "prop", "raise", "require", "self", "skip", "then", "thread", "true", "try", "unit"]
+regions = [
+    { open = '%[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = "'(?:[^'\\\\]|\\\\.)*'" },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

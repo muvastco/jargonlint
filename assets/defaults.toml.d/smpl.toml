@@ -1,0 +1,12 @@
+[rules.syntax.files]
+cocci = "smpl"
+
+[rules.syntax.parsers.smpl]
+keywords = ["constant", "declarer", "depends", "exists", "expression", "forall", "identifier", "iterator", "on", "position", "statement", "type", "when"]
+regions = [
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '@[^@\n]*@', token = "Keyword" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

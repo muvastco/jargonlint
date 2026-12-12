@@ -1,0 +1,13 @@
+[rules.syntax.files]
+tu = "turing"
+
+[rules.syntax.parsers.turing]
+keywords = []
+regions = [
+    { open = '%[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '(?i)\b(?:and|begin|body|case|const|else|elsif|end|exit|for|fcn|function|get|if|import|int|label|loop|module|not|of|or|proc|procedure|put|real|record|return|string|then|type|unit|var|when)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

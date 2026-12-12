@@ -1,0 +1,12 @@
+[rules.syntax.files]
+lagda = "literate-agda"
+
+[rules.syntax.parsers.literate-agda]
+tokens = { Text = "text" }
+identifier = "Text"
+keywords = []
+regions = [
+    { open = '\\begin\{code\}', close = "\\end{code}", embed = "agda" },
+    { open = '%[^\n]*', token = "Comment" },
+    { open = '\\[A-Za-z]+\*?', token = "Keyword" },
+]

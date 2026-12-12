@@ -1,0 +1,73 @@
+[rules.syntax.files]
+".indent.pro" = "c"
+4dm = "c"
+"android.bp" = "c"
+asl = "c"
+b = "c"
+c = "c"
+cats = "c"
+click = "c"
+clle = "c"
+das = "c"
+dm = "c"
+dml = "c"
+dsl = "c"
+dyl = "c"
+dylan = "c"
+edc = "c"
+eh = "c"
+glyphs = "c"
+h = "c"
+"h.in" = "c"
+idc = "c"
+il = "c"
+intr = "c"
+iol = "c"
+ipf = "c"
+ld = "c"
+"ld.script" = "c"
+lds = "c"
+lid = "c"
+mch = "c"
+moo = "c"
+mu = "c"
+nc = "c"
+ned = "c"
+ol = "c"
+ooc = "c"
+overpassql = "c"
+ox = "c"
+oxh = "c"
+oxo = "c"
+pkg = "c"
+pml = "c"
+por = "c"
+qasm = "c"
+qc = "c"
+scad = "c"
+td = "c"
+tolk = "c"
+vdf = "c"
+vmf = "c"
+xbm = "c"
+xs = "c"
+yang = "c"
+zed = "c"
+
+[rules.syntax.parsers.c]
+keep = { nolint = '\bNOLINT', format = '\bclang-format[ \t]+(?:off|on)\b', fallthrough = '(?i)\bfall[ -]?thr(?:ough|u)\b', cppcheck = '\bcppcheck-suppress\b', lint = '^/\*[ \t]*(?:NOTREACHED|ARGSUSED|VARARGS\d*|LINTLIBRARY|PRINTFLIKE\d*)[ \t]*\*/' }
+word = '[A-Za-z_$]\w*'
+keywords = ["_Alignas", "_Alignof", "_Atomic", "_Generic", "_Nonnull", "_Noreturn", "__alignof", "__alignof__", "__asm", "__asm__", "__attribute", "__attribute__", "__based", "__cdecl", "__clrcall", "__declspec", "__except", "__extension__", "__fastcall", "__finally", "__forceinline", "__inline", "__inline__", "__leave", "__restrict", "__restrict__", "__sptr", "__stdcall", "__thiscall", "__thread", "__try", "__unaligned", "__uptr", "__vectorcall", "__volatile__", "_alignof", "_unaligned", "alignas", "alignof", "asm", "auto", "break", "case", "const", "constexpr", "continue", "default", "defined", "do", "else", "enum", "extern", "for", "goto", "if", "inline", "noreturn", "offsetof", "register", "restrict", "return", "sizeof", "static", "struct", "switch", "thread_local", "typedef", "union", "volatile", "while"]
+regions = [
+    { open = '///(?:\\(?:.|\r?\n)|[^\\\n])*', token = "DocComment" },
+    { open = '/\*(?:\*[^*/]|!)', close = '*/', token = "BlockDocComment" },
+    { open = '//(?:\\(?:.|\r?\n)|[^\\\n])*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '(#[ \t]*define)[ \t]+([A-Za-z_$]\w*)(\([^)\n]*\))?(?:[ \t]|\\\r?\n)*((?:[^/\s]|/[^/*\s])(?:\\\r?\n|[^/\n]|/[^/*\n])*)?', groups = ["Keyword", "Identifier", "Identifier", "Identifier"] },
+    { open = '(#[ \t]*include)[ \t]*(<(?:[^>\n]|\\>)*>)', groups = ["Keyword", "Quoted"] },
+    { open = '#[ \t]*(?:if|ifdef|ifndef|elif|elifdef|elifndef|else|endif|define|include)\b', token = "Keyword" },
+    { open = '(#[ \t]*[a-zA-Z0-9]\w*)(?:(?:[ \t]|\\\r?\n)+((?:[^/\s]|/[^/*\s])(?:\\\r?\n|[^/\n]|/[^/*\n])*))?', groups = ["Keyword", "Identifier"] },
+    { open = '(?:L|u8|u|U)?"', close = '"', escape = '\', token = "Quoted", line = true, hole = "Inline", holes = '(%[-+0#]*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|h|ll|l|L|z|j|t)?[diouxXeEfFgGaAcspnqvTtw])' },
+    { open = '(?:L|u8|u|U)?\x27(?:\\.|[^\x27\\\n])*\x27' },
+    { open = '\b[0-9][0-9A-Za-z_.\x27]*|\.[0-9][0-9A-Za-z_.]*' },
+]

@@ -1,0 +1,13 @@
+[rules.syntax.files]
+tmdl = "tmdl"
+
+[rules.syntax.parsers.tmdl]
+keywords = []
+regions = [
+    { open = '///[^\n]*', token = "DocComment" },
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = "'[^'\n]*'", token = "Identifier" },
+    { open = '(?m)^[ \t]*(?:annotation|calculationGroup|calculationItem|column|createOrReplace|culture|database|dataType|expression|formatString|hierarchy|isHidden|level|lineageTag|measure|mode|model|partition|perspective|ref|relationship|role|source|sourceColumn|summarizeBy|table)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

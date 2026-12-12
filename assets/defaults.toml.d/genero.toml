@@ -1,0 +1,14 @@
+[rules.syntax.files]
+4gl = "genero"
+per = "genero"
+
+[rules.syntax.parsers.genero]
+keywords = []
+regions = [
+    { open = '(?:\x23|--)[^\n]*', token = "Comment" },
+    { open = '\{', close = "}", token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '(?i)\b(?:and|attributes|call|case|database|define|display|else|end|for|form|function|globals|if|import|layout|let|like|main|menu|not|of|or|record|return|schema|screen|string|then|to|type|when|while)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

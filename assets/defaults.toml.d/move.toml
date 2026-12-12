@@ -1,0 +1,11 @@
+[rules.syntax.files]
+move = "move"
+
+[rules.syntax.parsers.move]
+keywords = ["Self", "abort", "acquires", "address", "as", "assert", "bool", "borrow_global", "borrow_global_mut", "break", "const", "continue", "copy", "drop", "else", "entry", "enum", "exists", "false", "friend", "fun", "has", "if", "inline", "key", "let", "loop", "macro", "match", "module", "move", "mut", "native", "package", "phantom", "public", "return", "script", "self", "signer", "spec", "store", "struct", "true", "u128", "u16", "u256", "u32", "u64", "u8", "use", "vector", "while"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', nest = true, token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

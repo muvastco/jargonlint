@@ -1,0 +1,12 @@
+[rules.syntax.files]
+rtf = "rtf"
+
+[rules.syntax.parsers.rtf]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '\{\\(?:\*\\)?(?:fonttbl|colortbl|stylesheet|listtable|listoverridetable|rsidtbl|generator|xmlnstbl|themedata|colorschememapping|latentstyles|datastore|pict|info|expandedcolortbl|\*)\b(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}', token = "Keyword" },
+    { open = '\{\\\*\\(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}', token = "Keyword" },
+    { open = '(?i)[0-9a-f]{32,}', token = "Keyword" },
+    { open = '(?s)(?:[^{}\\]|\\.)+', token = "Text", hole = "Inline", holes = '(\\[a-zA-Z]+-?[0-9]*|\\\x27[0-9a-fA-F]{2}|\\[^a-zA-Z])' },
+]

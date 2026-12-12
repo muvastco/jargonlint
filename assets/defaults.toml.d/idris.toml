@@ -1,0 +1,23 @@
+[rules.syntax.files]
+idr = "idris"
+idris = "idris"
+lidr = "idris"
+
+[rules.syntax.parsers.idris]
+word = "[A-Za-z_][\\w']*"
+member = ""
+braces = ["{", "}"]
+keywords = ["case", "constructor", "covering", "data", "default", "do", "else", "export", "external", "forall", "if", "implementation", "impossible", "import", "in", "infix", "infixl", "infixr", "interface", "let", "module", "mutual", "namespace", "noHints", "of", "parameters", "partial", "prefix", "private", "proof", "public", "record", "rewrite", "search", "then", "total", "using", "where", "with"]
+regions = [
+    { open = '\{-', close = "-}", nest = true, token = "BlockComment" },
+    { open = '--+(?:[^!\x23$%&*+./<=>?@\\^|~:\n].*)?(?m:$)', token = "Comment" },
+    { open = '\|\|\|.*', token = "Comment" },
+    { open = '"""', close = '"""', escape = '\', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", interpolate = '\{', hole = "Inline" },
+    { open = '%\w+[^\n"]*', token = "Identifier" },
+    { open = "(?:(?m:^)|[^\\w'])'((?:\\\\[^']*|[^'\\\\\\n]))'", groups = ["Identifier"] },
+    { open = '\bforall\b([^.\n]*)\.', groups = ["Keyword"] },
+    { open = '(?m:^)module\b[^\n]*', token = "Identifier" },
+    { open = '\bas()[ \t]+[A-Z]', groups = ["Keyword"] },
+    { open = '\b[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?' },
+]

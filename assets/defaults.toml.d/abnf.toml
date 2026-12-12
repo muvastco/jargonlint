@@ -1,0 +1,14 @@
+[rules.syntax.files]
+abnf = "abnf"
+
+[rules.syntax.parsers.abnf]
+word = '[A-Za-z][\w-]*'
+keywords = []
+regions = [
+    { open = ';[^\n]*', token = "Comment" },
+    { open = '%[sSiI]?"', close = '"', token = "Quoted", line = true },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = '<', close = ">", token = "Quoted", line = true },
+    { open = '%[bdxBDX][0-9A-Fa-f]+(?:[.-][0-9A-Fa-f]+)*' },
+    { open = '\b[0-9]+' },
+]

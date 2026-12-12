@@ -1,0 +1,14 @@
+[rules.syntax.files]
+pwn = "pawn"
+sma = "pawn"
+
+[rules.syntax.parsers.pawn]
+keywords = ["Float", "bool", "break", "case", "char", "const", "continue", "default", "defined", "do", "else", "enum", "false", "for", "forward", "goto", "if", "native", "new", "operator", "public", "return", "sizeof", "state", "static", "stock", "switch", "tagof", "true", "while"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '\x23[ \t]*\w+', token = "Keyword" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\x27(?:\\.|[^\x27\\\n])\x27' },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

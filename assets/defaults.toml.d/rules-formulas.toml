@@ -1,0 +1,17 @@
+[rules.formulas]
+ari_letters = 4.71
+ari_offset = 21.43
+ari_words = 0.5
+coleman_letters = 0.0588
+coleman_offset = 15.8
+coleman_words = 0.296
+fog_weight = 0.4
+kincaid_offset = 15.59
+kincaid_syllables = 11.8
+kincaid_words = 0.39
+percent = 100
+min_words = 1
+polysyllable = 3
+smog_offset = 3.1291
+smog_sample = 30
+smog_weight = 1.043

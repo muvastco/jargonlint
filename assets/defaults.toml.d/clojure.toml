@@ -1,0 +1,33 @@
+[rules.syntax.files]
+boot = "clojure"
+cl2 = "clojure"
+clj = "clojure"
+cljc = "clojure"
+cljs = "clojure"
+"cljs.hl" = "clojure"
+cljscm = "clojure"
+cljx = "clojure"
+clojure = "clojure"
+edn = "clojure"
+hic = "clojure"
+hy = "clojure"
+ik = "clojure"
+janet = "clojure"
+pact = "clojure"
+rg = "clojure"
+"riemann.config" = "clojure"
+wisp = "clojure"
+
+[rules.syntax.parsers.clojure]
+word = '[^\s()\[\]{}\x27"`,;~@^\\\x23/]+'
+member = ""
+keywords = ["false", "nil", "true"]
+require = '[;"\\:\x27`~@0-9]|\b(?:nil|true|false)\b'
+regions = [
+    { open = ';.*\n?', token = "Comment" },
+    { open = '\x23(?:_|\?@?)' },
+    { open = '\x23"', close = '"', escape = '\' },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '\\(?:newline|space|tab|formfeed|backspace|return|u[0-9A-Fa-f]{4}|o[0-7]{1,3}|.)', token = "Quoted" },
+    { open = '(?:(?m:^)|[\s(\[{,\x27`~@^\x23])[+-]?[0-9][0-9A-Za-z./]*' },
+]

@@ -1,0 +1,17 @@
+[rules.syntax.files]
+las = "lasso"
+lasso = "lasso"
+lasso8 = "lasso"
+lasso9 = "lasso"
+
+[rules.syntax.parsers.lasso]
+keywords = ["and", "data", "define", "do", "else", "fail", "false", "handle", "if", "import", "in", "inherited", "iterate", "local", "loop", "namespace", "not", "null", "or", "private", "protect", "protected", "provide", "public", "require", "return", "select", "self", "thread", "trait", "true", "type", "var", "void", "where", "while", "with"]
+regions = [
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = "'", close = "'", escape = '\', token = "Quoted" },
+    { open = '`[^`]*`', token = "Quoted" },
+    { open = '[$\x23]\w+', token = "Identifier" },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

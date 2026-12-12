@@ -1,0 +1,49 @@
+[rules.syntax.files]
+".clang-format" = "yaml"
+".clang-tidy" = "yaml"
+".clangd" = "yaml"
+".gemrc" = "yaml"
+anim = "yaml"
+asset = "yaml"
+"citation.cff" = "yaml"
+cwl = "yaml"
+cwl-runner = "yaml"
+"glide.lock" = "yaml"
+ksy = "yaml"
+kv = "yaml"
+lkml = "yaml"
+lookml = "yaml"
+mat = "yaml"
+meta = "yaml"
+mir = "yaml"
+neon = "yaml"
+"pixi.lock" = "yaml"
+prefab = "yaml"
+procfile = "yaml"
+raml = "yaml"
+reek = "yaml"
+rviz = "yaml"
+sublime-syntax = "yaml"
+syntax = "yaml"
+unity = "yaml"
+yaml = "yaml"
+yaml-tmlanguage = "yaml"
+"yarn.lock" = "yaml"
+yml = "yaml"
+
+[rules.syntax.parsers.yaml]
+keep = { schema = '\byaml-language-server:' }
+tokens = { Identifier = "string", Key = "name", Label = "name" }
+keywords = ["FALSE", "False", "NULL", "Null", "TRUE", "True", "false", "null", "true"]
+regions = [
+    { open = '(?m)(?:^|[ \t])#[^\n]*', token = "Comment" },
+    { open = '(?m)^[ \t]*(?:-[ \t]+)?(run)[ \t]*:[ \t]+[|>][-+1-9]*[ \t]*(#[^\n]*)?$', groups = ["Key", "Comment"], indent = true, embed = "bash", hole = "Inline", holes = '(\$?\{\{(?s:.*?)\}\})' },
+    { open = '''(?m)^[ \t]*(?:-[ \t]+)*("(?:[^"\\\n]|\\.)*"|'(?:[^'\n]|'')*'|[^\s#'"\[\]{},&*!|>%@`-][^\n#]*?)[ \t]*:(?:[ \t]+([^\s#'"\[\]{},&*!|>%@`](?:\S|[ \t]+[^\s#])*)|[ \t]|$)''', groups = ["Key", "Quoted"], hole = "Inline", holes = '(\$?\{\{(?s:.*?)\}\}|\$\{[^}\n]*\})' },
+    { open = '''[{,][ \t]*("(?:[^"\\\n]|\\.)*"|'(?:[^'\n]|'')*'|[^\s#'"\[\]{},&*!|>%@`:-][^\n#,\[\]{}]*?)[ \t]*:(?:[ \t]|$)''', groups = ["Key"] },
+    { open = '(?m)(?:^|[ \t])([|>][-+1-9]*)[ \t]*(#[^\n]*)?$', groups = ["Keyword", "Comment"], token = "Quoted", indent = true, hole = "Inline", holes = '(\$?\{\{(?s:.*?)\}\}|\$\{[^}\n]*\})' },
+    { open = '(?m)(?:^|[\s\[{,])(")', close = '"', escape = '\', groups = ["Keyword"], token = "Quoted", hole = "Inline", holes = '(\$?\{\{(?s:.*?)\}\}|\$\{[^}\n]*\})' },
+    { open = "(?m)(?:^|[\\s\\[{,])(')", close = "'", groups = ["Keyword"], token = "Quoted", hole = "Inline", holes = '(\$?\{\{(?s:.*?)\}\}|\$\{[^}\n]*\})' },
+    { open = '[&*][^\s,\[\]{}]+', token = "Label" },
+    { open = '!\S*', token = "Label" },
+    { open = '(?m)^%[^\n]*', token = "Label" },
+]

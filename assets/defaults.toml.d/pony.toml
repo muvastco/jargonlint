@@ -1,0 +1,13 @@
+[rules.syntax.files]
+pony = "pony"
+
+[rules.syntax.parsers.pony]
+keywords = ["actor", "addressof", "and", "as", "be", "box", "break", "class", "compile_error", "compile_intrinsic", "consume", "continue", "digestof", "do", "else", "elseif", "embed", "end", "error", "false", "for", "fun", "if", "ifdef", "in", "interface", "is", "isnt", "iso", "lambda", "let", "match", "new", "not", "object", "or", "primitive", "recover", "ref", "repeat", "return", "struct", "tag", "then", "this", "trait", "trn", "true", "try", "type", "until", "use", "val", "var", "where", "while", "with", "xor"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', nest = true, token = "BlockComment" },
+    { open = '"""', close = '"""', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\x27(?:\\.|[^\x27\\\n])\x27' },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

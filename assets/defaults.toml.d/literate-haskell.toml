@@ -1,0 +1,13 @@
+[rules.syntax.files]
+lhs = "literate-haskell"
+
+[rules.syntax.parsers.literate-haskell]
+tokens = { Text = "text" }
+identifier = "Text"
+keywords = []
+regions = [
+    { open = '\\begin\{code\}', close = "\\end{code}", embed = "haskell" },
+    { open = '(?m)^>[ \t]?([^\n]*)', embed = "haskell" },
+    { open = '%[^\n]*', token = "Comment" },
+    { open = '\\[A-Za-z]+\*?', token = "Keyword" },
+]

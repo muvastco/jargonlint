@@ -1,0 +1,28 @@
+[rules.syntax.files]
+"cargo.lock" = "toml"
+"cargo.toml.orig" = "toml"
+"gopkg.lock" = "toml"
+"kcl.mod.lock" = "toml"
+"mise.local.lock" = "toml"
+"mise.lock" = "toml"
+"pdm.lock" = "toml"
+pipfile = "toml"
+"poetry.lock" = "toml"
+toml = "toml"
+"toml.example" = "toml"
+"uv.lock" = "toml"
+
+[rules.syntax.parsers.toml]
+keep = { schema = '^\x23:schema\b' }
+tokens = { Number = "none" }
+keywords = ["false", "inf", "nan", "true"]
+word = '[A-Za-z0-9_-]+'
+regions = [
+    { open = '#[^\n]*', token = "Comment" },
+    { open = "(?m)(?:^|[^A-Za-z0-9_\"'-])([A-Za-z0-9_-]+(?:[ \\t]*\\.[ \\t]*[A-Za-z0-9_-]+)*)[ \\t]*=", groups = ["Identifier"] },
+    { open = '"""', close = '"""', escape = '\', token = "Quoted" },
+    { open = "'''", close = "'''", token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'", close = "'", token = "Quoted", line = true },
+    { open = "(?m)(?:^|[^A-Za-z0-9_\"'-])([+-]?[0-9][A-Za-z0-9_.:+-]*)", token = "Number" },
+]

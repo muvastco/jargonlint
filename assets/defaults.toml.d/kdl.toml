@@ -1,0 +1,15 @@
+[rules.syntax.files]
+kdl = "kdl"
+
+[rules.syntax.parsers.kdl]
+tokens = { Number = "none" }
+keywords = ["false", "null", "true"]
+word = '[\p{XID_Start}_$#][\p{XID_Continue}$-]*'
+regions = [
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment", nest = true },
+    { open = '/-', token = "Keyword" },
+    { open = 'r(#*)"', close = '"$1', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '[+-]?[0-9][\w.+-]*', token = "Number" },
+]

@@ -1,0 +1,96 @@
+[rules.syntax.files]
+".irbrc" = "ruby"
+".pryrc" = "ruby"
+".simplecov" = "ruby"
+appraisals = "ruby"
+berksfile = "ruby"
+brewfile = "ruby"
+builder = "ruby"
+buildfile = "ruby"
+capfile = "ruby"
+cr = "ruby"
+dangerfile = "ruby"
+deliverfile = "ruby"
+druby = "ruby"
+duby = "ruby"
+eye = "ruby"
+fakefile = "ruby"
+fancypack = "ruby"
+fastfile = "ruby"
+fy = "ruby"
+gemfile = "ruby"
+gemspec = "ruby"
+god = "ruby"
+guardfile = "ruby"
+jarfile = "ruby"
+jbuilder = "ruby"
+jruby = "ruby"
+liq = "ruby"
+macruby = "ruby"
+mavenfile = "ruby"
+mirah = "ruby"
+mspec = "ruby"
+nit = "ruby"
+podfile = "ruby"
+podspec = "ruby"
+polar = "ruby"
+prawn = "ruby"
+puppetfile = "ruby"
+rabl = "ruby"
+rake = "ruby"
+rakefile = "ruby"
+rb = "ruby"
+rbi = "ruby"
+rbs = "ruby"
+rbuild = "ruby"
+rbw = "ruby"
+rbx = "ruby"
+ru = "ruby"
+ruby = "ruby"
+rune = "ruby"
+snapfile = "ruby"
+steepfile = "ruby"
+tftpl = "ruby"
+thor = "ruby"
+thorfile = "ruby"
+vagrantfile = "ruby"
+watchr = "ruby"
+
+[rules.syntax.parsers.ruby]
+keep = { magic = '^\x23[ \t]*(?:frozen_string_literal|encoding|coding|warn_indent|shareable_constant_value|typed):', rubocop = '\brubocop:' }
+word = '(?:@@?|\$)?[A-Za-z_]\w*[?!]?'
+braces = ["{", "}"]
+keywords = ["BEGIN", "END", "alias", "and", "begin", "break", "case", "class", "def", "do", "else", "elsif", "end", "ensure", "false", "for", "if", "in", "module", "next", "nil", "not", "or", "redo", "rescue", "retry", "return", "then", "true", "undef", "unless", "until", "when", "while", "yield"]
+regions = [
+    { open = '(?m:^)=begin\b', close = "\n=end", token = "BlockComment" },
+    { open = '\x23.*', token = "Comment" },
+    { open = '<<[~-][ \t]*\x27([A-Za-z_]\w*)\x27', close = "${1}\n", token = "Quoted" },
+    { open = '<<\x27([A-Za-z_]\w*)\x27', close = "\n${1}", token = "Quoted" },
+    { open = '<<[~-][ \t]*"?([A-Za-z_]\w*)"?', close = "${1}\n", escape = '\', interpolate = "#{", groups = ["Identifier"], token = "Quoted", hole = "Inline", holes = '\n[ \t]*(\w+)\n?\z' },
+    { open = '<<"?([A-Z_]\w*)"?', close = "\n${1}", escape = '\', interpolate = "#{", groups = ["Identifier"], token = "Quoted", hole = "Inline", holes = '\n[ \t]*(\w+)\n?\z' },
+    { open = '"', close = '"', escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
+    { open = "'", close = "'", escape = '\', token = "Quoted" },
+    { open = '`', close = '`', escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
+    { open = '\b(def)[ \t]+(?:self\.)?([\w?!=]+)[ \t]*\(', groups = ["Keyword", "Identifier"], close = ")", words = "Identifier" },
+    { open = '\b([A-Za-z_]\w*):(?:[^:]|$)', groups = ["Identifier"], scope = "Identifier" },
+    { open = '%[wWiIs]\(((?:(?:\\[\s\S]|[^\(\)\\])|\((?:(?:\\[\s\S]|[^\(\)\\])|\((?:\\[\s\S]|[^\(\)\\])*\))*\))*)\)[a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '(%[qQrx]?\()((?:(?:\\[\s\S]|[^\(\)\\])|\((?:(?:\\[\s\S]|[^\(\)\\])|\((?:\\[\s\S]|[^\(\)\\])*\))*\))*)(\)[a-z]*)', groups = ["Keyword", "Quoted", "Keyword"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '%[wWiIs]\[((?:(?:\\[\s\S]|[^\[\]\\])|\[(?:(?:\\[\s\S]|[^\[\]\\])|\[(?:\\[\s\S]|[^\[\]\\])*\])*\])*)\][a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '(%[qQrx]?\[)((?:(?:\\[\s\S]|[^\[\]\\])|\[(?:(?:\\[\s\S]|[^\[\]\\])|\[(?:\\[\s\S]|[^\[\]\\])*\])*\])*)(\][a-z]*)', groups = ["Keyword", "Quoted", "Keyword"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '%[wWiIs]\{((?:(?:\\[\s\S]|[^\{\}\\])|\{(?:(?:\\[\s\S]|[^\{\}\\])|\{(?:\\[\s\S]|[^\{\}\\])*\})*\})*)\}[a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '(%[qQrx]?\{)((?:(?:\\[\s\S]|[^\{\}\\])|\{(?:(?:\\[\s\S]|[^\{\}\\])|\{(?:\\[\s\S]|[^\{\}\\])*\})*\})*)(\}[a-z]*)', groups = ["Keyword", "Quoted", "Keyword"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '%[wWiIs]<((?:(?:\\[\s\S]|[^<>\\])|<(?:(?:\\[\s\S]|[^<>\\])|<(?:\\[\s\S]|[^<>\\])*>)*>)*)>[a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '(%[qQrx]?<)((?:(?:\\[\s\S]|[^<>\\])|<(?:(?:\\[\s\S]|[^<>\\])|<(?:\\[\s\S]|[^<>\\])*>)*>)*)(>[a-z]*)', groups = ["Keyword", "Quoted", "Keyword"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '%[wWiIs]\|((?:\\[\s\S]|[^\|\\])*)\|[a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '(%[qQrx]?\|)((?:\\[\s\S]|[^\|\\])*)(\|[a-z]*)', groups = ["Keyword", "Quoted", "Keyword"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '%[wWiIs]!((?:\\[\s\S]|[^!\\])*)![a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '(%[qQrx]?!)((?:\\[\s\S]|[^!\\])*)(![a-z]*)', groups = ["Keyword", "Quoted", "Keyword"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '%[wWiIs]/((?:\\[\s\S]|[^/\\])*)/[a-z]*', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '(%[qQrx]?/)((?:\\[\s\S]|[^/\\])*)(/[a-z]*)', groups = ["Keyword", "Quoted", "Keyword"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = ':"', close = '"', escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
+    { open = '::' },
+    { open = ':[A-Za-z_]\w*[?!=]?', token = "Quoted" },
+    { open = '\b([A-Za-z_]\w*[?!]?)(:)(?:[^:]|$)', groups = ["Quoted", "Quoted"] },
+    { open = '(?:(?m:^)|=>|[(\[{,;=!~&|?:]|\b(?:if|elsif|unless|when|and|or|not|return|while|until)\b)[ \t]*(/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n])*/[a-z]*)', groups = ["Quoted"], token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '\\[\s\S]|(\x23\{)([^{}]*)(\})' },
+    { open = '\b0[xob][0-9A-Fa-f_]+|\b[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9]+)?[ri]?' },
+]

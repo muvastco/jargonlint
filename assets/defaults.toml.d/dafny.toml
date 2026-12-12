@@ -1,0 +1,12 @@
+[rules.syntax.files]
+dfy = "dafny"
+
+[rules.syntax.parsers.dafny]
+keywords = ["array", "assert", "assume", "bool", "break", "by", "calc", "case", "char", "class", "codatatype", "const", "constructor", "datatype", "decreases", "else", "ensures", "exists", "extends", "false", "for", "forall", "fresh", "function", "ghost", "if", "import", "include", "int", "invariant", "iterator", "label", "lemma", "map", "match", "method", "modifies", "module", "multiset", "nat", "new", "null", "old", "opened", "predicate", "print", "reads", "real", "requires", "return", "returns", "seq", "set", "static", "string", "then", "this", "trait", "true", "type", "var", "while", "witness", "yields"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', nest = true, token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\x27(?:\\.|[^\x27\\\n])\x27' },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

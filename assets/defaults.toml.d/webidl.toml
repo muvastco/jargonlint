@@ -1,0 +1,11 @@
+[rules.syntax.files]
+webidl = "webidl"
+
+[rules.syntax.parsers.webidl]
+keywords = ["ByteString", "DOMString", "FrozenArray", "Infinity", "NaN", "Promise", "USVString", "any", "async", "attribute", "boolean", "byte", "callback", "const", "constructor", "deleter", "dictionary", "double", "enum", "false", "float", "getter", "includes", "inherit", "interface", "iterable", "long", "maplike", "mixin", "namespace", "null", "object", "octet", "optional", "partial", "readonly", "record", "required", "sequence", "setlike", "setter", "short", "static", "stringifier", "true", "typedef", "undefined", "unrestricted", "unsigned", "void"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

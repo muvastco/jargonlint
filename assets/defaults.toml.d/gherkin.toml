@@ -1,0 +1,15 @@
+[rules.syntax.files]
+feature = "gherkin"
+story = "gherkin"
+
+[rules.syntax.parsers.gherkin]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)^[ \t]*#.*', token = "Comment" },
+    { open = '(?m)^[ \t]*(?:@[^\n]*|\|[^\n]*)', token = "Keyword" },
+    { open = '(?m)^[ \t]*("""|```)[^\n]*\n', close = "${1}", token = "Quoted" },
+    { open = '(?m)^[ \t]*(?:Feature|Background|Scenario Outline|Scenario Template|Scenario|Examples|Example|Scenarios|Rule|Ability|Business Need):[ \t]*([^\n]*)', token = "Text" },
+    { open = '(?m)^[ \t]*(?:Given|When|Then|And|But|\*)[ \t]+([^\n]*)', token = "Text", hole = ["Inline", "Identifier", "Inline"], holes = '(<)([^>\n]+)(>)' },
+    { open = '(?m)^[ \t]*[^\s#@|][^\n]*', token = "Text" },
+]

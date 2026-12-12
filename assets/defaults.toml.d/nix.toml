@@ -1,0 +1,22 @@
+[rules.syntax.files]
+nix = "nix"
+
+[rules.syntax.parsers.nix]
+word = "[A-Za-z_][\\w'-]*"
+member = ""
+braces = ["{", "}"]
+keywords = ["assert", "else", "if", "in", "inherit", "let", "or", "rec", "then", "with"]
+regions = [
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '\x23.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", interpolate = '${', hole = "Inline" },
+    { open = "\\b([A-Za-z_][\\w-]*'[\\w'-]*)", groups = ["Identifier"] },
+    { open = "\\b(writeShellScript(?:Bin)?)\\s+(\"[^\"\\n]*\"\\s*'')", close = "''", escapes = ["''$", "'''", "''\\"], token = "Quoted", groups = ["Identifier", "Keyword"], embed = "bash", follow = '\s*;', interpolate = '${', hole = "Inline" },
+    { open = "\\}(?:[ \t]+|[ \t]*\\n[ \t]*)''", close = "''", escapes = ["''$", "'''", "''\\"], token = "Quoted", embed = "bash", interpolate = '${', hole = "Inline" },
+    { open = "\\b((?:[\\w-]+\\.)*(?:\\w*(?:pre|post)\\w*|\\w*[sS]cript|\\w*[hH]ook|startup|\\w*Phase))[ \t]*=[ \t]*''", close = "''", escapes = ["''$", "'''", "''\\"], token = "Quoted", groups = ["Identifier"], embed = "bash", follow = '\s*;', interpolate = '${', hole = "Inline" },
+    { open = "''", close = "''", escapes = ["''$", "'''", "''\\"], token = "Quoted", interpolate = '${', hole = "Inline" },
+    { open = '\b[a-zA-Z][a-zA-Z0-9+.-]*:[a-zA-Z0-9%/?:@&=+$,_.!~*\x27-]+', token = "Quoted" },
+    { open = '<[a-zA-Z0-9._+-]+(?:/[a-zA-Z0-9._+-]+)*>', token = "Quoted" },
+    { open = '(?:~|[a-zA-Z0-9._+-]*)(?:/[a-zA-Z0-9._+-]+)+/?', token = "Quoted" },
+    { open = '\b[0-9][0-9.eE]*' },
+]

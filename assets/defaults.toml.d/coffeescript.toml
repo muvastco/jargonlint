@@ -1,0 +1,30 @@
+[rules.syntax.files]
+_coffee = "coffeescript"
+_ls = "coffeescript"
+cakefile = "coffeescript"
+cjsx = "coffeescript"
+coffee = "coffeescript"
+cson = "coffeescript"
+em = "coffeescript"
+emberscript = "coffeescript"
+iced = "coffeescript"
+imba = "coffeescript"
+slakefile = "coffeescript"
+
+[rules.syntax.parsers.coffeescript]
+word = '@?[A-Za-z_$][\w$]*'
+braces = ["{", "}"]
+keywords = ["and", "async", "await", "break", "by", "catch", "class", "const", "continue", "debugger", "default", "delete", "do", "else", "export", "extends", "false", "finally", "for", "from", "if", "import", "in", "instanceof", "is", "isnt", "let", "loop", "new", "no", "not", "null", "of", "off", "on", "or", "return", "super", "switch", "then", "this", "throw", "true", "try", "typeof", "undefined", "unless", "until", "when", "while", "yes", "yield"]
+regions = [
+    { open = '\A\x23!.*' },
+    { open = '\x23\x23\x23(?:[^\x23]|\z)', close = "###", token = "BlockComment" },
+    { open = '\x23.*', token = "Comment" },
+    { open = '"""', close = '"""', escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
+    { open = "'''", close = "'''", escape = '\', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', interpolate = "#{", token = "Quoted", hole = "Inline" },
+    { open = "'", close = "'", escape = '\', token = "Quoted" },
+    { open = '///', close = '///' },
+    { open = '`', close = '`', embed = "javascript" },
+    { open = '(?:(?m:^)|[(\[{,;=!~&|?:]|\b(?:return|when|and|or|not|if|unless)\b)[ \t]*/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n ])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n])*/[gimsuy]*' },
+    { open = '\b0[xob][0-9A-Fa-f_]+|\b[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9]+)?' },
+]

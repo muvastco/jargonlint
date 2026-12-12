@@ -1,0 +1,17 @@
+[rules.syntax.files]
+4th = "forth"
+forth = "forth"
+frt = "forth"
+fth = "forth"
+muf = "forth"
+
+[rules.syntax.parsers.forth]
+word = '[A-Za-z_][\w-]*'
+keywords = []
+regions = [
+    { open = '(?m)(?:^|[ \t])\\(?:[ \t][^\n]*)?$', token = "Comment" },
+    { open = '(?m)(?:^|[ \t])\([ \t][^)]*\)', token = "BlockComment" },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = '(?i)\b(?:again|begin|case|constant|create|do|else|endcase|endif|endof|if|loop|of|repeat|then|until|variable|while)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

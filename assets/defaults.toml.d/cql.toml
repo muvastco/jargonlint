@@ -1,0 +1,13 @@
+[rules.syntax.files]
+cql = "cql"
+
+[rules.syntax.parsers.cql]
+keywords = []
+regions = [
+    { open = '(?:--|//)[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '\x27(?:[^\x27\n]|\x27\x27)*\x27', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '(?i)\b(?:and|as|by|create|define|exists|from|function|in|insert|into|library|key|not|or|primary|select|set|table|update|using|values|where|with)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

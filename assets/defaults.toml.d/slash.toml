@@ -1,0 +1,11 @@
+[rules.syntax.files]
+sl = "slash"
+
+[rules.syntax.parsers.slash]
+tokens = { Text = "text" }
+identifier = "Text"
+keywords = []
+regions = [
+    { open = '<%', close = "%>", embed = "ruby" },
+    { open = '</?[A-Za-z][^>]*>' },
+]

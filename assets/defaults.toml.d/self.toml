@@ -1,0 +1,12 @@
+[rules.syntax.files]
+self = "self"
+ston = "self"
+
+[rules.syntax.parsers.self]
+keywords = ["resend", "self"]
+regions = [
+    { open = '"', close = '"', token = "BlockComment" },
+    { open = "'", close = "'", escape = '\', token = "Quoted" },
+    { open = '\x23\w+:?' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

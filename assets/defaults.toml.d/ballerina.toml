@@ -1,0 +1,11 @@
+[rules.syntax.files]
+bal = "ballerina"
+
+[rules.syntax.parsers.ballerina]
+keywords = ["any", "anydata", "boolean", "break", "byte", "check", "checkpanic", "client", "const", "continue", "decimal", "do", "else", "error", "false", "final", "float", "foreach", "fork", "from", "function", "future", "if", "import", "in", "int", "is", "isolated", "json", "let", "listener", "map", "match", "never", "new", "nil", "object", "on", "panic", "private", "public", "readonly", "record", "remote", "resource", "return", "returns", "select", "service", "stream", "string", "table", "transactional", "trap", "true", "type", "var", "wait", "where", "while", "worker", "xml"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '`', close = '`', token = "Quoted" },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

@@ -1,0 +1,16 @@
+[rules.syntax.files]
+nginx = "nginx"
+"nginx.conf" = "nginx"
+nginxconf = "nginx"
+
+[rules.syntax.parsers.nginx]
+tokens = { Directive = "name", Identifier = "string", Number = "none", Variable = "name" }
+word = '[\p{XID_Start}_][\p{XID_Continue}-]*'
+regions = [
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = ["Inline", "Variable", "Inline"], holes = '(\$\{?)(\w+)(\}?)' },
+    { open = "'", close = "'", escape = '\', token = "Quoted", hole = ["Inline", "Variable", "Inline"], holes = '(\$\{?)(\w+)(\}?)' },
+    { open = '(?:(?:\A|[;{}])((?:\s*#[^\n]*)*)|(?m:^)((?:[ \t]*#[^\n]*\s*)+))\s*[~*]*(\w+)', groups = ["Comment", "Comment", "Directive"] },
+    { open = '#[^\n]*', token = "Comment" },
+    { open = '\$\{?\w+\}?', token = "Variable" },
+    { open = '(?m)(?:^|[\s:(=])([0-9]+(?:\.[0-9]+)*[A-Za-z]{0,2})(?:[\s;:)/]|$)', groups = ["Number"] },
+]

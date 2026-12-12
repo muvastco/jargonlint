@@ -1,0 +1,20 @@
+[rules.syntax.files]
+caddy = "caddy"
+
+[rules.syntax.parsers.caddy]
+tokens = { Argument = "string", Directive = "none", Identifier = "string", Name = "name" }
+braces = ["{", "}"]
+regions = [
+    { open = '\A((?:[ \t]*(?:#[^\n]*)?\n)*)([^\s#{}(][^\n{#]*?)[ \t]*\n', groups = ["Comment", "Name"], words = "Argument" },
+    { open = '(?m)(?:^|[ \t])#[^\n]*', token = "Comment" },
+    { open = '<<([A-Za-z_]\w*)\n', close = "${1}", token = "Quoted", hole = ["Inline", "Name", "Inline"], holes = '(\{)([^\s{}]+)(\})' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = ["Inline", "Name", "Inline"], holes = '(\{)([^\s{}"]+)(\})' },
+    { open = '`', close = '`', token = "Quoted" },
+    { open = '(?m)^\(([^)\s]+)\)', groups = ["Directive"] },
+    { open = '(?m)^([^\s{}#"`@<(][^\s{}#"`]*)', groups = ["Directive"], scope = "Argument" },
+    { open = '(?m)^([^\s#{}(][^\n{#]*?)[ \t]*\{[ \t]*$', groups = ["Name"] },
+    { open = '(?m)^[ \t]*(@[^\s{}#]+)', groups = ["Name"] },
+    { open = '(?m)^[ \t]*([^\s{}#"`@<][^\s{}#"`]*)', groups = ["Directive"] },
+    { open = '(?:^|[ \t])(@[^\s{}#]+)', groups = ["Name"] },
+    { open = '\{[^\s{}]+\}', token = "Name" },
+]

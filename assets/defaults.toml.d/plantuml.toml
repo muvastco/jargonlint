@@ -1,0 +1,21 @@
+[rules.syntax.files]
+iuml = "plantuml"
+plantuml = "plantuml"
+puml = "plantuml"
+
+[rules.syntax.parsers.plantuml]
+tokens = { Comment = "comment", Identifier = "name", Keyword = "none", Quoted = "string", Text = "text" }
+word = '[A-Za-z_]\w*'
+keywords = ["abstract", "activate", "actor", "alt", "as", "boundary", "class", "collections", "component", "control", "database", "deactivate", "else", "end", "endif", "endwhile", "entity", "enum", "extends", "group", "if", "implements", "interface", "left", "loop", "node", "note", "of", "opt", "over", "package", "participant", "queue", "rectangle", "right", "skinparam", "start", "state", "stop", "then", "title", "usecase", "while"]
+regions = [
+    { open = "/'", close = "'/", token = "BlockComment" },
+    { open = "(?m)^[ \\t]*'[^\\n]*", token = "Comment" },
+    { open = '(?m)^[ \t]*@\w+[^\n]*', token = "Keyword" },
+    { open = '(?m)^[ \t]*!\w+[^\n]*', token = "Keyword" },
+    { open = '(?m)^[ \t]*skinparam\b[^\n]*', token = "Keyword" },
+    { open = '(?m)^[ \t]*title[ \t]+([^\n]*)', groups = ["Text"] },
+    { open = '(?m)^[ \t]*note\b[^\n:]*\n', close = "end note", token = "Text" },
+    { open = '"', close = '"', token = "Quoted" },
+    { open = '(?m)(?:^[ \t]*|[ \t]):[ \t]*([^\n;]*);?$', groups = ["Text"] },
+    { open = '#[0-9A-Fa-f]{3,8}\b|#\w+', token = "Keyword" },
+]

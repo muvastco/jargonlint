@@ -1,0 +1,12 @@
+[rules.syntax.files]
+ha = "hare"
+
+[rules.syntax.parsers.hare]
+keywords = ["abort", "alloc", "append", "as", "assert", "bool", "break", "case", "const", "continue", "def", "defer", "delete", "done", "else", "enum", "export", "f32", "f64", "false", "fn", "for", "free", "i16", "i32", "i64", "i8", "if", "insert", "int", "is", "len", "let", "match", "never", "null", "nullable", "offset", "opaque", "return", "rune", "size", "static", "str", "struct", "switch", "true", "type", "u16", "u32", "u64", "u8", "uint", "uintptr", "union", "use", "vaarg", "vaend", "valist", "vastart", "void", "yield"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '`', close = '`', token = "Quoted" },
+    { open = '\x27(?:\\.|[^\x27\\\n])\x27' },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

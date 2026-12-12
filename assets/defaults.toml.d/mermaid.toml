@@ -1,0 +1,19 @@
+[rules.syntax.files]
+mermaid = "mermaid"
+mmd = "mermaid"
+
+[rules.syntax.parsers.mermaid]
+tokens = { Text = "text" }
+keywords = ["BT", "FK", "LR", "PK", "RL", "TB", "TD", "UK", "accDescr", "accTitle", "activate", "actor", "alt", "and", "as", "autonumber", "bool", "boolean", "branch", "break", "checkout", "cherry-pick", "class", "classDef", "classDiagram", "click", "commit", "critical", "date", "dateFormat", "deactivate", "direction", "else", "end", "erDiagram", "excludes", "float", "flowchart", "gantt", "gitGraph", "graph", "int", "journey", "left", "links", "loop", "merge", "mindmap", "note", "of", "opt", "over", "par", "participant", "pie", "rect", "requirementDiagram", "right", "section", "sequenceDiagram", "state", "stateDiagram", "stateDiagram-v2", "string", "style", "subgraph", "timeline", "title"]
+regions = [
+    { open = '%%.*', token = "Comment" },
+    { open = '(?m)^[ \t]*(?:links?|click|style|classDef|linkStyle)[ \t][^\n]*', token = "Keyword" },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = '(?m)^[ \t]*(?:title|section|accTitle:|accDescr:)[ \t]+([^\n]*)', token = "Text" },
+    { open = '(?m)^[ \t]*[Nn]ote[ \t][^:\n]*:[ \t]*([^\n]*)', token = "Text" },
+    { open = '(?:--|->>?|-\)|-x|\.\.|==)[^:\n]*:[ \t]*([^\n]*)', token = "Text" },
+    { open = '\|([^|\n]*)\|', token = "Text" },
+    { open = '\[\[?\(?\/?([^\]\[()\n"]*)\)?\]?\]', token = "Text" },
+    { open = '\(\(?\[?([^()\[\]\n"]*)\]?\)?\)', token = "Text" },
+    { open = '\{\{?([^{}\n"]*)\}?\}', token = "Text" },
+]

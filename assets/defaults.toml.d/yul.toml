@@ -1,0 +1,11 @@
+[rules.syntax.files]
+yul = "yul"
+
+[rules.syntax.parsers.yul]
+keywords = ["add", "address", "and", "balance", "break", "byte", "call", "calldatacopy", "calldataload", "calldatasize", "caller", "callvalue", "case", "code", "codecopy", "continue", "create", "create2", "data", "dataoffset", "datasize", "default", "delegatecall", "div", "eq", "exp", "false", "for", "function", "gas", "gt", "if", "invalid", "iszero", "keccak256", "leave", "let", "log0", "log1", "log2", "log3", "log4", "lt", "mload", "mod", "mstore", "mstore8", "mul", "not", "object", "or", "pop", "return", "returndatacopy", "returndatasize", "revert", "sar", "sdiv", "selfdestruct", "sgt", "shl", "shr", "sload", "slt", "smod", "sstore", "staticcall", "stop", "sub", "switch", "true", "xor"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

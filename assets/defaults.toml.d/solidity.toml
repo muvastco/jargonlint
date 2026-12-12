@@ -1,0 +1,16 @@
+[rules.syntax.files]
+sol = "solidity"
+solidity = "solidity"
+
+[rules.syntax.parsers.solidity]
+keywords = ["abstract", "anonymous", "as", "assembly", "break", "calldata", "case", "catch", "constant", "continue", "contract", "default", "delete", "do", "else", "emit", "enum", "event", "external", "false", "for", "function", "global", "hex", "if", "immutable", "import", "indexed", "interface", "internal", "is", "layout", "leave", "let", "library", "memory", "modifier", "new", "override", "payable", "pragma", "private", "public", "pure", "return", "returns", "revert", "solidity", "storage", "struct", "switch", "throw", "transient", "true", "try", "type", "unicode", "using", "view", "virtual", "while"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '\bpragma\b[^;]*' },
+    { open = '(?:hex|unicode)?"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '(?:hex|unicode)?\x27', close = '\x27', escape = '\', token = "Quoted", line = true },
+    { open = '\b(from)[ \t]+()["\x27]', groups = ["Keyword", "Keyword"] },
+    { open = '\b(?:return|revert|payable)\(', token = "Identifier" },
+    { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9A-Za-z_])*', token = "Identifier" },
+]

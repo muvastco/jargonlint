@@ -1,0 +1,29 @@
+[rules.syntax.files]
+csc = "groovy"
+gradle = "groovy"
+groovy = "groovy"
+grt = "groovy"
+gsc = "groovy"
+gsh = "groovy"
+gsp = "groovy"
+gtpl = "groovy"
+gvy = "groovy"
+gy = "groovy"
+jenkinsfile = "groovy"
+"nextflow.config" = "groovy"
+nf = "groovy"
+
+[rules.syntax.parsers.groovy]
+braces = ["{", "}"]
+keywords = ["as", "assert", "break", "case", "catch", "class", "continue", "def", "default", "do", "else", "extends", "false", "finally", "for", "if", "import", "in", "instanceof", "interface", "new", "package", "pipeline", "return", "switch", "true", "try", "while"]
+regions = [
+    { open = '\A\x23!.*', token = "Comment" },
+    { open = '/\*\*[^*/]', close = '*/', token = "BlockDocComment" },
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '"""', close = '"""', escape = '\', token = "Quoted", interpolate = '${', hole = "Inline" },
+    { open = "'''", close = "'''", escape = '\', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '${', hole = "Inline" },
+    { open = '\x27(?:\\.|[^\x27\\\n])*\x27', token = "Quoted" },
+    { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*' },
+]

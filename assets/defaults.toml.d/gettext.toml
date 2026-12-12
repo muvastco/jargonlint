@@ -1,0 +1,11 @@
+[rules.syntax.files]
+po = "gettext"
+pot = "gettext"
+
+[rules.syntax.parsers.gettext]
+keywords = ["msgctxt", "msgid", "msgid_plural", "msgstr"]
+regions = [
+    { open = '(?m)^#[:,|~].*', token = "Keyword" },
+    { open = '(?m)^#.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, hole = "Inline", holes = '(%[-+ #0]*[0-9*]*(?:\.[0-9*]+)?(?:[hlLqjzt]{1,2})?[a-zA-Z@]|%\([\w]+\)[a-z]|\{[\w.:-]*\}|:[\w:+-]+:`[^`\n]*`|\\.)' },
+]
