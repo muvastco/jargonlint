@@ -11,9 +11,9 @@ const CMUDICT: &str = include_str!("assets/cmudict/cmudict.dict");
 const CODE: &str = include_str!("assets/cspell/code.txt");
 const COMMON: &str = "w";
 const CSPELL: &str = include_str!("assets/cspell/words.txt");
-const DROP_INS: &str = "assets/defaults.toml.d";
 const ES_ENDS: [&str; 5] = ["s", "x", "z", "ch", "sh"];
 const FILES: &str = "[rules.syntax.files]\n";
+const FOLDER: &str = "assets/defaults.toml.d";
 const FORMS: &str = include_str!("assets/12dicts/forms.txt");
 const KNOWN: &str = include_str!("assets/12dicts/known.txt");
 const MAIN: &str = "assets/defaults.toml";
@@ -201,12 +201,15 @@ fn separated(file: &mut impl Write, number: u64) -> io::Result<()> {
 }
 
 fn split_parsers(out: &Path) -> io::Result<()> {
-    let mut paths = read_dir(DROP_INS)?
+    let mut paths = read_dir(FOLDER)?
         .map(|entry| entry.map(|entry| entry.path()))
         .collect::<io::Result<Vec<_>>>()?;
     paths.sort();
     let mut files_bytes = Vec::with_capacity(paths.len());
     for path in &paths {
+        if path.extension() != Path::new(MAIN).extension() {
+            return Err(io::Error::other(path.to_string_lossy()));
+        }
         files_bytes.push(read(path)?);
     }
     let texts = files_bytes
@@ -225,7 +228,7 @@ fn split_parsers(out: &Path) -> io::Result<()> {
                     .trim_end()
                     .strip_prefix(PARSER)
                     .and_then(|rest| rest.strip_suffix(']'));
-                (inside, in_files) = (name.is_some(), line == FILES);
+                (inside, in_files) = (name.is_some(), line.trim_end() == FILES.trim_end());
                 if let Some(name) = name {
                     let name = name.trim_matches('"');
                     if path.file_stem().and_then(OsStr::to_str) != Some(name)
