@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 g4 = "antlr"
 lark = "antlr"
 
-[rules.syntax.parsers.antlr]
+[syntax.parsers.antlr]
 keywords = ["catch", "channels", "finally", "fragment", "grammar", "import", "lexer", "locals", "mode", "options", "parser", "returns", "throws", "tokens"]
 regions = [
     { open = '/\*', close = "*/", token = "BlockComment" },

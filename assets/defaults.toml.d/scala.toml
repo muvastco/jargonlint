@@ -1,11 +1,11 @@
-[rules.syntax.files]
+[syntax.files]
 flix = "scala"
 kojo = "scala"
 mill = "scala"
 sbt = "scala"
 scala = "scala"
 
-[rules.syntax.parsers.scala]
+[syntax.parsers.scala]
 member = ""
 braces = ["{", "}"]
 keywords = ["as", "case", "catch", "class", "def", "derives", "do", "else", "end", "enum", "export", "extends", "extension", "false", "finally", "for", "given", "if", "implicit", "import", "infix", "inline", "macro", "match", "new", "null", "object", "override", "package", "return", "then", "throw", "trait", "true", "try", "type", "using", "val", "var", "while", "with", "yield"]

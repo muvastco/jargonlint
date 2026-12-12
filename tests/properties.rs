@@ -600,7 +600,7 @@ fn fields() -> Vec<Field> {
             |config| int(config.grade.formulas_over),
         ),
         (
-            "rules.rounding_scale",
+            "grade.rounding_scale",
             (1.0..1e12_f64).prop_map(Value::Float).boxed(),
             prop_oneof![Just(0.0_f64), Just(-0.0_f64), -1e12..1.0_f64]
                 .prop_map(Value::Float)
@@ -608,7 +608,7 @@ fn fields() -> Vec<Field> {
             |config| Some(Value::Float(config.rules.rounding_scale.0)),
         ),
         (
-            "rules.formulas.smog_sample",
+            "formulas.smog_sample",
             prop_oneof![Just(-0.0_f64), 0.0..1e6_f64]
                 .prop_map(Value::Float)
                 .boxed(),
@@ -616,19 +616,19 @@ fn fields() -> Vec<Field> {
             |config| Some(Value::Float(config.rules.formulas.smog_sample.0)),
         ),
         (
-            "rules.formulas.polysyllable",
+            "formulas.polysyllable",
             (1..10_i64).prop_map(Value::Integer).boxed(),
             Just(Value::Integer(0)).boxed(),
             |config| int(config.rules.formulas.polysyllable),
         ),
         (
-            "rules.syllables.min_per_word",
+            "syllables.min_per_word",
             (1..5_i64).prop_map(Value::Integer).boxed(),
             Just(Value::Integer(0)).boxed(),
             |config| int(config.rules.syllables.min_per_word),
         ),
         (
-            "rules.syllables.vowels",
+            "syllables.vowels",
             vec(select(CHARS.as_slice()), 1..6_usize)
                 .prop_map(|list| chars(&list))
                 .boxed(),
@@ -636,7 +636,7 @@ fn fields() -> Vec<Field> {
             |config| Some(chars(&config.rules.syllables.vowels)),
         ),
         (
-            "rules.words.sentence_ends",
+            "words.sentence_ends",
             "[.?!;:]{1,3}".prop_map(Value::from).boxed(),
             Just(Value::from("")).boxed(),
             |config| Some(Value::from(config.rules.words.sentence_ends.as_ref())),
@@ -663,7 +663,7 @@ fn fuzz_config(steps: &Sender<Step>) -> Result<Vec<Str>> {
     let builtins = builtins()?;
     for (name, table) in &builtins {
         let mut prefix = StrBuf::new();
-        write!(prefix, "rules.syntax.parsers.{name}.").or_fail()?;
+        write!(prefix, "syntax.parsers.{name}.").or_fail()?;
         leaves(table, prefix.as_str(), &mut paths)?;
     }
     let coded = coded()?;
@@ -1271,13 +1271,13 @@ fn name_error(error: &RunError) -> bool {
 fn name_fields() -> Vec<Field> {
     vec![
         (
-            "rules.path.portable.max_name_bytes",
+            "path.limits.max_name_bytes",
             (1..500_i64).prop_map(Value::Integer).boxed(),
             Just(Value::Integer(0)).boxed(),
             |config| int(config.rules.path.portable.max_name_bytes),
         ),
         (
-            "rules.path.portable.max_path_bytes",
+            "path.limits.max_path_bytes",
             (1..5000_i64).prop_map(Value::Integer).boxed(),
             Just(Value::Integer(0)).boxed(),
             |config| int(config.rules.path.portable.max_path_bytes),
@@ -1720,22 +1720,15 @@ fn spoil() -> BoxedStrategy<Spoil> {
     prop_oneof![
         Just(("wrods", Value::Array(Vec::with_capacity(usize::MIN)))),
         Just(("names.portable", Value::Array(vec![Value::from("nope")]))),
-        Just(("rules.path.portable.chars", Value::from("("))),
+        Just(("path.limits.chars", Value::from("("))),
         Just(("names.word_kinds", Value::from("noun"))),
-        Just(("rules.path.kinds_of.error", Value::from("noun"))),
-        Just(("rules.path.word_kinds.noun", Value::Integer(1))),
-        Just(("rules.path.word", Value::from("("))),
+        Just(("path.kinds_of.error", Value::from("noun"))),
+        Just(("path.kind_letters.noun", Value::Integer(1))),
+        Just(("path.word", Value::from("("))),
         Just(("grade.formulas_over", Value::from("3"))),
         Just(("output.cut_quotes_longer_than", Value::Table(Table::new()))),
         (
-            select(
-                [
-                    "grade.max",
-                    "rules.rounding_scale",
-                    "rules.formulas.smog_sample"
-                ]
-                .as_slice()
-            ),
+            select(["grade.max", "grade.rounding_scale", "formulas.smog_sample"].as_slice()),
             select([f64::NAN, f64::INFINITY, f64::NEG_INFINITY].as_slice()),
         )
             .prop_map(|(path, value)| (path, Value::Float(value))),
@@ -2796,7 +2789,7 @@ fn the_longest_end_picks_the_rule() -> Result<()> {
 #[gtest]
 fn user_rules_and_deeper_paths_win() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?.path;
-    let loaded = unchecked("[rules.path.presets.home]\nfiles = \"kebab\"\n[rules.path.presets.home.in.src]\nfiles = \"kebab\"\n[path]\ncheck = [\"**\"]\nportable = []\npresets = [\"home\"]\nfiles = \"snake\"\n[path.in.\"src/deep\"]\nfiles = \"camel\"\n").or_fail()?;
+    let loaded = unchecked("[path.preset.home]\nfiles = \"kebab\"\n[path.preset.home.in.src]\nfiles = \"kebab\"\n[path]\ncheck = [\"**\"]\nportable = []\npresets = [\"home\"]\nfiles = \"snake\"\n[path.in.\"src/deep\"]\nfiles = \"camel\"\n").or_fail()?;
     let naming = Naming::new(&loaded, PosRepo::parts_of_speech(), FileRepo::here()).or_fail()?;
     let words = name_words().prop_filter("two words", |words| words.len() > 1_usize);
     TestRunner::new(config())

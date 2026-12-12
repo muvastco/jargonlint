@@ -17,9 +17,7 @@ const SPLIT: &str = "a table here has a file of its own: move the table to that 
 fn drop_in_problems(stem: &str, text: &str, stems: &[&str]) -> Result<Vec<&'static str>> {
     let table: Table = toml::from_str(text).or_fail()?;
     let mut problems = size_problems(text);
-    let syntax = ["rules", "syntax"]
-        .iter()
-        .try_fold(&table, |at, key| at.get(*key)?.as_table());
+    let syntax = table.get("syntax").and_then(Value::as_table);
     let named = |key: &str| syntax?.get(key)?.as_table();
     if named("files").is_some_and(|rows| rows.values().any(|value| value.as_str() != Some(stem))) {
         problems.push(FILES);
@@ -30,10 +28,6 @@ fn drop_in_problems(stem: &str, text: &str, stems: &[&str]) -> Result<Vec<&'stat
         |parsers| {
             parsers.keys().eq([stem])
                 && table.len() == 1
-                && table
-                    .values()
-                    .filter_map(Value::as_table)
-                    .all(|rules| rules.len() == 1)
                 && syntax.is_some_and(|at| at.keys().all(|key| key == "files" || key == "parsers"))
         },
     );
@@ -89,19 +83,13 @@ fn gate_flags_planted_files() -> Result<()> {
         drop_in_problems("grade", big.as_str(), &[])?,
         eq(&vec![BIG])
     )?;
-    let zork =
-        "[rules.syntax.files]\nzq = \"zork\"\n\n[rules.syntax.parsers.zork]\nkeywords = []\n";
+    let zork = "[syntax.files]\nzq = \"zork\"\n\n[syntax.parsers.zork]\nkeywords = []\n";
     verify_that!(drop_in_problems("zork", zork, &[])?, is_empty())?;
     verify_that!(
         drop_in_problems("grade", zork, &[])?,
         eq(&vec![FILES, PLACE])
     )?;
-    for added in [
-        "threads = 4\n",
-        "[grade]\nmax = 1\n",
-        "[rules.prune]\nmax = 1\n",
-        "[rules.syntax.sniff]\n",
-    ] {
+    for added in ["threads = 4\n", "[grade]\nmax = 1\n", "[syntax.sniff]\n"] {
         let mut planted = StrBuf::new();
         write!(planted, "{added}{zork}").or_fail()?;
         verify_that!(
@@ -110,19 +98,19 @@ fn gate_flags_planted_files() -> Result<()> {
         )
         .failure_message(added)?;
     }
-    let path = "[rules.path]\nkinds = 1\n\n[rules.path.cases]\nkebab = 2\n";
+    let path = "[syntax.sniff]\nkinds = 1\n\n[syntax.sniff.cases]\nkebab = 2\n";
     verify_that!(
-        drop_in_problems("rules-path", path, &["rules", "rules-path"])?,
+        drop_in_problems("syntax-sniff", path, &["syntax", "syntax-sniff"])?,
         is_empty()
     )?;
-    verify_that!(drop_in_problems("rules", path, &[])?, is_empty())?;
+    verify_that!(drop_in_problems("syntax", path, &[])?, is_empty())?;
     verify_that!(
-        drop_in_problems("rules", path, &["rules", "rules-path"])?,
+        drop_in_problems("syntax", path, &["syntax", "syntax-sniff"])?,
         eq(&vec![SPLIT])
     )?;
-    verify_that!(drop_in_problems("path", path, &[])?, eq(&vec![PLACE]))?;
+    verify_that!(drop_in_problems("sniff", path, &[])?, eq(&vec![PLACE]))?;
     verify_that!(
-        drop_in_problems("rules-path", "[rules.path]\n[rules.prune]\n", &[])?,
+        drop_in_problems("syntax-sniff", "[syntax.sniff]\n[syntax.depth]\n", &[])?,
         eq(&vec![PLACE])
     )?;
     verify_that!(main_problems("threads = 8\n")?, is_empty())?;

@@ -319,7 +319,7 @@ fn words_split_any_name() -> Result<()> {
 #[gtest]
 fn a_case_that_cannot_split_fails_at_load() -> Result<()> {
     verify_that!(
-        failure("[rules.path.cases.glued]\nfirst = [\"lower\"]\nrest = [\"lower\"]\n")?,
+        failure("[path.cases.glued]\nfirst = [\"lower\"]\nrest = [\"lower\"]\n")?,
         some(eq(
             "case glued does not split back into the words the case renders"
         ))
@@ -329,20 +329,16 @@ fn a_case_that_cannot_split_fails_at_load() -> Result<()> {
 #[gtest]
 fn unknown_names_fail_at_load() -> Result<()> {
     verify_that!(
-        failure(
-            "[rules.path.cases.odd]\nfirst = [\"nope\"]\nrest = [\"lower\"]\nseparator = \"-\"\n"
-        )?,
-        some(eq(
-            "case odd uses style nope, which is not in rules.path.styles"
-        ))
+        failure("[path.cases.odd]\nfirst = [\"nope\"]\nrest = [\"lower\"]\nseparator = \"-\"\n")?,
+        some(eq("case odd uses style nope, which is not in path.styles"))
     )?;
     verify_that!(
         failure("[path]\npresets = [\"nope\"]\n")?,
-        some(eq("no preset in rules.path.presets is named nope"))
+        some(eq("no preset in path.preset is named nope"))
     )?;
     verify_that!(
         failure("[path.in.src]\nfiles = [\"snake\", { case = \"nope\" }]\n")?,
-        some(eq("no case in rules.path.cases is named nope"))
+        some(eq("no case in path.cases is named nope"))
     )?;
     verify_that!(failure("[path]\nfiles = \"kebab\"\n")?, none())
 }
@@ -540,7 +536,7 @@ fn portable_checks_turn_off() -> Result<()> {
 #[gtest]
 fn word_sets_name_able_words() -> Result<()> {
     let text = words(
-        "ends = { java = [{ case = \"pascal\", last = [\"able\"] }] }\n[rules.path.word_sets]\nable = [\"parsable\", \"parseable\", \"runnable\", \"comparable\", \"iterable\", \"closeable\"]",
+        "ends = { java = [{ case = \"pascal\", last = [\"able\"] }] }\n[path.word_sets]\nable = [\"parsable\", \"parseable\", \"runnable\", \"comparable\", \"iterable\", \"closeable\"]",
     );
     verify_that!(
         checked(
@@ -573,7 +569,7 @@ fn word_sets_name_able_words() -> Result<()> {
 #[gtest]
 fn affix_words_have_no_kind() -> Result<()> {
     let text = words(
-        "ends = { cs = [{ case = \"pascal\", prefix = [\"i\"], last = [\"able\"] }] }\n[rules.path.word_sets]\nable = [\"disposable\"]",
+        "ends = { cs = [{ case = \"pascal\", prefix = [\"i\"], last = [\"able\"] }] }\n[path.word_sets]\nable = [\"disposable\"]",
     );
     verify_that!(
         checked(&text, &["IDisposable.cs", "IStable.cs", "ITable.cs"], false)?,
@@ -699,15 +695,15 @@ fn kinds_of_sets_word_kinds() -> Result<()> {
     )?;
     let mut fixed = StrBuf::new();
     fixed.push_str(&text);
-    fixed.push_str("[rules.path.kinds_of]\nerror = [\"verb\"]\n");
+    fixed.push_str("[path.kinds_of]\nerror = [\"verb\"]\n");
     verify_that!(
         checked(&fixed.take(), &["error"], false)?,
         elements_are![eq("")]
     )?;
     verify_that!(
-        failure("[rules.path.kinds_of]\nerror = [\"nouns\"]\n")?,
+        failure("[path.kinds_of]\nerror = [\"nouns\"]\n")?,
         some(eq(
-            "no kind in rules.path.word_kinds or rules.path.word_sets is named nouns"
+            "no kind in path.kind_letters or path.word_sets is named nouns"
         ))
     )
 }
@@ -748,9 +744,9 @@ fn word_sets_allow_their_words() -> Result<()> {
 #[gtest]
 fn word_sets_cannot_take_the_name_of_a_kind() -> Result<()> {
     verify_that!(
-        failure("[rules.path.word_sets]\nnoun = [\"table\"]\n")?,
+        failure("[path.word_sets]\nnoun = [\"table\"]\n")?,
         some(eq(
-            "rules.path.word_sets.noun has the name of a kind in rules.path.word_kinds"
+            "path.word_sets.noun has the name of a kind in path.kind_letters"
         ))
     )
 }
@@ -760,13 +756,13 @@ fn unknown_kinds_fail_at_load() -> Result<()> {
     verify_that!(
         failure(&words("files = [{ case = \"kebab\", last = [\"nouns\"] }]"))?,
         some(eq(
-            "no kind in rules.path.word_kinds or rules.path.word_sets is named nouns"
+            "no kind in path.kind_letters or path.word_sets is named nouns"
         ))
     )?;
     verify_that!(
         failure(&words("word_kinds = [\"not_plural\"]"))?,
         some(eq(
-            "no kind in rules.path.word_kinds or rules.path.word_sets is named not_plural"
+            "no kind in path.kind_letters or path.word_sets is named not_plural"
         ))
     )
 }
@@ -816,7 +812,7 @@ fn presets_pass_and_fail_their_fixtures() -> Result<()> {
 #[gtest]
 fn preset_ends_beat_user_files() -> Result<()> {
     let mut text = StrBuf::new();
-    text.push_str("[rules.path.presets.home]\nends = { md = \"screaming_snake\" }\n");
+    text.push_str("[path.preset.home]\nends = { md = \"screaming_snake\" }\n");
     text.push_str(WORDS);
     text.push_str(
         "presets = [\"home\"]\nfiles = \"kebab\"\n[path.in.notes]\nends = { md = \"snake\" }\n",

@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 psc = "papyrus"
 
-[rules.syntax.parsers.papyrus]
+[syntax.parsers.papyrus]
 keywords = []
 regions = [
     { open = ';/', close = "/;", token = "BlockComment" },

@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 j2 = "jinja2"
 jinja = "jinja2"
 jinja2 = "jinja2"
@@ -6,7 +6,7 @@ liquid = "jinja2"
 njk = "jinja2"
 twig = "jinja2"
 
-[rules.syntax.parsers.jinja2]
+[syntax.parsers.jinja2]
 tokens = { Text = "text" }
 identifier = "Text"
 braces = ["(", ")"]

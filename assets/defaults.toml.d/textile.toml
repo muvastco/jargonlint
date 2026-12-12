@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 textile = "textile"
 
-[rules.syntax.parsers.textile]
+[syntax.parsers.textile]
 tokens = { Text = "text" }
 keywords = []
 regions = [

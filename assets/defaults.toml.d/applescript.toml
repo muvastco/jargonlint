@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 applescript = "applescript"
 
-[rules.syntax.parsers.applescript]
+[syntax.parsers.applescript]
 keywords = ["and", "application", "as", "considering", "contains", "copy", "count", "else", "end", "error", "every", "exit", "false", "from", "get", "given", "global", "if", "ignoring", "in", "is", "it", "local", "me", "my", "not", "of", "on", "or", "property", "repeat", "return", "script", "set", "tell", "the", "then", "times", "to", "true", "try", "until", "while", "whose", "with", "without"]
 regions = [
     { open = '\(\*', close = "*)", nest = true, token = "BlockComment" },

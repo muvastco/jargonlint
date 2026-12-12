@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 mcfunction = "mcfunction"
 
-[rules.syntax.parsers.mcfunction]
+[syntax.parsers.mcfunction]
 word = '[A-Za-z_][\w]*'
 keywords = []
 regions = [

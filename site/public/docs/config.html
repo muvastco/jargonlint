@@ -189,55 +189,55 @@
             <td><code>--cut-quotes-longer-than</code></td>
           </tr>
           <tr>
-            <td><code>rules.rounding_scale</code></td>
+            <td><code>grade.rounding_scale</code></td>
             <td></td>
             <td>1 or more</td>
             <td></td>
           </tr>
           <tr>
-            <td><code>rules.formulas.smog_sample</code></td>
+            <td><code>formulas.smog_sample</code></td>
             <td></td>
             <td>0 or more</td>
             <td></td>
           </tr>
           <tr>
-            <td><code>rules.formulas.min_words</code></td>
+            <td><code>formulas.min_words</code></td>
             <td></td>
             <td>1 or more</td>
             <td></td>
           </tr>
           <tr>
-            <td><code>rules.formulas.polysyllable</code></td>
+            <td><code>formulas.polysyllable</code></td>
             <td></td>
             <td>1 or more</td>
             <td></td>
           </tr>
           <tr>
-            <td><code>rules.syllables.min_per_word</code></td>
+            <td><code>syllables.min_per_word</code></td>
             <td></td>
             <td>1 or more</td>
             <td></td>
           </tr>
           <tr>
-            <td><code>rules.syllables.vowels</code></td>
+            <td><code>syllables.vowels</code></td>
             <td></td>
             <td>not empty</td>
             <td></td>
           </tr>
           <tr>
-            <td><code>rules.syntax.default</code></td>
+            <td><code>syntax.default</code></td>
             <td><code>txt</code></td>
-            <td>a key of <code>rules.syntax.files</code></td>
+            <td>a key of <code>syntax.files</code></td>
             <td></td>
           </tr>
           <tr>
-            <td><code>rules.syntax.nesting</code></td>
+            <td><code>syntax.nesting</code></td>
             <td></td>
             <td>0 to 1,024</td>
             <td></td>
           </tr>
           <tr>
-            <td><code>rules.words.sentence_ends</code></td>
+            <td><code>words.sentence_ends</code></td>
             <td></td>
             <td>not empty</td>
             <td></td>
@@ -245,7 +245,7 @@
         </tbody>
       </table>
       <p>
-        The negative words are in <code>rules.words.negative_words</code>. Set
+        The negative words are in <code>words.negative_words</code>. Set
         <code>skip.gitignored = false</code> to lint what git ignores. Each check skips the globs in
         <code>skip.paths</code>.
       </p>
@@ -254,19 +254,19 @@
         strings and text in each file type. A tag in a sentence stays put, like
         <code>&lt;em&gt;</code> in HTML. A hole in a string stays too, like <code>${total}</code>.
         The code in the hole does not count as words. An escape in a string, like <code>\n</code> or
-        <code>\"</code>, is its char. The escapes are in <code>rules.words.escapes</code>.
+        <code>\"</code>, is its char. The escapes are in <code>words.escapes</code>.
       </p>
       <p>
         A sentence runs on through the kinds in <code>syntax.join</code>, which is
         <code>inline</code> by default. Words of those kinds do not count. The text before and after
         them is one sentence. Text of a kind in <code>syntax.gap_kinds</code> also runs on over a
-        gap of code that <code>rules.words.gap</code> matches. Set the keys to fix how a file type
+        gap of code that <code>words.gap</code> matches. Set the keys to fix how a file type
         splits text. A kind can not be in both <code>syntax.join</code> and
         <code>syntax.grade</code>.
       </p>
       <h2 id="text-patterns">Text patterns</h2>
       <p>
-        In <code>[rules.words]</code>, a regex finds the words, and the text to grade, in
+        In <code>[words]</code>, a regex finds the words, and the text to grade, in
         each file. The <code>markdown</code> parser finds code in
         <code>.md</code> files.
       </p>
@@ -293,6 +293,45 @@
           <tr>
             <td><code>word</code></td>
             <td>One word; a match that starts with <code>\</code> is skipped</td>
+          </tr>
+        </tbody>
+      </table>
+      <h2 id="moved-keys">Moved keys</h2>
+      <p>
+        An old config can have a <code>[rules]</code> table. The lint does not read that table now. Cut
+        <code>rules.</code> from the start of each key. The keys in the table have a new name too.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Old key</th>
+            <th scope="col">New key</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>rules.exit_failed</code></td>
+            <td><code>output.exit_failed</code></td>
+          </tr>
+          <tr>
+            <td><code>rules.rounding_scale</code></td>
+            <td><code>grade.rounding_scale</code></td>
+          </tr>
+          <tr>
+            <td><code>rules.path.skip</code></td>
+            <td><code>path.skip_names</code></td>
+          </tr>
+          <tr>
+            <td><code>rules.path.portable</code></td>
+            <td><code>path.limits</code></td>
+          </tr>
+          <tr>
+            <td><code>rules.path.presets</code></td>
+            <td><code>path.preset</code></td>
+          </tr>
+          <tr>
+            <td><code>rules.path.word_kinds</code></td>
+            <td><code>path.kind_letters</code></td>
           </tr>
         </tbody>
       </table>

@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 ".all-contributorsrc" = "json"
 ".arcconfig" = "json"
 ".auto-changelog" = "json"
@@ -79,7 +79,7 @@ webapp = "json"
 webmanifest = "json"
 yyp = "json"
 
-[rules.syntax.parsers.json]
+[syntax.parsers.json]
 tokens = { Identifier = "none", Key = "name", Number = "none" }
 keywords = ["false", "null", "true"]
 regions = [

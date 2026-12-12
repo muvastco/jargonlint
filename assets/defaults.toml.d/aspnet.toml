@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 asax = "aspnet"
 ascx = "aspnet"
 ashx = "aspnet"
@@ -6,7 +6,7 @@ asmx = "aspnet"
 aspx = "aspnet"
 axd = "aspnet"
 
-[rules.syntax.parsers.aspnet]
+[syntax.parsers.aspnet]
 tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]

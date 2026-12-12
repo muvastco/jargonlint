@@ -1,11 +1,11 @@
-[rules.syntax.files]
+[syntax.files]
 f = "fortran-fixed"
 f77 = "fortran-fixed"
 for = "fortran-fixed"
 fpp = "fortran-fixed"
 fppi = "fortran-fixed"
 
-[rules.syntax.parsers.fortran-fixed]
+[syntax.parsers.fortran-fixed]
 keep = { directive = '(?i)^[c*!](?:\$|dir\$|dec\$|gcc\$)' }
 word = '[A-Za-z_]\w*'
 member = "%"

@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 less = "scss"
 mss = "scss"
 sass = "scss"
@@ -6,7 +6,7 @@ scss = "scss"
 sss = "scss"
 styl = "scss"
 
-[rules.syntax.parsers.scss]
+[syntax.parsers.scss]
 keep = { license = '^/\*!', stylelint = '\bstylelint-', prettier = '\bprettier-ignore\b' }
 braces = ["{", "}"]
 word = '-?-?[A-Za-z_][\w-]*'

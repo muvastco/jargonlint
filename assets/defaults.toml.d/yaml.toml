@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 ".clang-format" = "yaml"
 ".clang-tidy" = "yaml"
 ".clangd" = "yaml"
@@ -31,7 +31,7 @@ yaml-tmlanguage = "yaml"
 "yarn.lock" = "yaml"
 yml = "yaml"
 
-[rules.syntax.parsers.yaml]
+[syntax.parsers.yaml]
 keep = { schema = '\byaml-language-server:' }
 tokens = { Identifier = "string", Key = "name", Label = "name" }
 keywords = ["FALSE", "False", "NULL", "Null", "TRUE", "True", "false", "null", "true"]

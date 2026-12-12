@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 abnf = "abnf"
 
-[rules.syntax.parsers.abnf]
+[syntax.parsers.abnf]
 word = '[A-Za-z][\w-]*'
 keywords = []
 regions = [

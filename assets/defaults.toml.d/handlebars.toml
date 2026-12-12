@@ -1,9 +1,9 @@
-[rules.syntax.files]
+[syntax.files]
 handlebars = "handlebars"
 hbs = "handlebars"
 mustache = "handlebars"
 
-[rules.syntax.parsers.handlebars]
+[syntax.parsers.handlebars]
 tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]

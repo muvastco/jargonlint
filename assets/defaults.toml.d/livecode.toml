@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 livecodescript = "livecode"
 
-[rules.syntax.parsers.livecode]
+[syntax.parsers.livecode]
 keywords = []
 regions = [
     { open = '(?:--|\x23|//)[^\n]*', token = "Comment" },

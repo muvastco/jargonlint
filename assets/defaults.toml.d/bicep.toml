@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 bicep = "bicep"
 bicepparam = "bicep"
 
-[rules.syntax.parsers.bicep]
+[syntax.parsers.bicep]
 braces = ["{", "}"]
 keywords = ["as", "existing", "extends", "false", "for", "func", "if", "import", "in", "metadata", "module", "null", "output", "param", "provider", "resource", "targetScope", "true", "type", "using", "var", "with"]
 regions = [

@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 ado = "stata"
 do = "stata"
 doh = "stata"
@@ -7,7 +7,7 @@ mata = "stata"
 matah = "stata"
 sthlp = "stata"
 
-[rules.syntax.parsers.stata]
+[syntax.parsers.stata]
 keywords = ["by", "capture", "else", "end", "foreach", "forvalues", "gen", "generate", "global", "if", "in", "local", "program", "quietly", "replace", "return", "syntax", "tempvar", "while"]
 regions = [
     { open = '/\*', close = "*/", nest = true, token = "BlockComment" },

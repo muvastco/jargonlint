@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 angelscript = "cpp"
 asy = "cpp"
 "c++" = "cpp"
@@ -39,7 +39,7 @@ ws = "cpp"
 xc = "cpp"
 xpm = "cpp"
 
-[rules.syntax.parsers.cpp]
+[syntax.parsers.cpp]
 keep = { nolint = '\bNOLINT', format = '\bclang-format[ \t]+(?:off|on)\b', fallthrough = '(?i)\bfall[ -]?thr(?:ough|u)\b', cppcheck = '\bcppcheck-suppress\b', lint = '^/\*[ \t]*(?:NOTREACHED|ARGSUSED|VARARGS\d*|LINTLIBRARY|PRINTFLIKE\d*)[ \t]*\*/' }
 word = '[A-Za-z_$]\w*'
 keywords = ["_Alignas", "_Alignof", "_Atomic", "_Generic", "_Nonnull", "_Noreturn", "__alignof", "__alignof__", "__asm", "__asm__", "__attribute", "__attribute__", "__based", "__cdecl", "__clrcall", "__declspec", "__except", "__extension__", "__fastcall", "__finally", "__forceinline", "__inline", "__inline__", "__leave", "__restrict__", "__sptr", "__stdcall", "__thiscall", "__thread", "__try", "__unaligned", "__uptr", "__vectorcall", "__volatile__", "_alignof", "_unaligned", "alignas", "alignof", "and", "and_eq", "asm", "bitand", "bitor", "break", "case", "catch", "class", "co_await", "co_return", "co_yield", "compl", "concept", "const", "consteval", "constexpr", "constinit", "continue", "decltype", "default", "defined", "delete", "do", "else", "enum", "explicit", "extern", "final", "for", "friend", "goto", "if", "inline", "mutable", "namespace", "new", "noexcept", "noreturn", "not", "not_eq", "offsetof", "operator", "or", "or_eq", "override", "private", "protected", "public", "register", "requires", "return", "sizeof", "static", "static_assert", "struct", "switch", "template", "thread_local", "throw", "try", "typedef", "typename", "union", "using", "virtual", "volatile", "while", "xor", "xor_eq"]

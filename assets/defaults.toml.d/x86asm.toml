@@ -1,9 +1,9 @@
-[rules.syntax.files]
+[syntax.files]
 nasm = "x86asm"
 x86 = "x86asm"
 x86asm = "x86asm"
 
-[rules.syntax.parsers.x86asm]
+[syntax.parsers.x86asm]
 word = '[A-Za-z_][\w$.]*'
 keywords = []
 regions = [

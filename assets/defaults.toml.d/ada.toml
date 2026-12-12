@@ -1,11 +1,11 @@
-[rules.syntax.files]
+[syntax.files]
 ada = "ada"
 adb = "ada"
 ads = "ada"
 asn = "ada"
 asn1 = "ada"
 
-[rules.syntax.parsers.ada]
+[syntax.parsers.ada]
 word = '[a-zA-Z\x{80}-\x{10FFFF}][0-9a-zA-Z_\x{80}-\x{10FFFF}]*'
 keywords = []
 regions = [

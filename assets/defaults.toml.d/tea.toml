@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 tea = "tea"
 
-[rules.syntax.parsers.tea]
+[syntax.parsers.tea]
 tokens = { Text = "text" }
 identifier = "Text"
 keywords = []

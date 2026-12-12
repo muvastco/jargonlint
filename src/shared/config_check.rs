@@ -3,11 +3,15 @@ use garde::Validate;
 use crate::model::{AppError, Config, RunError};
 use crate::shared::Cause;
 use crate::shared::comments_check::CommentsCheck;
+use crate::shared::files_check::FilesCheck;
+use crate::shared::formulas_check::FormulasCheck;
 use crate::shared::grade_check::GradeCheck;
-use crate::shared::join_check::JoinCheck;
+use crate::shared::name_rules_check::NameRulesCheck;
 use crate::shared::output_check::OutputCheck;
-use crate::shared::rules_check::RulesCheck;
+use crate::shared::prune_check::PruneCheck;
 use crate::shared::skip_check::SkipCheck;
+use crate::shared::syllables_check::SyllablesCheck;
+use crate::shared::syntax_check::SyntaxCheck;
 use crate::shared::words_check::WordsCheck;
 
 #[derive(Debug, Validate)]
@@ -15,15 +19,23 @@ pub struct ConfigCheck {
     #[garde(dive)]
     comments: CommentsCheck,
     #[garde(dive)]
+    files: FilesCheck,
+    #[garde(dive)]
+    formulas: FormulasCheck,
+    #[garde(dive)]
     grade: GradeCheck,
     #[garde(dive)]
     output: OutputCheck,
     #[garde(dive)]
-    rules: RulesCheck,
+    path: NameRulesCheck,
+    #[garde(dive)]
+    prune: PruneCheck,
     #[garde(dive)]
     skip: SkipCheck,
     #[garde(dive)]
-    syntax: JoinCheck,
+    syllables: SyllablesCheck,
+    #[garde(dive)]
+    syntax: SyntaxCheck,
     #[garde(range(max = 1024))]
     threads: usize,
     #[garde(dive)]
@@ -34,13 +46,17 @@ impl ConfigCheck {
     pub fn run(config: &Config) -> AppError<()> {
         Self {
             comments: CommentsCheck::new(&config.comments),
-            grade: GradeCheck::new(&config.grade),
+            files: FilesCheck::new(&config.rules.files),
+            formulas: FormulasCheck::new(&config.rules.formulas),
+            grade: GradeCheck::new(&config.grade, &config.rules.rounding_scale),
             output: OutputCheck::new(&config.output),
-            rules: RulesCheck::new(&config.rules),
+            path: NameRulesCheck::new(&config.rules.path),
+            prune: PruneCheck::new(&config.rules.prune),
             skip: SkipCheck::new(&config.skip),
-            syntax: JoinCheck::new(&config.syntax),
+            syllables: SyllablesCheck::new(&config.rules.syllables),
+            syntax: SyntaxCheck::new(&config.syntax, &config.rules.syntax),
             threads: config.threads.get(),
-            words: WordsCheck::new(&config.words),
+            words: WordsCheck::new(&config.words, &config.rules.words),
         }
         .validate()
         .map_err(|report| RunError::Invalid {

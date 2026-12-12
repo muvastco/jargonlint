@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 thrift = "thrift"
 
-[rules.syntax.parsers.thrift]
+[syntax.parsers.thrift]
 word = '[A-Za-z_]\w*'
 keywords = ["async", "cocoa_prefix", "cpp_include", "cpp_namespace", "csharp_namespace", "delphi_namespace", "enum", "exception", "extends", "false", "include", "interaction", "java_package", "namespace", "oneway", "package", "performs", "perl_package", "php_namespace", "py_module", "ruby_namespace", "senum", "service", "smalltalk_category", "smalltalk_prefix", "struct", "throws", "true", "typedef", "union", "uri", "xsd_all", "xsd_attrs", "xsd_namespace", "xsd_nillable", "xsd_optional"]
 regions = [

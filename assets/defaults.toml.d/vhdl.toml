@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 vhd = "vhdl"
 vhdl = "vhdl"
 vhf = "vhdl"
@@ -8,7 +8,7 @@ vhs = "vhdl"
 vht = "vhdl"
 vhw = "vhdl"
 
-[rules.syntax.parsers.vhdl]
+[syntax.parsers.vhdl]
 word = '[A-Za-z]\w*'
 keywords = []
 regions = [

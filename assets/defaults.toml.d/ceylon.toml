@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 ceylon = "ceylon"
 
-[rules.syntax.parsers.ceylon]
+[syntax.parsers.ceylon]
 keywords = ["abstract", "actual", "annotation", "assert", "assign", "case", "catch", "class", "default", "dynamic", "else", "exists", "extends", "false", "final", "finally", "for", "formal", "function", "given", "if", "import", "in", "interface", "is", "late", "let", "module", "native", "new", "nonempty", "null", "object", "of", "outer", "package", "return", "satisfies", "sealed", "shared", "super", "switch", "then", "this", "throw", "true", "try", "value", "variable", "void", "while"]
 regions = [
     { open = '//.*', token = "Comment" },

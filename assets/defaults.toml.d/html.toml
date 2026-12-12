@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 cshtml = "html"
 ecr = "html"
 edge = "html"
@@ -20,7 +20,7 @@ riot = "html"
 xht = "html"
 xhtml = "html"
 
-[rules.syntax.parsers.html]
+[syntax.parsers.html]
 tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]

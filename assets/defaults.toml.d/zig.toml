@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 zig = "zig"
 "zig.zon" = "zig"
 
-[rules.syntax.parsers.zig]
+[syntax.parsers.zig]
 word = '@?[A-Za-z_]\w*'
 keywords = ["addrspace", "align", "and", "asm", "async", "await", "break", "callconv", "catch", "continue", "defer", "else", "enum", "errdefer", "error", "false", "fn", "for", "if", "linksection", "nosuspend", "null", "opaque", "or", "orelse", "resume", "return", "struct", "suspend", "switch", "test", "true", "try", "undefined", "union", "unreachable", "usingnamespace", "while"]
 regions = [

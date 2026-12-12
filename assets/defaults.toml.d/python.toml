@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 ".gclient" = "python"
 arr = "python"
 bend = "python"
@@ -55,7 +55,7 @@ wsgi = "python"
 xpy = "python"
 xsh = "python"
 
-[rules.syntax.parsers.python]
+[syntax.parsers.python]
 keep = { coding = '^\x23.*\bcoding[:=]', noqa = '\bnoqa\b', type = '\btype:', pylint = '\bpylint:', pyright = '\bpyright:', mypy = '\bmypy:', format = '\bfmt:[ \t]*(?:off|on|skip)\b', isort = '\bisort:', pragma = '\bpragma:', ruff = '\bruff:', nosec = '\bnosec\b' }
 braces = ["{", "}"]
 keywords = ["False", "None", "True", "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del", "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while", "with", "yield"]

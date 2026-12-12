@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 elm = "elm"
 
-[rules.syntax.parsers.elm]
+[syntax.parsers.elm]
 word = '[A-Za-z_][\w]*'
 member = ""
 keywords = ["alias", "as", "case", "else", "exposing", "if", "import", "in", "infix", "let", "module", "of", "port", "then", "type"]

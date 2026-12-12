@@ -1,9 +1,9 @@
-[rules.syntax.files]
+[syntax.files]
 fbs = "proto"
 proto = "proto"
 protobuf = "proto"
 
-[rules.syntax.parsers.proto]
+[syntax.parsers.proto]
 word = '[A-Za-z_]\w*'
 keywords = ["enum", "export", "extend", "extensions", "false", "group", "import", "local", "map", "max", "message", "oneof", "option", "optional", "package", "public", "repeated", "required", "reserved", "returns", "rpc", "service", "stream", "to", "true", "weak"]
 regions = [

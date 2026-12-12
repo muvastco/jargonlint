@@ -1,10 +1,10 @@
-[rules.syntax.files]
+[syntax.files]
 darcspatch = "diff"
 diff = "diff"
 dpatch = "diff"
 patch = "diff"
 
-[rules.syntax.parsers.diff]
+[syntax.parsers.diff]
 tokens = { Fixed = "none", Name = "name" }
 regions = [
     { open = '(?m)^(?:diff --git|@@)[^\n]*', token = "Name" },

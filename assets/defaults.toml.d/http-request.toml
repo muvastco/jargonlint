@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 http = "http-request"
 
-[rules.syntax.parsers.http-request]
+[syntax.parsers.http-request]
 keywords = []
 regions = [
     { open = '(?m)^(?:\x23|//)[^\n]*', token = "Comment" },

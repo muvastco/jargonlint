@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 mcr = "maxscript"
 
-[rules.syntax.parsers.maxscript]
+[syntax.parsers.maxscript]
 keywords = ["and", "by", "case", "collect", "do", "else", "exit", "fn", "for", "function", "global", "if", "in", "local", "macroScript", "not", "of", "on", "or", "return", "rollout", "struct", "then", "to", "try", "catch", "where", "while", "with"]
 regions = [
     { open = '--[^\n]*', token = "Comment" },

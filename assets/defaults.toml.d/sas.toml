@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 sas = "sas"
 
-[rules.syntax.parsers.sas]
+[syntax.parsers.sas]
 keywords = ["by", "data", "do", "else", "end", "if", "in", "keep", "length", "libname", "merge", "model", "of", "output", "proc", "quit", "retain", "run", "set", "then", "to", "var", "where"]
 regions = [
     { open = '/\*', close = "*/", token = "BlockComment" },

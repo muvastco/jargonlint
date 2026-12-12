@@ -1,11 +1,11 @@
-[rules.syntax.files]
+[syntax.files]
 pl1 = "rexx"
 pli = "rexx"
 pprx = "rexx"
 rex = "rexx"
 rexx = "rexx"
 
-[rules.syntax.parsers.rexx]
+[syntax.parsers.rexx]
 keywords = []
 regions = [
     { open = '/\*', close = "*/", nest = true, token = "BlockComment" },

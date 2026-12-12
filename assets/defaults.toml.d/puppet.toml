@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 modulefile = "puppet"
 
-[rules.syntax.parsers.puppet]
+[syntax.parsers.puppet]
 braces = ["{", "}"]
 keywords = ["and", "application", "attr", "case", "class", "consumes", "default", "define", "else", "elsif", "false", "function", "if", "import", "in", "inherits", "node", "or", "private", "produces", "site", "true", "type", "undef", "unless"]
 regions = [

@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 elv = "elvish"
 elvish = "elvish"
 
-[rules.syntax.parsers.elvish]
+[syntax.parsers.elvish]
 keywords = ["and", "break", "catch", "continue", "del", "each", "echo", "elif", "else", "false", "finally", "fn", "for", "if", "nil", "not", "or", "pragma", "put", "return", "set", "tmp", "true", "try", "use", "var", "while"]
 regions = [
     { open = '\x23.*', token = "Comment" },

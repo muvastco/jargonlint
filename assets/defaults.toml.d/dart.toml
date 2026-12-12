@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 dart = "dart"
 
-[rules.syntax.parsers.dart]
+[syntax.parsers.dart]
 braces = ["{", "}"]
 keywords = ["abstract", "as", "assert", "async", "await", "break", "case", "catch", "class", "const", "continue", "covariant", "default", "deferred", "do", "else", "enum", "export", "extends", "extension", "external", "factory", "false", "final", "finally", "for", "get", "hide", "if", "implements", "import", "in", "inline", "interface", "is", "late", "library", "mixin", "native", "new", "on", "operator", "part", "required", "rethrow", "return", "sealed", "set", "show", "static", "super", "switch", "throw", "true", "try", "typedef", "var", "void", "when", "while", "with", "yield"]
 regions = [

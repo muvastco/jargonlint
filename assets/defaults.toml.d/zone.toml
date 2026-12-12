@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 arpa = "zone"
 zone = "zone"
 
-[rules.syntax.parsers.zone]
+[syntax.parsers.zone]
 word = '[A-Za-z_][\w-]*'
 keywords = ["A", "AAAA", "CAA", "CNAME", "DNSKEY", "DS", "HINFO", "IN", "MX", "NS", "PTR", "SOA", "SRV", "TXT"]
 regions = [

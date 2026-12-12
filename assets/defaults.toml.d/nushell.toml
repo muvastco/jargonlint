@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 nu = "nushell"
 
-[rules.syntax.parsers.nushell]
+[syntax.parsers.nushell]
 braces = ["(", ")"]
 keywords = ["alias", "and", "break", "catch", "const", "continue", "def", "do", "each", "else", "export", "extern", "false", "for", "if", "in", "let", "loop", "match", "mod", "module", "mut", "not", "null", "or", "return", "source", "true", "try", "use", "where", "while"]
 regions = [

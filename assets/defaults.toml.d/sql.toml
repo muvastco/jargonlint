@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 bdy = "sql"
 db2 = "sql"
 ddl = "sql"
@@ -26,7 +26,7 @@ udf = "sql"
 viw = "sql"
 vw = "sql"
 
-[rules.syntax.parsers.sql]
+[syntax.parsers.sql]
 keep = { mysql = '^/\*!', hint = '^/\*\+' }
 braces = ["(", ")"]
 word = '[A-Za-z_]\w*'

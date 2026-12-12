@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 ninja = "ninja"
 
-[rules.syntax.parsers.ninja]
+[syntax.parsers.ninja]
 tokens = { Escape = "none", Identifier = "string", Name = "name" }
 regions = [
     { open = '#[^\n]*', token = "Comment" },

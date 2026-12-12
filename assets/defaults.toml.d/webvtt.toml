@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 srt = "webvtt"
 vtt = "webvtt"
 
-[rules.syntax.parsers.webvtt]
+[syntax.parsers.webvtt]
 tokens = { Text = "text" }
 keywords = []
 regions = [

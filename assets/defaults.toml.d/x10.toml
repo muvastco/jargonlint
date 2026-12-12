@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 x10 = "x10"
 
-[rules.syntax.parsers.x10]
+[syntax.parsers.x10]
 keywords = ["Boolean", "Double", "Int", "Long", "String", "abstract", "as", "assert", "async", "at", "ateach", "athome", "atomic", "break", "case", "catch", "class", "clocked", "continue", "def", "default", "do", "else", "extends", "false", "final", "finally", "finish", "for", "goto", "haszero", "here", "if", "implements", "import", "in", "instanceof", "interface", "native", "new", "null", "offer", "offers", "operator", "package", "private", "property", "protected", "public", "return", "self", "static", "struct", "super", "switch", "this", "throw", "transient", "true", "try", "type", "val", "var", "void", "when", "while"]
 regions = [
     { open = '//.*', token = "Comment" },

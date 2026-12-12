@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 cabal = "haskell"
 "cabal.config" = "haskell"
 "cabal.project" = "haskell"
@@ -18,7 +18,7 @@ runhaskell = "haskell"
 runhugs = "haskell"
 uplc = "haskell"
 
-[rules.syntax.parsers.haskell]
+[syntax.parsers.haskell]
 keep = { pragma = '^\{-\x23' }
 word = "[A-Za-z_][\\w']*"
 member = ""

@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 shen = "shen"
 
-[rules.syntax.parsers.shen]
+[syntax.parsers.shen]
 keywords = ["cases", "define", "do", "if", "lambda", "let", "where"]
 regions = [
     { open = '\\\*', close = "*\\", token = "BlockComment" },

@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 gmi = "gemini"
 
-[rules.syntax.parsers.gemini]
+[syntax.parsers.gemini]
 tokens = { Text = "text" }
 keywords = []
 regions = [

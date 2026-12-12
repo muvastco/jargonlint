@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 astro = "astro"
 
-[rules.syntax.parsers.astro]
+[syntax.parsers.astro]
 tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]

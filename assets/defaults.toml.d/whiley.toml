@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 whiley = "whiley"
 
-[rules.syntax.parsers.whiley]
+[syntax.parsers.whiley]
 keywords = ["all", "assert", "assume", "bool", "break", "byte", "case", "continue", "debug", "default", "do", "else", "ensures", "export", "fail", "false", "final", "for", "from", "function", "if", "import", "in", "int", "is", "method", "native", "new", "no", "null", "old", "package", "private", "property", "public", "requires", "return", "skip", "some", "switch", "true", "type", "void", "where", "while"]
 regions = [
     { open = '//.*', token = "Comment" },

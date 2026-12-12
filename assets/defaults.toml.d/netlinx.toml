@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 axi = "netlinx"
 axs = "netlinx"
 
-[rules.syntax.parsers.netlinx]
+[syntax.parsers.netlinx]
 keywords = []
 regions = [
     { open = '//[^\n]*', token = "Comment" },

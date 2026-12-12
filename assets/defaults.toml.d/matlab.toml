@@ -1,10 +1,10 @@
-[rules.syntax.files]
+[syntax.files]
 m = "matlab"
 matlab = "matlab"
 sce = "matlab"
 sci = "matlab"
 
-[rules.syntax.parsers.matlab]
+[syntax.parsers.matlab]
 member = ""
 keywords = ["break", "case", "catch", "classdef", "continue", "else", "elseif", "end", "endfunction", "for", "function", "global", "if", "otherwise", "parfor", "persistent", "return", "spmd", "switch", "try", "while"]
 regions = [

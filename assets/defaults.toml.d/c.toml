@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 ".indent.pro" = "c"
 4dm = "c"
 "android.bp" = "c"
@@ -54,7 +54,7 @@ xs = "c"
 yang = "c"
 zed = "c"
 
-[rules.syntax.parsers.c]
+[syntax.parsers.c]
 keep = { nolint = '\bNOLINT', format = '\bclang-format[ \t]+(?:off|on)\b', fallthrough = '(?i)\bfall[ -]?thr(?:ough|u)\b', cppcheck = '\bcppcheck-suppress\b', lint = '^/\*[ \t]*(?:NOTREACHED|ARGSUSED|VARARGS\d*|LINTLIBRARY|PRINTFLIKE\d*)[ \t]*\*/' }
 word = '[A-Za-z_$]\w*'
 keywords = ["_Alignas", "_Alignof", "_Atomic", "_Generic", "_Nonnull", "_Noreturn", "__alignof", "__alignof__", "__asm", "__asm__", "__attribute", "__attribute__", "__based", "__cdecl", "__clrcall", "__declspec", "__except", "__extension__", "__fastcall", "__finally", "__forceinline", "__inline", "__inline__", "__leave", "__restrict", "__restrict__", "__sptr", "__stdcall", "__thiscall", "__thread", "__try", "__unaligned", "__uptr", "__vectorcall", "__volatile__", "_alignof", "_unaligned", "alignas", "alignof", "asm", "auto", "break", "case", "const", "constexpr", "continue", "default", "defined", "do", "else", "enum", "extern", "for", "goto", "if", "inline", "noreturn", "offsetof", "register", "restrict", "return", "sizeof", "static", "struct", "switch", "thread_local", "typedef", "union", "volatile", "while"]

@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 capnp = "capnp"
 
-[rules.syntax.parsers.capnp]
+[syntax.parsers.capnp]
 word = '[A-Za-z_]\w*'
 keywords = ["annotation", "embed", "enum", "extends", "false", "group", "inf", "import", "interface", "namespace", "nan", "struct", "true", "union", "using", "void"]
 regions = [

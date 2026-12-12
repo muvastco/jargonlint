@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 pwn = "pawn"
 sma = "pawn"
 
-[rules.syntax.parsers.pawn]
+[syntax.parsers.pawn]
 keywords = ["Float", "bool", "break", "case", "char", "const", "continue", "default", "defined", "do", "else", "enum", "false", "for", "forward", "goto", "if", "native", "new", "operator", "public", "return", "sizeof", "state", "static", "stock", "switch", "tagof", "true", "while"]
 regions = [
     { open = '//.*', token = "Comment" },

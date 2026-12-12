@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 io = "io"
 
-[rules.syntax.parsers.io]
+[syntax.parsers.io]
 keywords = ["block", "break", "clone", "continue", "else", "false", "for", "if", "loop", "method", "nil", "return", "self", "then", "true", "while"]
 regions = [
     { open = '(?://|\x23)[^\n]*', token = "Comment" },

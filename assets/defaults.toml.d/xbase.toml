@@ -1,10 +1,10 @@
-[rules.syntax.files]
+[syntax.files]
 ch = "xbase"
 hb = "xbase"
 prg = "xbase"
 prw = "xbase"
 
-[rules.syntax.parsers.xbase]
+[syntax.parsers.xbase]
 keywords = []
 regions = [
     { open = '(?m)^[ \t]*\*[^\n]*', token = "Comment" },

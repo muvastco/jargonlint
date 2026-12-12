@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 cocci = "smpl"
 
-[rules.syntax.parsers.smpl]
+[syntax.parsers.smpl]
 keywords = ["constant", "declarer", "depends", "exists", "expression", "forall", "identifier", "iterator", "on", "position", "statement", "type", "when"]
 regions = [
     { open = '//[^\n]*', token = "Comment" },

@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 ".astylerc" = "ini"
 ".buckconfig" = "ini"
 ".codespellrc" = "ini"
@@ -55,7 +55,7 @@ tscn = "ini"
 url = "ini"
 vlcrc = "ini"
 
-[rules.syntax.parsers.ini]
+[syntax.parsers.ini]
 regions = [
     { open = '=[^\n]*', token = "Identifier" },
     { open = '(?m)^[ \t]*[;#][^\n]*', token = "Comment" },

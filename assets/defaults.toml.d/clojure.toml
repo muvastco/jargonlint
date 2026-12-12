@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 boot = "clojure"
 cl2 = "clojure"
 clj = "clojure"
@@ -18,7 +18,7 @@ rg = "clojure"
 "riemann.config" = "clojure"
 wisp = "clojure"
 
-[rules.syntax.parsers.clojure]
+[syntax.parsers.clojure]
 word = '[^\s()\[\]{}\x27"`,;~@^\\\x23/]+'
 member = ""
 keywords = ["false", "nil", "true"]

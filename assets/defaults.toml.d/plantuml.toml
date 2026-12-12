@@ -1,9 +1,9 @@
-[rules.syntax.files]
+[syntax.files]
 iuml = "plantuml"
 plantuml = "plantuml"
 puml = "plantuml"
 
-[rules.syntax.parsers.plantuml]
+[syntax.parsers.plantuml]
 tokens = { Comment = "comment", Identifier = "name", Keyword = "none", Quoted = "string", Text = "text" }
 word = '[A-Za-z_]\w*'
 keywords = ["abstract", "activate", "actor", "alt", "as", "boundary", "class", "collections", "component", "control", "database", "deactivate", "else", "end", "endif", "endwhile", "entity", "enum", "extends", "group", "if", "implements", "interface", "left", "loop", "node", "note", "of", "opt", "over", "package", "participant", "queue", "rectangle", "right", "skinparam", "start", "state", "stop", "then", "title", "usecase", "while"]

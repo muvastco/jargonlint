@@ -1,11 +1,11 @@
-[rules.syntax.files]
+[syntax.files]
 4th = "forth"
 forth = "forth"
 frt = "forth"
 fth = "forth"
 muf = "forth"
 
-[rules.syntax.parsers.forth]
+[syntax.parsers.forth]
 word = '[A-Za-z_][\w-]*'
 keywords = []
 regions = [

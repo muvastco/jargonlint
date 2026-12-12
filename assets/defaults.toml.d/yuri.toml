@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 yuri = "yuri"
 
-[rules.syntax.parsers.yuri]
+[syntax.parsers.yuri]
 word = '[A-Za-z_]\w*'
 keywords = ["and", "break", "continue", "else", "export", "false", "fn", "if", "import", "let", "module", "or", "return", "true", "type", "xor"]
 regions = [

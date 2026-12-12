@@ -17,6 +17,7 @@ pub struct FileRuleSet {
     pub init_skip: Vec<Str>,
     pub init_symbols: Vec<Str>,
     pub init_text: Vec<Str>,
+    pub init_words: Vec<Str>,
     pub name: Str,
     pub negate: char,
     pub path: Str,

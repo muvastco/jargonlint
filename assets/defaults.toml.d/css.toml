@@ -1,9 +1,9 @@
-[rules.syntax.files]
+[syntax.files]
 css = "css"
 pcss = "css"
 postcss = "css"
 
-[rules.syntax.parsers.css]
+[syntax.parsers.css]
 keep = { license = '^/\*!', stylelint = '\bstylelint-', prettier = '\bprettier-ignore\b' }
 word = '-?-?[A-Za-z_][\w-]*'
 keywords = ["and", "only", "or"]

@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 rl = "ragel"
 
-[rules.syntax.parsers.ragel]
+[syntax.parsers.ragel]
 keywords = []
 regions = [
     { open = '//[^\n]*', token = "Comment" },

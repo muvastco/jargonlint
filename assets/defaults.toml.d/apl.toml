@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 apl = "apl"
 dyalog = "apl"
 
-[rules.syntax.parsers.apl]
+[syntax.parsers.apl]
 word = '[A-Za-z_∆⍙][\w∆⍙]*'
 keywords = []
 regions = [

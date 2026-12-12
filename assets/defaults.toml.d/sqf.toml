@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 hqf = "sqf"
 sqf = "sqf"
 
-[rules.syntax.parsers.sqf]
+[syntax.parsers.sqf]
 keywords = ["call", "case", "compile", "count", "default", "do", "else", "execVM", "exitWith", "false", "for", "forEach", "from", "if", "isNil", "isNull", "nil", "params", "player", "private", "select", "spawn", "step", "switch", "then", "to", "true", "waitUntil", "while", "with"]
 regions = [
     { open = '//.*', token = "Comment" },

@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 ".rapp.history" = "r"
 ".rhistory" = "r"
 ".rprofile" = "r"
@@ -11,7 +11,7 @@ rprofile = "r"
 rscript = "r"
 rsx = "r"
 
-[rules.syntax.parsers.r]
+[syntax.parsers.r]
 keep = { nolint = '\bnolint\b' }
 word = '[A-Za-z.][\w.]*'
 member = ""

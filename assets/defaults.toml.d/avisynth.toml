@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 avs = "avisynth"
 avsi = "avisynth"
 
-[rules.syntax.parsers.avisynth]
+[syntax.parsers.avisynth]
 keywords = []
 regions = [
     { open = '\x23[^\n]*', token = "Comment" },

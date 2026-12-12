@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 dax = "dax"
 
-[rules.syntax.parsers.dax]
+[syntax.parsers.dax]
 word = '[A-Za-z_][\w.]*'
 keywords = []
 regions = [

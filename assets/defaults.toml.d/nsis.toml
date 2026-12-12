@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 nsh = "nsis"
 nsi = "nsis"
 
-[rules.syntax.parsers.nsis]
+[syntax.parsers.nsis]
 keywords = []
 regions = [
     { open = '/\*', close = "*/", token = "BlockComment" },

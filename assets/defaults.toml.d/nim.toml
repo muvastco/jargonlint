@@ -1,10 +1,10 @@
-[rules.syntax.files]
+[syntax.files]
 nim = "nim"
 nimble = "nim"
 nimrod = "nim"
 nims = "nim"
 
-[rules.syntax.parsers.nim]
+[syntax.parsers.nim]
 word = '[A-Za-z\x{80}-\x{10FFFF}][\w\x{80}-\x{10FFFF}]*'
 keywords = ["addr", "and", "as", "asm", "bind", "block", "break", "case", "cast", "concept", "const", "continue", "converter", "defer", "discard", "distinct", "div", "do", "elif", "else", "end", "enum", "except", "export", "false", "finally", "for", "from", "func", "if", "import", "in", "include", "interface", "is", "isnot", "iterator", "let", "macro", "method", "mixin", "mod", "nil", "not", "notin", "object", "of", "or", "out", "proc", "ptr", "raise", "ref", "return", "shl", "shr", "static", "template", "true", "try", "tuple", "type", "using", "var", "when", "while", "xor", "yield"]
 regions = [

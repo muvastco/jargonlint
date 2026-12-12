@@ -1,11 +1,11 @@
-[rules.syntax.files]
+[syntax.files]
 auk = "awk"
 awk = "awk"
 gawk = "awk"
 mawk = "awk"
 nawk = "awk"
 
-[rules.syntax.parsers.awk]
+[syntax.parsers.awk]
 member = ""
 keywords = ["and", "asort", "asorti", "bindtextdomain", "break", "case", "compl", "continue", "cos", "dcgettext", "dcngettext", "default", "delete", "do", "else", "exit", "exp", "for", "func", "function", "gensub", "getline", "gsub", "if", "in", "index", "int", "isarray", "length", "log", "lshift", "match", "mktime", "next", "nextfile", "or", "patsplit", "print", "printf", "rand", "return", "rshift", "sin", "split", "sprintf", "sqrt", "srand", "strftime", "strtonum", "sub", "substr", "switch", "systime", "tolower", "toupper", "typeof", "while", "xor"]
 regions = [

@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 ".gn" = "starlark"
 bazel = "starlark"
 buck = "starlark"
@@ -15,7 +15,7 @@ workspace = "starlark"
 "workspace.bazel" = "starlark"
 "workspace.bzlmod" = "starlark"
 
-[rules.syntax.parsers.starlark]
+[syntax.parsers.starlark]
 braces = ["{", "}"]
 keywords = ["False", "None", "True", "and", "break", "continue", "def", "elif", "else", "for", "if", "in", "lambda", "load", "not", "or", "pass", "return"]
 regions = [

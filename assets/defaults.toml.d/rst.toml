@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 rest = "rst"
 rst = "rst"
 
-[rules.syntax.parsers.rst]
+[syntax.parsers.rst]
 tokens = { Text = "text" }
 keywords = []
 regions = [

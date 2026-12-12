@@ -1,10 +1,10 @@
-[rules.syntax.files]
+[syntax.files]
 ".zprofile" = "zsh"
 ".zshenv" = "zsh"
 ".zshrc" = "zsh"
 zsh = "zsh"
 
-[rules.syntax.parsers.zsh]
+[syntax.parsers.zsh]
 keep = { shellcheck = '^\x23[ \t]*shellcheck[ \t]' }
 identifier = "Quoted"
 member = ""

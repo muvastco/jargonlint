@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 powershell = "powershell"
 ps1 = "powershell"
 psd1 = "powershell"
@@ -6,7 +6,7 @@ psm1 = "powershell"
 pwsh = "powershell"
 verse = "powershell"
 
-[rules.syntax.parsers.powershell]
+[syntax.parsers.powershell]
 word = '[A-Za-z_][\w-]*'
 member = ""
 braces = ["(", ")"]

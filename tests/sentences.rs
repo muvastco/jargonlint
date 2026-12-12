@@ -178,7 +178,7 @@ fn gap_kinds_and_gap_set_the_code_a_sentence_runs_over() -> Result<()> {
             &[
                 "",
                 "[syntax]\ngap_kinds = []\n",
-                "[rules.words]\ngap = '\\A\\z'\n",
+                "[words]\ngap = '\\A\\z'\n",
             ],
             "a.rtf",
             "{\\rtf1 Your total is \\b sum\\b0 for the day.}\n"

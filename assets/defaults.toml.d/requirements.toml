@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 ".browserslistrc" = "requirements"
 ".curlrc" = "requirements"
 ".dir_colors" = "requirements"
@@ -45,7 +45,7 @@ te = "requirements"
 torrc = "requirements"
 xcompose = "requirements"
 
-[rules.syntax.parsers.requirements]
+[syntax.parsers.requirements]
 keywords = []
 regions = [
     { open = '(?:\A|[ \t]|(?m:^))#[^\n]*', token = "Comment" },

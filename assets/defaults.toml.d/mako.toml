@@ -1,9 +1,9 @@
-[rules.syntax.files]
+[syntax.files]
 mako = "mako"
 mao = "mako"
 myt = "mako"
 
-[rules.syntax.parsers.mako]
+[syntax.parsers.mako]
 tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]

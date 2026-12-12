@@ -1,9 +1,9 @@
-[rules.syntax.files]
+[syntax.files]
 nginx = "nginx"
 "nginx.conf" = "nginx"
 nginxconf = "nginx"
 
-[rules.syntax.parsers.nginx]
+[syntax.parsers.nginx]
 tokens = { Directive = "name", Identifier = "string", Number = "none", Variable = "name" }
 word = '[\p{XID_Start}_][\p{XID_Continue}-]*'
 regions = [

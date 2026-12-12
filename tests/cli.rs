@@ -10,20 +10,20 @@ use std::process::{Command, Output, Stdio};
 use googletest::prelude::*;
 use jargonlint::{Str, StrBuf};
 
-const ADDED: &str = "[words]\ncommon = [\"word\"]\n[rules.syntax.files]\ndemo = \"demo\"\n[rules.syntax.parsers.demo]\ntokens = { Code = \"none\", Comment = \"comment\", Name = \"name\" }\nidentifier = \"Name\"\nkeyword = \"Code\"\nkeywords = [\"hidden\"]\nregions = [{ open = '#[^\\n]*', token = \"Comment\" }]\n";
-const BAD_REGEX: &str = "[rules.syntax.parsers.rust]\nword = '('\n";
-const BAD_SNIFF: &str = "[rules.syntax.sniff]\nrs = [['(', \"rust\"]]\n";
-const BAD_TOKEN: &str = "[rules.syntax.parsers.rust]\nidentifier = \"Nope\"\n";
-const BIG_SNIFF: &str = "[rules.syntax.sniff]\nrs = [['\\w{500}{500}', \"rust\"]]\n";
+const ADDED: &str = "[words]\ncommon = [\"word\"]\n[syntax.files]\ndemo = \"demo\"\n[syntax.parsers.demo]\ntokens = { Code = \"none\", Comment = \"comment\", Name = \"name\" }\nidentifier = \"Name\"\nkeyword = \"Code\"\nkeywords = [\"hidden\"]\nregions = [{ open = '#[^\\n]*', token = \"Comment\" }]\n";
+const BAD_REGEX: &str = "[syntax.parsers.rust]\nword = '('\n";
+const BAD_SNIFF: &str = "[syntax.sniff]\nrs = [['(', \"rust\"]]\n";
+const BAD_TOKEN: &str = "[syntax.parsers.rust]\nidentifier = \"Nope\"\n";
+const BIG_SNIFF: &str = "[syntax.sniff]\nrs = [['\\w{500}{500}', \"rust\"]]\n";
 const COMMENTS: &str = "[words]\ncommon = [\"main\"]\n[[comments.strip]]\ncheck = [\"**/*.rs\"]\n";
 const CONFIG: &str = "[words]\ncommon = [\"word\"]\n[text]\ncheck = [\"**/*.md\"]\n";
 const EMPTY_PLACE: &str = "[[comments.strip]]\ncheck = [\"**/*.rs\"]\nplace = []\n";
 const KIND: &str =
-    "[words]\ncommon = [\"word\"]\n[rules.syntax.parsers.rust.tokens]\nKeyword = \"name\"\n";
+    "[words]\ncommon = [\"word\"]\n[syntax.parsers.rust.tokens]\nKeyword = \"name\"\n";
 const LONG: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"short\", \"allowed\", \"used\", \"unknown\"]\n";
-const MISSING: &str = "[rules.syntax.files]\nrs = \"nope\"\n";
+const MISSING: &str = "[syntax.files]\nrs = \"nope\"\n";
 const NAMES: &str = "[words]\ncommon = [\"card\", \"docs\", \"home\", \"src\", \"types\", \"user\", \"word\"]\n[text]\ncheck = [\"**/*.md\"]\n[path]\ncheck = [\"**\"]\nfiles = \"kebab\"\nfolders = \"kebab\"\nskip = [\"jargonlint.toml\", \"Makefile\"]\n[path.in.src]\nforbid = [\"js\"]\n[path.in.\"src/types\"]\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] } }\n";
-const NO_DEFAULT: &str = "[rules.syntax]\ndefault = \"nope2\"\n";
+const NO_DEFAULT: &str = "[syntax]\ndefault = \"nope2\"\n";
 const RARE: &str =
     "# keep\n[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"Used\", \"rare\", \"unused\"]\n";
 const SWAP: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"category\", \"class\", \"header\", \"headers\", \"heading\", \"linux\", \"area\", \"region\"]\n";
@@ -842,16 +842,8 @@ fn a_type_error_in_the_config_uses_plain_words() -> Result<()> {
 #[gtest]
 fn an_empty_root_or_probe_list_names_its_key() -> Result<()> {
     let cases = [
-        (
-            "empty-root",
-            "[rules.files]\nroot = \"\"\n",
-            "rules.files.root",
-        ),
-        (
-            "empty-probe",
-            "[rules.path]\nprobe = []\n",
-            "rules.path.probe",
-        ),
+        ("empty-root", "[files]\nroot = \"\"\n", "files.root"),
+        ("empty-probe", "[path]\nprobe = []\n", "path.probe"),
     ];
     for (name, text, key) in cases {
         let dir = folder(name, text)?;
@@ -905,7 +897,7 @@ fn config_paths_out_of_the_repo_fail() -> Result<()> {
     for paths in ["\"..\"", "\"/\""] {
         let mut config = StrBuf::new();
         config.push_str(CONFIG);
-        config.push_str("[rules.files]\npaths = [");
+        config.push_str("[files]\npaths = [");
         config.push_str(paths);
         config.push_str("]\n");
         fs::write(repo.join("jargonlint.toml"), config.as_str()).or_fail()?;
@@ -1648,12 +1640,12 @@ fn broken_parser_config_exits_two_and_names_the_parser() -> Result<()> {
     let args = ["--stdin", "--stdin-filename", "a.rs"];
     for (case, config, named) in [
         ("parser-regex", BAD_REGEX, "the rust parser"),
-        ("parser-sniff", BAD_SNIFF, "rules.syntax.sniff"),
-        ("parser-sniff-size", BIG_SNIFF, "rules.syntax.sniff"),
+        ("parser-sniff", BAD_SNIFF, "syntax.sniff"),
+        ("parser-sniff-size", BIG_SNIFF, "syntax.sniff"),
         ("comments-empty", EMPTY_PLACE, "place"),
         ("parser-token", BAD_TOKEN, "Nope"),
         ("parser-missing", MISSING, "nope"),
-        ("parser-default", NO_DEFAULT, "rules.syntax.default"),
+        ("parser-default", NO_DEFAULT, "syntax.default"),
     ] {
         let dir = folder(case, config)?;
         let output = run(&dir, &args, b"word\n")?;

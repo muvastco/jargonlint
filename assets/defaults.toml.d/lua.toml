@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 ".luacheckrc" = "lua"
 be = "lua"
 lua = "lua"
@@ -13,7 +13,7 @@ rockspec = "lua"
 tl = "lua"
 wlua = "lua"
 
-[rules.syntax.parsers.lua]
+[syntax.parsers.lua]
 keywords = ["and", "break", "do", "else", "elseif", "end", "false", "for", "function", "goto", "if", "in", "local", "nil", "not", "or", "repeat", "return", "then", "true", "until", "while"]
 regions = [
     { open = '::[A-Za-z_]\w*::', token = "Identifier" },

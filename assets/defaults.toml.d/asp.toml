@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 asp = "asp"
 
-[rules.syntax.parsers.asp]
+[syntax.parsers.asp]
 tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]

@@ -88,7 +88,7 @@ ISO control: `27001 A.8.12 Data leakage prevention`.
 The repo folder is the folder with the `jargonlint.toml` that the tool finds.
 With no config, the repo folder is the folder you run the tool from.
 
-- A `paths` value in `[rules.files]` must be in the repo folder. For a path
+- A `paths` value in `[files]` must be in the repo folder. For a path
   out of the repo folder, the tool will end with an error and read no file.
 - The tool will read a link only when its target is in the folder the tool
   will walk. The tool skips a link to a file out of the repo.

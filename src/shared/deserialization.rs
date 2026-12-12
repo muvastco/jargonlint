@@ -7,9 +7,7 @@ use toml::{Table, Value};
 use crate::model::{AppError, Builtin, Config, FileRuleSet, Lexer, RuleSet, RunError, Source};
 use crate::shared::builtin_schema::BuiltinSchema;
 use crate::shared::config_schema::ConfigSchema;
-use crate::shared::defaults_schema::DefaultsSchema;
 use crate::shared::language_schema::LanguageSchema;
-use crate::shared::rules_schema::RulesSchema;
 use crate::shared::{Cause, Str, StrBuf};
 
 #[derive(Debug)]
@@ -17,8 +15,8 @@ pub struct Deserialization;
 
 impl Deserialization {
     pub fn builtin(defaults: &str) -> AppError<Builtin> {
-        toml::from_str::<DefaultsSchema<BuiltinSchema>>(defaults)
-            .map(|defaults| defaults.into_section().into_builtin())
+        toml::from_str::<BuiltinSchema>(defaults)
+            .map(BuiltinSchema::into_builtin)
             .map_err(Self::builtin_error)
     }
 
@@ -97,8 +95,8 @@ impl Deserialization {
     }
 
     pub fn rules(defaults: &str) -> AppError<RuleSet> {
-        toml::from_str::<DefaultsSchema<RulesSchema<Table>>>(defaults)
-            .map(|defaults| defaults.into_section().into_rules(Self::text))
+        toml::from_str::<ConfigSchema<Table>>(defaults)
+            .map(|schema| schema.into_config(Self::text).rules)
             .map_err(Self::builtin_error)
     }
 

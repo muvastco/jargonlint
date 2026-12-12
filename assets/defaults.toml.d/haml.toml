@@ -1,9 +1,9 @@
-[rules.syntax.files]
+[syntax.files]
 haml = "haml"
 "haml.deface" = "haml"
 scaml = "haml"
 
-[rules.syntax.parsers.haml]
+[syntax.parsers.haml]
 tokens = { Text = "text" }
 identifier = "Text"
 keywords = []

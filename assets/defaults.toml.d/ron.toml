@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 ron = "ron"
 
-[rules.syntax.parsers.ron]
+[syntax.parsers.ron]
 tokens = { Field = "none" }
 regions = [
     { open = '//[^\n]*', token = "Comment" },

@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 sed = "sed"
 
-[rules.syntax.parsers.sed]
+[syntax.parsers.sed]
 tokens = { Text = "text" }
 keywords = []
 regions = [

@@ -1,10 +1,10 @@
-[rules.syntax.files]
+[syntax.files]
 snip = "snippet"
 snippet = "snippet"
 snippets = "snippet"
 yasnippet = "snippet"
 
-[rules.syntax.parsers.snippet]
+[syntax.parsers.snippet]
 tokens = { Text = "text" }
 identifier = "Text"
 keywords = []

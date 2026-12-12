@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 arc = "scheme"
 bigloo = "scheme"
 chicken = "scheme"
@@ -17,7 +17,7 @@ sld = "scheme"
 sps = "scheme"
 ss = "scheme"
 
-[rules.syntax.parsers.scheme]
+[syntax.parsers.scheme]
 tokens = { Name = "name" }
 word = '[^\s()\[\]{}"\x27;`,|\x23][^\s()\[\]{}"\x27;`,|]*'
 member = ""

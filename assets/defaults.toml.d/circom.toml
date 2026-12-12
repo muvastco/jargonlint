@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 circom = "circom"
 
-[rules.syntax.parsers.circom]
+[syntax.parsers.circom]
 keywords = ["assert", "bus", "circom", "component", "custom_templates", "else", "for", "function", "if", "include", "input", "log", "main", "output", "parallel", "pragma", "public", "return", "signal", "template", "var", "while"]
 regions = [
     { open = '//.*', token = "Comment" },

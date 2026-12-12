@@ -1,9 +1,9 @@
-[rules.syntax.files]
+[syntax.files]
 "language-subtag-registry.txt" = "fields"
 "manifest.mf" = "fields"
 "pc.in" = "fields"
 
-[rules.syntax.parsers.fields]
+[syntax.parsers.fields]
 tokens = { Text = "text" }
 keywords = []
 regions = [

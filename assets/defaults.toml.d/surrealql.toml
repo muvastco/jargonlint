@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 surql = "surrealql"
 
-[rules.syntax.parsers.surrealql]
+[syntax.parsers.surrealql]
 word = '[A-Za-z_]\w*'
 keywords = []
 regions = [

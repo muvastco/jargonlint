@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 wast = "wat"
 wat = "wat"
 
-[rules.syntax.parsers.wat]
+[syntax.parsers.wat]
 keywords = ["block", "br", "br_if", "br_table", "call", "call_indirect", "data", "drop", "elem", "else", "end", "export", "f32", "f64", "func", "funcref", "global", "i32", "i64", "if", "import", "local", "loop", "memory", "module", "mut", "nop", "offset", "param", "result", "return", "select", "start", "table", "then", "type", "unreachable", "v128"]
 regions = [
     { open = '\(;', close = ";)", nest = true, token = "BlockComment" },

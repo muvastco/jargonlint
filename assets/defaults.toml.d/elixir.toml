@@ -1,10 +1,10 @@
-[rules.syntax.files]
+[syntax.files]
 elixir = "elixir"
 ex = "elixir"
 exs = "elixir"
 "mix.lock" = "elixir"
 
-[rules.syntax.parsers.elixir]
+[syntax.parsers.elixir]
 word = '[\p{L}_][\p{L}\p{N}_]*[?!]?'
 braces = ["{", "}"]
 keywords = ["after", "and", "catch", "do", "else", "end", "fn", "in", "not", "or", "rescue", "when"]

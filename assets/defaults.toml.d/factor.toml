@@ -1,9 +1,9 @@
-[rules.syntax.files]
+[syntax.files]
 ".factor-boot-rc" = "factor"
 ".factor-rc" = "factor"
 factor = "factor"
 
-[rules.syntax.parsers.factor]
+[syntax.parsers.factor]
 word = '[A-Za-z_][\w-]*'
 keywords = []
 regions = [

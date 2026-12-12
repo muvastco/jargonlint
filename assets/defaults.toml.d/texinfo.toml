@@ -1,9 +1,9 @@
-[rules.syntax.files]
+[syntax.files]
 texi = "texinfo"
 texinfo = "texinfo"
 txi = "texinfo"
 
-[rules.syntax.parsers.texinfo]
+[syntax.parsers.texinfo]
 tokens = { Text = "text" }
 keywords = []
 regions = [

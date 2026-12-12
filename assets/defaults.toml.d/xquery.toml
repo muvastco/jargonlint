@@ -1,11 +1,11 @@
-[rules.syntax.files]
+[syntax.files]
 xq = "xquery"
 xql = "xquery"
 xqm = "xquery"
 xquery = "xquery"
 xqy = "xquery"
 
-[rules.syntax.parsers.xquery]
+[syntax.parsers.xquery]
 keywords = ["as", "ascending", "at", "case", "declare", "default", "descending", "element", "else", "empty-sequence", "every", "external", "for", "function", "if", "import", "in", "instance", "item", "let", "module", "namespace", "node", "of", "option", "order", "return", "satisfies", "some", "then", "typeswitch", "variable", "version", "where", "xquery"]
 regions = [
     { open = '\(:', close = ":)", nest = true, token = "BlockComment" },

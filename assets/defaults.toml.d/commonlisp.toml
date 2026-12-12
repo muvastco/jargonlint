@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 asd = "commonlisp"
 ccl = "commonlisp"
 cil = "commonlisp"
@@ -38,7 +38,7 @@ smt2 = "commonlisp"
 z3 = "commonlisp"
 zil = "commonlisp"
 
-[rules.syntax.parsers.commonlisp]
+[syntax.parsers.commonlisp]
 tokens = { Name = "name" }
 word = '[^\s()\x27"`,;|#@][^\s()\x27"`,;|#]*'
 member = ""

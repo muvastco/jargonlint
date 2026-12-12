@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 nix = "nix"
 
-[rules.syntax.parsers.nix]
+[syntax.parsers.nix]
 word = "[A-Za-z_][\\w'-]*"
 member = ""
 braces = ["{", "}"]

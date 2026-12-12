@@ -1,10 +1,10 @@
-[rules.syntax.files]
+[syntax.files]
 gno = "go"
 go = "go"
 golang = "go"
 goose = "go"
 
-[rules.syntax.parsers.go]
+[syntax.parsers.go]
 keep = { directive = '^//(?:go:|export\b|line\b|extern\b)', build = '^//[ \t]*\+build\b', nolint = '^//[ \t]*nolint\b', lint = '^//lint:' }
 keywords = ["break", "case", "chan", "const", "continue", "default", "defer", "else", "fallthrough", "false", "for", "func", "go", "goto", "if", "import", "interface", "iota", "map", "nil", "package", "range", "return", "select", "struct", "switch", "true", "type", "var"]
 regions = [

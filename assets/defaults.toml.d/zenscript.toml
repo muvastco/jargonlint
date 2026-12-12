@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 zs = "zenscript"
 
-[rules.syntax.parsers.zenscript]
+[syntax.parsers.zenscript]
 keywords = ["as", "bool", "double", "else", "false", "float", "for", "function", "global", "if", "import", "in", "instanceof", "int", "null", "recipes", "return", "static", "string", "true", "val", "var", "void", "while", "zenClass", "zenConstructor", "zenGetter", "zenSetter"]
 regions = [
     { open = '\x23.*', token = "Comment" },

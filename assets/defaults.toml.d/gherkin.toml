@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 feature = "gherkin"
 story = "gherkin"
 
-[rules.syntax.parsers.gherkin]
+[syntax.parsers.gherkin]
 tokens = { Text = "text" }
 keywords = []
 regions = [

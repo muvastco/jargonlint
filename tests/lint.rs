@@ -749,15 +749,14 @@ fn unknown_config_key_fails() -> Result<()> {
 #[gtest]
 fn user_config_overrides_rules() -> Result<()> {
     let config =
-        config("[text]\ncheck = []\n[words]\ncommon = []\n[rules.words]\nsentence_ends = \".\"\n")
-            .or_fail()?;
+        config("[text]\ncheck = []\n[words]\ncommon = []\nsentence_ends = \".\"\n").or_fail()?;
     verify_that!(config.rules.words.sentence_ends.as_ref(), eq("."))?;
     verify_that!(config.rules.formulas.fog_weight, eq(&num("0.4")?))
 }
 
 #[gtest]
 fn unknown_rules_key_fails() -> Result<()> {
-    let error = config("[text]\ncheck = []\n[words]\ncommon = []\n[rules.formulas]\nsilent = 1\n")
+    let error = config("[text]\ncheck = []\n[words]\ncommon = []\n[formulas]\nsilent = 1\n")
         .err()
         .or_fail()?;
     let mut text = StrBuf::new();
@@ -769,17 +768,15 @@ fn unknown_rules_key_fails() -> Result<()> {
 
 #[gtest]
 fn user_config_sets_text_patterns() -> Result<()> {
-    let custom = config(
-        "[text]\ncheck = []\n[words]\ncommon = []\n[rules.words]\nhide = ['(?m)^NOTE.*$']\n",
-    )
-    .or_fail()?;
+    let custom =
+        config("[text]\ncheck = []\n[words]\ncommon = []\nhide = ['(?m)^NOTE.*$']\n").or_fail()?;
     let texts: Vec<Str> =
         Tokenization::sentences("NOTE: skip me.\nKeep me.\n", &custom.rules.words)
             .into_iter()
             .map(|found| found.text)
             .collect();
     verify_that!(texts, eq(&vec![Str::from("Keep me.")]))?;
-    let error = config("[text]\ncheck = []\n[words]\ncommon = []\n[rules.words]\nhide = ['(']\n")
+    let error = config("[text]\ncheck = []\n[words]\ncommon = []\nhide = ['(']\n")
         .err()
         .or_fail()?;
     let mut text = StrBuf::new();
@@ -803,30 +800,18 @@ fn values_out_of_range_are_invalid() -> Result<()> {
         ),
         ("[grade]\nformulas_over = 0", "grade.formulas_over"),
         ("[grade]\nformulas_over = 6", "grade.formulas_over"),
-        ("[rules]\nrounding_scale = 0.5", "rules.rounding_scale"),
-        (
-            "[rules.formulas]\nsmog_sample = -1.0",
-            "rules.formulas.smog_sample",
-        ),
-        (
-            "[rules.formulas]\npolysyllable = 0",
-            "rules.formulas.polysyllable",
-        ),
-        (
-            "[rules.syllables]\nmin_per_word = 0",
-            "rules.syllables.min_per_word",
-        ),
-        ("[rules.syllables]\nvowels = []", "rules.syllables.vowels"),
-        ("[rules.syntax]\nnesting = 1025", "rules.syntax.nesting"),
+        ("[grade]\nrounding_scale = 0.5", "grade.rounding_scale"),
+        ("[formulas]\nsmog_sample = -1.0", "formulas.smog_sample"),
+        ("[formulas]\npolysyllable = 0", "formulas.polysyllable"),
+        ("[syllables]\nmin_per_word = 0", "syllables.min_per_word"),
+        ("[syllables]\nvowels = []", "syllables.vowels"),
+        ("[syntax]\nnesting = 1025", "syntax.nesting"),
         ("[syntax]\njoin = [\"inline\", \"string\"]", "syntax.join"),
         (
             "[words]\ncommon = [\"path\", \"name\"]\nterms = [\"Path\"]",
             "words.common: has \"Path\" in terms too",
         ),
-        (
-            "[rules.words]\nsentence_ends = \"\"",
-            "rules.words.sentence_ends",
-        ),
+        ("[words]\nsentence_ends = \"\"", "words.sentence_ends"),
     ];
     for (toml, key) in cases {
         let mut text = StrBuf::new();
@@ -843,7 +828,7 @@ fn syntax_kind_must_be_valid() -> Result<()> {
     verify_that!(config("[syntax]\ncheck = [\"comment\"]").is_ok(), eq(true))?;
     verify_that!(config("[syntax]\ncheck = [\"code\"]").is_ok(), eq(false))?;
     verify_that!(
-        config("[rules.syntax.captures]\ncomment = \"code\"").is_ok(),
+        config("[syntax.captures]\ncomment = \"code\"").is_ok(),
         eq(false)
     )
 }
@@ -852,7 +837,7 @@ fn syntax_kind_must_be_valid() -> Result<()> {
 fn exit_failed_must_not_shadow_clean_or_hits() -> Result<()> {
     let code = |value: &str| {
         let mut text = StrBuf::new();
-        text.push_str("[text]\ncheck = []\n[words]\ncommon = []\n[rules]\nexit_failed = ");
+        text.push_str("[text]\ncheck = []\n[words]\ncommon = []\n[output]\nexit_failed = ");
         text.push_str(value);
         text.push_str("\n");
         config(text.as_str())

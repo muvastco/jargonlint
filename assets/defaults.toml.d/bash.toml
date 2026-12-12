@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 ".ackrc" = "bash"
 ".bash_aliases" = "bash"
 ".bash_functions" = "bash"
@@ -92,7 +92,7 @@ zsh-theme = "bash"
 zshenv = "bash"
 zshrc = "bash"
 
-[rules.syntax.parsers.bash]
+[syntax.parsers.bash]
 keep = { shellcheck = '^\x23[ \t]*shellcheck[ \t]' }
 braces = ["(", ")"]
 word = '[A-Za-z_][A-Za-z0-9_]*'

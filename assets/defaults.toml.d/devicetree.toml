@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 devicetree = "devicetree"
 
-[rules.syntax.parsers.devicetree]
+[syntax.parsers.devicetree]
 tokens = { Fixed = "none", Name = "name" }
 word = '[A-Za-z_][\w-]*'
 regions = [

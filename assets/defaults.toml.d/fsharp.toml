@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 fs = "fsharp"
 fsi = "fsharp"
 fsscript = "fsharp"
@@ -6,7 +6,7 @@ fst = "fsharp"
 fsti = "fsharp"
 fsx = "fsharp"
 
-[rules.syntax.parsers.fsharp]
+[syntax.parsers.fsharp]
 word = '[A-Za-z_][\w\x27]*'
 braces = ["{", "}"]
 keywords = ["abstract", "and", "as", "assert", "base", "begin", "class", "default", "delegate", "do", "done", "downcast", "downto", "elif", "else", "end", "exception", "extern", "false", "finally", "fixed", "for", "fun", "function", "global", "if", "in", "inherit", "inline", "interface", "internal", "lazy", "let", "match", "member", "module", "mutable", "namespace", "new", "not", "null", "of", "open", "or", "override", "private", "public", "rec", "return", "select", "sig", "static", "struct", "then", "to", "true", "try", "type", "upcast", "use", "val", "void", "when", "while", "with", "yield"]

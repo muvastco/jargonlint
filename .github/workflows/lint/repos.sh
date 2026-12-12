@@ -45,7 +45,7 @@ if [[ "${1:-}" == --again || ! -s "${list}" ]]; then
     search repositories "${query}" "${count}" '.items[].clone_url' >>"${list}.found" || exit 2
     sleep 2
   done <tests/fixtures/repos.txt
-  awk '/^\[rules.syntax.files\]/ { on = 1; next } /^\[/ { on = 0 } on && NF' assets/defaults.toml.d/*.toml |
+  awk '/^\[syntax.files\]/ { on = 1; next } /^\[/ { on = 0 } on && NF' assets/defaults.toml.d/*.toml |
     sed -E 's/^"?([^"=]+)"? = "([^"]+)"$/\2\t\1/' |
     awk -F'\t' '{ printf "%d\t%s\n", length($2), $0 }' | sort -t$'\t' -k2,2 -k1,1n |
     awk -F'\t' '++tries[$2] <= 3 { printf "%s\t%s\n", $2, $3 }' >"${list}.keys"

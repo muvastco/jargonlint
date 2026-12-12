@@ -45,11 +45,13 @@ impl Serialization {
             .and_then(|text| text.get(rules.files.check.as_ref()))
             .and_then(Item::as_array)
             .map(|globs| globs.iter().filter_map(Value::as_str).collect());
-        let Some(Item::Table(mut table)) = defaults.remove(&rules.files.words) else {
-            return Err(RunError::NoWords { path });
-        };
-        table.decor_mut().clear();
-        drop(table.remove(&rules.files.common));
+        let mut table = Table::new();
+        take(
+            &mut defaults,
+            &rules.files.words,
+            &rules.files.init_words,
+            &mut table,
+        );
         drop(table.insert(&rules.files.common, Item::Value(Value::Array(array))));
         let mut doc = DocumentMut::new();
         let mut skip = Table::new();

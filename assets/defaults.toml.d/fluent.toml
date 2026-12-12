@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 fluent = "fluent"
 ftl = "fluent"
 
-[rules.syntax.parsers.fluent]
+[syntax.parsers.fluent]
 braces = ["{", "}"]
 word = '[A-Za-z][\w-]*'
 keywords = []

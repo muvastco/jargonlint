@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 djs = "dogescript"
 
-[rules.syntax.parsers.dogescript]
+[syntax.parsers.dogescript]
 keywords = ["amaze", "but", "dose", "many", "much", "next", "plz", "rly", "so", "such", "very", "wow"]
 regions = [
     { open = '\bquiet\b', close = "loud", token = "BlockComment" },

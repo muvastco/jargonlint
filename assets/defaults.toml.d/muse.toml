@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 muse = "muse"
 
-[rules.syntax.parsers.muse]
+[syntax.parsers.muse]
 tokens = { Text = "text" }
 keywords = []
 regions = [

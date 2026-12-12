@@ -1,9 +1,9 @@
-[rules.syntax.files]
+[syntax.files]
 cnc = "gcode"
 gco = "gcode"
 gcode = "gcode"
 
-[rules.syntax.parsers.gcode]
+[syntax.parsers.gcode]
 keywords = []
 regions = [
     { open = ';.*', token = "Comment" },

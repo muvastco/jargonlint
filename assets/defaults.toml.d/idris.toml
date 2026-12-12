@@ -1,9 +1,9 @@
-[rules.syntax.files]
+[syntax.files]
 idr = "idris"
 idris = "idris"
 lidr = "idris"
 
-[rules.syntax.parsers.idris]
+[syntax.parsers.idris]
 word = "[A-Za-z_][\\w']*"
 member = ""
 braces = ["{", "}"]

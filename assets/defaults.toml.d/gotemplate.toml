@@ -1,10 +1,10 @@
-[rules.syntax.files]
+[syntax.files]
 gohtml = "gotemplate"
 gotmpl = "gotemplate"
 "html.tmpl" = "gotemplate"
 tmpl = "gotemplate"
 
-[rules.syntax.parsers.gotemplate]
+[syntax.parsers.gotemplate]
 tokens = { Text = "text" }
 identifier = "Text"
 keywords = []

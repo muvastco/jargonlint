@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 csc = "groovy"
 gradle = "groovy"
 groovy = "groovy"
@@ -13,7 +13,7 @@ jenkinsfile = "groovy"
 "nextflow.config" = "groovy"
 nf = "groovy"
 
-[rules.syntax.parsers.groovy]
+[syntax.parsers.groovy]
 braces = ["{", "}"]
 keywords = ["as", "assert", "break", "case", "catch", "class", "continue", "def", "default", "do", "else", "extends", "false", "finally", "for", "if", "import", "in", "instanceof", "interface", "new", "package", "pipeline", "return", "switch", "true", "try", "while"]
 regions = [

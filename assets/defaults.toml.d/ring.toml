@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 ring = "ring"
 
-[rules.syntax.parsers.ring]
+[syntax.parsers.ring]
 keywords = []
 regions = [
     { open = '(?:\x23|//)[^\n]*', token = "Comment" },

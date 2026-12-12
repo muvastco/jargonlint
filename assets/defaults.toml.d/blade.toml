@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 blade = "blade"
 "blade.php" = "blade"
 
-[rules.syntax.parsers.blade]
+[syntax.parsers.blade]
 tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]

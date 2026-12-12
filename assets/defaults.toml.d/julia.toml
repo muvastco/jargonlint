@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 jl = "julia"
 julia = "julia"
 
-[rules.syntax.parsers.julia]
+[syntax.parsers.julia]
 word = '[\p{L}_][\p{L}\p{N}_!]*'
 member = ""
 braces = ["(", ")"]

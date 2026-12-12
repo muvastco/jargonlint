@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 apib = "markdown"
 "contents.lr" = "markdown"
 litcoffee = "markdown"
@@ -17,7 +17,7 @@ ronn = "markdown"
 svx = "markdown"
 workbook = "markdown"
 
-[rules.syntax.parsers.markdown]
+[syntax.parsers.markdown]
 tokens = { Text = "text" }
 keywords = []
 regions = [

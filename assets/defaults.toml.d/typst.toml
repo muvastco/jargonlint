@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 typ = "typst"
 typst = "typst"
 
-[rules.syntax.parsers.typst]
+[syntax.parsers.typst]
 tokens = { Markup = "text", Math = "name", Text = "text" }
 braces = ["{", "}"]
 word = '[\p{L}_][\w-]*'

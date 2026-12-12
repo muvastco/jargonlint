@@ -1,4 +1,4 @@
-[rules.terms]
+[terms]
 consistent_letters = "np"
 consistent_pos = "n"
 max_consistent = 20
@@ -24,25 +24,25 @@ stop = [
 suffixes = [["s", ""], ["es", ""], ["ies", "y"]]
 title_skip = '<[^>]+>|`[^`]*`'
 
-[[rules.terms.fields]]
+[[terms.fields]]
 languages = ["dart", "kotlin", "python", "rust", "scala", "swift", "tsx", "typescript"]
 pattern = '(?m)^[ \t]*(?:pub(?:\([a-z]+\))?\s+|val\s+|var\s+|let\s+|readonly\s+|private\s+|public\s+)*([a-z][A-Za-z0-9_]*)\??[ \t]*:[ \t]*([^,;=\n{}(]*)'
 
-[[rules.terms.fields]]
+[[terms.fields]]
 languages = ["go"]
 pattern = '(?m)^[ \t]*([A-Za-z][A-Za-z0-9_]*)[ \t]+[\[\]*]*(?:[a-z]+\.)?([A-Z][A-Za-z0-9_]*)\b'
 
-[[rules.terms.fields]]
+[[terms.fields]]
 languages = ["c", "c-sharp", "cpp", "java"]
 pattern = '(?m)^[ \t]*(?:(?:public|private|protected|internal|static|final|readonly|const|mutable)\s+)*([A-Z][A-Za-z0-9_]*)(?:<[^;(){}\n]*>)?[*&\s]+([a-z][A-Za-z0-9_]*)\s*[;=]'
 type_first = true
 
-[[rules.terms.sections]]
+[[terms.sections]]
 code = '`([^`\n]+)`'
 heading = '(?m)^#{1,6}[ \t]+(.+)$'
 languages = ["markdown"]
 
-[[rules.terms.sections]]
+[[terms.sections]]
 code = '(?s)<code>(.*?)</code>'
 heading = '(?is)<h[1-6][^>]*>(.*?)</h[1-6]>'
 languages = ["html"]

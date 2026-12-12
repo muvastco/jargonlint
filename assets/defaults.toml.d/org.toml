@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 org = "org"
 
-[rules.syntax.parsers.org]
+[syntax.parsers.org]
 tokens = { Text = "text" }
 keywords = []
 regions = [

@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 smithy = "smithy"
 
-[rules.syntax.parsers.smithy]
+[syntax.parsers.smithy]
 keywords = ["apply", "bigDecimal", "bigInteger", "blob", "boolean", "byte", "create", "delete", "document", "double", "enum", "errors", "false", "float", "for", "identifiers", "input", "intEnum", "integer", "key", "list", "long", "map", "member", "metadata", "namespace", "null", "operation", "operations", "output", "read", "resource", "resources", "service", "set", "short", "string", "structure", "timestamp", "true", "union", "update", "use", "value", "version", "with"]
 regions = [
     { open = '//.*', token = "Comment" },

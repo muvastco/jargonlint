@@ -1,11 +1,11 @@
-[rules.syntax.files]
+[syntax.files]
 ah1 = "autohotkey"
 ah2 = "autohotkey"
 ahk = "autohotkey"
 ahkl = "autohotkey"
 au3 = "autohotkey"
 
-[rules.syntax.parsers.autohotkey]
+[syntax.parsers.autohotkey]
 keywords = ["Break", "Catch", "Continue", "Else", "Exit", "ExitApp", "Finally", "For", "Global", "Gosub", "Goto", "If", "Local", "Loop", "MsgBox", "Return", "Send", "Sleep", "Static", "Throw", "Try", "Until", "While", "and", "else", "for", "global", "if", "in", "local", "loop", "not", "or", "return", "static", "while"]
 regions = [
     { open = '(?m)^[ \t]*/\*', close = "*/", token = "BlockComment" },

@@ -1,9 +1,9 @@
-[rules.syntax.files]
+[syntax.files]
 ".justfile" = "just"
 just = "just"
 justfile = "just"
 
-[rules.syntax.parsers.just]
+[syntax.parsers.just]
 word = '[\p{XID_Start}_][\p{XID_Continue}-]*'
 keywords = ["alias", "else", "export", "if", "import", "mod", "set", "shell", "unexport"]
 regions = [
