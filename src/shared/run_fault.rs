@@ -56,6 +56,14 @@ impl Display for RunFault {
             ),
             RunError::NoWords { path } => write!(f, "{path} has no words.common list"),
             RunError::NotFinite { text } => write!(f, "{text} is not a finite number"),
+            RunError::Outside { path } => write!(
+                f,
+                "{path} is out of the repo folder, so jargonlint does not read it; name it on the command line, or with -c for a config"
+            ),
+            RunError::TooBig { path, max } => write!(
+                f,
+                "{path} is over {max} bytes, the skip.larger_than_bytes limit"
+            ),
             RunError::Parser {
                 language,
                 source: _source,
@@ -114,6 +122,7 @@ impl Error for RunFault {
             RunError::Encoding { path: _path }
             | RunError::Exists { path: _path }
             | RunError::NoWords { path: _path }
+            | RunError::Outside { path: _path }
             | RunError::Utf16 { path: _path } => None,
             RunError::ExitFailed {
                 path: _path,
@@ -141,6 +150,10 @@ impl Error for RunFault {
                 style: _style,
             } => None,
             RunError::NotFinite { text: _text } => None,
+            RunError::TooBig {
+                path: _path,
+                max: _max,
+            } => None,
             RunError::Token {
                 language: _language,
                 token: _token,

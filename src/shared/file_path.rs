@@ -1,6 +1,6 @@
 use core::cmp::Ordering;
 use core::fmt::{self, Display, Formatter, Write as _};
-use core::iter;
+use core::{iter, slice};
 use std::borrow::Cow;
 use std::env;
 use std::ffi::{OsStr, OsString};
@@ -107,7 +107,11 @@ impl FilePath {
         else {
             return Ok(None);
         };
-        Self::move_into(found, &found.join(name))
+        let config = Self(found.join(name));
+        if !config.inside(&[Self(found.to_path_buf())]) {
+            return Err(RunError::Outside { path: config });
+        }
+        Self::move_into(found, &config.0)
     }
 
     pub(crate) fn has_any(&self, chars: &str) -> bool {
@@ -121,6 +125,14 @@ impl FilePath {
             Ok(here) => Self(here),
             Err(_gone) => Self(PathBuf::default()),
         }
+    }
+
+    pub(crate) fn inside(&self, folders: &[Self]) -> bool {
+        fs::canonicalize(&self.0).is_ok_and(|full| {
+            folders.iter().any(|folder| {
+                fs::canonicalize(&folder.0).is_ok_and(|folder| full.starts_with(folder))
+            })
+        })
     }
 
     pub fn is_link(&self) -> bool {
@@ -218,12 +230,15 @@ impl FilePath {
         }
     }
 
-    pub(crate) fn read_stdin(self, bom: char) -> AppError<Source> {
+    pub(crate) fn read_stdin(self, bom: char, max: u64) -> AppError<Source> {
         let mut bytes = Vec::with_capacity(usize::MIN);
         let read = io::stdin()
-            .read_to_end(&mut bytes)
-            .map(|_| Self::utf16(bytes, bom));
-        self.decode(read)
+            .take(max.saturating_add(u64::from(true)))
+            .read_to_end(&mut bytes);
+        if read.is_ok() && u64::try_from(bytes.len()).map_or(true, |len| len > max) {
+            return Err(RunError::TooBig { path: self, max });
+        }
+        self.decode(read.map(|_| Self::utf16(bytes, bom)))
     }
 
     pub(crate) fn read_text(self, bom: char, binary_bytes: usize) -> AppError<Option<Source>> {
@@ -277,6 +292,20 @@ impl FilePath {
             let _removed: io::Result<()> = fs::remove_file(&temp);
         }
         written
+    }
+
+    pub(crate) fn roots(paths: &[Str]) -> AppError<Vec<Self>> {
+        let here = Self::here();
+        paths
+            .iter()
+            .map(|path| {
+                let path = Self::from(path.as_ref());
+                if path.exists() && !path.inside(slice::from_ref(&here)) {
+                    return Err(RunError::Outside { path });
+                }
+                Ok(path)
+            })
+            .collect()
     }
 
     pub(crate) fn same(&self, other: &Self) -> bool {

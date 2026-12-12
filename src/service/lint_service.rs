@@ -360,11 +360,7 @@ fn report(
 
 fn roots(input: Input, file_rules: &FileRuleSet) -> AppError<Vec<FilePath>> {
     if input.paths.is_empty() {
-        return Ok(file_rules
-            .paths
-            .iter()
-            .map(|path| FilePath::from(path.as_ref()))
-            .collect());
+        return FilePath::roots(&file_rules.paths);
     }
     input
         .paths
@@ -403,6 +399,7 @@ fn run(
                 .stdin_filename
                 .map_or_else(|| FilePath::from(file_rules.stdin.as_ref()), FilePath),
             file_rules.byte_order_mark,
+            config.skip.larger_than_bytes,
         )?;
         let lint = build(config)?;
         files.push(LintService::check(

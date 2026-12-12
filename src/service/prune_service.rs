@@ -187,6 +187,7 @@ pub(crate) fn sources(input: Input, config: &Config, user: &Source) -> AppError<
                 .stdin_filename
                 .map_or_else(|| FilePath::from(file_rules.stdin.as_ref()), FilePath),
             file_rules.byte_order_mark,
+            config.skip.larger_than_bytes,
         )?);
     } else {
         for path in walk(input, config)? {

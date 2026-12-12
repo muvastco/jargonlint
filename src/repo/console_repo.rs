@@ -9,8 +9,8 @@ impl ConsoleRepo {
         FilePath::from(rules.stdout.as_ref()).write_stdout(files, rules.stdout_bytes)
     }
 
-    pub(crate) fn read_stdin(path: FilePath, bom: char) -> AppError<Source> {
-        path.read_stdin(bom)
+    pub(crate) fn read_stdin(path: FilePath, bom: char, max: u64) -> AppError<Source> {
+        path.read_stdin(bom, max)
     }
 
     pub(crate) fn stdout(rules: &FileRuleSet, report: &Report<'_>) -> AppError<()> {

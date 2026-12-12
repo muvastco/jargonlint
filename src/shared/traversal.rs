@@ -142,6 +142,9 @@ impl Traversal {
                 let Ok(target) = fs::metadata(entry.path()) else {
                     return Ok(None);
                 };
+                if !FilePath(entry.path().to_path_buf()).inside(paths) {
+                    return Ok(None);
+                }
                 metadata = target;
             }
             if !metadata.is_file() {

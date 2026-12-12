@@ -33,11 +33,7 @@ fn presets(config: &Config) -> AppError<(Vec<Str>, Vec<Str>)> {
     let files = &config.rules.files;
     let exclude = Traversal::new(files, &[], &config.skip.paths)?;
     let every = Traversal::new(files, &files.every, &[])?;
-    let roots: Vec<FilePath> = files
-        .paths
-        .iter()
-        .map(|path| FilePath::from(path.as_ref()))
-        .collect();
+    let roots = FilePath::roots(&files.paths)?;
     let found = FileRepo::walk(
         exclude,
         &[every],
