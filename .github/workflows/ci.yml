@@ -52,6 +52,17 @@ jobs:
             jq -r '.variables.input.fileChanges.additions[].contents | @base64d | fromjson | .version // .plugins[0].version')"
           [[ "${got}" == $'9.9.9\n9.9.9\n9.9.9' ]] || { echo "plugin-sync: want each file at 9.9.9, got: ${got}" >&2; exit 1; }
 
+      - name: Plugin pin lists each build
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          TAG: v9.9.9
+        run: |
+          dir="$(mktemp -d)" && : >"${dir}/jargonlint-a.tar.gz" && : >"${dir}/jargonlint-b.tar.gz"
+          got="$(cd "${dir}" && "${GITHUB_WORKSPACE}/.github/workflows/lint/plugin-pin.sh" --dry-run |
+            jq -r '.variables.input.fileChanges.additions[0].contents | @base64d')"
+          want="$(printf '9.9.9\n'; cd "${dir}" && sha256sum jargonlint-*.tar.gz)"
+          [[ "${got}" == "${want}" ]] || { echo "plugin-pin: want ${want}, got: ${got}" >&2; exit 1; }
+
       - name: Plugin files pass the Claude check
         run: |
           npm ci --ignore-scripts --prefix .github/workflows/lint/claude

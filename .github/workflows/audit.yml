@@ -1,0 +1,40 @@
+name: Audit
+
+# cargo deny checks each crate in Cargo.lock for known holes, a license we do
+# not allow, and a source other than crates.io. It runs on each change and on
+# a schedule: a new hole can show up in a crate that did not change.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 3 * * 1"
+
+permissions: {}
+
+concurrency:
+  group: audit-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  deny:
+    name: Crates
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the Rust version set in the toolchain file
+        run: rustup toolchain install
+
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+        with:
+          tool: just,cargo-deny@0.20.2
+
+      - name: Check each crate
+        run: just deny

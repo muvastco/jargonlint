@@ -1,43 +1,43 @@
 cspell dictionaries, by Street Side Software
 
 @cspell/dict-software-terms 5.4.11
-https://registry.npmjs.org/@cspell/dict-software-terms/-/dict-software-terms-5.4.11.tgz
+https://registry.npmjs.org/@cspell/dict-software-terms/-/dict-software-terms-5.4.11.tgz sha256 6ca6c5e9e7f480d9d99564c48c3993be48112371cce2a2c33dd1999067a0eb2c
 
 @cspell/dict-fullstack 3.2.9
-https://registry.npmjs.org/@cspell/dict-fullstack/-/dict-fullstack-3.2.9.tgz
+https://registry.npmjs.org/@cspell/dict-fullstack/-/dict-fullstack-3.2.9.tgz sha256 2279d0309049ba69878dd4de93a4f67d7fbdd5019ee07e9c3b4b6cd3a2393f2a
 
 @cspell/dict-cpp 7.2.1
-https://registry.npmjs.org/@cspell/dict-cpp/-/dict-cpp-7.2.1.tgz
+https://registry.npmjs.org/@cspell/dict-cpp/-/dict-cpp-7.2.1.tgz sha256 17219cd36dd11668ec7d3d8a95222d89dda756e39c2026886fe1e1807f6b33b5
 
 @cspell/dict-csharp 4.0.8
-https://registry.npmjs.org/@cspell/dict-csharp/-/dict-csharp-4.0.8.tgz
+https://registry.npmjs.org/@cspell/dict-csharp/-/dict-csharp-4.0.8.tgz sha256 e7f41f5c4278ea50366d8124154e3ee686950e640e91e6250f48324870bca3df
 
 @cspell/dict-css 4.1.2
-https://registry.npmjs.org/@cspell/dict-css/-/dict-css-4.1.2.tgz
+https://registry.npmjs.org/@cspell/dict-css/-/dict-css-4.1.2.tgz sha256 56820e69ab7878df653f661a9791ebd28074f38a28408e45fc110a6e3d2b824a
 
 @cspell/dict-golang 6.0.30
-https://registry.npmjs.org/@cspell/dict-golang/-/dict-golang-6.0.30.tgz
+https://registry.npmjs.org/@cspell/dict-golang/-/dict-golang-6.0.30.tgz sha256 64dc604ac3c3841594505db38f07e372d54d13e0747935f83ac4e9f15c4f2bff
 
 @cspell/dict-html 4.0.16
-https://registry.npmjs.org/@cspell/dict-html/-/dict-html-4.0.16.tgz
+https://registry.npmjs.org/@cspell/dict-html/-/dict-html-4.0.16.tgz sha256 43d63e20685f2f4c108f564ee1d75532f76e5596ffc8b20a5937cac4de1db52c
 
 @cspell/dict-node 5.0.9
-https://registry.npmjs.org/@cspell/dict-node/-/dict-node-5.0.9.tgz
+https://registry.npmjs.org/@cspell/dict-node/-/dict-node-5.0.9.tgz sha256 37f90a6b92b52ebb25f40ce94061ee19f0300a86301d8a259847734d81d09b32
 
 @cspell/dict-php 4.1.3
-https://registry.npmjs.org/@cspell/dict-php/-/dict-php-4.1.3.tgz
+https://registry.npmjs.org/@cspell/dict-php/-/dict-php-4.1.3.tgz sha256 041caf24bf21dcf8165bc4b811ca16d6e81c848c457fd577fe3029cc23be84d7
 
 @cspell/dict-python 4.5.4
-https://registry.npmjs.org/@cspell/dict-python/-/dict-python-4.5.4.tgz
+https://registry.npmjs.org/@cspell/dict-python/-/dict-python-4.5.4.tgz sha256 5a6d1272bbdab31766e04951284bc8447df3b25f1738852aa14435cecaeefcef
 
 @cspell/dict-rust 4.1.2
-https://registry.npmjs.org/@cspell/dict-rust/-/dict-rust-4.1.2.tgz
+https://registry.npmjs.org/@cspell/dict-rust/-/dict-rust-4.1.2.tgz sha256 6fac016374e822b9087a58126349b227d013a0dc41b696c3527c726a41ed1fe2
 
 @cspell/dict-shell 1.2.0
-https://registry.npmjs.org/@cspell/dict-shell/-/dict-shell-1.2.0.tgz
+https://registry.npmjs.org/@cspell/dict-shell/-/dict-shell-1.2.0.tgz sha256 aaa82a79460db726b094fffa1a517d379c0a5e8ed08586027cf4404c9b00ad9c
 
 @cspell/dict-typescript 3.2.3
-https://registry.npmjs.org/@cspell/dict-typescript/-/dict-typescript-3.2.3.tgz
+https://registry.npmjs.org/@cspell/dict-typescript/-/dict-typescript-3.2.3.tgz sha256 34982265c7f6dffe938e1b125d9534c1c67753aca63dd18d6545bc5265eb79c7
 
 words.txt holds the words of every dict/*.txt file of dict-software-terms
 and dict-fullstack, with softwareTerms.txt.gz unpacked first. Comments and entries with a

@@ -158,6 +158,7 @@ fn run(
                 .stdin_filename
                 .map_or_else(|| FilePath::from(file_rules.stdin.as_ref()), FilePath),
             file_rules.byte_order_mark,
+            config.skip.larger_than_bytes,
         )?;
         (Some(source), Vec::with_capacity(usize::MIN))
     } else {

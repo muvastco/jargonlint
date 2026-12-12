@@ -1,3 +1,8 @@
+CMUdict, by Carnegie Mellon University
+https://github.com/cmusphinx/cmudict
+cmudict.dict is the file of that name at commit 74790861, as released:
+https://raw.githubusercontent.com/cmusphinx/cmudict/74790861/cmudict.dict sha256 81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22
+
 Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without

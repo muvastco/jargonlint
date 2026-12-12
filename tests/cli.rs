@@ -75,6 +75,17 @@ fn named_paths(dir: &Path, paths: &[&str]) -> Result<Str> {
     Str::from_utf8(output.stdout).or_fail()
 }
 
+fn outside(dir: &Path) -> Result<(Option<i32>, Str)> {
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .current_dir(dir)
+        .output()
+        .or_fail()?;
+    Ok((
+        output.status.code(),
+        Str::from_utf8(output.stderr).or_fail()?,
+    ))
+}
+
 fn prune(dir: &Path, args: &[&str]) -> Result<Output> {
     Command::new(env!("CARGO_BIN_EXE_jargonlint"))
         .arg("prune")
@@ -877,6 +888,94 @@ fn symlink_to_folder_is_skipped() -> Result<()> {
     fs::write(dir.join("docs").join("a.md"), "word\n").or_fail()?;
     symlink(dir.join("docs"), dir.join("link.md")).or_fail()?;
     verify_that!(lint_folder(&dir)?.status.code(), some(eq(0)))
+}
+
+#[gtest]
+fn config_paths_out_of_the_repo_fail() -> Result<()> {
+    let top = empty("outside-paths")?;
+    let repo = top.join("repo");
+    fs::create_dir_all(&repo).or_fail()?;
+    fs::write(top.join("secret.md"), "unknown\n").or_fail()?;
+    for paths in ["\"..\"", "\"/\""] {
+        let mut config = StrBuf::new();
+        config.push_str(CONFIG);
+        config.push_str("[rules.files]\npaths = [");
+        config.push_str(paths);
+        config.push_str("]\n");
+        fs::write(repo.join("jargonlint.toml"), config.as_str()).or_fail()?;
+        let (code, text) = outside(&repo)?;
+        verify_that!(code, some(eq(2)))?;
+        verify_that!(
+            text.as_ref(),
+            all!(
+                contains_substring("is out of the repo folder"),
+                not(contains_substring("unknown"))
+            )
+        )?;
+    }
+    Ok(())
+}
+
+#[gtest]
+fn a_link_out_of_the_walk_is_read_only_when_named() -> Result<()> {
+    let top = empty("outside-link")?;
+    let repo = top.join("repo");
+    fs::create_dir_all(repo.join("sub")).or_fail()?;
+    fs::write(repo.join("jargonlint.toml"), CONFIG).or_fail()?;
+    fs::write(repo.join("sub").join("a.txt"), "unknown\n").or_fail()?;
+    fs::write(top.join("secret.md"), "unknown\n").or_fail()?;
+    symlink(repo.join("sub").join("a.txt"), repo.join("inner.md")).or_fail()?;
+    symlink(top.join("secret.md"), repo.join("outer.md")).or_fail()?;
+    verify_that!(
+        named(&repo)?.as_ref(),
+        all!(
+            contains_substring("inner.md"),
+            not(contains_substring("outer.md"))
+        )
+    )?;
+    verify_that!(
+        named_paths(&repo, &["outer.md"])?.as_ref(),
+        contains_substring("outer.md")
+    )
+}
+
+#[gtest]
+fn a_config_link_out_of_its_folder_fails() -> Result<()> {
+    let top = empty("outside-config")?;
+    let repo = top.join("repo");
+    fs::create_dir_all(&repo).or_fail()?;
+    fs::write(top.join("jargonlint.toml"), CONFIG).or_fail()?;
+    symlink(top.join("jargonlint.toml"), repo.join("jargonlint.toml")).or_fail()?;
+    let (code, text) = outside(&repo)?;
+    verify_that!(code, some(eq(2)))?;
+    verify_that!(
+        text.as_ref(),
+        contains_substring("is out of the repo folder")
+    )
+}
+
+#[gtest]
+fn stdin_over_the_byte_cap_fails_and_a_named_file_is_skipped() -> Result<()> {
+    let mut config = StrBuf::new();
+    config.push_str(CONFIG);
+    config.push_str("[skip]\nlarger_than_bytes = 10\n");
+    let dir = folder("stdin-cap", config.as_str())?;
+    let output = run(&dir, &["--stdin"], b"unknown unknown\n")?;
+    verify_that!(output.status.code(), some(eq(2)))?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        contains_substring("over 10 bytes")
+    )?;
+    verify_that!(
+        run(&dir, &["--stdin"], b"word\n")?.status.code(),
+        some(eq(0))
+    )?;
+    let long = dir.join("long.md");
+    fs::write(&long, "unknown unknown\n").or_fail()?;
+    verify_that!(
+        run(&dir, &[long.to_str().or_fail()?], &[])?.status.code(),
+        some(eq(0))
+    )
 }
 
 #[gtest]
