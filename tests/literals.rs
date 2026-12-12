@@ -127,5 +127,6 @@ fn src_has_no_literals() -> Result<()> {
         write!(name, "{}", file.strip_prefix(root).or_fail()?.display()).or_fail()?;
         found.extend(literals(name.as_str(), &source)?);
     }
-    verify_that!(found, is_empty()).failure_message("move each value to assets/defaults.toml")
+    verify_that!(found, is_empty())
+        .failure_message("move each value to a file in assets/defaults.toml.d")
 }

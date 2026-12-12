@@ -1,0 +1,7 @@
+[rules.syllables]
+before_le = "l"
+keep_before = ["c", "d", "g", "h", "s", "t", "x", "z"]
+min_per_word = 1
+plural_ends = ["d", "s"]
+silent = "e"
+vowels = ["a", "e", "i", "o", "u", "y"]

@@ -1,0 +1,20 @@
+[rules.syntax.files]
+f03 = "fortran"
+f08 = "fortran"
+f18 = "fortran"
+f90 = "fortran"
+f95 = "fortran"
+
+[rules.syntax.parsers.fortran]
+keep = { directive = '(?i)^!(?:\$|dir\$|dec\$|gcc\$)' }
+word = '[A-Za-z_]\w*'
+member = "%"
+keywords = []
+regions = [
+    { open = '!.*', token = "Comment" },
+    { open = '"(?:[^"\n]|"")*"', token = "Quoted" },
+    { open = '\x27(?:[^\x27\n]|\x27\x27)*\x27', token = "Quoted" },
+    { open = '(?i)\.(?:and|or|not|eqv|neqv|eq|ne|lt|le|gt|ge|true|false)\.' },
+    { open = '(?i)\b(?:abstract|all|allocatable|allocate|assignment|associate|asynchronous|backspace|bind|block|call|case|character|class|close|common|complex|concurrent|contains|contiguous|continue|critical|cycle|data|deallocate|default|deferred|dimension|do|double|elemental|else|elseif|elsewhere|end|enddo|endif|entry|enum|enumerator|equivalence|error|exit|extends|external|final|forall|format|function|generic|go|goto|if|images|implicit|import|impure|in|include|inout|inquire|integer|intent|interface|intrinsic|kind|len|lock|logical|memory|module|namelist|non_overridable|nopass|none|nullify|only|open|operator|optional|out|parameter|pass|pointer|precision|print|private|procedure|program|protected|public|pure|read|real|recursive|result|return|rewind|save|select|sequence|stop|submodule|subroutine|sync|target|then|to|type|unlock|use|value|volatile|wait|where|while|write)\b', token = "Keyword" },
+    { open = '\b[0-9]+(?:\.[0-9]*)?(?:[eEdD][+-]?[0-9]+)?(?:_\w+)?|\.[0-9]+(?:[eEdD][+-]?[0-9]+)?(?:_\w+)?' },
+]

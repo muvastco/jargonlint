@@ -1,0 +1,14 @@
+[rules.syntax.files]
+bicep = "bicep"
+bicepparam = "bicep"
+
+[rules.syntax.parsers.bicep]
+braces = ["{", "}"]
+keywords = ["as", "existing", "extends", "false", "for", "func", "if", "import", "in", "metadata", "module", "null", "output", "param", "provider", "resource", "targetScope", "true", "type", "using", "var", "with"]
+regions = [
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '//.*', token = "Comment" },
+    { open = "'''", close = "'''", token = "Quoted" },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true, interpolate = '${', hole = "Inline" },
+    { open = '@\w+' },
+]

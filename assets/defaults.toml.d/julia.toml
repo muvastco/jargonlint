@@ -1,0 +1,27 @@
+[rules.syntax.files]
+jl = "julia"
+julia = "julia"
+
+[rules.syntax.parsers.julia]
+word = '[\p{L}_][\p{L}\p{N}_!]*'
+member = ""
+braces = ["(", ")"]
+keywords = ["abstract", "baremodule", "begin", "break", "catch", "const", "continue", "do", "else", "elseif", "end", "export", "false", "finally", "for", "function", "global", "if", "import", "in", "isa", "let", "local", "macro", "module", "mutable", "quote", "return", "struct", "true", "try", "using", "where", "while"]
+regions = [
+    { open = '(?:\.|:)(abstract|baremodule|begin|break|catch|const|continue|do|else|elseif|end|export|false|finally|for|function|global|if|import|in|isa|let|local|macro|module|mutable|quote|return|struct|true|try|using|where|while)\b', groups = ["Identifier"] },
+    { open = '(@[\p{L}_][\p{L}\p{N}_!.]*)[ \t]+(isa|in)\(', groups = ["Identifier", "Keyword"] },
+    { open = '\b(isa|in)(?:\(|::)', groups = ["Identifier"] },
+    { open = '(?m:^)[ \t]*(public)\b', groups = ["Keyword"] },
+    { open = '\b(?:abstract|primitive)[ \t]+type\b', token = "Keyword" },
+    { open = '\b(begin|end)\b[^\[\]\n]*\]', groups = ["Identifier"] },
+    { open = '\x23=', close = "=#", nest = true, token = "BlockComment" },
+    { open = '\x23.*', token = "Comment" },
+    { open = '([\p{L}_][\p{L}\p{N}_!]*)"""', close = '"""', groups = ["Identifier"], token = "Quoted" },
+    { open = '([\p{L}_][\p{L}\p{N}_!]*)"', close = '"', escape = '\', groups = ["Identifier"], token = "Quoted" },
+    { open = '([\p{L}_][\p{L}\p{N}_!]*)`', close = '`', escape = '\', groups = ["Identifier"], token = "Quoted" },
+    { open = '"""', close = '"""', escape = '\', token = "Quoted", hole = "Inline", interpolate = "$(", holes = '\\[\s\S]|(\$[\p{L}_][\p{L}\p{N}_!]*)' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = "Inline", interpolate = "$(", holes = '\\[\s\S]|(\$[\p{L}_][\p{L}\p{N}_!]*)' },
+    { open = '`', close = '`', escape = '\', token = "Quoted", hole = "Inline", interpolate = "$(", holes = '\\[\s\S]|(\$[\p{L}_][\p{L}\p{N}_!]*)' },
+    { open = "'(?:\\\\[^'\\n]{1,10}|[^'\\\\\\n])'" },
+    { open = '\b0[xob][0-9A-Fa-f_]+|\b[0-9][0-9_]*(?:\.[0-9]+)?(?:[eEf][+-]?[0-9]+)?' },
+]

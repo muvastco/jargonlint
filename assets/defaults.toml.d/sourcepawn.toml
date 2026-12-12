@@ -1,0 +1,13 @@
+[rules.syntax.files]
+sp = "sourcepawn"
+
+[rules.syntax.parsers.sourcepawn]
+keywords = ["Action", "Float", "Handle", "INVALID_HANDLE", "Plugin_Continue", "Plugin_Handled", "Plugin_Stop", "any", "bool", "break", "case", "char", "const", "continue", "decl", "default", "delete", "do", "else", "enum", "false", "float", "for", "forward", "function", "get", "if", "int", "methodmap", "native", "new", "null", "property", "public", "return", "set", "sizeof", "static", "stock", "struct", "switch", "this", "true", "typedef", "typeset", "view_as", "void", "while"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '\x23[ \t]*\w+', token = "Keyword" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, hole = "Inline", holes = '(%[-+0#]*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|h|ll|l|L|z|j|t)?[diouxXeEfFgGaAcspnqvTtw])' },
+    { open = '\x27(?:\\.|[^\x27\\\n])\x27' },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

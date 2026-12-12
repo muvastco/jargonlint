@@ -1,0 +1,12 @@
+[rules.syntax.files]
+gmi = "gemini"
+
+[rules.syntax.parsers.gemini]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)^```([\w+#.-]*)[^\n]*\n', close = "```", token = "Keyword", embed = "${1}" },
+    { open = '(?m)^=>[ \t]*\S+[ \t]*([^\n]*)', groups = ["Text"] },
+    { open = '(?m)^(?:#{1,3}|\*|>)[ \t]*([^\n]*)', groups = ["Text"] },
+    { open = '(?m)^[^\n]+', token = "Text" },
+]

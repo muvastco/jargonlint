@@ -1,0 +1,14 @@
+[rules.syntax.files]
+cyp = "cypher"
+cypher = "cypher"
+
+[rules.syntax.parsers.cypher]
+keywords = ["AND", "AS", "ASC", "BY", "CALL", "CASE", "CONSTRAINT", "CONTAINS", "COUNT", "CREATE", "DELETE", "DESC", "DETACH", "DISTINCT", "ELSE", "END", "EXISTS", "FALSE", "FOREACH", "IN", "INDEX", "IS", "LIMIT", "LOAD", "MATCH", "MERGE", "NOT", "NULL", "ON", "OPTIONAL", "OR", "ORDER", "REMOVE", "RETURN", "SET", "SKIP", "THEN", "TRUE", "UNION", "UNWIND", "WHEN", "WHERE", "WITH", "YIELD"]
+regions = [
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '//.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = "'", close = "'", escape = '\', token = "Quoted" },
+    { open = '`[^`]*`|\$\w+' },
+    { open = ':[ \t]*([A-Za-z_]\w*)', groups = ["Identifier"] },
+]

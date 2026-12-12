@@ -1,0 +1,11 @@
+[rules.syntax.files]
+caddyfile = "caddyfile"
+
+[rules.syntax.parsers.caddyfile]
+keywords = []
+regions = [
+    { open = '(?:\A|[ \t]|(?m:^))#[^\n]*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '`', close = '`', token = "Quoted" },
+    { open = '[^\s"`#]+', token = "Keyword" },
+]

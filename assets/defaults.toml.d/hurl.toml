@@ -1,0 +1,17 @@
+[rules.syntax.files]
+hurl = "hurl"
+
+[rules.syntax.parsers.hurl]
+word = '[A-Za-z_][\w-]*'
+keywords = []
+regions = [
+    { open = '(?:(?m:^)|[ \t])\x23[^\n]*', token = "Comment" },
+    { open = '(?m)^(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|CONNECT|TRACE)[ \t][^\n]*', token = "Keyword" },
+    { open = '(?m)^HTTP(?:/[0-9.]+)?[ \t][^\n]*', token = "Keyword" },
+    { open = '(?m)^\[[A-Za-z]+\]', token = "Keyword" },
+    { open = '(?ms)^([\[{].*?^[\]}])', embed = "json" },
+    { open = '```', close = "```", token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\{\{', close = "}}", token = "Identifier" },
+    { open = '\b[0-9]+' },
+]

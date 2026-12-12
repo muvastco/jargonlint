@@ -1,0 +1,37 @@
+[rules.syntax.files]
+bun = "typescript"
+cds = "typescript"
+compact = "typescript"
+cts = "typescript"
+deno = "typescript"
+ets = "typescript"
+gts = "typescript"
+hx = "typescript"
+hxsl = "typescript"
+langium = "typescript"
+mts = "typescript"
+qnt = "typescript"
+ts = "typescript"
+ts-node = "typescript"
+tsp = "typescript"
+typescript = "typescript"
+
+[rules.syntax.parsers.typescript]
+keep = { reference = '^///[ \t]*<(?:reference|amd-)', eslint = '\beslint-', ts = '@ts-', prettier = '\bprettier-ignore\b', pure = '[\x23@]__(?:PURE|NO_SIDE_EFFECTS)__', source_map = '^//[\x23@][ \t]*source(?:Mapping)?URL=', jsx = '@jsx', flow = '@flow\b', bundler = '\b(?:webpack[A-Z]\w*|vite-ignore)\b', coverage = '\b(?:istanbul|c8|v8)[ \t]+ignore\b', license = '^/\*!|@license\b|@preserve\b', biome = '\bbiome-ignore\b', deno = '\bdeno-(?:lint|fmt)-ignore', oxlint = '\boxlint-' }
+braces = ["{", "}"]
+word = '[A-Za-z_$][\w$]*'
+keywords = ["abstract", "accessor", "as", "asserts", "async", "await", "break", "case", "catch", "class", "const", "continue", "debugger", "declare", "default", "delete", "do", "else", "enum", "export", "extends", "false", "finally", "for", "from", "function", "get", "global", "if", "implements", "import", "in", "infer", "instanceof", "interface", "is", "keyof", "let", "module", "namespace", "new", "null", "of", "override", "private", "protected", "public", "readonly", "require", "return", "satisfies", "set", "static", "switch", "throw", "true", "try", "type", "typeof", "undefined", "unique", "using", "var", "void", "while", "with", "yield"]
+regions = [
+    { open = '\A\x23!.*', token = "Comment" },
+    { open = '/\*\*[^*/]', close = '*/', token = "BlockDocComment" },
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '[{,][ \t\n]*([A-Za-z_$][\w$]*)[ \t]*()\??:', groups = ["Identifier", "Identifier"] },
+    { open = '(?m:^)[ \t]*(?:(default)|([A-Za-z_$][\w$]*))[ \t]*()\??:', groups = ["Keyword", "Identifier", "Identifier"] },
+    { open = '\b(void)[ \t]*()(?:[>,;)|\]&{=]|(?m:$))', groups = ["Identifier", "Identifier"] },
+    { open = '`', close = '`', escape = '\', token = "Quoted", interpolate = '${', hole = "Inline" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '(?:(?m:^)|[=(,:;!&|?\[+\-*%<>~^]|\breturn|\btypeof|\bcase)[ \t]*/((?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[])*)/([a-z]*)', groups = ["Quoted", "Quoted"], embed = "regex" },
+    { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*|\.[0-9][0-9A-Za-z_]*' },
+]

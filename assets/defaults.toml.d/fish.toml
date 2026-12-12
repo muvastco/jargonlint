@@ -1,0 +1,14 @@
+[rules.syntax.files]
+fish = "fish"
+
+[rules.syntax.parsers.fish]
+member = ""
+keywords = []
+regions = [
+    { open = '(?:\A|[\s;&|()])(\x23.*)', groups = ["Comment"] },
+    { open = '\\[\s\S]', token = "Identifier" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = ["Inline", "Identifier"], holes = '(\$)([A-Za-z_]\w*)' },
+    { open = "'", close = "'", escape = '\', token = "Quoted" },
+    { open = '(?:(?m:^)|[;|&(])[ \t]*(for)[ \t]+([^\s;]+)[ \t]+(in)\b', groups = ["Keyword", "Identifier", "Keyword"] },
+    { open = '(?:(?m:^)|[;|&(])[ \t]*((?:and|begin|break|case|continue|else|end|for|function|if|not|or|return|switch|while|!)(?:[ \t]+(?:and|begin|if|not|or|while|!)\b)*)(?:\b|[ \t])', groups = ["Keyword"] },
+]

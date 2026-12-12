@@ -1,0 +1,15 @@
+[rules.syntax.files]
+templ = "templ"
+
+[rules.syntax.parsers.templ]
+keep = { directive = '^//(?:go:|export\b|line\b|extern\b)', build = '^//[ \t]*\+build\b', nolint = '^//[ \t]*nolint\b', lint = '^//lint:' }
+keywords = ["break", "case", "chan", "const", "continue", "default", "defer", "else", "fallthrough", "false", "for", "func", "go", "goto", "if", "import", "interface", "iota", "map", "nil", "package", "range", "return", "select", "struct", "switch", "true", "type", "var"]
+regions = [
+    { open = '(?m)^templ\b[^\n]*\{[ \t]*\n', close = "\n}", embed = "html" },
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '`[^`]*`', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\x27(?:\\.|[^\x27\\\n])*\x27', token = "Quoted" },
+    { open = '\b[0-9][0-9A-Za-z_.]*|\.[0-9][0-9A-Za-z_]*' },
+]

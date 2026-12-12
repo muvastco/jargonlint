@@ -1,0 +1,12 @@
+[rules.syntax.files]
+ak = "gleam"
+gleam = "gleam"
+
+[rules.syntax.parsers.gleam]
+member = ""
+keywords = ["as", "assert", "case", "const", "echo", "fn", "if", "import", "let", "opaque", "panic", "pub", "todo", "type", "use"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '\b0[xob][0-9A-Fa-f_]+|\b[0-9][0-9_]*(?:\.[0-9_]*)?(?:[eE][+-]?[0-9]+)?' },
+]

@@ -1,0 +1,12 @@
+[rules.syntax.files]
+gap = "gap"
+gi = "gap"
+
+[rules.syntax.parsers.gap]
+keywords = ["and", "atomic", "break", "continue", "do", "elif", "else", "end", "fail", "false", "fi", "for", "function", "if", "in", "local", "not", "od", "or", "quit", "readonly", "readwrite", "rec", "repeat", "return", "then", "true", "until", "while"]
+regions = [
+    { open = '\x23.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\x27(?:\\.|[^\x27\\\n])\x27' },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

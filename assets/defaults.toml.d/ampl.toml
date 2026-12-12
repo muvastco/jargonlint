@@ -1,0 +1,14 @@
+[rules.syntax.files]
+ampl = "ampl"
+zimpl = "ampl"
+zmpl = "ampl"
+zpl = "ampl"
+
+[rules.syntax.parsers.ampl]
+keywords = ["binary", "by", "check", "data", "default", "display", "else", "if", "in", "integer", "maximize", "minimize", "model", "option", "param", "printf", "set", "solve", "subject", "sum", "then", "to", "var"]
+regions = [
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '\x23.*', token = "Comment" },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = "'", close = "'", token = "Quoted", line = true },
+]

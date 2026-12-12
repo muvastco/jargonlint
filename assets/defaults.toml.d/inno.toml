@@ -1,0 +1,18 @@
+[rules.syntax.files]
+isl = "inno"
+iss = "inno"
+
+[rules.syntax.parsers.inno]
+tokens = { Text = "text" }
+identifier = "Text"
+keywords = []
+regions = [
+    { open = '(?m)^[ \t]*;.*', token = "Comment" },
+    { open = '(?mi)^\[code\][^\n]*\n', close = "\n[", embed = "pascal" },
+    { open = '(?m)^[ \t]*\[[^\]\n]*\]' },
+    { open = '(?m)^[ \t]*\x23\w+[^\n]*' },
+    { open = '(?m)^[ \t]*[\w.]+[ \t]*=' },
+    { open = '(?:^|;)[ \t]*\w+:', token = "Inline" },
+    { open = '"', close = '"', token = "Quoted", line = true, hole = "Inline", holes = '(\{[^}\n]*\}|%\d)' },
+    { open = '\{[^}\n]*\}|%\d|\$[0-9A-Fa-f]+', token = "Inline" },
+]

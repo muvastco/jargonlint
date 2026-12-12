@@ -1,0 +1,10 @@
+[rules.syntax.files]
+yuri = "yuri"
+
+[rules.syntax.parsers.yuri]
+word = '[A-Za-z_]\w*'
+keywords = ["and", "break", "continue", "else", "export", "false", "fn", "if", "import", "let", "module", "or", "return", "true", "type", "xor"]
+regions = [
+    { open = '\x23[^\n]*', token = "Comment" },
+    { open = '\b[0-9][0-9.eE_]*\w*' },
+]

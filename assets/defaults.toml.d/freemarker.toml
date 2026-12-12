@@ -1,0 +1,14 @@
+[rules.syntax.files]
+ftlh = "freemarker"
+
+[rules.syntax.parsers.freemarker]
+tokens = { Text = "text" }
+identifier = "Text"
+keywords = []
+regions = [
+    { open = '<\x23--', close = "-->", token = "BlockComment" },
+    { open = '</?[\x23@][^>]*>', words = "Identifier" },
+    { open = '\$\{', close = "}", words = "Identifier" },
+    { open = '<!--', close = "-->", token = "BlockComment" },
+    { open = '</?[A-Za-z][^>]*>' },
+]

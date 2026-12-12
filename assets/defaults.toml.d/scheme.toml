@@ -1,0 +1,39 @@
+[rules.syntax.files]
+arc = "scheme"
+bigloo = "scheme"
+chicken = "scheme"
+csi = "scheme"
+gosh = "scheme"
+guile = "scheme"
+metta = "scheme"
+r6rs = "scheme"
+racket = "scheme"
+rkt = "scheme"
+rktd = "scheme"
+rktl = "scheme"
+scheme = "scheme"
+scrbl = "scheme"
+sld = "scheme"
+sps = "scheme"
+ss = "scheme"
+
+[rules.syntax.parsers.scheme]
+tokens = { Name = "name" }
+word = '[^\s()\[\]{}"\x27;`,|\x23][^\s()\[\]{}"\x27;`,|]*'
+member = ""
+braces = ["(", ")"]
+keywords = []
+regions = [
+    { open = ';.*\n?', token = "Comment" },
+    { open = '\x23\|', close = "|#", nest = true, token = "BlockComment" },
+    { open = '\x23!\S*', token = "Comment" },
+    { open = '\x23;' },
+    { open = '"', close = '"', escape = '\', token = "Name", scope = "Name" },
+    { open = '\x27\(', words = "Name" },
+    { open = '\(', words = "Name", scope = "Name" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '\x23\\(?:x[0-9A-Fa-f]+|[A-Za-z]+|.)' },
+    { open = '\x23(?:true|false|[tf])\b' },
+    { open = '(?:(?m:^)|[\s(\[{\x27`,])(?:\x23[xXbBoOdDeEiI])*[+-]?\.?[0-9][0-9A-Za-z./@]*' },
+    { open = '(?:(?m:^)|[\s(\[{\x27`,])[+-](?:inf|nan)\.0' },
+]

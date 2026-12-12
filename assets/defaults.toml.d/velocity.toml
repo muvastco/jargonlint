@@ -1,0 +1,18 @@
+[rules.syntax.files]
+vtl = "velocity"
+
+[rules.syntax.parsers.velocity]
+tokens = { Text = "text" }
+identifier = "Text"
+braces = ["(", ")"]
+keywords = []
+regions = [
+    { open = '\x23\x23[^\n]*', token = "Comment" },
+    { open = '\x23\*', close = "*#", token = "BlockComment" },
+    { open = '\x23\[\[', close = "]]#", token = "Text" },
+    { open = '\x23\{?(?:set|if|elseif|foreach|macro|define|parse|include|evaluate)\}?[ \t]*\(', close = ")", words = "Identifier" },
+    { open = '\x23\{?(?:else|end|break|stop)\}?' },
+    { open = '\$!?\{?[A-Za-z][\w.-]*\}?', token = "Identifier" },
+    { open = '"', close = '"', token = "Quoted", scope = "Identifier" },
+    { open = "'", close = "'", token = "Quoted", scope = "Identifier" },
+]

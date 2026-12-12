@@ -1,0 +1,11 @@
+[rules.syntax.files]
+csv = "csv"
+tsv = "csv"
+
+[rules.syntax.parsers.csv]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '"', close = '"', escapes = ['""'], token = "Quoted" },
+    { open = '[^,;\t"\n]+', token = "Text" },
+]

@@ -1,0 +1,12 @@
+[rules.syntax.files]
+http = "http-request"
+
+[rules.syntax.parsers.http-request]
+keywords = []
+regions = [
+    { open = '(?m)^(?:\x23|//)[^\n]*', token = "Comment" },
+    { open = '(?m)^(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|CONNECT|TRACE|HTTP/)[^\n]*', token = "Keyword" },
+    { open = '(?m)^[\w-]+:[^\n]*', token = "Keyword" },
+    { open = '(?m)^@[\w-]+[ \t]*=[^\n]*', token = "Keyword" },
+    { open = '(?ms)^([\[{].*?^[\]}])', embed = "json" },
+]

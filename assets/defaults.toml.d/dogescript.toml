@@ -1,0 +1,11 @@
+[rules.syntax.files]
+djs = "dogescript"
+
+[rules.syntax.parsers.dogescript]
+keywords = ["amaze", "but", "dose", "many", "much", "next", "plz", "rly", "so", "such", "very", "wow"]
+regions = [
+    { open = '\bquiet\b', close = "loud", token = "BlockComment" },
+    { open = '\bshh\b[^\n]*', token = "Comment" },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

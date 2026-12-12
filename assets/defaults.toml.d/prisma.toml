@@ -1,0 +1,11 @@
+[rules.syntax.files]
+prisma = "prisma"
+zmodel = "prisma"
+
+[rules.syntax.parsers.prisma]
+keywords = ["BigInt", "Boolean", "Bytes", "DateTime", "Decimal", "Float", "Int", "Json", "String", "Unsupported", "datasource", "enum", "false", "generator", "model", "null", "true", "type", "view"]
+regions = [
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '@@?[\w.]+', token = "Keyword" },
+]

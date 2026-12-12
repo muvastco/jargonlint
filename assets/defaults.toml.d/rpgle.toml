@@ -1,0 +1,15 @@
+[rules.syntax.files]
+rpgle = "rpgle"
+sqlrpgle = "rpgle"
+
+[rules.syntax.parsers.rpgle]
+keywords = []
+regions = [
+    { open = '(?m)^.{5}\*[^\n]*', token = "Comment" },
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '\x27(?:[^\x27\n]|\x27\x27)*\x27', token = "Quoted" },
+    { open = '(?m)^\*\*[A-Za-z]+' },
+    { open = '(?i)\b(?:and|begsr|callp|ctl-opt|dcl-c|dcl-ds|dcl-f|dcl-pi|dcl-pr|dcl-proc|dcl-s|dou|dow|else|elseif|end-ds|end-pi|end-pr|end-proc|enddo|endfor|endif|endmon|endsl|endsr|eval|exsr|for|if|inz|iter|leave|like|monitor|not|on-error|or|other|return|select|when)\b' },
+    { open = '[*%][A-Za-z]+' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

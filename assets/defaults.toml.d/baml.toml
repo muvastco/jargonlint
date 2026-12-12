@@ -1,0 +1,13 @@
+[rules.syntax.files]
+baml = "baml"
+
+[rules.syntax.parsers.baml]
+keywords = ["class", "client", "enum", "function", "generator", "prompt", "retry_policy", "template_string", "test"]
+regions = [
+    { open = '///[^\n]*', token = "DocComment" },
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '\x23"', close = '"\x23', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '@@?\w+' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

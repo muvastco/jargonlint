@@ -1,0 +1,16 @@
+[rules.syntax.files]
+mrc = "mirc"
+
+[rules.syntax.parsers.mirc]
+tokens = { Text = "text" }
+identifier = "Text"
+keywords = []
+regions = [
+    { open = '(?m)^[ \t]*;[^\n]*', token = "Comment" },
+    { open = '(?m)^[ \t]*/\*', close = "*/", token = "BlockComment" },
+    { open = '%[\w.]+', token = "Identifier" },
+    { open = '\$[\w.]+', token = "Identifier" },
+    { open = '(?m)^[ \t]*(?:alias|on|menu|dialog|raw|ctcp)\b[^\n{]*', token = "Keyword" },
+    { open = '(?i)\b(?:dec|echo|else|elseif|goto|halt|if|inc|msg|notice|return|say|set|unset|var|while)\b' },
+    { open = '(?:^|\s)-[A-Za-z]+' },
+]

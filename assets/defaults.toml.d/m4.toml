@@ -1,0 +1,13 @@
+[rules.syntax.files]
+"configure.ac" = "m4"
+m4 = "m4"
+
+[rules.syntax.parsers.m4]
+keywords = ["changecom", "changequote", "decr", "define", "defn", "divert", "divnum", "dnl", "dumpdef", "errprint", "esyscmd", "eval", "format", "ifdef", "ifelse", "include", "incr", "index", "indir", "len", "m4exit", "m4wrap", "maketemp", "patsubst", "popdef", "pushdef", "regexp", "shift", "sinclude", "substr", "syscmd", "sysval", "traceoff", "traceon", "translit", "undefine", "undivert"]
+regions = [
+    { open = '\bdnl\b.*', token = "Comment" },
+    { open = '\x23.*', token = "Comment" },
+    { open = '`', close = "'", nest = true, token = "Quoted" },
+    { open = '\[', close = "]", nest = true, token = "Quoted" },
+    { open = '\$[0-9#*@]' },
+]

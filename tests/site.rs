@@ -6,7 +6,7 @@ use std::fs;
 use std::path::Path;
 
 use googletest::prelude::*;
-use jargonlint::{Str, StrBuf};
+use jargonlint::{SettingsRepo, Str, StrBuf};
 use regex::Regex;
 use toml::{Table, Value};
 
@@ -233,7 +233,7 @@ fn pages_toml_lists_each_page() -> Result<()> {
 
 #[gtest]
 fn config_page_shows_each_default() -> Result<()> {
-    let defaults: Table = toml::from_str(&read(&path("assets/defaults.toml"))?).or_fail()?;
+    let defaults: Table = toml::from_str(SettingsRepo::defaults()).or_fail()?;
     let page = read(&path("site/public/docs/config.html"))?;
     let (table, _rest) = page.split_once("</table>").or_fail()?;
     let row = Regex::new(r"<td><code>([a-z_.]+)</code></td>\s*<td>(.*?)</td>").or_fail()?;

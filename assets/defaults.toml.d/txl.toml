@@ -1,0 +1,11 @@
+[rules.syntax.files]
+txl = "txl"
+
+[rules.syntax.parsers.txl]
+keywords = ["by", "compounds", "comments", "construct", "deconstruct", "define", "each", "end", "export", "function", "import", "include", "keys", "redefine", "replace", "rule", "tokens", "where"]
+regions = [
+    { open = '%[^\n]*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\x27[^\s\]]+' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

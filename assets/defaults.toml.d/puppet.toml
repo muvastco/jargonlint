@@ -1,0 +1,14 @@
+[rules.syntax.files]
+modulefile = "puppet"
+
+[rules.syntax.parsers.puppet]
+braces = ["{", "}"]
+keywords = ["and", "application", "attr", "case", "class", "consumes", "default", "define", "else", "elsif", "false", "function", "if", "import", "in", "inherits", "node", "or", "private", "produces", "site", "true", "type", "undef", "unless"]
+regions = [
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '\x23.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", interpolate = '${', hole = "Inline", holes = '(\$[a-z_][\w:]*)' },
+    { open = "'", close = "'", escape = '\', token = "Quoted" },
+    { open = '\$(?:::)?[a-z_][\w:]*' },
+    { open = '(?:[A-Z]\w*::)*[A-Z]\w*\s*[\[{]' },
+]

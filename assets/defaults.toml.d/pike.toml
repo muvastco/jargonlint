@@ -1,0 +1,14 @@
+[rules.syntax.files]
+pike = "pike"
+pmod = "pike"
+
+[rules.syntax.parsers.pike]
+keywords = ["array", "auto", "bool", "break", "case", "catch", "class", "constant", "continue", "default", "do", "else", "enum", "final", "float", "for", "foreach", "function", "gauge", "if", "import", "inherit", "inline", "int", "lambda", "local", "mapping", "mixed", "multiset", "object", "optional", "private", "program", "protected", "public", "return", "sscanf", "static", "string", "switch", "typedef", "variant", "void", "while", "zero"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '\x23[ \t]*\w+', token = "Keyword" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true, hole = "Inline", holes = '(%[-+0#]*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|h|ll|l|L|z|j|t)?[diouxXeEfFgGaAcspnqvTtw])' },
+    { open = '\x27(?:\\.|[^\x27\\\n])\x27' },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

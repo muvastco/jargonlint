@@ -1,0 +1,15 @@
+[rules.syntax.files]
+".scalafix.conf" = "hocon"
+".scalafmt.conf" = "hocon"
+hocon = "hocon"
+
+[rules.syntax.parsers.hocon]
+word = '[A-Za-z_][\w-]*'
+keywords = ["false", "include", "null", "required", "true"]
+regions = [
+    { open = '(?:#|//)[^\n]*', token = "Comment" },
+    { open = '"""', close = '"""', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '\$\{\??[^}\n]*\}', token = "Keyword" },
+    { open = '[:=][ \t]*([^\s{\["#,/][^\n#,}\]]*)', groups = ["Quoted"] },
+]

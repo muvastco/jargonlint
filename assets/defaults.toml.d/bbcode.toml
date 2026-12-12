@@ -1,0 +1,11 @@
+[rules.syntax.files]
+bbcode = "bbcode"
+
+[rules.syntax.parsers.bbcode]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '\[/?[\w*]+(?:=[^\]\n]*)?\]', token = "Inline" },
+    { open = '[^\[]+', token = "Text" },
+    { open = '\[', token = "Text" },
+]

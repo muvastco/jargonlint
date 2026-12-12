@@ -1,0 +1,10 @@
+[path]
+check = []
+ends = {}
+forbid = []
+in = {}
+portable = ["chars", "clash", "length", "nfc", "reserved", "scripts"]
+presets = []
+sigils = []
+skip = []
+word_kinds = ["adjective", "noun", "plural", "verb"]

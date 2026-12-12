@@ -1,0 +1,58 @@
+[rules.syntax.files]
+asd = "commonlisp"
+ccl = "commonlisp"
+cil = "commonlisp"
+cl = "commonlisp"
+clar = "commonlisp"
+clisp = "commonlisp"
+clp = "commonlisp"
+commonlisp = "commonlisp"
+dune = "commonlisp"
+dune-project = "commonlisp"
+dune-workspace = "commonlisp"
+fir = "commonlisp"
+fp-lib-table = "commonlisp"
+kicad_mod = "commonlisp"
+kicad_pcb = "commonlisp"
+kicad_sch = "commonlisp"
+kicad_sym = "commonlisp"
+kicad_wks = "commonlisp"
+krl = "commonlisp"
+lfe = "commonlisp"
+lisp = "commonlisp"
+lsp = "commonlisp"
+mud = "commonlisp"
+mumps = "commonlisp"
+newlisp = "commonlisp"
+nlogo = "commonlisp"
+nukefile = "commonlisp"
+ny = "commonlisp"
+pddl = "commonlisp"
+picolisp = "commonlisp"
+pil = "commonlisp"
+podsl = "commonlisp"
+sbcl = "commonlisp"
+sexp = "commonlisp"
+smt = "commonlisp"
+smt2 = "commonlisp"
+z3 = "commonlisp"
+zil = "commonlisp"
+
+[rules.syntax.parsers.commonlisp]
+tokens = { Name = "name" }
+word = '[^\s()\x27"`,;|#@][^\s()\x27"`,;|#]*'
+member = ""
+braces = ["(", ")"]
+keywords = ["defgeneric", "defmacro", "defmethod", "defun", "lambda", "nil"]
+regions = [
+    { open = ';.*\n?', token = "Comment" },
+    { open = '\x23\|', close = "|#", nest = true, token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '\x23[pP]"', close = '"', escape = '\', token = "Quoted" },
+    { open = '\x23\\(?:[A-Za-z][\w-]*|.)' },
+    { open = '\x23(?:[xXbBoO][+-]?[0-9A-Fa-f/]+|[0-9]+[rR][0-9A-Za-z]+|[+-])' },
+    { open = '(?:(?m:^)|[\s(])[+-]?[0-9][0-9./]*(?:[eEdDfFsSlL][+-]?[0-9]+)?(?:[\s]|\z)' },
+    { open = '\(loop\b', words = "Name" },
+    { open = '\(', words = "Identifier", scope = "Name" },
+    { open = '(?:(?m:^)|\s):?(?:above|across|always|and|as|being|below|by|collect|collecting|append|appending|nconc|nconcing|count|counting|sum|summing|maximize|maximizing|minimize|minimizing|do|doing|downfrom|downto|else|end|finally|for|from|if|in|initially|into|named|never|of|on|repeat|return|then|thereis|to|unless|until|upfrom|upto|using|when|while|with|each|the|hash-key|hash-keys|hash-value|hash-values|being|key|keys|value|values)(?:\s|\z)', scope = "Name" },
+]

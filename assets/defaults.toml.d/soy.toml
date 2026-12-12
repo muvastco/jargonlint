@@ -1,0 +1,16 @@
+[rules.syntax.files]
+soy = "soy"
+
+[rules.syntax.parsers.soy]
+tokens = { Text = "text" }
+identifier = "Text"
+braces = ["{", "}"]
+keywords = ["call", "elseif", "foreach", "ifempty", "literal", "msg", "namespace", "param", "template"]
+regions = [
+    { open = '/\*\*', close = "*/", token = "BlockDocComment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '(?:(?m:^)|[ \t])//[^\n]*', token = "Comment" },
+    { open = '\{/?', close = "}", words = "Identifier" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", scope = "Identifier" },
+    { open = "'", close = "'", escape = '\', token = "Quoted", scope = "Identifier" },
+]

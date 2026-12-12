@@ -1,0 +1,15 @@
+[rules.syntax.files]
+apl = "apl"
+dyalog = "apl"
+
+[rules.syntax.parsers.apl]
+word = '[A-Za-z_∆⍙][\w∆⍙]*'
+keywords = []
+regions = [
+    { open = '⍝[^\n]*', token = "Comment" },
+    { open = '\x27(?:[^\x27\n]|\x27\x27)*\x27', token = "Quoted" },
+    { open = '"(?:[^"\n]|"")*"', token = "Quoted" },
+    { open = ':[A-Za-z]+' },
+    { open = '⎕[A-Za-z]*' },
+    { open = '¯?\b[0-9][0-9.EeJj¯]*' },
+]

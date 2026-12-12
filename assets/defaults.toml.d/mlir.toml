@@ -1,0 +1,11 @@
+[rules.syntax.files]
+mlir = "mlir"
+
+[rules.syntax.parsers.mlir]
+keywords = ["affine_map", "affine_set", "attributes", "bf16", "dense", "f16", "f32", "f64", "false", "func", "index", "loc", "memref", "module", "none", "return", "tensor", "true", "tuple", "unit", "vector"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '[%^#!@]([\w.$-]*)', groups = ["Identifier"] },
+    { open = '\b[siu]?i[0-9]+\b' },
+]

@@ -1,0 +1,14 @@
+[rules.syntax.files]
+dot = "dot"
+gv = "dot"
+
+[rules.syntax.parsers.dot]
+tokens = { Html = "name" }
+keywords = ["DIGRAPH", "Digraph", "EDGE", "Edge", "GRAPH", "Graph", "NODE", "Node", "STRICT", "SUBGRAPH", "Strict", "Subgraph", "digraph", "edge", "graph", "node", "strict", "subgraph"]
+regions = [
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '(?m)^[ \t]*#[^\n]*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '<', close = '>', token = "Html", nest = true },
+]

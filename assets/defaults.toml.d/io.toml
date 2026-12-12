@@ -1,0 +1,12 @@
+[rules.syntax.files]
+io = "io"
+
+[rules.syntax.parsers.io]
+keywords = ["block", "break", "clone", "continue", "else", "false", "for", "if", "loop", "method", "nil", "return", "self", "then", "true", "while"]
+regions = [
+    { open = '(?://|\x23)[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '"""', close = '"""', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

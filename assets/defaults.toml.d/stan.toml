@@ -1,0 +1,12 @@
+[rules.syntax.files]
+stan = "stan"
+
+[rules.syntax.parsers.stan]
+keywords = ["array", "break", "cholesky_factor_corr", "cholesky_factor_cov", "complex", "continue", "corr_matrix", "cov_matrix", "data", "else", "for", "functions", "generated", "if", "in", "int", "lower", "matrix", "model", "multiplier", "offset", "ordered", "parameters", "positive_ordered", "print", "quantities", "real", "reject", "return", "row_vector", "simplex", "target", "transformed", "unit_vector", "upper", "vector", "void", "while"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '\x23.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

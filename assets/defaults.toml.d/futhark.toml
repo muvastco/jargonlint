@@ -1,0 +1,11 @@
+[rules.syntax.files]
+fut = "futhark"
+
+[rules.syntax.parsers.futhark]
+keywords = ["bool", "case", "def", "do", "else", "entry", "f16", "f32", "f64", "false", "for", "fun", "i16", "i32", "i64", "i8", "if", "import", "in", "include", "let", "local", "loop", "match", "module", "open", "then", "true", "type", "u16", "u32", "u64", "u8", "val", "while", "with"]
+regions = [
+    { open = '--.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\x27(?:\\.|[^\x27\\\n])\x27' },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

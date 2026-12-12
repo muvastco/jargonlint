@@ -1,0 +1,73 @@
+[rules.syntax.files]
+".gclient" = "python"
+arr = "python"
+bend = "python"
+boo = "python"
+deps = "python"
+eb = "python"
+edgeql = "python"
+esdl = "python"
+golo = "python"
+gyp = "python"
+gypi = "python"
+jac = "python"
+lmi = "python"
+lobster = "python"
+maple = "python"
+ne = "python"
+nearley = "python"
+numpy = "python"
+numpyw = "python"
+numsc = "python"
+opy = "python"
+pan = "python"
+parrot = "python"
+pxd = "python"
+pxi = "python"
+py = "python"
+py3 = "python"
+pyde = "python"
+pyi = "python"
+pyp = "python"
+pypy = "python"
+pypy3 = "python"
+pyt = "python"
+python = "python"
+python2 = "python"
+python3 = "python"
+pyw = "python"
+pyx = "python"
+rpy = "python"
+sage = "python"
+sagews = "python"
+scenic = "python"
+sconscript = "python"
+sconstruct = "python"
+smk = "python"
+snakefile = "python"
+tac = "python"
+talon = "python"
+uv = "python"
+vpy = "python"
+vy = "python"
+wscript = "python"
+wsgi = "python"
+xpy = "python"
+xsh = "python"
+
+[rules.syntax.parsers.python]
+keep = { coding = '^\x23.*\bcoding[:=]', noqa = '\bnoqa\b', type = '\btype:', pylint = '\bpylint:', pyright = '\bpyright:', mypy = '\bmypy:', format = '\bfmt:[ \t]*(?:off|on|skip)\b', isort = '\bisort:', pragma = '\bpragma:', ruff = '\bruff:', nosec = '\bnosec\b' }
+braces = ["{", "}"]
+keywords = ["False", "None", "True", "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del", "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while", "with", "yield"]
+regions = [
+    { open = '(?m:^)[ \t]*(@(?:[^\n\x23"\x27]|"(?:[^"\\\n]|\\.)*"|\x27(?:[^\x27\\\n]|\\.)*\x27)*)', groups = ["Identifier"], hole = "Quoted", holes = '("(?:[^"\\\n]|\\.)*"|\x27(?:[^\x27\\\n]|\\.)*\x27)' },
+    { open = '(?m:^)[ \t]*(match|case)[ \t]+()[^\s=.,)\]:]', groups = ["Keyword", "Keyword"] },
+    { open = '(?m:^)[ \t]*(print)[ \t]+()[^\s(=.,)\]:]', groups = ["Keyword", "Keyword"] },
+    { open = '\b__future__\b', token = "Keyword" },
+    { open = '\x23.*', token = "Comment" },
+    { open = '\b([fF][rR]?|[rR][fF])("""|\x27\x27\x27)', close = '${2}', escape = '\', groups = ["Keyword"], token = "Quoted", hole = "Inline", holes = '\{\{|(\{[^{}]*\})' },
+    { open = '\b([fF][rR]?|[rR][fF])("|\x27)', close = '${2}', escape = '\', groups = ["Keyword"], token = "Quoted", line = true, hole = "Inline", holes = '\{\{|(\{[^{}]*\})' },
+    { open = '(\b[rRbBuU]{1,2})?("""|\x27\x27\x27)', close = '${2}', escape = '\', groups = ["Keyword"], token = "Quoted", hole = "Inline", holes = '(%(?:\([\w.]+\))?[-+0#]*(?:\d+|\*)?(?:\.\d+)?[sdifxXeEgGcr]|\{[\w.\[\]]*(?:![rsa])?(?::[^{}]*)?\})' },
+    { open = '(\b[rRbBuU]{1,2})?("|\x27)', close = '${2}', escape = '\', groups = ["Keyword"], token = "Quoted", line = true, hole = "Inline", holes = '(%(?:\([\w.]+\))?[-+0#]*(?:\d+|\*)?(?:\.\d+)?[sdifxXeEgGcr]|\{[\w.\[\]]*(?:![rsa])?(?::[^{}]*)?\})' },
+    { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*|\.[0-9][0-9A-Za-z_]*' },
+]

@@ -1,0 +1,29 @@
+[rules.syntax.files]
+styx = "styx"
+
+[rules.syntax.parsers.styx]
+tokens = { Item = "string" }
+identifier = "Quoted"
+braces = ["{", "}"]
+word = '[A-Za-z_]\w*'
+keywords = []
+regions = [
+    { open = '(?m)(?:^|[ \t])//[^\n]*', token = "Comment" },
+    { open = '<<CODE,rust[^\n]*\n', close = "CODE", token = "Quoted", embed = "rust" },
+    { open = '<<DEPLOY,bash[^\n]*\n', close = "DEPLOY", token = "Quoted", embed = "bash" },
+    { open = '<<GQL,graphql[^\n]*\n', close = "GQL", token = "Quoted", embed = "graphql" },
+    { open = '<<HTML,html[^\n]*\n', close = "HTML", token = "Quoted", embed = "html" },
+    { open = '<<JSON,json[^\n]*\n', close = "JSON", token = "Quoted", embed = "json" },
+    { open = '<<SCRIPT,bash[^\n]*\n', close = "SCRIPT", token = "Quoted", embed = "bash" },
+    { open = '<<SQL,sql[^\n]*\n', close = "SQL", token = "Quoted", embed = "sql" },
+    { open = '<<TOML,toml[^\n]*\n', close = "TOML", token = "Quoted", embed = "toml" },
+    { open = '<<(?:BASH\b[^\n]*\n(?s:.*?)\n[ \t]*BASH\b|CODE\b[^\n]*\n(?s:.*?)\n[ \t]*CODE\b|DEPLOY\b[^\n]*\n(?s:.*?)\n[ \t]*DEPLOY\b|DOC\b[^\n]*\n(?s:.*?)\n[ \t]*DOC\b|EOF\b[^\n]*\n(?s:.*?)\n[ \t]*EOF\b|GQL\b[^\n]*\n(?s:.*?)\n[ \t]*GQL\b|HEREDOC\b[^\n]*\n(?s:.*?)\n[ \t]*HEREDOC\b|HTML\b[^\n]*\n(?s:.*?)\n[ \t]*HTML\b|JSON\b[^\n]*\n(?s:.*?)\n[ \t]*JSON\b|MARKER\b[^\n]*\n(?s:.*?)\n[ \t]*MARKER\b|SCRIPT\b[^\n]*\n(?s:.*?)\n[ \t]*SCRIPT\b|SQL\b[^\n]*\n(?s:.*?)\n[ \t]*SQL\b|TEXT\b[^\n]*\n(?s:.*?)\n[ \t]*TEXT\b|TOML\b[^\n]*\n(?s:.*?)\n[ \t]*TOML\b)', token = "Quoted" },
+    { open = '\br(?:\x23{0,3})"(?s:.*?)"\x23{0,3}', token = "Quoted" },
+    { open = '(?m)^[ \t]*(?:(?:[^{}(),"=@>\s/]|/[^/{}(),"=@>\s])[^{}(),">\s]*|"(?:[^"\\]|\\.)*")', token = "Quoted", scope = "Item" },
+    { open = '(?m)(?:^|[{,])[ \t]*((?:[^{}(),"=@>\s/]|/[^/{}(),"=@>\s])[^{}(),">\s]*|"(?:[^"\\]|\\.)*")', groups = ["Identifier"] },
+    { open = '((?:[^{}(),"=@>\s/]|/[^/{}(),"=@>\s])[^{}(),">\s]*)>', groups = ["Identifier"] },
+    { open = '"(?:[^"\\]|\\.)*"', token = "Quoted" },
+    { open = '(?m)(?:^|[ \t])@[^{}(),"\s]*' },
+    { open = '\{()', close = "}", words = "Quoted" },
+    { open = '\(()', close = ")", words = "Item" },
+]

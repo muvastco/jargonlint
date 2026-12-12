@@ -1,0 +1,29 @@
+[rules.syntax.files]
+aux = "tex"
+bbx = "tex"
+bib = "tex"
+bibtex = "tex"
+cbx = "tex"
+dtx = "tex"
+ins = "tex"
+lbx = "tex"
+ltx = "tex"
+mkii = "tex"
+mkiv = "tex"
+mkvi = "tex"
+rnw = "tex"
+sty = "tex"
+tex = "tex"
+w = "tex"
+
+[rules.syntax.parsers.tex]
+tokens = { JoinComment = "comment", Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)^\\begin\{((?:equation|align|alignat|gather|multline|eqnarray|displaymath|math|verbatim|Verbatim|lstlisting|minted|tikzpicture|algorithmic)\*?)\}', close = '\end{${1}}', token = "Keyword" },
+    { open = '(?m)^\\begin\{comment\}', close = '\end{comment}', token = "BlockComment" },
+    { open = '\$\$', close = "$$", token = "Keyword" },
+    { open = '\\\[', close = '\]', token = "Keyword" },
+    { open = '%.*', token = "JoinComment" },
+    { open = '(?:[^\n%\\$]|\\[^\n\[]|\$[^$\n]+\$)+', token = "Text", hole = "Inline", holes = '(\\(?:begin|end|label|ref|eqref|pageref|autoref|cref|Cref|cite[a-zA-Z]*|usepackage|RequirePackage|documentclass|input|include|includegraphics|bibliography|bibliographystyle|newcommand|renewcommand|providecommand|newenvironment|url|href|hypersetup|setlength|addtolength|setcounter|ProvidesPackage|ProvidesFile)\*?(?:\[[^\]\n]*\])*(?:\{[^}\n]*\})?|\\[a-zA-Z@]+\*?|\\.|\$[^$\n]*\$|\\\([^\n]*?\\\)|[{}\[\]~&#^_])' },
+]

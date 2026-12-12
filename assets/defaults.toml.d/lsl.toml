@@ -1,0 +1,12 @@
+[rules.syntax.files]
+lsl = "lsl"
+lslp = "lsl"
+
+[rules.syntax.parsers.lsl]
+keywords = ["FALSE", "NULL_KEY", "PI", "TRUE", "ZERO_ROTATION", "ZERO_VECTOR", "changed", "default", "do", "else", "float", "for", "if", "integer", "jump", "key", "list", "listen", "on_rez", "return", "rotation", "state", "state_entry", "string", "timer", "touch_start", "vector", "while"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

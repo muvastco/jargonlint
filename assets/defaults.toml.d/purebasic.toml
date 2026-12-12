@@ -1,0 +1,12 @@
+[rules.syntax.files]
+pb = "purebasic"
+pbi = "purebasic"
+
+[rules.syntax.parsers.purebasic]
+keywords = ["And", "Break", "Case", "Continue", "Data", "DataSection", "Declare", "Default", "Define", "Dim", "Else", "ElseIf", "EndDataSection", "EndEnumeration", "EndIf", "EndProcedure", "EndSelect", "EndStructure", "Enumeration", "For", "ForEach", "Global", "If", "IncludeFile", "Next", "Not", "Or", "Procedure", "ProcedureReturn", "Protected", "Repeat", "Return", "Select", "Shared", "Static", "Step", "Structure", "To", "Until", "Wend", "While", "XIncludeFile"]
+regions = [
+    { open = ';.*', token = "Comment" },
+    { open = '~"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = '[#*@]\w+\$?|\.[a-z]\b' },
+]

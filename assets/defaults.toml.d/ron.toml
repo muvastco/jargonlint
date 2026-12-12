@@ -1,0 +1,13 @@
+[rules.syntax.files]
+ron = "ron"
+
+[rules.syntax.parsers.ron]
+tokens = { Field = "none" }
+regions = [
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment", nest = true },
+    { open = 'r(#*)"', close = '"$1', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = "'(?:[^'\\\\]|\\\\.[^']*)'", token = "Identifier" },
+    { open = '([A-Za-z_][\w]*)[ \t\n]*:', groups = ["Field"] },
+]

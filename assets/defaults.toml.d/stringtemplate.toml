@@ -1,0 +1,13 @@
+[rules.syntax.files]
+st = "stringtemplate"
+
+[rules.syntax.parsers.stringtemplate]
+tokens = { Text = "text" }
+identifier = "Text"
+braces = ["<", ">"]
+keywords = []
+regions = [
+    { open = '<!', close = "!>", token = "BlockComment" },
+    { open = '<', close = ">", words = "Identifier" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", scope = "Identifier" },
+]

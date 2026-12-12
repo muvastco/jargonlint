@@ -1,0 +1,39 @@
+[rules.syntax.files]
+cabal = "haskell"
+"cabal.config" = "haskell"
+"cabal.project" = "haskell"
+chs = "haskell"
+curry = "haskell"
+dcl = "haskell"
+dhall = "haskell"
+gf = "haskell"
+haskell = "haskell"
+hs = "haskell"
+hs-boot = "haskell"
+hsc = "haskell"
+icl = "haskell"
+purs = "haskell"
+runghc = "haskell"
+runhaskell = "haskell"
+runhugs = "haskell"
+uplc = "haskell"
+
+[rules.syntax.parsers.haskell]
+keep = { pragma = '^\{-\x23' }
+word = "[A-Za-z_][\\w']*"
+member = ""
+keywords = ["anyclass", "case", "class", "data", "default", "deriving", "do", "else", "foreign", "hiding", "if", "import", "in", "infix", "infixl", "infixr", "instance", "let", "mdo", "module", "newtype", "of", "then", "stock", "type", "where"]
+regions = [
+    { open = '\{-\x23', close = "#-}" },
+    { open = '\{-[ \t]*[|^$]', close = '-}', token = "BlockDocComment", nest = true, inner = '\{-' },
+    { open = '--[ \t]+[|^$].*', token = "DocComment" },
+    { open = '\{-', close = "-}", nest = true, token = "BlockComment" },
+    { open = '--+(?:[^!\x23$%&*+./<=>?@\\^|~:\n].*)?(?m:$)', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = "(?:(?m:^)|[^\\w'])'(?:\\\\[^']*|[^'\\\\\\n])'" },
+    { open = '\bimport[ \t]+(?:(?:qualified|safe|\{-\x23[^\n]*?\x23-\})[ \t]+)*(?:"[^"\n]*"[ \t]+)?([A-Z][\w.]*)(?:[ \t]+qualified)?(?:[ \t]+as[ \t]+([A-Z][\w.]*))?', groups = ["Identifier", "Identifier"] },
+    { open = '\bmodule[ \t]+([A-Z][\w.]*)', groups = ["Identifier"] },
+    { open = '\b0[xXoObB][0-9a-fA-F_]+|\b[0-9][0-9_]*(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?' },
+    { open = '(?m:^)\x23[ \t]*[a-z].*', token = "Identifier" },
+    { open = '[-!\x23$%&*+./<=>?@\\^|~:]*[!\x23$%&*+./<=>?@\\^|~:][-!\x23$%&*+./<=>?@\\^|~:]*' },
+]
