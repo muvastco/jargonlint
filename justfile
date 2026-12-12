@@ -11,6 +11,10 @@ lint: comments shellcheck exemptions zizmor literals architecture plugin-version
 comments:
     cargo run -q --locked --release -- strip --dry-run
 
+# Check each crate for known holes, its license and its source
+deny:
+    cargo deny --locked check
+
 # Lint the commit text in a range, each commit by default
 commits range="HEAD":
     ./.github/workflows/lint/commits.sh "{{range}}"

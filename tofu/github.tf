@@ -1,7 +1,7 @@
 locals {
   repo = "jargonlint"
 
-  checks = ["Commit lint", "Lint", "Tests"]
+  checks = ["Commit lint", "Crates", "Lint", "Tests"]
 
   github_actions_app = 15368
 

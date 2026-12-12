@@ -1,11 +1,13 @@
 use core::fmt::Write as _;
 use core::hint::black_box;
+use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::path::Path;
 use std::process::Command;
 
 use criterion::profiler::Profiler;
 use criterion::{BenchmarkId, Criterion, Throughput, criterion_group, criterion_main};
+use inferno::flamegraph::{self, Options};
 use jargonlint::{
     FilePath, GradeRuleSet, Lint, LintService, Memo, Num, ReadingLevel, Set, SettingsRepo,
     SpanKind, Str, StrBuf, SyllableRepo, Syntax, Tokenization, Traversal,
@@ -32,7 +34,28 @@ impl Profiler for Profile {
             .ok()
             .and_then(|()| File::create(benchmark_dir.join("flamegraph.svg")).ok());
         if let (Some(report), Some(file)) = (report, file) {
-            let _written: Option<()> = report.flamegraph(file).ok();
+            let mut folded = StrBuf::new();
+            let counts: BTreeMap<Str, isize> = report
+                .data
+                .iter()
+                .map(|(frames, count)| {
+                    let mut line = StrBuf::new();
+                    for frame in frames.frames.iter().rev() {
+                        for symbol in frame.iter().rev() {
+                            if !line.as_str().is_empty() {
+                                line.push_str(";");
+                            }
+                            line.push_str(&symbol.name());
+                        }
+                    }
+                    (Str::from(line.as_str()), *count)
+                })
+                .collect();
+            for (line, count) in counts {
+                let _line: Option<()> = writeln!(folded.0, "{line} {count}").ok();
+            }
+            let _written: Option<()> =
+                flamegraph::from_lines(&mut Options::default(), folded.as_str().lines(), file).ok();
         }
     }
 }
