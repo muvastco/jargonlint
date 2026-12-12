@@ -134,13 +134,13 @@ profile runs="200" *paths=".":
     cargo build --release --example profile
     JARGONLINT_PROFILE_RUNS={{runs}} ./target/release/examples/profile {{paths}}
 
-# Download the Open English WordNet named in its license, then write assets/wordnet from it
+# Download the Open English WordNet named in its license, check its sha256, then write assets/wordnet from it
 wordnet:
-    dir="$(mktemp -d)"; curl -sSfL "$(grep -o 'https://.*\.zip' assets/wordnet/LICENSE)" -o "$dir/wordnet.zip"; unzip -q "$dir/wordnet.zip" -d "$dir"; cargo run --release --example wordnet -- "$dir"/*/; rm -r "$dir"
+    dir="$(mktemp -d)"; read -r url _ sum < <(grep -o 'https://.*\.zip sha256 .*' assets/wordnet/LICENSE); curl -sSfL "$url" -o "$dir/wordnet.zip"; echo "$sum  $dir/wordnet.zip" | sha256sum -c --quiet; unzip -q "$dir/wordnet.zip" -d "$dir"; cargo run --release --example wordnet -- "$dir"/*/; rm -r "$dir"
 
-# Download the cspell word lists named in their license, then write assets/cspell/words.txt and code.txt from them
+# Download the cspell word lists named in their license, check each sha256, then write assets/cspell/words.txt and code.txt from them
 cspell:
-    dir="$(mktemp -d)"; for url in $(grep -o 'https://.*\.tgz' assets/cspell/LICENSE); do mkdir "$dir/$(basename "$url")"; curl -sSfL "$url" | tar -xz -C "$dir/$(basename "$url")" --strip-components=1; done; gunzip "$dir"/*/dict/*.gz; cargo run --release --example cspell -- "$dir"; rm -r "$dir"
+    dir="$(mktemp -d)"; mkdir "$dir/get" "$dir/out"; while read -r url _ sum; do name="$(basename "$url")"; curl -sSfL "$url" -o "$dir/get/$name"; echo "$sum  $dir/get/$name" | sha256sum -c --quiet; mkdir "$dir/out/$name"; tar -xzf "$dir/get/$name" -C "$dir/out/$name" --strip-components=1; done < <(grep -o 'https://.*\.tgz sha256 .*' assets/cspell/LICENSE); gunzip "$dir"/out/*/dict/*.gz; cargo run --release --example cspell -- "$dir/out"; rm -r "$dir"
 
 # Write the spec snapshot of each fixture to tests/fixtures/spec
 spec:

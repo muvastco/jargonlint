@@ -1,6 +1,6 @@
 12dicts 6.0.2, by Alan Beale
 http://wordlist.aspell.net/12dicts-readme/
-https://downloads.sourceforge.net/project/wordlist/12Dicts/6.0/12dicts-6.0.2.zip
+https://downloads.sourceforge.net/project/wordlist/12Dicts/6.0/12dicts-6.0.2.zip sha256 64ac1d35acb66b550c7ebc56e080b62e0bad8f5984d72059dc2e05ac48780e52
 
 words.txt holds the 2,807 most common headwords of 12dicts (frequency bands 1
 to 11 of Lemmatized/2+2+3frq.txt) and every form that Lemmatized/2+2+3lem.txt
@@ -10,8 +10,8 @@ example "long-term") were dropped, and the result was lowercased, sorted and
 deduplicated.
 
 known.txt is American/2of12inf.txt of 12dicts 6.0.2, as released. forms.txt
-is infl.txt of AGID 2016.01.19, as released
-(https://sourceforge.net/projects/wordlist/files/AGID/2016.01.19/).
+is infl.txt of AGID 2016.01.19 with its CRLF line ends made LF
+(https://downloads.sourceforge.net/project/wordlist/AGID/2016.01.19/agid-2016.01.19.zip sha256 561266f842d6aa09da09fbf68e919ee9e1d32bbdcd435e6a0df51546d35a4e91).
 
 build.rs gives each word of known.txt that holds only the letters a to z the
 parts of speech that forms.txt lists for it: "n" for a noun headword, "p"

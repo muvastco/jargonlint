@@ -206,3 +206,9 @@ MIT. See [LICENSE](LICENSE).
 The word data in `assets/wordnet` is from [Open English WordNet](https://en-word.net/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [its license](assets/wordnet/LICENSE).
 
 The code words in `assets/cspell` are from [cspell](https://github.com/streetsidesoftware/cspell-dicts). They are MIT. See [their license](assets/cspell/LICENSE).
+
+The base words in `assets/12dicts` are from [12dicts](http://wordlist.aspell.net/). See [their license](assets/12dicts/LICENSE).
+
+The syllable data in `assets/cmudict` is from [`CMUdict`](https://github.com/cmusphinx/cmudict), BSD style. See [its license](assets/cmudict/LICENSE).
+
+We check the file type map with [GitHub Linguist](https://github.com/github-linguist/linguist). It is MIT. See [its license](assets/linguist/LICENSE).
