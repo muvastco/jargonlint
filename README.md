@@ -190,7 +190,7 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 | [Agent skill](https://jargonlint.com/docs/agent-skill) | The plugin and its commands |
 | [Config](https://jargonlint.com/docs/config) | Each key, its default and its range |
 | [Code](https://jargonlint.com/docs/code) | The parsers, and the parts of code it checks |
-| [Names](https://jargonlint.com/docs/names) | Rules for the names of files and folders |
+| [Paths](https://jargonlint.com/docs/names) | Rules for the names of files and folders |
 | [File types](https://jargonlint.com/docs/file-types) | Each file end it can read |
 | [Changelog](CHANGELOG.md) | What is new in each release |
 | [Security](SECURITY.md) | How to report a hole, and what the tool can read, write and send |
