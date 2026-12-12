@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0](https://github.com/muvastco/jargonlint/compare/v0.4.2...v0.5.0) - 2026-12-12
+
+### Security
+
+- *(security)* [**breaking**] add SECURITY.md and close the holes it lists ([#58](https://github.com/muvastco/jargonlint/pull/58))
+
 ## [0.4.2](https://github.com/muvastco/jargonlint/compare/v0.4.1...v0.4.2) - 2026-12-12
 
 ### Fixed
