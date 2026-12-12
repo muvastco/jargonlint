@@ -134,7 +134,7 @@ common = [
     "include", "indent",
     "index", "init", "inner", "input", "inputs", "insert",
     "install", "instead", "into", "item", "items", "iter",
-    "iterator", "jargonlint", "join", "keeps", "kept", "kincaid",
+    "iterator", "jargonlint", "javascript", "join", "keeps", "kept", "kincaid",
     "kind", "last", "left", "length", "letter",
     "letters", "level", "license", "limit",
     "like", "line", "lines", "lint", "lints", "list",
@@ -362,6 +362,9 @@ terms = ["path"]
 
 [rules.words]
 word = '[0-9a-f]{32,}|\\\p{Alphabetic}|\p{Alphabetic}+(?:\x27\p{Alphabetic}+)*'
+
+[rules.syntax.parsers.javascript.tokens]
+Comment = "none"
 
 [path]
 check = ["**"]

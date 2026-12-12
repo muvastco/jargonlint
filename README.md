@@ -19,7 +19,7 @@ Add a function to get a URL. If it fails, try again.
 
 The model writes `src/fetchOrchestrator.js`:
 
-```
+```js
 // Orchestrates resilient fetch operations.
 export async function executeResilientFetch(endpoint, maxRetries = 3) {
   for (let i = 0; i < maxRetries; i++) {
