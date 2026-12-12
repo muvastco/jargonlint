@@ -1,9 +1,9 @@
-use crate::domain::Tokenization;
+use crate::domain::{PosLookup, Tokenization, WordTreeLookup};
 use crate::model::{
-    Binding, Section, Span, SpanKind, TermList, TermPair, TermRuleSet, TermTally, TermUse,
-    TextRuleSet,
+    Binding, PartsOfSpeech, Section, Span, SpanKind, TermList, TermPair, TermRuleSet, TermTally,
+    TermUse, TextRuleSet, WordTree,
 };
-use crate::shared::{Map, NonZeroUsize, PartsOfSpeech, Pattern, Set, Str, StrBuf, WordTree};
+use crate::shared::{Map, NonZeroUsize, Pattern, Set, Str, StrBuf};
 
 #[derive(Debug)]
 pub struct TermLookup<'run> {
@@ -72,7 +72,12 @@ impl TermLookup<'_> {
         );
     }
 
-    pub fn list(&self, tally: TermTally, terms: &Set<Str>, pos: &PartsOfSpeech) -> TermList {
+    pub fn list(
+        &self,
+        tally: TermTally,
+        terms: &Set<Str>,
+        pos: &'static PartsOfSpeech,
+    ) -> TermList {
         let rules = self.rules;
         let TermTally { breaks, docs, fits } = tally;
         let lone = Self::lone(breaks.iter().map(|found| (&found.owner, &found.field)));
@@ -125,12 +130,16 @@ impl TermLookup<'_> {
                 !terms.contains(word.as_ref())
                     && !rules.stop.contains(word)
                     && !rules.roles.contains(word)
-                    && pos.letters(word).is_none_or(|letters| {
+                    && PosLookup(pos).letters(word).is_none_or(|letters| {
                         letters.contains(|letter| rules.consistent_letters.contains(letter))
                     })
-                    && self.tree.senses(word).next().is_none_or(|sense| {
-                        self.tree.pos(sense.set) == Some(rules.consistent_pos.as_ref())
-                    })
+                    && WordTreeLookup(self.tree)
+                        .senses(word)
+                        .next()
+                        .is_none_or(|sense| {
+                            WordTreeLookup(self.tree).pos(sense.set)
+                                == Some(rules.consistent_pos.as_ref())
+                        })
             })
             .collect();
         words.sort();
@@ -317,7 +326,7 @@ impl TermLookup<'_> {
                 base.push_str(kept);
                 base.push_str(base_end);
                 let base = base.take();
-                if self.tree.class(&base).is_some() {
+                if WordTreeLookup(self.tree).class(&base).is_some() {
                     return base;
                 }
             }

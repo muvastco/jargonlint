@@ -1,6 +1,5 @@
-use core::fmt::{self, Display, Formatter};
-
 use crate::model::{Format, Source, TermList};
+use crate::shared::{Display, Formatter, fmt};
 
 #[derive(Debug)]
 pub struct TermReport<'run> {

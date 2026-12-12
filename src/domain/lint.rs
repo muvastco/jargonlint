@@ -1,11 +1,9 @@
-use crate::domain::{Parsing, ReadingLevel, TermLookup, Tokenization};
+use crate::domain::{FileHitSet, Parsing, ReadingLevel, Tally, TermLookup, Tokenization};
 use crate::model::{
     Cut, GradeRuleSet, Hit, Problem, RuleSet, Sentence, Span, SpanKind, StripTarget, Syntax,
-    TermSet, TermTally, TermUse, TextRuleSet, UseKind,
+    TermSet, TermTally, TermUse, TextRuleSet, UseKind, WordTree,
 };
-use crate::shared::{
-    Dictionary, FileHitSet, FilePath, Num, Pattern, Set, Str, StrBuf, Tally, Traversal, WordTree,
-};
+use crate::shared::{Dictionary, FilePath, Num, Pattern, Set, Str, StrBuf, Traversal};
 
 #[derive(Debug)]
 pub struct Lint {

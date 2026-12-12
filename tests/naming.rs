@@ -3,7 +3,7 @@ use core::fmt::Write as _;
 use googletest::prelude::*;
 use jargonlint::{
     AppError, Casing, Config, Deserialization, FilePath, NameRule, Naming, PathRuleSet, Pattern,
-    PosRepo, ProblemText, RunFault, SettingsRepo, Source, Str, StrBuf,
+    PosLookup, PosRepo, ProblemText, RunFault, SettingsRepo, Source, Str, StrBuf,
 };
 use toml::{Table, Value};
 
@@ -118,7 +118,7 @@ fn layered(text: &str) -> AppError<Config> {
     )?;
     Casing::check_names(&config.rules.path, &config.path)?;
     config.words.common.extend(
-        PosRepo::parts_of_speech()
+        PosLookup(PosRepo::parts_of_speech())
             .entries()
             .map(|(word, _letters)| Str::from(word)),
     );

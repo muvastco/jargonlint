@@ -1,4 +1,4 @@
-use crate::domain::{Lint, Strip};
+use crate::domain::{FileHitSet, Lint, Report, Strip};
 use crate::model::{
     AppError, Config, Cut, Format, Input, Lexer, LintResponse, OverrideSet, RunError, Source,
     StripFile, StripRequest,
@@ -6,7 +6,7 @@ use crate::model::{
 use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::service::lint_service::{build, config, walk};
 use crate::service::{LintService, ParseService};
-use crate::shared::{FileHitSet, FilePath, Log, Memo, Parallelism, Report, Str};
+use crate::shared::{FilePath, Log, Memo, Parallelism, Str};
 
 #[derive(Debug)]
 pub struct StripService;
@@ -106,14 +106,14 @@ fn one(
     let Some((_count, text)) = done else {
         Log::kept(&source.path);
         if !dry_run {
-            ConsoleRepo::text(&lint.rules.files, &source.text)?;
+            ConsoleRepo::print(&lint.rules.files, &source.text)?;
         }
         return Ok(LintResponse::Hits);
     };
     if dry_run {
         return report(lint, vec![(source, cuts)], format);
     }
-    ConsoleRepo::text(&lint.rules.files, &text)?;
+    ConsoleRepo::print(&lint.rules.files, &text)?;
     Ok(LintResponse::Clean)
 }
 
@@ -127,7 +127,7 @@ fn report(lint: &Lint, found: Vec<(Source, Vec<Cut>)>, format: Format) -> AppErr
             FileHitSet::new(source.path, hits)
         })
         .collect();
-    ConsoleRepo::stdout(
+    ConsoleRepo::print(
         &lint.rules.files,
         &Report {
             files: &files,

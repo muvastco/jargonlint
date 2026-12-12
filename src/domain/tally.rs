@@ -1,13 +1,9 @@
-use core::fmt::{self, Display, Formatter};
-use core::mem;
-use core::num::NonZeroUsize;
-use std::collections::{BTreeMap, HashMap};
-
-use crate::model::{Merge, PruneFilter, PruneRuleSet};
-use crate::shared::{Set, Str, WordTree};
+use crate::domain::WordTreeLookup;
+use crate::model::{Merge, PruneFilter, PruneRuleSet, WordTree};
+use crate::shared::{BTreeMap, Display, Formatter, Map, NonZeroUsize, Set, Str, fmt, mem};
 
 #[derive(Debug)]
-pub struct Tally<'words>(pub HashMap<&'words str, usize>);
+pub struct Tally<'words>(pub Map<&'words str, usize>);
 
 impl<'words> Tally<'words> {
     pub fn add(&mut self, word: &str) {
@@ -70,7 +66,7 @@ impl<'words> Tally<'words> {
             .collect()
     }
 
-    pub fn merges(&self, tree: &WordTree, rules: &PruneRuleSet) -> Vec<Merge<'words>> {
+    pub fn merges(&self, tree: &'static WordTree, rules: &PruneRuleSet) -> Vec<Merge<'words>> {
         let mut words: Vec<&'words str> = self.0.keys().copied().collect();
         words.sort_unstable();
         let mut links = Vec::with_capacity(words.len());
@@ -85,19 +81,22 @@ impl<'words> Tally<'words> {
             }
         }
         let root = |word| {
-            let Some(base) = tree.base(word).filter(|base| self.0.contains_key(base)) else {
+            let Some(base) = WordTreeLookup(tree)
+                .base(word)
+                .filter(|base| self.0.contains_key(base))
+            else {
                 return word;
             };
             base
         };
-        let senses: HashMap<&str, usize> = words
+        let senses: Map<&str, usize> = words
             .iter()
-            .map(|&word| (word, tree.senses(root(word)).count()))
+            .map(|&word| (word, WordTreeLookup(tree).senses(root(word)).count()))
             .collect();
         let mut by_set: BTreeMap<usize, Vec<&'words str>> = BTreeMap::new();
         for &word in &words {
-            for sense in tree.senses(root(word)) {
-                let merged = tree
+            for sense in WordTreeLookup(tree).senses(root(word)) {
+                let merged = WordTreeLookup(tree)
                     .pos(sense.set)
                     .is_some_and(|pos| rules.merge_pos.iter().any(|kind| kind.as_ref() == pos));
                 if sense.number == NonZeroUsize::MIN.get() && merged {
@@ -152,7 +151,7 @@ impl<'words> Tally<'words> {
                 .0
                 .iter()
                 .map(|word| (word.as_ref(), usize::MIN))
-                .collect::<HashMap<_, _>>(),
+                .collect::<Map<_, _>>(),
         )
     }
 }
@@ -170,7 +169,7 @@ impl Display for Tally<'_> {
 
 fn groups<'words>(links: Vec<(&'words str, &'words str, bool)>) -> Vec<(Vec<&'words str>, bool)> {
     let mut groups: Vec<(Vec<&'words str>, bool)> = Vec::with_capacity(links.len());
-    let mut group_of: HashMap<&str, usize> = HashMap::with_capacity(links.len());
+    let mut group_of: Map<&str, usize> = Map::with_capacity(links.len());
     for (left, right, form) in links {
         let index = match (group_of.get(left).copied(), group_of.get(right).copied()) {
             (Some(kept), Some(other)) if kept != other => {

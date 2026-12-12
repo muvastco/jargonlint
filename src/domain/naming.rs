@@ -1,9 +1,9 @@
-use crate::domain::{Casing, Tokenization};
+use crate::domain::{Casing, PosLookup, Tokenization};
 use crate::model::{
-    AppError, Config, FileRuleSet, NameFault, NameRule, NameScope, NameSet, PathRuleSet,
-    Portability, Problem, TextRuleSet, UseKind, WordConfig,
+    AppError, Config, FileRuleSet, NameFault, NameRule, NameScope, NameSet, PartsOfSpeech,
+    PathRuleSet, Portability, Problem, TextRuleSet, UseKind, WordConfig,
 };
-use crate::shared::{FilePath, Map, PartsOfSpeech, Str, StrBuf, Traversal};
+use crate::shared::{FilePath, Map, Str, StrBuf, Traversal};
 
 #[derive(Debug)]
 pub struct Naming<'config> {
@@ -349,7 +349,7 @@ impl<'config> Naming<'config> {
 
     fn letters<'word>(&'word self, word: &'word str) -> Option<&'word str> {
         let word = self.rules.short_words.get(word).map_or(word, AsRef::as_ref);
-        self.pos.letters(word)
+        PosLookup(self.pos).letters(word)
     }
 
     fn misfit(&self, rule: &NameRule, core: &[&str], listed: bool) -> Vec<Problem<'static>> {

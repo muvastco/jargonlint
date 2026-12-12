@@ -1,9 +1,8 @@
-use core::fmt::{self, Display, Formatter};
-
-use crate::model::Problem;
-use crate::shared::{
+use crate::domain::{
     CommentFormText, CommentKindText, CommentPlaceText, NameFaultText, UseKindText,
 };
+use crate::model::Problem;
+use crate::shared::{Display, Formatter, fmt};
 
 #[derive(Clone, Copy, Debug)]
 pub struct ProblemText<'value, 'lint>(pub &'value Problem<'lint>);

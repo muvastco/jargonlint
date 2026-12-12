@@ -17,9 +17,10 @@ use jargonlint::{
     AppError, Casing, CommentForm, CommentKind, CommentPlace, Config, ConfigCheck, Cut,
     Deserialization, FilePath, Format, GradeRuleSet, Hit, Input, Lexeme, Lexer, Lint,
     LintController, LintRequest, LintResponse, LintService, Memo, NameCase, NameRule, Naming, Num,
-    OverrideSet, ParseService, ParserRepo, Parsing, PathRuleSet, Pattern, PosRepo, Problem,
-    ProblemText, ReadingLevel, RuleSet, RunError, RunFault, Set, SettingsRepo, Source, Span, Str,
-    StrBuf, Strip, StripService, StripTarget, SyllableRepo, Tokenization, Traversal, WordTreeRepo,
+    OverrideSet, ParseService, ParserRepo, Parsing, PathRuleSet, Pattern, PosLookup, PosRepo,
+    Problem, ProblemText, ReadingLevel, RuleSet, RunError, RunFault, Set, SettingsRepo, Source,
+    Span, Str, StrBuf, Strip, StripService, StripTarget, SyllableRepo, Tokenization, Traversal,
+    WordTreeLookup, WordTreeRepo,
 };
 use proptest::collection::vec;
 use proptest::option::weighted;
@@ -2140,7 +2141,7 @@ fn words_never_hold_a_split_point() -> Result<()> {
 #[gtest]
 fn known_words_skip_the_suffix_rules() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
-    let tree = WordTreeRepo::tree();
+    let tree = WordTreeLookup(WordTreeRepo::tree());
     TestRunner::new(config())
         .run(&"[a-z]{1,8}(s|es|ed|d|ing)?", |word| {
             let known = tree.known(&word, &rules.prune.suffixes);
@@ -2885,7 +2886,7 @@ fn every_reserved_stem_fails_in_any_case_and_end() -> Result<()> {
 
 #[gtest]
 fn word_kinds_match_the_table() -> Result<()> {
-    let pos: HashMap<&str, &str> = PosRepo::parts_of_speech().entries().collect();
+    let pos: HashMap<&str, &str> = PosLookup(PosRepo::parts_of_speech()).entries().collect();
     let defaults = SettingsRepo::rules().or_fail()?.path;
     let mut words: Vec<&'static str> = pos.keys().copied().collect();
     words.sort_unstable();
@@ -2956,7 +2957,7 @@ fn word_kinds_match_the_table() -> Result<()> {
 
 #[gtest]
 fn rust_modules_end_in_a_word_that_is_not_plural() -> Result<()> {
-    let pos: HashMap<&str, &str> = PosRepo::parts_of_speech().entries().collect();
+    let pos: HashMap<&str, &str> = PosLookup(PosRepo::parts_of_speech()).entries().collect();
     let defaults = SettingsRepo::rules().or_fail()?.path;
     let mut words: Vec<&'static str> = pos.keys().copied().collect();
     words.sort_unstable();

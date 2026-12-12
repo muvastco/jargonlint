@@ -1,4 +1,4 @@
-use crate::domain::{Casing, Lint, ReadingLevel};
+use crate::domain::{Casing, FileHitSet, Lint, ReadingLevel, Report, Tally};
 use crate::model::{
     AppError, Builtin, Config, Format, Input, LintResponse, PruneFilter, PruneRequest, RunError,
     Source, Span,
@@ -6,10 +6,7 @@ use crate::model::{
 use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::service::ParseService;
 use crate::service::lint_service::{build, find_config, walk};
-use crate::shared::{
-    ConfigCheck, Deserialization, FileHitSet, FilePath, Log, Memo, Report, Serialization, Tally,
-    Traversal,
-};
+use crate::shared::{ConfigCheck, Deserialization, FilePath, Log, Memo, Serialization, Traversal};
 
 #[derive(Debug)]
 pub struct PruneService;
@@ -128,7 +125,7 @@ fn run(
             .map(|(&word, &count)| (word, count))
             .collect(),
     );
-    ConsoleRepo::tally(&lint.rules.files, &dropped)?;
+    ConsoleRepo::print(&lint.rules.files, &dropped)?;
     if list_uses {
         let files: Vec<FileHitSet<'_>> = sources
             .into_iter()
@@ -136,7 +133,7 @@ fn run(
             .map(|(source, found)| lint.uses(source.path, &source.text, found, &drop))
             .filter(|file| !file.hits.is_empty())
             .collect();
-        ConsoleRepo::stdout(
+        ConsoleRepo::print(
             &lint.rules.files,
             &Report {
                 files: &files,

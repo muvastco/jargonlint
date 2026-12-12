@@ -1,9 +1,8 @@
-use core::fmt::{self, Display, Formatter, Write as _};
-use core::num::NonZeroUsize;
-use std::collections::HashMap;
+use crate::shared::fmt::Write as _;
 
+use crate::domain::{FileHitSet, ProblemText, UseKindText};
 use crate::model::{Format, Hit, Problem, UseKind};
-use crate::shared::{FileHitSet, FilePath, ProblemText, Str, StrBuf, UseKindText};
+use crate::shared::{Display, FilePath, Formatter, Map, NonZeroUsize, Str, StrBuf, fmt};
 
 #[derive(Debug)]
 pub struct Report<'run> {
@@ -58,8 +57,8 @@ impl Display for Report<'_> {
                 }
             }
             Format::Words => {
-                let mut words: HashMap<&Str, (usize, UseKind, &FilePath, usize)> =
-                    HashMap::with_capacity(usize::MIN);
+                let mut words: Map<&Str, (usize, UseKind, &FilePath, usize)> =
+                    Map::with_capacity(usize::MIN);
                 let mut rest = Vec::with_capacity(usize::MIN);
                 let all = self
                     .files

@@ -1,5 +1,5 @@
 use crate::model::{AppError, FileRuleSet, SkipConfig, Source};
-use crate::shared::{FilePath, NonZeroUsize, PathBuf, Report, Traversal};
+use crate::shared::{Display, FilePath, NonZeroUsize, PathBuf, Traversal};
 
 #[derive(Debug)]
 pub struct FileRepo;
@@ -63,7 +63,10 @@ impl FileRepo {
         exclude.walk(picks, settings, paths)
     }
 
-    pub(crate) fn write(path: FilePath, report: &Report<'_>) -> AppError<()> {
-        path.write(report)
+    pub(crate) fn write<Text>(path: FilePath, text: &Text) -> AppError<()>
+    where
+        Text: Display,
+    {
+        path.write(text)
     }
 }

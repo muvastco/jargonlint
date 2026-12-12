@@ -1,9 +1,10 @@
+use crate::domain::TermReport;
 use crate::model::{AppError, Config, Format, Input, LintResponse, Source, TermRequest, TermTally};
 use crate::repo::{ConsoleRepo, PosRepo, WordTreeRepo};
 use crate::service::ParseService;
 use crate::service::lint_service::build;
 use crate::service::prune_service::{serve, sources};
-use crate::shared::{Memo, Parallelism, Set, TermReport};
+use crate::shared::{Memo, Parallelism, Set};
 
 #[derive(Debug)]
 pub struct TermService;
@@ -49,7 +50,7 @@ fn run(input: Input, format: Option<Format>, user: &Source, config: Config) -> A
     let found = lint
         .lookup(tree)
         .list(tally, terms, PosRepo::parts_of_speech());
-    ConsoleRepo::terms(
+    ConsoleRepo::print(
         &lint.rules.files,
         &TermReport {
             format,

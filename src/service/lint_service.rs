@@ -1,4 +1,6 @@
-use crate::domain::{Casing, Lint, Naming, Parsing, Strip, TermLookup};
+use crate::domain::{
+    Casing, FileHitSet, FileList, Lint, Naming, Parsing, Report, Strip, TermLookup, WordTreeLookup,
+};
 use crate::model::{
     AppError, Builtin, Config, Cut, FileRuleSet, Format, GradeRuleSet, Hit, Input, Lexer,
     LintRequest, LintResponse, OverrideSet, Problem, RuleSet, RunError, StripTarget, TermSet,
@@ -8,8 +10,8 @@ use crate::repo::{
 };
 use crate::service::ParseService;
 use crate::shared::{
-    ConfigCheck, Deserialization, FileHitSet, FileList, FilePath, Log, Map, Memo, NonZeroUsize,
-    Parallelism, Report, Set, Str, Traversal,
+    ConfigCheck, Deserialization, FilePath, Log, Map, Memo, NonZeroUsize, Parallelism, Set, Str,
+    Traversal,
 };
 
 #[derive(Debug)]
@@ -253,7 +255,7 @@ pub(crate) fn find_config(input: &mut Input, files: &FileRuleSet, here_only: boo
 fn list(input: Input, config: &Config) -> AppError<()> {
     let mut paths = walk(input, config)?;
     paths.sort();
-    ConsoleRepo::files(&config.rules.files, &FileList(&paths))
+    ConsoleRepo::print(&config.rules.files, &FileList(&paths))
 }
 
 fn merge<'lint>(files: &mut Vec<FileHitSet<'lint>>, named: Vec<FileHitSet<'lint>>) {
@@ -355,7 +357,7 @@ fn report(
     let report = Report { files, format };
     match output {
         Some(path) => FileRepo::write(path, &report)?,
-        None => ConsoleRepo::stdout(file_rules, &report)?,
+        None => ConsoleRepo::print(file_rules, &report)?,
     }
     Ok(files.is_empty())
 }
@@ -492,17 +494,17 @@ fn term_set(terms: &[Str], rules: &RuleSet) -> Option<TermSet> {
     let rules = &rules.prune;
     let mut synonyms = Map::with_capacity(usize::MIN);
     for term in &stems {
-        let senses = tree.senses(term).count();
-        for sense in tree.senses(term).filter(|sense| {
+        let senses = WordTreeLookup(tree).senses(term).count();
+        for sense in WordTreeLookup(tree).senses(term).filter(|sense| {
             sense.number == NonZeroUsize::MIN.get()
-                && tree
+                && WordTreeLookup(tree)
                     .pos(sense.set)
                     .is_some_and(|pos| rules.merge_pos.iter().any(|kind| kind.as_ref() == pos))
         }) {
-            for (word, number) in tree.words(sense.set) {
+            for (word, number) in WordTreeLookup(tree).words(sense.set) {
                 if number == NonZeroUsize::MIN.get()
                     && !words.contains(word)
-                    && tree.senses(word).count().min(senses) <= rules.max_senses
+                    && WordTreeLookup(tree).senses(word).count().min(senses) <= rules.max_senses
                 {
                     let _kept = synonyms
                         .entry(Str::from(word))

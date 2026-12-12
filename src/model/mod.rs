@@ -11,9 +11,9 @@ pub use kind::{
     Render, RunError, SPAN_KINDS, SpanKind, SwapKeep, SwapLink, TEXT_KINDS, UseKind, WordClass,
 };
 pub use record::{
-    Binding, Comment, CommentToken, Cut, Embed, GradeRuleSet, Hit, Lexer, Merge, Paragraph, Region,
-    Section, Sense, Sentence, Sniff, Source, Span, StripFile, StripTarget, Swap, SwapList,
-    SwapTarget, TermList, TermPair, TermSet, TermTally, TermUse,
+    Binding, Comment, CommentToken, Cut, Embed, GradeRuleSet, Hit, Lexer, Merge, Paragraph,
+    PartsOfSpeech, Region, Section, Sense, Sentence, Sniff, Source, Span, StripFile, StripTarget,
+    Swap, SwapList, SwapTarget, TermList, TermPair, TermSet, TermTally, TermUse, WordTree,
 };
 pub use request::{
     InitRequest, Input, LintRequest, OverrideSet, PruneFilter, PruneRequest, StripRequest,

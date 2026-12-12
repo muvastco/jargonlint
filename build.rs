@@ -364,13 +364,13 @@ fn write_pos(out: &Path) -> io::Result<()> {
         ));
     }
     let mut file = BufWriter::new(File::create(out.join("pos.rs"))?);
-    write!(file, "PartsOfSpeech::new(")?;
+    write!(file, "PartsOfSpeech {{ dictionary: ")?;
     let _order = write_map(&mut file, &entries)?;
-    writeln!(file, ", &[")?;
+    writeln!(file, ", labels: &[")?;
     for label in &labels {
         writeln!(file, "\"{label}\",")?;
     }
-    writeln!(file, "])")?;
+    writeln!(file, "] }}")?;
     file.flush()
 }
 
@@ -402,7 +402,7 @@ fn write_tree(out: &Path) -> io::Result<()> {
         lines.push(line);
     }
     let mut file = BufWriter::new(File::create(out.join("wordnet.rs"))?);
-    write!(file, "WordTree::new(")?;
+    write!(file, "WordTree {{ words: ")?;
     let order = write_map(&mut file, &keys)?;
     let mut text = BufWriter::new(File::create(out.join("words.txt"))?);
     let mut ordered = Vec::with_capacity(order.len());
@@ -414,14 +414,14 @@ fn write_tree(out: &Path) -> io::Result<()> {
     text.flush()?;
     writeln!(
         file,
-        ", include_str!(concat!(env!(\"OUT_DIR\"), \"/words.txt\")),"
+        ", entries: include_str!(concat!(env!(\"OUT_DIR\"), \"/words.txt\")), entry_ends: "
     )?;
     write_ends(&mut file, ordered.into_iter())?;
     writeln!(
         file,
-        ", include_str!(concat!(env!(\"OUT_DIR\"), \"/sets.txt\")),"
+        ", sets: include_str!(concat!(env!(\"OUT_DIR\"), \"/sets.txt\")), set_ends: "
     )?;
     write_ends(&mut file, set_lines.into_iter())?;
-    writeln!(file, ", \"{NONE}\", \"{NAME}\")")?;
+    writeln!(file, ", none: \"{NONE}\", name: \"{NAME}\" }}")?;
     file.flush()
 }
