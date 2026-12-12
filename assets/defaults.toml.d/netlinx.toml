@@ -1,0 +1,16 @@
+[rules.syntax.files]
+axi = "netlinx"
+axs = "netlinx"
+
+[rules.syntax.parsers.netlinx]
+keywords = []
+regions = [
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '\(\*', close = "*)", token = "BlockComment" },
+    { open = "'", close = "'", token = "Quoted", line = true },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = '(?m)^[ \t]*\x23\w+' },
+    { open = '(?i)\b(?:button_event|char|constant|define_device|define_constant|define_event|define_function|define_program|define_start|define_type|define_variable|else|for|if|integer|long|module_name|program_name|push|release|return|send_command|send_string|string|switch|while)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

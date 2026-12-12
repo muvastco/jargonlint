@@ -1,0 +1,13 @@
+[rules.syntax.files]
+thy = "isabelle"
+
+[rules.syntax.parsers.isabelle]
+tokens = { Text = "text" }
+keywords = ["and", "apply", "begin", "by", "datatype", "definition", "done", "end", "fun", "imports", "lemma", "proof", "qed", "section", "text", "theorem", "theory", "where"]
+regions = [
+    { open = '\(\*', close = "*)", nest = true, token = "BlockComment" },
+    { open = '‹', close = "›", nest = true, token = "Text" },
+    { open = '\\<open>', close = "\\<close>", nest = true, token = "Text" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '\\<\^?\w+>' },
+]

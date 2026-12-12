@@ -1,0 +1,13 @@
+[rules.syntax.files]
+gnu = "gnuplot"
+gnuplot = "gnuplot"
+gp = "gnuplot"
+plot = "gnuplot"
+
+[rules.syntax.parsers.gnuplot]
+keywords = ["axes", "do", "else", "fit", "for", "if", "lc", "linecolor", "lines", "linespoints", "load", "lt", "lw", "notitle", "plot", "points", "pt", "replot", "reset", "set", "splot", "title", "u", "unset", "using", "w", "while", "with"]
+regions = [
+    { open = '\x23.*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'", close = "'", token = "Quoted", line = true },
+]

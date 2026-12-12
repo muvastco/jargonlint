@@ -1,0 +1,12 @@
+[rules.syntax.files]
+p4 = "p4"
+
+[rules.syntax.parsers.p4]
+keywords = ["action", "actions", "apply", "bit", "bool", "const", "const_entries", "control", "default", "default_action", "else", "entries", "enum", "error", "exact", "exit", "extern", "false", "header", "header_union", "if", "implementation", "in", "inout", "int", "key", "lpm", "match_kind", "out", "package", "parser", "return", "select", "size", "state", "struct", "switch", "table", "ternary", "transition", "true", "tuple", "typedef", "value_set", "varbit", "verify", "void"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '\x23[ \t]*\w+', token = "Keyword" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

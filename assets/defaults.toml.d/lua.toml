@@ -1,0 +1,30 @@
+[rules.syntax.files]
+".luacheckrc" = "lua"
+be = "lua"
+lua = "lua"
+luajit = "lua"
+luau = "lua"
+moon = "lua"
+nse = "lua"
+p8 = "lua"
+pd_lua = "lua"
+rbxs = "lua"
+rockspec = "lua"
+tl = "lua"
+wlua = "lua"
+
+[rules.syntax.parsers.lua]
+keywords = ["and", "break", "do", "else", "elseif", "end", "false", "for", "function", "goto", "if", "in", "local", "nil", "not", "or", "repeat", "return", "then", "true", "until", "while"]
+regions = [
+    { open = '::[A-Za-z_]\w*::', token = "Identifier" },
+    { open = '\A\x23!.*' },
+    { open = '\b(cdef)[ \t]*\(?[ \t]*\[(=*)\[', close = ']${2}]', groups = ["Identifier"], token = "Quoted", embed = "c" },
+    { open = '\b(cdef)[ \t]*\(?[ \t]*"', close = '"', groups = ["Identifier"], escape = '\', token = "Quoted", embed = "c" },
+    { open = '---(?:[^\[\-\n]|(?m:$)).*', token = "DocComment" },
+    { open = '--\[(=*)\[', close = ']${1}]', token = "BlockComment" },
+    { open = '--.*', token = "Comment" },
+    { open = '\[(=*)\[', close = ']${1}]', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*|\.[0-9][0-9A-Za-z_]*' },
+]

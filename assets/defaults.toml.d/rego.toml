@@ -1,0 +1,27 @@
+[rules.syntax.files]
+opa = "rego"
+rego = "rego"
+
+[rules.syntax.parsers.rego]
+braces = ["{", "}"]
+word = '[A-Za-z_]\w*'
+keywords = ["as", "contains", "default", "else", "every", "false", "if", "in", "not", "null", "some", "true", "with"]
+regions = [
+    { open = '\x23[^\n]*', token = "Comment" },
+    { open = '(?m)^[ \t]*(else)[ \t]*(:?=)[ \t]*(true|false|null)[ \t]+(if)\b', groups = ["Keyword", "Keyword", "Keyword", "Identifier"] },
+    { open = '(?m)^[ \t]*([A-Za-z_][\w.]*)[ \t]*(:?=)[ \t]*(true|false|null)[ \t]+(if)\b', groups = ["Identifier", "Keyword", "Keyword", "Identifier"] },
+    { open = '(?m)^[ \t]*(else)[ \t]*(:?=)[ \t]*([A-Za-z_][\w.]*)[ \t]+(if)\b', groups = ["Keyword", "Keyword", "Identifier", "Identifier"] },
+    { open = '(?m)^[ \t]*([A-Za-z_][\w.]*)[ \t]*(:?=)[ \t]*([A-Za-z_][\w.]*)[ \t]+(if)\b', groups = ["Identifier", "Keyword", "Identifier", "Identifier"] },
+    { open = '(?m)^[ \t]*(else)[ \t]*(:?=)[ \t]*("(?:[^"\\\n]|\\.)*")[ \t]+(if)\b', groups = ["Keyword", "Keyword", "Quoted", "Identifier"] },
+    { open = '(?m)^[ \t]*([A-Za-z_][\w.]*)[ \t]*(:?=)[ \t]*("(?:[^"\\\n]|\\.)*")[ \t]+(if)\b', groups = ["Identifier", "Keyword", "Quoted", "Identifier"] },
+    { open = '(?m)^[ \t]*(else)[ \t]*(:?=)[ \t]*-?[0-9][\w.]*[ \t]+(if)\b', groups = ["Keyword", "Keyword", "Identifier"] },
+    { open = '(?m)^[ \t]*([A-Za-z_][\w.]*)[ \t]*(:?=)[ \t]*-?[0-9][\w.]*[ \t]+(if)\b', groups = ["Identifier", "Keyword", "Identifier"] },
+    { open = '\bset\(\)', scope = "Identifier" },
+    { open = '[A-Za-z_][\w.]*\((?:(?:[^()"\x60]|"(?:[^"\\\n]|\\.)*"|\x60[^\x60]*\x60)|\((?:(?:[^()"\x60]|"(?:[^"\\\n]|\\.)*"|\x60[^\x60]*\x60)|\((?:(?:[^()"\x60]|"(?:[^"\\\n]|\\.)*"|\x60[^\x60]*\x60))*\))*\))*\)', token = "Identifier", scope = "Identifier", holes = '\x60[^\x60]*\x60|(\[[ \t\n]*"(?:[^"\\\n]|\\.)*"(?:[ \t\n]*,[ \t\n]*"(?:[^"\\\n]|\\.)*")*[ \t\n]*,?[ \t\n]*\]|"(?:[^"\\\n]|\\.)*"[ \t]*:[ \t]*(?:"(?:[^"\\\n]|\\.)*")?)', hole = "Quoted" },
+    { open = '(?m)\{()[ \t]*(?:\x23[^\n]*)?$', words = "Identifier" },
+    { open = '(?:\bif|\belse|\))[ \t]*\{()', words = "Identifier" },
+    { open = '\$"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '{', hole = "Inline" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '`', close = '`', token = "Quoted" },
+    { open = '[-+]?\b[0-9][0-9.eE+-]*' },
+]

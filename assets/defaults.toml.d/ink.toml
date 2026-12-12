@@ -1,0 +1,15 @@
+[rules.syntax.files]
+ink = "ink"
+
+[rules.syntax.parsers.ink]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '//.*', token = "Comment" },
+    { open = '(?m)^[ \t]*(?:~|VAR\b|CONST\b|LIST\b|INCLUDE\b|EXTERNAL\b)[^\n]*?(?://|$)', token = "Keyword" },
+    { open = '(?m)^[ \t]*=+[ \t]*(?:function[ \t]+)?(\w+)', token = "Identifier" },
+    { open = '(?:->|<-)[ \t]*[\w.]*', token = "Keyword" },
+    { open = '(?m)^[ \t]*(?:[*+]|-[ \t])[-*+ \t]*(?:\(\w+\)[ \t]*)?', token = "Keyword" },
+    { open = '[^\s/=](?:[^\n/]|/[^/*\n])*', token = "Text", hole = "Inline", holes = '(\{[^{}\n:|]*(?:\}|:|\|)|\}|\||->[ \t]*[\w.]*|#[^\n#]*|<>)' },
+]

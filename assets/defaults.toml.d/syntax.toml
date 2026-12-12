@@ -1,0 +1,5 @@
+[syntax]
+check = ["comment", "name", "string", "text"]
+grade = ["comment", "string", "text"]
+join = ["inline"]
+gap_kinds = ["text"]

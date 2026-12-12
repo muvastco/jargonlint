@@ -1,0 +1,13 @@
+[rules.syntax.files]
+abap = "abap"
+
+[rules.syntax.parsers.abap]
+keywords = []
+regions = [
+    { open = '(?m)^\*.*', token = "Comment" },
+    { open = '".*', token = "Comment" },
+    { open = '\x27(?:[^\x27\n]|\x27\x27)*\x27', token = "Quoted" },
+    { open = '`(?:[^`\n]|``)*`', token = "Quoted" },
+    { open = '\|', close = "|", escape = '\', token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '(\{[ \t]*)([\w>-]+)([^}]*\})' },
+    { open = '(?i)\b(?:implementation|field-symbols|definition|constants|endmethod|exporting|importing|protected|returning|abstract|changing|endclass|endcase|endloop|methods|private|raising|section|append|create|elseif|endtry|method|public|select|begin|catch|class|clear|enddo|endif|final|raise|table|types|value|where|write|call|case|data|else|form|into|loop|read|type|when|and|end|not|ref|try|as|at|do|if|is|of|or|to)\b' },
+]

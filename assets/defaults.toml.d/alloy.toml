@@ -1,0 +1,12 @@
+[rules.syntax.files]
+als = "alloy"
+
+[rules.syntax.parsers.alloy]
+keywords = ["Int", "String", "abstract", "all", "and", "as", "assert", "but", "check", "disj", "else", "enum", "exactly", "extends", "fact", "for", "fun", "iden", "iff", "implies", "in", "let", "lone", "module", "no", "none", "not", "one", "open", "or", "pred", "private", "run", "seq", "set", "sig", "some", "this", "univ"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '--.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

@@ -1,0 +1,34 @@
+[rules.syntax.files]
+jsx = "tsx"
+tsrx = "tsx"
+tsx = "tsx"
+
+[rules.syntax.parsers.tsx]
+keep = { reference = '^///[ \t]*<(?:reference|amd-)', eslint = '\beslint-', ts = '@ts-', prettier = '\bprettier-ignore\b', pure = '[\x23@]__(?:PURE|NO_SIDE_EFFECTS)__', source_map = '^//[\x23@][ \t]*source(?:Mapping)?URL=', jsx = '@jsx', flow = '@flow\b', bundler = '\b(?:webpack[A-Z]\w*|vite-ignore)\b', coverage = '\b(?:istanbul|c8|v8)[ \t]+ignore\b', license = '^/\*!|@license\b|@preserve\b', biome = '\bbiome-ignore\b', deno = '\bdeno-(?:lint|fmt)-ignore', oxlint = '\boxlint-' }
+tokens = { Attribute = "name" }
+braces = ["{", "}"]
+word = '[A-Za-z_$][\w$]*'
+keywords = ["abstract", "accessor", "as", "asserts", "async", "await", "break", "case", "catch", "class", "const", "continue", "debugger", "declare", "default", "delete", "do", "else", "enum", "export", "extends", "false", "finally", "for", "from", "function", "get", "global", "if", "implements", "import", "in", "infer", "instanceof", "interface", "is", "keyof", "let", "module", "namespace", "new", "null", "of", "override", "private", "protected", "public", "readonly", "require", "return", "satisfies", "set", "static", "switch", "throw", "true", "try", "type", "typeof", "undefined", "unique", "using", "var", "void", "while", "with", "yield"]
+regions = [
+    { open = '[^{}<]+', token = "Quoted", scope = "Quoted" },
+    { open = '</?(?:a|abbr|b|bdi|bdo|br|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b(?:[^<>{}"\x27]|"[^"]*"|\x27[^\x27]*\x27)*>', token = "Inline", scope = "Quoted" },
+    { open = '\{', words = "Identifier", scope = "Quoted" },
+    { open = '\{', words = "Identifier", scope = "Attribute" },
+    { open = '>', words = "Quoted", scope = "Attribute" },
+    { open = '<([A-Za-z][\w.:-]*)()(?:\s(?:[^<>{}"\x27/]|"[^"]*"|\x27[^\x27]*\x27|/[^>]|\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*\})*)?/>', groups = ["Identifier"], words = "Attribute", close = "/>", scope = "Quoted" },
+    { open = '<((?:[A-Za-z][\w.:-]*)?)()(?:\s(?:[^<>{}"\x27/]|"[^"]*"|\x27[^\x27]*\x27|/[^>]|\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*\})*)?>', groups = ["Identifier"], words = "Attribute", close = '</${1}>', token = "Identifier", scope = "Quoted" },
+    { open = '(?:[(=?:,&|>\[{]|\breturn|(?m:^))\s*<([A-Za-z][\w.:-]*)()(?:\s(?:[^<>{}"\x27/]|"[^"]*"|\x27[^\x27]*\x27|/[^>]|\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*\})*)?/>', groups = ["Identifier"], words = "Attribute", close = "/>" },
+    { open = '(?:[(=?:,&|>\[{]|\breturn|(?m:^))\s*<((?:[A-Za-z][\w.:-]*)?)()(?:\s(?:[^<>{}"\x27/]|"[^"]*"|\x27[^\x27]*\x27|/[^>]|\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*\})*)?>', groups = ["Identifier"], words = "Attribute", close = '</${1}>', token = "Identifier" },
+    { open = '\A\x23!.*', token = "Comment" },
+    { open = '/\*\*[^*/]', close = '*/', token = "BlockDocComment" },
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '[{,][ \t\n]*([A-Za-z_$][\w$]*)[ \t]*()\??:', groups = ["Identifier", "Identifier"] },
+    { open = '(?m:^)[ \t]*(?:(default)|([A-Za-z_$][\w$]*))[ \t]*()\??:', groups = ["Keyword", "Identifier", "Identifier"] },
+    { open = '\b(void)[ \t]*()(?:[>,;)|\]&{=]|(?m:$))', groups = ["Identifier", "Identifier"] },
+    { open = '`', close = '`', escape = '\', token = "Quoted", interpolate = '${', hole = "Inline" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '(?:(?m:^)|[=(,:;!&|?\[+\-*%<>~^]|\breturn|\btypeof|\bcase)[ \t]*/((?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[])*)/([a-z]*)', groups = ["Quoted", "Quoted"], embed = "regex" },
+    { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*|\.[0-9][0-9A-Za-z_]*' },
+]

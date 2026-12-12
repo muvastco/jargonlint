@@ -1,0 +1,25 @@
+[rules.syntax.files]
+rei = "rescript"
+religo = "rescript"
+res = "rescript"
+rescript = "rescript"
+resi = "rescript"
+
+[rules.syntax.parsers.rescript]
+word = "[A-Za-z_][\\w']*"
+member = ""
+braces = ["{", "}"]
+keywords = ["and", "as", "assert", "async", "await", "catch", "constraint", "downto", "else", "exception", "export", "external", "false", "for", "if", "in", "include", "lazy", "let", "module", "mutable", "of", "open", "private", "raise", "rec", "switch", "to", "true", "try", "type", "unpack", "when", "while", "with"]
+regions = [
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '//.*', token = "Comment" },
+    { open = '%%?raw\(\s*`([^`]*)`()', groups = ["Keyword", "Keyword"], embed = "javascript" },
+    { open = '"([^"\\\n]*)"()[ \t]*:', groups = ["Identifier", "Keyword"] },
+    { open = '@@?([\w.]+)', groups = ["Identifier"] },
+    { open = '~([a-z_]\w*)', groups = ["Identifier"] },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '(?:\b[a-z_]\w*)?`', close = '`', escape = '\', token = "Quoted", interpolate = '${', hole = "Inline" },
+    { open = "'(?:\\\\(?:.|[0-9]{3}|x[0-9a-fA-F]{2}|u\\{[0-9a-fA-F]+\\})|[^\\\\'\\n])'" },
+    { open = '%%?[\w.]+' },
+    { open = '\b[0-9][0-9a-zA-Z_.]*' },
+]

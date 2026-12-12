@@ -1,0 +1,11 @@
+[rules.syntax.files]
+shen = "shen"
+
+[rules.syntax.parsers.shen]
+keywords = ["cases", "define", "do", "if", "lambda", "let", "where"]
+regions = [
+    { open = '\\\*', close = "*\\", token = "BlockComment" },
+    { open = '\\\\[^\n]*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

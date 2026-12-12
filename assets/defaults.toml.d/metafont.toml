@@ -1,0 +1,15 @@
+[rules.syntax.files]
+mf = "metafont"
+mp = "metafont"
+
+[rules.syntax.parsers.metafont]
+tokens = { Text = "text" }
+word = '[A-Za-z_]+'
+keywords = ["beginchar", "beginfig", "begingroup", "boolean", "btex", "def", "downto", "draw", "else", "elseif", "end", "endchar", "enddef", "endfig", "endfor", "endgroup", "etex", "exitif", "fi", "fill", "for", "forever", "if", "input", "let", "message", "numeric", "pair", "path", "pen", "pickup", "picture", "save", "show", "step", "string", "transform", "until", "upto", "vardef"]
+regions = [
+    { open = '%[^\n]*', token = "Comment" },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = '\bverbatimtex\b', close = "etex" },
+    { open = '\bbtex\b([\s\S]*?)\betex\b', groups = ["Text"] },
+    { open = '[0-9]*\.?[0-9]+' },
+]

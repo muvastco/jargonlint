@@ -1,0 +1,116 @@
+[rules.syntax.files]
+".ackrc" = "bash"
+".bash_aliases" = "bash"
+".bash_functions" = "bash"
+".bash_history" = "bash"
+".bash_logout" = "bash"
+".bash_profile" = "bash"
+".bashrc" = "bash"
+".cshrc" = "bash"
+".env" = "bash"
+".env.ci" = "bash"
+".env.dev" = "bash"
+".env.development" = "bash"
+".env.development.local" = "bash"
+".env.example" = "bash"
+".env.local" = "bash"
+".env.prod" = "bash"
+".env.production" = "bash"
+".env.sample" = "bash"
+".env.schema" = "bash"
+".env.staging" = "bash"
+".env.template" = "bash"
+".env.test" = "bash"
+".env.testing" = "bash"
+".envrc" = "bash"
+".ert-runner" = "bash"
+".flaskenv" = "bash"
+".kshrc" = "bash"
+".login" = "bash"
+".perltidyrc" = "bash"
+".profile" = "bash"
+".rspec" = "bash"
+".tmux.conf" = "bash"
+".xinitrc" = "bash"
+".xsession" = "bash"
+".yardopts" = "bash"
+".zlogin" = "bash"
+".zlogout" = "bash"
+9fs = "bash"
+ackrc = "bash"
+apkbuild = "bash"
+bash = "bash"
+bash_aliases = "bash"
+bash_logout = "bash"
+bash_profile = "bash"
+bashrc = "bash"
+bats = "bash"
+bbappend = "bash"
+bbclass = "bash"
+command = "bash"
+crontab = "bash"
+csh = "bash"
+cshrc = "bash"
+dash = "bash"
+ebuild = "bash"
+eclass = "bash"
+env = "bash"
+gdb = "bash"
+gdbinit = "bash"
+gradlew = "bash"
+kak = "bash"
+kakrc = "bash"
+ksh = "bash"
+kshrc = "bash"
+login = "bash"
+mksh = "bash"
+"mocha.opts" = "bash"
+mvnw = "bash"
+openrc-run = "bash"
+pacscript = "bash"
+pdksh = "bash"
+pkgbuild = "bash"
+profile = "bash"
+sbatch = "bash"
+sh = "bash"
+sh-session = "bash"
+"sh.in" = "bash"
+shell = "bash"
+singularity = "bash"
+slurm = "bash"
+tape = "bash"
+tcsh = "bash"
+tmux = "bash"
+"tmux.conf" = "bash"
+tool = "bash"
+xinitrc = "bash"
+xsession = "bash"
+zlogin = "bash"
+zlogout = "bash"
+zprofile = "bash"
+zsh-theme = "bash"
+zshenv = "bash"
+zshrc = "bash"
+
+[rules.syntax.parsers.bash]
+keep = { shellcheck = '^\x23[ \t]*shellcheck[ \t]' }
+braces = ["(", ")"]
+word = '[A-Za-z_][A-Za-z0-9_]*'
+member = ""
+keywords = ["case", "declare", "do", "done", "elif", "else", "esac", "export", "fi", "for", "function", "if", "in", "local", "readonly", "select", "then", "typeset", "unset", "unsetenv", "until", "while"]
+regions = [
+    { open = '(?:\A|[\s;&|()])(\x23.*)', groups = ["Comment"] },
+    { open = '\\[\s\S]', token = "Identifier" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = ["Inline", "Identifier", "Inline", "Inline", "Identifier", "Inline", "Identifier", "Inline", "Inline", "Identifier", "Inline"], holes = '(\$\{)([A-Za-z_][A-Za-z0-9_]*)([^}\n]*\})|(\$)([A-Za-z_][A-Za-z0-9_]*)|(\$\([ \t]*)([A-Za-z0-9_./-]+)([^()\n]*\))?|(`[ \t]*)([A-Za-z0-9_./-]+)([^`\n]*`)?' },
+    { open = "\\$?'", close = "'", token = "Quoted" },
+    { open = '<<-[ \t]*(?:\x27([A-Za-z_][A-Za-z0-9_]*)\x27|"([A-Za-z_][A-Za-z0-9_]*)"|\\([A-Za-z_][A-Za-z0-9_]*))', close = "${1}${2}${3}\n", groups = ["Identifier", "Identifier", "Identifier"], token = "Quoted", hole = "Identifier", holes = '\n[ \t]*([A-Za-z_][A-Za-z0-9_]*)\n?\z' },
+    { open = '<<[ \t]*(?:\x27([A-Za-z_][A-Za-z0-9_]*)\x27|"([A-Za-z_][A-Za-z0-9_]*)"|\\([A-Za-z_][A-Za-z0-9_]*))', close = "\n${1}${2}${3}", groups = ["Identifier", "Identifier", "Identifier"], token = "Quoted", hole = "Identifier", holes = '\n[ \t]*([A-Za-z_][A-Za-z0-9_]*)\n?\z' },
+    { open = '<<-[ \t]*([A-Za-z_][A-Za-z0-9_]*)', close = "${1}\n", groups = ["Identifier"], token = "Quoted", hole = ["Inline", "Identifier", "Inline", "Inline", "Identifier", "Inline", "Identifier", "Inline", "Identifier"], holes = '(\$\{)([A-Za-z_][A-Za-z0-9_]*)([^}\n]*\})|(\$)([A-Za-z_][A-Za-z0-9_]*)|(\$\([ \t]*)([A-Za-z0-9_./-]+)([^()\n]*\))?|\n[ \t]*([A-Za-z_][A-Za-z0-9_]*)\n?\z' },
+    { open = '<<[ \t]*([A-Za-z_][A-Za-z0-9_]*)', close = "\n${1}", groups = ["Identifier"], token = "Quoted", hole = ["Inline", "Identifier", "Inline", "Inline", "Identifier", "Inline", "Identifier", "Inline", "Identifier"], holes = '(\$\{)([A-Za-z_][A-Za-z0-9_]*)([^}\n]*\})|(\$)([A-Za-z_][A-Za-z0-9_]*)|(\$\([ \t]*)([A-Za-z0-9_./-]+)([^()\n]*\))?|\n[ \t]*([A-Za-z_][A-Za-z0-9_]*)\n?\z' },
+    { open = '\$\(\(', close = '))', words = "Identifier" },
+    { open = '\$\([ \t]*([A-Za-z0-9_./-]+)', groups = ["Identifier"], words = "Keyword" },
+    { open = '[|;&\n][ \t]*([A-Za-z_][A-Za-z0-9_./-]*)', groups = ["Identifier"], scope = "Keyword" },
+    { open = '\s(-[A-Za-z0-9_-]*)', groups = ["Identifier"], scope = "Keyword" },
+    { open = '`[ \t]*([A-Za-z0-9_./-]+)', close = '`', groups = ["Identifier"] },
+    { open = '\$\{[\x23!]?([A-Za-z_][A-Za-z0-9_]*|[@*\x23?$!0-9-])', close = '}', groups = ["Identifier"] },
+]

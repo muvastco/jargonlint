@@ -1,0 +1,20 @@
+[rules.syntax.files]
+ch = "xbase"
+hb = "xbase"
+prg = "xbase"
+prw = "xbase"
+
+[rules.syntax.parsers.xbase]
+keywords = []
+regions = [
+    { open = '(?m)^[ \t]*\*[^\n]*', token = "Comment" },
+    { open = '(?im)^[ \t]*note\b[^\n]*', token = "Comment" },
+    { open = '(?:&&|//)[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = "'", close = "'", token = "Quoted", line = true },
+    { open = '(?m)^[ \t]*\x23[ \t]*\w+' },
+    { open = '(?i)\.(?:t|f|y|n|and|or|not)\.' },
+    { open = '(?i)\b(?:begin|case|class|do|else|elseif|end|endcase|endclass|enddo|endif|endwhile|exit|for|function|if|local|loop|memvar|method|next|nil|otherwise|private|procedure|public|return|sequence|static|to|while)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

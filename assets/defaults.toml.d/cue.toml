@@ -1,0 +1,15 @@
+[rules.syntax.files]
+cue = "cue"
+
+[rules.syntax.parsers.cue]
+braces = ["(", ")"]
+keywords = ["_", "bool", "bytes", "false", "float", "for", "if", "import", "in", "int", "let", "null", "number", "package", "string", "top", "true", "uint"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '#*"""', close = '"""', token = "Quoted", interpolate = '\(', hole = "Inline" },
+    { open = "#*'''", close = "'''", token = "Quoted" },
+    { open = '#*"', close = '"', escape = '\', token = "Quoted", line = true, interpolate = '\(', hole = "Inline" },
+    { open = "#*'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '[#_]+\w*' },
+    { open = '@\w+(?:\([^)\n]*\))?' },
+]

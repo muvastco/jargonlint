@@ -1,0 +1,17 @@
+[rules.syntax.files]
+sed = "sed"
+
+[rules.syntax.parsers.sed]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)^[ \t]*\x23.*', token = "Comment" },
+    { open = '(?m)[aic]\\\n', close = "\n", escapes = ['\'], token = "Text" },
+    { open = '(?m)[aic][ \t]+(?:[^\n\\]|\\.)*$', token = "Text" },
+    { open = 'y([^\w\s\\])', close = "${1}", escape = '\' },
+    { open = 's([^\w\s\\])', close = "${1}", escape = '\' },
+    { open = '/(?:\\.|[^/\\\n])*/I?M?|\\([^\w\s\\])' },
+    { open = '(?m)^[ \t]*:([^\n;]*)', groups = ["Identifier"] },
+    { open = '(?m)(?:^|[;{}!])[ \t]*[btT][ \t]*([\w.-]+)', groups = ["Identifier"] },
+    { open = '\b[gpPlnNdDhHxGwWrqQ=]+\b|\b[0-9]+\b' },
+]

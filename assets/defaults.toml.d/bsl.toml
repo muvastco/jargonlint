@@ -1,0 +1,12 @@
+[rules.syntax.files]
+bsl = "bsl"
+os = "bsl"
+
+[rules.syntax.parsers.bsl]
+word = '[\p{L}_][\p{L}\p{N}_]*'
+keywords = ["And", "Break", "Continue", "Do", "Each", "ElsIf", "Else", "EndDo", "EndFunction", "EndIf", "EndProcedure", "EndTry", "Except", "Export", "False", "For", "Function", "If", "In", "New", "Not", "Null", "Or", "Procedure", "Return", "Then", "To", "True", "Try", "Undefined", "Val", "Var", "While", "Возврат", "Выполнить", "Для", "Если", "Знач", "И", "Из", "Или", "Иначе", "ИначеЕсли", "Исключение", "Истина", "Каждого", "КонецЕсли", "КонецПопытки", "КонецПроцедуры", "КонецФункции", "КонецЦикла", "Ложь", "Не", "Неопределено", "Новый", "Перем", "По", "Пока", "Попытка", "Прервать", "Продолжить", "Процедура", "Тогда", "Функция", "Цикл", "Экспорт"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '"(?:[^"]|"")*"', token = "Quoted" },
+    { open = '(?m)^[ \t]*[&#][\p{L}\w]+[^\n]*' },
+]

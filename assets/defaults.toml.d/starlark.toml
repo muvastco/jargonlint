@@ -1,0 +1,26 @@
+[rules.syntax.files]
+".gn" = "starlark"
+bazel = "starlark"
+buck = "starlark"
+build = "starlark"
+"build.bazel" = "starlark"
+bzl = "starlark"
+gn = "starlark"
+gni = "starlark"
+"module.bazel" = "starlark"
+star = "starlark"
+starlark = "starlark"
+tiltfile = "starlark"
+workspace = "starlark"
+"workspace.bazel" = "starlark"
+"workspace.bzlmod" = "starlark"
+
+[rules.syntax.parsers.starlark]
+braces = ["{", "}"]
+keywords = ["False", "None", "True", "and", "break", "continue", "def", "elif", "else", "for", "if", "in", "lambda", "load", "not", "or", "pass", "return"]
+regions = [
+    { open = '\x23.*', token = "Comment" },
+    { open = '(?:\b[rRbBuU]{1,2})?("""|\x27\x27\x27)', close = '${1}', escape = '\', token = "Quoted" },
+    { open = '(?:\b[rRbBuU]{1,2})?("|\x27)', close = '${1}', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*|\.[0-9][0-9A-Za-z_]*' },
+]

@@ -1,0 +1,22 @@
+[rules.syntax.files]
+flex = "lex"
+jflex = "lex"
+jisonlex = "lex"
+lex = "lex"
+"lexer.x" = "lex"
+
+[rules.syntax.parsers.lex]
+keywords = ["_Alignas", "_Alignof", "_Atomic", "_Generic", "_Nonnull", "_Noreturn", "__alignof", "__alignof__", "__asm", "__asm__", "__attribute", "__attribute__", "__based", "__cdecl", "__clrcall", "__declspec", "__except", "__extension__", "__fastcall", "__finally", "__forceinline", "__inline", "__inline__", "__leave", "__restrict", "__restrict__", "__sptr", "__stdcall", "__thiscall", "__thread", "__try", "__unaligned", "__uptr", "__vectorcall", "__volatile__", "_alignof", "_unaligned", "alignas", "alignof", "asm", "auto", "break", "case", "const", "constexpr", "continue", "default", "defined", "do", "else", "enum", "extern", "for", "goto", "if", "inline", "noreturn", "offsetof", "register", "restrict", "return", "sizeof", "static", "struct", "switch", "thread_local", "typedef", "union", "volatile", "while"]
+regions = [
+    { open = '(?m)^[ \t]*#[ \t]*[A-Za-z]+' },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '(?m)^[ \t]+//.*', token = "Comment" },
+    { open = '%\{', close = "%}", embed = "c" },
+    { open = '(?m)^%(?:%|[A-Za-z_]\w*)[^\n]*' },
+    { open = '(?m)^<[\w,*]+>' },
+    { open = '\{[A-Za-z_][\w-]*\}|\{[0-9,]+\}' },
+    { open = '\{', close = "}", nest = true, embed = "c" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\[(?:\\.|[^\]\\\n])*\]' },
+    { open = '\\.' },
+]

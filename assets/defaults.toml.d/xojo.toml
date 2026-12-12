@@ -1,0 +1,24 @@
+[rules.syntax.files]
+rbbas = "xojo"
+rbfrm = "xojo"
+rbmnu = "xojo"
+rbres = "xojo"
+rbtbar = "xojo"
+rbuistate = "xojo"
+xojo_code = "xojo"
+xojo_menu = "xojo"
+xojo_report = "xojo"
+xojo_script = "xojo"
+xojo_toolbar = "xojo"
+xojo_window = "xojo"
+
+[rules.syntax.parsers.xojo]
+keywords = []
+regions = [
+    { open = '(?:\x27|//)[^\n]*', token = "Comment" },
+    { open = '(?i)\brem\b[^\n]*', token = "Comment" },
+    { open = '"(?:[^"\n]|"")*"', token = "Quoted" },
+    { open = '(?im)^[ \t]*\x23(?:tag|pragma|if|else|endif)\b[^\n]*' },
+    { open = '(?i)\b(?:and|as|boolean|byref|byval|case|class|const|dim|do|double|else|elseif|end|event|exit|false|for|function|if|in|integer|is|loop|me|method|new|next|nil|not|or|private|property|protected|public|return|select|self|shared|static|string|sub|then|to|true|until|var|wend|while)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

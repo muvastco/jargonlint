@@ -1,0 +1,12 @@
+[rules.syntax.files]
+pov = "pov"
+
+[rules.syntax.parsers.pov]
+keywords = ["agate", "ambient", "angle", "background", "box", "bozo", "break", "camera", "case", "checker", "clock", "color", "colour", "cone", "cylinder", "declare", "difference", "diffuse", "else", "end", "false", "filter", "finish", "fog", "for", "global_settings", "gradient", "if", "image_map", "include", "interior", "intersection", "ior", "light_source", "local", "location", "look_at", "macro", "marble", "media", "merge", "no", "normal", "object", "off", "on", "phong", "pi", "pigment", "plane", "range", "reflection", "rgb", "rgbf", "rgbt", "rotate", "scale", "sky_sphere", "specular", "sphere", "switch", "t", "texture", "torus", "translate", "transmit", "true", "u", "union", "v", "version", "while", "wood", "x", "y", "yes", "z"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '\x23[ \t]*\w+', token = "Keyword" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

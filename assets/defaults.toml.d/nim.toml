@@ -1,0 +1,22 @@
+[rules.syntax.files]
+nim = "nim"
+nimble = "nim"
+nimrod = "nim"
+nims = "nim"
+
+[rules.syntax.parsers.nim]
+word = '[A-Za-z\x{80}-\x{10FFFF}][\w\x{80}-\x{10FFFF}]*'
+keywords = ["addr", "and", "as", "asm", "bind", "block", "break", "case", "cast", "concept", "const", "continue", "converter", "defer", "discard", "distinct", "div", "do", "elif", "else", "end", "enum", "except", "export", "false", "finally", "for", "from", "func", "if", "import", "in", "include", "interface", "is", "isnot", "iterator", "let", "macro", "method", "mixin", "mod", "nil", "not", "notin", "object", "of", "or", "out", "proc", "ptr", "raise", "ref", "return", "shl", "shr", "static", "template", "true", "try", "tuple", "type", "using", "var", "when", "while", "xor", "yield"]
+regions = [
+    { open = '\A\x23!.*' },
+    { open = '\x23\x23\[', close = "]##", nest = true, token = "BlockComment" },
+    { open = '\x23\[', close = "]#", nest = true, token = "BlockComment" },
+    { open = '\x23.*', token = "Comment" },
+    { open = '"""', close = '"""', token = "Quoted" },
+    { open = '\b[rR]"(?:[^"\n]|"")*"', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\x27(?:[^\x27\\\n]|\\[^\n]+?)\x27' },
+    { open = '`[^`\n]*`', token = "Identifier" },
+    { open = '\{\.', close = '.}' },
+    { open = '\b0[xXoObB][0-9A-Fa-f_]+(?:\x27?[iIuUfFdD][0-9]*)?|\b[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9]+)?(?:\x27?[iIuUfFdD][0-9]*)?' },
+]

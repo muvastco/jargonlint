@@ -1,0 +1,11 @@
+[rules.syntax.files]
+smithy = "smithy"
+
+[rules.syntax.parsers.smithy]
+keywords = ["apply", "bigDecimal", "bigInteger", "blob", "boolean", "byte", "create", "delete", "document", "double", "enum", "errors", "false", "float", "for", "identifiers", "input", "intEnum", "integer", "key", "list", "long", "map", "member", "metadata", "namespace", "null", "operation", "operations", "output", "read", "resource", "resources", "service", "set", "short", "string", "structure", "timestamp", "true", "union", "update", "use", "value", "version", "with"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '"""', close = '"""', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

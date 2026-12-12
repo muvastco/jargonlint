@@ -1,0 +1,45 @@
+[rules.syntax.files]
+".php" = "php"
+".php_cs" = "php"
+".php_cs.dist" = "php"
+aw = "php"
+ctp = "php"
+hack = "php"
+hhi = "php"
+phakefile = "php"
+php = "php"
+php3 = "php"
+php4 = "php"
+php5 = "php"
+phps = "php"
+phpt = "php"
+phtml = "php"
+zep = "php"
+
+[rules.syntax.parsers.php]
+keep = { phpstan = '@(?:phpstan|psalm)-', phpcs = '\bphpcs:', coverage = '@codeCoverageIgnore', inspection = '@noinspection\b', annotation = '@[A-Z][\w\\]*\(' }
+tokens = { Text = "text" }
+word = '[A-Za-z_\x80-\x{10FFFF}][\w\x80-\x{10FFFF}]*'
+braces = ["{", "}"]
+keywords = ["FALSE", "False", "NULL", "Null", "TRUE", "True", "abstract", "and", "as", "break", "case", "catch", "class", "clone", "const", "continue", "declare", "default", "do", "echo", "else", "elseif", "encoding", "enddeclare", "endfor", "endforeach", "endif", "endswitch", "endwhile", "enum", "extends", "false", "final", "finally", "fn", "for", "foreach", "function", "global", "goto", "if", "implements", "include", "include_once", "instanceof", "insteadof", "interface", "match", "namespace", "new", "null", "or", "print", "private", "protected", "public", "readonly", "require", "require_once", "return", "static", "strict_types", "switch", "throw", "ticks", "trait", "true", "try", "unset", "use", "var", "while", "xor", "yield"]
+regions = [
+    { open = '(?s)\A(?:[^<]|<[^?])*\z', token = "Text" },
+    { open = '\A', close = "<?", token = "Identifier" },
+    { open = '\?>', close = "<?", token = "Identifier" },
+    { open = '<\?(?:php|=)?' },
+    { open = '/\*\*[^*/]', close = '*/', token = "BlockDocComment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '(?://|\x23(?:[^\[]|$))(?:[^?\n]|\?+(?:[^>?\n]|(?m:$)))*', token = "Comment" },
+    { open = '\x23\[' },
+    { open = '<<<[ \t]*\x27([A-Za-z_]\w*)\x27', close = "${1}", token = "Quoted" },
+    { open = '<<<[ \t]*"?([A-Za-z_]\w*)"?', close = "${1}", escape = '\', token = "Quoted" },
+    { open = "'", close = "'", escape = '\', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = ["Inline", "Identifier"], holes = '\\[\s\S]|(\$)([A-Za-z_]\w*)' },
+    { open = '`', close = '`', escape = '\', token = "Quoted" },
+    { open = '\b(?:0[xXbBoO][0-9A-Fa-f_]+|[0-9][0-9_]*(?:\.[0-9_]*)?(?:[eE][+-]?[0-9]+)?)' },
+    { open = '(?:->|::)[ \t]*([A-Za-z_]\w*)', groups = ["Identifier"] },
+    { open = '\b(static)[ \t]*::', groups = ["Identifier"] },
+    { open = '\)[ \t]*:[ \t]*\??[ \t]*(static)\b', groups = ["Identifier"] },
+    { open = '\$+([A-Za-z_\x80-\x{10FFFF}][\w\x80-\x{10FFFF}]*)', groups = ["Identifier"] },
+    { open = '\b__[A-Z][A-Z0-9_]*__\b' },
+]

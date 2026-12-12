@@ -1,0 +1,12 @@
+[rules.syntax.files]
+ijs = "j"
+
+[rules.syntax.parsers.j]
+word = '[A-Za-z][\w]*'
+keywords = []
+regions = [
+    { open = '\bNB\.[^\n]*', token = "Comment" },
+    { open = '\x27(?:[^\x27\n]|\x27\x27)*\x27', token = "Quoted" },
+    { open = '\b[A-Za-z][\w]*[.:]+' },
+    { open = '_?\b[0-9][\w.]*' },
+]

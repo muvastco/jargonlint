@@ -1,0 +1,42 @@
+[rules.syntax.files]
+bsdmakefile = "make"
+gnumakefile = "make"
+kbuild = "make"
+mak = "make"
+make = "make"
+makefile = "make"
+"makefile.am" = "make"
+"makefile.boot" = "make"
+"makefile.frag" = "make"
+"makefile.in" = "make"
+"makefile.inc" = "make"
+"makefile.pc" = "make"
+"makefile.sco" = "make"
+"makefile.wat" = "make"
+mk = "make"
+mkfile = "make"
+pri = "make"
+
+[rules.syntax.parsers.make]
+tokens = { Args = "none", Name = "name" }
+braces = ["(", ")"]
+word = '[\p{XID_Start}_.-][\p{XID_Continue}.-]*'
+keywords = ["define", "else", "endef", "endif", "export", "ifdef", "ifeq", "ifndef", "ifneq", "override", "unexport", "include", "-include", "sinclude"]
+regions = [
+    { open = '\\\n[ \t]*' },
+    { open = '(?m)^\t[@+-]*', close = "\n", escape = '\', embed = "bash" },
+    { open = '#[^\n]*', token = "Comment" },
+    { open = '(?m)^ *(?:(?:export|override|unexport|private)[ \t]+)*([\w.%/-]+)[ \t]*(?:[?:+!]|::)?=[ \t]*(?:[^\n\\$]|\\[^\n]|\\\n)*(\$)', groups = ["Name"], close = "\n", escape = '\', words = "Args" },
+    { open = '(?m)^ *(?:(?:export|override|unexport|private)[ \t]+)*([\w.%/-]+)[ \t]*(?:[?:+!]|::)?=', groups = ["Name"] },
+    { open = '(?m)^ *(?:ifdef|ifndef|undefine|unexport|export)[ \t]+([\w.-]+)', groups = ["Name"] },
+    { open = '(?m)^[-s]?include[ \t]+([^$\n#]+)$', groups = ["Quoted"] },
+    { open = '(?m)^(define)[ \t]+([\w.%/-]+)', close = "endef", groups = ["Keyword", "Name"], token = "Identifier", hole = "Keyword", holes = '(endef)\z' },
+    { open = '\$\((shell)[ \t]', close = ')', groups = ["Keyword"], embed = "bash", hole = "Keyword", holes = '\$\((shell)[ \t]' },
+    { open = '\$\((origin|flavor|value)[ \t]+([\w.-]+)\)', groups = ["Keyword", "Name"] },
+    { open = '\$\((foreach|call|let)[ \t]+([\w.-]+)[ \t]*,', groups = ["Keyword", "Name"], words = "Args" },
+    { open = '\$\((subst|patsubst|strip|findstring|filter|filter-out|sort|word|words|wordlist|firstword|lastword|dir|notdir|suffix|basename|addsuffix|addprefix|join|wildcard|realpath|abspath|error|warning|info|if|or|and|intcmp|eval|file|guile)[ \t]', groups = ["Keyword"], words = "Args" },
+    { open = '\$\(([\w.-]+):', groups = ["Name"], words = "Identifier" },
+    { open = '\$[({]([\w.-]+)([)}])', groups = ["Name", "Args"] },
+    { open = '\$\$' },
+    { open = '\$(\w)', groups = ["Quoted"] },
+]

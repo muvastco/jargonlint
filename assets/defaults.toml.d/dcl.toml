@@ -1,0 +1,12 @@
+[rules.syntax.files]
+com = "dcl"
+
+[rules.syntax.parsers.dcl]
+word = '[A-Za-z_$][\w$]*'
+keywords = []
+regions = [
+    { open = '![^\n]*', token = "Comment" },
+    { open = '"', close = '"', escapes = ['""'], token = "Quoted", line = true },
+    { open = '(?i)\b(?:call|close|define|delete|else|endif|endsubroutine|exit|gosub|goto|if|inquire|on|open|read|return|set|show|subroutine|then|write)\b' },
+    { open = '\b[0-9]+' },
+]

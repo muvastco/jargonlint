@@ -1,0 +1,49 @@
+[rules.syntax.files]
+1 = "roff"
+1in = "roff"
+1m = "roff"
+1x = "roff"
+2 = "roff"
+3 = "roff"
+3in = "roff"
+3m = "roff"
+3p = "roff"
+3pm = "roff"
+3qt = "roff"
+3x = "roff"
+4 = "roff"
+5 = "roff"
+6 = "roff"
+7 = "roff"
+8 = "roff"
+9 = "roff"
+chem = "roff"
+eqnrc = "roff"
+groff = "roff"
+man = "roff"
+mdoc = "roff"
+me = "roff"
+mmn = "roff"
+mmt = "roff"
+ms = "roff"
+nroff = "roff"
+pic = "roff"
+rnh = "roff"
+roff = "roff"
+tmac = "roff"
+troffrc = "roff"
+troffrc-end = "roff"
+
+[rules.syntax.parsers.roff]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)^[.\x27][ \t]*\\".*', token = "Comment" },
+    { open = '\\["#].*', token = "Comment" },
+    { open = '(?m)^\.ig\b.*', close = "\n..", token = "BlockComment" },
+    { open = '(?m)^\.nf\b.*', close = "\n.fi", token = "Keyword" },
+    { open = '(?m)^\.EX\b.*', close = "\n.EE", token = "Keyword" },
+    { open = '(?m)^[.\x27][ \t]*(?:TH|Dd|Dt|Os|Nm|Fl|Ar|Cm|Ev|Pa|Fn|Fa|Ft|Fo|Fc|Xr|Va|Vt|Dv|Er|In|Ic|Op|Oo|Oc|Lb|Bl|El|Bd|Ed|Bf|Ef|so|de|ds|nr|rr|rm|als|ft|fam|ps|vs|in|ti|sp|ne|ll|na|ad|hy|nh|ce|br|bp|fi|ie|if|el|tr|ta|PD|RS|RE|TS|TE|UR|UE|MT|ME)\b.*', token = "Keyword" },
+    { open = '(?m)^[.\x27][ \t]*\w+[ \t]*((?:[^\n\\]|\\[^"#\n])*)', token = "Text", hole = "Inline", holes = '(\\f(?:\[[^\]\n]*\]|\(..|.)|\\[*n](?:\[[^\]\n]*\]|\(..|.)|\\\[[^\]\n]*\]|\\\(..|\\s[-+]?[0-9]+|\\.)' },
+    { open = '(?m)^[^.\x27\n](?:[^\n\\]|\\[^"#\n])*', token = "Text", hole = "Inline", holes = '(\\f(?:\[[^\]\n]*\]|\(..|.)|\\[*n](?:\[[^\]\n]*\]|\(..|.)|\\\[[^\]\n]*\]|\\\(..|\\s[-+]?[0-9]+|\\.)' },
+]

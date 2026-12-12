@@ -1,0 +1,14 @@
+[rules.syntax.files]
+hqf = "sqf"
+sqf = "sqf"
+
+[rules.syntax.parsers.sqf]
+keywords = ["call", "case", "compile", "count", "default", "do", "else", "execVM", "exitWith", "false", "for", "forEach", "from", "if", "isNil", "isNull", "nil", "params", "player", "private", "select", "spawn", "step", "switch", "then", "to", "true", "waitUntil", "while", "with"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '\x23[ \t]*\w+', token = "Keyword" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

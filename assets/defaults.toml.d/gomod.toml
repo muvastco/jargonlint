@@ -1,0 +1,12 @@
+[rules.syntax.files]
+"go.mod" = "gomod"
+"go.sum" = "gomod"
+"go.work" = "gomod"
+"go.work.sum" = "gomod"
+
+[rules.syntax.parsers.gomod]
+keywords = []
+regions = [
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '[^\s/]+|/', token = "Keyword" },
+]

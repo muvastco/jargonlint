@@ -1,0 +1,48 @@
+[rules.syntax.files]
+".agignore" = "gitattributes"
+".aiexclude" = "gitattributes"
+".aiignore" = "gitattributes"
+".atomignore" = "gitattributes"
+".babelignore" = "gitattributes"
+".bzrignore" = "gitattributes"
+".ckignore" = "gitattributes"
+".clang-format-ignore" = "gitattributes"
+".coffeelintignore" = "gitattributes"
+".cursorignore" = "gitattributes"
+".cvsignore" = "gitattributes"
+".dockerignore" = "gitattributes"
+".easignore" = "gitattributes"
+".eleventyignore" = "gitattributes"
+".elpaignore" = "gitattributes"
+".eslint-ignore" = "gitattributes"
+".eslintignore" = "gitattributes"
+".gitattributes" = "gitattributes"
+".gitignore" = "gitattributes"
+".ignore" = "gitattributes"
+".markdownlintignore" = "gitattributes"
+".nodemonignore" = "gitattributes"
+".npmignore" = "gitattributes"
+".nxignore" = "gitattributes"
+".prettierignore" = "gitattributes"
+".rgignore" = "gitattributes"
+".stow-local-ignore" = "gitattributes"
+".stylelintignore" = "gitattributes"
+".vercelignore" = "gitattributes"
+".vscodeignore" = "gitattributes"
+codeowners = "gitattributes"
+gitattributes = "gitattributes"
+gitignore = "gitattributes"
+gitignore-global = "gitattributes"
+gitignore_global = "gitattributes"
+
+[rules.syntax.parsers.gitattributes]
+tokens = { Pattern = "none", Value = "string" }
+word = '[\p{XID_Start}_][\p{XID_Continue}.-]*'
+regions = [
+    { open = '(?m)^[ \t]*#[^\n]*', token = "Comment" },
+    { open = '(?m)^[ \t]*\[attr\]', token = "Pattern" },
+    { open = '''(?m)^[ \t]*([^\s#*?\[/\\"!][^\s*?\[/\\]*)(?:[ \t]|$)''', groups = ["Identifier"] },
+    { open = '''(?m)^[ \t]*("(?:[^"\\\n]|\\.)*"|[^\s#]\S*)''', groups = ["Pattern"] },
+    { open = '=(true|false)(?:\s|$)', groups = ["Keyword"] },
+    { open = '=(\S*)', groups = ["Value"] },
+]

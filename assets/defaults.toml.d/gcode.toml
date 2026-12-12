@@ -1,0 +1,14 @@
+[rules.syntax.files]
+cnc = "gcode"
+gco = "gcode"
+gcode = "gcode"
+
+[rules.syntax.parsers.gcode]
+keywords = []
+regions = [
+    { open = ';.*', token = "Comment" },
+    { open = '\(', close = ")", token = "BlockComment" },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = '(?i)\b[A-Z]\s*[+-]?[0-9.]+|%' },
+    { open = '(?i)\b(?:endwhile|endfor|repeat|return|endif|false|until|while|bool|else|goto|real|true|and|def|for|int|not|do|if|or)\b' },
+]

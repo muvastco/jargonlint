@@ -1,0 +1,14 @@
+[rules.syntax.files]
+cook = "cooklang"
+
+[rules.syntax.parsers.cooklang]
+tokens = { Text = "text" }
+identifier = "Text"
+keywords = []
+regions = [
+    { open = '--[^\n]*', token = "Comment" },
+    { open = '\[-', close = "-]", token = "BlockComment" },
+    { open = '(?m)^>>[^\n]*', token = "Keyword" },
+    { open = '[@\x23~][^@\x23~{}\n]*\{[^}\n]*\}', token = "Identifier" },
+    { open = '[@\x23~][\w-]+', token = "Identifier" },
+]

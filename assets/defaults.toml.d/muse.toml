@@ -1,0 +1,17 @@
+[rules.syntax.files]
+muse = "muse"
+
+[rules.syntax.parsers.muse]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)^;(?:[ \t][^\n]*)?$', token = "Comment" },
+    { open = '<comment>', close = "</comment>", token = "BlockComment" },
+    { open = '<(example|src|verbatim|literal|example)\b[^>]*>', close = "</${1}>", token = "Keyword" },
+    { open = '(?m)^\{\{\{[^\n]*', close = "\n}}}", token = "Keyword" },
+    { open = '(?m)^#(?:title|subtitle|desc|author)[ \t]+([^\n]*)', groups = ["Text"] },
+    { open = '(?m)^#[\w-]+[^\n]*', token = "Keyword" },
+    { open = '(?m)^\*{1,5}[ \t]+([^\n]*)', groups = ["Text"], hole = "Inline", holes = '(=[^=\n]+=|\[\[[^\]\n]*\]\[?|\]\]|<[^>\n]+>|\[\d+\])' },
+    { open = '(?m)^[ \t]*-{4,}[ \t]*$', token = "Keyword" },
+    { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(=[^=\n]+=|\[\[[^\]\n]*\]\[?|\]\]|<[^>\n]+>|\[\d+\]|\|\|?|\*+)' },
+]

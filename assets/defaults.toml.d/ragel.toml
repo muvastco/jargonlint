@@ -1,0 +1,16 @@
+[rules.syntax.files]
+rl = "ragel"
+
+[rules.syntax.parsers.ragel]
+keywords = []
+regions = [
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '(?m)^[ \t]*\x23[ \t]*(?:include|define|if|ifdef|ifndef|endif|else|elif|pragma|undef|error)\b[^\n]*' },
+    { open = '\x23[^\n]*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '%%\{?|\}%%' },
+    { open = '(?i)\b(?:action|alphtype|access|any|digit|export|getkey|import|include|machine|main|variable|write)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

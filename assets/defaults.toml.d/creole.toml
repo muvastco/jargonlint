@@ -1,0 +1,15 @@
+[rules.syntax.files]
+creole = "creole"
+
+[rules.syntax.parsers.creole]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)^\{\{\{[ \t]*$', close = "\n}}}", token = "Keyword" },
+    { open = '\{\{\{', close = "}}}", token = "Keyword" },
+    { open = '(?m)^(={1,6})[ \t]*([^\n]*?)[ \t]*=*[ \t]*$', groups = ["Keyword", "Text"] },
+    { open = '(?m)^-{4,}[ \t]*$', token = "Keyword" },
+    { open = '(?m)^[ \t]*\|[^\n]*', token = "Text", hole = "Keyword", holes = '(\|=?)' },
+    { open = '(?m)^[ \t]*[*#]+[ \t]+([^\n]*)', groups = ["Text"], hole = "Inline", holes = '(\[\[(?:[^\]|\n]*\|)?|\]\]|\{\{[^}\n]*\}\}|https?://\S+|\*\*|//|\\\\|~\S)' },
+    { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(\[\[(?:[^\]|\n]*\|)?|\]\]|\{\{[^}\n]*\}\}|https?://\S+|\*\*|//|\\\\|~\S)' },
+]

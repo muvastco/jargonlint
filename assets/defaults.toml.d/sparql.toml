@@ -1,0 +1,22 @@
+[rules.syntax.files]
+rq = "sparql"
+sparql = "sparql"
+ttl = "sparql"
+
+[rules.syntax.parsers.sparql]
+word = '[A-Za-z_][\w-]*'
+keywords = ["a"]
+member = ":"
+regions = [
+    { open = '\x23[^\n]*', token = "Comment" },
+    { open = '"""', close = '"""', escape = '\', token = "Quoted" },
+    { open = "'''", close = "'''", escape = '\', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '<[^\s<>"{}|^`\\]*>', token = "Quoted" },
+    { open = '@[A-Za-z]+(?:-[A-Za-z0-9]+)*', token = "Quoted" },
+    { open = '[?$]\w+', token = "Identifier" },
+    { open = '(?i)\b(NOT)\s+EXISTS\b', groups = ["Identifier"] },
+    { open = '(?i)\b(?:SELECT|CONSTRUCT|DESCRIBE|ASK|WHERE|FROM|NAMED|PREFIX|BASE|OPTIONAL|UNION|MINUS|GRAPH|SERVICE|SILENT|FILTER|BIND|AS|VALUES|GROUP|BY|HAVING|ORDER|ASC|DESC|LIMIT|OFFSET|DISTINCT|REDUCED|INSERT|DELETE|LOAD|CLEAR|DROP|CREATE|ADD|MOVE|COPY|TO|INTO|DEFAULT|ALL|USING|WITH|DATA|UNDEF|NOT|IN)\b(?:[^:\w-]|\z)' },
+    { open = '[-+]?\b[0-9][0-9.eE+-]*' },
+]

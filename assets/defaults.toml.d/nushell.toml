@@ -1,0 +1,16 @@
+[rules.syntax.files]
+nu = "nushell"
+
+[rules.syntax.parsers.nushell]
+braces = ["(", ")"]
+keywords = ["alias", "and", "break", "catch", "const", "continue", "def", "do", "each", "else", "export", "extern", "false", "for", "if", "in", "let", "loop", "match", "mod", "module", "mut", "not", "null", "or", "return", "source", "true", "try", "use", "where", "while"]
+regions = [
+    { open = '\x23.*', token = "Comment" },
+    { open = 'r(\x23+)\x27', close = "'${1}", token = "Quoted" },
+    { open = '\$"', close = '"', escape = '\', token = "Quoted", interpolate = '(', hole = "Inline" },
+    { open = "\\$'", close = "'", token = "Quoted", interpolate = '(', hole = "Inline" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = "'", close = "'", token = "Quoted" },
+    { open = '`', close = '`', token = "Quoted" },
+    { open = '\$[\w.-]+|--?[\w-]+' },
+]

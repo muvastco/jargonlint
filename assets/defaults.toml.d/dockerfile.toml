@@ -1,0 +1,21 @@
+[rules.syntax.files]
+containerfile = "dockerfile"
+docker = "dockerfile"
+dockerfile = "dockerfile"
+
+[rules.syntax.parsers.dockerfile]
+keep = { directive = '^\x23[ \t]*(?:syntax|escape|check)[ \t]*=' }
+word = '[^\s"\x27=\\\[\],${}]+'
+keywords = ["ADD", "ARG", "AS", "CMD", "COPY", "CROSS_BUILD", "ENTRYPOINT", "ENV", "EXPOSE", "FROM", "HEALTHCHECK", "LABEL", "MAINTAINER", "ONBUILD", "RUN", "SHELL", "STOPSIGNAL", "USER", "VOLUME", "WORKDIR", "as"]
+regions = [
+    { open = '(?m)^[ \t]*\x23[^\n]*', token = "Comment" },
+    { open = '\\\n' },
+    { open = '<<-?["\x27]?(\w+)["\x27]?([^\n]*)\n', close = '$1', groups = ["Keyword", "Keyword"], token = "Quoted", hole = "Keyword", holes = '(\w+)\z' },
+    { open = '(?im)^[ \t]*(?:RUN|CMD|ENTRYPOINT)[ \t]+(?:--\S+[ \t]+)*([^\s\[<\\](?:[^\n\\]|\\[^\n]|\\\r?\n(?:[ \t]*(?:\x23[^\n]*)?\n)*)*)', embed = "bash", hole = "Comment", holes = '(?m)^[ \t]*(\x23[^\n]*)' },
+    { open = '(?im)^[ \t]*(FROM)[ \t]+(?:--\S+[ \t]+)*([^\s:@]+)((?::[\w.-]+)?(?:@\S+)?)', groups = ["Keyword", "Identifier", "Keyword"] },
+    { open = '(?im)^[ \t]*ENV[ \t]+([^\s=]+[ \t]+(?:[^\n\\]|\\[^\n]|\\\r?\n)*)', groups = ["Identifier"], hole = "Comment", holes = '(?m)^[ \t]*(\x23[^\n]*)' },
+    { open = '"', close = '"', escape = '\', token = "Quoted", hole = ["Inline", "Identifier", "Inline"], holes = '(\$\{?)(?:([A-Z][A-Z_0-9]*)\b|\w+)(\}?)' },
+    { open = "'", close = "'", token = "Quoted" },
+    { open = '--[\w-]+=\S*' },
+    { open = '\$\{?\w*[a-z]\w*\}?' },
+]

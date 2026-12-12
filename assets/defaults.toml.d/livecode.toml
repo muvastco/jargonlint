@@ -1,0 +1,12 @@
+[rules.syntax.files]
+livecodescript = "livecode"
+
+[rules.syntax.parsers.livecode]
+keywords = []
+regions = [
+    { open = '(?:--|\x23|//)[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = '(?i)\b(?:after|and|answer|ask|before|command|constant|each|else|empty|end|exit|false|for|function|get|global|if|in|into|is|it|local|me|next|not|of|on|or|pass|put|repeat|return|set|the|then|to|true|until|while|with)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

@@ -1,0 +1,13 @@
+[rules.syntax.files]
+meson = "meson"
+"meson.build" = "meson"
+"meson.options" = "meson"
+"meson_options.txt" = "meson"
+
+[rules.syntax.parsers.meson]
+keywords = ["and", "break", "continue", "elif", "else", "endforeach", "endif", "false", "foreach", "if", "in", "not", "or", "true"]
+regions = [
+    { open = '#[^\n]*', token = "Comment" },
+    { open = "f?'''", close = "'''", token = "Quoted" },
+    { open = "f?'", close = "'", escape = '\', token = "Quoted" },
+]

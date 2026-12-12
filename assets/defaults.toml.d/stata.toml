@@ -1,0 +1,20 @@
+[rules.syntax.files]
+ado = "stata"
+do = "stata"
+doh = "stata"
+ihlp = "stata"
+mata = "stata"
+matah = "stata"
+sthlp = "stata"
+
+[rules.syntax.parsers.stata]
+keywords = ["by", "capture", "else", "end", "foreach", "forvalues", "gen", "generate", "global", "if", "in", "local", "program", "quietly", "replace", "return", "syntax", "tempvar", "while"]
+regions = [
+    { open = '/\*', close = "*/", nest = true, token = "BlockComment" },
+    { open = '(?m)^[ \t]*\*.*', token = "Comment" },
+    { open = '(?:^|\s)///(.*)', groups = ["Comment"] },
+    { open = '(?:^|\s)//.*', token = "Comment" },
+    { open = '`"', close = "\"'", token = "Quoted" },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = '`[^`\x27\n]*\x27|\$\{?\w+\}?' },
+]

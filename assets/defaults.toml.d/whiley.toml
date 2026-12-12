@@ -1,0 +1,12 @@
+[rules.syntax.files]
+whiley = "whiley"
+
+[rules.syntax.parsers.whiley]
+keywords = ["all", "assert", "assume", "bool", "break", "byte", "case", "continue", "debug", "default", "do", "else", "ensures", "export", "fail", "false", "final", "for", "from", "function", "if", "import", "in", "int", "is", "method", "native", "new", "no", "null", "old", "package", "private", "property", "public", "requires", "return", "skip", "some", "switch", "true", "type", "void", "where", "while"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\x27(?:\\.|[^\x27\\\n])\x27' },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

@@ -1,0 +1,67 @@
+[rules.syntax.files]
+".latexmkrc" = "perl"
+6pl = "perl"
+6pm = "perl"
+ack = "perl"
+cpanfile = "perl"
+cperl = "perl"
+latexmkrc = "perl"
+"makefile.pl" = "perl"
+nqp = "perl"
+p6 = "perl"
+p6l = "perl"
+p6m = "perl"
+perl = "perl"
+perl6 = "perl"
+ph = "perl"
+pl = "perl"
+pl6 = "perl"
+plx = "perl"
+pm = "perl"
+pm6 = "perl"
+pod = "perl"
+pod6 = "perl"
+psgi = "perl"
+raku = "perl"
+rakudo = "perl"
+rakumod = "perl"
+rexfile = "perl"
+
+[rules.syntax.parsers.perl]
+keep = { line = '^\x23[ \t]*line[ \t]+\d' }
+tokens = { Data = "text" }
+word = '[$@%&]?[A-Za-z_]\w*(?:::\w+)*'
+member = "->"
+braces = ["{", "}"]
+keywords = ["BEGIN", "END", "__DATA__", "__END__", "__FILE__", "__LINE__", "__PACKAGE__", "and", "cmp", "continue", "default", "defined", "delete", "die", "do", "each", "else", "elsif", "eq", "eval", "exists", "for", "foreach", "ge", "given", "gt", "if", "keys", "last", "le", "local", "lt", "my", "ne", "next", "no", "not", "or", "our", "package", "print", "printf", "redo", "ref", "require", "return", "say", "scalar", "shift", "state", "sub", "undef", "unless", "until", "use", "values", "wantarray", "when", "while", "x", "xor"]
+regions = [
+    { open = '\A\x23!.*' },
+    { open = '(?m:^)=[A-Za-z]\w*', close = "\n=cut", token = "BlockComment" },
+    { open = '(?m:^)__(?:END|DATA)__\b[\s\S]*', token = "Data" },
+    { open = '\$\x23' },
+    { open = '\b(?:m|q[qwrx]?)\x23[^\x23\n]*\x23' },
+    { open = '\b(?:s|tr|y)\x23[^\x23\n]*\x23[^\x23\n]*\x23' },
+    { open = '\x23.*', token = "Comment" },
+    { open = '<<~[ \t]*\x27([A-Za-z_]\w*)\x27', close = "${1}\n", token = "Quoted" },
+    { open = '<<\x27([A-Za-z_]\w*)\x27', close = "\n${1}", token = "Quoted" },
+    { open = '<<~[ \t]*"?([A-Za-z_]\w*)"?', close = "${1}\n", escape = '\', token = "Quoted" },
+    { open = '<<"?([A-Z_]\w*)"?', close = "\n${1}", escape = '\', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = "'", close = "'", escape = '\', token = "Quoted" },
+    { open = '`', close = '`', escape = '\', token = "Quoted" },
+    { open = '\bq[qwx]?\s*\{', close = '}', escape = '\', token = "Quoted" },
+    { open = '\bq[qwx]?\s*\(', close = ')', escape = '\', token = "Quoted" },
+    { open = '\bq[qwx]?\s*\[', close = ']', escape = '\', token = "Quoted" },
+    { open = '\bq[qwx]?\s*<', close = '>', escape = '\', token = "Quoted" },
+    { open = '\bq[qwx]?\s*([/|!\x23~])', close = '${1}', escape = '\', token = "Quoted" },
+    { open = '\b(?:s|tr|y)/(?:\\.|[^/\\\n])*/(?:\\.|[^/\\\n])*/[a-z]*' },
+    { open = '\b(?:s|tr|y)\|(?:\\.|[^|\\\n])*\|(?:\\.|[^|\\\n])*\|[a-z]*' },
+    { open = '\b(?:s|tr|y)\x23(?:\\.|[^\x23\\\n])*\x23(?:\\.|[^\x23\\\n])*\x23[a-z]*' },
+    { open = '\b(?:s|tr|y)\{(?:\\.|[^}\\])*\}\s*\{(?:\\.|[^}\\])*\}[a-z]*' },
+    { open = '\b(?:m|qr)/(?:\\.|[^/\\\n])*/[a-z]*' },
+    { open = '\b(?:m|qr)\{(?:\\.|[^}\\])*\}[a-z]*' },
+    { open = '\b(?:m|qr)\|(?:\\.|[^|\\\n])*\|[a-z]*' },
+    { open = '\b(?:m|qr)!(?:\\.|[^!\\\n])*![a-z]*' },
+    { open = '(?:=~|!~|\bsplit\b[ \t]*\(?|[(,;!&|])[ \t]*/(?:\\.|[^/\\\n])*/[a-z]*' },
+    { open = '\b0[xob][0-9A-Fa-f_]+|\b[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9]+)?' },
+]

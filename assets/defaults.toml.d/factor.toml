@@ -1,0 +1,15 @@
+[rules.syntax.files]
+".factor-boot-rc" = "factor"
+".factor-rc" = "factor"
+factor = "factor"
+
+[rules.syntax.parsers.factor]
+word = '[A-Za-z_][\w-]*'
+keywords = []
+regions = [
+    { open = '(?m)(?:^|[ \t])!(?:[ \t][^\n]*)?$', token = "Comment" },
+    { open = '(?m)^STRING:[^\n]*\n', close = "\n;", token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '\b(?:ALIAS|C|CONSTANT|DEFER|EXCLUDE|FROM|GENERIC|HOOK|IN|INSTANCE|INTERSECTION|M|MACRO|MAIN|MEMO|MIXIN|PREDICATE|QUALIFIED|RENAME|SINGLETON|SLOT|SYMBOL|SYNTAX|TUPLE|UNION|USE|USING):' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

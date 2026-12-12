@@ -1,0 +1,12 @@
+[rules.syntax.files]
+sas = "sas"
+
+[rules.syntax.parsers.sas]
+keywords = ["by", "data", "do", "else", "end", "if", "in", "keep", "length", "libname", "merge", "model", "of", "output", "proc", "quit", "retain", "run", "set", "then", "to", "var", "where"]
+regions = [
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '(?m)(?:^|;)[ \t]*\*', close = ";", token = "BlockComment" },
+    { open = '"(?:[^"]|"")*"', token = "Quoted" },
+    { open = '\x27(?:[^\x27]|\x27\x27)*\x27', token = "Quoted" },
+    { open = '%\w+|&+\w+\.?' },
+]

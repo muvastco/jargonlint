@@ -1,0 +1,17 @@
+[rules.syntax.files]
+texi = "texinfo"
+texinfo = "texinfo"
+txi = "texinfo"
+
+[rules.syntax.parsers.texinfo]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '\A\\input[ \t][^\n]*' },
+    { open = '(?m)^@c(?:omment)?(?:[ \t][^\n]*)?$', token = "Comment" },
+    { open = '(?m)^@ignore\b[^\n]*', close = "@end ignore", token = "BlockComment" },
+    { open = '(?m)^@(example|smallexample|lisp|smalllisp|verbatim|display|format|tex|html|iftex|ifhtml|macro|menu|direntry|copying)\b[^\n]*', close = "@end ${1}", token = "Keyword" },
+    { open = '(?m)^@(?:node|setfilename|settitle|include|set|clear|end|bye|printindex|contents|insertcopying|top|deffn|defun|defvar|defvr|deftypefn|table|ftable|vtable|itemize|enumerate|multitable|columnfractions|cindex|findex|vindex|kindex|pindex|tindex|syncodeindex|synindex|dircategory|documentencoding|documentlanguage|paragraphindent|headings|page|sp|need|vskip|noindent|indent|ifinfo|ifnottex|ifnothtml|ifnotinfo|ifset|ifclear|titlepage|finalout|setchapternewpage|anchor|tab|headitem|exdent|group|cartouche|quotation|end)\b[^\n]*', token = "Keyword" },
+    { open = '(?m)^@[a-z]+[ \t]+([^\n]*)', groups = ["Text"], hole = "Inline", holes = '(@(?:code|samp|var|env|file|command|option|kbd|key|url|uref|email|xref|pxref|ref|math|w|r|t|b|i|sc|emph|strong|dfn|cite|acronym|abbr|asis|dots|tie|copyright|registeredsymbol|TeX|LaTeX)\{[^{}\n]*\}|@[A-Za-z]+\{|@[@{}.:!?*]|\})' },
+    { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(@(?:code|samp|var|env|file|command|option|kbd|key|url|uref|email|xref|pxref|ref|math|w|r|t|b|i|sc|emph|strong|dfn|cite|acronym|abbr|asis|dots|tie|copyright|registeredsymbol|TeX|LaTeX)\{[^{}\n]*\}|@[A-Za-z]+\{|@[@{}.:!?*]|\})' },
+]

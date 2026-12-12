@@ -1,0 +1,20 @@
+[rules.syntax.files]
+jade = "pug"
+pug = "pug"
+slim = "pug"
+
+[rules.syntax.parsers.pug]
+tokens = { Text = "text" }
+braces = ["(", ")"]
+keywords = []
+regions = [
+    { open = '(?m)^[ \t]*//-?[^\n]*', indent = true, token = "Comment" },
+    { open = '(?m)^[ \t]*-[ \t]', close = "\n", embed = "javascript" },
+    { open = '(?m)^[ \t]*\|[ \t]?([^\n]*)', groups = ["Text"], hole = "Inline", holes = '(#\{[^}\n]*\})' },
+    { open = '(?m)^[ \t]*(?:[\w:-]+(?:[.#][\w-]+)*|(?:[.#][\w-]+)+)', token = "Keyword" },
+    { open = '\(', close = ")", words = "Identifier" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", scope = "Identifier" },
+    { open = "'", close = "'", escape = '\', token = "Quoted", scope = "Identifier" },
+    { open = '!?=[ \t]*', close = "\n", embed = "javascript" },
+    { open = '[ \t]+([^\n]+)', groups = ["Text"], hole = "Inline", holes = '(#\{[^}\n]*\})' },
+]

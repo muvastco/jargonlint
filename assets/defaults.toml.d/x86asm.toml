@@ -1,0 +1,15 @@
+[rules.syntax.files]
+nasm = "x86asm"
+x86 = "x86asm"
+x86asm = "x86asm"
+
+[rules.syntax.parsers.x86asm]
+word = '[A-Za-z_][\w$.]*'
+keywords = []
+regions = [
+    { open = '(?:;|//|\x23).*', token = "Comment" },
+    { open = '"[^"]*"|\x27[^\x27]*\x27', token = "Quoted" },
+    { open = '(\.[A-Za-z_][\w$.]*):', groups = ["Identifier"] },
+    { open = '(?i)\.[a-z_]\w*|\b(?:lock|repn?[ez]?|rex[.a-z]*)\b' },
+    { open = '\b(?:0[xX][0-9a-fA-F]+|[0-9][0-9a-fA-F]*[hH]|[0-9]+|0[bB][01]+|[01]+[bB])\b' },
+]

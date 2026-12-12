@@ -1,0 +1,12 @@
+[rules.syntax.files]
+vcl = "vcl"
+
+[rules.syntax.parsers.vcl]
+keywords = ["abandon", "acl", "backend", "ban", "bereq", "beresp", "call", "client", "deliver", "director", "else", "elseif", "elsif", "error", "false", "fetch", "hash", "hash_data", "if", "import", "include", "lookup", "new", "obj", "pass", "pipe", "probe", "purge", "req", "resp", "restart", "retry", "return", "server", "set", "std", "sub", "synthetic", "true", "unset", "vcl"]
+regions = [
+    { open = '\x23.*', token = "Comment" },
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

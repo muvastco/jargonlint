@@ -10,7 +10,7 @@ check = [
     "justfile", "plugin/bin/jargonlint", "tofu/setup/.tflint.hcl", "site/wrangler.jsonc",
     "site/public/_headers", "site/public/robots.txt", "site/public/sitemap.xml",
 ]
-skip = ["CHANGELOG.md", "Cargo.toml", "assets/defaults.toml", "site/package-lock.json", ".github/workflows/lint/claude/package-lock.json"]
+skip = ["CHANGELOG.md", "Cargo.toml", "assets/defaults.toml.d/**", "site/package-lock.json", ".github/workflows/lint/claude/package-lock.json"]
 
 [comments]
 keep = ['shellcheck (enable|shell|source)=']
@@ -25,7 +25,7 @@ check = [
     "**/*.html", "**/*.css", "**/*.tf", ".githooks/*", "justfile",
     "plugin/bin/jargonlint", "site/wrangler.jsonc",
 ]
-skip = ["Cargo.toml", "assets/defaults.toml", "site/package-lock.json", ".github/workflows/lint/claude/package-lock.json"]
+skip = ["Cargo.toml", "assets/defaults.toml.d/**", "site/package-lock.json", ".github/workflows/lint/claude/package-lock.json"]
 
 [grade]
 check = ["**/*.md", "**/*.html"]
@@ -340,7 +340,7 @@ word = '[0-9a-f]{32,}|\\\p{Alphabetic}|\p{Alphabetic}+(?:\x27\p{Alphabetic}+)*'
 check = ["**"]
 skip = [
     ".githooks/**", ".claude-plugin/**", "plugin/.claude-plugin/**", ".github/**",
-    "Cargo.toml", "Cargo.lock", "LICENSE", "site/public/_headers",
+    "Cargo.toml", "Cargo.lock", "LICENSE", "site/public/_headers", "assets/defaults.toml.d/**",
 ]
 presets = ["rust", "markdown"]
 files = "kebab"
