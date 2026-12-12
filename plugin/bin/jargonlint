@@ -3,9 +3,12 @@ set -uo pipefail
 
 me=jargonlint
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || exit 2
-version="$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "${here}/../plugin.json" | head -n 1)"
+# pinned.txt is part of the plugin from the repo: the build version on line 1,
+# then the sha256 of each build. A release file must match it to run.
+pinned="${here}/pinned.txt"
+version="$(head -n 1 "${pinned}")"
 [[ -n "${version}" ]] || {
-  echo "${me}: no version in ${here}/../plugin.json" >&2
+  echo "${me}: no version in ${pinned}" >&2
   exit 2
 }
 
@@ -44,10 +47,9 @@ fetch() {
   local part
   part="$(mktemp -d "${dir}/.part.XXXXXX")" || return 2
   echo "${me}: fetch jargonlint ${version} for ${target}" >&2
-  if curl --proto =https,file --tlsv1.2 -fsSL -o "${part}/${name}" "${base}/${name}" &&
-    curl --proto =https,file --tlsv1.2 -fsSL -o "${part}/${name}.sha256" "${base}/${name}.sha256"; then
+  if curl --proto =https,file --tlsv1.2 -fsSL -o "${part}/${name}" "${base}/${name}"; then
     local want got
-    want="$(cut -d ' ' -f 1 "${part}/${name}.sha256")" || want=""
+    want="$(awk -v name="${name}" 'NR > 1 && $2 == name { print $1 }' "${pinned}")" || want=""
     got="$(sha256_of "${part}/${name}")" || got=""
     if [[ -n "${want}" && "${got}" == "${want}" ]]; then
       if tar -xzOf "${part}/${name}" "${exe}" >"${part}/.bin" && chmod +x "${part}/.bin" && mv -f "${part}/.bin" "${dir}/${exe}"; then

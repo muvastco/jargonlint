@@ -37,6 +37,7 @@ fn bad_sha256_fails_and_keeps_nothing() -> Result<()> {
 fn fetch_once_then_use_the_cache() -> Result<()> {
     let dir = release("plugin_bin_fetch", false)?;
     let old = dir.join("cache").join("v0.0.0");
+    let kept = dir.join("cache").join("v1.2.3");
     fs::create_dir_all(&old).or_fail()?;
     let first = plugin_bin(&dir, &["--version"])?;
     verify_that!(first.status.code(), some(eq(0)))?;
@@ -45,6 +46,7 @@ fn fetch_once_then_use_the_cache() -> Result<()> {
         eq(b"script --version\n".as_slice())
     )?;
     verify_that!(old.exists(), eq(false))?;
+    verify_that!(kept.exists(), eq(true))?;
     fs::remove_dir_all(dir.join("rel")).or_fail()?;
     let second = plugin_bin(&dir, &["-f", "unix"])?;
     verify_that!(second.status.code(), some(eq(0)))?;
@@ -54,7 +56,7 @@ fn fetch_once_then_use_the_cache() -> Result<()> {
 fn plugin_bin(dir: &Path, args: &[&str]) -> Result<Output> {
     let mut url = OsString::from("file://");
     url.push(dir.join("rel"));
-    Command::new(Path::new(env!("CARGO_MANIFEST_DIR")).join("plugin/bin/jargonlint"))
+    Command::new(dir.join("bin").join("jargonlint"))
         .args(args)
         .env("CLAUDE_PLUGIN_DATA", dir.join("cache"))
         .env("JARGONLINT_RELEASE_URL", url)
@@ -69,8 +71,16 @@ fn release(case: &str, bad_sum: bool) -> Result<PathBuf> {
     }
     let pkg = dir.join("pkg");
     let rel = dir.join("rel");
+    let plugin = dir.join("bin");
     fs::create_dir_all(&pkg).or_fail()?;
     fs::create_dir_all(&rel).or_fail()?;
+    fs::create_dir_all(&plugin).or_fail()?;
+    let _bytes: u64 = fs::copy(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("plugin/bin/jargonlint"),
+        plugin.join("jargonlint"),
+    )
+    .or_fail()?;
+    let mut pinned = b"1.2.3\n".to_vec();
     let bin = pkg.join("jargonlint");
     fs::write(&bin, SCRIPT).or_fail()?;
     fs::set_permissions(&bin, fs::Permissions::from_mode(0o755)).or_fail()?;
@@ -97,9 +107,14 @@ fn release(case: &str, bad_sum: bool) -> Result<PathBuf> {
             .output()
             .or_fail()?
             .stdout;
-        let sum = if bad_sum { b"0000 bad\n".to_vec() } else { sum };
-        name.push_str(".sha256");
-        fs::write(rel.join(name.as_str()), sum).or_fail()?;
+        if bad_sum {
+            pinned.extend(b"0000  ");
+            pinned.extend(name.as_str().as_bytes());
+            pinned.push(b'\n');
+        } else {
+            pinned.extend(sum);
+        }
     }
+    fs::write(plugin.join("pinned.txt"), pinned).or_fail()?;
     Ok(dir)
 }
