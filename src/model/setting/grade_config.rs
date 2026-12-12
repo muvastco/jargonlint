@@ -8,5 +8,6 @@ pub struct GradeConfig {
     pub max_file_bytes: usize,
     pub max_negative_words: usize,
     pub max_words: usize,
+    pub rounding_scale: Num,
     pub skip_sentences_shorter_than: usize,
 }

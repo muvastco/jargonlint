@@ -32,7 +32,7 @@ impl StripService {
                 return LintResponse::Failed(builtin.exit_failed);
             }
         };
-        let failed = config.rules.exit_failed;
+        let failed = config.output.exit_failed;
         match run(input, dry_run, format, config) {
             Ok(response) => response,
             Err(error) => {
@@ -49,13 +49,13 @@ impl StripService {
         text: &str,
         first: &[Cut],
     ) -> AppError<Option<(usize, Str)>> {
-        let rules = &lint.rules;
-        let (syntax, comments) = (&rules.syntax, &rules.comments);
+        let config = &lint.config;
+        let (syntax, comments) = (&config.syntax, &config.comments);
         let mut count = usize::MIN;
         let mut out = Str::from(text);
         let mut cuts = first.to_vec();
         while !cuts.is_empty() {
-            let next = Strip::apply(&out, &cuts, &rules.words, &comments.space).take();
+            let next = Strip::apply(&out, &cuts, &config.words, &comments.space).take();
             if Strip::solid(&next) >= Strip::solid(&out) {
                 return Ok(None);
             }
@@ -83,7 +83,7 @@ fn file(
     if lint.target(&path).is_none() || FileRepo::is_link(&path) {
         return Ok(None);
     }
-    let Some(source) = FileRepo::read_if_text(path, bom, lint.rules.files.binary_bytes)? else {
+    let Some(source) = FileRepo::read_if_text(path, bom, lint.config.files.binary_bytes)? else {
         return Ok(None);
     };
     let cuts = LintService::cuts(lint, lexers, &source.path, &source.text)?;
@@ -106,14 +106,14 @@ fn one(
     let Some((_count, text)) = done else {
         ConsoleRepo::kept(&source.path);
         if !dry_run {
-            ConsoleRepo::print(&lint.rules.files, &source.text)?;
+            ConsoleRepo::print(&lint.config.files, &source.text)?;
         }
         return Ok(LintResponse::Hits);
     };
     if dry_run {
         return report(lint, vec![(source, cuts)], format);
     }
-    ConsoleRepo::print(&lint.rules.files, &text)?;
+    ConsoleRepo::print(&lint.config.files, &text)?;
     Ok(LintResponse::Clean)
 }
 
@@ -128,7 +128,7 @@ fn report(lint: &Lint, found: Vec<(Source, Vec<Cut>)>, format: Format) -> AppErr
         })
         .collect();
     ConsoleRepo::print(
-        &lint.rules.files,
+        &lint.config.files,
         &Report {
             files: &files,
             format,
@@ -151,13 +151,13 @@ fn run(
         Some(format) => format,
         None => config.output.format,
     };
-    let file_rules = &config.rules.files;
+    let files = &config.files;
     let (stdin, paths) = if input.stdin {
         let source = ConsoleRepo::read_stdin(
             input
                 .stdin_filename
-                .map_or_else(|| FilePath::from(file_rules.stdin.as_ref()), FilePath),
-            file_rules.byte_order_mark,
+                .map_or_else(|| FilePath::from(files.stdin.as_ref()), FilePath),
+            files.byte_order_mark,
             config.skip.larger_than_bytes,
         )?;
         (Some(source), Vec::with_capacity(usize::MIN))
@@ -178,7 +178,7 @@ fn run(
     if let Some(source) = stdin {
         return one(&lint, &lexers, source, dry_run, format);
     }
-    let bom = lint.rules.files.byte_order_mark;
+    let bom = lint.config.files.byte_order_mark;
     let checked = Parallelism::map(threads, paths, |path| file(&lint, &lexers, path, bom));
     let (mut broken, mut kept) = (false, false);
     let mut found = Vec::with_capacity(usize::MIN);
@@ -232,7 +232,7 @@ fn run(
         LintResponse::Clean
     };
     Ok(if broken {
-        LintResponse::Failed(lint.rules.exit_failed)
+        LintResponse::Failed(lint.config.output.exit_failed)
     } else if kept {
         LintResponse::Hits
     } else {

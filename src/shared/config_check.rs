@@ -6,8 +6,8 @@ use crate::shared::comments_check::CommentsCheck;
 use crate::shared::files_check::FilesCheck;
 use crate::shared::formulas_check::FormulasCheck;
 use crate::shared::grade_check::GradeCheck;
-use crate::shared::name_rules_check::NameRulesCheck;
 use crate::shared::output_check::OutputCheck;
+use crate::shared::path_check::PathCheck;
 use crate::shared::prune_check::PruneCheck;
 use crate::shared::skip_check::SkipCheck;
 use crate::shared::syllables_check::SyllablesCheck;
@@ -27,7 +27,7 @@ pub struct ConfigCheck {
     #[garde(dive)]
     output: OutputCheck,
     #[garde(dive)]
-    path: NameRulesCheck,
+    path: PathCheck,
     #[garde(dive)]
     prune: PruneCheck,
     #[garde(dive)]
@@ -46,17 +46,17 @@ impl ConfigCheck {
     pub fn run(config: &Config) -> AppError<()> {
         Self {
             comments: CommentsCheck::new(&config.comments),
-            files: FilesCheck::new(&config.rules.files),
-            formulas: FormulasCheck::new(&config.rules.formulas),
-            grade: GradeCheck::new(&config.grade, &config.rules.rounding_scale),
+            files: FilesCheck::new(&config.files),
+            formulas: FormulasCheck::new(&config.formulas),
+            grade: GradeCheck::new(&config.grade),
             output: OutputCheck::new(&config.output),
-            path: NameRulesCheck::new(&config.rules.path),
-            prune: PruneCheck::new(&config.rules.prune),
+            path: PathCheck::new(&config.path),
+            prune: PruneCheck::new(&config.prune),
             skip: SkipCheck::new(&config.skip),
-            syllables: SyllablesCheck::new(&config.rules.syllables),
-            syntax: SyntaxCheck::new(&config.syntax, &config.rules.syntax),
+            syllables: SyllablesCheck::new(&config.syllables),
+            syntax: SyntaxCheck::new(&config.syntax),
             threads: config.threads.get(),
-            words: WordsCheck::new(&config.words, &config.rules.words),
+            words: WordsCheck::new(&config.words),
         }
         .validate()
         .map_err(|report| RunError::Invalid {

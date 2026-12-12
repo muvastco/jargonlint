@@ -1,6 +1,6 @@
 use garde::Validate;
 
-use crate::model::{Syntax, SyntaxRuleSet};
+use crate::model::Syntax;
 
 #[derive(Debug, Validate)]
 pub(crate) struct SyntaxCheck {
@@ -21,11 +21,11 @@ pub(crate) struct SyntaxCheck {
 }
 
 impl SyntaxCheck {
-    pub(crate) fn new(syntax: &Syntax, syntax_rules: &SyntaxRuleSet) -> Self {
+    pub(crate) fn new(syntax: &Syntax) -> Self {
         Self {
-            default: syntax_rules.files.contains_key(&syntax_rules.default),
+            default: syntax.files.contains_key(&syntax.default),
             join: !syntax.join.iter().any(|kind| syntax.grade.contains(kind)),
-            nesting: syntax_rules.nesting,
+            nesting: syntax.nesting,
         }
     }
 }

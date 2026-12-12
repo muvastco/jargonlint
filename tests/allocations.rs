@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use googletest::prelude::*;
 use jargonlint::{
     FilePath, GradeRuleSet, Lexer, Lint, LintService, Memo, Num, PickTree, Set, SettingsRepo,
-    SpanKind, Str, SyllableRepo, Syntax, Tokenization,
+    SpanKind, Str, SyllableRepo, Tokenization,
 };
 
 #[global_allocator]
@@ -49,14 +49,25 @@ fn each_source_keeps_its_allocation_count() -> Result<()> {
 }
 
 fn lint() -> Result<Lint> {
-    let rules = SettingsRepo::rules().or_fail()?;
-    let name_pick = PickTree::new(&rules.files, &[], &[]).or_fail()?;
-    let text_pick = PickTree::new(&rules.files, &[], &[]).or_fail()?;
-    let grade_pick = PickTree::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?;
+    let mut config = SettingsRepo::config().or_fail()?;
+    let name_pick = PickTree::new(&config.files, &[], &[]).or_fail()?;
+    let text_pick = PickTree::new(&config.files, &[], &[]).or_fail()?;
+    let grade_pick = PickTree::new(&config.files, &[Str::from("*.md")], &[]).or_fail()?;
+    config.words.skip_shorter_than = 4;
+    config.words.skip_longer_than = 30;
+    config.comments.keep = Vec::with_capacity(usize::MIN);
+    config.output.cut_quotes_longer_than = 60;
+    config.syntax.check = vec![
+        SpanKind::Comment,
+        SpanKind::Name,
+        SpanKind::Quoted,
+        SpanKind::Text,
+    ];
+    config.syntax.gap_kinds = vec![SpanKind::Text];
+    config.syntax.grade = vec![SpanKind::Comment, SpanKind::Quoted, SpanKind::Text];
+    config.syntax.join = vec![SpanKind::Inline];
     let mut lint = Lint {
         dictionary: SyllableRepo::dictionary(),
-        skip_words_shorter_than: 4,
-        skip_words_longer_than: 30,
         grade_rules: Some(GradeRuleSet {
             include: grade_pick,
             max_file_bytes: usize::MAX,
@@ -66,23 +77,10 @@ fn lint() -> Result<Lint> {
             skip_sentences_shorter_than: 5,
             formulas_over_grade: 3,
         }),
-        keep: Vec::with_capacity(usize::MIN),
         name_pick,
-        rules,
+        config,
         strip: Vec::with_capacity(usize::MIN),
-        cut_quotes_longer_than: 60,
         symbols: Set::new(),
-        syntax: Syntax {
-            check: vec![
-                SpanKind::Comment,
-                SpanKind::Name,
-                SpanKind::Quoted,
-                SpanKind::Text,
-            ],
-            gap_kinds: vec![SpanKind::Text],
-            grade: vec![SpanKind::Comment, SpanKind::Quoted, SpanKind::Text],
-            join: vec![SpanKind::Inline],
-        },
         terms: None,
         text_pick,
         words: Set::new(),
@@ -90,7 +88,7 @@ fn lint() -> Result<Lint> {
     let readme = Str::from_utf8(fs::read(root().join("README.md")).or_fail()?).or_fail()?;
     lint.words = readme
         .lines()
-        .flat_map(|line| Tokenization::words(&lint.rules.words, line))
+        .flat_map(|line| Tokenization::words(&lint.config.words, line))
         .map(|(_, word)| Str::lowercase(word))
         .collect();
     Ok(lint)

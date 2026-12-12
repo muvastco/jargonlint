@@ -1,6 +1,6 @@
 use garde::Validate;
 
-use crate::model::{TextRuleSet, WordConfig};
+use crate::model::WordConfig;
 use crate::shared::Str;
 use crate::shared::length_check::LengthCheck;
 
@@ -18,7 +18,7 @@ pub(crate) struct WordsCheck {
 }
 
 impl WordsCheck {
-    pub(crate) fn new(words: &WordConfig, text_rules: &TextRuleSet) -> Self {
+    pub(crate) fn new(words: &WordConfig) -> Self {
         Self {
             common: words
                 .terms
@@ -30,7 +30,7 @@ impl WordsCheck {
                         .any(|word| word.eq_ignore_ascii_case(term))
                 })
                 .map(|term| Str::from(term.as_ref())),
-            sentence_ends: LengthCheck::new(text_rules.sentence_ends.len()),
+            sentence_ends: LengthCheck::new(words.sentence_ends.len()),
             skip_longer_than: words.skip_longer_than,
         }
     }

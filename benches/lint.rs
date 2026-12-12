@@ -10,7 +10,7 @@ use criterion::{BenchmarkId, Criterion, Throughput, criterion_group, criterion_m
 use inferno::flamegraph::{self, Options};
 use jargonlint::{
     FilePath, GradeRuleSet, Lint, LintService, Memo, Num, PickTree, ReadingLevel, Set,
-    SettingsRepo, SpanKind, Str, StrBuf, SyllableRepo, Syntax, Tokenization,
+    SettingsRepo, SpanKind, Str, StrBuf, SyllableRepo, Tokenization,
 };
 use pprof::ProfilerGuard;
 
@@ -61,21 +61,32 @@ impl Profiler for Profile {
 }
 
 fn bench(criterion: &mut Criterion) {
-    let Ok(rules) = SettingsRepo::rules() else {
+    let Ok(mut defaults) = SettingsRepo::config() else {
         return;
     };
     let dictionary = SyllableRepo::dictionary();
-    let Ok(name_pick) = PickTree::new(&rules.files, &[], &[]) else {
+    let Ok(name_pick) = PickTree::new(&defaults.files, &[], &[]) else {
         return;
     };
-    let Ok(text_pick) = PickTree::new(&rules.files, &[], &[]) else {
+    let Ok(text_pick) = PickTree::new(&defaults.files, &[], &[]) else {
         return;
     };
+    defaults.words.skip_shorter_than = 4;
+    defaults.words.skip_longer_than = 30;
+    defaults.comments.keep = Vec::with_capacity(usize::MIN);
+    defaults.output.cut_quotes_longer_than = 60;
+    defaults.syntax.check = vec![
+        SpanKind::Comment,
+        SpanKind::Name,
+        SpanKind::Quoted,
+        SpanKind::Text,
+    ];
+    defaults.syntax.gap_kinds = vec![SpanKind::Text];
+    defaults.syntax.grade = vec![SpanKind::Comment, SpanKind::Quoted, SpanKind::Text];
+    defaults.syntax.join = vec![SpanKind::Inline];
     let mut lint = Lint {
         dictionary,
-        skip_words_shorter_than: 4,
-        skip_words_longer_than: 30,
-        grade_rules: PickTree::new(&rules.files, &[Str::from("*.md")], &[])
+        grade_rules: PickTree::new(&defaults.files, &[Str::from("*.md")], &[])
             .ok()
             .map(|include| GradeRuleSet {
                 include,
@@ -86,23 +97,10 @@ fn bench(criterion: &mut Criterion) {
                 skip_sentences_shorter_than: 5,
                 formulas_over_grade: 3,
             }),
-        keep: Vec::with_capacity(usize::MIN),
         name_pick,
-        rules,
+        config: defaults,
         strip: Vec::with_capacity(usize::MIN),
-        cut_quotes_longer_than: 60,
         symbols: Set::new(),
-        syntax: Syntax {
-            check: vec![
-                SpanKind::Comment,
-                SpanKind::Name,
-                SpanKind::Quoted,
-                SpanKind::Text,
-            ],
-            gap_kinds: vec![SpanKind::Text],
-            grade: vec![SpanKind::Comment, SpanKind::Quoted, SpanKind::Text],
-            join: vec![SpanKind::Inline],
-        },
         terms: None,
         text_pick,
         words: Set::new(),
@@ -110,20 +108,20 @@ fn bench(criterion: &mut Criterion) {
     lint.words = [CODE, README]
         .iter()
         .flat_map(|text| text.lines())
-        .flat_map(|line| Tokenization::words(&lint.rules.words, line))
+        .flat_map(|line| Tokenization::words(&lint.config.words, line))
         .map(|(_, word)| Str::lowercase(word))
         .collect();
     let lexers = Memo::default();
     let _: &mut Criterion = criterion
         .bench_function("sentences", |bencher| {
-            bencher.iter(|| Tokenization::sentences(black_box(README), &lint.rules.words));
+            bencher.iter(|| Tokenization::sentences(black_box(README), &lint.config.words));
         })
         .bench_function("grades", |bencher| {
             bencher.iter(|| {
                 ReadingLevel::grades(
                     black_box("The service restarts when the config file changes."),
                     dictionary,
-                    &lint.rules,
+                    &lint.config,
                 )
             });
         });

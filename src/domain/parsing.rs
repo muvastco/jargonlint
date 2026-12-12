@@ -1,6 +1,6 @@
 use crate::domain::Scan;
 use crate::model::{
-    AppError, Comment, CommentRuleSet, Embed, Lexeme, Lexer, Span, SpanKind, SyntaxRuleSet,
+    AppError, Comment, CommentConfig, Embed, Lexeme, Lexer, Span, SpanKind, Syntax,
 };
 use crate::shared::{FilePath, Str, StrBuf};
 
@@ -11,8 +11,8 @@ impl Parsing {
     pub fn code(
         lexer: &Lexer,
         text: &str,
-        syntax: &SyntaxRuleSet,
-        rules: &CommentRuleSet,
+        syntax: &Syntax,
+        comments: &CommentConfig,
         found: &mut Vec<Str>,
     ) -> Vec<Embed> {
         let mut tokens = Vec::with_capacity(usize::MIN);
@@ -20,7 +20,7 @@ impl Parsing {
             if lexer
                 .tokens
                 .get(index)
-                .is_some_and(|name| !rules.tokens.contains_key(name))
+                .is_some_and(|name| !comments.tokens.contains_key(name))
             {
                 tokens.push((start, end));
             }
@@ -41,7 +41,7 @@ impl Parsing {
             found.extend(
                 part.as_str()
                     .split_whitespace()
-                    .filter(|word| *word != rules.splice.as_ref())
+                    .filter(|word| *word != comments.splice.as_ref())
                     .map(Str::from),
             );
         }
@@ -51,15 +51,15 @@ impl Parsing {
     pub fn comments(
         lexer: &Lexer,
         text: &str,
-        syntax: &SyntaxRuleSet,
-        rules: &CommentRuleSet,
+        syntax: &Syntax,
+        comments: &CommentConfig,
         found: &mut Vec<Comment>,
     ) -> Vec<Embed> {
         Self::walk(lexer, text, syntax, |start, end, index| {
             if let Some(&token) = lexer
                 .tokens
                 .get(index)
-                .and_then(|name| rules.tokens.get(name))
+                .and_then(|name| comments.tokens.get(name))
                 && !text
                     .get(start..end)
                     .is_some_and(|body| lexer.keep.iter().any(|pattern| pattern.is_match(body)))
@@ -108,12 +108,12 @@ impl Parsing {
     pub fn language<'path>(
         path: &FilePath,
         text: &str,
-        rules: &'path SyntaxRuleSet,
+        syntax: &'path Syntax,
     ) -> AppError<Option<&'path str>> {
         let tools = || {
             text.lines()
                 .next()
-                .and_then(|line| line.strip_prefix(rules.shebang.as_ref()))
+                .and_then(|line| line.strip_prefix(syntax.shebang.as_ref()))
                 .into_iter()
                 .flat_map(str::split_whitespace)
                 .filter_map(FilePath::base)
@@ -125,10 +125,10 @@ impl Parsing {
             .chain(path.name())
             .chain(ends)
             .chain(last)
-            .chain([rules.default.as_ref()])
+            .chain([syntax.default.as_ref()])
         {
             let key = Str::lowercase(key);
-            for sniff in rules.sniff.get(key.as_ref()).into_iter().flatten() {
+            for sniff in syntax.sniff.get(key.as_ref()).into_iter().flatten() {
                 let unless = match &sniff.unless {
                     Some(unless) => unless.finds(text)?,
                     None => false,
@@ -137,28 +137,24 @@ impl Parsing {
                     return Ok(Some(sniff.parser.as_ref()));
                 }
             }
-            if let Some(parser) = rules.files.get(key.as_ref()) {
+            if let Some(parser) = syntax.files.get(key.as_ref()) {
                 return Ok(Some(parser.as_ref()));
             }
         }
         Ok(None)
     }
 
-    pub fn lex<'run>(
-        lexer: &'run Lexer,
-        text: &'run str,
-        rules: &'run SyntaxRuleSet,
-    ) -> Vec<Lexeme> {
-        Scan::new(lexer, text, rules).run()
+    pub fn lex<'run>(lexer: &'run Lexer, text: &'run str, syntax: &'run Syntax) -> Vec<Lexeme> {
+        Scan::new(lexer, text, syntax).run()
     }
 
     pub fn marks(
         lexer: &Lexer,
         text: &str,
-        rules: &SyntaxRuleSet,
+        syntax: &Syntax,
         marks: &mut [Option<SpanKind>],
     ) -> Vec<Embed> {
-        Self::walk(lexer, text, rules, |start, end, index| {
+        Self::walk(lexer, text, syntax, |start, end, index| {
             if let Some(bytes) = marks.get_mut(start..end) {
                 bytes.fill(lexer.kinds.get(index).copied());
             }
@@ -232,7 +228,7 @@ impl Parsing {
     fn walk(
         lexer: &Lexer,
         text: &str,
-        rules: &SyntaxRuleSet,
+        syntax: &Syntax,
         mut token: impl FnMut(usize, usize, usize),
     ) -> Vec<Embed> {
         if let Some(require) = &lexer.require
@@ -241,7 +237,7 @@ impl Parsing {
             return Vec::with_capacity(usize::MIN);
         }
         let mut embeds = Vec::with_capacity(usize::MIN);
-        for lexeme in Self::lex(lexer, text, rules) {
+        for lexeme in Self::lex(lexer, text, syntax) {
             match lexeme {
                 Lexeme::Token { start, end, index } => token(start, end, index),
                 Lexeme::Embed {

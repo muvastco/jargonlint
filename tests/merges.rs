@@ -5,7 +5,7 @@ use jargonlint::{Merge, SettingsRepo, Tally, WordTreeRepo};
 
 #[gtest]
 fn merges_join_forms_and_shared_first_senses() -> Result<()> {
-    let rules = SettingsRepo::rules().or_fail()?;
+    let defaults = SettingsRepo::config().or_fail()?;
     let tally = Tally(HashMap::from([
         ("call", 4),
         ("content", 75),
@@ -19,7 +19,7 @@ fn merges_join_forms_and_shared_first_senses() -> Result<()> {
         ("name", 2),
         ("omit", 1),
     ]));
-    let merges = tally.merges(WordTreeRepo::tree(), &rules.prune);
+    let merges = tally.merges(WordTreeRepo::tree(), &defaults.prune);
     verify_that!(
         merges,
         elements_are![

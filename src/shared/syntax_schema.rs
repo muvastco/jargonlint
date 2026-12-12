@@ -1,5 +1,4 @@
 use crate::model::Syntax;
-use crate::model::SyntaxRuleSet;
 use crate::shared::Str;
 use crate::shared::sniff_schema::SniffSchema;
 use crate::shared::span_kind_schema::SpanKindSchema;
@@ -26,51 +25,44 @@ pub(crate) struct SyntaxSchema<Parser> {
 }
 
 impl<Parser> SyntaxSchema<Parser> {
-    pub(crate) fn into_syntax(self, text: fn(&Parser) -> Option<Str>) -> (Syntax, SyntaxRuleSet) {
-        let rules = {
-            SyntaxRuleSet {
-                default: Str::lowercase(&self.default),
-                depth: self.depth,
-                files: self
-                    .files
-                    .into_iter()
-                    .map(|(key, value)| (Str::lowercase(&key), Str::from(value)))
-                    .collect(),
-                nesting: self.nesting,
-                newline: Str::from(self.newline),
-                parser: text(&self.parser),
-                parsers: self
-                    .parsers
-                    .into_iter()
-                    .filter_map(|(name, parser)| Some((Str::from(name), text(&parser)?)))
-                    .collect(),
-                shebang: Str::from(self.shebang),
-                sniff: self
-                    .sniff
-                    .into_iter()
-                    .map(|(key, tests)| {
-                        (
-                            Str::lowercase(&key),
-                            tests.into_iter().map(SniffSchema::into_sniff).collect(),
-                        )
-                    })
-                    .collect(),
-            }
+    pub(crate) fn into_syntax(self, text: fn(&Parser) -> Option<Str>) -> Syntax {
+        let kinds = |kinds: Vec<SpanKindSchema>| {
+            kinds
+                .into_iter()
+                .map(SpanKindSchema::into_span_kind)
+                .collect()
         };
-        let config = {
-            let kinds = |kinds: Vec<SpanKindSchema>| {
-                kinds
-                    .into_iter()
-                    .map(SpanKindSchema::into_span_kind)
-                    .collect()
-            };
-            Syntax {
-                check: kinds(self.check),
-                gap_kinds: kinds(self.gap_kinds),
-                grade: kinds(self.grade),
-                join: kinds(self.join),
-            }
-        };
-        (config, rules)
+        Syntax {
+            check: kinds(self.check),
+            gap_kinds: kinds(self.gap_kinds),
+            grade: kinds(self.grade),
+            join: kinds(self.join),
+            default: Str::lowercase(&self.default),
+            depth: self.depth,
+            files: self
+                .files
+                .into_iter()
+                .map(|(key, value)| (Str::lowercase(&key), Str::from(value)))
+                .collect(),
+            nesting: self.nesting,
+            newline: Str::from(self.newline),
+            parser: text(&self.parser),
+            parsers: self
+                .parsers
+                .into_iter()
+                .filter_map(|(name, parser)| Some((Str::from(name), text(&parser)?)))
+                .collect(),
+            shebang: Str::from(self.shebang),
+            sniff: self
+                .sniff
+                .into_iter()
+                .map(|(key, tests)| {
+                    (
+                        Str::lowercase(&key),
+                        tests.into_iter().map(SniffSchema::into_sniff).collect(),
+                    )
+                })
+                .collect(),
+        }
     }
 }

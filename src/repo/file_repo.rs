@@ -1,4 +1,4 @@
-use crate::model::{AppError, FileRuleSet, SkipConfig, Source};
+use crate::model::{AppError, FileConfig, SkipConfig, Source};
 use crate::repo::io::{Storage, WalkTree};
 use crate::shared::{Display, FilePath, NonZeroUsize, PathBuf, PickTree, Str};
 
@@ -37,7 +37,7 @@ impl FileRepo {
     pub(crate) fn names(
         exclude: PickTree,
         include: &PickTree,
-        settings: (&FileRuleSet, &SkipConfig, NonZeroUsize),
+        settings: (&FileConfig, &SkipConfig, NonZeroUsize),
         paths: &[FilePath],
     ) -> AppError<Vec<(FilePath, bool)>> {
         WalkTree::names(exclude, include, settings, paths)
@@ -82,7 +82,7 @@ impl FileRepo {
     pub(crate) fn walk(
         exclude: PickTree,
         picks: &[PickTree],
-        settings: (&FileRuleSet, &SkipConfig, NonZeroUsize),
+        settings: (&FileConfig, &SkipConfig, NonZeroUsize),
         paths: &[FilePath],
     ) -> AppError<Vec<FilePath>> {
         WalkTree::walk(exclude, picks, settings, paths)

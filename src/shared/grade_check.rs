@@ -1,7 +1,6 @@
 use garde::Validate;
 
 use crate::model::GradeConfig;
-use crate::shared::Num;
 
 #[derive(Debug, Validate)]
 pub(crate) struct GradeCheck {
@@ -16,12 +15,12 @@ pub(crate) struct GradeCheck {
 }
 
 impl GradeCheck {
-    pub(crate) const fn new(grade: &GradeConfig, rounding_scale: &Num) -> Self {
+    pub(crate) const fn new(grade: &GradeConfig) -> Self {
         Self {
             formulas_over: grade.formulas_over,
             max_file_bytes: grade.max_file_bytes,
             max_words: grade.max_words,
-            rounding_scale: rounding_scale.0,
+            rounding_scale: grade.rounding_scale.0,
         }
     }
 }

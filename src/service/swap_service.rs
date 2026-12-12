@@ -42,7 +42,7 @@ fn run(
     let (mut texts, mut upper) = (Tally::new(&lint.words), Tally::new(&lint.words));
     let lexers = Memo::default();
     for source in &sources {
-        let found = ParseService::spans(&lexers, &source.path, &source.text, &lint.rules.syntax)?;
+        let found = ParseService::spans(&lexers, &source.path, &source.text, &lint.config.syntax)?;
         count(
             &lint,
             source,
@@ -53,14 +53,14 @@ fn run(
         );
         lint.texts(&source.path, &source.text, &found, (&mut texts, &mut upper));
     }
-    let rules = &lint.rules.prune;
-    let picked = tally.matching(filter, (&outside, &texts), rules, |word| {
-        ReadingLevel::syllables(word, lint.dictionary, &lint.rules.syllables)
+    let prune = &lint.config.prune;
+    let picked = tally.matching(filter, (&outside, &texts), prune, |word| {
+        ReadingLevel::syllables(word, lint.dictionary, &lint.config.syllables)
     });
     let mut rare: Vec<&str> = picked.0.iter().copied().collect();
     rare.sort_by_key(|&word| (tally.0.get(word).copied(), word));
     let tree = WordTreeRepo::tree();
-    let mut merges = tally.merges(tree, rules);
+    let mut merges = tally.merges(tree, prune);
     merges.retain(|merge| {
         merge
             .uses
@@ -69,7 +69,7 @@ fn run(
             .all(|&(word, _)| picked.contains(word))
     });
     let lookup = SwapLookup {
-        rules,
+        prune,
         tally: &tally,
         texts: &texts,
         tree,
@@ -77,7 +77,7 @@ fn run(
     };
     let swaps = lookup.list(&rare, merges);
     ConsoleRepo::print(
-        &lint.rules.files,
+        &lint.config.files,
         &SwapReport {
             format,
             list: &swaps,

@@ -38,7 +38,7 @@ pub(crate) fn config(input: &mut Input, builtin: &Builtin) -> AppError<(Config, 
         FileRepo::read(path)?,
     )?;
     ConfigCheck::run(&config)?;
-    Casing::check_names(&config.rules.path, &config.path)?;
+    Casing::check_names(&config.path)?;
     config.skip.paths.append(&mut input.ignore_patterns);
     Ok((config, user))
 }
@@ -64,11 +64,7 @@ pub(crate) fn only_in(filter: &PruneFilter, config: &Config) -> AppError<Option<
     if filter.only_in.is_empty() {
         Ok(None)
     } else {
-        Ok(Some(PickTree::new(
-            &config.rules.files,
-            &filter.only_in,
-            &[],
-        )?))
+        Ok(Some(PickTree::new(&config.files, &filter.only_in, &[])?))
     }
 }
 
@@ -95,7 +91,7 @@ fn run(
     let mut spans = Vec::with_capacity(usize::MIN);
     for source in &sources {
         let found = if filter.only_text || list_uses {
-            ParseService::spans(&lexers, &source.path, &source.text, &lint.rules.syntax)?
+            ParseService::spans(&lexers, &source.path, &source.text, &lint.config.syntax)?
         } else {
             Vec::with_capacity(usize::MIN)
         };
@@ -114,8 +110,8 @@ fn run(
             spans.push(found);
         }
     }
-    let drop = tally.matching(filter, (&outside, &texts), &lint.rules.prune, |word| {
-        ReadingLevel::syllables(word, lint.dictionary, &lint.rules.syllables)
+    let drop = tally.matching(filter, (&outside, &texts), &lint.config.prune, |word| {
+        ReadingLevel::syllables(word, lint.dictionary, &lint.config.syllables)
     });
     let dropped = Tally(
         tally
@@ -125,7 +121,7 @@ fn run(
             .map(|(&word, &count)| (word, count))
             .collect(),
     );
-    ConsoleRepo::print(&lint.rules.files, &dropped)?;
+    ConsoleRepo::print(&lint.config.files, &dropped)?;
     if list_uses {
         let files: Vec<FileHitSet<'_>> = sources
             .into_iter()
@@ -134,14 +130,14 @@ fn run(
             .filter(|file| !file.hits.is_empty())
             .collect();
         ConsoleRepo::print(
-            &lint.rules.files,
+            &lint.config.files,
             &Report {
                 files: &files,
                 format,
             },
         )?;
     }
-    let (pruned, removed) = Serialization::prune(user, &lint.rules, &drop)?;
+    let (pruned, removed) = Serialization::prune(user, &lint.config, &drop)?;
     if dry_run {
         ConsoleRepo::to_prune(removed, &pruned.path);
         return Ok(());
@@ -168,7 +164,7 @@ where
             return LintResponse::Failed(builtin.exit_failed);
         }
     };
-    let failed = config.rules.exit_failed;
+    let failed = config.output.exit_failed;
     match run(input, user, config) {
         Ok(()) => LintResponse::Clean,
         Err(error) => {
@@ -179,21 +175,20 @@ where
 }
 
 pub(crate) fn sources(input: Input, config: &Config, user: &Source) -> AppError<Vec<Source>> {
-    let file_rules = &config.rules.files;
+    let files = &config.files;
     let mut sources = Vec::with_capacity(usize::MIN);
     if input.stdin {
         sources.push(ConsoleRepo::read_stdin(
             input
                 .stdin_filename
-                .map_or_else(|| FilePath::from(file_rules.stdin.as_ref()), FilePath),
-            file_rules.byte_order_mark,
+                .map_or_else(|| FilePath::from(files.stdin.as_ref()), FilePath),
+            files.byte_order_mark,
             config.skip.larger_than_bytes,
         )?);
     } else {
         for path in walk(input, config)? {
             if path.0.file_name() != user.path.0.file_name() || !FileRepo::same(&path, &user.path) {
-                match FileRepo::read_text(path, file_rules.byte_order_mark, file_rules.binary_bytes)
-                {
+                match FileRepo::read_text(path, files.byte_order_mark, files.binary_bytes) {
                     Ok(source) => sources.extend(source),
                     Err(RunError::Encoding { path }) => ConsoleRepo::skipped(&path),
                     Err(error) => return Err(error),

@@ -1,11 +1,11 @@
 use serde::Deserialize;
 
-use crate::model::FileRuleSet;
+use crate::model::FileConfig;
 use crate::shared::Str;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct FileRulesSchema {
+pub(crate) struct FilesSchema {
     common: Box<str>,
     binary_bytes: usize,
     byte_order_mark: char,
@@ -39,9 +39,9 @@ pub(crate) struct FileRulesSchema {
     words: Box<str>,
 }
 
-impl FileRulesSchema {
-    pub(crate) fn into_file_rules(self) -> FileRuleSet {
-        FileRuleSet {
+impl FilesSchema {
+    pub(crate) fn into_files(self) -> FileConfig {
+        FileConfig {
             common: Str::from(self.common),
             binary_bytes: self.binary_bytes,
             byte_order_mark: self.byte_order_mark,

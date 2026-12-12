@@ -2,7 +2,7 @@ use crate::model::{FieldRule, SectionRule};
 use crate::shared::{Pattern, Str};
 
 #[derive(Debug)]
-pub struct TermRuleSet {
+pub struct TermConfig {
     pub consistent_letters: Str,
     pub consistent_pos: Str,
     pub fields: Vec<FieldRule>,

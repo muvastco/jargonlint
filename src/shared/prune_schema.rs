@@ -1,11 +1,11 @@
 use serde::Deserialize;
 
-use crate::model::PruneRuleSet;
+use crate::model::PruneConfig;
 use crate::shared::Str;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct PruneRulesSchema {
+pub(crate) struct PruneSchema {
     hint_words: usize,
     max_senses: usize,
     max_targets: usize,
@@ -13,9 +13,9 @@ pub(crate) struct PruneRulesSchema {
     suffixes: Vec<Box<str>>,
 }
 
-impl PruneRulesSchema {
-    pub(crate) fn into_prune_rules(self) -> PruneRuleSet {
-        PruneRuleSet {
+impl PruneSchema {
+    pub(crate) fn into_prune(self) -> PruneConfig {
+        PruneConfig {
             hint_words: self.hint_words,
             max_senses: self.max_senses,
             max_targets: self.max_targets,

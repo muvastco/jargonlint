@@ -1,7 +1,7 @@
 use crate::shared::Str;
 
 #[derive(Debug)]
-pub struct FileRuleSet {
+pub struct FileConfig {
     pub common: Str,
     pub binary_bytes: usize,
     pub byte_order_mark: char,

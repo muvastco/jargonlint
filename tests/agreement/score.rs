@@ -24,7 +24,8 @@ impl Score {
         oracle: Vec<Word<'_>>,
     ) -> Option<()> {
         let ours = word_kinds(lint, path, text)?;
-        let checked = |kind: Option<SpanKind>| kind.filter(|kind| lint.syntax.check.contains(kind));
+        let checked =
+            |kind: Option<SpanKind>| kind.filter(|kind| lint.config.syntax.check.contains(kind));
         for ((_line, _word, mine), (_at, _same, theirs)) in ours.iter().zip(&oracle) {
             match (checked(*mine), checked(*theirs)) {
                 (Some(one), Some(two)) if one == two => {

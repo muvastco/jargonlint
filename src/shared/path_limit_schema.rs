@@ -1,13 +1,13 @@
 use serde::Deserialize;
 
-use crate::model::PortableRuleSet;
+use crate::model::PathLimit;
 use crate::shared::anchored_schema::AnchoredSchema;
 use crate::shared::pattern_schema::PatternSchema;
 use crate::shared::{Pattern, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct PortableRulesSchema {
+pub(crate) struct PathLimitSchema {
     chars: PatternSchema,
     max_name_bytes: usize,
     max_path_bytes: usize,
@@ -15,9 +15,9 @@ pub(crate) struct PortableRulesSchema {
     scripts: Vec<AnchoredSchema>,
 }
 
-impl PortableRulesSchema {
-    pub(crate) fn into_portable_rules(self) -> PortableRuleSet {
-        PortableRuleSet {
+impl PathLimitSchema {
+    pub(crate) fn into_limits(self) -> PathLimit {
+        PathLimit {
             chars: Pattern::from(self.chars),
             max_name_bytes: self.max_name_bytes,
             max_path_bytes: self.max_path_bytes,

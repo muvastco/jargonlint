@@ -1,4 +1,4 @@
-use crate::model::{AppError, FileRuleSet, RunError, Source};
+use crate::model::{AppError, FileConfig, RunError, Source};
 use crate::repo::io::{Console, Log};
 use crate::shared::{Display, FilePath};
 
@@ -22,14 +22,14 @@ impl ConsoleRepo {
         Log::kept(path);
     }
 
-    pub(crate) fn print<Text>(rules: &FileRuleSet, text: &Text) -> AppError<()>
+    pub(crate) fn print<Text>(files: &FileConfig, text: &Text) -> AppError<()>
     where
         Text: Display,
     {
         Console::write_stdout(
-            FilePath::from(rules.stdout.as_ref()),
+            FilePath::from(files.stdout.as_ref()),
             text,
-            rules.stdout_bytes,
+            files.stdout_bytes,
         )
     }
 

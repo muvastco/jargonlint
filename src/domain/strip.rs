@@ -1,11 +1,11 @@
-use crate::model::{Comment, CommentPlace, Cut, StripTarget, TextRuleSet};
+use crate::model::{Comment, CommentPlace, Cut, StripTarget, WordConfig};
 use crate::shared::{Pattern, StrBuf};
 
 #[derive(Debug)]
 pub struct Strip;
 
 impl Strip {
-    pub fn apply(text: &str, cuts: &[Cut], words: &TextRuleSet, space: &str) -> StrBuf {
+    pub fn apply(text: &str, cuts: &[Cut], words: &WordConfig, space: &str) -> StrBuf {
         let mut out = StrBuf::new();
         let mut cursor = usize::MIN;
         for cut in cuts {
@@ -25,7 +25,7 @@ impl Strip {
         out
     }
 
-    fn edit(text: &str, comment: Comment, words: &TextRuleSet) -> (usize, usize, bool) {
+    fn edit(text: &str, comment: Comment, words: &WordConfig) -> (usize, usize, bool) {
         let (start, end, newline) = (comment.start, comment.end, words.newline);
         let line_start = Self::line_start(text, start, newline);
         let line_end = text

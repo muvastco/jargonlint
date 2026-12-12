@@ -34,7 +34,7 @@ fn spans(path: &str, text: &str) -> Result<Vec<(SpanKind, Str)>> {
         &Memo::default(),
         &FilePath::from(path),
         text,
-        &config.rules.syntax,
+        &config.syntax,
     )
     .or_fail()?
     .into_iter()
@@ -89,10 +89,14 @@ fn code_blocks_use_the_parser_their_tag_names() -> Result<()> {
 
 #[gtest]
 fn an_unknown_end_uses_the_default_parser() -> Result<()> {
-    let rules = SettingsRepo::rules().or_fail()?;
-    let plain = rules.syntax.files.get(&rules.syntax.default).or_fail()?;
+    let defaults = SettingsRepo::config().or_fail()?;
+    let plain = defaults
+        .syntax
+        .files
+        .get(&defaults.syntax.default)
+        .or_fail()?;
     verify_that!(
-        Parsing::language(&FilePath::from("a.unknown"), "", &rules.syntax).map_err(RunFault)?,
+        Parsing::language(&FilePath::from("a.unknown"), "", &defaults.syntax).map_err(RunFault)?,
         some(eq(plain.as_ref()))
     )
 }
@@ -107,8 +111,8 @@ fn a_file_tries_each_end_longest_first() -> Result<()> {
 
 #[gtest]
 fn a_dotted_key_maps_as_an_end() -> Result<()> {
-    let rules = SettingsRepo::rules().or_fail()?;
-    for (key, parser) in rules
+    let defaults = SettingsRepo::config().or_fail()?;
+    for (key, parser) in defaults
         .syntax
         .files
         .iter()
@@ -119,7 +123,7 @@ fn a_dotted_key_maps_as_an_end() -> Result<()> {
         verify_that!(
             (
                 key,
-                Parsing::language(&FilePath::from(path.as_str()), "", &rules.syntax)
+                Parsing::language(&FilePath::from(path.as_str()), "", &defaults.syntax)
                     .map_err(RunFault)?
             ),
             eq((key, Some(parser.as_ref())))
@@ -174,11 +178,11 @@ fn rust_names_each_name_and_drops_keywords() -> Result<()> {
 
 #[gtest]
 fn each_fixture_has_each_zork_in_a_span() -> Result<()> {
-    let rules = SettingsRepo::rules().or_fail()?;
-    let plain = rules
+    let defaults = SettingsRepo::config().or_fail()?;
+    let plain = defaults
         .syntax
         .files
-        .get(&rules.syntax.default)
+        .get(&defaults.syntax.default)
         .or_fail()?
         .as_ref();
     let mut failed = Vec::with_capacity(usize::MIN);
@@ -202,13 +206,13 @@ fn each_fixture_has_each_zork_in_a_span() -> Result<()> {
 
 #[gtest]
 fn each_fixture_picks_the_parser_of_its_folder() -> Result<()> {
-    let rules = SettingsRepo::rules().or_fail()?;
+    let defaults = SettingsRepo::config().or_fail()?;
     let mut failed = Vec::with_capacity(usize::MIN);
     for (parser, path) in fixtures().or_fail()? {
         let name = path.to_str().or_fail()?;
         let text = Str::from_utf8(fs::read(&path).or_fail()?).or_fail()?;
         let picked =
-            Parsing::language(&FilePath::from(name), &text, &rules.syntax).map_err(RunFault)?;
+            Parsing::language(&FilePath::from(name), &text, &defaults.syntax).map_err(RunFault)?;
         if picked != Some(parser.as_ref()) {
             failed.push(Str::from(name));
         }
@@ -218,22 +222,23 @@ fn each_fixture_picks_the_parser_of_its_folder() -> Result<()> {
 
 #[gtest]
 fn detection_ignores_case() -> Result<()> {
-    let rules = SettingsRepo::rules().or_fail()?;
+    let defaults = SettingsRepo::config().or_fail()?;
     let mut known = 0;
     let mut failed = Vec::with_capacity(usize::MIN);
-    let keys: BTreeSet<&Str> = rules.syntax.files.keys().collect();
+    let keys: BTreeSet<&Str> = defaults.syntax.files.keys().collect();
     for key in keys {
         let mut upper = StrBuf::new();
         key.chars()
             .flat_map(char::to_uppercase)
             .for_each(|ch| upper.push(ch));
-        let [lower, upper] = [path_for(key), path_for(&upper.take())]
-            .map(|path| Parsing::language(&FilePath::from(path.as_ref()), "", &rules.syntax).ok());
+        let [lower, upper] = [path_for(key), path_for(&upper.take())].map(|path| {
+            Parsing::language(&FilePath::from(path.as_ref()), "", &defaults.syntax).ok()
+        });
         if lower != upper {
             failed.push(Str::from(key.as_ref()));
         }
         known += usize::from(lower.is_some());
     }
     verify_that!(failed, is_empty())?;
-    verify_that!(known, eq(rules.syntax.files.len()))
+    verify_that!(known, eq(defaults.syntax.files.len()))
 }

@@ -6,7 +6,7 @@ use std::sync::Mutex;
 
 use ignore::{DirEntry, WalkBuilder, WalkState};
 
-use crate::model::{AppError, FileRuleSet, RunError, SkipConfig};
+use crate::model::{AppError, FileConfig, RunError, SkipConfig};
 use crate::repo::io::Storage;
 use crate::shared::{FilePath, PickTree, Set, Str};
 
@@ -16,7 +16,7 @@ pub(crate) struct WalkTree;
 impl WalkTree {
     fn entries<Found, Pick>(
         exclude: PickTree,
-        (files, config, threads): (&FileRuleSet, &SkipConfig, NonZeroUsize),
+        (files, config, threads): (&FileConfig, &SkipConfig, NonZeroUsize),
         paths: &[FilePath],
         pick: Pick,
     ) -> AppError<Vec<Found>>
@@ -83,7 +83,7 @@ impl WalkTree {
     pub(crate) fn names(
         exclude: PickTree,
         include: &PickTree,
-        settings: (&FileRuleSet, &SkipConfig, NonZeroUsize),
+        settings: (&FileConfig, &SkipConfig, NonZeroUsize),
         paths: &[FilePath],
     ) -> AppError<Vec<(FilePath, bool)>> {
         let mut found = Self::entries(exclude, settings, paths, |entry| {
@@ -102,7 +102,7 @@ impl WalkTree {
     pub(crate) fn walk(
         exclude: PickTree,
         picks: &[PickTree],
-        settings: (&FileRuleSet, &SkipConfig, NonZeroUsize),
+        settings: (&FileConfig, &SkipConfig, NonZeroUsize),
         paths: &[FilePath],
     ) -> AppError<Vec<FilePath>> {
         let (_files, config, _threads) = settings;

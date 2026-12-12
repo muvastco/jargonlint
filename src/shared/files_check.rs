@@ -1,6 +1,6 @@
 use garde::Validate;
 
-use crate::model::FileRuleSet;
+use crate::model::FileConfig;
 use crate::shared::length_check::LengthCheck;
 
 #[derive(Debug, Validate)]
@@ -12,10 +12,10 @@ pub(crate) struct FilesCheck {
 }
 
 impl FilesCheck {
-    pub(crate) fn new(rules: &FileRuleSet) -> Self {
+    pub(crate) fn new(files: &FileConfig) -> Self {
         Self {
-            root: LengthCheck::new(rules.root.len()),
-            stdout_bytes: rules.stdout_bytes,
+            root: LengthCheck::new(files.root.len()),
+            stdout_bytes: files.stdout_bytes,
         }
     }
 }

@@ -2,7 +2,7 @@ use std::path;
 
 use ignore::overrides::{Override, OverrideBuilder};
 
-use crate::model::{AppError, FileRuleSet, RunError};
+use crate::model::{AppError, FileConfig, RunError};
 use crate::shared::{Cause, FilePath, Str, StrBuf};
 
 #[derive(Debug)]
@@ -23,7 +23,7 @@ impl PickTree {
         self.0.matched(&path.0, false).is_whitelist()
     }
 
-    pub fn new(files: &FileRuleSet, include: &[Str], exclude: &[Str]) -> AppError<Self> {
+    pub fn new(files: &FileConfig, include: &[Str], exclude: &[Str]) -> AppError<Self> {
         let root = path::absolute(files.root.as_ref()).map_err(|source| RunError::Walk {
             source: Cause(Box::new(source)),
         })?;

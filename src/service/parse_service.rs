@@ -1,5 +1,5 @@
 use crate::domain::Parsing;
-use crate::model::{AppError, Comment, CommentRuleSet, Lexer, Span, SpanKind, SyntaxRuleSet};
+use crate::model::{AppError, Comment, CommentConfig, Lexer, Span, SpanKind, Syntax};
 use crate::repo::ParserRepo;
 use crate::shared::{FilePath, Memo, Str};
 
@@ -11,8 +11,8 @@ impl ParseService {
         lexers: &Memo<Lexer>,
         path: &FilePath,
         text: &str,
-        syntax: &SyntaxRuleSet,
-        rules: &CommentRuleSet,
+        syntax: &Syntax,
+        comments: &CommentConfig,
     ) -> AppError<Vec<Str>> {
         let mut found = Vec::with_capacity(usize::MIN);
         if let Some(language) = Parsing::language(path, text, syntax)? {
@@ -21,7 +21,7 @@ impl ParseService {
                 language,
                 text,
                 syntax,
-                rules,
+                comments,
                 &mut found,
                 syntax.depth,
             )?;
@@ -33,22 +33,22 @@ impl ParseService {
         lexers: &Memo<Lexer>,
         language: &str,
         text: &str,
-        syntax: &SyntaxRuleSet,
-        rules: &CommentRuleSet,
+        syntax: &Syntax,
+        comments: &CommentConfig,
         found: &mut Vec<Str>,
         depth: usize,
     ) -> AppError<()> {
         let Some(lexer) = ParserRepo::fetch(lexers, language, syntax)? else {
             return Ok(());
         };
-        for embed in Parsing::code(lexer, text, syntax, rules, found) {
+        for embed in Parsing::code(lexer, text, syntax, comments, found) {
             if let Some(next) = depth.checked_sub(usize::from(true)) {
                 Self::code_in(
                     lexers,
                     &embed.language,
                     &embed.text,
                     syntax,
-                    rules,
+                    comments,
                     found,
                     next,
                 )?;
@@ -61,8 +61,8 @@ impl ParseService {
         lexers: &Memo<Lexer>,
         path: &FilePath,
         text: &str,
-        syntax: &SyntaxRuleSet,
-        rules: &CommentRuleSet,
+        syntax: &Syntax,
+        comments: &CommentConfig,
     ) -> AppError<Vec<Comment>> {
         let mut found = Vec::with_capacity(usize::MIN);
         if let Some(language) = Parsing::language(path, text, syntax)? {
@@ -71,7 +71,7 @@ impl ParseService {
                 language,
                 text,
                 syntax,
-                rules,
+                comments,
                 &mut found,
                 syntax.depth,
             )?;
@@ -83,19 +83,19 @@ impl ParseService {
         lexers: &Memo<Lexer>,
         language: &str,
         text: &str,
-        syntax: &SyntaxRuleSet,
-        rules: &CommentRuleSet,
+        syntax: &Syntax,
+        comments: &CommentConfig,
         found: &mut Vec<Comment>,
         depth: usize,
     ) -> AppError<()> {
         let Some(lexer) = ParserRepo::fetch(lexers, language, syntax)? else {
             return Ok(());
         };
-        for embed in Parsing::comments(lexer, text, syntax, rules, found) {
+        for embed in Parsing::comments(lexer, text, syntax, comments, found) {
             if let Some(next) = depth.checked_sub(usize::from(true))
                 && !embed
                     .kind
-                    .is_some_and(|kind| rules.keep_inside.contains(&kind))
+                    .is_some_and(|kind| comments.keep_inside.contains(&kind))
             {
                 let mut inner = Vec::with_capacity(usize::MIN);
                 Self::find(
@@ -103,7 +103,7 @@ impl ParseService {
                     &embed.language,
                     &embed.text,
                     syntax,
-                    rules,
+                    comments,
                     &mut inner,
                     next,
                 )?;
@@ -117,21 +117,21 @@ impl ParseService {
         lexers: &Memo<Lexer>,
         language: &str,
         text: &str,
-        rules: &SyntaxRuleSet,
+        syntax: &Syntax,
         marks: &mut [Option<SpanKind>],
         depth: usize,
     ) -> AppError<()> {
-        let Some(lexer) = ParserRepo::fetch(lexers, language, rules)? else {
+        let Some(lexer) = ParserRepo::fetch(lexers, language, syntax)? else {
             return Ok(());
         };
-        for embed in Parsing::marks(lexer, text, rules, marks) {
+        for embed in Parsing::marks(lexer, text, syntax, marks) {
             if let Some(next) = depth.checked_sub(usize::from(true)) {
                 let mut found = vec![None; embed.text.len()];
                 Self::mark(
                     lexers,
                     &embed.language,
                     &embed.text,
-                    rules,
+                    syntax,
                     &mut found,
                     next,
                 )?;
@@ -145,11 +145,11 @@ impl ParseService {
         lexers: &Memo<Lexer>,
         path: &FilePath,
         text: &str,
-        rules: &SyntaxRuleSet,
+        syntax: &Syntax,
     ) -> AppError<Vec<Span>> {
         let mut marks = vec![None; text.len()];
-        if let Some(language) = Parsing::language(path, text, rules)? {
-            Self::mark(lexers, language, text, rules, &mut marks, rules.depth)?;
+        if let Some(language) = Parsing::language(path, text, syntax)? {
+            Self::mark(lexers, language, text, syntax, &mut marks, syntax.depth)?;
         }
         Ok(Parsing::spans(&marks, text))
     }

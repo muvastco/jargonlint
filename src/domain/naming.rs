@@ -1,7 +1,7 @@
 use crate::domain::{Casing, PosLookup, Tokenization};
 use crate::model::{
-    AppError, Config, FileRuleSet, NameFault, NameRule, NameScope, NameSet, PartsOfSpeech,
-    PathRuleSet, Portability, Problem, TextRuleSet, UseKind, WordConfig,
+    AppError, Config, FileConfig, NameFault, NameRule, NameScope, NameSet, PartsOfSpeech,
+    PathConfig, Portability, Problem, UseKind, WordConfig,
 };
 use crate::shared::{FilePath, Map, PickTree, Str, StrBuf};
 
@@ -16,7 +16,7 @@ pub struct Naming<'config> {
     pos: &'static PartsOfSpeech,
     presets: Vec<&'config NameSet>,
     root: FilePath,
-    rules: &'config PathRuleSet,
+    config: &'config PathConfig,
     scopes: Vec<(
         Vec<&'config str>,
         &'config NameScope,
@@ -24,19 +24,19 @@ pub struct Naming<'config> {
         Option<usize>,
     )>,
     skip: PickTree,
-    text: &'config TextRuleSet,
+    text: &'config WordConfig,
     words: &'config WordConfig,
 }
 
 impl<'config> Naming<'config> {
     fn add(
         &mut self,
-        files: &FileRuleSet,
+        files: &FileConfig,
         set: &'config NameSet,
         owner: Option<usize>,
     ) -> AppError<()> {
-        let slash = self.rules.slash.as_ref();
-        let dot = self.rules.dot.as_ref();
+        let slash = self.config.slash.as_ref();
+        let dot = self.config.dot.as_ref();
         let mut paths: Vec<(Vec<&str>, &NameScope)> = set
             .paths
             .iter()
@@ -89,7 +89,7 @@ impl<'config> Naming<'config> {
         if let Some(problem) = self.portable(&parts, name) {
             return Some(vec![problem]);
         }
-        let dot = self.rules.dot.as_ref();
+        let dot = self.config.dot.as_ref();
         let (rules, end): (Vec<&NameRule>, &str) = if folder {
             (self.folders(&chain, &parts)?, <&str>::default())
         } else {
@@ -132,7 +132,7 @@ impl<'config> Naming<'config> {
         let mut cases = StrBuf::new();
         for (index, rule) in rules.iter().enumerate() {
             if index > usize::MIN {
-                cases.push_str(&self.rules.either);
+                cases.push_str(&self.config.either);
             }
             cases.push_str(&rule.case);
         }
@@ -205,32 +205,32 @@ impl<'config> Naming<'config> {
     }
 
     fn hint(&self, rules: &[&NameRule], inner: &str) -> Option<Str> {
-        let words = Casing::words(self.rules, inner);
+        let words = Casing::words(self.config, inner);
         rules.iter().find_map(|rule| {
             let mut all: Vec<Str> = Vec::with_capacity(usize::MIN);
             let starts = rule
                 .prefix
                 .iter()
-                .any(|prefix| words.starts_with(&Casing::words(self.rules, prefix)));
+                .any(|prefix| words.starts_with(&Casing::words(self.config, prefix)));
             if let Some(prefix) = rule.prefix.first()
                 && !starts
             {
-                all.extend(Casing::words(self.rules, prefix));
+                all.extend(Casing::words(self.config, prefix));
             }
             all.extend(words.iter().map(|word| Str::from(word.as_ref())));
             let ends = rule
                 .suffix
                 .iter()
-                .any(|suffix| words.ends_with(&Casing::words(self.rules, suffix)));
+                .any(|suffix| words.ends_with(&Casing::words(self.config, suffix)));
             if let Some(suffix) = rule.suffix.first()
                 && !ends
             {
-                all.extend(Casing::words(self.rules, suffix));
+                all.extend(Casing::words(self.config, suffix));
             }
             let all: Vec<&str> = all.iter().map(AsRef::as_ref).collect();
-            let case = self.rules.cases.get(&rule.case)?;
-            let hint = Casing::render(self.rules, case, &all)?;
-            Casing::matched(self.rules, rule, &hint)
+            let case = self.config.cases.get(&rule.case)?;
+            let hint = Casing::render(self.config, case, &all)?;
+            Casing::matched(self.config, rule, &hint)
                 .is_some_and(|core| self.misfit(rule, &core, false).is_empty())
                 .then_some(hint)
         })
@@ -279,8 +279,8 @@ impl<'config> Naming<'config> {
     }
 
     fn is(&self, word: &str, kind: &str) -> bool {
-        self.rules
-            .word_kinds
+        self.config
+            .kind_letters
             .get(kind)
             .zip(self.letters(word))
             .is_some_and(|(want, letters)| letters.chars().any(|letter| want.contains(letter)))
@@ -292,7 +292,7 @@ impl<'config> Naming<'config> {
         }
         let parts = path.parts(&self.here, &self.root)?;
         let (name, parents) = parts.split_last()?;
-        let slash = self.rules.slash.as_ref();
+        let slash = self.config.slash.as_ref();
         let mut parent =
             StrBuf::with_capacity(parents.iter().map(|part| part.len() + slash.len()).sum());
         for part in parents {
@@ -303,7 +303,7 @@ impl<'config> Naming<'config> {
     }
 
     fn key_of(&self, parts: &[Str]) -> Str {
-        let slash = self.rules.slash.as_ref();
+        let slash = self.config.slash.as_ref();
         let mut key =
             StrBuf::with_capacity(parts.iter().map(|part| part.len() + slash.len()).sum());
         for (index, part) in parts.iter().enumerate() {
@@ -316,8 +316,8 @@ impl<'config> Naming<'config> {
     }
 
     fn kinds(&self, word: &str) -> Vec<&'config str> {
-        let rules: &'config PathRuleSet = self.rules;
-        if let Some(kinds) = rules.kinds_of.get(word) {
+        let names: &'config PathConfig = self.config;
+        if let Some(kinds) = names.kinds_of.get(word) {
             return kinds.iter().map(AsRef::as_ref).collect();
         }
         self.kinds
@@ -329,26 +329,30 @@ impl<'config> Naming<'config> {
     }
 
     fn length(&self, parts: &[Str], name: &str) -> Option<NameFault> {
-        let rules = &self.rules.portable;
-        if name.len() > rules.max_name_bytes {
+        let limits = &self.config.limits;
+        if name.len() > limits.max_name_bytes {
             return Some(NameFault::Long {
                 bytes: name.len(),
-                limit: rules.max_name_bytes,
+                limit: limits.max_name_bytes,
             });
         }
-        let slash = self.rules.slash.len();
+        let slash = self.config.slash.len();
         let bytes = parts.iter().map(|part| part.len() + slash).sum::<usize>() - slash;
         let parent = bytes.saturating_sub(name.len() + slash);
-        (bytes > rules.max_path_bytes && parent <= rules.max_path_bytes).then_some(
+        (bytes > limits.max_path_bytes && parent <= limits.max_path_bytes).then_some(
             NameFault::LongPath {
                 bytes,
-                limit: rules.max_path_bytes,
+                limit: limits.max_path_bytes,
             },
         )
     }
 
     fn letters<'word>(&'word self, word: &'word str) -> Option<&'word str> {
-        let word = self.rules.short_words.get(word).map_or(word, AsRef::as_ref);
+        let word = self
+            .config
+            .short_words
+            .get(word)
+            .map_or(word, AsRef::as_ref);
         PosLookup(self.pos).letters(word)
     }
 
@@ -357,16 +361,16 @@ impl<'config> Naming<'config> {
             .iter()
             .filter(|piece| {
                 !self
-                    .rules
+                    .config
                     .cases
                     .get(&rule.case)
-                    .is_some_and(|case| Casing::styled(self.rules, &case.numbers, piece))
+                    .is_some_and(|case| Casing::styled(self.config, &case.numbers, piece))
             })
             .map(|piece| Str::lowercase(piece))
             .collect();
         let last = words.len().checked_sub(usize::from(true));
-        let known = self.rules.known_names.iter().any(|name| {
-            self.rules
+        let known = self.config.known_names.iter().any(|name| {
+            self.config
                 .word
                 .find_iter(name)
                 .map(|(_at, piece)| piece)
@@ -393,7 +397,7 @@ impl<'config> Naming<'config> {
                         && !list.is_empty()
                         && !list.iter().any(|allowed| allowed.as_ref() == *kind)
                         && !list.iter().any(|allowed| {
-                            self.rules
+                            self.config
                                 .word_sets
                                 .get(allowed)
                                 .is_some_and(|set| set.contains(word))
@@ -417,7 +421,7 @@ impl<'config> Naming<'config> {
     fn misfits(&self, rules: &[&NameRule], inner: &str) -> Option<Vec<Problem<'static>>> {
         let mut first = Vec::with_capacity(usize::MIN);
         for rule in rules {
-            if let Some(core) = Casing::matched(self.rules, rule, inner) {
+            if let Some(core) = Casing::matched(self.config, rule, inner) {
                 let found = self.misfit(rule, &core, true);
                 if found.is_empty() {
                     return None;
@@ -431,8 +435,8 @@ impl<'config> Naming<'config> {
     }
 
     fn mixed(&self, name: &str) -> Option<NameFault> {
-        let scripts = &self.rules.portable.scripts;
-        self.rules.word.find_iter(name).find_map(|(_start, word)| {
+        let scripts = &self.config.limits.scripts;
+        self.config.word.find_iter(name).find_map(|(_start, word)| {
             let letters: Vec<&str> = word
                 .char_indices()
                 .filter(|&(_at, ch)| ch.is_alphabetic())
@@ -457,9 +461,8 @@ impl<'config> Naming<'config> {
         here: FilePath,
     ) -> AppError<Self> {
         let names = &config.path;
-        let rules = &config.rules.path;
-        let files = &config.rules.files;
-        let mut kinds: Vec<&Str> = rules.word_kinds.keys().collect();
+        let files = &config.files;
+        let mut kinds: Vec<&Str> = names.kind_letters.keys().collect();
         kinds.sort();
         let mut common: Vec<Str> = config
             .words
@@ -480,16 +483,16 @@ impl<'config> Naming<'config> {
             pos,
             presets: Vec::with_capacity(usize::MIN),
             root,
-            rules,
+            config: names,
             scopes: Vec::with_capacity(usize::MIN),
-            skip: PickTree::new(files, &rules.skip, &[])?,
-            text: &config.rules.words,
+            skip: PickTree::new(files, &names.skip_names, &[])?,
+            text: &config.words,
             words: &config.words,
         };
         naming.add(files, &names.set, None)?;
         let mine = naming.scopes.len();
         for preset in &names.presets {
-            if let Some(set) = rules.presets.get(preset) {
+            if let Some(set) = names.preset.get(preset) {
                 naming.add(files, set, Some(naming.presets.len()))?;
                 naming.presets.push(set);
             }
@@ -528,11 +531,11 @@ impl<'config> Naming<'config> {
     }
 
     fn portable(&self, parts: &[Str], name: &str) -> Option<Problem<'static>> {
-        let rules = &self.rules.portable;
+        let limits = &self.config.limits;
         for check in self.checks {
             let fault = match check {
                 Portability::Chars => {
-                    rules
+                    limits
                         .chars
                         .find_iter(name)
                         .next()
@@ -563,10 +566,10 @@ impl<'config> Naming<'config> {
     }
 
     fn reserved(&self, name: &str) -> Option<NameFault> {
-        let stem = name.split(self.rules.dot.as_ref()).next()?;
+        let stem = name.split(self.config.dot.as_ref()).next()?;
         let lower = Str::lowercase(stem);
-        self.rules
-            .portable
+        self.config
+            .limits
             .reserved
             .contains(&lower)
             .then(|| NameFault::Reserved {

@@ -21,7 +21,7 @@ impl Display for RunFault {
             ),
             RunError::ExitFailed { path, code } => write!(
                 f,
-                "{path} sets rules.exit_failed to {code}, which clean or hits use"
+                "{path} sets output.exit_failed to {code}, which clean or hits use"
             ),
             RunError::Invalid { source: _source } => write!(f, "settings have invalid values"),
             RunError::NameAffix { case } => write!(

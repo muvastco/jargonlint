@@ -1,14 +1,14 @@
 use crate::domain::{PosLookup, Tokenization, WordTreeLookup};
 use crate::model::{
-    Binding, PartsOfSpeech, Section, Span, SpanKind, TermList, TermPair, TermRuleSet, TermTally,
-    TermUse, TextRuleSet, WordTree,
+    Binding, PartsOfSpeech, Section, Span, SpanKind, TermConfig, TermList, TermPair, TermTally,
+    TermUse, WordConfig, WordTree,
 };
 use crate::shared::{Map, NonZeroUsize, Pattern, Set, Str, StrBuf};
 
 #[derive(Debug)]
 pub struct TermLookup<'run> {
-    pub rules: &'run TermRuleSet,
-    pub text_rules: &'run TextRuleSet,
+    pub terms: &'run TermConfig,
+    pub words: &'run WordConfig,
     pub tree: &'static WordTree,
 }
 
@@ -16,7 +16,7 @@ impl TermLookup<'_> {
     pub fn bindings(&self, language: &str, text: &str, spans: &[Span]) -> Vec<Binding> {
         let mut rows = Vec::with_capacity(usize::MIN);
         for rule in self
-            .rules
+            .terms
             .fields
             .iter()
             .filter(|rule| rule.languages.iter().any(|name| name.as_ref() == language))
@@ -29,9 +29,9 @@ impl TermLookup<'_> {
                     (first, second)
                 };
                 let at = Str::offset(text, field);
-                line += text.get(seen..at).map_or(usize::MIN, |gap| {
-                    gap.matches(self.text_rules.newline).count()
-                });
+                line += text
+                    .get(seen..at)
+                    .map_or(usize::MIN, |gap| gap.matches(self.words.newline).count());
                 seen = at;
                 if in_name(spans, at)
                     && let Some(row) = self.row(text, field, kind, line)
@@ -45,7 +45,7 @@ impl TermLookup<'_> {
         let mut block = Vec::with_capacity(usize::MIN);
         for row in rows {
             if block.last().is_some_and(|last: &Binding| {
-                row.line.saturating_sub(last.line) > self.rules.max_line_gap
+                row.line.saturating_sub(last.line) > self.terms.max_line_gap
             }) {
                 self.block(block.split_off(usize::MIN), &mut found);
             }
@@ -61,7 +61,7 @@ impl TermLookup<'_> {
         let mut keep = Vec::with_capacity(block.len());
         for rows in block.chunk_by(|left, right| left.suffix == right.suffix) {
             let good = rows.iter().filter(|row| !row.breaks).count();
-            let breaks = good >= self.rules.min_siblings && good * self.rules.share >= rows.len();
+            let breaks = good >= self.terms.min_siblings && good * self.terms.share >= rows.len();
             keep.extend(rows.iter().map(|row| !row.breaks || breaks));
         }
         found.extend(
@@ -78,7 +78,7 @@ impl TermLookup<'_> {
         terms: &Set<Str>,
         pos: &'static PartsOfSpeech,
     ) -> TermList {
-        let rules = self.rules;
+        let config = self.terms;
         let TermTally { breaks, docs, fits } = tally;
         let lone = Self::lone(breaks.iter().map(|found| (&found.owner, &found.field)));
         let mut kept: Vec<TermUse> = breaks
@@ -128,17 +128,17 @@ impl TermLookup<'_> {
             .into_iter()
             .filter(|word| {
                 !terms.contains(word.as_ref())
-                    && !rules.stop.contains(word)
-                    && !rules.roles.contains(word)
+                    && !config.stop.contains(word)
+                    && !config.roles.contains(word)
                     && PosLookup(pos).letters(word).is_none_or(|letters| {
-                        letters.contains(|letter| rules.consistent_letters.contains(letter))
+                        letters.contains(|letter| config.consistent_letters.contains(letter))
                     })
                     && WordTreeLookup(self.tree)
                         .senses(word)
                         .next()
                         .is_none_or(|sense| {
                             WordTreeLookup(self.tree).pos(sense.set)
-                                == Some(rules.consistent_pos.as_ref())
+                                == Some(config.consistent_pos.as_ref())
                         })
             })
             .collect();
@@ -148,7 +148,7 @@ impl TermLookup<'_> {
             .filter_map(|same| Some((Str::from(same.first()?.as_ref()), same.len())))
             .collect();
         consistent.sort_by(|left, right| right.1.cmp(&left.1).then_with(|| left.0.cmp(&right.0)));
-        consistent.truncate(rules.max_consistent);
+        consistent.truncate(config.max_consistent);
         TermList { consistent, pairs }
     }
 
@@ -170,25 +170,25 @@ impl TermLookup<'_> {
     }
 
     fn row(&self, text: &str, field: &str, kind: &str, line: usize) -> Option<Binding> {
-        let rules = self.rules;
-        if rules.nested.is_match(kind) {
+        let terms = self.terms;
+        if terms.nested.is_match(kind) {
             return None;
         }
-        let (_, owner) = rules.pascal.find_iter(kind).last()?;
+        let (_, owner) = terms.pascal.find_iter(kind).last()?;
         let type_words = self.words(owner);
         let ((lead_piece, lead), suffix) = type_words.split_first()?;
         let lower = Str::lowercase(field);
         if suffix.is_empty()
-            || rules.stop.contains(&lower)
-            || rules.stop.contains(lead)
-            || !suffix.iter().any(|(_, word)| rules.roles.contains(word))
+            || terms.stop.contains(&lower)
+            || terms.stop.contains(lead)
+            || !suffix.iter().any(|(_, word)| terms.roles.contains(word))
         {
             return None;
         }
         let field_words = self.words(field);
         let (last_piece, last) = field_words.last()?;
         if field_words.iter().any(|(_, word)| {
-            rules.roles.contains(word) || suffix.iter().any(|(_, end)| end == word)
+            terms.roles.contains(word) || suffix.iter().any(|(_, end)| end == word)
         }) {
             return None;
         }
@@ -207,7 +207,7 @@ impl TermLookup<'_> {
         }
         let fits = field_words.iter().any(|(_, word)| word == lead)
             || flat == stem
-            || rules.suffixes.iter().any(|(end, base)| {
+            || terms.suffixes.iter().any(|(end, base)| {
                 flat.strip_suffix(end.as_ref())
                     .is_some_and(|kept| stem.strip_suffix(base.as_ref()) == Some(kept))
             })
@@ -233,7 +233,7 @@ impl TermLookup<'_> {
     }
 
     fn section(&self, code: &Pattern, title: &str, body: &str) -> Option<Section> {
-        let rules = self.rules;
+        let terms = self.terms;
         let mut all = Vec::with_capacity(usize::MIN);
         for (start, end) in code.first_groups(body) {
             let mut words: Vec<Str> = self
@@ -250,7 +250,7 @@ impl TermLookup<'_> {
             .chunk_by(|left, right| left == right)
             .filter_map(|same| Some((same.first()?, same.len())))
             .collect();
-        let skips: Vec<(usize, usize)> = rules
+        let skips: Vec<(usize, usize)> = terms
             .title_skip
             .find_iter(title)
             .map(|(at, skip)| (at, at + skip.len()))
@@ -273,9 +273,9 @@ impl TermLookup<'_> {
             .map(|&(_, other)| other)
             .fold(usize::MIN, usize::max);
         if words.is_empty()
-            || words.len() > rules.max_heading_words
-            || count < rules.min_code
-            || count < rules.share * second
+            || words.len() > terms.max_heading_words
+            || count < terms.min_code
+            || count < terms.share * second
         {
             return None;
         }
@@ -291,9 +291,9 @@ impl TermLookup<'_> {
     }
 
     pub fn sections(&self, language: &str, text: &str) -> Vec<Section> {
-        let rules = self.rules;
+        let terms = self.terms;
         let mut found = Vec::with_capacity(usize::MIN);
-        for rule in rules
+        for rule in terms
             .sections
             .iter()
             .filter(|rule| rule.languages.iter().any(|name| name.as_ref() == language))
@@ -320,7 +320,7 @@ impl TermLookup<'_> {
 
     pub fn stem(&self, word: &str) -> Str {
         let lower = Str::lowercase(word);
-        for (end, base_end) in &self.rules.suffixes {
+        for (end, base_end) in &self.terms.suffixes {
             if let Some(kept) = lower.strip_suffix(end.as_ref()) {
                 let mut base = StrBuf::with_capacity(lower.len());
                 base.push_str(kept);
@@ -335,9 +335,9 @@ impl TermLookup<'_> {
     }
 
     fn words<'text>(&self, text: &'text str) -> Vec<(&'text str, Str)> {
-        Tokenization::words(self.text_rules, text)
+        Tokenization::words(self.words, text)
             .map(|(_, piece)| (piece, self.stem(piece)))
-            .filter(|(_, word)| word.chars().count() >= self.rules.min_word)
+            .filter(|(_, word)| word.chars().count() >= self.terms.min_word)
             .collect()
     }
 }

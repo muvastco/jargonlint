@@ -4,7 +4,7 @@ use std::path::Path;
 
 use toml_edit::{Array, DocumentMut, Item, Table, Value};
 
-use crate::model::{AppError, RuleSet, RunError, Source};
+use crate::model::{AppError, Config, RunError, Source};
 use crate::shared::{Cause, FilePath, Set, Str, StrBuf};
 
 #[derive(Debug)]
@@ -13,7 +13,7 @@ pub struct Serialization;
 impl Serialization {
     pub(crate) fn init(
         path: FilePath,
-        rules: &RuleSet,
+        config: &Config,
         defaults: &str,
         words: &str,
     ) -> AppError<(Source, usize)> {
@@ -25,12 +25,12 @@ impl Serialization {
                 });
             }
         };
-        let newline = rules.words.newline;
+        let newline = config.words.newline;
         let mut end = StrBuf::new();
         end.push(newline);
         let mut line_start = StrBuf::new();
         line_start.push_str(end.as_str());
-        line_start.push_str(&rules.words.indent);
+        line_start.push_str(&config.words.indent);
         let mut array = Array::new();
         for word in words.split(newline).filter(|word| !word.is_empty()) {
             let mut value = Value::from(word);
@@ -41,66 +41,66 @@ impl Serialization {
         array.set_trailing(end.as_str());
         let count = array.len();
         let check: Option<Array> = defaults
-            .get(&rules.files.text)
-            .and_then(|text| text.get(rules.files.check.as_ref()))
+            .get(&config.files.text)
+            .and_then(|text| text.get(config.files.check.as_ref()))
             .and_then(Item::as_array)
             .map(|globs| globs.iter().filter_map(Value::as_str).collect());
         let mut table = Table::new();
         take(
             &mut defaults,
-            &rules.files.words,
-            &rules.files.init_words,
+            &config.files.words,
+            &config.files.init_words,
             &mut table,
         );
-        drop(table.insert(&rules.files.common, Item::Value(Value::Array(array))));
+        drop(table.insert(&config.files.common, Item::Value(Value::Array(array))));
         let mut doc = DocumentMut::new();
         let mut skip = Table::new();
         take(
             &mut defaults,
-            &rules.files.skip,
-            &rules.files.init_skip,
+            &config.files.skip,
+            &config.files.init_skip,
             &mut skip,
         );
-        drop(doc.insert(&rules.files.skip, Item::Table(skip)));
+        drop(doc.insert(&config.files.skip, Item::Table(skip)));
         let mut text = Table::new();
         take(
             &mut defaults,
-            &rules.files.text,
-            &rules.files.init_text,
+            &config.files.text,
+            &config.files.init_text,
             &mut text,
         );
-        drop(doc.insert(&rules.files.text, Item::Table(text)));
+        drop(doc.insert(&config.files.text, Item::Table(text)));
         let mut grade = Table::new();
         if let Some(check) = check {
-            drop(grade.insert(&rules.files.check, Item::Value(Value::Array(check))));
+            drop(grade.insert(&config.files.check, Item::Value(Value::Array(check))));
         }
         take(
             &mut defaults,
-            &rules.files.grade,
-            &rules.files.init_grade,
+            &config.files.grade,
+            &config.files.init_grade,
             &mut grade,
         );
-        drop(doc.insert(&rules.files.grade, Item::Table(grade)));
+        drop(doc.insert(&config.files.grade, Item::Table(grade)));
         let mut symbols = Table::new();
         take(
             &mut defaults,
-            &rules.files.symbols,
-            &rules.files.init_symbols,
+            &config.files.symbols,
+            &config.files.init_symbols,
             &mut symbols,
         );
-        drop(doc.insert(&rules.files.symbols, Item::Table(symbols)));
-        drop(doc.insert(&rules.files.words, Item::Table(table)));
+        drop(doc.insert(&config.files.symbols, Item::Table(symbols)));
+        drop(doc.insert(&config.files.words, Item::Table(table)));
         Ok((output(&doc, path)?, count))
     }
 
     pub(crate) fn path(
         source: Source,
-        rules: &RuleSet,
+        config: &Config,
         presets: &[Str],
         globs: &[Str],
     ) -> AppError<Source> {
         let (mut doc, path) = parse(source)?;
-        let files = &rules.files;
+        let files = &config.files;
         let words = doc.remove(&files.words);
         let mut name = Table::new();
         drop(name.insert(&files.check, Item::Value(Value::Array(array(globs)))));
@@ -117,25 +117,25 @@ impl Serialization {
 
     pub(crate) fn prune(
         source: Source,
-        rules: &RuleSet,
+        config: &Config,
         drop: &Set<&str>,
     ) -> AppError<(Source, usize)> {
         let (mut doc, path) = parse(source)?;
         let Some(words) = doc
-            .get_mut(&rules.files.words)
+            .get_mut(&config.files.words)
             .and_then(|item| item.as_table_like_mut())
-            .and_then(|table| table.get_mut(&rules.files.common))
+            .and_then(|table| table.get_mut(&config.files.common))
             .and_then(|item| item.as_array_mut())
         else {
             return Err(RunError::NoWords { path });
         };
-        let removed = retain(words, rules.words.newline, drop);
+        let removed = retain(words, config.words.newline, drop);
         Ok((output(&doc, path)?, removed))
     }
 
-    pub(crate) fn skip(source: Source, rules: &RuleSet, skipped: &[FilePath]) -> AppError<Source> {
+    pub(crate) fn skip(source: Source, config: &Config, skipped: &[FilePath]) -> AppError<Source> {
         let (mut doc, path) = parse(source)?;
-        let files = &rules.files;
+        let files = &config.files;
         let root = Path::new(files.root.as_ref());
         let mut globs: Vec<Str> = skipped
             .iter()

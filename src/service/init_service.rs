@@ -1,7 +1,5 @@
 use crate::domain::{ReadingLevel, Tally};
-use crate::model::{
-    AppError, Config, InitRequest, Input, LintResponse, PruneFilter, RuleSet, RunError,
-};
+use crate::model::{AppError, Config, InitRequest, Input, LintResponse, PruneFilter, RunError};
 use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo, WordRepo};
 use crate::service::lint_service::{build, walk};
 use crate::shared::{Deserialization, FilePath, PickTree, Serialization, Str, StrBuf};
@@ -11,25 +9,25 @@ pub struct InitService;
 
 impl InitService {
     pub(crate) fn init(request: InitRequest) -> LintResponse {
-        let rules = match SettingsRepo::rules() {
-            Ok(rules) => rules,
+        let defaults = match SettingsRepo::config() {
+            Ok(defaults) => defaults,
             Err(error) => {
                 ConsoleRepo::failed(error);
                 return LintResponse::Broken;
             }
         };
-        match run(request, &rules) {
+        match run(request, &defaults) {
             Ok(()) => LintResponse::Clean,
             Err(error) => {
                 ConsoleRepo::failed(error);
-                LintResponse::Failed(rules.exit_failed)
+                LintResponse::Failed(defaults.output.exit_failed)
             }
         }
     }
 }
 
 fn presets(config: &Config) -> AppError<(Vec<Str>, Vec<Str>)> {
-    let files = &config.rules.files;
+    let files = &config.files;
     let exclude = PickTree::new(files, &[], &config.skip.paths)?;
     let every = PickTree::new(files, &files.every, &[])?;
     let roots = FileRepo::roots(&files.paths)?;
@@ -40,16 +38,15 @@ fn presets(config: &Config) -> AppError<(Vec<Str>, Vec<Str>)> {
         &roots,
     )?;
     let mut sets: Vec<_> = config
-        .rules
         .path
-        .presets
+        .preset
         .iter()
         .filter(|(name, _set)| !files.init_presets_skip.contains(name))
         .collect();
     sets.sort_by(|left, right| left.0.cmp(right.0));
     let mut presets = Vec::with_capacity(usize::MIN);
     let mut globs = Vec::with_capacity(usize::MIN);
-    let dot = config.rules.path.dot.as_ref();
+    let dot = config.path.dot.as_ref();
     for (name, set) in sets {
         let mut ends: Vec<&Str> = set
             .paths
@@ -89,19 +86,20 @@ fn presets(config: &Config) -> AppError<(Vec<Str>, Vec<Str>)> {
     Ok((presets, globs))
 }
 
-fn run(request: InitRequest, rules: &RuleSet) -> AppError<()> {
+fn run(request: InitRequest, defaults: &Config) -> AppError<()> {
     let target = match request.config {
         Some(path) => FilePath(FileRepo::move_into_config(path)?.0),
-        None => FilePath::from(rules.files.config.as_ref()),
+        None => FilePath::from(defaults.files.config.as_ref()),
     };
     let (source, count) =
-        Serialization::init(target, rules, SettingsRepo::defaults(), WordRepo::base())?;
+        Serialization::init(target, defaults, SettingsRepo::defaults(), WordRepo::base())?;
     let (mut config, mut source) =
-        Deserialization::layered(SettingsRepo::defaults(), &rules.files, source)?;
+        Deserialization::layered(SettingsRepo::defaults(), &defaults.files, source)?;
     let (presets, globs) = presets(&config)?;
     if !presets.is_empty() {
-        let found = Serialization::path(source, rules, &presets, &globs)?;
-        (config, source) = Deserialization::layered(SettingsRepo::defaults(), &rules.files, found)?;
+        let found = Serialization::path(source, defaults, &presets, &globs)?;
+        (config, source) =
+            Deserialization::layered(SettingsRepo::defaults(), &defaults.files, found)?;
     }
     let input = Input {
         config: None,
@@ -111,10 +109,7 @@ fn run(request: InitRequest, rules: &RuleSet) -> AppError<()> {
         stdin_filename: None,
     };
     let paths = walk(input, &config)?;
-    let (bom, binary) = (
-        config.rules.files.byte_order_mark,
-        config.rules.files.binary_bytes,
-    );
+    let (bom, binary) = (config.files.byte_order_mark, config.files.binary_bytes);
     let lint = build(config)?;
     let mut tally = Tally::new(&lint.words);
     let mut skipped = Vec::with_capacity(usize::MIN);
@@ -139,16 +134,16 @@ fn run(request: InitRequest, rules: &RuleSet) -> AppError<()> {
     let source = if skipped.is_empty() {
         source
     } else {
-        Serialization::skip(source, &lint.rules, &skipped)?
+        Serialization::skip(source, &lint.config, &skipped)?
     };
     let none = Tally::new(&lint.words);
     let drop = tally.matching(
         &PruneFilter::default(),
         (&none, &none),
-        &lint.rules.prune,
-        |word| ReadingLevel::syllables(word, lint.dictionary, &lint.rules.syllables),
+        &lint.config.prune,
+        |word| ReadingLevel::syllables(word, lint.dictionary, &lint.config.syllables),
     );
-    let (source, unused) = Serialization::prune(source, &lint.rules, &drop)?;
+    let (source, unused) = Serialization::prune(source, &lint.config, &drop)?;
     let path = FileRepo::create(source)?;
     ConsoleRepo::wrote(count - unused, unused, &path);
     Ok(())

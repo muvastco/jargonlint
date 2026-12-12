@@ -2,7 +2,7 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Casing, Config, Deserialization, FilePath, FileRepo, NameRule, Naming, PathRuleSet,
+    AppError, Casing, Config, Deserialization, FilePath, FileRepo, NameRule, Naming, PathConfig,
     Pattern, PosLookup, PosRepo, ProblemText, RunFault, SettingsRepo, Source, Str, StrBuf,
 };
 use toml::{Table, Value};
@@ -36,7 +36,7 @@ fn checked(text: &str, names: &[&str], folder: bool) -> Result<Vec<Str>> {
     if folder {
         let mut found = Vec::with_capacity(usize::MIN);
         for preset in &config.path.presets {
-            let set = config.rules.path.presets.get(preset).or_fail()?;
+            let set = config.path.preset.get(preset).or_fail()?;
             let mut ends: Vec<&Str> = set
                 .paths
                 .iter()
@@ -67,7 +67,7 @@ fn checked(text: &str, names: &[&str], folder: bool) -> Result<Vec<Str>> {
 }
 
 fn core(case: &str, prefix: &[&str], suffix: &[&str], stem: &str) -> Result<Option<Vec<Str>>> {
-    let rules = rules()?;
+    let names = path()?;
     let rule = NameRule {
         case: Str::from(case),
         each: Vec::with_capacity(usize::MIN),
@@ -76,7 +76,7 @@ fn core(case: &str, prefix: &[&str], suffix: &[&str], stem: &str) -> Result<Opti
         prefix: prefix.iter().map(|word| Str::from(*word)).collect(),
         suffix: suffix.iter().map(|word| Str::from(*word)).collect(),
     };
-    Ok(Casing::matched(&rules, &rule, stem)
+    Ok(Casing::matched(&names, &rule, stem)
         .map(|pieces| pieces.into_iter().map(Str::from).collect()))
 }
 
@@ -123,7 +123,7 @@ fn layered(text: &str) -> AppError<Config> {
             text: Str::from(text),
         },
     )?;
-    Casing::check_names(&config.rules.path, &config.path)?;
+    Casing::check_names(&config.path)?;
     config.words.common.extend(
         PosLookup(PosRepo::parts_of_speech())
             .entries()
@@ -141,6 +141,10 @@ fn misfit(word: &str, kind: &str) -> Str {
     line.push_str(kind);
     line.push_str(", which is not allowed here");
     line.take()
+}
+
+fn path() -> Result<PathConfig> {
+    Ok(SettingsRepo::config().or_fail()?.path)
 }
 
 fn portable(names: &[&str]) -> Result<Vec<Str>> {
@@ -180,19 +184,15 @@ fn preset(name: &str) -> Str {
 }
 
 fn render(case: &str, words: &[&str]) -> Result<Option<Str>> {
-    let rules = rules()?;
-    let case = rules.cases.get(case).or_fail()?;
-    Ok(Casing::render(&rules, case, words))
-}
-
-fn rules() -> Result<PathRuleSet> {
-    Ok(SettingsRepo::rules().or_fail()?.path)
+    let names = path()?;
+    let case = names.cases.get(case).or_fail()?;
+    Ok(Casing::render(&names, case, words))
 }
 
 fn split(case: &str, name: &str) -> Result<Option<Vec<Str>>> {
-    let rules = rules()?;
-    let case = rules.cases.get(case).or_fail()?;
-    Ok(Casing::split(&rules, case, name).map(|pieces| pieces.into_iter().map(Str::from).collect()))
+    let names = path()?;
+    let case = names.cases.get(case).or_fail()?;
+    Ok(Casing::split(&names, case, name).map(|pieces| pieces.into_iter().map(Str::from).collect()))
 }
 
 fn words(rules: &str) -> Str {
@@ -302,9 +302,9 @@ fn render_uses_each_case() -> Result<()> {
 
 #[gtest]
 fn words_split_any_name() -> Result<()> {
-    let rules = rules()?;
+    let names = path()?;
     verify_that!(
-        Casing::words(&rules, "fooBar_baz-HTTPServer.v2"),
+        Casing::words(&names, "fooBar_baz-HTTPServer.v2"),
         elements_are![
             eq("foo"),
             eq("bar"),
@@ -770,7 +770,7 @@ fn unknown_kinds_fail_at_load() -> Result<()> {
 #[gtest]
 fn presets_pass_and_fail_their_fixtures() -> Result<()> {
     let fixtures: Table = toml::from_str(include_str!("fixtures/presets.toml")).or_fail()?;
-    let mut names: Vec<Str> = rules()?.presets.into_keys().collect();
+    let mut names: Vec<Str> = path()?.preset.into_keys().collect();
     names.sort();
     let mut listed: Vec<Str> = fixtures
         .keys()

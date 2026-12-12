@@ -12,11 +12,11 @@ pub(crate) struct OutputSchema {
 }
 
 impl OutputSchema {
-    pub(crate) const fn into_output(self) -> (Output, u8) {
-        let output = Output {
+    pub(crate) const fn into_output(self) -> Output {
+        Output {
             cut_quotes_longer_than: self.cut_quotes_longer_than,
+            exit_failed: self.exit_failed,
             format: self.format.into_format(),
-        };
-        (output, self.exit_failed)
+        }
     }
 }

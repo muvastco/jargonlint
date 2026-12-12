@@ -1,23 +1,18 @@
 use crate::domain::{FileHitSet, Parsing, ReadingLevel, Tally, TermLookup, Tokenization};
 use crate::model::{
-    Cut, GradeRuleSet, Hit, Problem, RuleSet, Sentence, Span, SpanKind, StripTarget, Syntax,
-    TermSet, TermTally, TermUse, TextRuleSet, UseKind, WordTree,
+    Config, Cut, GradeRuleSet, Hit, Problem, Sentence, Span, SpanKind, StripTarget, TermSet,
+    TermTally, TermUse, UseKind, WordConfig, WordTree,
 };
-use crate::shared::{Dictionary, FilePath, Num, Pattern, PickTree, Set, Str, StrBuf};
+use crate::shared::{Dictionary, FilePath, Num, PickTree, Set, Str, StrBuf};
 
 #[derive(Debug)]
 pub struct Lint {
+    pub config: Config,
     pub dictionary: &'static Dictionary,
-    pub skip_words_shorter_than: usize,
-    pub skip_words_longer_than: usize,
     pub grade_rules: Option<GradeRuleSet>,
-    pub keep: Vec<Pattern>,
     pub name_pick: PickTree,
-    pub rules: RuleSet,
     pub strip: Vec<StripTarget>,
-    pub cut_quotes_longer_than: usize,
     pub symbols: Set<char>,
-    pub syntax: Syntax,
     pub terms: Option<TermSet>,
     pub text_pick: PickTree,
     pub words: Set<Str>,
@@ -31,18 +26,18 @@ impl Lint {
         spans: &[Span],
         cuts: &[Cut],
     ) -> FileHitSet<'_> {
-        let rules = &self.rules.words;
+        let words = &self.config.words;
         let picks = self.picks(&path);
         let mut hits = Vec::with_capacity(usize::MIN);
         self.comments(text, cuts, &mut hits);
         let mut lower = StrBuf::new();
         let (mut word_spans, mut symbol_spans) = (spans, spans);
-        for (line, number) in text.lines().zip(rules.first_line..) {
-            for (col, piece) in Tokenization::words(rules, line) {
+        for (line, number) in text.lines().zip(words.first_line..) {
+            for (col, piece) in Tokenization::words(words, line) {
                 let word = lowered(piece, &mut lower);
                 let length = word.chars().count();
-                if length >= self.skip_words_shorter_than
-                    && length <= self.skip_words_longer_than
+                if length >= self.config.words.skip_shorter_than
+                    && length <= self.config.words.skip_longer_than
                     && !self.words.contains(word)
                     && let Some(kind) = self.kind(&mut word_spans, Str::offset(text, piece), picks)
                 {
@@ -65,7 +60,7 @@ impl Lint {
             }
             let start = Str::offset(text, line);
             let mut run_end = None;
-            for ((at, symbol), col) in line.char_indices().zip(rules.first_col..) {
+            for ((at, symbol), col) in line.char_indices().zip(words.first_col..) {
                 if !symbol.is_ascii()
                     && !self.symbols.contains(&symbol)
                     && self.kind(&mut symbol_spans, start + at, picks).is_some()
@@ -129,12 +124,12 @@ impl Lint {
     ) where
         Apply: FnMut(usize, usize, &str, UseKind, bool),
     {
-        let rules = &self.rules.words;
+        let words = &self.config.words;
         let picks = self.picks(path);
         let mut rest = spans;
         let mut lower = StrBuf::new();
-        for (line, number) in text.lines().zip(rules.first_line..) {
-            for (col, piece) in Tokenization::words(rules, line) {
+        for (line, number) in text.lines().zip(words.first_line..) {
+            for (col, piece) in Tokenization::words(words, line) {
                 let kind = self.kind(&mut rest, Str::offset(text, piece), picks);
                 if let Some(kind) = kind.or_else(|| every.then_some(UseKind::Text)) {
                     let upper = piece.starts_with(char::is_uppercase)
@@ -155,10 +150,10 @@ impl Lint {
         grade_rules: &'lint GradeRuleSet,
         hits: &mut Vec<Hit<'lint>>,
     ) {
-        let rules = &self.rules.words;
+        let words = &self.config.words;
         let kept: Vec<&Span> = spans
             .iter()
-            .filter(|span| self.syntax.grade.contains(&span.kind))
+            .filter(|span| self.config.syntax.grade.contains(&span.kind))
             .collect();
         let (bytes, limit) = (
             kept.iter().map(|span| span.end - span.start).sum(),
@@ -166,8 +161,8 @@ impl Lint {
         );
         if bytes > limit {
             hits.push(Hit {
-                line: rules.first_line,
-                col: rules.first_col,
+                line: words.first_line,
+                col: words.first_col,
                 problem: Problem::Big { bytes, limit },
             });
         }
@@ -177,16 +172,16 @@ impl Lint {
     }
 
     pub fn graded(&self, text: &str, spans: &[Span]) -> Vec<Sentence> {
-        let rules = &self.rules.words;
+        let words = &self.config.words;
         let mut runs: Vec<(Span, bool)> = Vec::with_capacity(spans.len());
         let mut body = (
             StrBuf::with_capacity(text.len()),
             Vec::with_capacity(text.len()),
         );
         let mut inline = false;
-        let shebang = if text.starts_with(self.rules.syntax.shebang.as_ref()) {
-            text.find(rules.newline)
-                .map_or(text.len(), |at| at + rules.newline.len_utf8())
+        let shebang = if text.starts_with(self.config.syntax.shebang.as_ref()) {
+            text.find(words.newline)
+                .map_or(text.len(), |at| at + words.newline.len_utf8())
         } else {
             usize::MIN
         };
@@ -195,8 +190,8 @@ impl Lint {
                 start: whole.start.max(shebang),
                 ..*whole
             };
-            let graded = self.syntax.grade.contains(&span.kind);
-            let join = self.syntax.join.contains(&span.kind);
+            let graded = self.config.syntax.grade.contains(&span.kind);
+            let join = self.config.syntax.join.contains(&span.kind);
             let (Some(part), last) = (
                 text.get(span.start..span.end)
                     .filter(|part| !part.is_empty()),
@@ -207,9 +202,9 @@ impl Lint {
             let gap = last.as_ref().and_then(|(joined, _open)| {
                 text.get(joined.end..span.start).filter(|found| {
                     found.trim().is_empty()
-                        || ((self.syntax.gap_kinds.contains(&joined.kind) || inline || join)
+                        || ((self.config.syntax.gap_kinds.contains(&joined.kind) || inline || join)
                             && span.kind != SpanKind::Skip
-                            && rules.gap.is_match(found))
+                            && words.gap.is_match(found))
                 })
             });
             let in_hole = inline
@@ -222,7 +217,7 @@ impl Lint {
                 (Some((joined, open)), Some(gap)) if joined_inline => {
                     if *open {
                         push_text(&mut body, gap, joined.end, None);
-                        for (at, newline) in part.match_indices(rules.newline) {
+                        for (at, newline) in part.match_indices(words.newline) {
                             push_text(&mut body, newline, span.start + at, None);
                         }
                     }
@@ -230,27 +225,27 @@ impl Lint {
                 }
                 (Some((joined, _open)), Some(gap)) if graded && span.kind == joined.kind => {
                     push_text(&mut body, gap, joined.end, None);
-                    push_text(&mut body, part, span.start, decode.then_some(rules));
+                    push_text(&mut body, part, span.start, decode.then_some(words));
                     joined.end = span.end;
                 }
                 (last, _gap) => {
                     if last.is_some_and(|(_joined, open)| *open) {
                         for _break in usize::MIN..=usize::from(true) {
-                            body.0.push(rules.newline);
+                            body.0.push(words.newline);
                             body.1.extend(
-                                (usize::MIN..rules.newline.len_utf8()).map(|_byte| span.start),
+                                (usize::MIN..words.newline.len_utf8()).map(|_byte| span.start),
                             );
                         }
                     }
                     if graded {
-                        push_text(&mut body, part, span.start, decode.then_some(rules));
+                        push_text(&mut body, part, span.start, decode.then_some(words));
                     }
                     runs.push((*span, graded));
                 }
             }
             inline = joined_inline;
         }
-        Tokenization::split(body.0.as_str(), &body.1, text, rules)
+        Tokenization::split(body.0.as_str(), &body.1, text, words)
     }
 
     fn kind(&self, spans: &mut &[Span], at: usize, (text, name): (bool, bool)) -> Option<UseKind> {
@@ -261,7 +256,7 @@ impl Lint {
         }
         let span = spans
             .first()
-            .filter(|span| span.start <= at && self.syntax.check.contains(&span.kind))?;
+            .filter(|span| span.start <= at && self.config.syntax.check.contains(&span.kind))?;
         if span.kind == SpanKind::Name {
             name.then_some(UseKind::Name)
         } else {
@@ -271,8 +266,8 @@ impl Lint {
 
     pub const fn lookup(&self, tree: &'static WordTree) -> TermLookup<'_> {
         TermLookup {
-            rules: &self.rules.terms,
-            text_rules: &self.rules.words,
+            terms: &self.config.terms,
+            words: &self.config.words,
             tree,
         }
     }
@@ -295,15 +290,15 @@ impl Lint {
     }
 
     fn place(&self, text: &str, at: usize) -> Option<(usize, usize)> {
-        let rules = &self.rules.words;
+        let words = &self.config.words;
         let head = text.get(..at)?;
         Some((
-            rules.first_line + head.matches(rules.newline).count(),
-            rules.first_col
+            words.first_line + head.matches(words.newline).count(),
+            words.first_col
                 + head
                     .chars()
                     .rev()
-                    .take_while(|&symbol| symbol != rules.newline)
+                    .take_while(|&symbol| symbol != words.newline)
                     .count(),
         ))
     }
@@ -314,7 +309,7 @@ impl Lint {
         grade_rules: &'lint GradeRuleSet,
         hits: &mut Vec<Hit<'lint>>,
     ) {
-        let rules = &self.rules.words;
+        let config = &self.config.words;
         let words = sentence
             .text
             .split_whitespace()
@@ -323,7 +318,13 @@ impl Lint {
         if words < grade_rules.skip_sentences_shorter_than {
             return;
         }
-        let snippet = || Str::snippet(&sentence.text, self.cut_quotes_longer_than, rules.ellipsis);
+        let snippet = || {
+            Str::snippet(
+                &sentence.text,
+                self.config.output.cut_quotes_longer_than,
+                config.ellipsis,
+            )
+        };
         if words > grade_rules.max_words {
             hits.push(Hit {
                 line: sentence.line,
@@ -335,7 +336,7 @@ impl Lint {
                 },
             });
         }
-        let count = rules.negative_words.find_iter(&sentence.text).count();
+        let count = config.negative_words.find_iter(&sentence.text).count();
         if count > grade_rules.max_negative_words {
             hits.push(Hit {
                 line: sentence.line,
@@ -347,7 +348,7 @@ impl Lint {
                 },
             });
         }
-        let grades = ReadingLevel::grades(&sentence.text, self.dictionary, &self.rules);
+        let grades = ReadingLevel::grades(&sentence.text, self.dictionary, &self.config);
         let over = grades
             .iter()
             .filter(|grade| **grade > grade_rules.max_grade)
@@ -355,7 +356,7 @@ impl Lint {
         if over >= grade_rules.formulas_over_grade {
             let formulas = grades.len();
             let mean = (grades.into_iter().sum::<Num>() / Num::from(formulas))
-                .round(&self.rules.rounding_scale);
+                .round(&self.config.grade.rounding_scale);
             hits.push(Hit {
                 line: sentence.line,
                 col: sentence.col,
@@ -382,7 +383,7 @@ impl Lint {
     pub fn tally(&self, text: &str, tally: &mut Tally<'_>) {
         let mut lower = StrBuf::new();
         for line in text.lines() {
-            for (_, piece) in Tokenization::words(&self.rules.words, line) {
+            for (_, piece) in Tokenization::words(&self.config.words, line) {
                 tally.add(lowered(piece, &mut lower));
             }
         }
@@ -400,7 +401,7 @@ impl Lint {
         tree: &'static WordTree,
         tally: &mut TermTally,
     ) {
-        let Ok(Some(language)) = Parsing::language(path, text, &self.rules.syntax) else {
+        let Ok(Some(language)) = Parsing::language(path, text, &self.config.syntax) else {
             return;
         };
         let lookup = self.lookup(tree);
@@ -446,7 +447,7 @@ impl Lint {
         terms: &TermSet,
         (hits, heads): (&mut Vec<Hit<'lint>>, &mut Vec<Hit<'lint>>),
     ) {
-        let Ok(Some(language)) = Parsing::language(path, text, &self.rules.syntax) else {
+        let Ok(Some(language)) = Parsing::language(path, text, &self.config.syntax) else {
             return;
         };
         let lookup = self.lookup(terms.tree);
@@ -468,15 +469,15 @@ impl Lint {
             }
         }
         let sections = lookup.sections(language, text);
-        let rules = &self.rules.terms;
+        let config = &self.config.terms;
         for section in sections
             .iter()
             .filter(|section| !section.fits && terms.words.contains(section.top.as_ref()))
         {
             for (at, word) in &section.words {
                 if !terms.words.contains(word.as_ref())
-                    && !rules.stop.contains(word)
-                    && !rules.roles.contains(word)
+                    && !config.stop.contains(word)
+                    && !config.roles.contains(word)
                 {
                     heading.push((*at, &section.top, word));
                 }
@@ -556,13 +557,13 @@ fn push_text(
     (out, from): &mut (StrBuf, Vec<usize>),
     part: &str,
     start: usize,
-    decode: Option<&TextRuleSet>,
+    decode: Option<&WordConfig>,
 ) {
     let mut chars = part.char_indices().peekable();
     while let Some((at, mut ch)) = chars.next() {
-        if let Some(plain) = decode.filter(|rules| ch == rules.escape).and_then(|rules| {
-            let (_at, next) = chars.next_if(|(_at, next)| rules.escapes.contains_key(next))?;
-            rules.escapes.get(&next).copied()
+        if let Some(plain) = decode.filter(|words| ch == words.escape).and_then(|words| {
+            let (_at, next) = chars.next_if(|(_at, next)| words.escapes.contains_key(next))?;
+            words.escapes.get(&next).copied()
         }) {
             ch = plain;
         }
