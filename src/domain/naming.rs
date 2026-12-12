@@ -23,7 +23,6 @@ pub struct Naming<'config> {
         PickTree,
         Option<usize>,
     )>,
-    text: &'config WordConfig,
     words: &'config WordConfig,
 }
 
@@ -483,7 +482,6 @@ impl<'config> Naming<'config> {
             root,
             config: names,
             scopes: Vec::with_capacity(usize::MIN),
-            text: &config.words,
             words: &config.words,
         };
         naming.add(files, &names.set, None)?;
@@ -575,7 +573,7 @@ impl<'config> Naming<'config> {
     }
 
     fn unknown(&self, word: &str) -> Option<Str> {
-        Tokenization::words(self.text, word).find_map(|(_col, piece)| {
+        Tokenization::words(self.words, word).find_map(|(_col, piece)| {
             let piece = Str::lowercase(piece);
             let length = piece.chars().count();
             (length >= self.words.skip_shorter_than

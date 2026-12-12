@@ -120,8 +120,9 @@ word_kinds = ["adjective", "noun", "verb"]
       <p>
         A tool picks a name that starts with a dot, so <code>skip</code> starts as
         <code>[".*"]</code>. The lint skips each name with a dot at the start, and each file in a
-        folder with that name. A new <code>skip</code> list takes the place of the first list, so
-        keep <code>".*"</code> in the new list.
+        folder with that name. Name the folder in the command, and the lint checks the names in the
+        folder. A new <code>skip</code> list takes the place of the first list, so keep
+        <code>".*"</code> in the new list.
       </p>
       <p>
         Each word in the name of a file must be on the <code>words.common</code> list. The same is

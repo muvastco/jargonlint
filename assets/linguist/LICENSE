@@ -2,7 +2,7 @@ GitHub Linguist, by GitHub
 https://github.com/github-linguist/linguist
 
 The file name ends and names in the [syntax.files] table of
-assets/defaults.toml were checked against lib/linguist/languages.yml of
+assets/defaults.toml.d were checked against lib/linguist/languages.yml of
 Linguist in December 2026. No Linguist file is copied here.
 
 Copyright (c) 2017 GitHub, Inc.
