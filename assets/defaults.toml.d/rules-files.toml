@@ -1,0 +1,37 @@
+[rules.files]
+common = "common"
+binary_bytes = 8000
+byte_order_mark = "\uFEFF"
+check = "check"
+config = "jargonlint.toml"
+end_glob = "**/*."
+every = ["**"]
+git = ".git"
+glob_chars = "*?["
+grade = "grade"
+init_grade = ["max", "max_words", "max_negative_words", "max_file_bytes"]
+init_presets_skip = ["markdown"]
+init_skip = ["paths", "smaller_than_bytes", "larger_than_bytes"]
+init_symbols = ["allowed"]
+init_text = ["check", "skip"]
+name = "name"
+negate = "!"
+path = "path"
+paths = ["."]
+presets = "presets"
+root = "."
+skip = "skip"
+skip_paths = "paths"
+stdin = "<text>"
+stdout = "-"
+stdout_bytes = 1048576
+symbols = "symbols"
+text = "text"
+type_words = [
+  ["a nonzero usize", "a whole number of 1 or more"],
+  ["usize", "a whole number"],
+  ["u8", "a whole number up to 255"],
+  ["f64", "a number"],
+  ["a boolean", "true or false"],
+]
+words = "words"

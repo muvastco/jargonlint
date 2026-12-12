@@ -1,0 +1,13 @@
+[rules.syntax.files]
+psc = "papyrus"
+
+[rules.syntax.parsers.papyrus]
+keywords = []
+regions = [
+    { open = ';/', close = "/;", token = "BlockComment" },
+    { open = ';[^\n]*', token = "Comment" },
+    { open = '\{', close = "}", token = "BlockDocComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '(?i)\b(?:as|auto|autoreadonly|bool|else|elseif|endevent|endfunction|endif|endproperty|endstate|endwhile|event|extends|false|float|function|global|if|import|int|length|native|new|none|parent|property|return|scriptname|self|state|string|true|while)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

@@ -1,0 +1,25 @@
+[rules.syntax.files]
+vhd = "vhdl"
+vhdl = "vhdl"
+vhf = "vhdl"
+vhi = "vhdl"
+vho = "vhdl"
+vhs = "vhdl"
+vht = "vhdl"
+vhw = "vhdl"
+
+[rules.syntax.parsers.vhdl]
+word = '[A-Za-z]\w*'
+keywords = []
+regions = [
+    { open = '--.*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '"(?i:abs|and|mod|nand|nor|not|or|rem|rol|ror|sla|sll|sra|srl|xnor|xor|[-+*/=<>&?]+)"', token = "Identifier" },
+    { open = '(?i)\b[0-9]*[us]?[bodx]"[^"\n]*"', token = "Quoted" },
+    { open = '"(?:[^"\n]|"")*"', token = "Quoted" },
+    { open = "'.'" },
+    { open = "'[A-Za-z]\\w*" },
+    { open = '\\[^\\\n]*\\', token = "Identifier" },
+    { open = '(?i)\b(?:context|configuration|architecture|disconnect|unaffected|attribute|component|postponed|procedure|protected|transport|constant|function|generate|inertial|register|severity|variable|generic|guarded|library|linkage|literal|package|process|subtype|access|assert|buffer|downto|entity|impure|others|record|reject|report|return|select|shared|signal|after|alias|array|begin|block|elsif|group|inout|label|range|units|until|while|body|case|else|exit|file|loop|nand|next|null|open|port|pure|then|type|wait|when|with|xnor|abs|all|and|bus|end|for|map|mod|new|nor|not|out|rem|rol|ror|sla|sll|sra|srl|use|xor|if|in|is|of|on|or|to)\b' },
+    { open = '\b[0-9][0-9_.#a-fA-FeE]*' },
+]

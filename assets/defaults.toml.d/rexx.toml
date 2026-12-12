@@ -1,0 +1,17 @@
+[rules.syntax.files]
+pl1 = "rexx"
+pli = "rexx"
+pprx = "rexx"
+rex = "rexx"
+rexx = "rexx"
+
+[rules.syntax.parsers.rexx]
+keywords = []
+regions = [
+    { open = '/\*', close = "*/", nest = true, token = "BlockComment" },
+    { open = '--[^\n]*', token = "Comment" },
+    { open = '"(?:[^"\n]|"")*"', token = "Quoted" },
+    { open = '\x27(?:[^\x27\n]|\x27\x27)*\x27', token = "Quoted" },
+    { open = '(?i)\b(?:address|arg|call|do|drop|else|end|exit|forever|if|interpret|iterate|leave|nop|numeric|otherwise|parse|procedure|pull|push|queue|return|say|select|signal|then|to|trace|until|upper|value|var|when|while|with)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

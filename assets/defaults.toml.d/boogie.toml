@@ -1,0 +1,11 @@
+[rules.syntax.files]
+bpl = "boogie"
+
+[rules.syntax.parsers.boogie]
+keywords = ["assert", "assume", "async", "axiom", "bool", "break", "call", "complete", "const", "else", "ensures", "exists", "false", "forall", "free", "function", "goto", "havoc", "if", "implementation", "int", "invariant", "lambda", "modifies", "old", "par", "procedure", "real", "requires", "return", "returns", "then", "true", "type", "unique", "var", "where", "while", "yield"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', nest = true, token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

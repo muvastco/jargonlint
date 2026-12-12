@@ -1,0 +1,11 @@
+[rules.syntax.files]
+tea = "tea"
+
+[rules.syntax.parsers.tea]
+tokens = { Text = "text" }
+identifier = "Text"
+keywords = []
+regions = [
+    { open = '<%', close = "%>", embed = "javascript" },
+    { open = '</?[A-Za-z][^>]*>' },
+]

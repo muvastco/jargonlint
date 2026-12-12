@@ -1,0 +1,12 @@
+[rules.syntax.files]
+wren = "wren"
+
+[rules.syntax.parsers.wren]
+keywords = ["as", "break", "class", "construct", "continue", "else", "false", "for", "foreign", "if", "import", "in", "is", "null", "return", "static", "super", "this", "true", "var", "while"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', nest = true, token = "BlockComment" },
+    { open = '"""', close = '"""', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

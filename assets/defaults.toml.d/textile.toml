@@ -1,0 +1,18 @@
+[rules.syntax.files]
+textile = "textile"
+
+[rules.syntax.parsers.textile]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)^###\.\.[ \t]', close = "\n\n", token = "BlockComment" },
+    { open = '(?m)^###\.[ \t][^\n]*', token = "Comment" },
+    { open = '(?m)^(?:bc|pre)\.\.[ \t]', close = "\n\n\n", token = "Keyword" },
+    { open = '(?m)^(?:bc|pre|notextile)\.[ \t][^\n]*(?:\n[^\n]+)*', token = "Keyword" },
+    { open = '<(pre|code|notextile)\b[^>]*>', close = "</${1}>", token = "Keyword" },
+    { open = '(?m)^\[[^\]\n]+\]\S+$', token = "Keyword" },
+    { open = '(?m)^(?:h[1-6]|p|bq|fn\d+|table)[<>=()\[\]{}\w.;:#-]*\.[ \t]+([^\n]*)', groups = ["Text"], hole = "Inline", holes = '(@[^@\n]+@|"(?:[^"\n]*)":\S+|![^!\s]+!|\[\d+\]|<[^>\n]+>|%\{[^}\n]*\}|\{[^}\n]*\}|\([\w#. -]+\))' },
+    { open = '(?m)^[ \t]*(?:\*+|#+)[ \t]+([^\n]*)', groups = ["Text"], hole = "Inline", holes = '(@[^@\n]+@|"(?:[^"\n]*)":\S+|![^!\s]+!|\[\d+\]|<[^>\n]+>)' },
+    { open = '(?m)^[ \t]*\|[^\n]*', token = "Text", hole = ["Keyword", "Inline"], holes = '(\||_\.)|(@[^@\n]+@)' },
+    { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(@[^@\n]+@|"(?:[^"\n]*)":\S+|![^!\s]+!|\[\d+\]|<[^>\n]+>)' },
+]

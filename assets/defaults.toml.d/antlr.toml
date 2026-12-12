@@ -1,0 +1,14 @@
+[rules.syntax.files]
+g4 = "antlr"
+lark = "antlr"
+
+[rules.syntax.parsers.antlr]
+keywords = ["catch", "channels", "finally", "fragment", "grammar", "import", "lexer", "locals", "mode", "options", "parser", "returns", "throws", "tokens"]
+regions = [
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '//.*', token = "Comment" },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '\[(?:\\.|[^\]\\\n])*\]' },
+    { open = '\{', close = "}", nest = true, embed = "java" },
+    { open = '->[ \t]*\w+(?:\([^)\n]*\))?' },
+]

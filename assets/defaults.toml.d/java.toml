@@ -1,0 +1,34 @@
+[rules.syntax.files]
+aidl = "java"
+apex = "java"
+ash = "java"
+avdl = "java"
+ck = "java"
+fan = "java"
+gaml = "java"
+jav = "java"
+java = "java"
+jsh = "java"
+jsp = "java"
+kerml = "java"
+pde = "java"
+ql = "java"
+qll = "java"
+sysml = "java"
+tag = "java"
+uc = "java"
+xtend = "java"
+
+[rules.syntax.parsers.java]
+keep = { inspection = '\bnoinspection\b', formatter = '@formatter:(?:off|on)', checkstyle = '\bCHECKSTYLE', pmd = '\bNOPMD\b', sonar = '\bNOSONAR\b' }
+member = ""
+keywords = ["permits", "record", "sealed", "abstract", "assert", "break", "case", "catch", "class", "continue", "default", "do", "else", "enum", "extends", "false", "final", "finally", "for", "if", "implements", "import", "instanceof", "interface", "native", "new", "non", "null", "package", "private", "protected", "public", "return", "static", "strictfp", "switch", "synchronized", "throw", "throws", "transient", "true", "try", "volatile", "while"]
+regions = [
+    { open = '/\*\*[^*/]', close = '*/', token = "BlockDocComment" },
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '"""', close = '"""', escape = '\', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\x27(?:\\.|[^\x27\\\n])*\x27', token = "Quoted" },
+    { open = '\b[0-9][0-9A-Za-z_.]*|\.[0-9][0-9A-Za-z_]*' },
+]

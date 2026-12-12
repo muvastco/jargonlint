@@ -1,0 +1,13 @@
+[rules.syntax.files]
+sieve = "sieve"
+
+[rules.syntax.parsers.sieve]
+keywords = ["address", "allof", "anyof", "discard", "else", "elsif", "envelope", "exists", "false", "fileinto", "header", "if", "keep", "not", "redirect", "reject", "require", "size", "stop", "true", "vacation"]
+regions = [
+    { open = '\x23[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = 'text:[ \t]*(?:\x23[^\n]*)?\n', close = "\n.\n", token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = ':\w+' },
+    { open = '\b[0-9]+[KMG]?' },
+]

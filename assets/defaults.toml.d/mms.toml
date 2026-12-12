@@ -1,0 +1,13 @@
+[rules.syntax.files]
+"descrip.mmk" = "mms"
+"descrip.mms" = "mms"
+mmk = "mms"
+mms = "mms"
+
+[rules.syntax.parsers.mms]
+keywords = []
+regions = [
+    { open = '[!\x23][^\n]*', token = "Comment" },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = '\$\([\w$]+\)' },
+]

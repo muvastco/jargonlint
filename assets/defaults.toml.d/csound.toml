@@ -1,0 +1,17 @@
+[rules.syntax.files]
+csd = "csound"
+orc = "csound"
+sco = "csound"
+udo = "csound"
+
+[rules.syntax.parsers.csound]
+keywords = ["do", "else", "elseif", "endif", "endin", "endop", "fi", "goto", "if", "instr", "kr", "ksmps", "nchnls", "od", "opcode", "sr", "then", "until", "while"]
+regions = [
+    { open = '(?:;|//)[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '<!--', close = "-->", token = "BlockComment" },
+    { open = '\{\{', close = "}}", token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '</?Cs\w+[^>]*>', token = "Keyword" },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

@@ -1,0 +1,11 @@
+[rules.syntax.files]
+pig = "pig"
+
+[rules.syntax.parsers.pig]
+keywords = ["ALL", "AND", "AS", "ASC", "BY", "COGROUP", "CROSS", "DEFINE", "DESC", "DESCRIBE", "DISTINCT", "DUMP", "FILTER", "FOREACH", "GENERATE", "GROUP", "IF", "INTO", "JOIN", "LIMIT", "LOAD", "NOT", "OR", "ORDER", "PARALLEL", "REGISTER", "SPLIT", "STORE", "UNION", "USING", "all", "and", "as", "asc", "bag", "by", "bytearray", "chararray", "cogroup", "cross", "define", "desc", "describe", "distinct", "double", "dump", "filter", "float", "foreach", "generate", "group", "if", "int", "into", "join", "limit", "load", "long", "map", "not", "or", "order", "parallel", "register", "split", "store", "tuple", "union", "using"]
+regions = [
+    { open = '--.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

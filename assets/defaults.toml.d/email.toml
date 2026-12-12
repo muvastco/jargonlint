@@ -1,0 +1,12 @@
+[rules.syntax.files]
+eml = "email"
+mbox = "email"
+
+[rules.syntax.parsers.email]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?:\A|(?m:^)From [^\n]*\n)(?:[\w-]+:[^\n]*\n(?:[ \t][^\n]*\n)*)+', token = "Keyword", hole = "Text", holes = '(?mi)^Subject:[ \t]*([^\n]*)' },
+    { open = '(?m)^--[ \t]*$[\s\S]*?(?:\n\n|\z)', token = "Keyword" },
+    { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(<[^>\s]+>|https?://\S+|\S+@\S+\.\w+|^>+[ \t]?)' },
+]

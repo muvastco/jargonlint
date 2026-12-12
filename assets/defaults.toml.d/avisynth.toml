@@ -1,0 +1,15 @@
+[rules.syntax.files]
+avs = "avisynth"
+avsi = "avisynth"
+
+[rules.syntax.parsers.avisynth]
+keywords = []
+regions = [
+    { open = '\x23[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '\[\*', close = "*]", nest = true, token = "BlockComment" },
+    { open = '"""', close = '"""', token = "Quoted" },
+    { open = '"', close = '"', token = "Quoted", line = true },
+    { open = '(?i)\b(?:catch|else|function|global|if|return|try)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

@@ -1,0 +1,11 @@
+[rules.syntax.files]
+opal = "opal"
+
+[rules.syntax.parsers.opal]
+keywords = ["AND", "ANDIF", "AS", "DATA", "DEF", "ELSE", "FI", "FUN", "IF", "IMPLEMENTATION", "IMPORT", "IN", "LET", "ONLY", "OR", "ORIF", "OTHERWISE", "SIGNATURE", "SORT", "THEN", "TYPE", "WHERE", "COMPLETELY"]
+regions = [
+    { open = '--[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

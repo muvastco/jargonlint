@@ -1,0 +1,33 @@
+[rules.syntax.files]
+aleo = "rust"
+cairo = "rust"
+kk = "rust"
+leo = "rust"
+mbt = "rust"
+"pkg.generated.mbti" = "rust"
+rhai = "rust"
+rs = "rust"
+"rs.in" = "rust"
+rust = "rust"
+rust-script = "rust"
+sail = "rust"
+wesl = "rust"
+wgsl = "rust"
+
+[rules.syntax.parsers.rust]
+member = ""
+keywords = ["as", "async", "await", "box", "break", "const", "continue", "crate", "dyn", "else", "enum", "extern", "false", "fn", "for", "if", "impl", "in", "let", "loop", "macro", "macro_rules", "match", "mod", "move", "mut", "pub", "ref", "return", "static", "struct", "super", "trait", "true", "try", "type", "unsafe", "use", "where", "while", "yield"]
+regions = [
+    { open = '//(?:/(?:[^/\n]|(?m:$))|!).*', token = "DocComment" },
+    { open = '/\*(?:\*[^*/]|!)', close = '*/', token = "BlockDocComment", nest = true, inner = '/\*' },
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment", nest = true },
+    { open = '\b[bc]?r(\x23*)"', close = '"${1}', token = "Quoted" },
+    { open = '\b[bc]?"', close = '"', escape = '\', token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '(?:\bb)?\x27(?:\\(?:u\{[0-9A-Fa-f]*\}|x[0-9A-Fa-f]{2}|.)|[^\x27\\\n])\x27', token = "Quoted" },
+    { open = '\x27(?:r\x23)?([A-Za-z_]\w*)', groups = ["Identifier"] },
+    { open = '\$([A-Za-z_]\w*)[ \t]*:[ \t]*(block|expr|expr_2021|ident|item|lifetime|literal|meta|pat|pat_param|path|stmt|tt|ty|vis)\b', groups = ["Identifier", "Keyword"] },
+    { open = '\br\x23([A-Za-z_]\w*)', groups = ["Identifier"] },
+    { open = '\b[0-9](?:[0-9A-Za-z_]|\.[0-9])*' },
+]

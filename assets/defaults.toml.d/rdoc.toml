@@ -1,0 +1,16 @@
+[rules.syntax.files]
+rdoc = "rdoc"
+
+[rules.syntax.parsers.rdoc]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)^--[ \t]*\n', close = "\n++", token = "BlockComment" },
+    { open = '(?m)^#[^\n]*', token = "Comment" },
+    { open = '(?:\A|\n[ \t]*\n)((?:[ \t]+[^\s*\-\d\[][^\n]*(?:\n(?:[ \t][^\n]*)?)*))', groups = ["Keyword"] },
+    { open = '(?m)^:[\w-]+:[^\n]*', token = "Keyword" },
+    { open = '(?m)^={1,6}[ \t]*([^\n]*)', groups = ["Text"], hole = "Inline", holes = '(\+[^+\s][^+\n]*\+|<(?:tt|code)>[^<\n]*</(?:tt|code)>|</?[a-z]+>|\{[^}\n]*\}\[\S+\]|\S+\[\S+\]|https?://\S+)' },
+    { open = '(?m)^-{3,}[ \t]*$', token = "Keyword" },
+    { open = '(?m)^[ \t]*(?:[*-]|\d+\.|[a-zA-Z]\.|\[[^\]\n]*\]|[^:\n]+::)[ \t]+([^\n]*)', groups = ["Text"], hole = "Inline", holes = '(\+[^+\s][^+\n]*\+|<(?:tt|code)>[^<\n]*</(?:tt|code)>|</?[a-z]+>|\{[^}\n]*\}\[\S+\]|\S+\[\S+\]|https?://\S+)' },
+    { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(\+[^+\s][^+\n]*\+|<(?:tt|code)>[^<\n]*</(?:tt|code)>|</?[a-z]+>|\{[^}\n]*\}\[\S+\]|\S+\[\S+\]|https?://\S+)' },
+]

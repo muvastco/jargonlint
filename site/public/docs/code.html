@@ -83,7 +83,8 @@
       </p>
       <h2 id="parsers">Parsers</h2>
       <p>
-        Each parser is a table in <code>assets/defaults.toml</code>. Set a key of a table in
+        Each parser is a table. Each table has a file in
+        <code>assets/defaults.toml.d</code>. Set a key of a table in
         <code>jargonlint.toml</code> to use a new value. To skip the comments in Rust, set:
       </p>
       <pre><code>[rules.syntax.parsers.rust.tokens]
@@ -101,7 +102,7 @@ Comment = "none"
       </p>
       <p>
         To add a parser, add a new table. Then map a file end to it in
-        <code>[rules.syntax.files]</code>. Copy a table from <code>assets/defaults.toml</code> to
+        <code>[rules.syntax.files]</code>. Copy a table from <code>assets/defaults.toml.d</code> to
         start.
       </p>
       <p>

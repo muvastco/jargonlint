@@ -1,0 +1,14 @@
+[rules.syntax.files]
+jte = "jte"
+
+[rules.syntax.parsers.jte]
+tokens = { Text = "text" }
+identifier = "Text"
+keywords = []
+regions = [
+    { open = '<%--', close = "--%>", token = "BlockComment" },
+    { open = '@(?:if|elseif|else|endif|for|endfor|import|param|template|raw|endraw)\b(?:\([^\n]*\))?', words = "Identifier" },
+    { open = '[$!]\{', close = "}", words = "Identifier" },
+    { open = '<!--', close = "-->", token = "BlockComment" },
+    { open = '</?[A-Za-z][^>]*>' },
+]

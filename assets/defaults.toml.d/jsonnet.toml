@@ -1,0 +1,16 @@
+[rules.syntax.files]
+jsonnet = "jsonnet"
+libsonnet = "jsonnet"
+
+[rules.syntax.parsers.jsonnet]
+keywords = ["assert", "else", "error", "false", "for", "function", "if", "import", "importbin", "importstr", "in", "local", "null", "self", "super", "tailstrict", "then", "true"]
+regions = [
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '(?://|\x23).*', token = "Comment" },
+    { open = '\|\|\|-?[ \t]*\n', close = "|||", token = "Quoted" },
+    { open = '@"', close = '"', token = "Quoted" },
+    { open = "@'", close = "'", token = "Quoted" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = "'", close = "'", escape = '\', token = "Quoted" },
+    { open = '\$|std\.\w+' },
+]

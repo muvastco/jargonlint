@@ -1,0 +1,28 @@
+[rules.syntax.files]
+al = "pascal"
+alg = "pascal"
+cps = "pascal"
+dfm = "pascal"
+dpr = "pascal"
+instantfpc = "pascal"
+ligo = "pascal"
+lpr = "pascal"
+oxygene = "pascal"
+pas = "pascal"
+pascal = "pascal"
+
+[rules.syntax.parsers.pascal]
+keywords = []
+regions = [
+    { open = '\{\$', close = '}' },
+    { open = '\(\*\$', close = '*)' },
+    { open = '\{', close = '}', token = "BlockComment" },
+    { open = '\(\*', close = '*)', token = "BlockComment" },
+    { open = '//.*', token = "Comment" },
+    { open = '\x27(?:[^\x27\n]|\x27\x27)*\x27', token = "Quoted" },
+    { open = '\x23\$?[0-9A-Fa-f]+|\$[0-9A-Fa-f]+|%[01]+|&[0-7]+' },
+    { open = '&[A-Za-z_]\w*', token = "Identifier" },
+    { open = '\.[ \t]*[A-Za-z_]\w*', token = "Identifier" },
+    { open = '(?i)\b(?:absolute|abstract|and|array|as|asm|begin|case|class|const|constructor|destructor|dispinterface|div|do|downto|else|end|except|exports|external|file|finalization|finally|for|forward|function|generic|goto|if|implementation|in|inherited|initialization|inline|interface|is|label|library|mod|nil|not|object|of|on|operator|or|out|overload|override|packed|private|procedure|program|property|protected|public|published|raise|record|reintroduce|repeat|resourcestring|set|shl|shr|specialize|static|strict|then|threadvar|to|try|type|unit|until|uses|var|virtual|while|with|xor)\b', token = "Keyword" },
+    { open = '\b[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?' },
+]

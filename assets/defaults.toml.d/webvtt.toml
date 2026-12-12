@@ -1,0 +1,14 @@
+[rules.syntax.files]
+srt = "webvtt"
+vtt = "webvtt"
+
+[rules.syntax.parsers.webvtt]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '\AWEBVTT[^\n]*', token = "Keyword" },
+    { open = '(?m)^NOTE\b[^\n]*(?:\n[^\n]+)*', token = "Comment" },
+    { open = '(?m)^(?:STYLE|REGION)\b[^\n]*(?:\n[^\n]+)*', token = "Keyword" },
+    { open = '(?m)^(?:[^\n]*\n)?(?:\d+:)?\d+:\d+[.,]\d+[ \t]+-->[^\n]*', token = "Keyword" },
+    { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(</?[^>\n]*>|&\w+;)' },
+]

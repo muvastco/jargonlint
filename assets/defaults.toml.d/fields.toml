@@ -1,0 +1,14 @@
+[rules.syntax.files]
+"language-subtag-registry.txt" = "fields"
+"manifest.mf" = "fields"
+"pc.in" = "fields"
+
+[rules.syntax.parsers.fields]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)^\x23[^\n]*', token = "Comment" },
+    { open = '(?m)^%%[^\n]*', token = "Keyword" },
+    { open = '(?m)^([\w.;,=-]+?)[ \t]*[:=][ \t]*([^\n]*)', groups = ["Identifier", "Text"] },
+    { open = '(?m)^[ \t]+[^\n]+', token = "Text" },
+]

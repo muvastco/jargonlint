@@ -1,0 +1,16 @@
+[rules.syntax.files]
+gohtml = "gotemplate"
+gotmpl = "gotemplate"
+"html.tmpl" = "gotemplate"
+tmpl = "gotemplate"
+
+[rules.syntax.parsers.gotemplate]
+tokens = { Text = "text" }
+identifier = "Text"
+keywords = []
+regions = [
+    { open = '\{\{-?[ \t]*/\*[\s\S]*?\*/[ \t]*-?\}\}', token = "BlockComment" },
+    { open = '\{\{', close = "}}", token = "Inline" },
+    { open = '<!--', close = "-->", token = "BlockComment" },
+    { open = '</?[A-Za-z][^>]*>' },
+]

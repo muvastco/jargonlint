@@ -1,0 +1,17 @@
+[rules.syntax.files]
+darcspatch = "diff"
+diff = "diff"
+dpatch = "diff"
+patch = "diff"
+
+[rules.syntax.parsers.diff]
+tokens = { Fixed = "none", Name = "name" }
+regions = [
+    { open = '(?m)^(?:diff --git|@@)[^\n]*', token = "Name" },
+    { open = '(?m)^index([^\n]*)', groups = ["Name"] },
+    { open = '(?m)^rename[ \t]+(?:from|to)([^\n]*)', groups = ["Name"] },
+    { open = '(?m)^Binary[ \t]+files[ \t]+(\S+)[ \t]+and[ \t]+(\S+)[ \t]+differ[^\n]*', groups = ["Name", "Name"] },
+    { open = '(?m)^(?:(?:new|deleted)[ \t]+file[ \t]+mode|(?:old|new)[ \t]+mode|similarity[ \t]+index|diff[ \t]|-)[^\n]*', token = "Fixed" },
+    { open = '(?m)^\+[^\n]*', token = "Quoted" },
+    { open = '(?m)^[^\n]+', token = "Name" },
+]

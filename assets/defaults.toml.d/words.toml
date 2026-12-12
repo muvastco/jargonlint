@@ -1,0 +1,5 @@
+[words]
+common = []
+skip_longer_than = 30
+skip_shorter_than = 4
+terms = []

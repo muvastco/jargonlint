@@ -1,0 +1,14 @@
+[rules.syntax.files]
+bru = "bru"
+
+[rules.syntax.parsers.bru]
+word = '[A-Za-z_][\w-]*'
+keywords = []
+regions = [
+    { open = '(?m)^docs[ \t]*\{\n', close = "\n}", embed = "markdown" },
+    { open = '(?m)^body:json[ \t]*\{\n', close = "\n}", embed = "json" },
+    { open = '(?m)^body:xml[ \t]*\{\n', close = "\n}", embed = "xml" },
+    { open = '(?m)^(?:script:[\w-]+|tests)[ \t]*\{\n', close = "\n}", embed = "javascript" },
+    { open = '(?m)^[ \t]*\x23[^\n]*', token = "Comment" },
+    { open = '(?m)^[ \t]*~?[\w.-]+:[ \t]*([^\n{]+)$', groups = ["Quoted"] },
+]

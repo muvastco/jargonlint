@@ -1,0 +1,13 @@
+[rules.syntax.files]
+arpa = "zone"
+zone = "zone"
+
+[rules.syntax.parsers.zone]
+word = '[A-Za-z_][\w-]*'
+keywords = ["A", "AAAA", "CAA", "CNAME", "DNSKEY", "DS", "HINFO", "IN", "MX", "NS", "PTR", "SOA", "SRV", "TXT"]
+regions = [
+    { open = ';[^\n]*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\$[A-Z]+' },
+    { open = '\b[0-9][\w.:]*' },
+]

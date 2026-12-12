@@ -1,0 +1,20 @@
+[rules.syntax.files]
+org = "org"
+
+[rules.syntax.parsers.org]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)^[ \t]*#\+begin_src[ \t]+([\w+#.-]+)[^\n]*\n', close = "#+end_src", token = "Keyword", embed = "${1}" },
+    { open = '(?m)^[ \t]*#\+BEGIN_SRC[ \t]+([\w+#.-]+)[^\n]*\n', close = "#+END_SRC", token = "Keyword", embed = "${1}" },
+    { open = '(?m)^[ \t]*#\+(begin|BEGIN)_(src|SRC|example|EXAMPLE|export|EXPORT)\b[^\n]*\n', close = "_${2}", token = "Keyword" },
+    { open = '(?m)^[ \t]*#\+(begin|BEGIN)_(comment|COMMENT)\b[^\n]*\n', close = "_${2}", token = "BlockComment" },
+    { open = '(?m)^[ \t]*#(?:[ \t][^\n]*)?$', token = "Comment" },
+    { open = '(?mi)^[ \t]*#\+(?:title|subtitle|description|caption):[ \t]*([^\n]*)', groups = ["Text"] },
+    { open = '(?m)^[ \t]*#\+[^\n]*', token = "Keyword" },
+    { open = '(?m)^[ \t]*:[\w+-]+:[^\n]*', token = "Keyword" },
+    { open = '(?m)^[ \t]*(?:CLOSED|DEADLINE|SCHEDULED):[^\n]*', token = "Keyword" },
+    { open = '(?m)^\*+[ \t]+(?:(?:TODO|DONE|NEXT|WAITING)[ \t]+)?(?:\[#[A-Z]\][ \t]+)?([^\n]*?)(?:[ \t]+:[\w@#%:]+:)?[ \t]*$', groups = ["Text"], hole = "Inline", holes = '(=[^=\n]+=|~[^~\n]+~|\[\[[^\]\n]*\]\[?|\]\]|https?://\S+)' },
+    { open = '(?m)^[ \t]*\|[^\n]*', token = "Text", hole = ["Keyword", "Inline"], holes = '(\||-{2,}|\+)|(=[^=\n]+=|~[^~\n]+~)' },
+    { open = '(?m)^[^\n]+', token = "Text", hole = "Inline", holes = '(=[^=\n]+=|~[^~\n]+~|\[\[[^\]\n]*\]\[?|\]\]|https?://\S+|<[\d-]+[^>\n]*>|\[fn:[^\]\n]*\])' },
+]

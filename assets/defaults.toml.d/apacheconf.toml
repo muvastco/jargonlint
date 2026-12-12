@@ -1,0 +1,13 @@
+[rules.syntax.files]
+".htaccess" = "apacheconf"
+"apache2.conf" = "apacheconf"
+apacheconf = "apacheconf"
+"httpd.conf" = "apacheconf"
+
+[rules.syntax.parsers.apacheconf]
+keywords = []
+regions = [
+    { open = '(?m)^[ \t]*#[^\n]*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '[^\s"#]+', token = "Keyword" },
+]

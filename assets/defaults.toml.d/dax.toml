@@ -1,0 +1,15 @@
+[rules.syntax.files]
+dax = "dax"
+
+[rules.syntax.parsers.dax]
+word = '[A-Za-z_][\w.]*'
+keywords = []
+regions = [
+    { open = '(?:--|//)[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '"', close = '"', escapes = ['""'], token = "Quoted" },
+    { open = '\x27(?:[^\x27\n]|\x27\x27)*\x27', token = "Identifier" },
+    { open = '\[[^\]\n]*\]', token = "Identifier" },
+    { open = '(?i)\b(?:and|asc|by|column|define|desc|evaluate|false|in|measure|not|or|order|return|start|table|true|var)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

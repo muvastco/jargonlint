@@ -1,0 +1,11 @@
+[rules.syntax.files]
+cedar = "cedar"
+
+[rules.syntax.parsers.cedar]
+word = '[A-Za-z_]\w*'
+keywords = ["else", "false", "forbid", "has", "if", "in", "is", "like", "permit", "template", "then", "true", "unless", "when"]
+regions = [
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '\b[0-9]+' },
+]

@@ -1,0 +1,15 @@
+[rules.syntax.files]
+ily = "lilypond"
+ly = "lilypond"
+
+[rules.syntax.parsers.lilypond]
+word = '[A-Za-z]+'
+keywords = []
+regions = [
+    { open = '%\{', close = "%}", token = "BlockComment" },
+    { open = '%[^\n]*', token = "Comment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted" },
+    { open = '\\[A-Za-z-]+', token = "Keyword" },
+    { open = '\x23[\x27:]?[\w-]+' },
+    { open = '[0-9]+' },
+]

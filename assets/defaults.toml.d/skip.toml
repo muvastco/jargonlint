@@ -1,0 +1,5 @@
+[skip]
+gitignored = true
+larger_than_bytes = 1_048_576
+paths = []
+smaller_than_bytes = 1

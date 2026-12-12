@@ -1,7 +1,8 @@
 use core::iter;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::env;
-use std::fs::{File, create_dir_all};
+use std::ffi::OsStr;
+use std::fs::{File, create_dir_all, read, read_dir};
 use std::io::{self, BufWriter, Write};
 use std::path::{Path, PathBuf};
 
@@ -10,16 +11,18 @@ const CMUDICT: &str = include_str!("assets/cmudict/cmudict.dict");
 const CODE: &str = include_str!("assets/cspell/code.txt");
 const COMMON: &str = "w";
 const CSPELL: &str = include_str!("assets/cspell/words.txt");
-const DEFAULTS: &str = include_str!("assets/defaults.toml");
+const DROP_INS: &str = "assets/defaults.toml.d";
 const ES_ENDS: [&str; 5] = ["s", "x", "z", "ch", "sh"];
+const FILES: &str = "[rules.syntax.files]\n";
 const FORMS: &str = include_str!("assets/12dicts/forms.txt");
 const KNOWN: &str = include_str!("assets/12dicts/known.txt");
+const MAIN: &str = "assets/defaults.toml";
 const NAME: &str = "n";
 const NONE: &str = "-";
 const NOTICE: &str = include_str!("assets/wordnet/notice.txt");
 const PARSER: &str = "[rules.syntax.parsers.";
 const SKIP_ENDS: [&str; 3] = ["ed", "ing", "s"];
-const TABLE: &str = "[rules.syntax.parsers]\n\n";
+const TABLE: &str = "[rules.syntax.parsers]\n";
 const WORDNET_FORMS: &str = include_str!("assets/wordnet/forms.txt");
 const WORDNET_SETS: &str = include_str!("assets/wordnet/sets.txt");
 
@@ -113,6 +116,7 @@ fn main() -> io::Result<()> {
     println!("cargo::rerun-if-changed=assets/cspell/code.txt");
     println!("cargo::rerun-if-changed=assets/cspell/words.txt");
     println!("cargo::rerun-if-changed=assets/defaults.toml");
+    println!("cargo::rerun-if-changed=assets/defaults.toml.d");
     println!("cargo::rerun-if-changed=assets/wordnet/forms.txt");
     println!("cargo::rerun-if-changed=assets/wordnet/notice.txt");
     println!("cargo::rerun-if-changed=assets/wordnet/sets.txt");
@@ -197,41 +201,55 @@ fn separated(file: &mut impl Write, number: u64) -> io::Result<()> {
 }
 
 fn split_parsers(out: &Path) -> io::Result<()> {
-    let mut defaults = Vec::with_capacity(DEFAULTS.lines().count());
-    let mut parsers: Vec<(&str, Vec<&str>)> = Vec::with_capacity(
-        DEFAULTS
-            .lines()
-            .filter(|line| line.starts_with(PARSER))
-            .count(),
-    );
-    let mut inside = false;
-    for line in DEFAULTS.split_inclusive('\n') {
-        if line.starts_with('[') {
-            let name = line
-                .trim_end()
-                .strip_prefix(PARSER)
-                .and_then(|rest| rest.strip_suffix(']'));
-            inside = name.is_some();
-            if let Some(name) = name {
-                if parsers.is_empty() {
-                    defaults.push(TABLE);
+    let mut paths = read_dir(DROP_INS)?
+        .map(|entry| entry.map(|entry| entry.path()))
+        .collect::<io::Result<Vec<_>>>()?;
+    paths.sort();
+    let mut files_bytes = Vec::with_capacity(paths.len());
+    for path in &paths {
+        files_bytes.push(read(path)?);
+    }
+    let texts = files_bytes
+        .iter()
+        .map(|bytes| str::from_utf8(bytes).map_err(io::Error::other))
+        .collect::<io::Result<Vec<_>>>()?;
+    let main = read(MAIN)?;
+    let mut defaults = vec![str::from_utf8(&main).map_err(io::Error::other)?];
+    let mut files = vec![FILES];
+    let mut parsers: Vec<(&str, Vec<&str>)> = Vec::with_capacity(paths.len());
+    for (path, &text) in paths.iter().zip(&texts) {
+        let (mut inside, mut in_files) = (false, false);
+        for line in text.split_inclusive('\n') {
+            if line.starts_with('[') {
+                let name = line
+                    .trim_end()
+                    .strip_prefix(PARSER)
+                    .and_then(|rest| rest.strip_suffix(']'));
+                (inside, in_files) = (name.is_some(), line == FILES);
+                if let Some(name) = name {
+                    let name = name.trim_matches('"');
+                    if path.file_stem().and_then(OsStr::to_str) != Some(name)
+                        || !name
+                            .chars()
+                            .all(|ch| ch.is_ascii_alphanumeric() || ch == '-')
+                    {
+                        return Err(io::Error::other(line));
+                    }
+                    parsers.push((name, Vec::with_capacity(usize::MIN)));
                 }
-                let name = name.trim_matches('"');
-                if !name
-                    .chars()
-                    .all(|ch| ch.is_ascii_alphanumeric() || ch == '-')
-                {
-                    return Err(io::Error::other(line));
+                if inside || in_files {
+                    continue;
                 }
-                parsers.push((name, Vec::with_capacity(usize::MIN)));
-                continue;
+            }
+            match parsers.last_mut() {
+                Some((_name, body)) if inside => body.push(line),
+                _ if in_files => files.push(line),
+                _ => defaults.push(line),
             }
         }
-        match parsers.last_mut() {
-            Some((_name, text)) if inside => text.push(line),
-            _ => defaults.push(line),
-        }
     }
+    defaults.extend(files);
+    defaults.push(TABLE);
     write_lines(&out.join("defaults.toml"), &defaults)?;
     create_dir_all(out.join("parsers"))?;
     let mut file = BufWriter::new(File::create(out.join("parsers.rs"))?);

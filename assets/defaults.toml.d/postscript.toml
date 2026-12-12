@@ -1,0 +1,19 @@
+[rules.syntax.files]
+eps = "postscript"
+epsi = "postscript"
+pfa = "postscript"
+postscript = "postscript"
+ps = "postscript"
+
+[rules.syntax.parsers.postscript]
+word = '[A-Za-z_]\w*'
+keywords = []
+regions = [
+    { open = '%.*', token = "Comment" },
+    { open = '\(', close = ")", escape = '\', nest = true, token = "Quoted" },
+    { open = '<<|>>' },
+    { open = '<~', close = "~>", token = "Quoted" },
+    { open = '<', close = ">", token = "Quoted" },
+    { open = '//?[!"\x23$&\x27*+,\-.0-9:;=?@A-Z^_`a-z|~]+', token = "Identifier" },
+    { open = '[!"\x23$&\x27*+,\-.0-9:;=?@A-Z^_`a-z|~]+' },
+]

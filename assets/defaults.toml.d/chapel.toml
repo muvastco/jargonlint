@@ -1,0 +1,12 @@
+[rules.syntax.files]
+chpl = "chapel"
+
+[rules.syntax.parsers.chapel]
+keywords = ["align", "atomic", "begin", "bool", "by", "bytes", "catch", "class", "cobegin", "coforall", "config", "const", "delete", "do", "domain", "else", "export", "extern", "false", "for", "forall", "here", "if", "import", "in", "inline", "inout", "int", "iter", "let", "locale", "module", "new", "nil", "on", "otherwise", "out", "override", "param", "private", "proc", "public", "range", "real", "record", "reduce", "ref", "return", "scan", "select", "string", "sync", "then", "this", "throws", "true", "try", "type", "uint", "use", "var", "when", "where", "while", "yield", "zip"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', nest = true, token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

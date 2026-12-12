@@ -1,0 +1,13 @@
+[rules.syntax.files]
+blp = "blueprint"
+
+[rules.syntax.parsers.blueprint]
+word = '[A-Za-z_][\w-]*'
+keywords = ["accessibility", "as", "bidirectional", "bind", "bind-property", "comments", "condition", "context", "false", "inverted", "item", "items", "layout", "mark", "marks", "menu", "mime-types", "no-sync-create", "null", "patterns", "responses", "section", "setters", "strings", "styles", "submenu", "suffixes", "sync-create", "template", "translatable", "true", "typeof", "using"]
+regions = [
+    { open = '//[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = "'", close = "'", escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

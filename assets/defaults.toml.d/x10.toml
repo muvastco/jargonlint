@@ -1,0 +1,12 @@
+[rules.syntax.files]
+x10 = "x10"
+
+[rules.syntax.parsers.x10]
+keywords = ["Boolean", "Double", "Int", "Long", "String", "abstract", "as", "assert", "async", "at", "ateach", "athome", "atomic", "break", "case", "catch", "class", "clocked", "continue", "def", "default", "do", "else", "extends", "false", "final", "finally", "finish", "for", "goto", "haszero", "here", "if", "implements", "import", "in", "instanceof", "interface", "native", "new", "null", "offer", "offers", "operator", "package", "private", "property", "protected", "public", "return", "self", "static", "struct", "super", "switch", "this", "throw", "transient", "true", "try", "type", "val", "var", "void", "when", "while"]
+regions = [
+    { open = '//.*', token = "Comment" },
+    { open = '/\*', close = '*/', token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\x27(?:\\.|[^\x27\\\n])\x27' },
+    { open = '\b[0-9][0-9A-Za-z_.]*' },
+]

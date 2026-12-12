@@ -1,0 +1,12 @@
+[rules.syntax.files]
+m3makefile = "quake"
+m3overrides = "quake"
+
+[rules.syntax.parsers.quake]
+keywords = ["and", "contains", "else", "end", "foreach", "if", "in", "include", "is", "local", "not", "or", "proc", "readonly", "return"]
+regions = [
+    { open = '%[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", line = true },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

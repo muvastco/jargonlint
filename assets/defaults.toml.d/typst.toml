@@ -1,0 +1,36 @@
+[rules.syntax.files]
+typ = "typst"
+typst = "typst"
+
+[rules.syntax.parsers.typst]
+tokens = { Markup = "text", Math = "name", Text = "text" }
+braces = ["{", "}"]
+word = '[\p{L}_][\w-]*'
+keywords = []
+regions = [
+    { open = '/\*', close = "*/", token = "BlockComment", nest = true },
+    { open = '//.*', token = "Comment" },
+    { open = '```(\w*)', close = "```", groups = ["Identifier"], token = "Text" },
+    { open = '`', close = "`", token = "Text" },
+    { open = '\.([A-Za-z_][\w-]*)', groups = ["Identifier"], scope = "Identifier" },
+    { open = '[A-Za-z_]\w*(?:-\w+)+', token = "Identifier", scope = "Identifier" },
+    { open = '\b(?:and|as|auto|break|context|continue|else|false|for|if|import|in|include|let|none|not|or|return|set|show|true|while)\b', scope = "Identifier" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", scope = "Identifier" },
+    { open = '"', close = '"', escape = '\', token = "Quoted", scope = "Math" },
+    { open = '\(', close = ")", words = "Identifier", scope = "Identifier" },
+    { open = '\{', close = "}", words = "Identifier", scope = "Identifier" },
+    { open = '\[', close = "]", words = "Markup", scope = "Identifier" },
+    { open = '\[', close = "]", words = "Markup", scope = "Markup" },
+    { open = '(?m:^)[ \t]*(=+[ \t](?:[^/\n]|/[^/\n])*)', groups = ["Text"], hole = ["Inline", "Identifier", "Inline"], holes = '(\x23|<)([\w.:-]+)(>?)' },
+    { open = '\$', close = "$", escape = '\', words = "Math" },
+    { open = '\x23(?:let|set|show|import|include|return|context|if|for|while)\b', close = "\n", words = "Identifier" },
+    { open = '\x23\{', close = "}", words = "Identifier" },
+    { open = '\x23\(', close = ")", words = "Identifier" },
+    { open = '\x23(\w[\w-]*(?:\.\w[\w-]*)*)\(', close = ")", groups = ["Identifier"], words = "Identifier" },
+    { open = '\x23(\w[\w-]*(?:\.\w[\w-]*)*)', groups = ["Identifier"] },
+    { open = '<[\w:.-]+>|@[\w:.-]+|https?://[^\s\])]+', token = "Identifier" },
+    { open = '(?:^|\W)\*[^*\n]+\*', token = "Text" },
+    { open = '\b_[^_\n]+_\b', token = "Text" },
+    { open = '\*[^*\n\]]+\*', token = "Text", scope = "Markup" },
+    { open = '\b_[^_\n\]]+_\b', token = "Text", scope = "Markup" },
+]

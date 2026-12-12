@@ -1,0 +1,14 @@
+[rules.syntax.files]
+surql = "surrealql"
+
+[rules.syntax.parsers.surrealql]
+word = '[A-Za-z_]\w*'
+keywords = []
+regions = [
+    { open = '(?:--|//|\x23)[^\n]*', token = "Comment" },
+    { open = '/\*', close = "*/", token = "BlockComment" },
+    { open = '[rdsu]?"', close = '"', escape = '\', token = "Quoted" },
+    { open = "[rdsu]?'", close = "'", escape = '\', token = "Quoted" },
+    { open = '(?i)\b(?:and|as|by|content|create|define|delete|fetch|field|for|from|group|if|in|insert|into|let|limit|merge|none|not|null|on|or|order|relate|remove|return|select|set|start|table|then|type|update|upsert|use|value|where)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

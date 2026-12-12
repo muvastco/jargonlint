@@ -1,0 +1,11 @@
+[rules.syntax.files]
+clw = "clarion"
+
+[rules.syntax.parsers.clarion]
+keywords = []
+regions = [
+    { open = '![^\n]*', token = "Comment" },
+    { open = '\x27(?:[^\x27\n]|\x27\x27)*\x27', token = "Quoted" },
+    { open = '(?i)\b(?:begin|break|by|case|code|cycle|data|do|else|elsif|end|exit|file|for|group|if|include|loop|map|member|module|of|procedure|program|queue|record|return|routine|to|until|while|window)\b' },
+    { open = '\b[0-9]+(?:\.[0-9]+)?' },
+]

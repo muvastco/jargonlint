@@ -1,0 +1,15 @@
+[rules.syntax.files]
+resource = "robot"
+robot = "robot"
+
+[rules.syntax.parsers.robot]
+tokens = { Text = "text" }
+keywords = []
+regions = [
+    { open = '(?m)(?:^|[ \t]{2,}|\t)#.*', token = "Comment" },
+    { open = '(?m)^\*{3}[^\n]*', token = "Keyword" },
+    { open = '(?m)^(?:Library|Resource|Variables|Suite Setup|Suite Teardown|Test Setup|Test Teardown|Test Template|Test Timeout|Force Tags|Default Tags|Test Tags|Keyword Tags)(?:[ \t]{2,}|\t)[^\n]*', token = "Keyword" },
+    { open = '\[(?:Arguments|Return|Setup|Teardown|Template|Timeout|Tags)\][^\n]*', token = "Keyword" },
+    { open = '`([^`\n]+)`', token = "Identifier" },
+    { open = '(?m)[^\s#][^\n#]*', token = "Text", hole = ["Inline", "Identifier", "Inline", "Keyword"], holes = '([$@&%]\{)([^}\n]*)(\})|(\[Documentation\]|^Documentation|^\.\.\.)' },
+]
