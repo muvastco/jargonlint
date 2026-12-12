@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "jargonlint",
-      "version": "0.6.0",
+      "version": "0.6.1",
       "description": "Run jargonlint on a repo: set it up, prune the word list, and rewrite what is cut in plain English at the target reading grade.",
       "author": {
         "name": "muvastco",
