@@ -17,7 +17,7 @@ impl Display for RunFault {
             RunError::Exists { path } => write!(f, "{path} already exists"),
             RunError::Hole { language, open } => write!(
                 f,
-                "the {language} region {open} lists a hole kind per group, so it needs a holes pattern with that many groups and no interpolate"
+                "the {language} region {open} lists a hole kind per group, so the region needs a holes pattern with that many groups and no interpolate"
             ),
             RunError::ExitFailed { path, code } => write!(
                 f,
@@ -38,7 +38,7 @@ impl Display for RunFault {
             }
             RunError::NameProbe { case } => write!(
                 f,
-                "case {case} does not split back into the words it renders"
+                "case {case} does not split back into the words the case renders"
             ),
             RunError::NameSet { set } => write!(
                 f,
@@ -58,7 +58,7 @@ impl Display for RunFault {
             RunError::NotFinite { text } => write!(f, "{text} is not a finite number"),
             RunError::Outside { path } => write!(
                 f,
-                "{path} is out of the repo folder, so jargonlint does not read it; name it on the command line, or with -c for a config"
+                "{path} is out of the repo folder, so jargonlint does not read the file; name the file on the command line, or with -c for a config"
             ),
             RunError::TooBig { path, max } => write!(
                 f,

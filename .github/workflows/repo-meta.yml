@@ -1,7 +1,7 @@
 name: repo-meta
 
 # Cargo.toml is the one source for the GitHub repo text. Each push to main
-# that changes it sets the repo description, homepage and topics from its
+# that changes Cargo.toml sets the repo description, homepage and topics from its
 # description, homepage and keywords.
 #
 # GITHUB_TOKEN cannot set repo settings, so this runs with the release app

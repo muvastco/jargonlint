@@ -2,7 +2,7 @@
 
 help_text() {
   cat <<'EOF2'
-Fetch the sample repos for tests/properties.rs sample_repos_hold, then run it.
+Fetch the sample repos for tests/properties.rs sample_repos_hold, then run the test.
 The repos come from GitHub search, so no repo is named here:
 - each line of tests/fixtures/repos.txt is a count and a repo search
 - for each parser in assets/defaults.toml, a code search for one of its
@@ -13,7 +13,7 @@ Run: just repos [--again]
 
 Each repo is put in ${JARGONLINT_REPOS:-~/.cache/jargonlint-repos} at
 the sha in the list, with only that commit. The report is target/tmp/repos/report.md.
-Other folders in it are never changed or removed.
+Other folders in that folder are never changed or removed.
 Needs a gh token: code search does not work without one.
 The first run takes about 40 minutes, as code search needs a 7 second wait each time.
 
@@ -84,7 +84,7 @@ while IFS=$'\t' read -r url sha; do
   have="$(git -C "${dir}" rev-parse HEAD 2>/dev/null)" || have=""
   [[ "${have}" == "${sha}" ]] && continue
   if [[ -e "${dir}" && ! -f "${dir}/${mark}" ]]; then
-    echo "${dir} is not from just repos, so it is kept" >&2
+    echo "${dir} is not from just repos, so the folder is kept" >&2
     exit 2
   fi
   rm -rf "${dir}"

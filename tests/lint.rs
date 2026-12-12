@@ -645,7 +645,10 @@ fn sentences_skip_markdown_edge_cases() -> Result<()> {
         ("    code.\r\n\r\nText.\r\n", vec![(3, "Text.")]),
         ("- a\n\n    - b.\n", vec![(1, "a"), (3, "b.")]),
         ("- a\n\n    Code.\n", vec![(1, "a")]),
-        ("# Install\nRun it.\n", vec![(1, "Install"), (2, "Run it.")]),
+        (
+            "# Install\nRun this.\n",
+            vec![(1, "Install"), (2, "Run this.")],
+        ),
         ("# Title\r\nBody.\r\n", vec![(1, "Title"), (2, "Body.")]),
         (
             "Use a < b.\nThen c > d.\n",
@@ -941,7 +944,7 @@ fn long_sentences_and_negative_words_are_hits() -> Result<()> {
             formulas_over_grade: 5,
         })
     };
-    let text = "Don't run it if you cannot build it, not here.\n";
+    let text = "Don't run this if you cannot build this, not here.\n";
     let problems = |max_words: usize, max_negative_words: usize| -> Result<Str> {
         let mut lint = lint(
             Some(grade_rules(max_words, max_negative_words)?),
@@ -954,14 +957,14 @@ fn long_sentences_and_negative_words_are_hits() -> Result<()> {
     verify_that!(
         problems(5, 1)?,
         eq(
-            "a.md:1:1: too long (10/5 words): \"Don't run it if you cannot build it, not here.\"\na.md:1:1: too many negative words (3/1): \"Don't run it if you cannot build it, not here.\"\n"
+            "a.md:1:1: too long (10/5 words): \"Don't run this if you cannot build this, not here.\"\na.md:1:1: too many negative words (3/1): \"Don't run this if you cannot build this, not here.\"\n"
         )
     )?;
     verify_that!(problems(10, 3)?, eq(""))?;
     verify_that!(
         problems(10, 0)?,
         eq(
-            "a.md:1:1: too many negative words (3/0): \"Don't run it if you cannot build it, not here.\"\n"
+            "a.md:1:1: too many negative words (3/0): \"Don't run this if you cannot build this, not here.\"\n"
         )
     )?;
     verify_that!(problems(usize::MAX, usize::MAX)?, eq(""))
@@ -1027,11 +1030,11 @@ fn json_grades_values_only() -> Result<()> {
         Set::new(),
     )?;
     lint.skip_words_shorter_than = 100;
-    let text = "{\n  \"title\": \"Short one\",\n  \"body\": \"This value has \\\"far\\\" more than five words in it.\"\n}\n";
+    let text = "{\n  \"title\": \"Short one\",\n  \"body\": \"This value has \\\"far\\\" more than five words in this.\"\n}\n";
     verify_that!(
         report(&[check(&lint, "a.json", text)?], Format::Unix)?,
         eq(
-            "a.json:3:12: too long (10/5 words): \"This value has \"far\" more than five words in it\"\n"
+            "a.json:3:12: too long (10/5 words): \"This value has \"far\" more than five words in this\"\n"
         )
     )
 }

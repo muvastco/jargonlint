@@ -58,16 +58,16 @@ jargonlint         # lint the repo</code></pre>
       <section aria-labelledby="pitfalls">
         <h2 id="pitfalls">Pitfalls of AI code</h2>
         <p>
-          You ask a model for a short change. The code runs, but it is not in the words you use.
+          You ask a model for a short change. The code runs, but the code is not in the words you use.
           None of the changes is big. But job by job, the changes add up. Here is each trap, and the lines of
           <code>jargonlint.toml</code>
-          that find it.
+          that find the trap.
         </p>
 
         <article aria-labelledby="new-words">
           <h3 id="new-words">New words</h3>
           <p>
-            You ask for code to get a page, and to try once more if it fails. The model names the code
+            You ask for code to get a page, and to try once more if the get fails. The model names the code
             with words you never use:
           </p>
           <pre><code>export async function executeResilientFetch(endpoint, maxRetries = 3) {</code></pre>
@@ -151,7 +151,7 @@ allowed = []</code></pre>
           <p>
             You can put your rules in a <code>CLAUDE.md</code> file. But on a long job, the model
             can miss a rule in the middle of a big prompt. A spec can ask, but only a lint can
-            check. A lint checks each time it runs. So ask the model to run the lint:
+            check. A lint checks each time the lint runs. So ask the model to run the lint:
           </p>
           <pre><code>Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.</code></pre>
           <p>The <a href="/docs/agent-skill">agent skill</a> can fix each hit in plain English.</p>

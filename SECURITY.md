@@ -1,14 +1,14 @@
 # Security
 
-This tool opens each file in your repo. So you need to see what it does with
-them. This page is about what the tool can read, write and send. It also shows
-how to report a hole to us.
+This tool opens each file in your repo. So you need to see what the tool does
+with them. This page is about what the tool can read, write and send. The page
+also shows how to report a hole to us.
 
 Each part of this page uses an ISO standard:
 
-| Standard | What it sets here |
+| Standard | What the standard sets here |
 | --- | --- |
-| `ISO/IEC 29147` | How you report a hole, and how we make it public |
+| `ISO/IEC 29147` | How you report a hole, and how we make the hole public |
 | `ISO/IEC 30111` | How we check and fix a hole |
 | `ISO/IEC 15408` | How we state the scope, the risks and our claims |
 | `ISO/IEC 27001` | The control that each claim maps to |
@@ -18,24 +18,24 @@ Each part of this page uses an ISO standard:
 
 Use the
 [private report form](https://github.com/muvastco/jargonlint/security/advisories/new)
-on GitHub, not a public issue. Only the people who run the repo can see it.
+on GitHub, not a public issue. Only the people who run the repo can see the report.
 
 Send us:
 
 - the version, from `jargonlint --version`
 - the steps to make the hole show
-- what a bad actor can do with it
+- what a bad actor can do with the hole
 
 What we do next:
 
-1. We write back in 7 days to say we have it.
+1. We write back in 7 days to say we have the report.
 2. We check the hole and write to you with what we find.
-3. We fix it on `main` and make a new release.
+3. We fix the hole on `main` and make a new release.
 4. We post a GitHub advisory, and ask for a CVE if one fits.
 5. We name you in the advisory, if you want.
 
 We aim to fix each hole in 90 days. We ask you to wait for the fix, or for those 90
-days, before you post about it.
+days, before you post about the hole.
 
 ## Versions we fix
 
@@ -52,9 +52,9 @@ in `site/` and the setup in `tofu/` are out of scope.
 
 ## What we assume
 
-- You may not trust the `jargonlint.toml` in a repo. It can change the hits.
-  It can not make the tool read files out of the repo.
-- You run the tool as your own user, with no more rights than it needs.
+- You may not trust the `jargonlint.toml` in a repo. The file can change the hits.
+  The file can not make the tool read files out of the repo.
+- You run the tool as your own user, with no more rights than the tool needs.
 - You trust the Rust tools and the crates in `Cargo.lock`.
 
 ## Risks
@@ -75,24 +75,24 @@ The tool does not use the network. Your data stays with you. The tool runs
 no other tool.
 
 You can check this. `Cargo.lock` has no crate for the web or for TLS. The code
-does not use `std::net`. It does not use `std::process::Command`. Turn the
+does not use `std::net`. The code does not use `std::process::Command`. Turn the
 network off, and the tool will work the same.
 
-The tool can read one file out of the repo. When `skip.gitignored` is on, it
-will read your global git ignore file, as `git` does.
+The tool can read one file out of the repo. When `skip.gitignored` is on, the
+tool will read your global git ignore file, as `git` does.
 
 ISO control: `27001 A.8.12 Data leakage prevention`.
 
 ### Read only in the repo
 
 The repo folder is the folder with the `jargonlint.toml` that the tool finds.
-With no config, it is the folder you run the tool from.
+With no config, the repo folder is the folder you run the tool from.
 
 - A `paths` value in `[rules.files]` must be in the repo folder. For a path
-  out of it, the tool will end with an error and read no file.
-- The tool will read a link only when its target is in the folder it will
-  walk. It skips a link to a file out of the repo.
-- If the `jargonlint.toml` it finds is a link out of its folder, the tool
+  out of the repo folder, the tool will end with an error and read no file.
+- The tool will read a link only when its target is in the folder the tool
+  will walk. The tool skips a link to a file out of the repo.
+- If the `jargonlint.toml` the tool finds is a link out of its folder, the tool
   will end with an error.
 - A path you name on the command line, and a config you name with `-c`, are
   your choice. So the tool will read them.
@@ -101,9 +101,9 @@ ISO control: `27001 A.8.3 Information access restriction`.
 
 ### Data from sources we trust
 
-All the word data is in the binary when we build it. We build the files in
+We put all the word data in the binary at build time. We build the files in
 `assets/` into the binary with `build.rs`. The tool does not load word data when
-it runs. It does not get updates.
+the tool runs. The tool does not get updates.
 
 Each list is from a named source we trust, at a fixed version. See
 [Where the data is from](#where-the-data-is-from).
@@ -113,9 +113,9 @@ and `ISO/IEC 5230`.
 
 ### Read only by default
 
-The tool can read your files and print hits. It writes a file only when you ask:
+The tool can read your files and print hits. The tool writes a file only when you ask:
 
-| Command | What it writes |
+| Command | What the command writes |
 | --- | --- |
 | `jargonlint` | Only the file you name with `-o` |
 | `init` | A new `jargonlint.toml`, but never over an old one |
@@ -123,7 +123,7 @@ The tool can read your files and print hits. It writes a file only when you ask:
 | `prune` | Your `jargonlint.toml`, but `--dry-run` writes no file |
 | `swap`, `terms` | Only to the console |
 
-`strip` and `prune` write a new file next to the old one. Then they move it
+`strip` and `prune` write a new file next to the old one. Then they move the new file
 into place. So a crash keeps the old file whole. The tool skips the `.git`
 folder.
 
@@ -146,7 +146,7 @@ depth. The tool runs at most 8 threads. You can change each limit in the
 config.
 
 The tool has no time limit. The work is in a line with the size of the input,
-and the input has a cap. A test runs each parser on many odd inputs. It
+and the input has a cap. A test runs each parser on many odd inputs. The test
 fails if one runs for 30 seconds.
 
 ISO control: `27001 A.8.6 Capacity management`.
@@ -158,9 +158,9 @@ ISO control: `27001 A.8.6 Capacity management`.
 - Each workflow starts with no rights, and `zizmor` checks the workflows.
 - Each build uses `--locked`, so the crates match `Cargo.lock`.
 - `cargo deny` checks each crate for a known hole, its license and its
-  source. It runs on each change, and on a set day of each 7 days.
+  source. The check runs on each change, and on a set day of each 7 days.
 - GitHub, not a key we keep, is how we publish to `crates.io`.
-- GitHub checks each push for keys. It blocks a push with a key in it.
+- GitHub checks each push for keys, and blocks a push with a key.
 
 ISO control: `27001 A.8.25 Secure development life cycle`,
 `27001 A.8.30 Outsourced development`.
@@ -169,12 +169,12 @@ ISO control: `27001 A.8.25 Secure development life cycle`,
 
 The plugin will get the tool from GitHub. The file
 `plugin/bin/pinned.txt` holds the version and the `sha256` hash of each build.
-It is part of the plugin, from this repo. The plugin runs a build only when
+The file is part of the plugin, from this repo. The plugin runs a build only when
 its hash is a match. So a swap of a file on the release can not run.
 
 After each release, a bot opens a PR to pin the new hash. We check that PR
 like any other change. `JARGONLINT_RELEASE_URL` can change where the plugin
-will get the file. It can not change which file will run.
+will get the file. The URL can not change which file will run.
 
 ISO control: `27001 A.5.21 Managing information security in the ICT supply chain`.
 
@@ -191,7 +191,7 @@ ISO control: `27001 A.5.21 Managing information security in the ICT supply chain
 | [Plain English rules](assets/plain-english/notice.txt) | This repo | Our own words | MIT |
 
 Each license file has the link to the source, and the `sha256` hash of the
-file we got. It also has the steps we used to build the list. `just wordnet`
+file we got. The file also has the steps we used to build the list. `just wordnet`
 and `just cspell` get the source, check the hash, and build those lists
 again. They build the same bytes that are in this repo.
 
@@ -199,8 +199,8 @@ again. They build the same bytes that are in this repo.
 
 We list them so you can judge the risk. Each one is open for a fix.
 
-- **No build record.** No release has a record of how we built it. The
-  pinned hash shows which file to run. It does not show how we built it.
+- **No build record.** No release has a record of how we built the release.
+  The pinned hash shows which file to run, but not how we built the file.
 - **The pin is only as good as this repo.** A bad actor who can push to
   `main` can change `pinned.txt`. Branch rules, commit checks and review
   guard `main`.

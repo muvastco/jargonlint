@@ -1,5 +1,5 @@
 ---
-description: Set up the lint, and pick the files it checks.
+description: Set up the lint, and pick the files the lint checks.
 ---
 
 First call the `Skill` tool with `jargonlint:jargonlint`. Do steps 1 to 3 of the skill.

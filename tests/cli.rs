@@ -28,7 +28,7 @@ const RARE: &str =
     "# keep\n[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"Used\", \"rare\", \"unused\"]\n";
 const SWAP: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"category\", \"class\", \"header\", \"headers\", \"heading\", \"linux\", \"area\", \"region\"]\n";
 const SYLLABLES: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"short\", \"syllable\", \"unused\", \"used\"]\n";
-const TERMS: &str = "[text]\ncheck = [\"**/*.md\", \"**/*.html\"]\n[name]\ncheck = [\"**/*.rs\", \"**/*.go\", \"**/*.java\"]\n[words]\ncommon = [\"pub\", \"struct\", \"rule\", \"set\", \"grade\", \"prune\", \"name\", \"names\", \"type\", \"keys\", \"case\", \"folders\", \"again\", \"it\", \"class\", \"private\", \"code\", \"body\", \"html\"]\nterms = ";
+const TERMS: &str = "[text]\ncheck = [\"**/*.md\", \"**/*.html\"]\n[name]\ncheck = [\"**/*.rs\", \"**/*.go\", \"**/*.java\"]\n[words]\ncommon = [\"pub\", \"struct\", \"rule\", \"set\", \"grade\", \"prune\", \"name\", \"names\", \"type\", \"keys\", \"case\", \"folders\", \"again\", \"class\", \"private\", \"code\", \"body\", \"html\"]\nterms = ";
 
 fn empty(case: &str) -> Result<PathBuf> {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(case);
@@ -164,7 +164,7 @@ fn clean_exits_zero_and_hits_exit_one() -> Result<()> {
 }
 
 #[gtest]
-fn a_term_passes_the_word_check_and_prune_keeps_it() -> Result<()> {
+fn a_term_passes_the_word_check_and_prune_keeps_the_term() -> Result<()> {
     let dir = folder(
         "terms",
         "[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"rare\"]\nterms = [\"word\"]\n",
@@ -195,7 +195,7 @@ fn a_second_word_for_a_term_hits_with_the_term() -> Result<()> {
     .or_fail()?;
     fs::write(
         dir.join("c.md"),
-        "# Names\n\nSet `path` keys: `path.case`, `path.folders`, `path` again.\n\nCommence it.\n",
+        "# Names\n\nSet `path` keys: `path.case`, `path.folders`, `path` again.\n\nCommence again.\n",
     )
     .or_fail()?;
     fs::write(
@@ -259,7 +259,7 @@ fn a_plural_term_hits_like_its_stem() -> Result<()> {
 }
 
 #[gtest]
-fn a_term_used_where_it_belongs_has_no_hit() -> Result<()> {
+fn a_term_used_in_its_place_has_no_hit() -> Result<()> {
     let dir = term_folder("terms-kept", "[\"path\", \"start\"]")?;
     fs::write(
         dir.join("a.rs"),
@@ -268,7 +268,7 @@ fn a_term_used_where_it_belongs_has_no_hit() -> Result<()> {
     .or_fail()?;
     fs::write(
         dir.join("c.md"),
-        "# Path\n\nSet `path` keys: `path.case`, `path.folders`, `path` again.\n\nThe name of it.\n",
+        "# Path\n\nSet `path` keys: `path.case`, `path.folders`, `path` again.\n\nThe name again.\n",
     )
     .or_fail()?;
     fs::write(dir.join("d.md"), "# Names\n\nSet keys again.\n").or_fail()?;
@@ -519,7 +519,7 @@ fn the_config_flag_may_come_before_the_subcommand() -> Result<()> {
     verify_that!(other.status.code(), some(eq(2)))?;
     verify_that!(
         Str::from_utf8(other.stderr).or_fail()?.as_ref(),
-        contains_substring("put prune first, as only -c may come before it")
+        contains_substring("put prune first, as only -c may come before the subcommand")
     )
 }
 
@@ -1489,7 +1489,7 @@ fn init_writes_only_the_base_words_in_use() -> Result<()> {
 }
 
 #[gtest]
-fn init_sets_the_presets_of_the_code_it_finds() -> Result<()> {
+fn init_sets_the_presets_of_the_code_in_the_repo() -> Result<()> {
     let dir = empty("init-presets")?;
     fs::write(dir.join("a.rs"), "fn main() {}\n").or_fail()?;
     fs::write(dir.join("b.py"), "x = 1\n").or_fail()?;
@@ -1519,7 +1519,7 @@ fn init_skips_name_globs_covered_by_broader_globs() -> Result<()> {
 }
 
 #[gtest]
-fn init_skips_a_file_it_cannot_read() -> Result<()> {
+fn init_skips_a_file_that_cannot_be_read() -> Result<()> {
     let dir = empty("init-unreadable")?;
     fs::write(dir.join("a.md"), [0xff]).or_fail()?;
     fs::write(dir.join("b.md"), "keep\n").or_fail()?;
@@ -1611,7 +1611,7 @@ fn parser_added_in_config_lints_its_files() -> Result<()> {
 }
 
 #[gtest]
-fn broken_parser_config_exits_two_and_names_it() -> Result<()> {
+fn broken_parser_config_exits_two_and_names_the_parser() -> Result<()> {
     let args = ["--stdin", "--stdin-filename", "a.rs"];
     for (case, config, named) in [
         ("parser-regex", BAD_REGEX, "the rust parser"),

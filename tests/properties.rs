@@ -2601,7 +2601,7 @@ fn any_key_and_value_fails_only_as_config() -> Result<()> {
 }
 
 #[gtest]
-fn every_case_splits_back_what_it_renders() -> Result<()> {
+fn every_case_splits_back_what_the_case_renders() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?.path;
     let cases = plain_cases(&rules);
     verify_that!(cases, not(is_empty()))?;

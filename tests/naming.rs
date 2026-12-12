@@ -321,7 +321,7 @@ fn a_case_that_cannot_split_fails_at_load() -> Result<()> {
     verify_that!(
         failure("[rules.path.cases.glued]\nfirst = [\"lower\"]\nrest = [\"lower\"]\n")?,
         some(eq(
-            "case glued does not split back into the words it renders"
+            "case glued does not split back into the words the case renders"
         ))
     )
 }

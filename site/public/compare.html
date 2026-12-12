@@ -49,7 +49,7 @@
         <div class="table-scroll">
           <table>
             <caption>
-              Yes means the tool can do it with no plugin
+              Yes means the tool can do the job with no plugin
             </caption>
             <thead>
               <tr>
@@ -139,7 +139,7 @@
         </div>
         <dl>
           <dt>Word list</dt>
-          <dd>You keep a list of words, and the tool flags each word not in it.</dd>
+          <dd>You keep a list of words, and the tool flags each word not on that list.</dd>
           <dt>Paths</dt>
           <dd>The tool checks each word in a name, like <code>with</code> in <code>getWithRetry</code>.</dd>
           <dt>Comments</dt>
@@ -155,7 +155,7 @@
         </dl>
         <p>
           <code>eslint</code> has a No for names. Its <code>id-denylist</code> rule blocks a whole
-          name, not a word in it.
+          name, not a word in the name.
         </p>
       </section>
 
@@ -246,7 +246,7 @@
         <div class="table-scroll">
           <table>
             <caption>
-              Version, the language it is in, the C code it needs and the file types it can parse
+              Version, language, C code to run and file types each tool can parse
             </caption>
             <thead>
               <tr>
@@ -325,13 +325,13 @@
           </table>
         </div>
         <p>
-          C code is C code in the tool, or C code it needs to run. <code>node</code> runs
+          C code is C code in the tool, or C code the tool needs to run. <code>node</code> runs
           <code>eslint</code> and <code>cspell</code>, and is in C and C++. The table does not count
           <code>libc</code>, the C code of the OS that most tools on Linux use.
         </p>
         <p>
           File types are the ones each tool can parse, from its docs. <code>ls-lint</code> checks
-          only names, so it takes any file. <code>eslint</code> takes JavaScript. A plugin can add
+          only names, so <code>ls-lint</code> takes any file. <code>eslint</code> takes JavaScript. A plugin can add
           more.
         </p>
       </section>
