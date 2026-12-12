@@ -1,33 +1,50 @@
 use crate::model::{AppError, FileRuleSet, SkipConfig, Source};
-use crate::shared::{Display, FilePath, NonZeroUsize, PathBuf, Traversal};
+use crate::repo::io::{Storage, WalkTree};
+use crate::shared::{Display, FilePath, NonZeroUsize, PathBuf, PickTree, Str};
 
 #[derive(Debug)]
 pub struct FileRepo;
 
 impl FileRepo {
+    pub(crate) fn absolute(path: PathBuf) -> FilePath {
+        Storage::absolute(path)
+    }
+
     pub(crate) fn create(source: Source) -> AppError<FilePath> {
-        source.path.create(&source.text)
+        Storage::create(source.path, &source.text)
+    }
+
+    pub(crate) fn exists(path: &FilePath) -> bool {
+        Storage::exists(path)
     }
 
     pub(crate) fn find_config(name: &str, git: &str) -> AppError<Option<PathBuf>> {
-        FilePath::find_config(name, git)
+        Storage::find_config(name, git)
+    }
+
+    pub fn here() -> FilePath {
+        Storage::here()
+    }
+
+    pub(crate) fn is_link(path: &FilePath) -> bool {
+        Storage::is_link(path)
     }
 
     pub(crate) fn move_into_config(config: PathBuf) -> AppError<(PathBuf, Option<PathBuf>)> {
-        FilePath::move_into_config(config)
+        Storage::move_into_config(config)
     }
 
     pub(crate) fn names(
-        exclude: Traversal,
-        include: &Traversal,
+        exclude: PickTree,
+        include: &PickTree,
         settings: (&FileRuleSet, &SkipConfig, NonZeroUsize),
         paths: &[FilePath],
     ) -> AppError<Vec<(FilePath, bool)>> {
-        exclude.names(include, settings, paths)
+        WalkTree::names(exclude, include, settings, paths)
     }
 
     pub(crate) fn read(path: FilePath) -> AppError<Source> {
-        path.read()
+        Storage::read(path)
     }
 
     pub(crate) fn read_if_text(
@@ -35,11 +52,11 @@ impl FileRepo {
         bom: char,
         binary_bytes: usize,
     ) -> AppError<Option<Source>> {
-        path.read_if_text(bom, binary_bytes)
+        Storage::read_if_text(path, bom, binary_bytes)
     }
 
     pub(crate) fn read_or_empty(path: FilePath) -> AppError<Source> {
-        path.read_or_empty()
+        Storage::read_or_empty(path)
     }
 
     pub(crate) fn read_text(
@@ -47,26 +64,34 @@ impl FileRepo {
         bom: char,
         binary_bytes: usize,
     ) -> AppError<Option<Source>> {
-        path.read_text(bom, binary_bytes)
+        Storage::read_text(path, bom, binary_bytes)
+    }
+
+    pub(crate) fn roots(paths: &[Str]) -> AppError<Vec<FilePath>> {
+        Storage::roots(paths)
+    }
+
+    pub(crate) fn same(path: &FilePath, other: &FilePath) -> bool {
+        Storage::same(path, other)
     }
 
     pub(crate) fn save(source: Source) -> AppError<()> {
-        source.path.save(&source.text)
+        Storage::save(source.path, &source.text)
     }
 
     pub(crate) fn walk(
-        exclude: Traversal,
-        picks: &[Traversal],
+        exclude: PickTree,
+        picks: &[PickTree],
         settings: (&FileRuleSet, &SkipConfig, NonZeroUsize),
         paths: &[FilePath],
     ) -> AppError<Vec<FilePath>> {
-        exclude.walk(picks, settings, paths)
+        WalkTree::walk(exclude, picks, settings, paths)
     }
 
     pub(crate) fn write<Text>(path: FilePath, text: &Text) -> AppError<()>
     where
         Text: Display,
     {
-        path.write(text)
+        Storage::write(path, text)
     }
 }

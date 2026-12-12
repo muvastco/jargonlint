@@ -33,6 +33,6 @@ pub use service::{
     InitService, LintService, ParseService, PruneService, StripService, SwapService, TermService,
 };
 pub use shared::{
-    Cause, ConfigCheck, Deserialization, Dictionary, Exit, FilePath, LintCli, Log, Memo, Num,
-    Pattern, RunFault, Serialization, Set, SniffPattern, Str, StrBuf, Traversal,
+    Cause, ConfigCheck, Deserialization, Dictionary, Exit, FilePath, LintCli, Memo, Num, Pattern,
+    PickTree, RunFault, Serialization, Set, SniffPattern, Str, StrBuf,
 };

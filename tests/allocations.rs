@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 
 use googletest::prelude::*;
 use jargonlint::{
-    FilePath, GradeRuleSet, Lexer, Lint, LintService, Memo, Num, Set, SettingsRepo, SpanKind, Str,
-    SyllableRepo, Syntax, Tokenization, Traversal,
+    FilePath, GradeRuleSet, Lexer, Lint, LintService, Memo, Num, PickTree, Set, SettingsRepo,
+    SpanKind, Str, SyllableRepo, Syntax, Tokenization,
 };
 
 #[global_allocator]
@@ -50,9 +50,9 @@ fn each_source_keeps_its_allocation_count() -> Result<()> {
 
 fn lint() -> Result<Lint> {
     let rules = SettingsRepo::rules().or_fail()?;
-    let name_pick = Traversal::new(&rules.files, &[], &[]).or_fail()?;
-    let text_pick = Traversal::new(&rules.files, &[], &[]).or_fail()?;
-    let grade_pick = Traversal::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?;
+    let name_pick = PickTree::new(&rules.files, &[], &[]).or_fail()?;
+    let text_pick = PickTree::new(&rules.files, &[], &[]).or_fail()?;
+    let grade_pick = PickTree::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?;
     let mut lint = Lint {
         dictionary: SyllableRepo::dictionary(),
         skip_words_shorter_than: 4,

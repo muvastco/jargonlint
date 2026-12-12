@@ -7,7 +7,7 @@ use crate::model::RunError;
 use crate::shared::{FilePath, RunFault};
 
 #[derive(Debug)]
-pub struct Log;
+pub(crate) struct Log;
 
 impl Log {
     pub(crate) fn cut(comments: usize, files: usize) {
@@ -22,7 +22,7 @@ impl Log {
         }
     }
 
-    pub fn init() {
+    pub(crate) fn init() {
         let _: Option<()> = tracing_subscriber::fmt()
             .with_writer(io::stderr)
             .without_time()

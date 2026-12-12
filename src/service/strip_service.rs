@@ -6,7 +6,7 @@ use crate::model::{
 use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::service::lint_service::{build, config, walk};
 use crate::service::{LintService, ParseService};
-use crate::shared::{FilePath, Log, Memo, Parallelism, Str};
+use crate::shared::{FilePath, Memo, Parallelism, Str};
 
 #[derive(Debug)]
 pub struct StripService;
@@ -16,7 +16,7 @@ impl StripService {
         let builtin = match SettingsRepo::builtin() {
             Ok(builtin) => builtin,
             Err(error) => {
-                Log::failed(error);
+                ConsoleRepo::failed(error);
                 return LintResponse::Broken;
             }
         };
@@ -28,7 +28,7 @@ impl StripService {
         let config = match config(&mut input, OverrideSet::default(), &builtin) {
             Ok(config) => config,
             Err(error) => {
-                Log::failed(error);
+                ConsoleRepo::failed(error);
                 return LintResponse::Failed(builtin.exit_failed);
             }
         };
@@ -36,7 +36,7 @@ impl StripService {
         match run(input, dry_run, format, config) {
             Ok(response) => response,
             Err(error) => {
-                Log::failed(error);
+                ConsoleRepo::failed(error);
                 LintResponse::Failed(failed)
             }
         }
@@ -80,7 +80,7 @@ fn file(
     path: FilePath,
     bom: char,
 ) -> AppError<Option<StripFile>> {
-    if lint.target(&path).is_none() || path.is_link() {
+    if lint.target(&path).is_none() || FileRepo::is_link(&path) {
         return Ok(None);
     }
     let Some(source) = FileRepo::read_if_text(path, bom, lint.rules.files.binary_bytes)? else {
@@ -104,7 +104,7 @@ fn one(
     let cuts = LintService::cuts(lint, lexers, &source.path, &source.text)?;
     let done = StripService::until_done(lint, lexers, &source.path, &source.text, &cuts)?;
     let Some((_count, text)) = done else {
-        Log::kept(&source.path);
+        ConsoleRepo::kept(&source.path);
         if !dry_run {
             ConsoleRepo::print(&lint.rules.files, &source.text)?;
         }
@@ -194,13 +194,13 @@ fn run(
                 cuts: _cuts,
                 done: None,
             })) => {
-                Log::kept(&source.path);
+                ConsoleRepo::kept(&source.path);
                 kept = true;
             }
             Ok(None) => {}
             Err(error) => {
                 let unreadable = matches!(&error, RunError::Utf16 { path: _path });
-                Log::failed(error);
+                ConsoleRepo::failed(error);
                 if unreadable {
                     kept = true;
                 } else {
@@ -222,13 +222,13 @@ fn run(
                 path: source.path,
                 text,
             }) {
-                Log::failed(error);
+                ConsoleRepo::failed(error);
                 broken = true;
             } else {
                 counts.push(count);
             }
         }
-        Log::cut(counts.iter().sum(), counts.len());
+        ConsoleRepo::cut(counts.iter().sum(), counts.len());
         LintResponse::Clean
     };
     Ok(if broken {

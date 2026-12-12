@@ -15,11 +15,11 @@ use std::{env, fs};
 use googletest::prelude::*;
 use jargonlint::{
     AppError, Casing, CommentForm, CommentKind, CommentPlace, Config, ConfigCheck, Cut,
-    Deserialization, FilePath, Format, GradeRuleSet, Hit, Input, Lexeme, Lexer, Lint,
+    Deserialization, FilePath, FileRepo, Format, GradeRuleSet, Hit, Input, Lexeme, Lexer, Lint,
     LintController, LintRequest, LintResponse, LintService, Memo, NameCase, NameRule, Naming, Num,
-    OverrideSet, ParseService, ParserRepo, Parsing, PathRuleSet, Pattern, PosLookup, PosRepo,
-    Problem, ProblemText, ReadingLevel, RuleSet, RunError, RunFault, Set, SettingsRepo, Source,
-    Span, Str, StrBuf, Strip, StripService, StripTarget, SyllableRepo, Tokenization, Traversal,
+    OverrideSet, ParseService, ParserRepo, Parsing, PathRuleSet, Pattern, PickTree, PosLookup,
+    PosRepo, Problem, ProblemText, ReadingLevel, RuleSet, RunError, RunFault, Set, SettingsRepo,
+    Source, Span, Str, StrBuf, Strip, StripService, StripTarget, SyllableRepo, Tokenization,
     WordTreeLookup, WordTreeRepo,
 };
 use proptest::collection::vec;
@@ -946,7 +946,7 @@ fn fuzz_text(steps: &Sender<Step>) -> Result<Vec<Str>> {
             {
                 let grade = lint.grade_rules.as_mut().or_fail()?;
                 grade.include =
-                    Traversal::new(&lint.rules.files, &[Str::from("**")], &[]).or_fail()?;
+                    PickTree::new(&lint.rules.files, &[Str::from("**")], &[]).or_fail()?;
                 grade.max_grade = Num::from(max + add.0);
                 grade.max_words = words + add.1;
                 grade.max_negative_words = negative + add.2;
@@ -988,7 +988,7 @@ fn fuzz_text(steps: &Sender<Step>) -> Result<Vec<Str>> {
 
 fn grade_rules(rules: &RuleSet) -> Result<GradeRuleSet> {
     Ok(GradeRuleSet {
-        include: Traversal::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
+        include: PickTree::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
         max_file_bytes: usize::MAX,
         max_grade: Num::from(0),
         max_negative_words: usize::MAX,
@@ -1109,8 +1109,8 @@ fn lint(
 ) -> Result<Lint> {
     let rules = SettingsRepo::rules().or_fail()?;
     Ok(Lint {
-        name_pick: Traversal::new(&rules.files, &[], &[]).or_fail()?,
-        text_pick: Traversal::new(&rules.files, &[], &[]).or_fail()?,
+        name_pick: PickTree::new(&rules.files, &[], &[]).or_fail()?,
+        text_pick: PickTree::new(&rules.files, &[], &[]).or_fail()?,
         dictionary: SyllableRepo::dictionary(),
         skip_words_shorter_than,
         skip_words_longer_than: 30,
@@ -1149,13 +1149,13 @@ fn merged_lint(merged: Config) -> Result<Lint> {
     let rules = merged.rules;
     let grade = merged.grade;
     Ok(Lint {
-        name_pick: Traversal::new(&rules.files, &[], &[]).or_fail()?,
-        text_pick: Traversal::new(&rules.files, &[], &[]).or_fail()?,
+        name_pick: PickTree::new(&rules.files, &[], &[]).or_fail()?,
+        text_pick: PickTree::new(&rules.files, &[], &[]).or_fail()?,
         dictionary: SyllableRepo::dictionary(),
         skip_words_shorter_than: merged.words.skip_shorter_than,
         skip_words_longer_than: merged.words.skip_longer_than,
         grade_rules: Some(GradeRuleSet {
-            include: Traversal::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
+            include: PickTree::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
             max_file_bytes: grade.max_file_bytes,
             max_grade: grade.max,
             max_negative_words: grade.max_negative_words,
@@ -1170,7 +1170,7 @@ fn merged_lint(merged: Config) -> Result<Lint> {
             .into_iter()
             .map(|target| {
                 Ok(StripTarget {
-                    files: Traversal::new(&rules.files, &target.check, &target.skip).or_fail()?,
+                    files: PickTree::new(&rules.files, &target.check, &target.skip).or_fail()?,
                     keep: target.keep,
                     place: target.place,
                     kind: target.kind,
@@ -1859,7 +1859,7 @@ fn strip_ok(
 fn strip_setup() -> Result<(RwLock<Lint>, Memo<Lexer>)> {
     let mut lint = lint(1, Set::new(), None)?;
     lint.keep = layered("").or_fail()?.comments.keep;
-    let files = Traversal::new(&lint.rules.files, &[Str::from("**")], &[]).or_fail()?;
+    let files = PickTree::new(&lint.rules.files, &[Str::from("**")], &[]).or_fail()?;
     lint.strip.push(StripTarget {
         files,
         keep: Vec::with_capacity(usize::MIN),
@@ -2703,7 +2703,7 @@ fn every_rename_passes_the_check() -> Result<()> {
         .collect::<Result<_>>()?;
     let namings: Vec<Naming<'_>> = configs
         .iter()
-        .map(|config| Naming::new(config, PosRepo::parts_of_speech()).or_fail())
+        .map(|config| Naming::new(config, PosRepo::parts_of_speech(), FileRepo::here()).or_fail())
         .collect::<Result<_>>()?;
     TestRunner::new(config())
         .run(&name_words(), |words| {
@@ -2739,7 +2739,7 @@ fn every_rename_passes_the_check() -> Result<()> {
 #[gtest]
 fn any_name_checks_without_panic_and_renames_pass() -> Result<()> {
     let loaded = unchecked("[path]\ncheck = [\"**\"]\nportable = []\nfiles = \"kebab\"\nfolders = \"pascal_acronyms\"\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] }, \"spec.ts\" = \"camel\" }\nsigils = ['_(.+)', '\\[(.+)\\]']\n").or_fail()?;
-    let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
+    let naming = Naming::new(&loaded, PosRepo::parts_of_speech(), FileRepo::here()).or_fail()?;
     let name = vec(select(NAME_CHARS.as_slice()), 1..16_usize).prop_map(|chars| {
         let mut name = StrBuf::new();
         for ch in chars {
@@ -2767,7 +2767,7 @@ fn the_longest_end_picks_the_rule() -> Result<()> {
         "[path]\ncheck = [\"**\"]\nportable = []\nends = { \"spec.ts\" = \"camel\", ts = \"kebab\" }\n",
     )
     .or_fail()?;
-    let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
+    let naming = Naming::new(&loaded, PosRepo::parts_of_speech(), FileRepo::here()).or_fail()?;
     let camel = rules.cases.get("camel").or_fail()?;
     let kebab = rules.cases.get("kebab").or_fail()?;
     let words = name_words().prop_filter("two words", |words| words.len() > 1_usize);
@@ -2797,7 +2797,7 @@ fn the_longest_end_picks_the_rule() -> Result<()> {
 fn user_rules_and_deeper_paths_win() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?.path;
     let loaded = unchecked("[rules.path.presets.home]\nfiles = \"kebab\"\n[rules.path.presets.home.in.src]\nfiles = \"kebab\"\n[path]\ncheck = [\"**\"]\nportable = []\npresets = [\"home\"]\nfiles = \"snake\"\n[path.in.\"src/deep\"]\nfiles = \"camel\"\n").or_fail()?;
-    let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
+    let naming = Naming::new(&loaded, PosRepo::parts_of_speech(), FileRepo::here()).or_fail()?;
     let words = name_words().prop_filter("two words", |words| words.len() > 1_usize);
     TestRunner::new(config())
         .run(&words, |words| {
@@ -2826,7 +2826,7 @@ fn user_rules_and_deeper_paths_win() -> Result<()> {
 #[gtest]
 fn clashes_do_not_depend_on_name_order() -> Result<()> {
     let loaded = unchecked("[path]\ncheck = [\"**\"]\n").or_fail()?;
-    let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
+    let naming = Naming::new(&loaded, PosRepo::parts_of_speech(), FileRepo::here()).or_fail()?;
     let name = vec(select(NAME_CHARS.as_slice()), 1..4_usize).prop_map(|chars| {
         let mut name = StrBuf::new();
         for ch in chars {
@@ -2855,7 +2855,7 @@ fn clashes_do_not_depend_on_name_order() -> Result<()> {
 #[gtest]
 fn every_reserved_stem_fails_in_any_case_and_end() -> Result<()> {
     let loaded = unchecked("[path]\ncheck = [\"**\"]\n").or_fail()?;
-    let naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
+    let naming = Naming::new(&loaded, PosRepo::parts_of_speech(), FileRepo::here()).or_fail()?;
     let stems: Vec<Str> = loaded
         .rules
         .path
@@ -2941,7 +2941,8 @@ fn word_kinds_match_the_table() -> Result<()> {
         .run(&word, |word| {
             let found = oracle_kinds(&defaults, &pos, &word);
             for (kind, only, loaded) in &configs {
-                let naming = Naming::new(loaded, PosRepo::parts_of_speech()).or_fail()?;
+                let naming =
+                    Naming::new(loaded, PosRepo::parts_of_speech(), FileRepo::here()).or_fail()?;
                 let (passed, _rename) = name_check(&naming, &word, false);
                 let want = if *only {
                     found.iter().all(|have| have == *kind)
@@ -2992,7 +2993,8 @@ fn rust_modules_end_in_a_word_that_is_not_plural() -> Result<()> {
             let want = (plain || skips(&base.take()), plain || skips(&name));
             let mut kept = StrBuf::new();
             write!(kept, "src/{name}/kept.rs").or_fail()?;
-            let mut naming = Naming::new(&loaded, PosRepo::parts_of_speech()).or_fail()?;
+            let mut naming =
+                Naming::new(&loaded, PosRepo::parts_of_speech(), FileRepo::here()).or_fail()?;
             naming.hold(&[(FilePath::from(kept.take().as_ref()), false)]);
             let (file_passed, _file_rename) = name_check(&naming, &file.take(), false);
             let (folder_passed, _folder_rename) = name_check(&naming, &folder.take(), true);

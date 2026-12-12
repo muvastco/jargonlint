@@ -9,8 +9,8 @@ use criterion::profiler::Profiler;
 use criterion::{BenchmarkId, Criterion, Throughput, criterion_group, criterion_main};
 use inferno::flamegraph::{self, Options};
 use jargonlint::{
-    FilePath, GradeRuleSet, Lint, LintService, Memo, Num, ReadingLevel, Set, SettingsRepo,
-    SpanKind, Str, StrBuf, SyllableRepo, Syntax, Tokenization, Traversal,
+    FilePath, GradeRuleSet, Lint, LintService, Memo, Num, PickTree, ReadingLevel, Set,
+    SettingsRepo, SpanKind, Str, StrBuf, SyllableRepo, Syntax, Tokenization,
 };
 use pprof::ProfilerGuard;
 
@@ -65,17 +65,17 @@ fn bench(criterion: &mut Criterion) {
         return;
     };
     let dictionary = SyllableRepo::dictionary();
-    let Ok(name_pick) = Traversal::new(&rules.files, &[], &[]) else {
+    let Ok(name_pick) = PickTree::new(&rules.files, &[], &[]) else {
         return;
     };
-    let Ok(text_pick) = Traversal::new(&rules.files, &[], &[]) else {
+    let Ok(text_pick) = PickTree::new(&rules.files, &[], &[]) else {
         return;
     };
     let mut lint = Lint {
         dictionary,
         skip_words_shorter_than: 4,
         skip_words_longer_than: 30,
-        grade_rules: Traversal::new(&rules.files, &[Str::from("*.md")], &[])
+        grade_rules: PickTree::new(&rules.files, &[Str::from("*.md")], &[])
             .ok()
             .map(|include| GradeRuleSet {
                 include,

@@ -3,7 +3,7 @@ use crate::model::{
     AppError, Config, FileRuleSet, NameFault, NameRule, NameScope, NameSet, PartsOfSpeech,
     PathRuleSet, Portability, Problem, TextRuleSet, UseKind, WordConfig,
 };
-use crate::shared::{FilePath, Map, Str, StrBuf, Traversal};
+use crate::shared::{FilePath, Map, PickTree, Str, StrBuf};
 
 #[derive(Debug)]
 pub struct Naming<'config> {
@@ -20,10 +20,10 @@ pub struct Naming<'config> {
     scopes: Vec<(
         Vec<&'config str>,
         &'config NameScope,
-        Traversal,
+        PickTree,
         Option<usize>,
     )>,
-    skip: Traversal,
+    skip: PickTree,
     text: &'config TextRuleSet,
     words: &'config WordConfig,
 }
@@ -51,7 +51,7 @@ impl<'config> Naming<'config> {
         paths.sort_by_key(|(parts, _scope)| usize::MAX - parts.len());
         paths.push((Vec::with_capacity(usize::MIN), &set.scope));
         for (parts, scope) in paths {
-            let skip = Traversal::new(files, &scope.skip, &[])?;
+            let skip = PickTree::new(files, &scope.skip, &[])?;
             self.scopes.push((parts, scope, skip, owner));
         }
         Ok(())
@@ -67,7 +67,7 @@ impl<'config> Naming<'config> {
         };
         let (last, parents) = parts.split_last()?;
         let name: &str = last;
-        let chain: Vec<&(Vec<&str>, &NameScope, Traversal, Option<usize>)> = self
+        let chain: Vec<&(Vec<&str>, &NameScope, PickTree, Option<usize>)> = self
             .scopes
             .iter()
             .filter(|(prefix, _scope, _skip, _owner)| {
@@ -179,7 +179,7 @@ impl<'config> Naming<'config> {
         chain: &[&'config (
             Vec<&'config str>,
             &'config NameScope,
-            Traversal,
+            PickTree,
             Option<usize>,
         )],
         parts: &[Str],
@@ -451,7 +451,11 @@ impl<'config> Naming<'config> {
         })
     }
 
-    pub fn new(config: &'config Config, pos: &'static PartsOfSpeech) -> AppError<Self> {
+    pub fn new(
+        config: &'config Config,
+        pos: &'static PartsOfSpeech,
+        here: FilePath,
+    ) -> AppError<Self> {
         let names = &config.path;
         let rules = &config.rules.path;
         let files = &config.rules.files;
@@ -465,7 +469,6 @@ impl<'config> Naming<'config> {
             .map(|word| Str::lowercase(word))
             .collect();
         common.sort();
-        let here = FilePath::here();
         let root = FilePath(here.0.join(files.root.as_ref()));
         let mut naming = Self {
             common,
@@ -479,7 +482,7 @@ impl<'config> Naming<'config> {
             root,
             rules,
             scopes: Vec::with_capacity(usize::MIN),
-            skip: Traversal::new(files, &rules.skip, &[])?,
+            skip: PickTree::new(files, &rules.skip, &[])?,
             text: &config.rules.words,
             words: &config.words,
         };
@@ -498,7 +501,7 @@ impl<'config> Naming<'config> {
     }
 
     fn pick<'scope, 'name>(
-        chain: &[&'scope (Vec<&str>, &'scope NameScope, Traversal, Option<usize>)],
+        chain: &[&'scope (Vec<&str>, &'scope NameScope, PickTree, Option<usize>)],
         name: &'name str,
     ) -> Option<Result<(&'scope Vec<NameRule>, &'name str), &'name str>> {
         let path = FilePath::from(name);
