@@ -52,8 +52,8 @@ in `site/` and the setup in `tofu/` are out of scope.
 
 ## What we assume
 
-- You trust the `jargonlint.toml` that you run with. The config is code you
-  pick.
+- You may not trust the `jargonlint.toml` in a repo. It can change the hits.
+  It can not make the tool read files out of the repo.
 - You run the tool as your own user, with no more rights than it needs.
 - You trust the Rust tools and the crates in `Cargo.lock`.
 
@@ -61,7 +61,7 @@ in `site/` and the setup in `tofu/` are out of scope.
 
 We guard you from each risk below:
 
-- **Leak.** A bad actor can read your code or text.
+- **Leak.** A bad actor can read your code or text, or a file out of the repo.
 - **Change.** The tool changes your files when you did not ask.
 - **Bad files.** A file in the repo is very big, very deep, or built to crash a parser.
 - **Bad patterns.** A pattern in the config is built to run for a long time.
@@ -82,6 +82,22 @@ The tool can read one file out of the repo. When `skip.gitignored` is on, it
 will read your global git ignore file, as `git` does.
 
 ISO control: `27001 A.8.12 Data leakage prevention`.
+
+### Read only in the repo
+
+The repo folder is the folder with the `jargonlint.toml` that the tool finds.
+With no config, it is the folder you run the tool from.
+
+- A `paths` value in `[rules.files]` must be in the repo folder. For a path
+  out of it, the tool will end with an error and read no file.
+- The tool will read a link only when its target is in the folder it will
+  walk. It skips a link to a file out of the repo.
+- If the `jargonlint.toml` it finds is a link out of its folder, the tool
+  will end with an error.
+- A path you name on the command line, and a config you name with `-c`, are
+  your choice. So the tool will read them.
+
+ISO control: `27001 A.8.3 Information access restriction`.
 
 ### Data from sources we trust
 
@@ -123,9 +139,15 @@ ISO control: `27001 A.8.28 Secure coding`.
 
 ### A cap on work
 
-The tool skips each file over 1 MiB. It also skips each binary file. Parsers
-stop at a set depth. The tool runs at most 8 threads. You can change each
-limit in the config.
+The tool skips each file over 1 MiB, the `skip.larger_than_bytes` value. A
+file you name on the command line is skipped too. Text from stdin over that
+cap is an error. The tool skips a binary file too. Parsers stop at a set
+depth. The tool runs at most 8 threads. You can change each limit in the
+config.
+
+The tool has no time limit. The work is in a line with the size of the input,
+and the input has a cap. A test runs each parser on many odd inputs. It
+fails if one runs for 30 seconds.
 
 ISO control: `27001 A.8.6 Capacity management`.
 
@@ -135,11 +157,26 @@ ISO control: `27001 A.8.6 Capacity management`.
 - Each GitHub Action is pinned to a full commit hash.
 - Each workflow starts with no rights, and `zizmor` checks the workflows.
 - Each build uses `--locked`, so the crates match `Cargo.lock`.
+- `cargo deny` checks each crate for a known hole, its license and its
+  source. It runs on each change, and on a set day of each 7 days.
 - GitHub, not a key we keep, is how we publish to `crates.io`.
 - GitHub checks each push for keys. It blocks a push with a key in it.
 
 ISO control: `27001 A.8.25 Secure development life cycle`,
 `27001 A.8.30 Outsourced development`.
+
+### A plugin binary we can check
+
+The plugin will get the tool from GitHub. The file
+`plugin/bin/pinned.txt` holds the version and the `sha256` hash of each build.
+It is part of the plugin, from this repo. The plugin runs a build only when
+its hash is a match. So a swap of a file on the release can not run.
+
+After each release, a bot opens a PR to pin the new hash. We check that PR
+like any other change. `JARGONLINT_RELEASE_URL` can change where the plugin
+will get the file. It can not change which file will run.
+
+ISO control: `27001 A.5.21 Managing information security in the ICT supply chain`.
 
 ## Where the data is from
 
@@ -147,32 +184,25 @@ ISO control: `27001 A.8.25 Secure development life cycle`,
 | --- | --- | --- | --- |
 | [12dicts](assets/12dicts/LICENSE) word lists | 6.0.2 | `wordlist.aspell.net` | Public domain |
 | [`AGID`](assets/12dicts/LICENSE) word forms | 2016.01.19 | `wordlist.aspell.net` | `AGID` terms |
-| [`cmudict`](assets/cmudict/LICENSE) word stress | 1993-2015 | `Carnegie Mellon University` | BSD style |
+| [`cmudict`](assets/cmudict/LICENSE) word stress | Commit `74790861` | `github.com/cmusphinx` | BSD style |
 | [cspell](assets/cspell/LICENSE) code words | Pinned per list | `npmjs.org` | MIT |
 | [Open English WordNet](assets/wordnet/LICENSE) | `2025 plus` | `en-word.net` | CC BY 4.0 |
+| [Linguist](assets/linguist/LICENSE) file types | Checked in 2026 | `github.com/github-linguist` | MIT |
 | [Plain English rules](assets/plain-english/notice.txt) | This repo | Our own words | MIT |
 
-Each license file has the link to the source. It also has the steps we used
-to build the list. `just wordnet` and `just cspell` build those lists again
-from the source.
+Each license file has the link to the source, and the `sha256` hash of the
+file we got. It also has the steps we used to build the list. `just wordnet`
+and `just cspell` get the source, check the hash, and build those lists
+again. They build the same bytes that are in this repo.
 
 ## Known holes
 
 We list them so you can judge the risk. Each one is open for a fix.
 
-- **The config can point out of the repo.** A `paths` value in
-  `[rules.files]` can hold `..` or a full path. Then the tool will read those
-  files and print their words. Read the `jargonlint.toml` of a repo you do
-  not trust before you run the tool on it.
-- **The tool will follow a link.** A file link in the repo to a file out of
-  the repo is read like any other file.
-- **Some input has no size cap.** Text from stdin, and a file you name on the
-  command line, skip the 1 MiB check. No file has a time limit.
-- **The plugin checks the hash, not who built the file.** The hash and the
-  binary come from one place. The hash shows the file is
-  whole. It does not show who built it. `JARGONLINT_RELEASE_URL` can change
-  where the plugin will get it from.
-- **No crate audit in CI.** CI does not run `cargo deny` or `cargo audit`.
-  No release has a record of how we built it.
-- **Some data has no version.** The `cmudict` file does not name its release.
-  The file type map is from GitHub Linguist, and has no notice yet.
+- **No build record.** No release has a record of how we built it. The
+  pinned hash shows which file to run. It does not show how we built it.
+- **The pin is only as good as this repo.** A bad actor who can push to
+  `main` can change `pinned.txt`. Branch rules, commit checks and review
+  guard `main`.
+- **Rust and its tools.** We trust `rustc` and `cargo`. `cargo deny` checks
+  the crates, but not `rustc`.
