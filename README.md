@@ -193,6 +193,7 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 | [Names](https://jargonlint.com/docs/names) | Rules for the names of files and folders |
 | [File types](https://jargonlint.com/docs/file-types) | Each file end it can read |
 | [Changelog](CHANGELOG.md) | What is new in each release |
+| [Security](SECURITY.md) | How to report a hole, and what the tool can read, write and send |
 
 ## Compare tools
 

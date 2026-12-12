@@ -328,6 +328,7 @@ common = [
     "allowlist", "dependency", "eslint", "performance", "prompt", "retry", "review", "your",
     "broader", "sense", "senses", "wordnet",
     "csharp", "fullstack", "software",
+    "advisory", "assume", "audit", "claim", "claims", "linguist", "network", "risk", "risks",
 ]
 terms = ["path"]
 
