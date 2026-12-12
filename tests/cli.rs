@@ -111,6 +111,12 @@ fn run(dir: &Path, args: &[&str], stdin: &[u8]) -> Result<Output> {
     child.wait_with_output().or_fail()
 }
 
+fn short_word_text(dir: &Path) -> Result<()> {
+    let text = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/words/short.md");
+    let _bytes = fs::copy(text, dir.join("a.md")).or_fail()?;
+    Ok(())
+}
+
 fn skipped_tree(case: &str, config: &str) -> Result<Str> {
     let dir = folder(case, config)?;
     fs::create_dir_all(dir.join(".git")).or_fail()?;
@@ -1486,6 +1492,33 @@ fn init_writes_only_the_base_words_in_use() -> Result<()> {
         )
     )?;
     verify_that!(lint_folder(&dir)?.status.code(), some(eq(1)))
+}
+
+#[gtest]
+fn init_writes_only_words_on_the_base_list() -> Result<()> {
+    let dir = empty("init-short")?;
+    short_word_text(&dir)?;
+    verify_that!(init(&dir)?.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        ends_with("skip_shorter_than = 1\nterms = []\ncommon = [\n    \"runs\",\n]\n")
+    )?;
+    verify_that!(
+        named(&dir)?.lines().map(Str::from).collect::<Vec<_>>(),
+        elements_are![starts_with("./a.md:1:1: unknown word")]
+    )
+}
+
+#[gtest]
+fn short_words_are_checked_by_default() -> Result<()> {
+    let dir = folder("short-default", "[words]\ncommon = [\"runs\"]\n")?;
+    short_word_text(&dir)?;
+    verify_that!(
+        named(&dir)?.lines().map(Str::from).collect::<Vec<_>>(),
+        elements_are![starts_with("./a.md:1:1: unknown word")]
+    )
 }
 
 #[gtest]
