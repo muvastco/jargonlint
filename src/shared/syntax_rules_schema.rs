@@ -2,7 +2,8 @@ use std::collections::HashMap;
 
 use serde::Deserialize;
 
-use crate::model::{Str, SyntaxRuleSet};
+use crate::model::SyntaxRuleSet;
+use crate::shared::Str;
 use crate::shared::sniff_schema::SniffSchema;
 
 #[derive(Deserialize)]

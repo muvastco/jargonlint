@@ -1,23 +1,21 @@
 use core::cmp::Reverse;
-
 use core::num::NonZeroUsize;
-
 use std::fs;
 use std::path::{self, PathBuf};
 use std::sync::Mutex;
 
-use ignore::overrides::{Override, OverrideBuilder};
 use ignore::{DirEntry, WalkBuilder, WalkState};
 
-use crate::model::{AppError, FilePath, FileRuleSet, RunError, Set, SkipConfig, Str, StrBuf};
-use crate::shared::Cause;
+use crate::model::{AppError, FileRuleSet, RunError, SkipConfig};
+use crate::repo::io::Storage;
+use crate::shared::{FilePath, PickTree, Set, Str};
 
 #[derive(Debug)]
-pub struct Traversal(Override);
+pub(crate) struct WalkTree;
 
-impl Traversal {
+impl WalkTree {
     fn entries<Found, Pick>(
-        self,
+        exclude: PickTree,
         (files, config, threads): (&FileRuleSet, &SkipConfig, NonZeroUsize),
         paths: &[FilePath],
         pick: Pick,
@@ -42,13 +40,13 @@ impl Traversal {
             .git_global(gitignore)
             .git_exclude(gitignore)
             .filter_entry(move |entry| entry.file_name() != skip.as_ref())
-            .overrides(self.0)
+            .overrides(exclude.globs())
             .threads(threads.get())
             .build_parallel()
             .run(|| {
                 let (pick, found, failed) = (&pick, &found, &failed);
                 Box::new(move |entry| {
-                    match entry.map_err(Self::error).and_then(pick) {
+                    match entry.map_err(PickTree::error).and_then(pick) {
                         Ok(None) => {}
                         Ok(Some(one)) => {
                             if let Ok(mut all) = found.lock() {
@@ -74,12 +72,6 @@ impl Traversal {
         })
     }
 
-    pub(crate) fn error(source: ignore::Error) -> RunError {
-        RunError::Walk {
-            source: Cause(Box::new(source)),
-        }
-    }
-
     fn first<Found, Picked>(found: &mut Vec<Found>, path: Picked)
     where
         Picked: Fn(&Found) -> &FilePath,
@@ -88,17 +80,13 @@ impl Traversal {
         found.retain(|one| path::absolute(&path(one).0).is_ok_and(|full| seen.0.insert(full)));
     }
 
-    pub fn matches(&self, path: &FilePath) -> bool {
-        self.0.matched(&path.0, false).is_whitelist()
-    }
-
     pub(crate) fn names(
-        self,
-        include: &Self,
+        exclude: PickTree,
+        include: &PickTree,
         settings: (&FileRuleSet, &SkipConfig, NonZeroUsize),
         paths: &[FilePath],
     ) -> AppError<Vec<(FilePath, bool)>> {
-        let mut found = self.entries(settings, paths, |entry| {
+        let mut found = Self::entries(exclude, settings, paths, |entry| {
             if entry.depth() == usize::MIN {
                 return Ok(None);
             }
@@ -111,38 +99,21 @@ impl Traversal {
         Ok(found)
     }
 
-    pub fn new(files: &FileRuleSet, include: &[Str], exclude: &[Str]) -> AppError<Self> {
-        let root = path::absolute(files.root.as_ref()).map_err(|source| RunError::Walk {
-            source: Cause(Box::new(source)),
-        })?;
-        let mut builder = OverrideBuilder::new(root);
-        for glob in include {
-            let _: &mut OverrideBuilder = builder.add(glob).map_err(Self::error)?;
-        }
-        for glob in exclude {
-            let mut pattern = StrBuf::new();
-            pattern.push(files.negate);
-            pattern.push_str(glob);
-            let _: &mut OverrideBuilder = builder.add(pattern.as_str()).map_err(Self::error)?;
-        }
-        Ok(Self(builder.build().map_err(Self::error)?))
-    }
-
     pub(crate) fn walk(
-        self,
-        picks: &[Self],
+        exclude: PickTree,
+        picks: &[PickTree],
         settings: (&FileRuleSet, &SkipConfig, NonZeroUsize),
         paths: &[FilePath],
     ) -> AppError<Vec<FilePath>> {
         let (_files, config, _threads) = settings;
-        let mut found = self.entries(settings, paths, |entry| {
+        let mut found = Self::entries(exclude, settings, paths, |entry| {
             let named = entry.depth() == usize::MIN;
-            let mut metadata = entry.metadata().map_err(Self::error)?;
+            let mut metadata = entry.metadata().map_err(PickTree::error)?;
             if entry.path_is_symlink() || metadata.is_symlink() {
                 let Ok(target) = fs::metadata(entry.path()) else {
                     return Ok(None);
                 };
-                if !FilePath(entry.path().to_path_buf()).inside(paths) {
+                if !Storage::inside(&FilePath(entry.path().to_path_buf()), paths) {
                     return Ok(None);
                 }
                 metadata = target;

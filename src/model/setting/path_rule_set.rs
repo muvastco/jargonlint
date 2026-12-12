@@ -1,4 +1,5 @@
-use crate::model::{Map, NameCase, NameSet, NameStyle, Pattern, PortableRuleSet, Str};
+use crate::model::{NameCase, NameSet, NameStyle, PortableRuleSet};
+use crate::shared::{Map, Pattern, Str};
 
 #[derive(Debug)]
 pub struct PathRuleSet {

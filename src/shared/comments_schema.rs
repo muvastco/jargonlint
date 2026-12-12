@@ -1,6 +1,7 @@
 use serde::Deserialize;
 
-use crate::model::{CommentConfig, Pattern};
+use crate::model::CommentConfig;
+use crate::shared::Pattern;
 use crate::shared::comment_target_schema::CommentTargetSchema;
 use crate::shared::pattern_schema::PatternSchema;
 

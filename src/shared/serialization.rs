@@ -4,8 +4,8 @@ use std::path::Path;
 
 use toml_edit::{Array, DocumentMut, Item, Table, Value};
 
-use crate::model::{AppError, FilePath, RuleSet, RunError, Set, Source, Str, StrBuf};
-use crate::shared::Cause;
+use crate::model::{AppError, RuleSet, RunError, Source};
+use crate::shared::{Cause, FilePath, Set, Str, StrBuf};
 
 #[derive(Debug)]
 pub struct Serialization;

@@ -1,4 +1,4 @@
-use crate::model::{Pattern, Str};
+use crate::shared::{Pattern, Str};
 
 #[derive(Debug)]
 pub struct FieldRule {

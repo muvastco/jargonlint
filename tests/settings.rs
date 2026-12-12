@@ -7,8 +7,8 @@ use std::fs;
 use googletest::prelude::*;
 use jargonlint::{
     Config, Deserialization, FilePath, GradeRuleSet, Hit, Lint, LintService, Memo, Num,
-    ParseService, Problem, Set, SettingsRepo, Source, SpanKind, Str, StrBuf, StripService,
-    StripTarget, SyllableRepo, Traversal,
+    ParseService, PickTree, Problem, Set, SettingsRepo, Source, SpanKind, Str, StrBuf,
+    StripService, StripTarget, SyllableRepo,
 };
 
 use crate::agreement::fixtures;
@@ -274,7 +274,7 @@ fn lints() -> Result<Lints> {
     strip.keep = config.comments.keep;
     for target in config.comments.strip {
         strip.strip.push(StripTarget {
-            files: Traversal::new(&strip.rules.files, &target.check, &target.skip).or_fail()?,
+            files: PickTree::new(&strip.rules.files, &target.check, &target.skip).or_fail()?,
             keep: target.keep,
             place: target.place,
             kind: target.kind,
@@ -413,13 +413,13 @@ fn strict() -> Result<Lint> {
     let config = config("")?;
     let rules = SettingsRepo::rules().or_fail()?;
     Ok(Lint {
-        name_pick: Traversal::new(&rules.files, &[], &[]).or_fail()?,
-        text_pick: Traversal::new(&rules.files, &[], &[]).or_fail()?,
+        name_pick: PickTree::new(&rules.files, &[], &[]).or_fail()?,
+        text_pick: PickTree::new(&rules.files, &[], &[]).or_fail()?,
         dictionary: SyllableRepo::dictionary(),
         skip_words_shorter_than: 1,
         skip_words_longer_than: usize::MAX,
         grade_rules: Some(GradeRuleSet {
-            include: Traversal::new(&rules.files, &[Str::from("**")], &[]).or_fail()?,
+            include: PickTree::new(&rules.files, &[Str::from("**")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(usize::MIN),
             max_negative_words: 1,

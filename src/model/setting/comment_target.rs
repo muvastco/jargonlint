@@ -1,4 +1,5 @@
-use crate::model::{CommentForm, CommentKind, CommentPlace, Pattern, Str};
+use crate::model::{CommentForm, CommentKind, CommentPlace};
+use crate::shared::{Pattern, Str};
 
 #[derive(Debug)]
 pub struct CommentTarget {

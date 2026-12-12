@@ -1,4 +1,5 @@
-use crate::model::{Dictionary, FormulaConfig, Num, RuleSet, SyllableRuleSet};
+use crate::model::{FormulaConfig, RuleSet, SyllableRuleSet};
+use crate::shared::{Dictionary, Num};
 
 #[derive(Debug)]
 pub struct ReadingLevel {

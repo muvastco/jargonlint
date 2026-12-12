@@ -1,6 +1,5 @@
-use core::fmt::{self, Display, Formatter};
-
 use crate::model::SwapLink;
+use crate::shared::{Display, Formatter, fmt};
 
 #[derive(Clone, Copy, Debug)]
 pub struct SwapLinkText<'value>(pub &'value SwapLink);

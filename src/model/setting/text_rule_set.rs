@@ -1,4 +1,4 @@
-use crate::model::{Map, Pattern, Str};
+use crate::shared::{Map, Pattern, Str};
 
 #[derive(Debug)]
 pub struct TextRuleSet {

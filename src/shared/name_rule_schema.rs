@@ -4,7 +4,8 @@ use serde::de::value::MapAccessDeserializer;
 use serde::de::{Error, MapAccess, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer};
 
-use crate::model::{NameRule, Str};
+use crate::model::NameRule;
+use crate::shared::Str;
 use crate::shared::name_rule_table_schema::NameRuleTableSchema;
 
 pub(crate) struct NameRuleSchema(Vec<NameRule>);

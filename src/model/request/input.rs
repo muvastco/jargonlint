@@ -1,4 +1,4 @@
-use crate::model::{PathBuf, Str};
+use crate::shared::{PathBuf, Str};
 
 #[derive(Debug)]
 pub struct Input {

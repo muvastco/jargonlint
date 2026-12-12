@@ -1,7 +1,7 @@
 use crate::model::{
-    AppError, NameCase, NameRule, NameScope, NameSet, PathConfig, PathRuleSet, Pattern, Render,
-    RunError, Str, StrBuf,
+    AppError, NameCase, NameRule, NameScope, NameSet, PathConfig, PathRuleSet, Render, RunError,
 };
+use crate::shared::{Pattern, Str, StrBuf};
 
 #[derive(Debug)]
 pub struct Casing;

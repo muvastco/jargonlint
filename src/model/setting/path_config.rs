@@ -1,4 +1,5 @@
-use crate::model::{NameSet, Portability, Str};
+use crate::model::{NameSet, Portability};
+use crate::shared::Str;
 
 #[derive(Debug)]
 pub struct PathConfig {

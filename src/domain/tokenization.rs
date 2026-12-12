@@ -1,4 +1,5 @@
-use crate::model::{Paragraph, Pattern, Sentence, Str, StrBuf, TextRuleSet};
+use crate::model::{Paragraph, Sentence, TextRuleSet};
+use crate::shared::{Pattern, Str, StrBuf};
 
 #[derive(Debug)]
 pub struct Tokenization;

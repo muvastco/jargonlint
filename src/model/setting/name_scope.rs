@@ -1,4 +1,5 @@
-use crate::model::{Map, NameRule, Pattern, Str};
+use crate::model::NameRule;
+use crate::shared::{Map, Pattern, Str};
 
 #[derive(Debug)]
 pub struct NameScope {

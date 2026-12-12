@@ -1,6 +1,5 @@
-use core::fmt::{self, Display, Formatter};
-
 use crate::model::CommentKind;
+use crate::shared::{Display, Formatter, fmt};
 
 #[derive(Clone, Copy, Debug)]
 pub struct CommentKindText<'value>(pub &'value CommentKind);

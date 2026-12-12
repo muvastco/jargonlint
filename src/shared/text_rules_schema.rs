@@ -2,8 +2,9 @@ use std::collections::HashMap;
 
 use serde::Deserialize;
 
-use crate::model::{Pattern, Str, TextRuleSet};
+use crate::model::TextRuleSet;
 use crate::shared::pattern_schema::PatternSchema;
+use crate::shared::{Pattern, Str};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

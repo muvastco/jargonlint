@@ -1,4 +1,4 @@
-use crate::model::PathBuf;
+use crate::shared::PathBuf;
 
 #[derive(Debug)]
 pub struct InitRequest {

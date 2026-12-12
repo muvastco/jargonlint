@@ -2,7 +2,7 @@ use std::env;
 use std::path::PathBuf;
 
 use googletest::prelude::*;
-use jargonlint::{WordClass, WordTreeRepo};
+use jargonlint::{WordClass, WordTreeLookup, WordTreeRepo};
 
 #[global_allocator]
 static ALLOC: dhat::Alloc = dhat::Alloc;
@@ -12,7 +12,7 @@ fn tree_lookup_keeps_allocations_at_zero() -> Result<()> {
     let _profiler = dhat::Profiler::builder()
         .file_name(PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("dhat-tree.json"))
         .build();
-    let tree = WordTreeRepo::tree();
+    let tree = WordTreeLookup(WordTreeRepo::tree());
     let before = dhat::HeapStats::get().total_blocks;
     let linux = tree.class("linux");
     let remove = tree.class("remove");

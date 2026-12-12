@@ -6,8 +6,9 @@ use std::sync::Mutex;
 
 use regex::Regex;
 
-use crate::model::{Str, StrBuf, TextRuleSet};
+use crate::model::TextRuleSet;
 use crate::shared::pattern_schema::PatternSchema;
+use crate::shared::{Str, StrBuf};
 
 static COMPILED: Mutex<BTreeMap<Str, &'static Mutex<Option<&'static Regex>>>> =
     Mutex::new(BTreeMap::new());

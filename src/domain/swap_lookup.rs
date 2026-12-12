@@ -1,14 +1,15 @@
+use crate::domain::{Tally, WordTreeLookup};
 use crate::model::{
-    Merge, PruneRuleSet, Sense, Set, Swap, SwapKeep, SwapLink, SwapList, SwapTarget, Tally,
-    WordClass, WordTree,
+    Merge, PruneRuleSet, Sense, Swap, SwapKeep, SwapLink, SwapList, SwapTarget, WordClass, WordTree,
 };
+use crate::shared::Set;
 
 #[derive(Debug)]
 pub struct SwapLookup<'lookup, 'words> {
     pub rules: &'lookup PruneRuleSet,
     pub tally: &'lookup Tally<'words>,
     pub texts: &'lookup Tally<'words>,
-    pub tree: &'lookup WordTree,
+    pub tree: &'static WordTree,
     pub upper: &'lookup Tally<'words>,
 }
 
@@ -47,7 +48,8 @@ impl<'words> SwapLookup<'_, 'words> {
             .iter()
             .filter(|&&word| !cut.contains(word))
             .map(|&word| {
-                let class = self.tree.class(self.tree.known(word, &self.rules.suffixes));
+                let class = WordTreeLookup(self.tree)
+                    .class(WordTreeLookup(self.tree).known(word, &self.rules.suffixes));
                 let keep = self.keep(word, class);
                 let targets = if keep.is_some() {
                     Vec::with_capacity(usize::MIN)
@@ -78,21 +80,20 @@ impl<'words> SwapLookup<'_, 'words> {
     }
 
     fn targets(&self, word: &str, skip: &Set<&str>) -> Vec<SwapTarget<'words>> {
-        let mut senses: Vec<Sense> = self
-            .tree
-            .senses(self.tree.known(word, &self.rules.suffixes))
+        let mut senses: Vec<Sense> = WordTreeLookup(self.tree)
+            .senses(WordTreeLookup(self.tree).known(word, &self.rules.suffixes))
             .collect();
         senses.sort_by_key(|sense| (sense.number, sense.set));
         let mut targets: Vec<SwapTarget<'words>> = Vec::with_capacity(self.rules.max_targets);
         for sense in &senses {
             let mut links = vec![(SwapLink::Same, sense.set)];
             links.extend(
-                self.tree
+                WordTreeLookup(self.tree)
                     .broader(sense.set)
                     .map(|set| (SwapLink::Broader, set)),
             );
             for (link, set) in links {
-                for (target, _) in self.tree.words(set) {
+                for (target, _) in WordTreeLookup(self.tree).words(set) {
                     let Some((&key, &uses)) = self.tally.0.get_key_value(target) else {
                         continue;
                     };
@@ -107,8 +108,7 @@ impl<'words> SwapLookup<'_, 'words> {
                         return targets;
                     }
                     targets.push(SwapTarget {
-                        hint: self
-                            .tree
+                        hint: WordTreeLookup(self.tree)
                             .words(set)
                             .map(|(other, _)| other)
                             .filter(|&other| other != key && other != word && !skip.contains(other))

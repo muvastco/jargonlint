@@ -1,4 +1,4 @@
-use crate::model::Num;
+use crate::shared::Num;
 
 #[derive(Debug, Default)]
 pub struct OverrideSet {

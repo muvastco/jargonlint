@@ -1,6 +1,7 @@
 use clap::Args;
 
-use crate::model::{Num, OverrideSet};
+use crate::model::OverrideSet;
+use crate::shared::Num;
 
 #[derive(Debug, Args)]
 pub(crate) struct OverridesCli {

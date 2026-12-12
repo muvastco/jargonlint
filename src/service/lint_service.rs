@@ -1,14 +1,18 @@
-use crate::domain::{Casing, Lint, Naming, Parsing, Strip, TermLookup};
+use crate::domain::{
+    Casing, FileHitSet, FileList, Lint, Naming, Parsing, Report, Strip, TermLookup, WordTreeLookup,
+};
 use crate::model::{
-    AppError, Builtin, Config, Cut, FileHitSet, FilePath, FileRuleSet, Format, GradeRuleSet, Hit,
-    Input, Lexer, LintRequest, LintResponse, Map, NonZeroUsize, OverrideSet, Problem, RuleSet,
-    RunError, Set, Str, StripTarget, TermSet, Traversal,
+    AppError, Builtin, Config, Cut, FileRuleSet, Format, GradeRuleSet, Hit, Input, Lexer,
+    LintRequest, LintResponse, OverrideSet, Problem, RuleSet, RunError, StripTarget, TermSet,
 };
 use crate::repo::{
     ConsoleRepo, FileRepo, ParserRepo, PosRepo, SettingsRepo, SyllableRepo, WordTreeRepo,
 };
 use crate::service::ParseService;
-use crate::shared::{ConfigCheck, Deserialization, FileList, Log, Memo, Parallelism, Report};
+use crate::shared::{
+    ConfigCheck, Deserialization, FilePath, Map, Memo, NonZeroUsize, Parallelism, PickTree, Set,
+    Str,
+};
 
 #[derive(Debug)]
 pub struct LintService;
@@ -49,7 +53,7 @@ impl LintService {
         let builtin = match SettingsRepo::builtin() {
             Ok(builtin) => builtin,
             Err(error) => {
-                Log::failed(error);
+                ConsoleRepo::failed(error);
                 return LintResponse::Broken;
             }
         };
@@ -61,11 +65,11 @@ impl LintService {
             overrides,
             command: _unused,
         } = request;
-        let output_file = output_file.map(FilePath::absolute);
+        let output_file = output_file.map(FileRepo::absolute);
         let config = match config(&mut input, overrides, &builtin) {
             Ok(config) => config,
             Err(error) => {
-                Log::failed(error);
+                ConsoleRepo::failed(error);
                 return LintResponse::Failed(builtin.exit_failed);
             }
         };
@@ -74,7 +78,7 @@ impl LintService {
             return match list(input, &config) {
                 Ok(()) => LintResponse::Clean,
                 Err(error) => {
-                    Log::failed(error);
+                    ConsoleRepo::failed(error);
                     LintResponse::Failed(failed)
                 }
             };
@@ -82,7 +86,7 @@ impl LintService {
         match run(format, input, output_file, config) {
             Ok(response) => response,
             Err(error) => {
-                Log::failed(error);
+                ConsoleRepo::failed(error);
                 LintResponse::Failed(failed)
             }
         }
@@ -127,7 +131,7 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
         None
     } else {
         Some(GradeRuleSet {
-            include: Traversal::new(&rules.files, &grade.check, &[])?,
+            include: PickTree::new(&rules.files, &grade.check, &[])?,
             max_file_bytes: grade.max_file_bytes,
             max_grade: grade.max,
             max_negative_words: grade.max_negative_words,
@@ -136,15 +140,15 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
             formulas_over_grade: grade.formulas_over,
         })
     };
-    let name_pick = Traversal::new(&rules.files, &config.name.check, &config.name.skip)?;
-    let text_pick = Traversal::new(&rules.files, &config.text.check, &config.text.skip)?;
+    let name_pick = PickTree::new(&rules.files, &config.name.check, &config.name.skip)?;
+    let text_pick = PickTree::new(&rules.files, &config.text.check, &config.text.skip)?;
     let strip = config
         .comments
         .strip
         .into_iter()
         .map(|target| {
             Ok(StripTarget {
-                files: Traversal::new(&rules.files, &target.check, &target.skip)?,
+                files: PickTree::new(&rules.files, &target.check, &target.skip)?,
                 keep: target.keep,
                 place: target.place,
                 kind: target.kind,
@@ -196,10 +200,10 @@ pub(crate) fn config(
 
 fn content(roots: &[FilePath], config: &Config) -> AppError<Vec<FilePath>> {
     let file_rules = &config.rules.files;
-    let exclude = Traversal::new(file_rules, &[], &config.skip.paths)?;
+    let exclude = PickTree::new(file_rules, &[], &config.skip.paths)?;
     let picks = [
-        Traversal::new(file_rules, &config.text.check, &config.text.skip)?,
-        Traversal::new(file_rules, &config.name.check, &config.name.skip)?,
+        PickTree::new(file_rules, &config.text.check, &config.text.skip)?,
+        PickTree::new(file_rules, &config.name.check, &config.name.skip)?,
     ];
     FileRepo::walk(
         exclude,
@@ -251,7 +255,7 @@ pub(crate) fn find_config(input: &mut Input, files: &FileRuleSet, here_only: boo
 fn list(input: Input, config: &Config) -> AppError<()> {
     let mut paths = walk(input, config)?;
     paths.sort();
-    ConsoleRepo::files(&config.rules.files, &FileList(&paths))
+    ConsoleRepo::print(&config.rules.files, &FileList(&paths))
 }
 
 fn merge<'lint>(files: &mut Vec<FileHitSet<'lint>>, named: Vec<FileHitSet<'lint>>) {
@@ -273,7 +277,7 @@ fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static
         return Ok(Vec::with_capacity(usize::MIN));
     }
     let file_rules = &config.rules.files;
-    let mut naming = Naming::new(config, PosRepo::parts_of_speech())?;
+    let mut naming = Naming::new(config, PosRepo::parts_of_speech(), FileRepo::here())?;
     let skip: Vec<Str> = config
         .skip
         .paths
@@ -281,8 +285,8 @@ fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static
         .chain(&rules.skip)
         .map(|glob| Str::from(glob.as_ref()))
         .collect();
-    let exclude = Traversal::new(file_rules, &[], &skip)?;
-    let include = Traversal::new(file_rules, &rules.check, &[])?;
+    let exclude = PickTree::new(file_rules, &[], &skip)?;
+    let include = PickTree::new(file_rules, &rules.check, &[])?;
     let found = FileRepo::names(
         exclude,
         &include,
@@ -353,23 +357,23 @@ fn report(
     let report = Report { files, format };
     match output {
         Some(path) => FileRepo::write(path, &report)?,
-        None => ConsoleRepo::stdout(file_rules, &report)?,
+        None => ConsoleRepo::print(file_rules, &report)?,
     }
     Ok(files.is_empty())
 }
 
 fn roots(input: Input, file_rules: &FileRuleSet) -> AppError<Vec<FilePath>> {
     if input.paths.is_empty() {
-        return FilePath::roots(&file_rules.paths);
+        return FileRepo::roots(&file_rules.paths);
     }
     input
         .paths
         .into_iter()
         .filter_map(|path| {
             let path = FilePath(path);
-            if path.exists() {
+            if FileRepo::exists(&path) {
                 Some(Ok(path))
-            } else if path.is_link() {
+            } else if FileRepo::is_link(&path) {
                 None
             } else {
                 Some(Err(RunError::Missing {
@@ -460,7 +464,7 @@ fn run(
             }
             Ok(_clean) => {}
             Err(error) => {
-                Log::failed(error);
+                ConsoleRepo::failed(error);
                 broken = true;
             }
         }
@@ -490,17 +494,17 @@ fn term_set(terms: &[Str], rules: &RuleSet) -> Option<TermSet> {
     let rules = &rules.prune;
     let mut synonyms = Map::with_capacity(usize::MIN);
     for term in &stems {
-        let senses = tree.senses(term).count();
-        for sense in tree.senses(term).filter(|sense| {
+        let senses = WordTreeLookup(tree).senses(term).count();
+        for sense in WordTreeLookup(tree).senses(term).filter(|sense| {
             sense.number == NonZeroUsize::MIN.get()
-                && tree
+                && WordTreeLookup(tree)
                     .pos(sense.set)
                     .is_some_and(|pos| rules.merge_pos.iter().any(|kind| kind.as_ref() == pos))
         }) {
-            for (word, number) in tree.words(sense.set) {
+            for (word, number) in WordTreeLookup(tree).words(sense.set) {
                 if number == NonZeroUsize::MIN.get()
                     && !words.contains(word)
-                    && tree.senses(word).count().min(senses) <= rules.max_senses
+                    && WordTreeLookup(tree).senses(word).count().min(senses) <= rules.max_senses
                 {
                     let _kept = synonyms
                         .entry(Str::from(word))

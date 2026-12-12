@@ -2,8 +2,8 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Casing, Config, Deserialization, FilePath, NameRule, Naming, PathRuleSet, Pattern,
-    PosRepo, ProblemText, RunFault, SettingsRepo, Source, Str, StrBuf,
+    AppError, Casing, Config, Deserialization, FilePath, FileRepo, NameRule, Naming, PathRuleSet,
+    Pattern, PosLookup, PosRepo, ProblemText, RunFault, SettingsRepo, Source, Str, StrBuf,
 };
 use toml::{Table, Value};
 
@@ -26,7 +26,8 @@ const WORDS: &str = "[path]\ncheck = [\"**\"]\nportable = []\n";
 
 fn checked(text: &str, names: &[&str], folder: bool) -> Result<Vec<Str>> {
     let config = layered(text).or_fail()?;
-    let mut naming = Naming::new(&config, PosRepo::parts_of_speech()).or_fail()?;
+    let mut naming =
+        Naming::new(&config, PosRepo::parts_of_speech(), FileRepo::here()).or_fail()?;
     if folder {
         let mut found = Vec::with_capacity(usize::MIN);
         for preset in &config.path.presets {
@@ -90,7 +91,8 @@ fn inner<'name>(sigils: &[Pattern], name: &'name str) -> Option<&'name str> {
 
 fn kept(text: &str, files: &[&str], folders: &[&str]) -> Result<Vec<Str>> {
     let config = layered(text).or_fail()?;
-    let mut naming = Naming::new(&config, PosRepo::parts_of_speech()).or_fail()?;
+    let mut naming =
+        Naming::new(&config, PosRepo::parts_of_speech(), FileRepo::here()).or_fail()?;
     let found: Vec<(FilePath, bool)> = files
         .iter()
         .map(|file| (FilePath::from(*file), false))
@@ -118,7 +120,7 @@ fn layered(text: &str) -> AppError<Config> {
     )?;
     Casing::check_names(&config.rules.path, &config.path)?;
     config.words.common.extend(
-        PosRepo::parts_of_speech()
+        PosLookup(PosRepo::parts_of_speech())
             .entries()
             .map(|(word, _letters)| Str::from(word)),
     );
@@ -138,7 +140,7 @@ fn misfit(word: &str, kind: &str) -> Str {
 
 fn portable(names: &[&str]) -> Result<Vec<Str>> {
     let config = layered("[path]\ncheck = [\"**\"]\n").or_fail()?;
-    let naming = Naming::new(&config, PosRepo::parts_of_speech()).or_fail()?;
+    let naming = Naming::new(&config, PosRepo::parts_of_speech(), FileRepo::here()).or_fail()?;
     let found: Vec<(FilePath, bool)> = names
         .iter()
         .map(|name| (FilePath::from(*name), false))
@@ -522,7 +524,7 @@ fn names_that_differ_only_in_case_clash() -> Result<()> {
 #[gtest]
 fn portable_checks_turn_off() -> Result<()> {
     let config = layered("[path]\ncheck = [\"**\"]\nportable = [\"clash\"]\n").or_fail()?;
-    let naming = Naming::new(&config, PosRepo::parts_of_speech()).or_fail()?;
+    let naming = Naming::new(&config, PosRepo::parts_of_speech(), FileRepo::here()).or_fail()?;
     verify_that!(naming.check(&FilePath::from("aux.c"), false), is_empty())?;
     verify_that!(
         failure("[path]\nportable = [\"nope\"]\n")?,

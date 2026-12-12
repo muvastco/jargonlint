@@ -1,6 +1,7 @@
 use serde::Deserialize;
 
-use crate::model::{SkipConfig, Str};
+use crate::model::SkipConfig;
+use crate::shared::Str;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

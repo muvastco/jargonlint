@@ -1,4 +1,5 @@
-use crate::model::{Map, Sniff, Str};
+use crate::model::Sniff;
+use crate::shared::{Map, Str};
 
 #[derive(Debug)]
 pub struct SyntaxRuleSet {

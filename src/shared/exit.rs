@@ -1,4 +1,5 @@
-use std::process::{ExitCode, Termination};
+use std::process::ExitCode;
+use std::process::Termination;
 
 use crate::model::LintResponse;
 

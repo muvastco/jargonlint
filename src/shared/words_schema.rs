@@ -1,6 +1,7 @@
 use serde::Deserialize;
 
-use crate::model::{Str, WordConfig};
+use crate::model::WordConfig;
+use crate::shared::Str;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

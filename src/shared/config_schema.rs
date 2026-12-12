@@ -2,7 +2,8 @@ use core::num::NonZeroUsize;
 
 use serde::Deserialize;
 
-use crate::model::{Config, Str};
+use crate::model::Config;
+use crate::shared::Str;
 use crate::shared::comments_schema::CommentsSchema;
 use crate::shared::grade_schema::GradeSchema;
 use crate::shared::output_schema::OutputSchema;

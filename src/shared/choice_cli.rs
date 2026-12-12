@@ -5,8 +5,7 @@ use clap::builder::{PossibleValue, PossibleValuesParser, TypedValueParser};
 use clap::error::ErrorKind;
 use clap::{Arg, Command, Error};
 
-use crate::model::StrBuf;
-use crate::shared::Choice;
+use crate::shared::{Choice, StrBuf};
 
 #[derive(Debug)]
 pub(crate) struct ChoiceCli<T: 'static, N>(pub &'static [T], pub fn(T) -> N);

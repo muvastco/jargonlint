@@ -1,4 +1,5 @@
-use crate::model::{CommentToken, Map, SpanKind, Str};
+use crate::model::{CommentToken, SpanKind};
+use crate::shared::{Map, Str};
 
 #[derive(Debug)]
 pub struct CommentRuleSet {

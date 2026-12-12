@@ -1,4 +1,5 @@
-use crate::model::{FilePath, Hit};
+use crate::model::Hit;
+use crate::shared::FilePath;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct FileHitSet<'lint> {

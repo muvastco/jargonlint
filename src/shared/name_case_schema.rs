@@ -1,6 +1,7 @@
 use serde::Deserialize;
 
-use crate::model::{NameCase, Str};
+use crate::model::NameCase;
+use crate::shared::Str;
 use crate::shared::anchored_schema::AnchoredSchema;
 
 #[derive(Deserialize)]

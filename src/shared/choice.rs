@@ -1,6 +1,6 @@
 use core::fmt::{self, Display, Write as _};
 
-use crate::model::StrBuf;
+use crate::shared::StrBuf;
 
 #[derive(Debug)]
 pub(crate) struct Choice;

@@ -1,6 +1,7 @@
 use serde::Deserialize;
 
-use crate::model::{PickConfig, Str};
+use crate::model::PickConfig;
+use crate::shared::Str;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

@@ -1,6 +1,7 @@
 use serde::Deserialize;
 
-use crate::model::{SectionRule, Str};
+use crate::model::SectionRule;
+use crate::shared::Str;
 use crate::shared::pattern_schema::PatternSchema;
 
 #[derive(Deserialize)]

@@ -1,4 +1,4 @@
-use crate::model::Dictionary;
+use crate::shared::Dictionary;
 
 static CMUDICT: Dictionary = include!(concat!(env!("OUT_DIR"), "/cmudict.rs"));
 

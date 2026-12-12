@@ -3,6 +3,7 @@ mod source;
 use core::fmt::{Display, Write as _};
 use core::str::FromStr as _;
 use std::collections::{BTreeMap, BTreeSet};
+use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -12,10 +13,36 @@ use proc_macro2::{Delimiter, TokenStream, TokenTree};
 
 use source::rust_files;
 
+const IO: [&str; 9] = [
+    "ignore::DirEntry",
+    "ignore::Walk",
+    "ignore::WalkBuilder",
+    "ignore::WalkParallel",
+    "ignore::WalkState",
+    "std::env",
+    "std::fs",
+    "std::io",
+    "std::net",
+];
+const IO_CRATES: [&str; 2] = ["tracing", "tracing_subscriber"];
+const IO_HOME: &str = "src/repo/io";
+const IO_METHODS: [&str; 10] = [
+    "canonicalize",
+    "exists",
+    "is_dir",
+    "is_file",
+    "is_symlink",
+    "metadata",
+    "read_dir",
+    "read_link",
+    "symlink_metadata",
+    "try_exists",
+];
+const IO_SHOWN: &str = "show_from";
 const KINDS: [&str; 5] = ["enum", "struct", "trait", "type", "union"];
 const LAYERS: [(&str, &[&str]); 6] = [
     ("controller", &["controller", "shared", "service", "model"]),
-    ("domain", &["domain", "model"]),
+    ("domain", &["domain", "shared", "model"]),
     ("model", &["model", "shared"]),
     ("repo", &["repo", "shared", "model"]),
     ("service", &["service", "shared", "domain", "model", "repo"]),
@@ -175,6 +202,44 @@ fn impls(trees: &[TokenTree], found: &mut Vec<Str>) -> Result<()> {
     Ok(())
 }
 
+fn io_problems(path: &Path, source: &str) -> Result<Vec<Str>> {
+    let mut problems = Vec::with_capacity(usize::MIN);
+    if path.starts_with(IO_HOME) {
+        return Ok(problems);
+    }
+    for head in heads(source)? {
+        let named = text(format_args!("{}::{}", head.name, head.next))?;
+        let io = named.starts_with("std::{")
+            || named.starts_with("ignore::{")
+            || IO.contains(&named.as_ref())
+            || IO_CRATES.contains(&head.name.as_ref());
+        if io {
+            problems.push(text(format_args!("{}: {named}", path.display()))?);
+        }
+    }
+    let trees = flat_source(source)?;
+    for (at, tree) in trees.iter().enumerate() {
+        let TokenTree::Ident(ident) = tree else {
+            continue;
+        };
+        let name = text(ident)?;
+        let back = at.checked_sub(1).and_then(|before| trees.get(before));
+        let call = punct_is(back, '.') && IO_METHODS.contains(&name.as_ref())
+            || punct_is(back, ':') && name.as_ref() == IO_SHOWN;
+        let spawn = name.as_ref() == "process"
+            && punct_is(trees.get(at + 1), ':')
+            && match trees.get(at + 3) {
+                Some(TokenTree::Ident(next)) => next == "Command",
+                Some(TokenTree::Group(_)) => true,
+                Some(TokenTree::Punct(_) | TokenTree::Literal(_)) | None => false,
+            };
+        if call || spawn {
+            problems.push(text(format_args!("{}: {name}", path.display()))?);
+        }
+    }
+    Ok(problems)
+}
+
 fn item_level(back: Option<&TokenTree>) -> bool {
     match back {
         None => true,
@@ -266,6 +331,40 @@ fn place_problems(path: &Path, source: &str) -> Result<Vec<Str>> {
     Ok(problems)
 }
 
+fn pub_use_problems(path: &Path, source: &str) -> Result<Vec<Str>> {
+    let trees: Vec<TokenTree> = TokenStream::from_str(source)
+        .or_fail()?
+        .into_iter()
+        .collect();
+    let named = |at: Option<usize>, name: &str| matches!(at.and_then(|at| trees.get(at)), Some(TokenTree::Ident(ident)) if ident == name);
+    let mut problems = Vec::with_capacity(usize::MIN);
+    for at in 0..trees.len() {
+        let scoped = matches!(
+            at.checked_sub(1).and_then(|back| trees.get(back)),
+            Some(TokenTree::Group(_))
+        );
+        let public = named(at.checked_sub(1), "pub") || scoped && named(at.checked_sub(2), "pub");
+        let io = Path::new(IO_HOME)
+            .file_name()
+            .and_then(OsStr::to_str)
+            .or_fail()?;
+        if public && named(Some(at), "use") && named(at.checked_add(1), io) {
+            problems.push(text(format_args!("{}: pub use io", path.display()))?);
+        }
+        if public && named(Some(at), "mod") && named(at.checked_add(1), io) {
+            problems.push(text(format_args!("{}: pub mod io", path.display()))?);
+        }
+        if public && named(Some(at), "use") && named(at.checked_add(1), "crate") {
+            let from = trees.get(at + 4).or_fail()?;
+            problems.push(text(format_args!(
+                "{}: pub use crate::{from}",
+                path.display()
+            ))?);
+        }
+    }
+    Ok(problems)
+}
+
 fn punct_is(tree: Option<&TokenTree>, ch: char) -> bool {
     matches!(tree, Some(TokenTree::Punct(punct)) if punct.as_char() == ch)
 }
@@ -274,7 +373,7 @@ fn shared_problems(sources: &[(PathBuf, Str)], crates: &[Str]) -> Result<Vec<Str
     let mut problems = Vec::with_capacity(usize::MIN);
     let mut places: BTreeMap<&str, BTreeSet<&Path>> = BTreeMap::new();
     for (path, source) in sources {
-        let shared = path.starts_with("src/shared");
+        let shared = path.starts_with("src/shared") || path.starts_with(IO_HOME);
         for head in heads(source)? {
             let outside = crates.iter().any(|name| name == &head.name);
             let std = STD.iter().any(|&name| head.name.as_ref() == name);
@@ -440,7 +539,7 @@ fn model_pure() -> Result<()> {
 fn crates_and_std_only_in_shared() -> Result<()> {
     let problems = shared_problems(&sources()?, &crates()?)?;
     verify_that!(problems, is_empty()).failure_message(
-        "outside crates, std, core and alloc go in src/shared/<job>.rs, named for the job and not the crate, and each crate stays in files of one job (one file, or files that share a _job suffix); other layers use shared types like Map, Set and FilePath",
+        "outside crates, std, core and alloc go in src/shared/<job>.rs, or in src/repo/io/<job>.rs when the code uses a file or a stream; name the file for the job and not the crate, and keep each crate in files of one job (one file, or files that share a _job suffix); other layers use shared types like Map, Set and FilePath, and rules of the tool go in src/domain",
     )
 }
 
@@ -456,6 +555,41 @@ fn gate_flags_planted_inline_tests() -> Result<()> {
     verify_that!(
         hits.into_iter().collect::<Result<Vec<bool>>>()?,
         elements_are![eq(&true), eq(&true), eq(&true), eq(&false)]
+    )
+}
+
+#[gtest]
+fn gate_flags_planted_io() -> Result<()> {
+    let source = "use std::fs; use std::{path, io}; use std::path::Path; fn f() { std::env::args(); tracing::info!(); ::std::net::lookup(); core::mem::take(); }";
+    let planted = "use ignore::{Error, Walk}; use ignore::overrides::Override; use std::process::{Command}; use std::process::ExitCode; fn f(path: FilePath) { ignore::WalkBuilder::new(); path.0.exists(); FileRepo::exists(&path); path.0.is_symlink(); FilePath::show_from(path.0); std::process::Command::new(); } fn show_from() {}";
+    let found = io_problems(Path::new("src/domain/planted.rs"), planted)?;
+    verify_that!(
+        found.iter().map(Str::as_ref).collect::<Vec<&str>>(),
+        elements_are![
+            starts_with("src/domain/planted.rs: ignore::{"),
+            ends_with("ignore::WalkBuilder"),
+            ends_with(": process"),
+            ends_with(": exists"),
+            ends_with(": is_symlink"),
+            ends_with(": show_from"),
+            ends_with(": process"),
+        ]
+    )?;
+    let problems = io_problems(Path::new("src/shared/planted.rs"), source)?;
+    let lines = problems.iter().map(Str::as_ref).collect::<Vec<&str>>();
+    verify_that!(
+        lines,
+        elements_are![
+            ends_with("std::fs"),
+            starts_with("src/shared/planted.rs: std::{"),
+            ends_with("std::env"),
+            ends_with("tracing::info"),
+            ends_with("std::net"),
+        ]
+    )?;
+    verify_that!(
+        io_problems(Path::new("src/repo/io/planted.rs"), source)?,
+        is_empty()
     )
 }
 
@@ -519,6 +653,36 @@ fn gate_flags_planted_places() -> Result<()> {
 }
 
 #[gtest]
+fn gate_flags_planted_pub_uses() -> Result<()> {
+    let source = "
+        mod child;
+        pub use child::Kept;
+        use crate::shared::Kept;
+        pub use crate::shared::{Away, Gone};
+        pub(crate) use crate::model::Away;
+        pub(in crate::model) use crate::repo::Away;
+        mod io;
+        use io::Kept;
+        pub(crate) use io::Away;
+        pub mod io;
+        pub(crate) mod io;
+    ";
+    let problems = pub_use_problems(Path::new("src/model/mod.rs"), source)?;
+    let lines = problems.iter().map(Str::as_ref).collect::<Vec<&str>>();
+    verify_that!(
+        lines,
+        elements_are![
+            ends_with("pub use crate::shared"),
+            ends_with("pub use crate::model"),
+            ends_with("pub use crate::repo"),
+            ends_with("pub use io"),
+            ends_with("pub mod io"),
+            ends_with("pub mod io"),
+        ]
+    )
+}
+
+#[gtest]
 fn gate_flags_planted_shared() -> Result<()> {
     let sources = [
         (
@@ -556,13 +720,35 @@ fn gate_flags_planted_shared() -> Result<()> {
 }
 
 #[gtest]
+fn io_only_in_repo_io() -> Result<()> {
+    let mut problems = Vec::with_capacity(usize::MIN);
+    for (path, source) in sources()? {
+        problems.extend(io_problems(&path, &source)?);
+    }
+    verify_that!(problems, is_empty()).failure_message(
+        "put file, stream and log code in src/repo/io: std::fs, std::io, std::net, std::env, std::process::Command, tracing, each ignore walk type, and each Path method that opens a file or folder, like exists; write each std and ignore path out, with no use std::{..} group; other layers call a repo type like FileRepo or ConsoleRepo",
+    )
+}
+
+#[gtest]
 fn layers_use_only_layers_below() -> Result<()> {
     let mut problems = Vec::with_capacity(usize::MIN);
     for (path, source) in sources()? {
         problems.extend(layer_problems(&path, &source)?);
     }
     verify_that!(problems, is_empty()).failure_message(
-        "name the module in each crate path; domain and shared use model; model uses shared types; repo uses shared and model; service uses shared, domain, model and repo; controller uses shared, service and model",
+        "name the module in each crate path; each layer uses shared; shared and domain use model; repo uses shared and model; service uses shared, domain, model and repo; controller uses shared, service and model",
+    )
+}
+
+#[gtest]
+fn pub_use_names_child_modules_only() -> Result<()> {
+    let mut problems = Vec::with_capacity(usize::MIN);
+    for (path, source) in sources()? {
+        problems.extend(pub_use_problems(&path, &source)?);
+    }
+    verify_that!(problems, is_empty()).failure_message(
+        "a pub use names a child module only, and never the io module, which stays a private mod: use each type from the layer that holds it, like crate::shared::Str, and use src/repo/io through a repo type",
     )
 }
 

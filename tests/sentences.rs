@@ -3,7 +3,7 @@ use core::fmt::Write as _;
 use googletest::prelude::*;
 use jargonlint::{
     Deserialization, FilePath, Lexer, Lint, Memo, ParseService, ParserRepo, Parsing, Pattern,
-    Region, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo, Traversal,
+    PickTree, Region, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo,
 };
 
 #[derive(Debug, serde::Deserialize)]
@@ -61,8 +61,8 @@ fn lint(user: &str) -> Result<Lint> {
     .or_fail()?
     .0;
     Ok(Lint {
-        name_pick: Traversal::new(&config.rules.files, &[], &[]).or_fail()?,
-        text_pick: Traversal::new(&config.rules.files, &[], &[]).or_fail()?,
+        name_pick: PickTree::new(&config.rules.files, &[], &[]).or_fail()?,
+        text_pick: PickTree::new(&config.rules.files, &[], &[]).or_fail()?,
         dictionary: SyllableRepo::dictionary(),
         skip_words_shorter_than: 4,
         skip_words_longer_than: 30,

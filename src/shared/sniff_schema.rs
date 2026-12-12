@@ -1,6 +1,7 @@
 use serde::Deserialize;
 
-use crate::model::{Sniff, Str};
+use crate::model::Sniff;
+use crate::shared::Str;
 use crate::shared::sniff_pattern_schema::SniffPatternSchema;
 
 #[derive(Deserialize)]

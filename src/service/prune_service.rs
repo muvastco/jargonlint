@@ -1,12 +1,12 @@
-use crate::domain::{Casing, Lint, ReadingLevel};
+use crate::domain::{Casing, FileHitSet, Lint, ReadingLevel, Report, Tally};
 use crate::model::{
-    AppError, Builtin, Config, FileHitSet, FilePath, Format, Input, LintResponse, PruneFilter,
-    PruneRequest, RunError, Source, Span, Tally, Traversal,
+    AppError, Builtin, Config, Format, Input, LintResponse, PruneFilter, PruneRequest, RunError,
+    Source, Span,
 };
 use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::service::ParseService;
 use crate::service::lint_service::{build, find_config, walk};
-use crate::shared::{ConfigCheck, Deserialization, Log, Memo, Report, Serialization};
+use crate::shared::{ConfigCheck, Deserialization, FilePath, Memo, PickTree, Serialization};
 
 #[derive(Debug)]
 pub struct PruneService;
@@ -47,7 +47,7 @@ pub(crate) fn count(
     lint: &Lint,
     source: &Source,
     found: &[Span],
-    only_in: Option<&Traversal>,
+    only_in: Option<&PickTree>,
     only_text: bool,
     (tally, outside): (&mut Tally<'_>, &mut Tally<'_>),
 ) {
@@ -60,11 +60,11 @@ pub(crate) fn count(
     }
 }
 
-pub(crate) fn only_in(filter: &PruneFilter, config: &Config) -> AppError<Option<Traversal>> {
+pub(crate) fn only_in(filter: &PruneFilter, config: &Config) -> AppError<Option<PickTree>> {
     if filter.only_in.is_empty() {
         Ok(None)
     } else {
-        Ok(Some(Traversal::new(
+        Ok(Some(PickTree::new(
             &config.rules.files,
             &filter.only_in,
             &[],
@@ -125,7 +125,7 @@ fn run(
             .map(|(&word, &count)| (word, count))
             .collect(),
     );
-    ConsoleRepo::tally(&lint.rules.files, &dropped)?;
+    ConsoleRepo::print(&lint.rules.files, &dropped)?;
     if list_uses {
         let files: Vec<FileHitSet<'_>> = sources
             .into_iter()
@@ -133,7 +133,7 @@ fn run(
             .map(|(source, found)| lint.uses(source.path, &source.text, found, &drop))
             .filter(|file| !file.hits.is_empty())
             .collect();
-        ConsoleRepo::stdout(
+        ConsoleRepo::print(
             &lint.rules.files,
             &Report {
                 files: &files,
@@ -143,10 +143,10 @@ fn run(
     }
     let (pruned, removed) = Serialization::prune(user, &lint.rules, &drop)?;
     if dry_run {
-        Log::to_prune(removed, &pruned.path);
+        ConsoleRepo::to_prune(removed, &pruned.path);
         return Ok(());
     }
-    Log::pruned(removed, &pruned.path);
+    ConsoleRepo::pruned(removed, &pruned.path);
     FileRepo::save(pruned)
 }
 
@@ -157,14 +157,14 @@ where
     let builtin = match SettingsRepo::builtin() {
         Ok(builtin) => builtin,
         Err(error) => {
-            Log::failed(error);
+            ConsoleRepo::failed(error);
             return LintResponse::Broken;
         }
     };
     let (config, user) = match config(&mut input, &builtin) {
         Ok(pair) => pair,
         Err(error) => {
-            Log::failed(error);
+            ConsoleRepo::failed(error);
             return LintResponse::Failed(builtin.exit_failed);
         }
     };
@@ -172,7 +172,7 @@ where
     match run(input, user, config) {
         Ok(()) => LintResponse::Clean,
         Err(error) => {
-            Log::failed(error);
+            ConsoleRepo::failed(error);
             LintResponse::Failed(failed)
         }
     }
@@ -191,11 +191,11 @@ pub(crate) fn sources(input: Input, config: &Config, user: &Source) -> AppError<
         )?);
     } else {
         for path in walk(input, config)? {
-            if path.0.file_name() != user.path.0.file_name() || !path.same(&user.path) {
+            if path.0.file_name() != user.path.0.file_name() || !FileRepo::same(&path, &user.path) {
                 match FileRepo::read_text(path, file_rules.byte_order_mark, file_rules.binary_bytes)
                 {
                     Ok(source) => sources.extend(source),
-                    Err(RunError::Encoding { path }) => Log::skipped(&path),
+                    Err(RunError::Encoding { path }) => ConsoleRepo::skipped(&path),
                     Err(error) => return Err(error),
                 }
             }

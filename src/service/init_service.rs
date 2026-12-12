@@ -1,11 +1,10 @@
-use crate::domain::ReadingLevel;
+use crate::domain::{ReadingLevel, Tally};
 use crate::model::{
-    AppError, Config, FilePath, InitRequest, Input, LintResponse, PruneFilter, RuleSet, RunError,
-    Str, StrBuf, Tally,
+    AppError, Config, InitRequest, Input, LintResponse, PruneFilter, RuleSet, RunError,
 };
-use crate::repo::{FileRepo, SettingsRepo, WordRepo};
+use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo, WordRepo};
 use crate::service::lint_service::{build, walk};
-use crate::shared::{Deserialization, Log, Serialization, Traversal};
+use crate::shared::{Deserialization, FilePath, PickTree, Serialization, Str, StrBuf};
 
 #[derive(Debug)]
 pub struct InitService;
@@ -15,14 +14,14 @@ impl InitService {
         let rules = match SettingsRepo::rules() {
             Ok(rules) => rules,
             Err(error) => {
-                Log::failed(error);
+                ConsoleRepo::failed(error);
                 return LintResponse::Broken;
             }
         };
         match run(request, &rules) {
             Ok(()) => LintResponse::Clean,
             Err(error) => {
-                Log::failed(error);
+                ConsoleRepo::failed(error);
                 LintResponse::Failed(rules.exit_failed)
             }
         }
@@ -31,9 +30,9 @@ impl InitService {
 
 fn presets(config: &Config) -> AppError<(Vec<Str>, Vec<Str>)> {
     let files = &config.rules.files;
-    let exclude = Traversal::new(files, &[], &config.skip.paths)?;
-    let every = Traversal::new(files, &files.every, &[])?;
-    let roots = FilePath::roots(&files.paths)?;
+    let exclude = PickTree::new(files, &[], &config.skip.paths)?;
+    let every = PickTree::new(files, &files.every, &[])?;
+    let roots = FileRepo::roots(&files.paths)?;
     let found = FileRepo::walk(
         exclude,
         &[every],
@@ -127,11 +126,11 @@ fn run(request: InitRequest, rules: &RuleSet) -> AppError<()> {
                 path,
                 source: _source,
             }) => {
-                Log::skipped(&path);
+                ConsoleRepo::skipped(&path);
                 skipped.push(path);
             }
             Err(RunError::Encoding { path } | RunError::Utf16 { path }) => {
-                Log::skipped(&path);
+                ConsoleRepo::skipped(&path);
                 skipped.push(path);
             }
             Err(error) => return Err(error),
@@ -151,6 +150,6 @@ fn run(request: InitRequest, rules: &RuleSet) -> AppError<()> {
     );
     let (source, unused) = Serialization::prune(source, &lint.rules, &drop)?;
     let path = FileRepo::create(source)?;
-    Log::wrote(count - unused, unused, &path);
+    ConsoleRepo::wrote(count - unused, unused, &path);
     Ok(())
 }

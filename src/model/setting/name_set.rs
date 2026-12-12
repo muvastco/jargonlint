@@ -1,4 +1,5 @@
-use crate::model::{NameScope, Str};
+use crate::model::NameScope;
+use crate::shared::Str;
 
 #[derive(Debug)]
 pub struct NameSet {

@@ -1,4 +1,5 @@
-use crate::model::{SpanKind, Str};
+use crate::model::SpanKind;
+use crate::shared::Str;
 
 #[derive(Debug)]
 pub struct Embed {

@@ -1,6 +1,5 @@
-use core::fmt::{self, Display, Formatter};
-
 use crate::model::CommentPlace;
+use crate::shared::{Display, Formatter, fmt};
 
 #[derive(Clone, Copy, Debug)]
 pub struct CommentPlaceText<'value>(pub &'value CommentPlace);

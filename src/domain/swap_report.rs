@@ -1,8 +1,6 @@
-use core::fmt::{self, Display, Formatter};
-use core::num::NonZeroUsize;
-
+use crate::domain::{SwapKeepText, SwapLinkText};
 use crate::model::{Format, Merge, Swap, SwapList, WordClass};
-use crate::shared::{SwapKeepText, SwapLinkText};
+use crate::shared::{Display, Formatter, NonZeroUsize, fmt};
 
 #[derive(Debug)]
 pub struct SwapReport<'run> {

@@ -1,4 +1,5 @@
-use crate::model::{CommentForm, CommentKind, CommentPlace, NameFault, Num, Str, UseKind};
+use crate::model::{CommentForm, CommentKind, CommentPlace, NameFault, UseKind};
+use crate::shared::{Num, Str};
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Problem<'lint> {

@@ -1,8 +1,8 @@
 use core::fmt::Write as _;
 
 use jargonlint::{
-    FilePath, Lint, Memo, ParseService, Parsing, Set, SettingsRepo, Span, SpanKind, Str, StrBuf,
-    SyllableRepo, Syntax, Tokenization, Traversal,
+    FilePath, Lint, Memo, ParseService, Parsing, PickTree, Set, SettingsRepo, Span, SpanKind, Str,
+    StrBuf, SyllableRepo, Syntax, Tokenization,
 };
 
 use super::{Divergence, Divergences, Miss};
@@ -33,8 +33,8 @@ pub fn language<'lint>(lint: &'lint Lint, path: &str, text: &str) -> Option<&'li
 pub fn lint() -> Option<Lint> {
     let rules = SettingsRepo::rules().ok()?;
     Some(Lint {
-        name_pick: Traversal::new(&rules.files, &[], &[]).ok()?,
-        text_pick: Traversal::new(&rules.files, &[], &[]).ok()?,
+        name_pick: PickTree::new(&rules.files, &[], &[]).ok()?,
+        text_pick: PickTree::new(&rules.files, &[], &[]).ok()?,
         dictionary: SyllableRepo::dictionary(),
         skip_words_shorter_than: 1,
         skip_words_longer_than: usize::MAX,

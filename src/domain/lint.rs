@@ -1,9 +1,9 @@
-use crate::domain::{Parsing, ReadingLevel, TermLookup, Tokenization};
+use crate::domain::{FileHitSet, Parsing, ReadingLevel, Tally, TermLookup, Tokenization};
 use crate::model::{
-    Cut, Dictionary, FileHitSet, FilePath, GradeRuleSet, Hit, Num, Pattern, Problem, RuleSet,
-    Sentence, Set, Span, SpanKind, Str, StrBuf, StripTarget, Syntax, Tally, TermSet, TermTally,
-    TermUse, TextRuleSet, Traversal, UseKind, WordTree,
+    Cut, GradeRuleSet, Hit, Problem, RuleSet, Sentence, Span, SpanKind, StripTarget, Syntax,
+    TermSet, TermTally, TermUse, TextRuleSet, UseKind, WordTree,
 };
+use crate::shared::{Dictionary, FilePath, Num, Pattern, PickTree, Set, Str, StrBuf};
 
 #[derive(Debug)]
 pub struct Lint {
@@ -12,14 +12,14 @@ pub struct Lint {
     pub skip_words_longer_than: usize,
     pub grade_rules: Option<GradeRuleSet>,
     pub keep: Vec<Pattern>,
-    pub name_pick: Traversal,
+    pub name_pick: PickTree,
     pub rules: RuleSet,
     pub strip: Vec<StripTarget>,
     pub cut_quotes_longer_than: usize,
     pub symbols: Set<char>,
     pub syntax: Syntax,
     pub terms: Option<TermSet>,
-    pub text_pick: Traversal,
+    pub text_pick: PickTree,
     pub words: Set<Str>,
 }
 

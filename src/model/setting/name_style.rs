@@ -1,4 +1,5 @@
-use crate::model::{Pattern, Render};
+use crate::model::Render;
+use crate::shared::Pattern;
 
 #[derive(Debug)]
 pub struct NameStyle {

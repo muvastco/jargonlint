@@ -1,4 +1,5 @@
-use crate::model::{Comment, CommentPlace, Cut, Pattern, StrBuf, StripTarget, TextRuleSet};
+use crate::model::{Comment, CommentPlace, Cut, StripTarget, TextRuleSet};
+use crate::shared::{Pattern, StrBuf};
 
 #[derive(Debug)]
 pub struct Strip;

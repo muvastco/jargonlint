@@ -1,4 +1,4 @@
-use crate::model::{SniffPattern, Str};
+use crate::shared::{SniffPattern, Str};
 
 #[derive(Debug)]
 pub struct Sniff {

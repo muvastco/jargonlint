@@ -1,5 +1,6 @@
 mod console_repo;
 mod file_repo;
+mod io;
 mod parser_repo;
 mod pos_repo;
 mod settings_repo;

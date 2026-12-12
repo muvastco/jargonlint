@@ -1,4 +1,5 @@
-use crate::model::{Lexeme, Lexer, Pattern, Region, Str, StrBuf, SyntaxRuleSet};
+use crate::model::{Lexeme, Lexer, Region, SyntaxRuleSet};
+use crate::shared::{Pattern, Str, StrBuf};
 
 #[derive(Debug)]
 pub(crate) struct Scan<'run> {
