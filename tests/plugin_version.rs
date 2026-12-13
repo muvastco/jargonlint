@@ -1,5 +1,6 @@
 use std::fs;
 use std::path::Path;
+use std::process::Command;
 
 use googletest::prelude::*;
 use jargonlint::Str;
@@ -28,4 +29,27 @@ fn plugin_files_match_the_crate() -> Result<()> {
     .failure_message("plugin/.claude-plugin/plugin.json must match plugin/plugin.json")?;
     verify_that!(read("plugin/LICENSE")?, eq(&read("LICENSE")?))
         .failure_message("plugin/LICENSE must match LICENSE")
+}
+
+#[gtest]
+fn plugin_holds_no_scripts() -> Result<()> {
+    let listed = Command::new("git")
+        .args(["ls-files", "-z", "plugin"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .or_fail()?;
+    verify_that!(listed.status.success(), eq(true))?;
+    let odd: Vec<&str> = str::from_utf8(&listed.stdout)
+        .or_fail()?
+        .split('\0')
+        .filter(|path| !path.is_empty() && *path != "plugin/LICENSE")
+        .filter(|path| {
+            ![".md", ".json", ".png"]
+                .iter()
+                .any(|end| path.ends_with(end))
+        })
+        .collect();
+    verify_that!(odd, is_empty()).failure_message(
+        "the Claude plugin list takes only Markdown, JSON and PNG files in plugin/",
+    )
 }
