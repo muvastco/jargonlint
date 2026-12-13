@@ -1,6 +1,6 @@
-0.7.2
-7b96b069014480e0a0400f6ab0cab9440683af4aa7f47254d75759f06fd7b49c  jargonlint-aarch64-apple-darwin.tar.gz
-53b6ac86e67d237b5d481e6560c7a1b5f8a3cf74df7636ff3b348b2cd51567a8  jargonlint-aarch64-unknown-linux-musl.tar.gz
-77d3333c0daef888c4606779cc32fd28e723e8352daa2ca899e2e5395430f8c7  jargonlint-x86_64-apple-darwin.tar.gz
-e33743ab39687ca3a160318435e031d36667b04decdb828ac394353e47aa89c3  jargonlint-x86_64-pc-windows-msvc.tar.gz
-91deda64c058b5f9759f7b83e967cf55b1b3b932fc7aa11e476e9374aa2b7af8  jargonlint-x86_64-unknown-linux-musl.tar.gz
+0.7.4
+4e928940bcb67253a34c008b558f2bce95fafc19cc727c49087618b350946786  jargonlint-aarch64-apple-darwin.tar.gz
+fe30d08ee5ea5df983db1e3cb5053bfe299a07290722d43f8fe58cd8d06e627d  jargonlint-aarch64-unknown-linux-musl.tar.gz
+2bcd85c8e4468f0f383d9df595e4a8f6e7a3ac9fe93e11d64a41faa319d4b3c9  jargonlint-x86_64-apple-darwin.tar.gz
+2a27c42ff57672c6b781278ff8b8fb1e19389996799da161c51188fd86e5ba3f  jargonlint-x86_64-pc-windows-msvc.tar.gz
+3208b16973b8bd547458a31d7a91fa99d396492a11ce4b8bcb1067d4b0528b95  jargonlint-x86_64-unknown-linux-musl.tar.gz
