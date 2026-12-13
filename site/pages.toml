@@ -29,8 +29,8 @@ url = "/docs/code"
 nav = "Code"
 
 [[pages]]
-file = "docs/names.html"
-url = "/docs/names"
+file = "docs/paths.html"
+url = "/docs/paths"
 nav = "Paths"
 
 [[pages]]

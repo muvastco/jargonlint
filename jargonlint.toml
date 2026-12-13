@@ -6,9 +6,9 @@ larger_than_bytes = 1_048_576
 [text]
 check = [
     "**/*.rs", "**/*.md", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
-    "**/*.html", "**/*.css", "**/*.tf", "tofu/.tflint.hcl", ".githooks/*", ".gitignore", ".shellcheckrc",
+    "**/*.html", "**/*.css", "**/*.js", "**/*.tf", "tofu/.tflint.hcl", ".githooks/*", ".gitignore", ".shellcheckrc",
     "justfile", "tofu/setup/.tflint.hcl", "site/wrangler.jsonc",
-    "site/public/_headers", "site/public/robots.txt", "site/public/sitemap.xml",
+    "site/public/_headers", "site/public/_redirects", "site/public/robots.txt", "site/public/sitemap.xml",
 ]
 skip = ["docs/CHANGELOG.md", "docs/CODE_OF_CONDUCT.md", "Cargo.toml", "assets/defaults.toml.d/**", "site/package-lock.json", ".github/workflows/lint/claude/package-lock.json"]
 
@@ -22,7 +22,7 @@ skip = ["tests/fixtures/**"]
 [name]
 check = [
     "**/*.rs", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
-    "**/*.html", "**/*.css", "**/*.tf", ".githooks/*", "justfile",
+    "**/*.html", "**/*.css", "**/*.js", "**/*.tf", ".githooks/*", "justfile",
     "site/wrangler.jsonc",
 ]
 skip = ["Cargo.toml", "assets/defaults.toml.d/**", "site/package-lock.json", ".github/workflows/lint/claude/package-lock.json"]
@@ -52,6 +52,7 @@ common = [
     "tfstate", "tofu", "validation", "encryption", "plan", "passphrase",
     "linters", "opentofu", "wrapper", "access", "deployment", "location", "protected", "shown",
     "authorization", "bearer", "application", "username",
+    "button", "click", "clipboard", "listener", "navigator", "tabindex",
     "accounts", "active", "auth", "buckets", "cloudflarestorage", "conversions",
     "days", "dynamic", "effect", "endpoint", "environments",
     "expires", "hook", "login", "management",
@@ -368,7 +369,7 @@ Comment = "none"
 check = ["**"]
 skip = [
     ".*",
-    "Cargo.toml", "Cargo.lock", "LICENSE", "site/public/_headers", "assets/defaults.toml.d/**",
+    "Cargo.toml", "Cargo.lock", "LICENSE", "site/public/_headers", "site/public/_redirects", "assets/defaults.toml.d/**",
 ]
 presets = ["rust", "markdown"]
 files = "kebab"

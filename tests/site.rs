@@ -115,15 +115,24 @@ fn html_files(dir: &Path, root: &Path, files: &mut BTreeSet<Str>) -> Result<()> 
 fn nav(pages: &[Page], current: &Page) -> Result<StrBuf> {
     let mut out = StrBuf::new();
     writeln!(out, "<ul>").or_fail()?;
-    for page in pages.iter().filter(|page| page.url.as_ref() != "/") {
+    let mut links = pages
+        .iter()
+        .filter(|page| page.url.as_ref() != "/")
+        .peekable();
+    while let Some(page) = links.next() {
         let mark = if page.file == current.file {
             " aria-current=\"page\""
         } else {
             ""
         };
+        let dot = if links.peek().is_some() {
+            "<span class=\"dot\"></span>"
+        } else {
+            ""
+        };
         writeln!(
             out,
-            "  <li><a href=\"{}\"{mark}>{}</a></li>",
+            "  <li><a href=\"{}\"{mark}>{}</a>{dot}</li>",
             page.url,
             escape(&page.nav).as_str()
         )

@@ -25,13 +25,13 @@
       <nav aria-label="Main">
         <!-- gen:nav -->
         <ul>
-          <li><a href="/why">Why</a></li>
-          <li><a href="/compare" aria-current="page">Compare</a></li>
-          <li><a href="/docs/commands">Commands</a></li>
-          <li><a href="/docs/config">Config</a></li>
-          <li><a href="/docs/code">Code</a></li>
-          <li><a href="/docs/names">Paths</a></li>
-          <li><a href="/docs/file-types">File types</a></li>
+          <li><a href="/why">Why</a><span class="dot"></span></li>
+          <li><a href="/compare" aria-current="page">Compare</a><span class="dot"></span></li>
+          <li><a href="/docs/commands">Commands</a><span class="dot"></span></li>
+          <li><a href="/docs/config">Config</a><span class="dot"></span></li>
+          <li><a href="/docs/code">Code</a><span class="dot"></span></li>
+          <li><a href="/docs/paths">Paths</a><span class="dot"></span></li>
+          <li><a href="/docs/file-types">File types</a><span class="dot"></span></li>
           <li><a href="/docs/agent-skill">Agent skill</a></li>
         </ul>
         <!-- /gen -->
@@ -46,7 +46,7 @@
 
       <section aria-labelledby="checks">
         <h2 id="checks">What each tool checks</h2>
-        <div class="table-scroll">
+        <section class="table-scroll" tabindex="0" aria-label="What each tool checks table">
           <table>
             <caption>
               Yes means the tool can do the job with no plugin
@@ -55,10 +55,10 @@
               <tr>
                 <th scope="col">Tool</th>
                 <th scope="col">Word list</th>
-                <th scope="col">Paths</th>
+                <th scope="col">Names</th>
                 <th scope="col">Comments</th>
                 <th scope="col">Docs</th>
-                <th scope="col">File names</th>
+                <th scope="col">Paths</th>
                 <th scope="col">Grade</th>
                 <th scope="col">Cut comments</th>
               </tr>
@@ -136,17 +136,17 @@
               </tr>
             </tbody>
           </table>
-        </div>
+        </section>
         <dl>
           <dt>Word list</dt>
           <dd>You keep a list of words, and the tool flags each word not on that list.</dd>
-          <dt>Paths</dt>
+          <dt>Names</dt>
           <dd>The tool checks each word in a name, like <code>with</code> in <code>getWithRetry</code>.</dd>
           <dt>Comments</dt>
           <dd>The tool checks the words in a comment.</dd>
           <dt>Docs</dt>
           <dd>The tool checks the words in a doc, like a <code>.md</code> file.</dd>
-          <dt>File names</dt>
+          <dt>Paths</dt>
           <dd>The tool checks the case of a file or folder name.</dd>
           <dt>Grade</dt>
           <dd>The tool finds the <a href="https://en.wikipedia.org/wiki/Readability">grade</a> of the text in a doc.</dd>
@@ -161,7 +161,7 @@
 
       <section aria-labelledby="time">
         <h2 id="time">Time and size</h2>
-        <div class="table-scroll">
+        <section class="table-scroll" tabindex="0" aria-label="Time and size table">
           <table>
             <caption>
               Time to lint one repo, and the size of each tool
@@ -227,7 +227,7 @@
               </tr>
             </tbody>
           </table>
-        </div>
+        </section>
         <p>
           Each tool ran on the 225 files of <code>express</code> 5.1.0, with a short config. Time is
           the mean of 10 runs in <code>hyperfine</code>, on Linux 6.12 and
@@ -243,7 +243,7 @@
 
       <section aria-labelledby="about">
         <h2 id="about">About each tool</h2>
-        <div class="table-scroll">
+        <section class="table-scroll" tabindex="0" aria-label="About each tool table">
           <table>
             <caption>
               Version, language, C code to run and file types each tool can parse
@@ -323,7 +323,7 @@
               </tr>
             </tbody>
           </table>
-        </div>
+        </section>
         <p>
           C code is C code in the tool, or C code the tool needs to run. <code>node</code> runs
           <code>eslint</code> and <code>cspell</code>, and is in C and C++. The table does not count
