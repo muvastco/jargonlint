@@ -303,13 +303,6 @@ table code {
   border: 0;
 }
 
-.hits {
-  display: inline-block;
-  max-inline-size: 100%;
-  margin-block: 1.5rem 0;
-  text-align: start;
-}
-
 .copy {
   padding-inline: 0.75rem;
   font-family: var(--font-body);
