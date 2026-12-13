@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Do rare words make code and docs hard to read?</title>
+    <meta property="og:title" content="Do rare words make code and docs hard to read?">
+    <meta
+      property="og:description"
+      content="Yes. A reader is slow on a word that people do not often use. A rare word costs each reader time, and costs a new reader the most."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/rare-words">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="Yes. A reader is slow on a word that people do not often use. A rare word costs each reader time, and costs a new reader the most."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/rare-words">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/linters">Linters</a></li>
+        <li><a href="/why/rare-words" aria-current="page">Rare words</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>Do rare words make code and docs hard to read?</h1>
+      <p class="lead">
+        Yes. How often people use a word sets how fast a reader can read the word. A rare word costs
+        each reader a little time. A reader who is new to English will pay the most.
+      </p>
+      <p class="date">Written <time datetime="2026-12-13">2026-12-13</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>
+          A model has more words than any one person. So a model may pick a rare word where a common
+          word will do.
+        </p>
+        <p>Example:</p>
+        <pre><code>Utilize the list to commence the run and ascertain the cause.</code></pre>
+        <p>
+          The line means: use the list to start the run and find the cause. The three rare words add
+          no meaning. Some readers will stop at each one.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">Case studies</h2>
+
+        <h3 id="often-used">People know common words fast</h3>
+        <p>
+          A study from 2009 counted how often people use each word in plain speech. The authors then
+          checked the counts with tests. Each test shows how fast people know a word. People are
+          fast with a word that is in common use. People are slow with a rare word (<a
+          href="#brysbaert-2009"><cite>Brysbaert &amp; New, 2009</cite></a>).
+        </p>
+        <p>Limit: a test shows one word at a time, not a word in a line of text.</p>
+
+        <h3 id="most-words">A reader must know 98 words in 100</h3>
+        <p>
+          A study from 2006 counts how many words a person needs, to read English with no help. The
+          reader must know about 98 of each 100 words in the text. For plain written text, that
+          takes 8,000 to 9,000 word groups (<a href="#nation-2006"><cite>Nation, 2006</cite></a>). A
+          word group is a word and its forms, like <code>run</code>, <code>runs</code> and
+          <code>ran</code>.
+        </p>
+        <p>So each rare word that a text does not need is a cost to some readers.</p>
+        <p>Limit: the study is about plain written text, not docs for code.</p>
+
+        <h3 id="low-level">One person in four can only read at a low level</h3>
+        <p>
+          A study from 2023 has tests of how people from age 16 to 65 read. In the US, 28 percent of
+          people are at level 1 or below, the low end of the scale (<a href="#nces-2024"><cite>NCES,
+          2024</cite></a>). The mean of all the places in the study is 26 percent.
+        </p>
+        <p>Limit: the study is of all people of that age, not of people who write code.</p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          Each rare word costs a small stop. A doc has many words, and a team has many readers. So
+          the sum is big.
+        </p>
+        <p>
+          The cost is not the same for each person. A reader who is new to English may need to
+          search for the word. Some will guess, and some will guess wrong.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>Style rules</dt>
+          <dd>
+            The rules can say "use plain words". Each author must then know which words are plain.
+          </dd>
+          <dt>A list of bad words</dt>
+          <dd>
+            A list can ban <code>utilize</code>. A model can then pick the next rare word, which is
+            not on the list.
+          </dd>
+          <dt>A person who edits</dt>
+          <dd>
+            A person who edits text for a team does this job best. Few teams have one for each
+            change.
+          </dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. You keep a list of the words your repo may use. Two commands help you keep rare
+          words off the list.
+        </p>
+        <p>
+          <code>jargonlint prune</code> finds the words on your list that people do not often use.
+          <code>jargonlint swap</code> finds a more common word with the same meaning. For the line
+          above, and a few lines of plain text, <code>jargonlint swap --max-count 1</code> reports:
+        </p>
+        <pre><code>merge: start(2) commence(1) -&gt; keep start, cut 1, 1 uses to rewrite
+merge: use(3) utilize(1) -&gt; keep use, cut 1, 1 uses to rewrite
+1 and name -&gt; keep (a name)
+1 ascertain common -&gt; find (same, sense 1/4, 2 uses, like: determine)
+1 to unknown -&gt; none
+summary: 13 words, 2 merges (cut 2), 1 keep, 1 with a target, best case 10</code></pre>
+        <p>
+          The first two lines say that the repo has two words for one thing, and which one to keep.
+          The last line but one has a more common word for a rare one. When you cut a word from the
+          list, the lint flags each use.
+        </p>
+        <p>
+          See <a href="/how">How</a> to add the tool and <a href="/why/compare">Compare</a> for more
+          tools. Read more: <a href="/why/two-words-one-thing">two words for one thing</a> and <a
+          href="/why/docs-too-hard">docs that are too hard to read</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="brysbaert-2009">
+            <cite>Brysbaert, M., &amp; New, B. (2009). Moving beyond Kučera and Francis: A critical evaluation of current word frequency norms and the introduction of a new and improved word frequency measure for American English. Behavior Research Methods, 41(4), 977-990. doi:10.3758/BRM.41.4.977</cite>
+            <a href="https://www.ugent.be/pp/experimentele-psychologie/en/research/documents/subtlexus/brysbaertnew.pdf">Read</a>
+          </li>
+          <li id="nation-2006">
+            <cite>Nation, I. S. P. (2006). How large a vocabulary is needed for reading and listening? Canadian Modern Language Review, 63(1), 59-82. doi:10.3138/cmlr.63.1.59</cite>
+            <a href="https://www.lextutor.ca/cover/papers/nation_2006.pdf">Read</a>
+          </li>
+          <li id="nces-2024">
+            <cite>National Center for Education Statistics. (2024). Highlights of the 2023 U.S. PIAAC results. U.S. Department of Education.</cite>
+            <a href="https://nces.ed.gov/surveys/piaac/2023/national_results.asp">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

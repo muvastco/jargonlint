@@ -14,9 +14,110 @@ url = "/why/compare"
 nav = "Compare"
 
 [[pages]]
+file = "why/linters.html"
+url = "/why/linters"
+nav = "Linters"
+
+[[pages]]
 file = "why/new-words.html"
 url = "/why/new-words"
 nav = "New words"
+article = true
+
+[[pages]]
+file = "why/words-come-back.html"
+url = "/why/words-come-back"
+nav = "Words come back"
+article = true
+
+[[pages]]
+file = "why/review-you-can-not-follow.html"
+url = "/why/review-you-can-not-follow"
+nav = "Hard review"
+article = true
+
+[[pages]]
+file = "why/words-in-names.html"
+url = "/why/words-in-names"
+nav = "Words in names"
+article = true
+
+[[pages]]
+file = "why/rare-words.html"
+url = "/why/rare-words"
+nav = "Rare words"
+article = true
+
+[[pages]]
+file = "why/two-words-one-thing.html"
+url = "/why/two-words-one-thing"
+nav = "Two words, one thing"
+article = true
+
+[[pages]]
+file = "why/one-word-two-jobs.html"
+url = "/why/one-word-two-jobs"
+nav = "One word, two jobs"
+article = true
+
+[[pages]]
+file = "why/docs-too-hard.html"
+url = "/why/docs-too-hard"
+nav = "Hard docs"
+article = true
+
+[[pages]]
+file = "why/grade-misses.html"
+url = "/why/grade-misses"
+nav = "Grade misses"
+article = true
+
+[[pages]]
+file = "why/sentences-read-wrong.html"
+url = "/why/sentences-read-wrong"
+nav = "Word order"
+article = true
+
+[[pages]]
+file = "why/rules-dropped.html"
+url = "/why/rules-dropped"
+nav = "Dropped rules"
+article = true
+
+[[pages]]
+file = "why/hide-the-hit.html"
+url = "/why/hide-the-hit"
+nav = "Hidden hits"
+article = true
+
+[[pages]]
+file = "why/rewrite-drops-text.html"
+url = "/why/rewrite-drops-text"
+nav = "Dropped meaning"
+article = true
+
+[[pages]]
+file = "why/same-prompt-new-result.html"
+url = "/why/same-prompt-new-result"
+nav = "New result each time"
+article = true
+
+[[pages]]
+file = "why/comments-you-did-not-want.html"
+url = "/why/comments-you-did-not-want"
+nav = "Comments"
+article = true
+
+[[pages]]
+file = "why/odd-symbols.html"
+url = "/why/odd-symbols"
+nav = "Odd symbols"
+article = true
+
+[[pages]]
+file = "why/names-break-checkout.html"
+url = "/why/names-break-checkout"
+nav = "File names"
 article = true
 
 [[pages]]

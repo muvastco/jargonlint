@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Why does an AI agent drop the rules in CLAUDE.md?</title>
+    <meta property="og:title" content="Why does an AI agent drop the rules in CLAUDE.md?">
+    <meta
+      property="og:description"
+      content="A model uses the start and the end of a long prompt more than the middle. In a long job, a rule in a spec file has less weight."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/rules-dropped">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="A model uses the start and the end of a long prompt more than the middle. In a long job, a rule in a spec file has less weight."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/rules-dropped">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/linters">Linters</a></li>
+        <li><a href="/why/rules-dropped" aria-current="page">Dropped rules</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>Why does an AI agent drop the rules in CLAUDE.md?</h1>
+      <p class="lead">
+        A model uses the start and the end of a long prompt more than the middle. In a long job, a
+        rule in a spec file has less weight. A spec can ask, but a spec can not check.
+      </p>
+      <p class="date">Written <time datetime="2026-12-13">2026-12-13</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>You put a rule in a spec file, like <code>CLAUDE.md</code> or <code>AGENTS.md</code>.</p>
+        <p>Example:</p>
+        <pre><code>Use `retry` for a second try. Never write `resilient`.</code></pre>
+        <p>
+          The agent will read the file at the start of the job. Then the agent will read 40 code
+          files, run the tests and read the output. Your rule is now one line in a very long text.
+          At step 41, the agent writes <code>executeResilientFetch</code>.
+        </p>
+        <p>
+          The agent did not pick to break the rule. The rule has less weight than all the text after
+          the rule.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">Case studies</h2>
+
+        <h3 id="middle">A model can miss text in the middle</h3>
+        <p>
+          A study from 2024 tests how models use a long input. The model must find the one doc that
+          has what the task needs. The model does best when that doc is at the start or the end of
+          the input. The results are lower when that doc is in the middle (<a
+          href="#liu-2024"><cite>Liu et al., 2024</cite></a>).
+        </p>
+        <p>
+          Limit: the models in the study are from 2023, and the task is a search of docs, not a rule
+          to keep.
+        </p>
+
+        <h3 id="long-input">More input, less good results</h3>
+        <p>
+          A report from 2025 tests 18 models with short and long inputs. The results of each model
+          are lower with a long input. This holds on simple tasks too. In one test, a model must use
+          parts of a long text of about 113,000 tokens. Each model does best with only the parts of
+          the text that matter (<a href="#hong-2025"><cite>Hong et al., 2025</cite></a>).
+        </p>
+        <p>
+          Limit: no outside group did review the report. The authors own a search tool for model
+          inputs.
+        </p>
+
+        <h3 id="rule-files">Many rule files leave rules out</h3>
+        <p>
+          A study from 2025 read 2,303 rule files for agents, from 1,925 repos. The authors found
+          the files long and hard to read. Take one kind of rule, the kind that is about security.
+          Of each 100 files, about 15 have a rule of that kind (<a
+          href="#chatlatanagulchai-2025"><cite>Chatlatanagulchai et al., 2025</cite></a>).
+        </p>
+        <p>
+          Limit: the study counts what is in the files. The study does not test which rules an agent
+          keeps.
+        </p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          A dropped rule has two ends. In the first, you find the break in review and ask for a fix.
+          That costs you a round of review for each rule. In the second, you miss the break, and the
+          code now has what the rule was written to stop.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>Say the rule again</dt>
+          <dd>
+            You put the rule in the spec twice, or in each prompt. Now the input is longer, which is
+            the cause of the problem.
+          </dd>
+          <dt>A short spec</dt>
+          <dd>A short spec is good. But the long text is from the job, not from the spec.</dd>
+          <dt>A second agent to review</dt>
+          <dd>The second agent has the same spec and the same limits.</dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. A lint is a check, so the rule holds with no help from the model. Your list of words
+          is in a config file, not in the prompt.
+        </p>
+        <pre><code>[text]
+check = ["src/**/*.js"]
+
+[name]
+check = ["src/**/*.js"]
+
+[words]
+common = ["fetch", "get", "max", "retries", "retry", "url"]</code></pre>
+        <p>
+          The agent runs the lint at the end of the job. The hits are the last thing in the input,
+          where a model does best:
+        </p>
+        <pre><code>./src/get.js
+  1:4   error  unknown word "orchestrates" (text)
+  1:17  error  unknown word "resilient" (text)
+  1:33  error  unknown word "operations" (text)
+  2:23  error  unknown word "execute" (name)
+  2:30  error  unknown word "resilient" (name)
+  2:45  error  unknown word "endpoint" (name)
+
+6 problems</code></pre>
+        <p>
+          The spec now needs one rule: run the lint, and fix each hit. See <a href="/when">When</a>
+          for the places to run the lint and <a href="/how">How</a> to add the tool. Read more: <a
+          href="/why/hide-the-hit">why an agent can hide a hit</a> and <a href="/why/new-words">why
+          AI code has new words</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="chatlatanagulchai-2025">
+            <cite>Chatlatanagulchai, W., Li, H., Kashiwa, Y., Reid, B., Thonglek, K., Leelaprute, P., Rungsawang, A., Manaskasemsak, B., Adams, B., Hassan, A. E., &amp; Iida, H. (2025). Agent READMEs: An empirical study of context files for agentic coding. arXiv:2511.12884.</cite>
+            <a href="https://arxiv.org/abs/2511.12884">Read</a>
+          </li>
+          <li id="hong-2025">
+            <cite>Hong, K., Troynikov, A., &amp; Huber, J. (2025). Context rot: How increasing input tokens impacts LLM performance. Chroma.</cite>
+            <a href="https://www.trychroma.com/research/context-rot">Read</a>
+          </li>
+          <li id="liu-2024">
+            <cite>Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F., &amp; Liang, P. (2024). Lost in the middle: How language models use long contexts. Transactions of the Association for Computational Linguistics, 12, 157-173. doi:10.1162/tacl_a_00638</cite>
+            <a href="https://arxiv.org/abs/2307.03172">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

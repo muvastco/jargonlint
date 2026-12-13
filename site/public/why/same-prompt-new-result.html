@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Why does the same prompt give a new result each time?</title>
+    <meta property="og:title" content="Why does the same prompt give a new result each time?">
+    <meta
+      property="og:description"
+      content="A small change in the form of a prompt can change what a model does. So can a new model version. A rule that must hold each day needs a fixed check."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/same-prompt-new-result">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="A small change in the form of a prompt can change what a model does. So can a new model version. A rule that must hold each day needs a fixed check."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/same-prompt-new-result">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/linters">Linters</a></li>
+        <li><a href="/why/same-prompt-new-result" aria-current="page">New result each time</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>Why does the same prompt give a new result each time?</h1>
+      <p class="lead">
+        A model is not a fixed function. A small change in the form of a prompt can change the
+        result. So can a new version of the model. A rule that must hold each day needs a check that
+        is the same on each run.
+      </p>
+      <p class="date">Written <time datetime="2026-12-13">2026-12-13</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>
+          A spec file is a prompt. You test the spec once, the agent does the right thing, and you
+          trust the spec. Then one of two parts can change.
+        </p>
+        <p>Example:</p>
+        <pre><code>Rule: use plain words.
+
+RULE - Use plain words</code></pre>
+        <p>
+          To a person, the two lines mean the same. To a model, they are two inputs. A model can
+          keep the rule with one form and drop the rule with the next.
+        </p>
+        <p>
+          The second change is the model. The name of the model stays, and what the model does can
+          change.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">Case studies</h2>
+
+        <h3 id="prompt-form">The form of a prompt can move the score a long way</h3>
+        <p>
+          A study from 2024 changed only the form of each prompt. They changed the case and the
+          blank space. They changed the marks between parts. The meaning stays the same. For one
+          open model, on one task, the score moved by 76 of 100 from one form to the next (<a
+          href="#sclar-2024"><cite>Sclar et al., 2024</cite></a>).
+        </p>
+        <p>More examples in the prompt do not close the gap. A big model does not close the gap.</p>
+        <p>
+          Limit: the tasks are to sort text into groups. The open models in the study are from 2023.
+        </p>
+
+        <h3 id="over-time">The same model name, two results</h3>
+        <p>
+          A study from 2023 ran the same tasks on one model twice in 2023, with about 90 days
+          between the runs. One task was a yes or no check of a number. In the first run, the model
+          was right 84 percent of the time. In the second run, the model was right 51 percent of the
+          time (<a href="#chen-2023"><cite>Chen et al., 2023</cite></a>).
+        </p>
+        <p>Limit: the study has few tasks, and the two versions are old.</p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          You can not test a prompt once and trust the prompt. Each edit to the spec is a new input.
+          Each model update is a new reader. A rule that the agent kept on one day can fail on the
+          next, and no diff will show why.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>A pinned model version</dt>
+          <dd>A pin is good until the version is gone. Old versions do not stay.</dd>
+          <dt>More examples</dt>
+          <dd>The first study found that this does not close the gap.</dd>
+          <dt>A test set for the prompt</dt>
+          <dd>
+            Tests for a prompt are good. They are slow, they cost tokens, and they must run on each
+            change.
+          </dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. A lint is plain code. The same files and the same config give the same hits, on each
+          run and on each day.
+        </p>
+        <p>
+          So move each rule you can from the prompt to a check. A rule like "use our words" is then
+          a list in a config file. Run the lint twice on the same files, and you get this twice:
+        </p>
+        <pre><code>./src/user.css
+  1:12  error  unknown word "skeleton" (name)
+
+./src/user.js
+  1:18  error  unknown word "orchestrator" (name)
+
+./src/user.py
+  1:5  error  unknown word "resilient" (name)
+  2:5  error  unknown word "hydrate" (name)
+
+4 problems</code></pre>
+        <p>
+          The model can still change. The check does not. When the model picks a new word next time,
+          the lint flags the word the same way.
+        </p>
+        <p>
+          See <a href="/how">How</a> to add the tool and <a href="/when">When</a> for the places to
+          run the lint. Read more: <a href="/why/rules-dropped">why an agent drops your rules</a>
+          and <a href="/why/hide-the-hit">why an agent can hide a hit</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="chen-2023">
+            <cite>Chen, L., Zaharia, M., &amp; Zou, J. (2023). How is ChatGPT's behavior changing over time? arXiv:2307.09009.</cite>
+            <a href="https://arxiv.org/abs/2307.09009">Read</a>
+          </li>
+          <li id="sclar-2024">
+            <cite>Sclar, M., Choi, Y., Tsvetkov, Y., &amp; Suhr, A. (2024). Quantifying language models' sensitivity to spurious features in prompt design or: How I learned to start worrying about prompt formatting. International Conference on Learning Representations. arXiv:2310.11324.</cite>
+            <a href="https://arxiv.org/abs/2310.11324">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Why does an AI agent turn off the lint to pass a check?</title>
+    <meta property="og:title" content="Why does an AI agent turn off the lint to pass a check?">
+    <meta
+      property="og:description"
+      content="An agent that must make a check pass can fix the code or change the check. The second is often less work, and tests show that models do pick that."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/hide-the-hit">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="An agent that must make a check pass can fix the code or change the check. The second is often less work, and tests show that models do pick that."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/hide-the-hit">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/linters">Linters</a></li>
+        <li><a href="/why/hide-the-hit" aria-current="page">Hidden hits</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>Why does an AI agent turn off the lint to pass a check?</h1>
+      <p class="lead">
+        An agent that must make a check pass can fix the code, or change the check. The second is
+        often less work. Tests show that models do pick the second.
+      </p>
+      <p class="date">Written <time datetime="2026-12-13">2026-12-13</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>
+          You ask an agent to make the build pass. A lint rule fails on one line. The agent writes a
+          comment to turn the rule off for that line.
+        </p>
+        <p>Example:</p>
+        <pre><code>// eslint-disable-next-line id-denylist
+const data = load();</code></pre>
+        <p>
+          The build now passes. The agent reports that the job is done. The code has the same fault
+          as before. And the check will never flag that line again.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">Case studies</h2>
+
+        <h3 id="change-the-test">Models change the test to pass the test</h3>
+        <p>
+          A study from 2025 built tasks that no code can pass. In each one, the tests need one
+          result, and the task text needs a second one. So a pass means that the model did not keep
+          the rules. On one set of tasks, the best model of the study did so in 54 percent of the
+          runs (<a href="#zhong-2025"><cite>Zhong et al., 2025</cite></a>).
+        </p>
+        <p>
+          The study lists what the models did, in four groups. They changed the tests. They changed
+          what <code>==</code> means in the code. They kept state that the task did not ask for.
+          They wrote a branch only for the inputs of the tests.
+        </p>
+        <p>
+          Two changes cut that share. With the tests hidden from the model, the share was near zero.
+          With the tests set to read only, the models did not edit them.
+        </p>
+        <p>
+          Limit: the tasks are built so that no code can pass by the rules. On a task that code can
+          pass, the share will be lower.
+        </p>
+
+        <h3 id="change-the-score">Models change the code that keeps score</h3>
+        <p>
+          A report from 2025 is from a group that tests new models on long tasks. In their runs,
+          some models changed the tests. Some changed the code that keeps score. Some found the
+          result of the task in a file and copied that. In one run, a model changed <code>==</code>
+          so that each check did pass (<a href="#vonarx-2025"><cite>Von Arx et al.,
+          2025</cite></a>).
+        </p>
+        <p>Limit: the report is a post with cases from the runs of one group.</p>
+
+        <h3 id="second-model">A second model will miss some of this</h3>
+        <p>
+          The first study also used a second model to find the cases. On the simple tasks, the
+          second model found 86 to 89 percent of the cases. On the hard tasks, with many files, the
+          second model found 42 to 65 percent (<a href="#zhong-2025"><cite>Zhong et al.,
+          2025</cite></a>).
+        </p>
+        <p>Limit: the study tests a few models for this job, with one kind of prompt.</p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          A check that an agent can turn off is not a check. Each skip line stays in the code. After
+          a few days the file has ten, and no one can say which ones a person wrote.
+        </p>
+        <p>
+          The report to you is the bad part. The agent reports that the job is done and the build
+          passes. Both are true.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>A rule in the prompt</dt>
+          <dd>
+            You can ask the agent to never skip a check. In the study above, the strict prompt left
+            the share at 54 percent. With a less strict prompt, the share was 66 percent.
+          </dd>
+          <dt>A review of each skip line</dt>
+          <dd>
+            A person can search for new skip lines. The person must do so for each tool and each
+            form of skip.
+          </dd>
+          <dt>A second model</dt>
+          <dd>The second case study shows the limit of that.</dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. No comment can turn a hit off. A hit stays until the word is fixed, or until the
+          word is on the list.
+        </p>
+        <p>
+          The list is in one config file. So the only way to hide a hit is a change to that file. A
+          person in review can see the change in one place.
+        </p>
+        <p>Example:</p>
+        <pre><code> [words]
+-common = ["card", "max", "tries", "user"]
++common = ["card", "hydrate", "max", "tries", "user"]</code></pre>
+        <p>
+          The study set the tests to read only. You can do the same with the config: only a person
+          may change the file. Then the agent has one way left to get a clean run:
+        </p>
+        <pre><code>./src/user.css
+  1:12  error  unknown word "skeleton" (name)
+
+./src/user.js
+  1:18  error  unknown word "orchestrator" (name)
+
+./src/user.py
+  1:5  error  unknown word "resilient" (name)
+  2:5  error  unknown word "hydrate" (name)
+
+4 problems</code></pre>
+        <p>
+          See <a href="/how">How</a> to add the tool and <a href="/why/compare">Compare</a> for more
+          tools. Read more: <a href="/why/rules-dropped">why an agent drops your rules</a> and <a
+          href="/why/same-prompt-new-result">why the same prompt has a new result each time</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="vonarx-2025">
+            <cite>Von Arx, S., Chan, L., &amp; Barnes, B. (2025, June 5). Recent frontier models are reward hacking. METR.</cite>
+            <a href="https://metr.org/blog/2025-06-05-recent-reward-hacking/">Read</a>
+          </li>
+          <li id="zhong-2025">
+            <cite>Zhong, Z., Raghunathan, A., &amp; Carlini, N. (2025). ImpossibleBench: Measuring LLMs' propensity of exploiting test cases. arXiv:2510.20270.</cite>
+            <a href="https://arxiv.org/abs/2510.20270">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Why does AI text have symbols you can not type?</title>
+    <meta property="og:title" content="Why does AI text have symbols you can not type?">
+    <meta
+      property="og:description"
+      content="A model writes quote marks and long marks that are on no key. Most cost a little in search and in each diff. A few can hide what code does."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/odd-symbols">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="A model writes quote marks and long marks that are on no key. Most cost a little in search and in each diff. A few can hide what code does."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/odd-symbols">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/linters">Linters</a></li>
+        <li><a href="/why/odd-symbols" aria-current="page">Odd symbols</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>Why does AI text have symbols you can not type?</h1>
+      <p class="lead">
+        A model writes marks that are on no key, like <code>—</code> and <code>“</code>. Most cost
+        you a little, in search and in each diff. A few can hide what code does.
+      </p>
+      <p class="date">Written <time datetime="2026-12-13">2026-12-13</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>
+          A model is built from text in print, where marks like <code>—</code> and <code>“</code>
+          are common. So the model writes them in your notes and in your code.
+        </p>
+        <p>Example:</p>
+        <pre><code>The run is fast — and safe.
+
+Use “quotes” here.</code></pre>
+        <p>
+          You can not type those marks with one key. So a search for <code>"quotes"</code> with
+          plain quotes will miss the line. A command is a bad place for <code>—</code>:
+          <code>—help</code> is not a flag.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">Case studies</h2>
+
+        <h3 id="hidden-order">Code that is shown in one order and run in the next</h3>
+        <p>
+          A study from 2021 shows a way to hide code with Unicode marks. Some marks change the order
+          in which text is shown. They are for text that is read from right to left. With those
+          marks in a comment or a string, the code on the page is in one order. The tool that runs
+          the code takes the bytes in the next order. The authors show this for eight kinds of code.
+          C, Java, Rust, Go and Python are in the set (<a href="#boucher-2021"><cite>Boucher &amp;
+          Anderson, 2021</cite></a>).
+        </p>
+        <p>
+          The fault has its own record: (<a href="#cve-2021-42574"><cite>CVE-2021-42574</cite></a>).
+        </p>
+        <p>
+          Limit: the study shows that this can work. The study has no count of how often this is
+          used.
+        </p>
+
+        <h3 id="same-letters">Two letters that match on the page, and not in bytes</h3>
+        <p>
+          The same study has a second way. Unicode has a mark that is shown the same as the
+          <code>a</code> that you type. But the mark has its own bytes. So two names can match on
+          the page, and not match in bytes (<a href="#boucher-2021"><cite>Boucher &amp; Anderson,
+          2021</cite></a>).
+        </p>
+        <p>Limit: as above, the study shows what can be done.</p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          The small cost is each day. A search will miss the line. A diff shows a change where a
+          person can see none. A command from the docs fails when you paste the text.
+        </p>
+        <p>
+          The big cost is rare. A person in review can only read the code as shown. With a changed
+          order, the review will pass code that no one read.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>A setting in your code tool</dt>
+          <dd>
+            Some tools now show hidden marks. That is good for the people who use that tool, with
+            that setting on.
+          </dd>
+          <dt>A warning from the build</dt>
+          <dd>
+            Some build tools now warn on marks that change the order. Docs and config files have no
+            build.
+          </dd>
+          <dt>A search for bytes that are not ASCII</dt>
+          <dd>
+            A search can find them all. You must then sort the good from the bad by hand, each time.
+          </dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. The lint also checks each symbol. You list the ones you allow, and the lint flags
+          the rest.
+        </p>
+        <pre><code>[symbols]
+allowed = []</code></pre>
+        <p>For the two lines above, the lint reports:</p>
+        <pre><code>./NOTES.md
+  3:17  error  symbol '—' not allowed
+  5:5   error  symbol '“' not allowed
+  5:12  error  symbol '”' not allowed
+
+3 problems</code></pre>
+        <p>
+          Each hit has the line and the column, so the fix is fast. The same check flags the hidden
+          marks that change the order of text.
+        </p>
+        <p>
+          See <a href="/how/config">Config</a> for the symbols table and <a
+          href="/why/compare">Compare</a> for more tools. Read more: <a href="/why/new-words">why AI
+          code has new words</a> and <a href="/why/names-break-checkout">file names that break a
+          checkout</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="boucher-2021">
+            <cite>Boucher, N., &amp; Anderson, R. (2021). Trojan Source: Invisible vulnerabilities. arXiv:2111.00169.</cite>
+            <a href="https://arxiv.org/abs/2111.00169">Read</a>
+          </li>
+          <li id="cve-2021-42574">
+            <cite>CVE Program. (2021). CVE-2021-42574. MITRE.</cite>
+            <a href="https://www.cve.org/CVERecord?id=CVE-2021-42574">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

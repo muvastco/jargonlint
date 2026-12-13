@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Why does a file name break a git checkout on Windows?</title>
+    <meta property="og:title" content="Why does a file name break a git checkout on Windows?">
+    <meta
+      property="og:description"
+      content="On Linux, two files can have names that differ only by case. On Windows and macOS, they can not. Windows also keeps names like aux and nul for its own use."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/names-break-checkout">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="On Linux, two files can have names that differ only by case. On Windows and macOS, they can not. Windows also keeps names like aux and nul for its own use."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/names-break-checkout">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/linters">Linters</a></li>
+        <li><a href="/why/names-break-checkout" aria-current="page">File names</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>Why does a file name break a git checkout on Windows or macOS?</h1>
+      <p class="lead">
+        On Linux, two files can have names that differ only by case. On Windows and macOS, they can
+        not. Windows also keeps some names, like <code>aux</code> and <code>nul</code>, for its own
+        use.
+      </p>
+      <p class="date">Written <time datetime="2026-12-13">2026-12-13</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>An agent on Linux writes four files. Each one is valid on Linux, and the tests pass.</p>
+        <p>Example:</p>
+        <pre><code>docs/Guide.md
+docs/guide.md
+docs/what?.md
+src/aux.c</code></pre>
+        <p>
+          On macOS, only one of <code>Guide.md</code> and <code>guide.md</code> can be in the
+          folder. Git then reports a change that no one wrote. On Windows, no file can have the name
+          <code>what?.md</code> or <code>aux.c</code>. The person who finds this is not the one who
+          wrote the files.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">Case studies</h2>
+
+        <h3 id="reserved">Windows keeps a list of names</h3>
+        <p>
+          The Windows docs have a list of kept names: <code>CON</code>, <code>PRN</code>,
+          <code>AUX</code>, <code>NUL</code>, <code>COM1</code> and more. The rule holds with an
+          extension too, so <code>NUL.txt</code> is out. A name can not end in a space or a dot. And
+          a name can not have marks like <code>&lt;</code>, <code>&gt;</code>, <code>:</code>,
+          <code>?</code> or <code>*</code> (<a href="#microsoft-naming"><cite>Microsoft,
+          n.d.</cite></a>).
+        </p>
+        <p>
+          Limit: this is the rule set of one system. In the docs, some rules differ by file system.
+        </p>
+
+        <h3 id="clone-runs-code">A clone that runs code</h3>
+        <p>
+          A git fault from 2021 used case. A repo can hold a symlink and a folder with names that
+          differ only by case. Some file systems read both names as one. The default on Windows and
+          on macOS does so. On those, a clone of that repo can then run a script from the repo. The
+          fault needs git to have a clean filter set up (<a
+          href="#cve-2021-21300"><cite>CVE-2021-21300</cite></a>).
+        </p>
+        <p>
+          Limit: git fixed the fault in 2021. The case shows the risk class, not a risk in git now.
+        </p>
+
+        <h3 id="config-case">A commit that wrote the git config</h3>
+        <p>
+          A fault from 2014, in git and one more tool, is of the same family. On Windows and macOS,
+          a path like <code>.Git/config</code> is the same file as <code>.git/config</code>. So a
+          commit was a way to write the config of the repo. And the config can run commands (<a
+          href="#cve-2014-9390"><cite>CVE-2014-9390</cite></a>).
+        </p>
+        <p>Limit: the fault is fixed, and is from 2014.</p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          A bad name costs the most for the person who did not write the name. The checkout fails,
+          or does part of the job, on their system. The fix is a rename in a repo they can not check
+          out.
+        </p>
+        <p>
+          The cost is high for a team with an agent. Agents often run on Linux, where all four names
+          pass.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>Tests on three systems</dt>
+          <dd>
+            CI on Windows and macOS will find the fault. The run is slow, and the fault is found
+            after the push.
+          </dd>
+          <dt>A git setting</dt>
+          <dd>
+            <code>core.ignorecase</code> sets how git will read case on your system. The setting
+            does not stop a clash in the repo.
+          </dd>
+          <dt>A rule in the docs</dt>
+          <dd>The rule can ask. The agent on Linux has no way to check.</dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. The lint also checks each file and folder name, on any system.
+        </p>
+        <pre><code>[path]
+check = ["**"]</code></pre>
+        <p>For the four files above, on Linux, the lint reports:</p>
+        <pre><code>./docs/Guide.md
+  1:1  error  name clashes with "guide.md" on macOS or Windows
+
+./docs/guide.md
+  1:1  error  name clashes with "Guide.md" on macOS or Windows
+
+./docs/what?.md
+  1:1  error  name has "?", which breaks on some systems
+
+./src/aux.c
+  1:1  error  "aux" is a reserved name on Windows
+
+4 problems</code></pre>
+        <p>
+          File names are words too. The same table can set the case of each name, like kebab case.
+          The table can also check each word in a name with your list.
+        </p>
+        <p>
+          See <a href="/what/paths">Paths</a> for the path table and <a
+          href="/why/compare">Compare</a> for more tools. Read more: <a
+          href="/why/words-in-names">words in names</a> and <a href="/why/odd-symbols">odd
+          symbols</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="cve-2014-9390">
+            <cite>CVE Program. (2014). CVE-2014-9390. MITRE.</cite>
+            <a href="https://www.cve.org/CVERecord?id=CVE-2014-9390">Read</a>
+          </li>
+          <li id="cve-2021-21300">
+            <cite>CVE Program. (2021). CVE-2021-21300. MITRE.</cite>
+            <a href="https://www.cve.org/CVERecord?id=CVE-2021-21300">Read</a>
+          </li>
+          <li id="microsoft-naming">
+            <cite>Microsoft. (n.d.). Naming files, paths, and namespaces. Microsoft Learn.</cite>
+            <a href="https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

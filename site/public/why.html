@@ -39,6 +39,7 @@
       <ul class="contents section">
         <li><a href="/why" aria-current="page">Why</a></li>
         <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/linters">Linters</a></li>
       </ul>
       <!-- /gen -->
       <section aria-labelledby="top">
@@ -106,6 +107,7 @@ files = "kebab"</code></pre>
           <p>
             A rule can ask for more, like a noun at the end of a name. See
             <a href="/what/paths">Paths</a>.
+            <a href="/why/names-break-checkout">Read how a file name can break a checkout.</a>
           </p>
         </article>
 
@@ -121,7 +123,10 @@ files = "kebab"</code></pre>
 check = ["src/**/*.js"]
 kind = ["normal"]
 keep = ['^// TODO:']</code></pre>
-          <p>See <a href="/how/commands#strip">Strip</a>.</p>
+          <p>
+            See <a href="/how/commands#strip">Strip</a>.
+            <a href="/why/comments-you-did-not-want">Read the studies on comments.</a>
+          </p>
         </article>
 
         <article aria-labelledby="hard-docs">
@@ -137,6 +142,7 @@ max_words = 25</code></pre>
           <p>
             The lint lists each sentence over the grade, or with too many words. Five tests set the
             grade, so one odd score can not fail a sentence.
+            <a href="/why/docs-too-hard">Read the studies on hard docs.</a>
           </p>
         </article>
 
@@ -148,6 +154,7 @@ max_words = 25</code></pre>
           </p>
           <pre><code>[symbols]
 allowed = []</code></pre>
+          <p><a href="/why/odd-symbols">Read how a symbol can hide code.</a></p>
         </article>
 
         <article aria-labelledby="dropped-rules">
@@ -158,8 +165,49 @@ allowed = []</code></pre>
             check. A lint checks each time the lint runs. So ask the model to run the lint:
           </p>
           <pre><code>Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.</code></pre>
-          <p>The <a href="/when/agent-skill">agent skill</a> can fix each hit in plain English.</p>
+          <p>
+            The <a href="/when/agent-skill">agent skill</a> can fix each hit in plain English.
+            <a href="/why/rules-dropped">Read the studies on dropped rules.</a>
+          </p>
         </article>
+      </section>
+
+      <section aria-labelledby="all">
+        <h2 id="all">All the problems</h2>
+        <p>Each page has one problem, the studies on the problem and the fix.</p>
+        <h3 id="words">Words</h3>
+        <ul>
+          <li><a href="/why/new-words">Why does AI code use words you never use?</a></li>
+          <li><a href="/why/words-come-back">Why does an AI agent repeat its own odd words?</a></li>
+          <li><a href="/why/review-you-can-not-follow">Why is AI code so hard to review?</a></li>
+          <li><a href="/why/words-in-names">Why does a spell check miss odd words in code names?</a></li>
+          <li><a href="/why/rare-words">Do rare words make code and docs hard to read?</a></li>
+        </ul>
+        <h3 id="meaning">Meaning</h3>
+        <ul>
+          <li><a href="/why/two-words-one-thing">Why does one code base have two names for one thing?</a></li>
+          <li><a href="/why/one-word-two-jobs">Why must a word mean the same thing in code and docs?</a></li>
+        </ul>
+        <h3 id="grade">Grade</h3>
+        <ul>
+          <li><a href="/why/docs-too-hard">Are your software docs too hard to read?</a></li>
+          <li><a href="/why/grade-misses">Can text pass a reading grade and still be hard to read?</a></li>
+          <li><a href="/why/sentences-read-wrong">Why do readers get a clear sentence wrong?</a></li>
+        </ul>
+        <h3 id="models">Models</h3>
+        <ul>
+          <li><a href="/why/rules-dropped">Why does an AI agent drop the rules in CLAUDE.md?</a></li>
+          <li><a href="/why/hide-the-hit">Why does an AI agent turn off the lint to pass a check?</a></li>
+          <li><a href="/why/rewrite-drops-text">Does a plain rewrite by AI keep the meaning?</a></li>
+          <li><a href="/why/same-prompt-new-result">Why does the same prompt give a new result each time?</a></li>
+        </ul>
+        <h3 id="readers">Readers</h3>
+        <ul>
+          <li><a href="/why/comments-you-did-not-want">Why does AI code have so many comments?</a></li>
+          <li><a href="/why/odd-symbols">Why does AI text have symbols you can not type?</a></li>
+          <li><a href="/why/names-break-checkout">Why does a file name break a git checkout on Windows or macOS?</a></li>
+        </ul>
+        <p>See <a href="/why/linters">Linters</a> for the job of each lint tool.</p>
       </section>
 
       <section aria-labelledby="start">

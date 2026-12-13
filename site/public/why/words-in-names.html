@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Why does a spell check miss odd words in code names?</title>
+    <meta property="og:title" content="Why does a spell check miss odd words in code names?">
+    <meta
+      property="og:description"
+      content="Most tools check a whole name, or skip names. An odd word can hide as one part of a long name, where no tool will find the word."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/words-in-names">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="Most tools check a whole name, or skip names. An odd word can hide as one part of a long name, where no tool will find the word."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/words-in-names">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/linters">Linters</a></li>
+        <li><a href="/why/words-in-names" aria-current="page">Words in names</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>Why does a spell check miss odd words in code names?</h1>
+      <p class="lead">
+        A long name has parts, and each part is a word. Most tools check the whole name, or skip
+        names. So an odd word can hide as one part of a name.
+      </p>
+      <p class="date">Written <time datetime="2026-12-13">2026-12-13</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>
+          Code can join words in more than one way. Python names join words with <code>_</code>, and
+          CSS names with <code>-</code>. In <code>.js</code> files, a big letter starts each new
+          word.
+        </p>
+        <p>Example:</p>
+        <pre><code>MAX_RESILIENT_TRIES = 3
+def hydrate_user_card(): pass
+
+function userCardOrchestrator() {}
+
+.user-card-skeleton {}</code></pre>
+        <p>
+          Each name has one word that a team may never use: <code>resilient</code>,
+          <code>hydrate</code>, <code>orchestrator</code> and <code>skeleton</code>. A name lint
+          checks the form of the name. So <code>hydrate_user_card</code> will pass, because the case
+          is right. A lint with a list of bad names checks the whole name. A spell check finds that
+          each word is valid English.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">Case studies</h2>
+
+        <h3 id="most-of-code">Names are most of the code</h3>
+        <p>
+          One study counted the tokens of a big Java code base. Names are 33 percent of all the
+          tokens. By length, names are 72 percent of the code (<a
+          href="#deissenboeck-2006"><cite>Deissenboeck &amp; Pizka, 2006</cite></a>). A tool that
+          skips names skips most of what a person must read.
+        </p>
+        <p>Limit: the study is of one code base, in one language, from 2006.</p>
+
+        <h3 id="whole-words">People read whole words in names more quickly</h3>
+        <p>
+          A study from 2017 has 72 developers. Each one must find the bugs in some C# code. The
+          names in the code have one letter, a short form or whole words. With whole words, they
+          found the bugs 19 percent more quickly (<a href="#hofmeister-2017"><cite>Hofmeister et
+          al., 2017</cite></a>).
+        </p>
+        <p>
+          A study from 2006 has more than 100 people who write code. Each person read 12 pieces of
+          code, with names in one of three forms. Whole words got the best results. In many cases,
+          the gap from whole words to short forms was small (<a href="#lawrie-2006"><cite>Lawrie et
+          al., 2006</cite></a>).
+        </p>
+        <p>
+          Limit: both studies test the length of a word. They do not test words that are new to the
+          reader. Both use short pieces of code.
+        </p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          The studies say that a person will read the words in a name. So each word in a name must
+          be one the reader will know. A check of the whole name does not test that.
+        </p>
+        <p>
+          A check of the whole name also costs more work. A model can build a new name from old
+          parts each day. So a list of whole names never ends. A list of words does end: about 300
+          words can build all the names in a small repo.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>A lint for the case of names</dt>
+          <dd>
+            The lint checks that a name is in the right form, like <code>snake_case</code>. The lint
+            does not read the words.
+          </dd>
+          <dt>A list of bad names</dt>
+          <dd>
+            A lint rule can block a name, like <code>data</code>. To the rule, <code>userData</code>
+            is a new name, and will pass.
+          </dd>
+          <dt>A spell check for code</dt>
+          <dd>
+            Some spell checks do split a name. They flag a word with a wrong letter. They do not
+            flag a valid word that is new to your team.
+          </dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. The lint splits each name at each case change, <code>_</code> and <code>-</code>.
+          Each part must be on your list of words.
+        </p>
+        <p>The config for the example is short:</p>
+        <pre><code>[name]
+check = ["src/**"]
+
+[words]
+common = ["card", "max", "tries", "user"]</code></pre>
+        <p>The lint then finds the odd word in each name, in three file types:</p>
+        <pre><code>./src/user.css
+  1:12  error  unknown word "skeleton" (name)
+
+./src/user.js
+  1:18  error  unknown word "orchestrator" (name)
+
+./src/user.py
+  1:5  error  unknown word "resilient" (name)
+  2:5  error  unknown word "hydrate" (name)
+
+4 problems</code></pre>
+        <p>
+          The lint can parse names in more than 300 file types. See <a href="/what/code">Code</a>
+          for the parts of a file the lint checks, <a href="/how">How</a> to add the tool, and <a
+          href="/why/compare">Compare</a> for more tools. Read more: <a href="/why/new-words">why AI
+          code has new words</a> and <a href="/why/two-words-one-thing">two words for one thing</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="deissenboeck-2006">
+            <cite>Deissenboeck, F., &amp; Pizka, M. (2006). Concise and consistent naming. Software Quality Journal, 14(3), 261-282. doi:10.1007/s11219-006-9219-1</cite>
+            <a href="https://itestra.com/media/publications/concise-consistent-naming.pdf">Read</a>
+          </li>
+          <li id="hofmeister-2017">
+            <cite>Hofmeister, J., Siegmund, J., &amp; Holt, D. V. (2017). Shorter identifier names take longer to comprehend. IEEE 24th International Conference on Software Analysis, Evolution and Reengineering, 217-227. doi:10.1109/SANER.2017.7884623</cite>
+            <a href="https://www.se.cs.uni-saarland.de/publications/docs/HoSeHo17.pdf">Read</a>
+          </li>
+          <li id="lawrie-2006">
+            <cite>Lawrie, D., Morrell, C., Feild, H., &amp; Binkley, D. (2006). What's in a name? A study of identifiers. 14th IEEE International Conference on Program Comprehension, 3-12. doi:10.1109/ICPC.2006.51</cite>
+            <a href="https://hank.feild.org/publications/icpc06-name.pdf">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Why does one code base have two names for one thing?</title>
+    <meta property="og:title" content="Why does one code base have two names for one thing?">
+    <meta
+      property="og:description"
+      content="Two authors pick two words for one thing. So does one model on two days. Each reader must then learn that both words mean the same."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/two-words-one-thing">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="Two authors pick two words for one thing. So does one model on two days. Each reader must then learn that both words mean the same."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/two-words-one-thing">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/linters">Linters</a></li>
+        <li><a href="/why/two-words-one-thing" aria-current="page">Two words, one thing</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>Why does one code base have two names for one thing?</h1>
+      <p class="lead">
+        Two authors pick two words for one thing. So does one model on two days. Each reader must
+        then learn that both words mean the same.
+      </p>
+      <p class="date">Written <time datetime="2026-12-13">2026-12-13</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>
+          One doc can use two words for one act. A person wrote the first part, and a model wrote
+          the next.
+        </p>
+        <p>Example:</p>
+        <pre><code>You can exclude a file from the list. Then start the run.
+
+To omit a file, use the list. Then commence the run.</code></pre>
+        <p>
+          Is to omit a file the same as to exclude a file? A new reader can not know. A good reader
+          will search for the gap between the two words, and find none.
+        </p>
+        <p>
+          Code has the same problem. One file has <code>deleteUser</code>, and the next has
+          <code>removeUser</code>. Do both do the same job? You must read both to know.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">Case studies</h2>
+
+        <h3 id="one-name">One name for one thing</h3>
+        <p>
+          A study from 2006 sets a rule for names in code. Each thing in the code has one name. Each
+          name means one thing. The authors say that a second name for the same thing is a cost to
+          each reader (<a href="#deissenboeck-2006"><cite>Deissenboeck &amp; Pizka,
+          2006</cite></a>). They also built a tool that keeps one list of the names in a code base.
+        </p>
+        <p>
+          Limit: the rule is from a model of names and from work on one code base. The study has no
+          test with readers.
+        </p>
+
+        <h3 id="same-name">Two people name code the same 7 times in 100</h3>
+        <p>
+          In a study from 2021, 334 people picked names for code. Each person got a short task, like
+          to name a function. In the middle case, two people picked the same name 6.9 times in 100
+          (<a href="#feitelson-2021"><cite>Feitelson et al., 2021</cite></a>).
+        </p>
+        <p>So with no list, a second author will pick a second name. A model is one more author.</p>
+        <p>Limit: the authors of the study wrote each task. No task is from the code of a team.</p>
+
+        <h3 id="same-word">The same is true for plain words</h3>
+        <p>
+          The first big study of this problem is from 1987. People picked words for a thing, like a
+          command of a text tool. Two people picked the same word with a chance of less than 0.20
+          (<a href="#furnas-1987"><cite>Furnas et al., 1987</cite></a>).
+        </p>
+        <p>Limit: the study is old, and the words are for commands and search.</p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          A second word costs each reader a stop. The reader must learn that both words mean the
+          same thing.
+        </p>
+        <p>
+          A second word can also hide code from search. A search for <code>delete</code> will miss
+          the code named <code>remove</code>. Then a person will write the same code twice.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>A list of terms in a doc</dt>
+          <dd>
+            The doc has the word to use for each thing. A doc can ask, but a doc can not check. A
+            model can miss the doc on a long job.
+          </dd>
+          <dt>Review by hand</dt>
+          <dd>The person must know each term, and each word that means the same.</dd>
+          <dt>Search and swap</dt>
+          <dd>A swap can fix one pair you know about. The next pair is still in the code.</dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. You keep a list of the words your repo may use. You can also mark a word as a term:
+          the one word for a thing.
+        </p>
+        <pre><code>[words]
+terms = ["exclude", "start"]</code></pre>
+        <p>
+          The lint has a map of English words that share a meaning. With the two terms set, the lint
+          finds the second word of each pair:
+        </p>
+        <pre><code>./README.md
+  5:4   error  use "exclude" for "omit"
+  5:36  error  use "start" for "commence"
+
+2 problems</code></pre>
+        <p>
+          Each hit names the word to use, so a model can fix the hit with no help. To find the pairs
+          in your repo, run <code>jargonlint swap</code>.
+        </p>
+        <p>
+          See <a href="/how">How</a> to add the tool and <a href="/why/compare">Compare</a> for more
+          tools. Read more: <a href="/why/one-word-two-jobs">one word with two jobs</a> and <a
+          href="/why/rare-words">rare words</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="deissenboeck-2006">
+            <cite>Deissenboeck, F., &amp; Pizka, M. (2006). Concise and consistent naming. Software Quality Journal, 14(3), 261-282. doi:10.1007/s11219-006-9219-1</cite>
+            <a href="https://itestra.com/media/publications/concise-consistent-naming.pdf">Read</a>
+          </li>
+          <li id="feitelson-2021">
+            <cite>Feitelson, D. G., Mizrahi, A., Noy, N., Ben Shabat, A., Eliyahu, O., &amp; Sheffer, R. (2021). How developers choose names. arXiv:2103.07487.</cite>
+            <a href="https://arxiv.org/abs/2103.07487">Read</a>
+          </li>
+          <li id="furnas-1987">
+            <cite>Furnas, G. W., Landauer, T. K., Gomez, L. M., &amp; Dumais, S. T. (1987). The vocabulary problem in human-system communication. Communications of the ACM, 30(11), 964-971. doi:10.1145/32206.32212</cite>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

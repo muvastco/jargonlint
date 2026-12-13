@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Does a plain rewrite by AI keep the meaning?</title>
+    <meta property="og:title" content="Does a plain rewrite by AI keep the meaning?">
+    <meta
+      property="og:description"
+      content="Not always. A rewrite to a low reading grade can drop a number, a limit or a link word like "because". The score is good and the text holds less."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/rewrite-drops-text">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="Not always. A rewrite to a low reading grade can drop a number, a limit or a link word like "because". The score is good and the text holds less."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/rewrite-drops-text">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/linters">Linters</a></li>
+        <li><a href="/why/rewrite-drops-text" aria-current="page">Dropped meaning</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>Does a plain rewrite by AI keep the meaning?</h1>
+      <p class="lead">
+        Not always. A rewrite to a low reading grade can drop a number, a limit or a link word like
+        "because". Then the score is good, and the text has less to say.
+      </p>
+      <p class="date">Written <time datetime="2026-12-13">2026-12-13</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>
+          You ask a model to make a doc plain. The model cuts each long sentence in two. Some parts
+          do not fit, so the model drops them.
+        </p>
+        <p>Example:</p>
+        <pre><code>Before: Run the sync each day, because the cache expires after 24 hours.
+
+After:  Run the sync. The cache expires.</code></pre>
+        <p>
+          The new text has a low grade. But when must you run the sync? And why? The meaning was in
+          <code>each day</code>, <code>because</code> and <code>after 24 hours</code>.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">Case studies</h2>
+
+        <h3 id="dropped-points">Plain text can drop a point, and add one</h3>
+        <p>
+          A study from 2022 read plain forms of texts, next to the first form of each. Some plain
+          forms are by people, in the data sets that train models. Some are by models. The authors
+          found three kinds of error in both. A point is added, a point is dropped or a point is
+          changed. The common checks for this work did not find the errors (<a
+          href="#devaraj-2022"><cite>Devaraj et al., 2022</cite></a>).
+        </p>
+        <p>Limit: the texts are not docs for code, and the models are from before 2022.</p>
+
+        <h3 id="length-only">A grade counts length, not meaning</h3>
+        <p>
+          A review from 2000 has a list of the limits of a reading grade. The grade is a count of
+          the length of each word and each sentence. So a grade can not show that a rewrite still
+          has each point of the old text (<a href="#redish-2000"><cite>Redish, 2000</cite></a>).
+        </p>
+        <p>Limit: the review is of old work, with no new test.</p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          A reader of the new doc will run the sync once, and the cache will fail the next day. The
+          reader did each step in the doc. The fault is in the rewrite.
+        </p>
+        <p>
+          Link words are a high cost to drop. Words like "because", "so" and "if" join two parts of
+          a sentence. With no link word, the reader must guess the join.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>A prompt to keep the meaning</dt>
+          <dd>You can ask. You can not check, unless you read both texts.</dd>
+          <dt>A rewrite of the whole doc</dt>
+          <dd>
+            A big rewrite has a big diff. A person will not find three dropped words in 300 changed
+            lines.
+          </dd>
+          <dt>A grade as the only test</dt>
+          <dd>
+            The model will then write for the grade. Short lines pass, with or with no meaning.
+          </dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. A lint can not check meaning. This lint does make the rewrite small.
+        </p>
+        <p>Each hit names one sentence, and shows what is wrong:</p>
+        <pre><code>./README.md
+  5:1  error  grade 24.3 (5/5 formulas over 8): "Prior to initialization, authentication credentials must be …"
+
+1 problem</code></pre>
+        <p>
+          So the model can rewrite that one sentence, and you review a diff of one line. The <a
+          href="/when/agent-skill">agent skill</a> has rules for the rewrite. First list each point
+          of the old text. Then check that each point is in the new text. Keep "because", "so", "if"
+          and "then". Never cut a sentence only to pass the grade.
+        </p>
+        <p>
+          See <a href="/how">How</a> to add the tool and <a href="/why/compare">Compare</a> for more
+          tools. Read more: <a href="/why/docs-too-hard">docs that are too hard</a> and <a
+          href="/why/grade-misses">what a grade can miss</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="devaraj-2022">
+            <cite>Devaraj, A., Sheffield, W., Wallace, B. C., &amp; Li, J. J. (2022). Evaluating factuality in text simplification. Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics. arXiv:2204.07562.</cite>
+            <a href="https://arxiv.org/abs/2204.07562">Read</a>
+          </li>
+          <li id="redish-2000">
+            <cite>Redish, J. (2000). Readability formulas have even more limitations than Klare discusses. ACM Journal of Computer Documentation, 24(3), 132-137. doi:10.1145/344599.344637</cite>
+            <a href="https://redish.net/wp-content/uploads/Redish_on_Readability_Formulas.pdf">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

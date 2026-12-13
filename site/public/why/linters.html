@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Which lint tool to pick for the words in your code</title>
+    <meta property="og:title" content="Which lint tool to pick for the words in your code">
+    <meta
+      property="og:description"
+      content="What jargonlint does next to cspell, vale, typos, eslint, ls-lint and uncomment: the job of each tool, where each one ends, and when to use two."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/linters">
+    <meta property="og:type" content="website">
+    <meta
+      name="description"
+      content="What jargonlint does next to cspell, vale, typos, eslint, ls-lint and uncomment: the job of each tool, where each one ends, and when to use two."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/linters">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/linters" aria-current="page">Linters</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>Which lint tool to pick for the words in your code</h1>
+      <p class="lead">
+        Six tools do a part of what <code>jargonlint</code> does. Each one is good at its own job.
+        Here is the job of each tool, and where each one ends.
+      </p>
+
+      <section aria-labelledby="short">
+        <h2 id="short">The short form</h2>
+        <p>
+          <code>jargonlint</code> is a lint for words. The lint checks the words in code names,
+          comments and docs. The same config sets the case of each path. The config also sets the
+          grade of each doc, and the comments to cut.
+        </p>
+        <ul>
+          <li>For a word with a wrong letter, use <code>typos</code> or <code>cspell</code>.</li>
+          <li>For the style of long docs, use <code>vale</code>.</li>
+          <li>For bugs in JavaScript, use <code>eslint</code>.</li>
+          <li>
+            For a list of the words your team may use, in code and in docs, use
+            `<code>jargonlint</code>`.
+          </li>
+        </ul>
+        <p>
+          The <a href="/why/compare">Compare</a> page has the table of checks, and the time of each
+          tool on the same repo.
+        </p>
+      </section>
+
+      <section aria-labelledby="cspell">
+        <h2 id="cspell">cspell</h2>
+        <p>
+          <a href="https://github.com/streetsidesoftware/cspell"><code>cspell</code></a> checks each
+          word with a set of big word lists. The tool can split a name like <code>maxRetries</code>
+          into two words. So <code>cspell</code> finds a word with a wrong letter in a name, a
+          comment or a doc.
+        </p>
+        <p>
+          The limit: the lists hold most English words. So <code>resilient</code> and
+          <code>orchestrate</code> pass, because both are in the lists. The tool does not check
+          paths or grade, or cut comments.
+        </p>
+        <p>
+          Pick <code>cspell</code> to find a word with a wrong letter. To keep <a
+          href="/why/new-words">new words</a> and <a href="/why/rare-words">rare words</a> out, pick
+          <code>jargonlint</code>.
+        </p>
+      </section>
+
+      <section aria-labelledby="typos">
+        <h2 id="typos">typos</h2>
+        <p>
+          <a href="https://github.com/crate-ci/typos"><code>typos</code></a> has a list of wrong
+          forms that people often type. The tool flags a word only when the word is on that list. So
+          the tool is fast, and a hit is close to always right.
+        </p>
+        <p>
+          The limit: a word that is right, but is not on your list, will pass. The tool does not
+          check paths or grade.
+        </p>
+        <p>
+          Pick <code>typos</code> for a check that needs no setup. The two tools can run in the same
+          repo.
+        </p>
+      </section>
+
+      <section aria-labelledby="vale">
+        <h2 id="vale">vale</h2>
+        <p>
+          <a href="https://github.com/vale-cli/vale"><code>vale</code></a> is a lint for docs. You
+          write style rules, or use a set of rules. The tool can check a word list and a reading
+          grade, and can read the comments in code.
+        </p>
+        <p>
+          The limit: <code>vale</code> does not split a code name into words. So
+          <code>executeResilientFetch</code> is not checked. The tool does not check paths or cut
+          comments.
+        </p>
+        <p>
+          Pick <code>vale</code> for a full style set on long docs. When the same list must hold for
+          <a href="/why/words-in-names">the words in names</a> too, pick <code>jargonlint</code>.
+          See <a href="/why/docs-too-hard">docs that are too hard</a> and <a
+          href="/why/grade-misses">what a grade can miss</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="eslint">
+        <h2 id="eslint">eslint</h2>
+        <p>
+          <a href="https://github.com/eslint/eslint"><code>eslint</code></a> is a lint for the code
+          in <code>.js</code> files. The tool finds bugs, and checks how the code is set out. Its
+          <code>id-denylist</code> rule can block a name.
+        </p>
+        <p>
+          The limit: the rule blocks a whole name, like <code>data</code>. The rule does not block a
+          word in a name, so <code>userData</code> will pass. And a list of names to block can only
+          hold the words you know to block.
+        </p>
+        <p>
+          Keep <code>eslint</code> for the code, and use <code>jargonlint</code> for the words in
+          the code.
+        </p>
+      </section>
+
+      <section aria-labelledby="ls-lint">
+        <h2 id="ls-lint">ls-lint</h2>
+        <p>
+          <a href="https://github.com/loeffel-io/ls-lint"><code>ls-lint</code></a> checks the case
+          of each file and folder name, and is very fast.
+        </p>
+        <p>
+          The limit: the tool does not open a file. And the tool does not check the words in a name
+          with a list.
+        </p>
+        <p>
+          Pick <code>ls-lint</code> when case is all you need. <code>jargonlint</code> can check the
+          case and the words. The tool also finds <a href="/why/names-break-checkout">names that
+          break a checkout</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="uncomment">
+        <h2 id="uncomment">uncomment</h2>
+        <p>
+          <a href="https://github.com/polylint/uncomment"><code>uncomment</code></a> cuts comments
+          from code, and can keep the kinds you name.
+        </p>
+        <p>The limit: the tool has one job. No word, path or grade is checked.</p>
+        <p>
+          Pick <code>uncomment</code> when a cut is all you need. See <a
+          href="/why/comments-you-did-not-want">why AI code has so many comments</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="both">
+        <h2 id="both">When to use two</h2>
+        <p>
+          A check for wrong letters and a word list do two jobs. One finds a word that is wrong. One
+          finds a word that is right, but is not on your list. Many repos need both.
+        </p>
+        <p>
+          So you can keep the tools you have, and add one check. See <a href="/how">How</a> to add
+          <code>jargonlint</code>, and <a href="/why">Why</a> for each problem the lint is built
+          for.
+        </p>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>
