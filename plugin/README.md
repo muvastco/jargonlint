@@ -16,14 +16,7 @@ Each part of the run has its own command:
 | `/jargonlint:rewrite` | Make a file or some text plain |
 | `/jargonlint:word` | Show each use of a word, and ask to cut that word |
 
-To add the plugin to Claude Code, run:
+The skill uses the `jargonlint` tool. With no tool in the shell, the skill
+will ask you to add the tool first.
 
-```
-/plugin install jargonlint --marketplace muvastco/jargonlint
-```
-
-The skill uses the `jargonlint` tool. With no tool, the skill will ask you
-to get the tool. The steps are at <https://jargonlint.com>.
-
-The plugin is at the same version as the crate. See the
-[docs](https://github.com/muvastco/jargonlint/tree/main/docs) for the rest.
+The plugin is at the same version as the crate.
