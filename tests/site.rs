@@ -173,7 +173,7 @@ fn parent(page: &Page) -> Option<&str> {
 
 fn section(pages: &[&Page], current: &Page) -> Result<StrBuf> {
     let mut out = StrBuf::new();
-    writeln!(out, "<ul class=\"contents\">").or_fail()?;
+    writeln!(out, "<ul class=\"contents section\">").or_fail()?;
     for page in pages {
         let mark = if page.file == current.file {
             " aria-current=\"page\""
