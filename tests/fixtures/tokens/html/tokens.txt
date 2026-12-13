@@ -12,4 +12,9 @@ Text	Run
 Inline	<code>zork_inline</code>
 Text	now
 Identifier	p
+Identifier	p
+Text	See
+Inline	<cite>zork_cite</cite>
+Text	next
+Identifier	p
 Keyword	<pre>zork_block</pre>
