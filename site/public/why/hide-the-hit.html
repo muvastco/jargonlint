@@ -156,8 +156,9 @@ const data = load();</code></pre>
 -common = ["card", "max", "tries", "user"]
 +common = ["card", "hydrate", "max", "tries", "user"]</code></pre>
         <p>
-          The study set the tests to read only. You can do the same with the config: only a person
-          may change the file. Then the agent has one way left to get a clean run:
+          The study set the tests to read only. You can do the same with the config. Set a code
+          owner rule on <code>jargonlint.toml</code>, so that only a person may change the file.
+          Then the agent has one way left to get a clean run:
         </p>
         <pre><code>./src/user.css
   1:12  error  unknown word "skeleton" (name)
