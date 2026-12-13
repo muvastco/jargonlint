@@ -62,17 +62,23 @@ fn plugin_text_has_no_links_or_install_steps() -> Result<()> {
         .output()
         .or_fail()?;
     verify_that!(listed.status.success(), eq(true))?;
+    let link =
+        Regex::new(r"://|www\.|curl|install|download|cargo|\.(com|org|net|io|dev)\b").or_fail()?;
     for path in str::from_utf8(&listed.stdout)
         .or_fail()?
         .split('\0')
         .filter(|path| !path.is_empty())
     {
         let text = read(path)?;
-        for word in ["://", "www.", "curl", "install", "download", "cargo"] {
-            verify_that!((path, word, text.contains(word)), eq((path, word, false))).failure_message(
-                "the Claude plugin list takes no link and no step to get the tool in plugin/ text",
-            )?;
-        }
+        let found = link.find(&text).map(|hit| hit.as_str());
+        verify_that!((path, found), eq((path, None))).failure_message(
+            "the Claude plugin list takes no link and no step to get the tool in plugin/ text",
+        )?;
+    }
+    let manifest = read("plugin/plugin.json")?;
+    for key in ["\"repository\"", "\"$schema\""] {
+        verify_that!((key, manifest.contains(key)), eq((key, false)))
+            .failure_message("the Claude plugin list takes a link only in homepage and url")?;
     }
     Ok(())
 }

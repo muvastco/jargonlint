@@ -22,8 +22,9 @@ Do each step in order. If the user names paths, pass them to each run.
    `~/.local/bin/jargonlint --version`. If that runs, use
    `~/.local/bin/jargonlint` in each step. If both fail, the user has no
    tool. Ask the user to add the `jargonlint` tool to the shell first.
-   Then end the run. If a step fails on an unknown flag or key, the tool
-   is old. Ask the user to get the new one.
+   Then end the run. Only the user can get the tool. Never make up a
+   command to get the tool. If a step fails on an unknown flag or key,
+   the tool is old. Ask the user to get the new one.
 2. If the repo has no `jargonlint.toml`, run `jargonlint init`. Its list is
    the common words in the files. `init` also sets the grade to run on
    Markdown, and sets `path.presets` and `name.check` for the code in the
@@ -91,7 +92,7 @@ jargonlint docs/ src/          # only the paths you name
 jargonlint -f unix             # one hit per line
 jargonlint -f words            # one line per word, most used first
 jargonlint --list-files        # the files to lint, and no lint
-jargonlint --stdin --stdin-filename docs/new.txt < draft.txt
+jargonlint --stdin --stdin-filename PATH < DRAFT
 ```
 
 Use `--stdin` to check text before you write the text to a file. The name you pass
