@@ -2591,6 +2591,25 @@ fn strip_keeps_code_for_mutated_fixtures() -> Result<()> {
 }
 
 #[gtest]
+fn strip_leaves_a_file_when_a_cut_changes_code_to_a_comment() -> Result<()> {
+    let (state, lexers) = strip_setup()?;
+    let mut write = state.try_write().or_fail()?;
+    let picked = write.strip.first_mut().or_fail()?;
+    picked.form = vec![CommentForm::Block];
+    picked.kind = vec![CommentKind::Normal];
+    picked.place = vec![CommentPlace::OwnLine];
+    drop(write);
+    let read = state.try_read().or_fail()?;
+    let file = FilePath::from("a.nb");
+    let text = "(* zork *)#!/usr/bin/env python\nzorkName\n";
+    let cuts = LintService::cuts(&read, &lexers, &file, text).or_fail()?;
+    verify_that!(cuts.len(), eq(1))?;
+    let done = StripService::until_done(&read, &lexers, &file, text, &cuts).or_fail()?;
+    drop(read);
+    verify_that!(done, none())
+}
+
+#[gtest]
 fn strip_keeps_code_for_any_text() -> Result<()> {
     watched(fuzz_strip_text)
 }
