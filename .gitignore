@@ -11,4 +11,4 @@ node_modules/
 /tofu/setup/.terraform/
 *.tfstate*
 tfplan
-/plugin/evals/results/
+/plugin/evals/
