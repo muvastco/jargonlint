@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.4](https://github.com/muvastco/jargonlint/compare/v0.7.3...v0.7.4) - 2026-12-13
+
+### Fixed
+
+- *(plugin)* pass the checks of the Claude plugin list ([#87](https://github.com/muvastco/jargonlint/pull/87))
+
 ## [0.7.3](https://github.com/muvastco/jargonlint/compare/v0.7.2...v0.7.3) - 2026-12-13
 
 ### Added
