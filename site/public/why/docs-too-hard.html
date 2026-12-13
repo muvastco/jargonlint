@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Are your software docs too hard to read?</title>
+    <meta property="og:title" content="Are your software docs too hard to read?">
+    <meta
+      property="og:description"
+      content="Many docs need a reading grade that one reader in four does not have. A formula can measure the grade, so a lint can test each sentence."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/docs-too-hard">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="Many docs need a reading grade that one reader in four does not have. A formula can measure the grade, so a lint can test each sentence."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/docs-too-hard">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/linters">Linters</a></li>
+        <li><a href="/why/docs-too-hard" aria-current="page">Hard docs</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>Are your software docs too hard to read?</h1>
+      <p class="lead">
+        Many docs need a reading grade that one reader in four does not have. A formula can measure
+        the grade of text. So a lint can hold each sentence to a limit.
+      </p>
+      <p class="date">Written <time datetime="2026-12-13">2026-12-13</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>
+          The person with the most to say on a tool often writes the docs. To that person, each long
+          word is plain.
+        </p>
+        <p>Example:</p>
+        <pre><code>Prior to initialization, authentication credentials must be provisioned via the administrative configuration interface.</code></pre>
+        <p>
+          The line means: set your key on the settings page before the first run. The plain line has
+          short words that all readers know. In the first line, six of the words have five syllables
+          or more.
+        </p>
+        <p>
+          A model writes lines like the first one too. A model has read more long text than any
+          person.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">Case studies</h2>
+
+        <h3 id="low-level">One person in four can only read at a low level</h3>
+        <p>
+          A study from 2023 has tests of how people from age 16 to 65 read. In the US, 28 percent of
+          people are at level 1 or below, the low end of the scale (<a href="#nces-2024"><cite>NCES,
+          2024</cite></a>). The mean of all the places in the study is 26 percent.
+        </p>
+        <p>Limit: the study is of all people of that age, not of people who write code.</p>
+
+        <h3 id="agent-files">The rule files for an agent are hard to read</h3>
+        <p>
+          A study from 2025 read 2,303 files that say how an agent must work in a repo. The files
+          are from 1,925 repos. The authors found that the files are long and hard to read (<a
+          href="#chatlatanagulchai-2025"><cite>Chatlatanagulchai et al., 2025</cite></a>).
+        </p>
+        <p>
+          People must read those files too. A person must fix the rule when the agent does the wrong
+          thing.
+        </p>
+        <p>
+          Limit: the study is of files in open source repos. The study does not test what an agent
+          does with a hard file.
+        </p>
+
+        <h3 id="code-text">Text in code needs a low grade too</h3>
+        <p>
+          A comment is prose. So is the text of an error. A field study from 2018 found that people
+          who write code use about 58 percent of their time to learn what code does (<a
+          href="#xia-2018"><cite>Xia et al., 2018</cite></a>). People read that text at a bad time:
+          in a review, or when a run fails.
+        </p>
+        <p>Limit: the study did not measure the grade of comments.</p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          A reader who can not read a doc will stop, guess or ask. Each one costs time. A wrong
+          guess costs more.
+        </p>
+        <p>
+          A doc at a low grade is good for the best readers too. They read the doc in less time.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>Style rules</dt>
+          <dd>A rule can ask for short words, but no one counts.</dd>
+          <dt>A grade tool on the web</dt>
+          <dd>
+            You paste text and get a score. The tool checks one text, one time. The next change is
+            not checked.
+          </dd>
+          <dt>A rewrite by a model</dt>
+          <dd>
+            A model can make text plain. But you can not know the grade unless a tool counts. A
+            rewrite can also <a href="/why/rewrite-drops-text">drop a part of the meaning</a>.
+          </dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. The lint also finds the reading grade of the text. To do so, the lint runs five
+          formulas on each sentence.
+        </p>
+        <pre><code>[grade]
+check = ["**/*.md"]
+max = 8</code></pre>
+        <p>The lint finds the hard line of the example:</p>
+        <pre><code>./README.md
+  5:1  error  grade 24.3 (5/5 formulas over 8): "Prior to initialization, authentication credentials must be …"
+
+1 problem</code></pre>
+        <p>
+          The hit shows the grade. All five of the formulas are over the limit. The lint can grade
+          comments and strings in code too. Start with a high limit, and lower the limit one step at
+          a time.
+        </p>
+        <p>
+          A grade has limits. See <a href="/why/grade-misses">what a grade can miss</a>. See <a
+          href="/how">How</a> to add the tool, <a href="/what/code">Code</a> for the text the lint
+          checks, and <a href="/why/compare">Compare</a> for more tools.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="chatlatanagulchai-2025">
+            <cite>Chatlatanagulchai, W., Li, H., Kashiwa, Y., Reid, B., Thonglek, K., Leelaprute, P., Rungsawang, A., Manaskasemsak, B., Adams, B., Hassan, A. E., &amp; Iida, H. (2025). Agent READMEs: An empirical study of context files for agentic coding. arXiv:2511.12884.</cite>
+            <a href="https://arxiv.org/abs/2511.12884">Read</a>
+          </li>
+          <li id="nces-2024">
+            <cite>National Center for Education Statistics. (2024). Highlights of the 2023 U.S. PIAAC results. U.S. Department of Education.</cite>
+            <a href="https://nces.ed.gov/surveys/piaac/2023/national_results.asp">Read</a>
+          </li>
+          <li id="xia-2018">
+            <cite>Xia, X., Bao, L., Lo, D., Xing, Z., Hassan, A. E., &amp; Li, S. (2018). Measuring program comprehension: A large-scale field study with professionals. IEEE Transactions on Software Engineering, 44(10), 951-976. doi:10.1109/TSE.2017.2734091</cite>
+            <a href="https://baolingfeng.github.io/papers/tsecomprehension.pdf">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

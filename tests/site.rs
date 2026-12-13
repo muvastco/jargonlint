@@ -17,6 +17,7 @@ const LINE: usize = 50;
 const SITE: &str = "https://jargonlint.com";
 
 struct Page {
+    article: bool,
     file: Str,
     nav: Str,
     url: Str,
@@ -159,6 +160,7 @@ fn pages() -> Result<Vec<Page>> {
         .iter()
         .map(|page| {
             Ok(Page {
+                article: page.get("article").and_then(Value::as_bool) == Some(true),
                 file: field(page, "file")?,
                 nav: field(page, "nav")?,
                 url: field(page, "url")?,
@@ -238,7 +240,9 @@ fn site_pages_match_the_crate() -> Result<()> {
         let mut text = fill(&read(&file)?, "nav", nav(&all, page)?.as_str())?;
         let group: Vec<&Page> = all
             .iter()
-            .filter(|other| parent(other) == parent(page))
+            .filter(|other| {
+                parent(other) == parent(page) && (!other.article || other.file == page.file)
+            })
             .collect();
         if group.len() > 1 {
             text = fill(text.as_str(), "section", section(&group, page)?.as_str())?;
@@ -261,6 +265,39 @@ fn site_pages_link_each_page_by_its_url() -> Result<()> {
         let mut name = StrBuf::new();
         write!(name, "site/public/{}", page.file).or_fail()?;
         verify_that!(bad.is_match(&read(&path(name.as_str()))?), eq(false))?;
+    }
+    Ok(())
+}
+
+#[gtest]
+fn why_page_links_each_article() -> Result<()> {
+    let why = read(&path("site/public/why.html"))?;
+    let mut count = 0;
+    for page in pages()?.iter().filter(|page| page.article) {
+        let mut link = StrBuf::new();
+        write!(link, "href=\"{}\"", page.url).or_fail()?;
+        verify_that!(why.as_ref(), contains_substring(link.as_str()))?;
+        count += 1;
+    }
+    verify_that!(count, gt(0))
+}
+
+#[gtest]
+fn article_names_the_tool_only_in_its_fix() -> Result<()> {
+    for page in pages()?.iter().filter(|page| page.article) {
+        let mut name = StrBuf::new();
+        write!(name, "site/public/{}", page.file).or_fail()?;
+        let text = read(&path(name.as_str()))?;
+        let (_head, rest) = text.split_once("<h1").or_fail()?;
+        let (body, _end) = rest.split_once("</main>").or_fail()?;
+        verify_that!(body, contains_substring("<time "))?;
+        let fix = body.find("<h2 id=\"fix\"").or_fail()?;
+        verify_that!(body.find("jargonlint"), some(gt(fix)))?;
+        let last = body.rfind("<h2").or_fail()?;
+        verify_that!(
+            body.get(last..).or_fail()?,
+            starts_with("<h2 id=\"references\"")
+        )?;
     }
     Ok(())
 }

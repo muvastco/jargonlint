@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Why do readers get a clear sentence wrong?</title>
+    <meta property="og:title" content="Why do readers get a clear sentence wrong?">
+    <meta
+      property="og:description"
+      content="A reader will guess who did what from the order of the words. When the order is odd, or the verb is far from its subject, the guess is often wrong."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/sentences-read-wrong">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="A reader will guess who did what from the order of the words. When the order is odd, or the verb is far from its subject, the guess is often wrong."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/sentences-read-wrong">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/linters">Linters</a></li>
+        <li><a href="/why/sentences-read-wrong" aria-current="page">Word order</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>Why do readers get a clear sentence wrong?</h1>
+      <p class="lead">
+        A reader will guess who did what from the order of the words. When the order is odd, the
+        guess is often wrong. The same is true when a verb is far from its subject.
+      </p>
+      <p class="date">Written <time datetime="2026-12-13">2026-12-13</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>
+          In most English text, the actor is the first noun of a sentence. So a reader will expect
+          that order.
+        </p>
+        <p>Example:</p>
+        <pre><code>The deploy job was stopped by the test job.</code></pre>
+        <p>
+          Which job did the stop? The test job did. But the deploy job is first in the line, so some
+          readers will pick the deploy job. In plain order, the test job is first.
+        </p>
+        <p>
+          A long gap is the second trap. When the subject is 12 words from its verb, a reader can
+          link the verb to the wrong noun.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">Case studies</h2>
+
+        <h3 id="who-did-what">People pick the wrong actor</h3>
+        <p>
+          A study from 2003 has three tests. In each one, people get a sentence and must name the
+          actor, or the one the act was done to. With the actor first, people do the task with few
+          errors. With the actor last, people often pick the wrong one. The errors are most common
+          when the meaning of the sentence is odd (<a href="#ferreira-2003"><cite>Ferreira,
+          2003</cite></a>).
+        </p>
+        <p>Limit: people get each sentence as speech, not as text. Each sentence is short.</p>
+
+        <h3 id="long-links">A long link from word to word costs more</h3>
+        <p>
+          A study from 1998 has a model of why some sentences are hard. A reader must hold a word
+          until the word that ends the link. Each new word inside the link is one more cost (<a
+          href="#gibson-1998"><cite>Gibson, 1998</cite></a>).
+        </p>
+        <p>Limit: the study is a model, built on tests of how long people take to read.</p>
+
+        <h3 id="close-words">People keep words with a link close</h3>
+        <p>
+          A study from 2015 read text in 37 languages. In each one, two words with a link are more
+          close than chance will put them (<a href="#futrell-2015"><cite>Futrell et al.,
+          2015</cite></a>). So people who write keep the two words of a pair close.
+        </p>
+        <p>Limit: the study shows what people write. The study does not time a reader.</p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          A reader with the wrong meaning of a sentence does not know. The sentence was clear to the
+          reader. So the error shows up after, as a wrong step or a wrong fix.
+        </p>
+        <p>
+          Docs for a tool are full of who did what: which job starts which, and which file the tool
+          will use. Each one is a place for this error.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>A reading grade</dt>
+          <dd>
+            A grade is a count of length. The line in the example has nine short words, so the grade
+            is low.
+          </dd>
+          <dt>Review by hand</dt>
+          <dd>The author can name the actor with no help, so the author will miss the trap.</dd>
+          <dt>A style rule</dt>
+          <dd>
+            "Name the actor first" is a good rule. A person or a model must still keep the rule in
+            each sentence.
+          </dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. For word order, the lint does one part of the job and the agent skill does the rest.
+        </p>
+        <p>
+          The lint has a limit for the count of words in a sentence. A short sentence has less space
+          for a long gap. For a line of 29 words, with a clause in a clause, the lint reports:
+        </p>
+        <pre><code>./README.md
+  3:1  error  too long (29/25 words): "The job that the hook that the run starts calls reads the ke…"
+
+1 problem</code></pre>
+        <p>
+          The <a href="/when/agent-skill">agent skill</a> then has rules for the rewrite. Name the
+          subject first, then the verb, then the object. Keep the subject near its verb. Never put a
+          clause inside a clause. The lint can not check those three rules, so review the rewrite.
+        </p>
+        <p>
+          See <a href="/how">How</a> to add the tool and <a href="/why/compare">Compare</a> for more
+          tools. Read more: <a href="/why/grade-misses">what a grade can miss</a> and <a
+          href="/why/rewrite-drops-text">a rewrite that drops meaning</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="ferreira-2003">
+            <cite>Ferreira, F. (2003). The misinterpretation of noncanonical sentences. Cognitive Psychology, 47(2), 164-203. doi:10.1016/S0010-0285(03)00005-7</cite>
+            <a href="https://tallinzen.net/media/readings/ferreira_2003.pdf">Read</a>
+          </li>
+          <li id="futrell-2015">
+            <cite>Futrell, R., Mahowald, K., &amp; Gibson, E. (2015). Large-scale evidence of dependency length minimization in 37 languages. Proceedings of the National Academy of Sciences, 112(33), 10336-10341. doi:10.1073/pnas.1502134112</cite>
+          </li>
+          <li id="gibson-1998">
+            <cite>Gibson, E. (1998). Linguistic complexity: Locality of syntactic dependencies. Cognition, 68(1), 1-76. doi:10.1016/S0010-0277(98)00034-1</cite>
+            <a href="https://tedlab.mit.edu/tedlab_website/researchpapers/Gibson_1998_Cogn.pdf">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

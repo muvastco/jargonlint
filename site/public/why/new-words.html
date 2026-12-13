@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Why AI code uses words you never use</title>
+    <meta property="og:title" content="Why AI code uses words you never use">
+    <meta
+      property="og:description"
+      content="Two people pick the same name for a thing less than one time in five. A model is one more author. Three studies, and a fix."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/new-words">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="Two people pick the same name for a thing less than one time in five. A model is one more author. Three studies, and a fix."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/new-words">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/linters">Linters</a></li>
+        <li><a href="/why/new-words" aria-current="page">New words</a></li>
+      </ul>
+      <!-- /gen -->
+      <h1>Why does AI code use words you never use?</h1>
+      <p class="lead">
+        A model picks each name from all the code the model has seen, not from your code. Two
+        people pick the same name for one thing less than one time in five. A model is one more
+        author, with its own words.
+      </p>
+      <p class="date">Written <time datetime="2026-12-13">2026-12-13</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>
+          You ask a model for a short change. The code must get a page, and try once more if the
+          get fails. Your code has a name for that job: <code>getWithRetry</code>. The model
+          writes a new name.
+        </p>
+        <p>Example:</p>
+        <pre><code>export async function executeResilientFetch(endpoint, maxRetries = 3) {}</code></pre>
+        <p>
+          The code runs, and each test can pass. But the name has three words your code never
+          used: <code>execute</code>, <code>resilient</code> and <code>endpoint</code>. Each word
+          is valid English, so a spell check finds no fault. The name is in the right case, so a
+          name lint finds no fault.
+        </p>
+        <p>
+          One new word is a small cost. But each job can add more. Then you review code in words
+          you do not know.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">Case studies</h2>
+
+        <h3 id="same-word">Two people pick the same word one time in five</h3>
+        <p>
+          The first big study of this problem is from 1987. People picked words for a thing, like
+          a command of a text tool. In each case, two people picked the same word with a chance
+          of less than 0.20
+          (<a href="#furnas-1987"><cite>Furnas et al., 1987</cite></a>). So no one word is the
+          right word for most people.
+        </p>
+        <p>
+          Limit: the study is old. The words in the study are for commands and search, not for
+          names in code.
+        </p>
+
+        <h3 id="same-name">Two people name code the same 7 times in 100</h3>
+        <p>
+          In a study from 2021, 334 people picked names for code. Each person got a short task. One
+          task was to name a function. The first test used 47 cases. In the middle case,
+          two people picked the same name 6.9 times in 100
+          (<a href="#feitelson-2021"><cite>Feitelson et al., 2021</cite></a>).
+        </p>
+        <p>
+          The same study has a good result. When one person picks a name, most people know what
+          the name means. So a name does its job when a team keeps to the name. The cost is in the
+          second name for the same thing.
+        </p>
+        <p>Limit: the authors of the study wrote each task. No task is from the code of a team.</p>
+
+        <h3 id="model-style">A model has its own style of names</h3>
+        <p>
+          A study from 2025 used 21,355 files that people wrote in C, C++, Java and Python. Four
+          models wrote each file again, with the same job for the code. The study then used ten
+          checks of style on both sets
+          (<a href="#park-2025"><cite>Park et al., 2025</cite></a>).
+        </p>
+        <p>
+          The style of the models was not the style of the people. In Java, the next best mark
+          was the case of each variable. In C++, the next best mark was the case of each class.
+          The best mark in all four was the share of comments.
+        </p>
+        <p>
+          Limit: the models are from 2023. The task was to write old code again, not to write new
+          code. The study checks the case of a name, not the words in the name.
+        </p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          A new word costs each reader time. How often people use a word sets how fast a reader
+          can read the word
+          (<a href="#brysbaert-2009"><cite>Brysbaert &amp; New, 2009</cite></a>). A rare word is
+          slow to read, and a common word is fast.
+        </p>
+        <p>
+          A second name costs more than time. With a chance of 6.9 percent, the next author will
+          not guess the first name
+          (<a href="#feitelson-2021"><cite>Feitelson et al., 2021</cite></a>). So a search for
+          <code>retry</code> will miss the code named <code>resilient</code>. Then a person writes
+          the same code twice.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>A rule in a spec file</dt>
+          <dd>
+            You write "use our words" in a file like <code>CLAUDE.md</code>. A spec can ask, but a
+            spec can not check. On a long job, a model can miss the rule.
+          </dd>
+          <dt>Review by hand</dt>
+          <dd>
+            A person can find a new word. But a person must then know each word of the code base,
+            and read each name of each change.
+          </dd>
+          <dt>A spell check</dt>
+          <dd>
+            A spell check finds words with a wrong letter. <code>resilient</code> has no wrong
+            letter.
+          </dd>
+          <dt>A list of bad words</dt>
+          <dd>
+            You can ban <code>resilient</code> now. You can not list each word a model may pick
+            next.
+          </dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. You keep a list of the words your code may use. The lint reports each word off the list, in each part of
+          each name.
+        </p>
+        <p>The config for the example is short:</p>
+        <pre><code>[name]
+check = ["src/**/*.js"]
+
+[words]
+common = ["fetch", "get", "max", "retries", "retry", "url"]</code></pre>
+        <p>The lint then finds the three new words:</p>
+        <pre><code>./src/get.js
+  1:23  error  unknown word "execute" (name)
+  1:30  error  unknown word "resilient" (name)
+  1:45  error  unknown word "endpoint" (name)
+
+3 problems</code></pre>
+        <p>
+          You do not need to write the list by hand. <code>jargonlint init</code> writes the
+          list from the words in your code now. Then ask the model to run the lint at
+          the end of each job.
+        </p>
+        <p>
+          See <a href="/how">How</a> to add the tool, <a href="/what/code">Code</a> for the parts
+          of a file the lint checks, and <a href="/why/compare">Compare</a> for more tools.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="brysbaert-2009">
+            <cite>Brysbaert, M., &amp; New, B. (2009). Moving beyond Kučera and Francis: A critical evaluation of current word frequency norms and the introduction of a new and improved word frequency measure for American English. Behavior Research Methods, 41(4), 977-990. doi:10.3758/BRM.41.4.977</cite>
+            <a href="https://www.ugent.be/pp/experimentele-psychologie/en/research/documents/subtlexus/brysbaertnew.pdf">Read</a>
+          </li>
+          <li id="feitelson-2021">
+            <cite>Feitelson, D. G., Mizrahi, A., Noy, N., Ben Shabat, A., Eliyahu, O., &amp; Sheffer, R. (2021). How developers choose names. arXiv:2103.07487.</cite>
+            <a href="https://arxiv.org/abs/2103.07487">Read</a>
+          </li>
+          <li id="furnas-1987">
+            <cite>Furnas, G. W., Landauer, T. K., Gomez, L. M., &amp; Dumais, S. T. (1987). The vocabulary problem in human-system communication. Communications of the ACM, 30(11), 964-971. doi:10.1145/32206.32212</cite>
+          </li>
+          <li id="park-2025">
+            <cite>Park, S., Jin, H., Cha, J., &amp; Han, Y.-S. (2025). Detection of LLM-paraphrased code and identification of the responsible LLM using coding style features. arXiv:2502.17749.</cite>
+            <a href="https://arxiv.org/abs/2502.17749">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

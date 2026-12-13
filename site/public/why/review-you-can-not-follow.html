@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Why is AI code so hard to review?</title>
+    <meta property="og:title" content="Why is AI code so hard to review?">
+    <meta
+      property="og:description"
+      content="Before you review code, you must know what the code does. New words in names and comments make that step slow, and a slow review will let bugs pass."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/review-you-can-not-follow">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="Before you review code, you must know what the code does. New words in names and comments make that step slow, and a slow review will let bugs pass."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/review-you-can-not-follow">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/linters">Linters</a></li>
+        <li><a href="/why/review-you-can-not-follow" aria-current="page">Hard review</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>Why is AI code so hard to review?</h1>
+      <p class="lead">
+        Before you review a change, you must know what the change does. When the change is full of
+        words you do not know, that first step is slow. Then the reader will guess, and let the
+        change pass.
+      </p>
+      <p class="date">Written <time datetime="2026-12-13">2026-12-13</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>
+          A model can write 400 lines in two minutes. You must still read each line. The code is in
+          your repo, but the words are new to you.
+        </p>
+        <p>Example:</p>
+        <pre><code>// Orchestrates resilient fetch operations.
+export async function executeResilientFetch(endpoint, maxRetries = 3) {}</code></pre>
+        <p>
+          You say <code>retry</code>, not <code>resilient</code>. You say <code>url</code>, not
+          <code>endpoint</code>. So you stop at each word and ask what the word means here. Is this
+          fetch the same as a get with a retry? You must read the body to know. A name in your own
+          words has no cost like that.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">Case studies</h2>
+
+        <h3 id="hard-part">The hard part of review is to know what the change does</h3>
+        <p>
+          A study from 2013 is about code review in the teams of one big software group. The authors
+          watched reviews. They also read the notes that people left on changes. People say they
+          review code to find bugs. But the study found that the main problem is to know what the
+          change does (<a href="#bacchelli-2013"><cite>Bacchelli &amp; Bird, 2013</cite></a>).
+        </p>
+        <p>Limit: the study is of teams at one place, and is from before AI code tools.</p>
+
+        <h3 id="most-time">Most of the work day is for this step</h3>
+        <p>
+          A field study from 2018 watched what people who write code do in a work day. They used
+          about 58 percent of their time to learn what code does (<a href="#xia-2018"><cite>Xia et
+          al., 2018</cite></a>). To write the code was the small part of the job.
+        </p>
+        <p>
+          Limit: the study watched people at their own tasks. The study did not test why some code
+          is slow to read.
+        </p>
+
+        <h3 id="guess-wrong">People guess that AI tools save time, and the tools cost time</h3>
+        <p>
+          In a study from 2025, 16 developers did 246 tasks in big open source repos they know.
+          Chance picked which tasks may use AI tools. Before the work, they guess that the tools
+          will cut their time by 24 percent. After the work, they guess that the cut was 20 percent.
+          But the tasks with AI tools need 19 percent more time (<a href="#becker-2025"><cite>Becker
+          et al., 2025</cite></a>).
+        </p>
+        <p>
+          Limit: the study has 16 people, and each one is an old hand in the repo. The study did not
+          test words. The study does show that people miss the time they use to check the work of a
+          model.
+        </p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          A slow review has two bad ends. In the first, the review takes all the time you got from
+          the model. In the second, the person will stop, guess and let the change pass. Then a bug
+          is in the code, and no one can say why.
+        </p>
+        <p>
+          With new words, both ends are more common. Each new word is one more stop for the reader.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>Ask for small changes</dt>
+          <dd>
+            A small change takes less time to read. But a small change can still have five new
+            words.
+          </dd>
+          <dt>Ask the model for a summary</dt>
+          <dd>
+            The model writes a note on the change. Now you have more text to read, in the same
+            words.
+          </dd>
+          <dt>A second model as the first reader</dt>
+          <dd>
+            A model can find some bugs. A model does not know which words your team will know.
+          </dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. You keep a list of the words your team will know. The lint flags each word off the
+          list before a person must read the change.
+        </p>
+        <p>The lint finds six words in the example:</p>
+        <pre><code>./src/get.js
+  1:4   error  unknown word "orchestrates" (text)
+  1:17  error  unknown word "resilient" (text)
+  1:33  error  unknown word "operations" (text)
+  2:23  error  unknown word "execute" (name)
+  2:30  error  unknown word "resilient" (name)
+  2:45  error  unknown word "endpoint" (name)
+
+6 problems</code></pre>
+        <p>
+          Ask the model to run the lint and fix each hit at the end of the job. Then you get the
+          change in words you know, and the review can be about the code.
+        </p>
+        <p>
+          See <a href="/how">How</a> to add the tool and <a href="/why/compare">Compare</a> for more
+          tools. Read more: <a href="/why/new-words">why AI code has new words</a> and <a
+          href="/why/words-in-names">why a spell check can miss a word in a name</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="bacchelli-2013">
+            <cite>Bacchelli, A., &amp; Bird, C. (2013). Expectations, outcomes, and challenges of modern code review. Proceedings of the 35th International Conference on Software Engineering, 712-721. doi:10.1109/ICSE.2013.6606617</cite>
+            <a href="https://sback.it/publications/icse2013.pdf">Read</a>
+          </li>
+          <li id="becker-2025">
+            <cite>Becker, J., Rush, N., Barnes, E., &amp; Rein, D. (2025). Measuring the impact of early-2025 AI on experienced open-source developer productivity. arXiv:2507.09089.</cite>
+            <a href="https://arxiv.org/abs/2507.09089">Read</a>
+          </li>
+          <li id="xia-2018">
+            <cite>Xia, X., Bao, L., Lo, D., Xing, Z., Hassan, A. E., &amp; Li, S. (2018). Measuring program comprehension: A large-scale field study with professionals. IEEE Transactions on Software Engineering, 44(10), 951-976. doi:10.1109/TSE.2017.2734091</cite>
+            <a href="https://baolingfeng.github.io/papers/tsecomprehension.pdf">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

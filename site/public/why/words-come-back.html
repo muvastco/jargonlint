@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Why does an AI agent repeat its own odd words?</title>
+    <meta property="og:title" content="Why does an AI agent repeat its own odd words?">
+    <meta
+      property="og:description"
+      content="An agent will read your code at the start of each job. One new word in that code will come back in the next change, and in the change after that."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/words-come-back">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="An agent will read your code at the start of each job. One new word in that code will come back in the next change, and in the change after that."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/words-come-back">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/linters">Linters</a></li>
+        <li><a href="/why/words-come-back" aria-current="page">Words come back</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>Why does an AI agent repeat its own odd words?</h1>
+      <p class="lead">
+        An agent will read your code at the start of each job. A new word in that code will come
+        back in the next change. So one odd word in one file can end in ten files.
+      </p>
+      <p class="date">Written <time datetime="2026-12-13">2026-12-13</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>
+          Ten days ago a model wrote a function with three new words in the name. The review let the
+          name pass. Now you ask for one more function, to get a page of results. The model will
+          read the old file first.
+        </p>
+        <p>Example:</p>
+        <pre><code>export async function executePageFetch(endpoint) {
+  return executeResilientFetch(endpoint, 5);
+}</code></pre>
+        <p>
+          The model did what a good new person on a team will do. The model read the code near the
+          change and used the same style. But the style is from the model, ten days ago. Now
+          <code>execute</code> and <code>endpoint</code> are in two files, and the next job will
+          read both.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">Case studies</h2>
+
+        <h3 id="copied-hole">A code tool copied a security hole from the next file</h3>
+        <p>
+          In a demo from 2024, a team ask a code tool to write a query for a data store. The first
+          result has no hole. Then the team add one file with an unsafe query to the repo. The team
+          ask once more, with the same words. This time the tool writes an unsafe query (<a
+          href="#snyk-2024"><cite>Snyk, 2024</cite></a>).
+        </p>
+        <p>
+          The authors say why. The tool will read the open files near your work to learn your style.
+          With that step, people keep about 35 percent of the code, up from 20 percent (<a
+          href="#snyk-2024"><cite>Snyk, 2024</cite></a>). So the step does help, for good code and
+          for bad code.
+        </p>
+        <p>
+          Limit: the post shows one demo. The authors own a tool that finds holes like that. The
+          thing the tool copied was a hole, not a word.
+        </p>
+
+        <h3 id="copied-lines">More lines are copied, and fewer lines are moved</h3>
+        <p>
+          A report from 2025 read 211,000,000 changed lines of code, from 2020 to 2024. When a
+          person finds the same code in two places, they keep one and move the lines. Moved lines
+          dropped from 25 percent of changes in 2021 to below 10 percent in 2024. The share of
+          copied lines was 8.3 percent, and is now 12.3 percent (<a
+          href="#gitclear-2025"><cite>GitClear, 2025</cite></a>).
+        </p>
+        <p>
+          Limit: the authors own a tool that reports on code changes. The report can show the change
+          over time, but can not show the cause.
+        </p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          Names are most of what a model will read in your code. One study counted the tokens of a
+          big Java code base. Names are 33 percent of the tokens, and 72 percent of the code by
+          length (<a href="#deissenboeck-2006"><cite>Deissenboeck &amp; Pizka, 2006</cite></a>).
+        </p>
+        <p>
+          So a model will read a new word in a name, and then use the word. Each use is one more
+          place to fix. On the first day, the fix is one line. After ten days, the fix is a change
+          to ten files.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>Review each change</dt>
+          <dd>
+            Review can stop the word on the first day, when the person does see the word. The review
+            above let the name pass, because the code ran.
+          </dd>
+          <dt>Search and swap</dt>
+          <dd>
+            You can swap a word in all files at once. But first you must know which words are new,
+            and where each one is.
+          </dd>
+          <dt>A rule in a spec file</dt>
+          <dd>
+            A spec can ask a model to use your words. The model will then read your code, and the
+            code has the new words.
+          </dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. You keep a list of the words your code may use. The lint finds each word off the
+          list on the day the word is new.
+        </p>
+        <p>
+          For the two files above, <code>jargonlint -f words</code> counts each use of each new
+          word:
+        </p>
+        <pre><code>3 endpoint name ./src/get.js:1
+3 execute name ./src/get.js:1
+2 resilient name ./src/get.js:1</code></pre>
+        <p>
+          Each line has the count, the word, the kind of text and the first place. Fix the first
+          place, then ask the model to fix the rest. Run the lint at the end of each job. Then a new
+          word never has a second use.
+        </p>
+        <p>
+          See <a href="/how">How</a> to add the tool and <a href="/why/compare">Compare</a> for more
+          tools. Read more: <a href="/why/new-words">why AI code has new words</a> and <a
+          href="/why/rules-dropped">why an agent drops your rules</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="deissenboeck-2006">
+            <cite>Deissenboeck, F., &amp; Pizka, M. (2006). Concise and consistent naming. Software Quality Journal, 14(3), 261-282. doi:10.1007/s11219-006-9219-1</cite>
+            <a href="https://itestra.com/media/publications/concise-consistent-naming.pdf">Read</a>
+          </li>
+          <li id="gitclear-2025">
+            <cite>GitClear. (2025). AI Copilot code quality: 2025 data suggests 4x growth in code clones.</cite>
+            <a href="https://www.gitclear.com/ai_assistant_code_quality_2025_research">Read</a>
+          </li>
+          <li id="snyk-2024">
+            <cite>Snyk. (2024, February 22). Copilot amplifies insecure codebases by replicating vulnerabilities in your projects. Snyk Labs.</cite>
+            <a href="https://labs.snyk.io/resources/copilot-amplifies-insecure-codebases-by-replicating-vulnerabilities/">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

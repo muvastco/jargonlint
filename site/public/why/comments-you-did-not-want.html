@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Why does AI code have so many comments?</title>
+    <meta property="og:title" content="Why does AI code have so many comments?">
+    <meta
+      property="og:description"
+      content="A model writes a comment for each step, to say what the next line does. The comments double the text to read, and stay when the code changes."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/comments-you-did-not-want">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="A model writes a comment for each step, to say what the next line does. The comments double the text to read, and stay when the code changes."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/comments-you-did-not-want">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/linters">Linters</a></li>
+        <li><a href="/why/comments-you-did-not-want" aria-current="page">Comments</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>Why does AI code have so many comments?</h1>
+      <p class="lead">
+        A model writes a comment for each step, to say what the next line does. The comments double
+        the text you must read. They stay when the code changes, and then they are wrong.
+      </p>
+      <p class="date">Written <time datetime="2026-12-13">2026-12-13</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>You ask for a short function. The model writes the code, and a comment on each part.</p>
+        <p>Example:</p>
+        <pre><code>// Orchestrates resilient fetch operations.
+export async function getWithRetry(url, tries = 3) {
+  // Loop over the tries.
+  for (let i = 0; i &lt; tries; i++) {
+    // TODO: wait between tries
+    const response = await fetch(url); // Fetch the url.
+    if (response.ok) return response;
+  }
+}</code></pre>
+        <p>
+          Three of the four comments only say again what is in the code. <code>// Fetch the
+          url.</code> is next to a call to <code>fetch(url)</code>. Only the <code>TODO</code> has a
+          point that is not in the code.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">Case studies</h2>
+
+        <h3 id="model-mark">The share of comments is the mark of model code</h3>
+        <p>
+          A study from 2025 used 21,355 files that people wrote in C, C++, Java and Python. Four
+          models wrote each file again, with the same job for the code. The study then ran ten
+          checks of style on both sets. In each of the four, the best mark of model code was the
+          share of comments (<a href="#park-2025"><cite>Park et al., 2025</cite></a>).
+        </p>
+        <p>
+          Limit: the models are from 2023. The task was to write old code again, not to write new
+          code.
+        </p>
+
+        <h3 id="wrong-comments">Comments that do not match the code</h3>
+        <p>
+          A study from 2016 lists 17 cases where the name, the comment and the code of a thing
+          differ. In some, the comment names a check that is not in the code. In some, the comment
+          is the reverse of the name (<a href="#arnaoudova-2016"><cite>Arnaoudova et al.,
+          2016</cite></a>).
+        </p>
+        <p>
+          The authors show the cases to people who write code. Of the 30 people from outside the
+          code, 69 percent say that the cases are bad code.
+        </p>
+        <p>Limit: the study is of comments by people, in open source code.</p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          Some comments only name what the code does. They cost a reader time, with no new point. An
+          agent must read each comment on each job. You pay for those tokens.
+        </p>
+        <p>
+          The big cost is after a change. A person or a model edits the code and leaves the comment.
+          Now the comment is wrong, and the next reader may trust the comment.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>A rule in the prompt</dt>
+          <dd>
+            You ask for no comments. The model then drops the good ones too, or keeps the rule for
+            one file.
+          </dd>
+          <dt>A cut by hand</dt>
+          <dd>You delete each comment in review. This is slow, and the next change has more.</dd>
+          <dt>A tool that cuts all comments</dt>
+          <dd>Some comments must stay: a <code>TODO</code>, a license, a doc comment.</dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. The lint can also cut comments. You say which kinds to cut and which to keep.
+        </p>
+        <pre><code>[[comments.strip]]
+check = ["src/**/*.js"]
+kind = ["normal"]
+keep = ['^// TODO:']</code></pre>
+        <p>
+          <code>jargonlint strip --dry-run</code> lists each comment to cut, and writes no file:
+        </p>
+        <pre><code>./src/get.js
+  1:1   error  normal comment to strip (line, on its own line)
+  3:3   error  normal comment to strip (line, on its own line)
+  6:40  error  normal comment to strip (line, after code)
+
+3 problems</code></pre>
+        <p>
+          The <code>TODO</code> stays, and so does each doc comment. <code>jargonlint strip</code>
+          then cuts the three comments. When a cut will change the code, the tool leaves the file as
+          is.
+        </p>
+        <p>
+          See <a href="/how/commands">Commands</a> for the strip table and <a
+          href="/why/compare">Compare</a> for more tools. Read more: <a href="/why/new-words">why AI
+          code has new words</a> and <a href="/why/rules-dropped">why an agent drops your rules</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="arnaoudova-2016">
+            <cite>Arnaoudova, V., Di Penta, M., &amp; Antoniol, G. (2016). Linguistic antipatterns: What they are and how developers perceive them. Empirical Software Engineering, 21(1), 104-158. doi:10.1007/s10664-014-9350-8</cite>
+            <a href="https://www.veneraarnaoudova.ca/wp-content/uploads/2014/10/2014-EMSE-Arnaodova-et-al-Perception-LAs.pdf">Read</a>
+          </li>
+          <li id="park-2025">
+            <cite>Park, S., Jin, H., Cha, J., &amp; Han, Y.-S. (2025). Detection of LLM-paraphrased code and identification of the responsible LLM using coding style features. arXiv:2502.17749.</cite>
+            <a href="https://arxiv.org/abs/2502.17749">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

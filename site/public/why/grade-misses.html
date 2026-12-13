@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Can text pass a reading grade and still be hard to read?</title>
+    <meta property="og:title" content="Can text pass a reading grade and still be hard to read?">
+    <meta
+      property="og:description"
+      content="Yes. A reading grade is a count of letters, syllables and words. The count will miss a second negative word, and a clause inside a clause."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/grade-misses">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="Yes. A reading grade is a count of letters, syllables and words. The count will miss a second negative word, and a clause inside a clause."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/grade-misses">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/linters">Linters</a></li>
+        <li><a href="/why/grade-misses" aria-current="page">Grade misses</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>Can text pass a reading grade and still be hard to read?</h1>
+      <p class="lead">
+        Yes. A reading grade is a count of the letters and words in the text. The count will miss a
+        second "not" in a sentence. The count will also miss a clause inside a clause.
+      </p>
+      <p class="date">Written <time datetime="2026-12-13">2026-12-13</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>
+          A reading grade is a sum. Text with short words in short lines will get a low grade. So
+          text with short words can pass, and still be hard.
+        </p>
+        <p>Example:</p>
+        <pre><code>Do not skip the step unless the cache is not empty.
+
+The job that the hook that the run starts calls reads the key that the first step of the build that ran last wrote to the cache on disk.</code></pre>
+        <p>
+          Both lines pass a limit of grade 8, because each word is short. But read the first line
+          once more. When must you skip the step? In the second line, which part does the read?
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">Case studies</h2>
+
+        <h3 id="counts-length">A formula counts length, and no more</h3>
+        <p>
+          A review from 2000 has a list of the limits of a reading grade. The grade is a count of
+          the length of each word and each sentence. The grade does not show what the words mean, or
+          in what order they are. So text can get a good score and still fail the reader (<a
+          href="#redish-2000"><cite>Redish, 2000</cite></a>).
+        </p>
+        <p>Limit: the review is of old work, with no new test.</p>
+
+        <h3 id="negatives">A "not" takes more time</h3>
+        <p>
+          A study from 1972 shows people a sentence and an image. The person must say if the
+          sentence is true of the image. People need more time when the sentence has a "not" (<a
+          href="#clark-1972"><cite>Clark &amp; Chase, 1972</cite></a>).
+        </p>
+        <p>Limit: each sentence is very short, and has one "not" at most.</p>
+
+        <h3 id="long-links">A long link from word to word costs more</h3>
+        <p>
+          A study from 1998 has a model of why some sentences are hard. A reader must hold a word
+          until the word that ends the link. Each new word inside the link is one more cost. So a
+          clause inside a clause costs the most (<a href="#gibson-1998"><cite>Gibson,
+          1998</cite></a>).
+        </p>
+        <p>
+          In the second line of the example, the word <code>job</code> must wait 12 words for
+          <code>reads</code>.
+        </p>
+        <p>Limit: the study is a model, built on tests of how long people take to read.</p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          A reader can get a sentence with two "not" words wrong. Then the reader does the wrong
+          step. In docs for a tool, a wrong step can delete data.
+        </p>
+        <p>
+          The risk is the same for a model. A model will read your spec. A rule with two "not" words
+          is a rule a model can read the wrong way.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>A low grade limit</dt>
+          <dd>A low limit means short words. The two lines above have short words.</dd>
+          <dt>Review by hand</dt>
+          <dd>
+            A person can find a hard sentence. But the author wrote the sentence, so the author is a
+            bad judge.
+          </dd>
+          <dt>Style rules</dt>
+          <dd>
+            A rule like "say what to do" does help. No tool counts how often the rule is kept.
+          </dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. The lint has a reading grade. The lint also has two checks for what the grade can
+          miss.
+        </p>
+        <pre><code>[grade]
+check = ["**/*.md"]
+max = 8
+max_words = 25
+max_negative_words = 1</code></pre>
+        <p>For the two lines above, the lint reports:</p>
+        <pre><code>./README.md
+  3:1  error  too many negative words (2/1): "Do not skip the step unless the cache is not empty."
+  5:1  error  too long (29/25 words): "The job that the hook that the run starts calls reads the ke…"
+
+2 problems</code></pre>
+        <p>
+          The first hit is a count of words like "not". The second is a count of the words in a
+          sentence. A sentence below 25 words has no space for a clause in a clause in a clause.
+        </p>
+        <p>
+          See <a href="/how">How</a> to add the tool and <a href="/why/compare">Compare</a> for more
+          tools. Read more: <a href="/why/docs-too-hard">docs that are too hard</a> and <a
+          href="/why/sentences-read-wrong">word order</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="clark-1972">
+            <cite>Clark, H. H., &amp; Chase, W. G. (1972). On the process of comparing sentences against pictures. Cognitive Psychology, 3(3), 472-517. doi:10.1016/0010-0285(72)90019-9</cite>
+          </li>
+          <li id="gibson-1998">
+            <cite>Gibson, E. (1998). Linguistic complexity: Locality of syntactic dependencies. Cognition, 68(1), 1-76. doi:10.1016/S0010-0277(98)00034-1</cite>
+            <a href="https://tedlab.mit.edu/tedlab_website/researchpapers/Gibson_1998_Cogn.pdf">Read</a>
+          </li>
+          <li id="redish-2000">
+            <cite>Redish, J. (2000). Readability formulas have even more limitations than Klare discusses. ACM Journal of Computer Documentation, 24(3), 132-137. doi:10.1145/344599.344637</cite>
+            <a href="https://redish.net/wp-content/uploads/Redish_on_Readability_Formulas.pdf">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

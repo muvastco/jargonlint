@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Why must a word mean the same thing in code and docs?</title>
+    <meta property="og:title" content="Why must a word mean the same thing in code and docs?">
+    <meta
+      property="og:description"
+      content="A reader will trust a name. When a word has one job in the docs and a new job in the code, the reader will learn the wrong thing."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/one-word-two-jobs">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="A reader will trust a name. When a word has one job in the docs and a new job in the code, the reader will learn the wrong thing."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/one-word-two-jobs">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/linters">Linters</a></li>
+        <li><a href="/why/one-word-two-jobs" aria-current="page">One word, two jobs</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>Why must a word mean the same thing in code and docs?</h1>
+      <p class="lead">
+        A reader will trust a name. But a word can have one job in the docs and a new job in the
+        code. Then the reader will learn the wrong thing.
+      </p>
+      <p class="date">Written <time datetime="2026-12-13">2026-12-13</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>
+          The docs of a tool use <code>path</code> for the place of a file. The code of the tool has
+          a field with the same name.
+        </p>
+        <p>Example:</p>
+        <pre><code>pub struct Config {
+    pub grade: GradeConfig,
+    pub prune: PruneConfig,
+    pub path: NameConfig,
+}</code></pre>
+        <p>
+          In the docs, a path is where a file is. In the code, <code>path</code> holds the rules for
+          file names. And the type of the field has one more word for the rules:
+          <code>NameConfig</code>.
+        </p>
+        <p>
+          A new reader will read the docs first. Then the reader will guess what <code>path</code>
+          holds, and guess wrong.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">Case studies</h2>
+
+        <h3 id="say-and-do">Names that say one thing and do the next</h3>
+        <p>
+          A study from 2016 lists 17 cases where the name of a thing and the code differ. One is a
+          method with <code>get</code> in the name that does more than get. One is a method with
+          <code>is</code> in the name that does not return true or false (<a
+          href="#arnaoudova-2016"><cite>Arnaoudova et al., 2016</cite></a>).
+        </p>
+        <p>
+          The authors then show each case to people who write code. The study has 30 people from
+          outside the code, and 14 who work on the code. Of the first group, 69 percent say that the
+          cases are bad code. Of the second group, 51 percent say the same.
+        </p>
+        <p>
+          Limit: the study counts what people say. The study does not time a reader or count bugs.
+        </p>
+
+        <h3 id="few-fixes">Few people fix a name they know is wrong</h3>
+        <p>
+          The same study shows each case to the people who own the code. Those people then changed
+          the code in 10 percent of the cases (<a href="#arnaoudova-2016"><cite>Arnaoudova et al.,
+          2016</cite></a>). So a wrong name will stay, unless a check finds the name on the first
+          day.
+        </p>
+        <p>Limit: the count is small, and is from open source code.</p>
+
+        <h3 id="one-thing">One thing for each name</h3>
+        <p>
+          A study from 2006 sets a rule for names in code. Each name means one thing, and each thing
+          has one name. When a name has two jobs, the reader must use the code near the name to pick
+          one (<a href="#deissenboeck-2006"><cite>Deissenboeck &amp; Pizka, 2006</cite></a>).
+        </p>
+        <p>Limit: the study has a model and a tool, but no test with readers.</p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          People who write code use about 58 percent of their time to learn what code does (<a
+          href="#xia-2018"><cite>Xia et al., 2018</cite></a>). A name is the fast way to learn that.
+          A name with two jobs is a slow way, or a wrong one.
+        </p>
+        <p>
+          The cost is high for a model too. A model will read the docs and the code as one text. The
+          model will then use the word for both jobs in new code.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>Review by hand</dt>
+          <dd>
+            A person must know both the docs and the code to find the clash. Most reviews are of one
+            of the two.
+          </dd>
+          <dt>A list of terms in a doc</dt>
+          <dd>The list has what each word means. No tool checks the code with the list.</dd>
+          <dt>A fix when found</dt>
+          <dd>The study above shows that most wrong names stay.</dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. You can mark a word as a term: the one word for a thing.
+        </p>
+        <pre><code>[words]
+terms = ["path"]</code></pre>
+        <p>
+          The lint checks fields that are next to each other. Here, two fields pair a name with a
+          type of the same word. The last one does not:
+        </p>
+        <pre><code>./src/config.rs
+  4:15  error  use "path" for "name"
+
+1 problem</code></pre>
+        <p>
+          The hit means that the type and the field must use one word. Now you pick: the field is
+          <code>name</code>, or the type is <code>PathConfig</code>.
+        </p>
+        <p>
+          See <a href="/how">How</a> to add the tool and <a href="/why/compare">Compare</a> for more
+          tools. Read more: <a href="/why/two-words-one-thing">two words for one thing</a> and <a
+          href="/why/words-in-names">words in names</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="arnaoudova-2016">
+            <cite>Arnaoudova, V., Di Penta, M., &amp; Antoniol, G. (2016). Linguistic antipatterns: What they are and how developers perceive them. Empirical Software Engineering, 21(1), 104-158. doi:10.1007/s10664-014-9350-8</cite>
+            <a href="https://www.veneraarnaoudova.ca/wp-content/uploads/2014/10/2014-EMSE-Arnaodova-et-al-Perception-LAs.pdf">Read</a>
+          </li>
+          <li id="deissenboeck-2006">
+            <cite>Deissenboeck, F., &amp; Pizka, M. (2006). Concise and consistent naming. Software Quality Journal, 14(3), 261-282. doi:10.1007/s11219-006-9219-1</cite>
+            <a href="https://itestra.com/media/publications/concise-consistent-naming.pdf">Read</a>
+          </li>
+          <li id="xia-2018">
+            <cite>Xia, X., Bao, L., Lo, D., Xing, Z., Hassan, A. E., &amp; Li, S. (2018). Measuring program comprehension: A large-scale field study with professionals. IEEE Transactions on Software Engineering, 44(10), 951-976. doi:10.1109/TSE.2017.2734091</cite>
+            <a href="https://baolingfeng.github.io/papers/tsecomprehension.pdf">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

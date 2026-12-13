@@ -36,7 +36,7 @@ npx prettier --check .htmlvalidate.json .markuplintrc.json .pa11y.json .prettier
 npx html-validate --max-warnings 0 'public/**/*.html'
 npx markuplint --no-allow-warnings --max-warnings 0 'public/**/*.html'
 npx stylelint --max-warnings 0 'public/**/*.css'
-java -jar node_modules/vnu-jar/build/dist/vnu.jar --Werror --also-check-css --also-check-svg dist/*.html dist/docs/*.html dist/assets/*.css dist/assets/*.svg
+java -jar node_modules/vnu-jar/build/dist/vnu.jar --Werror --also-check-css --also-check-svg dist/*.html dist/*/*.html dist/assets/*.css dist/assets/*.svg
 WRANGLER_SEND_METRICS=false npx wrangler deploy --dry-run
 
 ((browser == 1)) || exit 0

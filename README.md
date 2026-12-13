@@ -66,6 +66,8 @@ did, with one prompt, long ago. Now the problems start:
 - **Your code splits.** One file uses "get". The next uses `resilientFetch`.
   Each bug report starts with: what does this word mean?
 
+The [Why](https://jargonlint.com/why) page has the studies on each problem.
+
 ## Fix 1: review each line
 
 You can read each line the model writes, and rename by hand:
