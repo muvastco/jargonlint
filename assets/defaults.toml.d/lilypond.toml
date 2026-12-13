@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 ily = "lilypond"
 ly = "lilypond"
 
-[rules.syntax.parsers.lilypond]
+[syntax.parsers.lilypond]
 word = '[A-Za-z]+'
 keywords = []
 regions = [

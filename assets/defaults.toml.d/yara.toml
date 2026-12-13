@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 yar = "yara"
 yara = "yara"
 
-[rules.syntax.parsers.yara]
+[syntax.parsers.yara]
 keywords = ["all", "and", "any", "ascii", "at", "base64", "base64wide", "condition", "contains", "endswith", "entrypoint", "false", "filesize", "for", "fullword", "global", "icontains", "iendswith", "iequals", "import", "in", "include", "istartswith", "matches", "meta", "nocase", "none", "not", "of", "or", "private", "rule", "startswith", "strings", "them", "true", "wide", "xor"]
 regions = [
     { open = '/\*', close = "*/", token = "BlockComment" },

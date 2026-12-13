@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 "cargo.lock" = "toml"
 "cargo.toml.orig" = "toml"
 "gopkg.lock" = "toml"
@@ -12,7 +12,7 @@ toml = "toml"
 "toml.example" = "toml"
 "uv.lock" = "toml"
 
-[rules.syntax.parsers.toml]
+[syntax.parsers.toml]
 keep = { schema = '^\x23:schema\b' }
 tokens = { Number = "none" }
 keywords = ["false", "inf", "nan", "true"]

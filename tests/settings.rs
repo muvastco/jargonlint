@@ -207,7 +207,7 @@ fn fit(lint: &Lint, lexers: &Memo<jargonlint::Lexer>, place: &Place<'_>) -> Resu
             lexers,
             &FilePath::from(place.path),
             &built.text,
-            &lint.rules.syntax,
+            &lint.config.syntax,
         )
         .or_fail()?;
         let covered = probe.char_indices().all(|(offset, ch)| {
@@ -265,16 +265,16 @@ fn lints() -> Result<Lints> {
     let mut off = BTreeMap::new();
     for kind in GRADED {
         let mut lint = strict()?;
-        lint.syntax.check.retain(|found| *found != kind);
-        lint.syntax.grade.retain(|found| *found != kind);
+        lint.config.syntax.check.retain(|found| *found != kind);
+        lint.config.syntax.grade.retain(|found| *found != kind);
         drop(off.insert(kind, lint));
     }
     let mut strip = strict()?;
     let config = config("[[comments.strip]]\ncheck = [\"**\"]\n")?;
-    strip.keep = config.comments.keep;
+    strip.config.comments.keep = config.comments.keep;
     for target in config.comments.strip {
         strip.strip.push(StripTarget {
-            files: PickTree::new(&strip.rules.files, &target.check, &target.skip).or_fail()?,
+            files: PickTree::new(&strip.config.files, &target.check, &target.skip).or_fail()?,
             keep: target.keep,
             place: target.place,
             kind: target.kind,
@@ -297,7 +297,7 @@ fn outside(
     (from, to): (usize, usize),
 ) -> Result<Vec<(SpanKind, Str)>> {
     let spans =
-        ParseService::spans(lexers, &FilePath::from(path), text, &lint.rules.syntax).or_fail()?;
+        ParseService::spans(lexers, &FilePath::from(path), text, &lint.config.syntax).or_fail()?;
     spans
         .iter()
         .filter(|span| !GRADED.contains(&span.kind) && (span.end <= from || span.start >= to))
@@ -317,7 +317,7 @@ fn places<'fixture>(
     text: &'fixture str,
 ) -> Result<Vec<Place<'fixture>>> {
     let spans =
-        ParseService::spans(lexers, &FilePath::from(path), text, &lint.rules.syntax).or_fail()?;
+        ParseService::spans(lexers, &FilePath::from(path), text, &lint.config.syntax).or_fail()?;
     let inner = |ch: char| ch.is_alphanumeric() || "_@/$".contains(ch);
     Ok(text
         .match_indices(PLACE)
@@ -352,7 +352,7 @@ fn places<'fixture>(
 
 fn point(text: &str, at: usize, lint: &Lint) -> Result<(usize, usize)> {
     let head = text.get(..at).or_fail()?;
-    let words = &lint.rules.words;
+    let words = &lint.config.words;
     Ok((
         words.first_line + head.matches(words.newline).count(),
         words.first_col
@@ -410,16 +410,17 @@ fn sentence_of<'hit>(hit: &'hit Hit<'_>) -> Option<(&'static str, &'hit str)> {
 }
 
 fn strict() -> Result<Lint> {
-    let config = config("")?;
-    let rules = SettingsRepo::rules().or_fail()?;
+    let mut config = config("")?;
+    config.words.skip_shorter_than = 1;
+    config.words.skip_longer_than = usize::MAX;
+    config.comments.keep = Vec::with_capacity(usize::MIN);
+    config.output.cut_quotes_longer_than = usize::MAX;
     Ok(Lint {
-        name_pick: PickTree::new(&rules.files, &[], &[]).or_fail()?,
-        text_pick: PickTree::new(&rules.files, &[], &[]).or_fail()?,
+        name_pick: PickTree::new(&config.files, &[], &[]).or_fail()?,
+        text_pick: PickTree::new(&config.files, &[], &[]).or_fail()?,
         dictionary: SyllableRepo::dictionary(),
-        skip_words_shorter_than: 1,
-        skip_words_longer_than: usize::MAX,
         grade_rules: Some(GradeRuleSet {
-            include: PickTree::new(&rules.files, &[Str::from("**")], &[]).or_fail()?,
+            include: PickTree::new(&config.files, &[Str::from("**")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(usize::MIN),
             max_negative_words: 1,
@@ -427,12 +428,9 @@ fn strict() -> Result<Lint> {
             skip_sentences_shorter_than: 1,
             formulas_over_grade: 1,
         }),
-        keep: Vec::with_capacity(usize::MIN),
-        rules,
+        config,
         strip: Vec::with_capacity(usize::MIN),
-        cut_quotes_longer_than: usize::MAX,
         symbols: Set::new(),
-        syntax: config.syntax,
         terms: None,
         words: Set::new(),
     })

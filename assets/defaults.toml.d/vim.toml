@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 ".exrc" = "vim"
 ".gvimrc" = "vim"
 ".nvimrc" = "vim"
@@ -13,7 +13,7 @@ vimrc = "vim"
 vimscript = "vim"
 vmb = "vim"
 
-[rules.syntax.parsers.vim]
+[syntax.parsers.vim]
 tokens = { Name = "name" }
 word = '(?:[abglstvw]:|&(?:[lg]:)?)?[A-Za-z_][\w#]*'
 member = ""

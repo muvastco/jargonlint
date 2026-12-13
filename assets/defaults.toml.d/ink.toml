@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 ink = "ink"
 
-[rules.syntax.parsers.ink]
+[syntax.parsers.ink]
 tokens = { Text = "text" }
 keywords = []
 regions = [

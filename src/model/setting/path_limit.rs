@@ -1,7 +1,7 @@
 use crate::shared::{Pattern, Str};
 
 #[derive(Debug)]
-pub struct PortableRuleSet {
+pub struct PathLimit {
     pub chars: Pattern,
     pub max_name_bytes: usize,
     pub max_path_bytes: usize,

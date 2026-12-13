@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 resource = "robot"
 robot = "robot"
 
-[rules.syntax.parsers.robot]
+[syntax.parsers.robot]
 tokens = { Text = "text" }
 keywords = []
 regions = [

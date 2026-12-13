@@ -1,7 +1,7 @@
 use crate::shared::Str;
 
 #[derive(Debug)]
-pub struct PruneRuleSet {
+pub struct PruneConfig {
     pub hint_words: usize,
     pub max_senses: usize,
     pub max_targets: usize,

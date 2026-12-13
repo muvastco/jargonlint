@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 earthfile = "earthly"
 
-[rules.syntax.parsers.earthly]
+[syntax.parsers.earthly]
 keywords = ["ARG", "ARTIFACT", "AS", "BUILD", "CACHE", "CLONE", "CMD", "COPY", "DO", "DOCKER", "ELSE", "END", "ENTRYPOINT", "ENV", "EXPOSE", "FINALLY", "FOR", "FROM", "FUNCTION", "GIT", "HOST", "IF", "IMAGE", "IMPORT", "IN", "LABEL", "LET", "LOCALLY", "PROJECT", "RUN", "SAVE", "SET", "TRY", "USER", "VERSION", "VOLUME", "WAIT", "WITH", "WORKDIR"]
 regions = [
     { open = '\x23.*', token = "Comment" },

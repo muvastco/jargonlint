@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 gap = "gap"
 gi = "gap"
 
-[rules.syntax.parsers.gap]
+[syntax.parsers.gap]
 keywords = ["and", "atomic", "break", "continue", "do", "elif", "else", "end", "fail", "false", "fi", "for", "function", "if", "in", "local", "not", "od", "or", "quit", "readonly", "readwrite", "rec", "repeat", "return", "then", "true", "until", "while"]
 regions = [
     { open = '\x23.*', token = "Comment" },

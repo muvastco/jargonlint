@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 app = "erlang"
 "app.src" = "erlang"
 emakefile = "erlang"
@@ -12,7 +12,7 @@ hrl = "erlang"
 xrl = "erlang"
 yrl = "erlang"
 
-[rules.syntax.parsers.erlang]
+[syntax.parsers.erlang]
 identifier = "Quoted"
 word = '[A-Za-z_][\w@]*'
 member = ""

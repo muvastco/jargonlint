@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 d2 = "d2"
 
-[rules.syntax.parsers.d2]
+[syntax.parsers.d2]
 tokens = { Text = "text" }
 word = '[A-Za-z_][\w-]*'
 keywords = ["direction", "fill", "label", "near", "shape", "stroke", "style", "vars"]

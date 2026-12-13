@@ -1,13 +1,16 @@
-use std::collections::HashMap;
-
-use serde::Deserialize;
-
 use crate::model::{NameSet, PathConfig};
-use crate::shared::Str;
 use crate::shared::anchored_schema::AnchoredSchema;
+use crate::shared::name_case_schema::NameCaseSchema;
 use crate::shared::name_rule_schema::NameRuleSchema;
 use crate::shared::name_scope_schema::NameScopeSchema;
+use crate::shared::name_set_schema::NameSetSchema;
+use crate::shared::name_style_schema::NameStyleSchema;
+use crate::shared::path_limit_schema::PathLimitSchema;
+use crate::shared::pattern_schema::PatternSchema;
 use crate::shared::portability_schema::PortabilitySchema;
+use crate::shared::{Pattern, Str};
+use serde::Deserialize;
+use std::collections::HashMap;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -23,6 +26,20 @@ pub(crate) struct PathSchema {
     sigils: Vec<AnchoredSchema>,
     skip: Vec<Box<str>>,
     word_kinds: Vec<Box<str>>,
+    cases: HashMap<Box<str>, NameCaseSchema>,
+    dot: Box<str>,
+    either: Box<str>,
+    kinds_of: HashMap<Box<str>, Vec<Box<str>>>,
+    known_names: Vec<Box<str>>,
+    limits: PathLimitSchema,
+    preset: HashMap<Box<str>, NameSetSchema>,
+    probe: Vec<Box<str>>,
+    short_words: HashMap<Box<str>, Box<str>>,
+    slash: Box<str>,
+    styles: HashMap<Box<str>, NameStyleSchema>,
+    word: PatternSchema,
+    kind_letters: HashMap<Box<str>, Box<str>>,
+    word_sets: HashMap<Box<str>, Vec<Box<str>>>,
 }
 
 impl PathSchema {
@@ -50,6 +67,62 @@ impl PathSchema {
                 .word_kinds
                 .iter()
                 .map(|kind| Str::lowercase(kind))
+                .collect(),
+            cases: self
+                .cases
+                .into_iter()
+                .map(|(name, case)| (Str::from(name), case.into_name_case()))
+                .collect(),
+            dot: Str::from(self.dot),
+            either: Str::from(self.either),
+            kinds_of: self
+                .kinds_of
+                .iter()
+                .map(|(word, kinds)| {
+                    (
+                        Str::lowercase(word),
+                        kinds.iter().map(|kind| Str::lowercase(kind)).collect(),
+                    )
+                })
+                .collect(),
+            known_names: self
+                .known_names
+                .iter()
+                .map(|name| Str::lowercase(name))
+                .collect(),
+            limits: self.limits.into_limits(),
+            preset: self
+                .preset
+                .into_iter()
+                .map(|(name, set)| (Str::from(name), set.into_name_set()))
+                .collect(),
+            probe: self.probe.iter().map(|word| Str::lowercase(word)).collect(),
+            short_words: self
+                .short_words
+                .iter()
+                .map(|(short, full)| (Str::lowercase(short), Str::lowercase(full)))
+                .collect(),
+            slash: Str::from(self.slash),
+            styles: self
+                .styles
+                .into_iter()
+                .map(|(name, style)| (Str::from(name), style.into_name_style()))
+                .collect(),
+            word: Pattern::from(self.word),
+            kind_letters: self
+                .kind_letters
+                .iter()
+                .map(|(name, letters)| (Str::lowercase(name), Str::lowercase(letters)))
+                .collect(),
+            word_sets: self
+                .word_sets
+                .iter()
+                .map(|(name, words)| {
+                    (
+                        Str::lowercase(name),
+                        words.iter().map(|word| Str::lowercase(word)).collect(),
+                    )
+                })
                 .collect(),
         }
     }

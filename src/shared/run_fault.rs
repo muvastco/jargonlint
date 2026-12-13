@@ -21,20 +21,20 @@ impl Display for RunFault {
             ),
             RunError::ExitFailed { path, code } => write!(
                 f,
-                "{path} sets rules.exit_failed to {code}, which clean or hits use"
+                "{path} sets output.exit_failed to {code}, which clean or hits use"
             ),
             RunError::Invalid { source: _source } => write!(f, "settings have invalid values"),
             RunError::NameAffix { case } => write!(
                 f,
                 "case {case} is a pattern case, so its rules cannot have a prefix or suffix"
             ),
-            RunError::NameCase { case } => write!(f, "no case in rules.path.cases is named {case}"),
+            RunError::NameCase { case } => write!(f, "no case in path.cases is named {case}"),
             RunError::NameKind { kind } => write!(
                 f,
-                "no kind in rules.path.word_kinds or rules.path.word_sets is named {kind}"
+                "no kind in path.kind_letters or path.word_sets is named {kind}"
             ),
             RunError::NamePreset { preset } => {
-                write!(f, "no preset in rules.path.presets is named {preset}")
+                write!(f, "no preset in path.preset is named {preset}")
             }
             RunError::NameProbe { case } => write!(
                 f,
@@ -42,11 +42,11 @@ impl Display for RunFault {
             ),
             RunError::NameSet { set } => write!(
                 f,
-                "rules.path.word_sets.{set} has the name of a kind in rules.path.word_kinds"
+                "path.word_sets.{set} has the name of a kind in path.kind_letters"
             ),
             RunError::NameStyle { case, style } => write!(
                 f,
-                "case {case} uses style {style}, which is not in rules.path.styles"
+                "case {case} uses style {style}, which is not in path.styles"
             ),
             RunError::NoParser { language } => write!(f, "no parser is named {language}"),
             RunError::Missing { path, glob: false } => write!(f, "no file or folder named {path}"),
@@ -75,7 +75,7 @@ impl Display for RunFault {
             RunError::Sniff {
                 pattern,
                 source: _source,
-            } => write!(f, "cannot build the rules.syntax.sniff pattern {pattern}"),
+            } => write!(f, "cannot build the syntax.sniff pattern {pattern}"),
             RunError::Token { language, token } => {
                 write!(
                     f,

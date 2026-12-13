@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 soy = "soy"
 
-[rules.syntax.parsers.soy]
+[syntax.parsers.soy]
 tokens = { Text = "text" }
 identifier = "Text"
 braces = ["{", "}"]

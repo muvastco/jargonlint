@@ -1,6 +1,6 @@
 use garde::Validate;
 
-use crate::model::PruneRuleSet;
+use crate::model::PruneConfig;
 use crate::shared::length_check::LengthCheck;
 
 #[derive(Debug, Validate)]
@@ -16,12 +16,12 @@ pub(crate) struct PruneCheck {
 }
 
 impl PruneCheck {
-    pub(crate) const fn new(prune_rules: &PruneRuleSet) -> Self {
+    pub(crate) const fn new(prune: &PruneConfig) -> Self {
         Self {
-            max_senses: prune_rules.max_senses,
-            max_targets: prune_rules.max_targets,
-            merge_pos: LengthCheck::new(prune_rules.merge_pos.len()),
-            suffixes: LengthCheck::new(prune_rules.suffixes.len()),
+            max_senses: prune.max_senses,
+            max_targets: prune.max_targets,
+            merge_pos: LengthCheck::new(prune.merge_pos.len()),
+            suffixes: LengthCheck::new(prune.suffixes.len()),
         }
     }
 }

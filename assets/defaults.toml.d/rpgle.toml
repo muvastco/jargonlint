@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 rpgle = "rpgle"
 sqlrpgle = "rpgle"
 
-[rules.syntax.parsers.rpgle]
+[syntax.parsers.rpgle]
 keywords = []
 regions = [
     { open = '(?m)^.{5}\*[^\n]*', token = "Comment" },

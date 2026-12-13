@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 thy = "isabelle"
 
-[rules.syntax.parsers.isabelle]
+[syntax.parsers.isabelle]
 tokens = { Text = "text" }
 keywords = ["and", "apply", "begin", "by", "datatype", "definition", "done", "end", "fun", "imports", "lemma", "proof", "qed", "section", "text", "theorem", "theory", "where"]
 regions = [

@@ -1,11 +1,11 @@
 use serde::Deserialize;
 
-use crate::model::FileRuleSet;
+use crate::model::FileConfig;
 use crate::shared::Str;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct FileRulesSchema {
+pub(crate) struct FilesSchema {
     common: Box<str>,
     binary_bytes: usize,
     byte_order_mark: char,
@@ -21,6 +21,7 @@ pub(crate) struct FileRulesSchema {
     init_skip: Vec<Box<str>>,
     init_symbols: Vec<Box<str>>,
     init_text: Vec<Box<str>>,
+    init_words: Vec<Box<str>>,
     name: Box<str>,
     negate: char,
     path: Box<str>,
@@ -38,9 +39,9 @@ pub(crate) struct FileRulesSchema {
     words: Box<str>,
 }
 
-impl FileRulesSchema {
-    pub(crate) fn into_file_rules(self) -> FileRuleSet {
-        FileRuleSet {
+impl FilesSchema {
+    pub(crate) fn into_files(self) -> FileConfig {
+        FileConfig {
             common: Str::from(self.common),
             binary_bytes: self.binary_bytes,
             byte_order_mark: self.byte_order_mark,
@@ -56,6 +57,7 @@ impl FileRulesSchema {
             init_skip: self.init_skip.into_iter().map(Str::from).collect(),
             init_symbols: self.init_symbols.into_iter().map(Str::from).collect(),
             init_text: self.init_text.into_iter().map(Str::from).collect(),
+            init_words: self.init_words.into_iter().map(Str::from).collect(),
             name: Str::from(self.name),
             negate: self.negate,
             path: Str::from(self.path),

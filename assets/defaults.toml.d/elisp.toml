@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 ".abbrev_defs" = "elisp"
 ".emacs" = "elisp"
 ".emacs.desktop" = "elisp"
@@ -16,7 +16,7 @@ emacs = "elisp"
 emacs-lisp = "elisp"
 "project.ede" = "elisp"
 
-[rules.syntax.parsers.elisp]
+[syntax.parsers.elisp]
 keep = { autoload = '^;;;\x23\x23\x23' }
 word = '[^\s()\[\]"\x27;`,\x23?][^\s()\[\]"\x27;`,]*'
 member = ""

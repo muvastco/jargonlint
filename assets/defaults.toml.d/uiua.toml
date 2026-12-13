@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 ua = "uiua"
 uiua = "uiua"
 
-[rules.syntax.parsers.uiua]
+[syntax.parsers.uiua]
 word = '[A-Za-z]+'
 keywords = ["Arch", "DllExt", "ExeExt", "Family", "NumProcs", "Os", "Sep", "above", "anti", "astar", "below", "both", "bracket", "by", "content", "cross", "deal", "do", "each", "f", "fill", "fold", "fork", "group", "inventory", "obverse", "off", "on", "partition", "path", "pool", "quote", "rectify", "reduce", "repeat", "rerank", "rows", "scan", "self", "signature", "spawn", "stringify", "table", "try", "tuples", "un", "under", "unpack", "with"]
 regions = [

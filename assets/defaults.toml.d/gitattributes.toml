@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 ".agignore" = "gitattributes"
 ".aiexclude" = "gitattributes"
 ".aiignore" = "gitattributes"
@@ -35,7 +35,7 @@ gitignore = "gitattributes"
 gitignore-global = "gitattributes"
 gitignore_global = "gitattributes"
 
-[rules.syntax.parsers.gitattributes]
+[syntax.parsers.gitattributes]
 tokens = { Pattern = "none", Value = "string" }
 word = '[\p{XID_Start}_][\p{XID_Continue}.-]*'
 regions = [

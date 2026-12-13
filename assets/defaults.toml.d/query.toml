@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 query = "query"
 scm = "query"
 
-[rules.syntax.parsers.query]
+[syntax.parsers.query]
 word = '[A-Za-z_][\w.?!-]*'
 keywords = ["MISSING", "_"]
 regions = [

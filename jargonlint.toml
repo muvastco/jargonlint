@@ -136,7 +136,7 @@ common = [
     "install", "instead", "into", "item", "items", "iter",
     "iterator", "jargonlint", "javascript", "join", "keeps", "kept", "kincaid",
     "kind", "last", "left", "length", "letter",
-    "letters", "level", "license", "limit",
+    "letters", "level", "license", "limit", "limits",
     "like", "line", "lines", "lint", "lints", "list",
     "long", "longer", "lower", "lowercase",
     "macro", "main", "make", "many", "markdown", "marketplace",
@@ -359,17 +359,15 @@ common = [
     "xz", "xzf", "y", "yci", "yes", "yml", "you", "z", "zh", "zip", "zq", "zsh", "zst", "zz",
 ]
 terms = ["path"]
-
-[rules.words]
 word = '[0-9a-f]{32,}|\\\p{Alphabetic}|\p{Alphabetic}+(?:\x27\p{Alphabetic}+)*'
 
-[rules.syntax.parsers.javascript.tokens]
+[syntax.parsers.javascript.tokens]
 Comment = "none"
 
 [path]
 check = ["**"]
 skip = [
-    ".githooks/**", ".claude-plugin/**", "plugin/.claude-plugin/**", ".github/**",
+    ".*",
     "Cargo.toml", "Cargo.lock", "LICENSE", "site/public/_headers", "assets/defaults.toml.d/**",
 ]
 presets = ["rust", "markdown"]

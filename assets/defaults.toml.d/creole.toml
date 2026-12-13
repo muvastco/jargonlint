@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 creole = "creole"
 
-[rules.syntax.parsers.creole]
+[syntax.parsers.creole]
 tokens = { Text = "text" }
 keywords = []
 regions = [

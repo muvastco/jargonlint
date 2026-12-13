@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 fish = "fish"
 
-[rules.syntax.parsers.fish]
+[syntax.parsers.fish]
 member = ""
 keywords = []
 regions = [

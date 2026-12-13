@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 aux = "tex"
 bbx = "tex"
 bib = "tex"
@@ -16,7 +16,7 @@ sty = "tex"
 tex = "tex"
 w = "tex"
 
-[rules.syntax.parsers.tex]
+[syntax.parsers.tex]
 tokens = { JoinComment = "comment", Text = "text" }
 keywords = []
 regions = [

@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 lagda = "literate-agda"
 
-[rules.syntax.parsers.literate-agda]
+[syntax.parsers.literate-agda]
 tokens = { Text = "text" }
 identifier = "Text"
 keywords = []

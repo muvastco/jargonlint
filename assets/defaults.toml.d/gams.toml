@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 gms = "gams"
 
-[rules.syntax.parsers.gams]
+[syntax.parsers.gams]
 keywords = []
 regions = [
     { open = '(?ims)^\$ontext\b.*?^\$offtext\b', token = "BlockComment" },

@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 latte = "smarty"
 
-[rules.syntax.parsers.smarty]
+[syntax.parsers.smarty]
 tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]

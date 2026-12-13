@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 rdoc = "rdoc"
 
-[rules.syntax.parsers.rdoc]
+[syntax.parsers.rdoc]
 tokens = { Text = "text" }
 keywords = []
 regions = [

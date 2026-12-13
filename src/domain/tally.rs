@@ -1,5 +1,5 @@
 use crate::domain::WordTreeLookup;
-use crate::model::{Merge, PruneFilter, PruneRuleSet, WordTree};
+use crate::model::{Merge, PruneConfig, PruneFilter, WordTree};
 use crate::shared::{BTreeMap, Display, Formatter, Map, NonZeroUsize, Set, Str, fmt, mem};
 
 #[derive(Debug)]
@@ -23,7 +23,7 @@ impl<'words> Tally<'words> {
         &self,
         filter: &PruneFilter,
         (outside, texts): (&Self, &Self),
-        rules: &PruneRuleSet,
+        prune: &PruneConfig,
         syllables: Count,
     ) -> Set<&'words str>
     where
@@ -58,7 +58,7 @@ impl<'words> Tally<'words> {
                             && outside.0.get(word).is_none_or(|other| *other == usize::MIN)
                             && (!*only_text
                                 || texts.0.get(word).is_some_and(|used| *used > usize::MIN))))
-                    && (!has_base || self.has_base(word, &rules.suffixes))
+                    && (!has_base || self.has_base(word, &prune.suffixes))
                     && (words.is_empty()
                         || words.iter().any(|only| only.eq_ignore_ascii_case(word)))
             })
@@ -66,12 +66,12 @@ impl<'words> Tally<'words> {
             .collect()
     }
 
-    pub fn merges(&self, tree: &'static WordTree, rules: &PruneRuleSet) -> Vec<Merge<'words>> {
+    pub fn merges(&self, tree: &'static WordTree, prune: &PruneConfig) -> Vec<Merge<'words>> {
         let mut words: Vec<&'words str> = self.0.keys().copied().collect();
         words.sort_unstable();
         let mut links = Vec::with_capacity(words.len());
         for &word in &words {
-            for suffix in &rules.suffixes {
+            for suffix in &prune.suffixes {
                 if let Some((&base, _)) = word
                     .strip_suffix(suffix.as_ref())
                     .and_then(|base| self.0.get_key_value(base))
@@ -98,7 +98,7 @@ impl<'words> Tally<'words> {
             for sense in WordTreeLookup(tree).senses(root(word)) {
                 let merged = WordTreeLookup(tree)
                     .pos(sense.set)
-                    .is_some_and(|pos| rules.merge_pos.iter().any(|kind| kind.as_ref() == pos));
+                    .is_some_and(|pos| prune.merge_pos.iter().any(|kind| kind.as_ref() == pos));
                 if sense.number == NonZeroUsize::MIN.get() && merged {
                     by_set.entry(sense.set).or_default().push(word);
                 }
@@ -108,7 +108,7 @@ impl<'words> Tally<'words> {
             for (at, &left) in set_words.iter().enumerate() {
                 for &right in set_words.iter().skip(at + NonZeroUsize::MIN.get()) {
                     let fewest = senses.get(left).min(senses.get(right));
-                    if fewest.is_some_and(|count| *count <= rules.max_senses)
+                    if fewest.is_some_and(|count| *count <= prune.max_senses)
                         && !links.contains(&(left, right, true))
                     {
                         links.push((left, right, root(left) == root(right)));

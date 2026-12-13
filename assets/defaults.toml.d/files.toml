@@ -1,4 +1,4 @@
-[rules.files]
+[files]
 common = "common"
 binary_bytes = 8000
 byte_order_mark = "\uFEFF"
@@ -14,6 +14,7 @@ init_presets_skip = ["markdown"]
 init_skip = ["paths", "smaller_than_bytes", "larger_than_bytes"]
 init_symbols = ["allowed"]
 init_text = ["check", "skip"]
+init_words = ["skip_longer_than", "skip_shorter_than", "terms"]
 name = "name"
 negate = "!"
 path = "path"

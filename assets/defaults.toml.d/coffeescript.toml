@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 _coffee = "coffeescript"
 _ls = "coffeescript"
 cakefile = "coffeescript"
@@ -11,7 +11,7 @@ iced = "coffeescript"
 imba = "coffeescript"
 slakefile = "coffeescript"
 
-[rules.syntax.parsers.coffeescript]
+[syntax.parsers.coffeescript]
 word = '@?[A-Za-z_$][\w$]*'
 braces = ["{", "}"]
 keywords = ["and", "async", "await", "break", "by", "catch", "class", "const", "continue", "debugger", "default", "delete", "do", "else", "export", "extends", "false", "finally", "for", "from", "if", "import", "in", "instanceof", "is", "isnt", "let", "loop", "new", "no", "not", "null", "of", "off", "on", "or", "return", "super", "switch", "then", "this", "throw", "true", "try", "typeof", "undefined", "unless", "until", "when", "while", "yes", "yield"]

@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 rtf = "rtf"
 
-[rules.syntax.parsers.rtf]
+[syntax.parsers.rtf]
 tokens = { Text = "text" }
 keywords = []
 regions = [

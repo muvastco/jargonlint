@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 bru = "bru"
 
-[rules.syntax.parsers.bru]
+[syntax.parsers.bru]
 word = '[A-Za-z_][\w-]*'
 keywords = []
 regions = [

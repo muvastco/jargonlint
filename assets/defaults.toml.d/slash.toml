@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 sl = "slash"
 
-[rules.syntax.parsers.slash]
+[syntax.parsers.slash]
 tokens = { Text = "text" }
 identifier = "Text"
 keywords = []

@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 vue = "vue"
 
-[rules.syntax.parsers.vue]
+[syntax.parsers.vue]
 tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]

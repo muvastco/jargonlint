@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 jsonnet = "jsonnet"
 libsonnet = "jsonnet"
 
-[rules.syntax.parsers.jsonnet]
+[syntax.parsers.jsonnet]
 keywords = ["assert", "else", "error", "false", "for", "function", "if", "import", "importbin", "importstr", "in", "local", "null", "self", "super", "tailstrict", "then", "true"]
 regions = [
     { open = '/\*', close = "*/", token = "BlockComment" },

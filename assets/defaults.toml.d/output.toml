@@ -1,3 +1,4 @@
 [output]
 cut_quotes_longer_than = 60
 format = "stylish"
+exit_failed = 2

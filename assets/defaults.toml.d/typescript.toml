@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 bun = "typescript"
 cds = "typescript"
 compact = "typescript"
@@ -16,7 +16,7 @@ ts-node = "typescript"
 tsp = "typescript"
 typescript = "typescript"
 
-[rules.syntax.parsers.typescript]
+[syntax.parsers.typescript]
 keep = { reference = '^///[ \t]*<(?:reference|amd-)', eslint = '\beslint-', ts = '@ts-', prettier = '\bprettier-ignore\b', pure = '[\x23@]__(?:PURE|NO_SIDE_EFFECTS)__', source_map = '^//[\x23@][ \t]*source(?:Mapping)?URL=', jsx = '@jsx', flow = '@flow\b', bundler = '\b(?:webpack[A-Z]\w*|vite-ignore)\b', coverage = '\b(?:istanbul|c8|v8)[ \t]+ignore\b', license = '^/\*!|@license\b|@preserve\b', biome = '\bbiome-ignore\b', deno = '\bdeno-(?:lint|fmt)-ignore', oxlint = '\boxlint-' }
 braces = ["{", "}"]
 word = '[A-Za-z_$][\w$]*'

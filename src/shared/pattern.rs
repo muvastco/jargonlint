@@ -6,7 +6,7 @@ use std::sync::Mutex;
 
 use regex::Regex;
 
-use crate::model::TextRuleSet;
+use crate::model::WordConfig;
 use crate::shared::pattern_schema::PatternSchema;
 use crate::shared::{Str, StrBuf};
 
@@ -120,12 +120,12 @@ impl Pattern {
         &self,
         text: &str,
         from: &[usize],
-        rules: &TextRuleSet,
+        words: &WordConfig,
     ) -> Option<(String, Vec<usize>)> {
         if !self.0.is_match(text) {
             return None;
         }
-        let newline = rules.newline;
+        let newline = words.newline;
         let mut out = (
             String::with_capacity(text.len()),
             Vec::with_capacity(from.len()),
@@ -157,11 +157,11 @@ impl Pattern {
         patterns: &[Self],
         text: &'text str,
         from: &'text [usize],
-        rules: &TextRuleSet,
+        words: &WordConfig,
     ) -> (Cow<'text, str>, Cow<'text, [usize]>) {
         let mut kept = (Cow::Borrowed(text), Cow::Borrowed(from));
         for pattern in patterns {
-            if let Some((cut, map)) = pattern.strip(&kept.0, &kept.1, rules) {
+            if let Some((cut, map)) = pattern.strip(&kept.0, &kept.1, words) {
                 kept = (Cow::Owned(cut), Cow::Owned(map));
             }
         }

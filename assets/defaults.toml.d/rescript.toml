@@ -1,11 +1,11 @@
-[rules.syntax.files]
+[syntax.files]
 rei = "rescript"
 religo = "rescript"
 res = "rescript"
 rescript = "rescript"
 resi = "rescript"
 
-[rules.syntax.parsers.rescript]
+[syntax.parsers.rescript]
 word = "[A-Za-z_][\\w']*"
 member = ""
 braces = ["{", "}"]

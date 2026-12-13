@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 com = "dcl"
 
-[rules.syntax.parsers.dcl]
+[syntax.parsers.dcl]
 word = '[A-Za-z_$][\w$]*'
 keywords = []
 regions = [

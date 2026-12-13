@@ -42,7 +42,7 @@ fn graded(lint: &Lint, lexer: &Lexer, region: &Region) -> bool {
         .iter()
         .chain(&region.groups)
         .filter_map(|&token| lexer.kinds.get(token))
-        .any(|kind| lint.syntax.grade.contains(kind))
+        .any(|kind| lint.config.syntax.grade.contains(kind))
 }
 
 fn has_holes(region: &Region) -> bool {
@@ -50,7 +50,7 @@ fn has_holes(region: &Region) -> bool {
 }
 
 fn lint(user: &str) -> Result<Lint> {
-    let config = Deserialization::layered(
+    let mut config = Deserialization::layered(
         SettingsRepo::defaults(),
         &SettingsRepo::builtin().or_fail()?.files,
         Source {
@@ -60,19 +60,18 @@ fn lint(user: &str) -> Result<Lint> {
     )
     .or_fail()?
     .0;
+    config.words.skip_shorter_than = 4;
+    config.words.skip_longer_than = 30;
+    config.comments.keep = Vec::with_capacity(usize::MIN);
+    config.output.cut_quotes_longer_than = 60;
     Ok(Lint {
-        name_pick: PickTree::new(&config.rules.files, &[], &[]).or_fail()?,
-        text_pick: PickTree::new(&config.rules.files, &[], &[]).or_fail()?,
+        name_pick: PickTree::new(&config.files, &[], &[]).or_fail()?,
+        text_pick: PickTree::new(&config.files, &[], &[]).or_fail()?,
         dictionary: SyllableRepo::dictionary(),
-        skip_words_shorter_than: 4,
-        skip_words_longer_than: 30,
         grade_rules: None,
-        keep: Vec::with_capacity(usize::MIN),
-        rules: config.rules,
+        config,
         strip: Vec::with_capacity(usize::MIN),
-        cut_quotes_longer_than: 60,
         symbols: Set::new(),
-        syntax: config.syntax,
         terms: None,
         words: Set::new(),
     })
@@ -101,10 +100,10 @@ fn each_case_grades_the_sentences_on_its_list() -> Result<()> {
     let mut failed = StrBuf::new();
     for (at, case) in cases()?.into_iter().enumerate() {
         let path = FilePath::from(case.path.as_ref());
-        let language = Parsing::language(&path, &case.text, &lint.rules.syntax)
+        let language = Parsing::language(&path, &case.text, &lint.config.syntax)
             .or_fail()?
             .or_fail()?;
-        let lexer = ParserRepo::fetch(&lexers, language, &lint.rules.syntax)
+        let lexer = ParserRepo::fetch(&lexers, language, &lint.config.syntax)
             .or_fail()?
             .or_fail()?;
         let used = lexer
@@ -112,7 +111,7 @@ fn each_case_grades_the_sentences_on_its_list() -> Result<()> {
             .get(case.region)
             .is_some_and(|region| has_holes(region) && opens(region, &case.text));
         let spans =
-            ParseService::spans(&lexers, &path, &case.text, &lint.rules.syntax).or_fail()?;
+            ParseService::spans(&lexers, &path, &case.text, &lint.config.syntax).or_fail()?;
         let found: Vec<Graded> = lint
             .graded(&case.text, &spans)
             .into_iter()
@@ -145,8 +144,8 @@ fn sentences(users: &[&str], path: &str, text: &str) -> Result<Vec<Vec<Str>>> {
         .iter()
         .map(|user| {
             let lint = lint(user)?;
-            let spans =
-                ParseService::spans(&Memo::default(), &path, text, &lint.rules.syntax).or_fail()?;
+            let spans = ParseService::spans(&Memo::default(), &path, text, &lint.config.syntax)
+                .or_fail()?;
             Ok(lint
                 .graded(text, &spans)
                 .into_iter()
@@ -178,7 +177,7 @@ fn gap_kinds_and_gap_set_the_code_a_sentence_runs_over() -> Result<()> {
             &[
                 "",
                 "[syntax]\ngap_kinds = []\n",
-                "[rules.words]\ngap = '\\A\\z'\n",
+                "[words]\ngap = '\\A\\z'\n",
             ],
             "a.rtf",
             "{\\rtf1 Your total is \\b sum\\b0 for the day.}\n"
@@ -199,14 +198,14 @@ fn each_hole_in_graded_text_has_a_case() -> Result<()> {
     for case in cases()? {
         let path = FilePath::from(case.path.as_ref());
         if let Some(language) =
-            Parsing::language(&path, &case.text, &lint.rules.syntax).or_fail()?
+            Parsing::language(&path, &case.text, &lint.config.syntax).or_fail()?
         {
             covered.0.extend([(Str::from(language), case.region)]);
         }
     }
     let mut missing = StrBuf::new();
     for &(language, _text) in SettingsRepo::parsers() {
-        let lexer = ParserRepo::fetch(&lexers, language, &lint.rules.syntax)
+        let lexer = ParserRepo::fetch(&lexers, language, &lint.config.syntax)
             .or_fail()?
             .or_fail()?;
         for (index, region) in lexer.regions.iter().enumerate() {

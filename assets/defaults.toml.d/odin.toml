@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 jai = "odin"
 odin = "odin"
 
-[rules.syntax.parsers.odin]
+[syntax.parsers.odin]
 keywords = ["auto_cast", "bit_field", "bit_set", "break", "case", "cast", "continue", "defer", "distinct", "do", "dynamic", "else", "enum", "false", "for", "foreign", "if", "import", "in", "map", "matrix", "nil", "not_in", "or_break", "or_continue", "or_else", "or_return", "package", "proc", "return", "struct", "switch", "transmute", "true", "union", "using", "when", "where"]
 regions = [
     { open = '//.*', token = "Comment" },

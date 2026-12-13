@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 4gl = "genero"
 per = "genero"
 
-[rules.syntax.parsers.genero]
+[syntax.parsers.genero]
 keywords = []
 regions = [
     { open = '(?:\x23|--)[^\n]*', token = "Comment" },

@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 adp = "tcl"
 glf = "tcl"
 itcl = "tcl"
@@ -13,7 +13,7 @@ tm = "tcl"
 wish = "tcl"
 xdc = "tcl"
 
-[rules.syntax.parsers.tcl]
+[syntax.parsers.tcl]
 word = '[A-Za-z_][\w:]*'
 braces = ["{", "}"]
 member = ""

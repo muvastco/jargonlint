@@ -1,10 +1,10 @@
-[rules.syntax.files]
+[syntax.files]
 pbtxt = "textproto"
 textpb = "textproto"
 textproto = "textproto"
 txtpb = "textproto"
 
-[rules.syntax.parsers.textproto]
+[syntax.parsers.textproto]
 tokens = { Field = "name", Identifier = "none" }
 regions = [
     { open = '#[^\n]*', token = "Comment" },

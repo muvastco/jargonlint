@@ -43,8 +43,8 @@
       <p>
         The lint checks text in the files in <code>text.check</code>. The lint checks names in the
         files in <code>name.check</code>. The lint skips code words like <code>fn</code>. If the end
-        of a file is not in <code>rules.syntax.files</code>, the lint uses the end in
-        <code>rules.syntax.default</code>. The default end is <code>txt</code>, so the whole file is
+        of a file is not in <code>syntax.files</code>, the lint uses the end in
+        <code>syntax.default</code>. The default end is <code>txt</code>, so the whole file is
         text.
       </p>
       <table>
@@ -74,7 +74,7 @@
           <tr>
             <td><code>syntax.gap_kinds</code></td>
             <td><code>text</code></td>
-            <td>Parts that run on over a <code>rules.words.gap</code> match</td>
+            <td>Parts that run on over a <code>words.gap</code> match</td>
           </tr>
         </tbody>
       </table>
@@ -87,7 +87,7 @@
         <code>assets/defaults.toml.d</code>. Set a key of a table in
         <code>jargonlint.toml</code> to use a new value. To skip the comments in Rust, set:
       </p>
-      <pre><code>[rules.syntax.parsers.rust.tokens]
+      <pre><code>[syntax.parsers.rust.tokens]
 Comment = "none"
 </code></pre>
       <p>
@@ -97,12 +97,12 @@ Comment = "none"
         <code>[syntax]</code>.
       </p>
       <p>
-        Each parser starts from the keys in <code>[rules.syntax.parser]</code>. Each parser uses a
+        Each parser starts from the keys in <code>[syntax.parser]</code>. Each parser uses a
         key you set in that table.
       </p>
       <p>
         To add a parser, add a new table. Then map a file end to the table in
-        <code>[rules.syntax.files]</code>. Copy a table from <code>assets/defaults.toml.d</code> to
+        <code>[syntax.files]</code>. Copy a table from <code>assets/defaults.toml.d</code> to
         start.
       </p>
       <p>
@@ -116,10 +116,10 @@ Comment = "none"
       <p>A broken parser you set ends the run with code <code>2</code>. The error names the parser.</p>
       <p>
         An end like <code>.h</code> can be in more than one language. For that kind of end, add a list to
-        <code>[rules.syntax.sniff]</code>. Each item is <code>[regex, parser]</code>. The lint picks
+        <code>[syntax.sniff]</code>. Each item is <code>[regex, parser]</code>. The lint picks
         the first item found in the file. An item can add one more regex,
         <code>[regex, parser, not]</code>. The lint skips the item when <code>not</code> is found too.
-        If no item is found, the lint uses <code>rules.syntax.files</code>.
+        If no item is found, the lint uses <code>syntax.files</code>.
       </p>
     </main>
     <footer class="site-footer">

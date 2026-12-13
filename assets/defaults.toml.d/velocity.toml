@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 vtl = "velocity"
 
-[rules.syntax.parsers.velocity]
+[syntax.parsers.velocity]
 tokens = { Text = "text" }
 identifier = "Text"
 braces = ["(", ")"]

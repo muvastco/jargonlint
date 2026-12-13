@@ -1,4 +1,4 @@
-[rules.syllables]
+[syllables]
 before_le = "l"
 keep_before = ["c", "d", "g", "h", "s", "t", "x", "z"]
 min_per_word = 1

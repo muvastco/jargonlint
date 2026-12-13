@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 tmdl = "tmdl"
 
-[rules.syntax.parsers.tmdl]
+[syntax.parsers.tmdl]
 keywords = []
 regions = [
     { open = '///[^\n]*', token = "DocComment" },

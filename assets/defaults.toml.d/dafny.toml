@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 dfy = "dafny"
 
-[rules.syntax.parsers.dafny]
+[syntax.parsers.dafny]
 keywords = ["array", "assert", "assume", "bool", "break", "by", "calc", "case", "char", "class", "codatatype", "const", "constructor", "datatype", "decreases", "else", "ensures", "exists", "extends", "false", "for", "forall", "fresh", "function", "ghost", "if", "import", "include", "int", "invariant", "iterator", "label", "lemma", "map", "match", "method", "modifies", "module", "multiset", "nat", "new", "null", "old", "opened", "predicate", "print", "reads", "real", "requires", "return", "returns", "seq", "set", "static", "string", "then", "this", "trait", "true", "type", "var", "while", "witness", "yields"]
 regions = [
     { open = '//.*', token = "Comment" },

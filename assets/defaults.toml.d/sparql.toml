@@ -1,9 +1,9 @@
-[rules.syntax.files]
+[syntax.files]
 rq = "sparql"
 sparql = "sparql"
 ttl = "sparql"
 
-[rules.syntax.parsers.sparql]
+[syntax.parsers.sparql]
 word = '[A-Za-z_][\w-]*'
 keywords = ["a"]
 member = ":"

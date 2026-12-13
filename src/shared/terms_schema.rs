@@ -1,6 +1,6 @@
 use serde::Deserialize;
 
-use crate::model::TermRuleSet;
+use crate::model::TermConfig;
 use crate::shared::Str;
 use crate::shared::field_rules_schema::FieldRulesSchema;
 use crate::shared::pattern_schema::PatternSchema;
@@ -8,7 +8,7 @@ use crate::shared::section_rules_schema::SectionRulesSchema;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct TermRulesSchema {
+pub(crate) struct TermsSchema {
     consistent_letters: Box<str>,
     consistent_pos: Box<str>,
     fields: Vec<FieldRulesSchema>,
@@ -28,9 +28,9 @@ pub(crate) struct TermRulesSchema {
     title_skip: PatternSchema,
 }
 
-impl TermRulesSchema {
-    pub(crate) fn into_term_rules(self) -> TermRuleSet {
-        TermRuleSet {
+impl TermsSchema {
+    pub(crate) fn into_terms(self) -> TermConfig {
+        TermConfig {
             consistent_letters: Str::from(self.consistent_letters),
             consistent_pos: Str::from(self.consistent_pos),
             fields: self

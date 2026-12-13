@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 ".latexmkrc" = "perl"
 6pl = "perl"
 6pm = "perl"
@@ -27,7 +27,7 @@ rakudo = "perl"
 rakumod = "perl"
 rexfile = "perl"
 
-[rules.syntax.parsers.perl]
+[syntax.parsers.perl]
 keep = { line = '^\x23[ \t]*line[ \t]+\d' }
 tokens = { Data = "text" }
 word = '[$@%&]?[A-Za-z_]\w*(?:::\w+)*'

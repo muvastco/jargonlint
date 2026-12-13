@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 ".php" = "php"
 ".php_cs" = "php"
 ".php_cs.dist" = "php"
@@ -16,7 +16,7 @@ phpt = "php"
 phtml = "php"
 zep = "php"
 
-[rules.syntax.parsers.php]
+[syntax.parsers.php]
 keep = { phpstan = '@(?:phpstan|psalm)-', phpcs = '\bphpcs:', coverage = '@codeCoverageIgnore', inspection = '@noinspection\b', annotation = '@[A-Z][\w\\]*\(' }
 tokens = { Text = "text" }
 word = '[A-Za-z_\x80-\x{10FFFF}][\w\x80-\x{10FFFF}]*'

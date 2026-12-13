@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 roc = "roc"
 
-[rules.syntax.parsers.roc]
+[syntax.parsers.roc]
 keywords = ["Bool", "Dec", "Dict", "Err", "F32", "F64", "I16", "I32", "I64", "I8", "List", "Ok", "Result", "Set", "Str", "Task", "U16", "U32", "U64", "U8", "app", "as", "crash", "dbg", "effects", "else", "expect", "exposes", "exposing", "generates", "hosted", "if", "import", "imports", "interface", "is", "module", "package", "platform", "provides", "requires", "then", "when"]
 regions = [
     { open = '\x23.*', token = "Comment" },

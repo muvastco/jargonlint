@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 abap = "abap"
 
-[rules.syntax.parsers.abap]
+[syntax.parsers.abap]
 keywords = []
 regions = [
     { open = '(?m)^\*.*', token = "Comment" },

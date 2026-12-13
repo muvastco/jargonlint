@@ -1,9 +1,9 @@
-[rules.syntax.files]
+[syntax.files]
 ect = "ejs"
 ejs = "ejs"
 jst = "ejs"
 
-[rules.syntax.parsers.ejs]
+[syntax.parsers.ejs]
 tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]

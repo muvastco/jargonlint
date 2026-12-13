@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 al = "pascal"
 alg = "pascal"
 cps = "pascal"
@@ -11,7 +11,7 @@ oxygene = "pascal"
 pas = "pascal"
 pascal = "pascal"
 
-[rules.syntax.parsers.pascal]
+[syntax.parsers.pascal]
 keywords = []
 regions = [
     { open = '\{\$', close = '}' },

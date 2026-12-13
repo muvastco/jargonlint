@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 m3makefile = "quake"
 m3overrides = "quake"
 
-[rules.syntax.parsers.quake]
+[syntax.parsers.quake]
 keywords = ["and", "contains", "else", "end", "foreach", "if", "in", "include", "is", "local", "not", "or", "proc", "readonly", "return"]
 regions = [
     { open = '%[^\n]*', token = "Comment" },

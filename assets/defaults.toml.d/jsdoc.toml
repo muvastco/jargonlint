@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 jsdoc = "jsdoc"
 
-[rules.syntax.parsers.jsdoc]
+[syntax.parsers.jsdoc]
 tokens = { Name = "name", Text = "text" }
 word = '[A-Za-z_$][\w$]*'
 keywords = []

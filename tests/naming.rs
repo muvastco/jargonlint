@@ -2,7 +2,7 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Casing, Config, Deserialization, FilePath, FileRepo, NameRule, Naming, PathRuleSet,
+    AppError, Casing, Config, Deserialization, FilePath, FileRepo, NameRule, Naming, PathConfig,
     Pattern, PosLookup, PosRepo, ProblemText, RunFault, SettingsRepo, Source, Str, StrBuf,
 };
 use toml::{Table, Value};
@@ -36,7 +36,7 @@ fn checked(text: &str, names: &[&str], folder: bool) -> Result<Vec<Str>> {
     if folder {
         let mut found = Vec::with_capacity(usize::MIN);
         for preset in &config.path.presets {
-            let set = config.rules.path.presets.get(preset).or_fail()?;
+            let set = config.path.preset.get(preset).or_fail()?;
             let mut ends: Vec<&Str> = set
                 .paths
                 .iter()
@@ -67,7 +67,7 @@ fn checked(text: &str, names: &[&str], folder: bool) -> Result<Vec<Str>> {
 }
 
 fn core(case: &str, prefix: &[&str], suffix: &[&str], stem: &str) -> Result<Option<Vec<Str>>> {
-    let rules = rules()?;
+    let names = path()?;
     let rule = NameRule {
         case: Str::from(case),
         each: Vec::with_capacity(usize::MIN),
@@ -76,7 +76,7 @@ fn core(case: &str, prefix: &[&str], suffix: &[&str], stem: &str) -> Result<Opti
         prefix: prefix.iter().map(|word| Str::from(*word)).collect(),
         suffix: suffix.iter().map(|word| Str::from(*word)).collect(),
     };
-    Ok(Casing::matched(&rules, &rule, stem)
+    Ok(Casing::matched(&names, &rule, stem)
         .map(|pieces| pieces.into_iter().map(Str::from).collect()))
 }
 
@@ -123,7 +123,7 @@ fn layered(text: &str) -> AppError<Config> {
             text: Str::from(text),
         },
     )?;
-    Casing::check_names(&config.rules.path, &config.path)?;
+    Casing::check_names(&config.path)?;
     config.words.common.extend(
         PosLookup(PosRepo::parts_of_speech())
             .entries()
@@ -141,6 +141,10 @@ fn misfit(word: &str, kind: &str) -> Str {
     line.push_str(kind);
     line.push_str(", which is not allowed here");
     line.take()
+}
+
+fn path() -> Result<PathConfig> {
+    Ok(SettingsRepo::config().or_fail()?.path)
 }
 
 fn portable(names: &[&str]) -> Result<Vec<Str>> {
@@ -180,19 +184,15 @@ fn preset(name: &str) -> Str {
 }
 
 fn render(case: &str, words: &[&str]) -> Result<Option<Str>> {
-    let rules = rules()?;
-    let case = rules.cases.get(case).or_fail()?;
-    Ok(Casing::render(&rules, case, words))
-}
-
-fn rules() -> Result<PathRuleSet> {
-    Ok(SettingsRepo::rules().or_fail()?.path)
+    let names = path()?;
+    let case = names.cases.get(case).or_fail()?;
+    Ok(Casing::render(&names, case, words))
 }
 
 fn split(case: &str, name: &str) -> Result<Option<Vec<Str>>> {
-    let rules = rules()?;
-    let case = rules.cases.get(case).or_fail()?;
-    Ok(Casing::split(&rules, case, name).map(|pieces| pieces.into_iter().map(Str::from).collect()))
+    let names = path()?;
+    let case = names.cases.get(case).or_fail()?;
+    Ok(Casing::split(&names, case, name).map(|pieces| pieces.into_iter().map(Str::from).collect()))
 }
 
 fn words(rules: &str) -> Str {
@@ -302,9 +302,9 @@ fn render_uses_each_case() -> Result<()> {
 
 #[gtest]
 fn words_split_any_name() -> Result<()> {
-    let rules = rules()?;
+    let names = path()?;
     verify_that!(
-        Casing::words(&rules, "fooBar_baz-HTTPServer.v2"),
+        Casing::words(&names, "fooBar_baz-HTTPServer.v2"),
         elements_are![
             eq("foo"),
             eq("bar"),
@@ -319,7 +319,7 @@ fn words_split_any_name() -> Result<()> {
 #[gtest]
 fn a_case_that_cannot_split_fails_at_load() -> Result<()> {
     verify_that!(
-        failure("[rules.path.cases.glued]\nfirst = [\"lower\"]\nrest = [\"lower\"]\n")?,
+        failure("[path.cases.glued]\nfirst = [\"lower\"]\nrest = [\"lower\"]\n")?,
         some(eq(
             "case glued does not split back into the words the case renders"
         ))
@@ -329,20 +329,16 @@ fn a_case_that_cannot_split_fails_at_load() -> Result<()> {
 #[gtest]
 fn unknown_names_fail_at_load() -> Result<()> {
     verify_that!(
-        failure(
-            "[rules.path.cases.odd]\nfirst = [\"nope\"]\nrest = [\"lower\"]\nseparator = \"-\"\n"
-        )?,
-        some(eq(
-            "case odd uses style nope, which is not in rules.path.styles"
-        ))
+        failure("[path.cases.odd]\nfirst = [\"nope\"]\nrest = [\"lower\"]\nseparator = \"-\"\n")?,
+        some(eq("case odd uses style nope, which is not in path.styles"))
     )?;
     verify_that!(
         failure("[path]\npresets = [\"nope\"]\n")?,
-        some(eq("no preset in rules.path.presets is named nope"))
+        some(eq("no preset in path.preset is named nope"))
     )?;
     verify_that!(
         failure("[path.in.src]\nfiles = [\"snake\", { case = \"nope\" }]\n")?,
-        some(eq("no case in rules.path.cases is named nope"))
+        some(eq("no case in path.cases is named nope"))
     )?;
     verify_that!(failure("[path]\nfiles = \"kebab\"\n")?, none())
 }
@@ -540,7 +536,7 @@ fn portable_checks_turn_off() -> Result<()> {
 #[gtest]
 fn word_sets_name_able_words() -> Result<()> {
     let text = words(
-        "ends = { java = [{ case = \"pascal\", last = [\"able\"] }] }\n[rules.path.word_sets]\nable = [\"parsable\", \"parseable\", \"runnable\", \"comparable\", \"iterable\", \"closeable\"]",
+        "ends = { java = [{ case = \"pascal\", last = [\"able\"] }] }\n[path.word_sets]\nable = [\"parsable\", \"parseable\", \"runnable\", \"comparable\", \"iterable\", \"closeable\"]",
     );
     verify_that!(
         checked(
@@ -573,7 +569,7 @@ fn word_sets_name_able_words() -> Result<()> {
 #[gtest]
 fn affix_words_have_no_kind() -> Result<()> {
     let text = words(
-        "ends = { cs = [{ case = \"pascal\", prefix = [\"i\"], last = [\"able\"] }] }\n[rules.path.word_sets]\nable = [\"disposable\"]",
+        "ends = { cs = [{ case = \"pascal\", prefix = [\"i\"], last = [\"able\"] }] }\n[path.word_sets]\nable = [\"disposable\"]",
     );
     verify_that!(
         checked(&text, &["IDisposable.cs", "IStable.cs", "ITable.cs"], false)?,
@@ -699,15 +695,15 @@ fn kinds_of_sets_word_kinds() -> Result<()> {
     )?;
     let mut fixed = StrBuf::new();
     fixed.push_str(&text);
-    fixed.push_str("[rules.path.kinds_of]\nerror = [\"verb\"]\n");
+    fixed.push_str("[path.kinds_of]\nerror = [\"verb\"]\n");
     verify_that!(
         checked(&fixed.take(), &["error"], false)?,
         elements_are![eq("")]
     )?;
     verify_that!(
-        failure("[rules.path.kinds_of]\nerror = [\"nouns\"]\n")?,
+        failure("[path.kinds_of]\nerror = [\"nouns\"]\n")?,
         some(eq(
-            "no kind in rules.path.word_kinds or rules.path.word_sets is named nouns"
+            "no kind in path.kind_letters or path.word_sets is named nouns"
         ))
     )
 }
@@ -748,9 +744,9 @@ fn word_sets_allow_their_words() -> Result<()> {
 #[gtest]
 fn word_sets_cannot_take_the_name_of_a_kind() -> Result<()> {
     verify_that!(
-        failure("[rules.path.word_sets]\nnoun = [\"table\"]\n")?,
+        failure("[path.word_sets]\nnoun = [\"table\"]\n")?,
         some(eq(
-            "rules.path.word_sets.noun has the name of a kind in rules.path.word_kinds"
+            "path.word_sets.noun has the name of a kind in path.kind_letters"
         ))
     )
 }
@@ -760,13 +756,13 @@ fn unknown_kinds_fail_at_load() -> Result<()> {
     verify_that!(
         failure(&words("files = [{ case = \"kebab\", last = [\"nouns\"] }]"))?,
         some(eq(
-            "no kind in rules.path.word_kinds or rules.path.word_sets is named nouns"
+            "no kind in path.kind_letters or path.word_sets is named nouns"
         ))
     )?;
     verify_that!(
         failure(&words("word_kinds = [\"not_plural\"]"))?,
         some(eq(
-            "no kind in rules.path.word_kinds or rules.path.word_sets is named not_plural"
+            "no kind in path.kind_letters or path.word_sets is named not_plural"
         ))
     )
 }
@@ -774,7 +770,7 @@ fn unknown_kinds_fail_at_load() -> Result<()> {
 #[gtest]
 fn presets_pass_and_fail_their_fixtures() -> Result<()> {
     let fixtures: Table = toml::from_str(include_str!("fixtures/presets.toml")).or_fail()?;
-    let mut names: Vec<Str> = rules()?.presets.into_keys().collect();
+    let mut names: Vec<Str> = path()?.preset.into_keys().collect();
     names.sort();
     let mut listed: Vec<Str> = fixtures
         .keys()
@@ -816,7 +812,7 @@ fn presets_pass_and_fail_their_fixtures() -> Result<()> {
 #[gtest]
 fn preset_ends_beat_user_files() -> Result<()> {
     let mut text = StrBuf::new();
-    text.push_str("[rules.path.presets.home]\nends = { md = \"screaming_snake\" }\n");
+    text.push_str("[path.preset.home]\nends = { md = \"screaming_snake\" }\n");
     text.push_str(WORDS);
     text.push_str(
         "presets = [\"home\"]\nfiles = \"kebab\"\n[path.in.notes]\nends = { md = \"snake\" }\n",

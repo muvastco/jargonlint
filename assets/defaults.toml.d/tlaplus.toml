@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 tla = "tlaplus"
 tlaplus = "tlaplus"
 
-[rules.syntax.parsers.tlaplus]
+[syntax.parsers.tlaplus]
 word = '[A-Za-z_]\w*'
 keywords = ["ACTION", "ASSUME", "ASSUMPTION", "AXIOM", "BY", "CASE", "CHOOSE", "CONSTANT", "CONSTANTS", "COROLLARY", "DEF", "DEFINE", "DEFS", "ELSE", "EXCEPT", "EXTENDS", "FALSE", "HAVE", "HIDE", "IF", "IN", "INSTANCE", "LAMBDA", "LEMMA", "LET", "LOCAL", "MODULE", "NEW", "OBVIOUS", "OMITTED", "ONLY", "OTHER", "PICK", "PROOF", "PROPOSITION", "PROVE", "QED", "RECURSIVE", "STATE", "SUFFICES", "TAKE", "TEMPORAL", "THEN", "THEOREM", "TRUE", "USE", "VARIABLE", "VARIABLES", "WITH", "WITNESS", "assert", "await", "begin", "call", "define", "do", "either", "else", "elsif", "end", "fair", "goto", "if", "macro", "or", "print", "procedure", "process", "then", "variable", "variables", "when", "while", "with"]
 regions = [

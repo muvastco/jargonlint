@@ -1,11 +1,11 @@
-[rules.syntax.files]
+[syntax.files]
 cbl = "cobol"
 ccp = "cobol"
 cob = "cobol"
 cobol = "cobol"
 cpy = "cobol"
 
-[rules.syntax.parsers.cobol]
+[syntax.parsers.cobol]
 word = '[A-Za-z][\w-]*'
 keywords = []
 regions = [

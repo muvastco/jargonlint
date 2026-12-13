@@ -7,7 +7,7 @@ use jargonlint::{
 
 #[gtest]
 fn swaps_keep_names_and_count_each_cut_once() -> Result<()> {
-    let rules = SettingsRepo::rules().or_fail()?;
+    let defaults = SettingsRepo::config().or_fail()?;
     let tally = Tally(HashMap::from([
         ("area", 1),
         ("category", 2),
@@ -28,14 +28,14 @@ fn swaps_keep_names_and_count_each_cut_once() -> Result<()> {
     ]));
     let upper = Tally(HashMap::from([("area", 1), ("clippy", 2)]));
     let lookup = SwapLookup {
-        rules: &rules.prune,
+        prune: &defaults.prune,
         tally: &tally,
         texts: &texts,
         tree: WordTreeRepo::tree(),
         upper: &upper,
     };
     let rare = ["area", "category", "clippy", "header", "linux", "serde"];
-    let list = lookup.list(&rare, tally.merges(WordTreeRepo::tree(), &rules.prune));
+    let list = lookup.list(&rare, tally.merges(WordTreeRepo::tree(), &defaults.prune));
     let keep = |word, class, keep, uses| Swap {
         class,
         keep: Some(keep),

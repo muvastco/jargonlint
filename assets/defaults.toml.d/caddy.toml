@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 caddy = "caddy"
 
-[rules.syntax.parsers.caddy]
+[syntax.parsers.caddy]
 tokens = { Argument = "string", Directive = "none", Identifier = "string", Name = "name" }
 braces = ["{", "}"]
 regions = [

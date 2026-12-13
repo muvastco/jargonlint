@@ -13,6 +13,7 @@ pub(crate) struct GradeSchema {
     max_file_bytes: usize,
     max_negative_words: usize,
     max_words: usize,
+    rounding_scale: NumSchema,
     skip_sentences_shorter_than: usize,
 }
 
@@ -25,6 +26,7 @@ impl GradeSchema {
             max_file_bytes: self.max_file_bytes,
             max_negative_words: self.max_negative_words,
             max_words: self.max_words,
+            rounding_scale: self.rounding_scale.into_num(),
             skip_sentences_shorter_than: self.skip_sentences_shorter_than,
         }
     }

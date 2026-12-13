@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 cook = "cooklang"
 
-[rules.syntax.parsers.cooklang]
+[syntax.parsers.cooklang]
 tokens = { Text = "text" }
 identifier = "Text"
 keywords = []

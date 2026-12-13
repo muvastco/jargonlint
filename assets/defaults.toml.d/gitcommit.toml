@@ -1,10 +1,10 @@
-[rules.syntax.files]
+[syntax.files]
 ".gitmessage" = "gitcommit"
 commit_editmsg = "gitcommit"
 merge_msg = "gitcommit"
 tag_editmsg = "gitcommit"
 
-[rules.syntax.parsers.gitcommit]
+[syntax.parsers.gitcommit]
 tokens = { Text = "text" }
 keywords = []
 regions = [

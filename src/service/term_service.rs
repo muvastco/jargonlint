@@ -34,7 +34,7 @@ fn run(input: Input, format: Option<Format>, user: &Source, config: Config) -> A
         sources.iter().enumerate().collect(),
         |(file, source)| {
             let spans =
-                ParseService::spans(&lexers, &source.path, &source.text, &lint.rules.syntax)?;
+                ParseService::spans(&lexers, &source.path, &source.text, &lint.config.syntax)?;
             let mut found = TermTally::default();
             lint.term_tally((file, &source.path), &source.text, &spans, tree, &mut found);
             Ok(found)
@@ -51,7 +51,7 @@ fn run(input: Input, format: Option<Format>, user: &Source, config: Config) -> A
         .lookup(tree)
         .list(tally, terms, PosRepo::parts_of_speech());
     ConsoleRepo::print(
-        &lint.rules.files,
+        &lint.config.files,
         &TermReport {
             format,
             list: &found,

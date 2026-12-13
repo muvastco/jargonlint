@@ -1,11 +1,11 @@
-[rules.syntax.files]
+[syntax.files]
 eps = "postscript"
 epsi = "postscript"
 pfa = "postscript"
 postscript = "postscript"
 ps = "postscript"
 
-[rules.syntax.parsers.postscript]
+[syntax.parsers.postscript]
 word = '[A-Za-z_]\w*'
 keywords = []
 regions = [

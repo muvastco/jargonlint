@@ -3,3 +3,16 @@ check = ["comment", "name", "string", "text"]
 grade = ["comment", "string", "text"]
 join = ["inline"]
 gap_kinds = ["text"]
+default = "txt"
+depth = 3
+nesting = 256
+newline = "\n"
+shebang = "#!"
+
+[syntax.parser]
+keep = { shebang = '^\x23!', emacs = '-\*-.*-\*-', vim = '(?:^|\s)(?:vim?|ex):[ \t]*(?:set?[ \t]|\w+=)' }
+identifier = "Identifier"
+keyword = "Keyword"
+member = "."
+word = '[\p{XID_Start}_$][\p{XID_Continue}$]*'
+tokens = { BlockComment = "comment", BlockDocComment = "comment", Comment = "comment", DocComment = "comment", Identifier = "name", Inline = "inline", Keyword = "none", Quoted = "string" }

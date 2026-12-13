@@ -2,16 +2,16 @@ use crate::domain::{
     Casing, FileHitSet, FileList, Lint, Naming, Parsing, Report, Strip, TermLookup, WordTreeLookup,
 };
 use crate::model::{
-    AppError, Builtin, Config, Cut, FileRuleSet, Format, GradeRuleSet, Hit, Input, Lexer,
-    LintRequest, LintResponse, OverrideSet, Problem, RuleSet, RunError, StripTarget, TermSet,
+    AppError, Builtin, Config, Cut, FileConfig, Format, GradeRuleSet, Hit, Input, Lexer,
+    LintRequest, LintResponse, OverrideSet, Problem, RunError, StripTarget, TermSet,
 };
 use crate::repo::{
     ConsoleRepo, FileRepo, ParserRepo, PosRepo, SettingsRepo, SyllableRepo, WordTreeRepo,
 };
 use crate::service::ParseService;
 use crate::shared::{
-    ConfigCheck, Deserialization, FilePath, Map, Memo, NonZeroUsize, Parallelism, PickTree, Set,
-    Str,
+    ConfigCheck, Deserialization, FilePath, Map, Memo, NonZeroUsize, Num, Parallelism, PickTree,
+    Set, Str,
 };
 
 #[derive(Debug)]
@@ -24,7 +24,7 @@ impl LintService {
         path: FilePath,
         text: &str,
     ) -> AppError<FileHitSet<'lint>> {
-        let spans = ParseService::spans(lexers, &path, text, &lint.rules.syntax)?;
+        let spans = ParseService::spans(lexers, &path, text, &lint.config.syntax)?;
         let cuts = Self::cuts(lint, lexers, &path, text)?;
         Ok(lint.check(path, text, &spans, &cuts))
     }
@@ -38,14 +38,15 @@ impl LintService {
         let Some(target) = lint.target(path) else {
             return Ok(Vec::with_capacity(usize::MIN));
         };
-        let rules = &lint.rules;
-        let comments = ParseService::comments(lexers, path, text, &rules.syntax, &rules.comments)?;
+        let config = &lint.config;
+        let comments =
+            ParseService::comments(lexers, path, text, &config.syntax, &config.comments)?;
         Ok(Strip::select(
             text,
             comments,
             target,
-            &lint.keep,
-            rules.words.newline,
+            &lint.config.comments.keep,
+            config.words.newline,
         ))
     }
 
@@ -73,7 +74,7 @@ impl LintService {
                 return LintResponse::Failed(builtin.exit_failed);
             }
         };
-        let failed = config.rules.exit_failed;
+        let failed = config.output.exit_failed;
         if list_files {
             return match list(input, &config) {
                 Ok(()) => LintResponse::Clean,
@@ -123,32 +124,31 @@ const fn apply(config: &mut Config, overrides: OverrideSet) {
     }
 }
 
-pub(crate) fn build(config: Config) -> AppError<Lint> {
-    let grade = config.grade;
-    let rules = config.rules;
-    let terms = term_set(&config.words.terms, &rules);
+pub(crate) fn build(mut config: Config) -> AppError<Lint> {
+    let terms = term_set(&config);
+    let grade = &config.grade;
     let grade_rules = if grade.check.is_empty() {
         None
     } else {
         Some(GradeRuleSet {
-            include: PickTree::new(&rules.files, &grade.check, &[])?,
+            include: PickTree::new(&config.files, &grade.check, &[])?,
             max_file_bytes: grade.max_file_bytes,
-            max_grade: grade.max,
+            max_grade: Num(grade.max.0),
             max_negative_words: grade.max_negative_words,
             max_words: grade.max_words,
             skip_sentences_shorter_than: grade.skip_sentences_shorter_than,
             formulas_over_grade: grade.formulas_over,
         })
     };
-    let name_pick = PickTree::new(&rules.files, &config.name.check, &config.name.skip)?;
-    let text_pick = PickTree::new(&rules.files, &config.text.check, &config.text.skip)?;
+    let name_pick = PickTree::new(&config.files, &config.name.check, &config.name.skip)?;
+    let text_pick = PickTree::new(&config.files, &config.text.check, &config.text.skip)?;
     let strip = config
         .comments
         .strip
-        .into_iter()
+        .drain(..)
         .map(|target| {
             Ok(StripTarget {
-                files: PickTree::new(&rules.files, &target.check, &target.skip)?,
+                files: PickTree::new(&config.files, &target.check, &target.skip)?,
                 keep: target.keep,
                 place: target.place,
                 kind: target.kind,
@@ -158,16 +158,10 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
         .collect::<AppError<_>>()?;
     Ok(Lint {
         dictionary: SyllableRepo::dictionary(),
-        skip_words_shorter_than: config.words.skip_shorter_than,
-        skip_words_longer_than: config.words.skip_longer_than,
         grade_rules,
-        keep: config.comments.keep,
         name_pick,
-        rules,
         strip,
-        cut_quotes_longer_than: config.output.cut_quotes_longer_than,
-        symbols: config.symbols.allowed.into_iter().collect(),
-        syntax: config.syntax,
+        symbols: config.symbols.allowed.iter().copied().collect(),
         terms,
         text_pick,
         words: config
@@ -177,6 +171,7 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
             .chain(&config.words.terms)
             .map(|word| Str::lowercase(word))
             .collect(),
+        config,
     })
 }
 
@@ -193,22 +188,22 @@ pub(crate) fn config(
     let (mut config, _) = Deserialization::layered(SettingsRepo::defaults(), &builtin.files, user)?;
     apply(&mut config, overrides);
     ConfigCheck::run(&config)?;
-    Casing::check_names(&config.rules.path, &config.path)?;
+    Casing::check_names(&config.path)?;
     config.skip.paths.append(&mut input.ignore_patterns);
     Ok(config)
 }
 
 fn content(roots: &[FilePath], config: &Config) -> AppError<Vec<FilePath>> {
-    let file_rules = &config.rules.files;
-    let exclude = PickTree::new(file_rules, &[], &config.skip.paths)?;
+    let files = &config.files;
+    let exclude = PickTree::new(files, &[], &config.skip.paths)?;
     let picks = [
-        PickTree::new(file_rules, &config.text.check, &config.text.skip)?,
-        PickTree::new(file_rules, &config.name.check, &config.name.skip)?,
+        PickTree::new(files, &config.text.check, &config.text.skip)?,
+        PickTree::new(files, &config.name.check, &config.name.skip)?,
     ];
     FileRepo::walk(
         exclude,
         &picks,
-        (file_rules, &config.skip, config.threads),
+        (files, &config.skip, config.threads),
         roots,
     )
 }
@@ -221,7 +216,7 @@ const fn exit(clean: bool) -> LintResponse {
     }
 }
 
-pub(crate) fn find_config(input: &mut Input, files: &FileRuleSet, here_only: bool) -> AppError<()> {
+pub(crate) fn find_config(input: &mut Input, files: &FileConfig, here_only: bool) -> AppError<()> {
     if matches!(input.paths.as_slice(), [one] if one.to_str() == Some(files.stdout.as_ref())) {
         input.paths.clear();
         input.stdin = true;
@@ -255,7 +250,7 @@ pub(crate) fn find_config(input: &mut Input, files: &FileRuleSet, here_only: boo
 fn list(input: Input, config: &Config) -> AppError<()> {
     let mut paths = walk(input, config)?;
     paths.sort();
-    ConsoleRepo::print(&config.rules.files, &FileList(&paths))
+    ConsoleRepo::print(&config.files, &FileList(&paths))
 }
 
 fn merge<'lint>(files: &mut Vec<FileHitSet<'lint>>, named: Vec<FileHitSet<'lint>>) {
@@ -272,25 +267,25 @@ fn merge<'lint>(files: &mut Vec<FileHitSet<'lint>>, named: Vec<FileHitSet<'lint>
 }
 
 fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static>>> {
-    let rules = &config.path;
-    if rules.check.is_empty() {
+    let settings = &config.path;
+    if settings.check.is_empty() {
         return Ok(Vec::with_capacity(usize::MIN));
     }
-    let file_rules = &config.rules.files;
+    let file_config = &config.files;
     let mut naming = Naming::new(config, PosRepo::parts_of_speech(), FileRepo::here())?;
     let skip: Vec<Str> = config
         .skip
         .paths
         .iter()
-        .chain(&rules.skip)
+        .chain(&settings.skip)
         .map(|glob| Str::from(glob.as_ref()))
         .collect();
-    let exclude = PickTree::new(file_rules, &[], &skip)?;
-    let include = PickTree::new(file_rules, &rules.check, &[])?;
+    let exclude = PickTree::new(file_config, &[], &skip)?;
+    let include = PickTree::new(file_config, &settings.check, &[])?;
     let found = FileRepo::names(
         exclude,
         &include,
-        (file_rules, &config.skip, config.threads),
+        (file_config, &config.skip, config.threads),
         roots,
     )?;
     naming.hold(&found);
@@ -302,7 +297,7 @@ fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static
         .unzip();
     let clashes = Naming::clashes(keys);
     let mut clashes = clashes.into_iter().peekable();
-    let text = &config.rules.words;
+    let text = &config.words;
     let mut files = Vec::with_capacity(usize::MIN);
     for (index, ((path, _folder), named)) in found.into_iter().zip(checked).enumerate() {
         let mut problems: Vec<Problem<'static>> = named.into_iter().collect();
@@ -352,19 +347,19 @@ fn report(
     files: &[FileHitSet<'_>],
     format: Format,
     output: Option<FilePath>,
-    file_rules: &FileRuleSet,
+    file_config: &FileConfig,
 ) -> AppError<bool> {
     let report = Report { files, format };
     match output {
         Some(path) => FileRepo::write(path, &report)?,
-        None => ConsoleRepo::print(file_rules, &report)?,
+        None => ConsoleRepo::print(file_config, &report)?,
     }
     Ok(files.is_empty())
 }
 
-fn roots(input: Input, file_rules: &FileRuleSet) -> AppError<Vec<FilePath>> {
+fn roots(input: Input, files: &FileConfig) -> AppError<Vec<FilePath>> {
     if input.paths.is_empty() {
-        return FileRepo::roots(&file_rules.paths);
+        return FileRepo::roots(&files.paths);
     }
     input
         .paths
@@ -377,7 +372,7 @@ fn roots(input: Input, file_rules: &FileRuleSet) -> AppError<Vec<FilePath>> {
                 None
             } else {
                 Some(Err(RunError::Missing {
-                    glob: path.has_any(&file_rules.glob_chars),
+                    glob: path.has_any(&files.glob_chars),
                     path,
                 }))
             }
@@ -395,14 +390,14 @@ fn run(
         Some(format) => format,
         None => config.output.format,
     };
-    let file_rules = &config.rules.files;
+    let file_config = &config.files;
     let mut files = Vec::with_capacity(usize::MIN);
     if input.stdin {
         let source = ConsoleRepo::read_stdin(
             input
                 .stdin_filename
-                .map_or_else(|| FilePath::from(file_rules.stdin.as_ref()), FilePath),
-            file_rules.byte_order_mark,
+                .map_or_else(|| FilePath::from(file_config.stdin.as_ref()), FilePath),
+            file_config.byte_order_mark,
             config.skip.larger_than_bytes,
         )?;
         let lint = build(config)?;
@@ -413,16 +408,13 @@ fn run(
             &source.text,
         )?);
         pair(&mut files);
-        return Ok(exit(report(&files, format, output, &lint.rules.files)?));
+        return Ok(exit(report(&files, format, output, &lint.config.files)?));
     }
-    let roots = roots(input, &config.rules.files)?;
+    let roots = roots(input, &config.files)?;
     let (named, paths) = Parallelism::both(|| names(&roots, &config), || content(&roots, &config));
     let (named, paths) = (named?, paths?);
-    let failed = config.rules.exit_failed;
-    let (bom, binary) = (
-        config.rules.files.byte_order_mark,
-        config.rules.files.binary_bytes,
-    );
+    let failed = config.output.exit_failed;
+    let (bom, binary) = (config.files.byte_order_mark, config.files.binary_bytes);
     let threads = config.threads;
     let lint = build(config)?;
     let lexers = Memo::default();
@@ -430,12 +422,12 @@ fn run(
         &lexers,
         paths
             .iter()
-            .map(|path| Parsing::language(path, <&str>::default(), &lint.rules.syntax))
+            .map(|path| Parsing::language(path, <&str>::default(), &lint.config.syntax))
             .collect::<AppError<Vec<_>>>()?
             .into_iter()
             .flatten()
             .collect(),
-        &lint.rules.syntax,
+        &lint.config.syntax,
         threads,
     )?;
     let checked = Parallelism::map(threads, paths, |path| {
@@ -446,8 +438,8 @@ fn run(
                 return Ok(Some(FileHitSet::new(
                     path,
                     vec![Hit {
-                        line: lint.rules.words.first_line,
-                        col: lint.rules.words.first_col,
+                        line: lint.config.words.first_line,
+                        col: lint.config.words.first_col,
                         problem: Problem::Encoding,
                     }],
                 )));
@@ -471,7 +463,7 @@ fn run(
     }
     pair(&mut files);
     merge(&mut files, named);
-    let clean = report(&files, format, output, &lint.rules.files)?;
+    let clean = report(&files, format, output, &lint.config.files)?;
     Ok(if broken {
         LintResponse::Failed(failed)
     } else {
@@ -479,19 +471,20 @@ fn run(
     })
 }
 
-fn term_set(terms: &[Str], rules: &RuleSet) -> Option<TermSet> {
+fn term_set(config: &Config) -> Option<TermSet> {
+    let terms = &config.words.terms;
     if terms.is_empty() {
         return None;
     }
     let tree = WordTreeRepo::tree();
     let lookup = TermLookup {
-        rules: &rules.terms,
-        text_rules: &rules.words,
+        terms: &config.terms,
+        words: &config.words,
         tree,
     };
     let stems: Vec<Str> = terms.iter().map(|term| lookup.stem(term)).collect();
     let words: Set<Str> = stems.iter().map(|term| Str::from(term.as_ref())).collect();
-    let rules = &rules.prune;
+    let prune = &config.prune;
     let mut synonyms = Map::with_capacity(usize::MIN);
     for term in &stems {
         let senses = WordTreeLookup(tree).senses(term).count();
@@ -499,12 +492,12 @@ fn term_set(terms: &[Str], rules: &RuleSet) -> Option<TermSet> {
             sense.number == NonZeroUsize::MIN.get()
                 && WordTreeLookup(tree)
                     .pos(sense.set)
-                    .is_some_and(|pos| rules.merge_pos.iter().any(|kind| kind.as_ref() == pos))
+                    .is_some_and(|pos| prune.merge_pos.iter().any(|kind| kind.as_ref() == pos))
         }) {
             for (word, number) in WordTreeLookup(tree).words(sense.set) {
                 if number == NonZeroUsize::MIN.get()
                     && !words.contains(word)
-                    && WordTreeLookup(tree).senses(word).count().min(senses) <= rules.max_senses
+                    && WordTreeLookup(tree).senses(word).count().min(senses) <= prune.max_senses
                 {
                     let _kept = synonyms
                         .entry(Str::from(word))
@@ -521,5 +514,5 @@ fn term_set(terms: &[Str], rules: &RuleSet) -> Option<TermSet> {
 }
 
 pub(crate) fn walk(input: Input, config: &Config) -> AppError<Vec<FilePath>> {
-    content(&roots(input, &config.rules.files)?, config)
+    content(&roots(input, &config.files)?, config)
 }

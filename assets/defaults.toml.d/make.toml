@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 bsdmakefile = "make"
 gnumakefile = "make"
 kbuild = "make"
@@ -17,7 +17,7 @@ mk = "make"
 mkfile = "make"
 pri = "make"
 
-[rules.syntax.parsers.make]
+[syntax.parsers.make]
 tokens = { Args = "none", Name = "name" }
 braces = ["(", ")"]
 word = '[\p{XID_Start}_.-][\p{XID_Continue}.-]*'

@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 gtkrc = "hcl"
 "gtkrc-2.0" = "hcl"
 hcl = "hcl"
@@ -10,7 +10,7 @@ tfvars = "hcl"
 tofu = "hcl"
 wdl = "hcl"
 
-[rules.syntax.parsers.hcl]
+[syntax.parsers.hcl]
 keep = { ignore = '\b(?:tflint-ignore|tfsec:ignore|trivy:ignore|checkov:skip)' }
 word = '[A-Za-z_][\w-]*'
 braces = ["{", "}"]

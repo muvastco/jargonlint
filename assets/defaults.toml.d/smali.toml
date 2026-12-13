@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 smali = "smali"
 
-[rules.syntax.parsers.smali]
+[syntax.parsers.smali]
 word = '[A-Za-z_][\w$]*'
 keywords = []
 regions = [

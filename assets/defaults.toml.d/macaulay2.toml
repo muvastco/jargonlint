@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 m2 = "macaulay2"
 
-[rules.syntax.parsers.macaulay2]
+[syntax.parsers.macaulay2]
 keywords = ["and", "do", "else", "for", "from", "if", "in", "list", "load", "local", "needsPackage", "new", "not", "of", "or", "return", "then", "to", "when", "while"]
 regions = [
     { open = '-\*', close = "*-", token = "BlockComment" },

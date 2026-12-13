@@ -1,5 +1,5 @@
 use crate::model::{
-    AppError, NameCase, NameRule, NameScope, NameSet, PathConfig, PathRuleSet, Render, RunError,
+    AppError, NameCase, NameRule, NameScope, NameSet, PathConfig, Render, RunError,
 };
 use crate::shared::{Pattern, Str, StrBuf};
 
@@ -8,7 +8,7 @@ pub struct Casing;
 
 impl Casing {
     fn affixed(
-        rules: &PathRuleSet,
+        config: &PathConfig,
         pieces: &[&str],
         affixes: &[Str],
         front: bool,
@@ -17,7 +17,7 @@ impl Casing {
             return Some(usize::MIN);
         }
         affixes.iter().find_map(|affix| {
-            let words = Self::words(rules, affix);
+            let words = Self::words(config, affix);
             let count = words.len();
             let ends = if front {
                 pieces.get(..count)
@@ -31,56 +31,56 @@ impl Casing {
         })
     }
 
-    fn check(rules: &PathRuleSet) -> AppError<()> {
-        let mut cases: Vec<(&Str, &NameCase)> = rules.cases.iter().collect();
+    fn check(config: &PathConfig) -> AppError<()> {
+        let mut cases: Vec<(&Str, &NameCase)> = config.cases.iter().collect();
         cases.sort_by(|left, right| left.0.cmp(right.0));
         for (name, case) in cases {
             for style in case.first.iter().chain(&case.rest).chain(&case.numbers) {
-                if !rules.styles.contains_key(style) {
+                if !config.styles.contains_key(style) {
                     return Err(RunError::NameStyle {
                         case: Str::from(name.as_ref()),
                         style: Str::from(style.as_ref()),
                     });
                 }
             }
-            if case.pattern.is_none() && !Self::probe(rules, case) {
+            if case.pattern.is_none() && !Self::probe(config, case) {
                 return Err(RunError::NameProbe {
                     case: Str::from(name.as_ref()),
                 });
             }
         }
-        let mut words: Vec<(&Str, &Vec<Str>)> = rules.kinds_of.iter().collect();
+        let mut words: Vec<(&Str, &Vec<Str>)> = config.kinds_of.iter().collect();
         words.sort_by(|left, right| left.0.cmp(right.0));
         if let Some(kind) = words
             .into_iter()
             .flat_map(|(_word, kinds)| kinds)
-            .find(|kind| !rules.word_kinds.contains_key(*kind))
+            .find(|kind| !config.kind_letters.contains_key(*kind))
         {
             return Err(RunError::NameKind {
                 kind: Str::from(kind.as_ref()),
             });
         }
-        let mut sets: Vec<&Str> = rules.word_sets.keys().collect();
+        let mut sets: Vec<&Str> = config.word_sets.keys().collect();
         sets.sort();
         if let Some(set) = sets
             .into_iter()
-            .find(|set| rules.word_kinds.contains_key(*set))
+            .find(|set| config.kind_letters.contains_key(*set))
         {
             return Err(RunError::NameSet {
                 set: Str::from(set.as_ref()),
             });
         }
-        let mut presets: Vec<(&Str, &NameSet)> = rules.presets.iter().collect();
+        let mut presets: Vec<(&Str, &NameSet)> = config.preset.iter().collect();
         presets.sort_by(|left, right| left.0.cmp(right.0));
         for (_name, set) in presets {
-            Self::check_set(rules, set)?;
+            Self::check_set(config, set)?;
         }
         Ok(())
     }
 
-    fn check_kinds(rules: &PathRuleSet, kinds: &[Str]) -> AppError<()> {
+    fn check_kinds(config: &PathConfig, kinds: &[Str]) -> AppError<()> {
         if let Some(kind) = kinds.iter().find(|kind| {
-            !rules.word_kinds.contains_key(*kind) && !rules.word_sets.contains_key(*kind)
+            !config.kind_letters.contains_key(*kind) && !config.word_sets.contains_key(*kind)
         }) {
             return Err(RunError::NameKind {
                 kind: Str::from(kind.as_ref()),
@@ -89,22 +89,22 @@ impl Casing {
         Ok(())
     }
 
-    pub fn check_names(rules: &PathRuleSet, names: &PathConfig) -> AppError<()> {
-        Self::check(rules)?;
-        if let Some(preset) = names
+    pub fn check_names(config: &PathConfig) -> AppError<()> {
+        Self::check(config)?;
+        if let Some(preset) = config
             .presets
             .iter()
-            .find(|preset| !rules.presets.contains_key(*preset))
+            .find(|preset| !config.preset.contains_key(*preset))
         {
             return Err(RunError::NamePreset {
                 preset: Str::from(preset.as_ref()),
             });
         }
-        Self::check_kinds(rules, &names.word_kinds)?;
-        Self::check_set(rules, &names.set)
+        Self::check_kinds(config, &config.word_kinds)?;
+        Self::check_set(config, &config.set)
     }
 
-    fn check_scope(rules: &PathRuleSet, scope: &NameScope) -> AppError<()> {
+    fn check_scope(config: &PathConfig, scope: &NameScope) -> AppError<()> {
         let mut ends: Vec<_> = scope.ends.iter().collect();
         ends.sort_by(|left, right| left.0.cmp(right.0));
         let all = ends
@@ -113,7 +113,7 @@ impl Casing {
             .chain(&scope.files)
             .chain(&scope.folders);
         for rule in all {
-            let Some(case) = rules.cases.get(&rule.case) else {
+            let Some(case) = config.cases.get(&rule.case) else {
                 return Err(RunError::NameCase {
                     case: Str::from(rule.case.as_ref()),
                 });
@@ -123,29 +123,29 @@ impl Casing {
                     case: Str::from(rule.case.as_ref()),
                 });
             }
-            Self::check_kinds(rules, &rule.first)?;
-            Self::check_kinds(rules, &rule.last)?;
-            Self::check_kinds(rules, &rule.each)?;
+            Self::check_kinds(config, &rule.first)?;
+            Self::check_kinds(config, &rule.last)?;
+            Self::check_kinds(config, &rule.each)?;
         }
         Ok(())
     }
 
-    fn check_set(rules: &PathRuleSet, set: &NameSet) -> AppError<()> {
-        Self::check_scope(rules, &set.scope)?;
+    fn check_set(config: &PathConfig, set: &NameSet) -> AppError<()> {
+        Self::check_scope(config, &set.scope)?;
         set.paths
             .iter()
-            .try_for_each(|(_path, scope)| Self::check_scope(rules, scope))
+            .try_for_each(|(_path, scope)| Self::check_scope(config, scope))
     }
 
     pub fn matched<'name>(
-        rules: &PathRuleSet,
+        config: &PathConfig,
         rule: &NameRule,
         stem: &'name str,
     ) -> Option<Vec<&'name str>> {
-        let case = rules.cases.get(&rule.case)?;
-        let pieces = Self::split(rules, case, stem)?;
-        let front = Self::affixed(rules, &pieces, &rule.prefix, true)?;
-        let back = Self::affixed(rules, &pieces, &rule.suffix, false)?;
+        let case = config.cases.get(&rule.case)?;
+        let pieces = Self::split(config, case, stem)?;
+        let front = Self::affixed(config, &pieces, &rule.prefix, true)?;
+        let back = Self::affixed(config, &pieces, &rule.suffix, false)?;
         let core = pieces.get(front..pieces.len().checked_sub(back)?)?;
         (!core.is_empty()).then(|| core.to_vec())
     }
@@ -182,20 +182,20 @@ impl Casing {
         pieces
     }
 
-    fn probe(rules: &PathRuleSet, case: &NameCase) -> bool {
+    fn probe(config: &PathConfig, case: &NameCase) -> bool {
         let count = case
             .max_words
-            .map_or(rules.probe.len(), |most| most.min(rules.probe.len()));
-        let Some(words) = rules.probe.get(..count) else {
+            .map_or(config.probe.len(), |most| most.min(config.probe.len()));
+        let Some(words) = config.probe.get(..count) else {
             return false;
         };
         let words: Vec<&str> = words.iter().map(AsRef::as_ref).collect();
         if words.is_empty() {
             return false;
         }
-        Self::render(rules, case, &words)
+        Self::render(config, case, &words)
             .and_then(|name| {
-                Self::split(rules, case, &name).map(|pieces| {
+                Self::split(config, case, &name).map(|pieces| {
                     pieces
                         .iter()
                         .map(|piece| Str::lowercase(piece))
@@ -205,7 +205,7 @@ impl Casing {
             .is_some_and(|same| same)
     }
 
-    pub fn render(rules: &PathRuleSet, case: &NameCase, words: &[&str]) -> Option<Str> {
+    pub fn render(config: &PathConfig, case: &NameCase, words: &[&str]) -> Option<Str> {
         if case.pattern.is_some() || words.is_empty() {
             return None;
         }
@@ -214,7 +214,7 @@ impl Casing {
             if index > usize::MIN {
                 name.push_str(&case.separator);
             }
-            if Self::styled(rules, &case.numbers, word) {
+            if Self::styled(config, &case.numbers, word) {
                 name.push_str(word);
                 continue;
             }
@@ -223,7 +223,7 @@ impl Casing {
             } else {
                 &case.rest
             };
-            let style = rules.styles.get(styles.first()?)?;
+            let style = config.styles.get(styles.first()?)?;
             Self::render_word(style.render, word, &mut name);
         }
         Some(name.take())
@@ -257,7 +257,7 @@ impl Casing {
     }
 
     pub fn split<'name>(
-        rules: &PathRuleSet,
+        config: &PathConfig,
         case: &NameCase,
         name: &'name str,
     ) -> Option<Vec<&'name str>> {
@@ -281,14 +281,14 @@ impl Casing {
             } else {
                 &case.rest
             };
-            Self::styled(rules, styles, piece) || Self::styled(rules, &case.numbers, piece)
+            Self::styled(config, styles, piece) || Self::styled(config, &case.numbers, piece)
         });
         fits.then_some(pieces)
     }
 
-    pub fn styled(rules: &PathRuleSet, styles: &[Str], word: &str) -> bool {
+    pub fn styled(config: &PathConfig, styles: &[Str], word: &str) -> bool {
         styles.iter().any(|style| {
-            rules
+            config
                 .styles
                 .get(style)
                 .is_some_and(|style| style.pattern.is_match(word))
@@ -311,8 +311,8 @@ impl Casing {
         ch.is_uppercase() || (!ch.is_lowercase() && ch.to_lowercase().ne([ch]))
     }
 
-    pub fn words(rules: &PathRuleSet, name: &str) -> Vec<Str> {
-        rules
+    pub fn words(config: &PathConfig, name: &str) -> Vec<Str> {
+        config
             .word
             .find_iter(name)
             .flat_map(|(_at, run)| Self::pieces(run))

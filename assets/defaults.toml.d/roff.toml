@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 1 = "roff"
 1in = "roff"
 1m = "roff"
@@ -34,7 +34,7 @@ tmac = "roff"
 troffrc = "roff"
 troffrc-end = "roff"
 
-[rules.syntax.parsers.roff]
+[syntax.parsers.roff]
 tokens = { Text = "text" }
 keywords = []
 regions = [

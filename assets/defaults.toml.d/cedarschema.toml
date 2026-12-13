@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 cedarschema = "cedarschema"
 
-[rules.syntax.parsers.cedarschema]
+[syntax.parsers.cedarschema]
 word = '[A-Za-z_]\w*'
 keywords = ["action", "appliesTo", "attributes", "entity", "enum", "false", "in", "namespace", "tags", "true", "type"]
 regions = [

@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 pony = "pony"
 
-[rules.syntax.parsers.pony]
+[syntax.parsers.pony]
 keywords = ["actor", "addressof", "and", "as", "be", "box", "break", "class", "compile_error", "compile_intrinsic", "consume", "continue", "digestof", "do", "else", "elseif", "embed", "end", "error", "false", "for", "fun", "if", "ifdef", "in", "interface", "is", "isnt", "iso", "lambda", "let", "match", "new", "not", "object", "or", "primitive", "recover", "ref", "repeat", "return", "struct", "tag", "then", "this", "trait", "trn", "true", "try", "type", "until", "use", "val", "var", "where", "while", "with", "xor"]
 regions = [
     { open = '//.*', token = "Comment" },

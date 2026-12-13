@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 csv = "csv"
 tsv = "csv"
 
-[rules.syntax.parsers.csv]
+[syntax.parsers.csv]
 tokens = { Text = "text" }
 keywords = []
 regions = [

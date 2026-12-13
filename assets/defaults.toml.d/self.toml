@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 self = "self"
 ston = "self"
 
-[rules.syntax.parsers.self]
+[syntax.parsers.self]
 keywords = ["resend", "self"]
 regions = [
     { open = '"', close = '"', token = "BlockComment" },

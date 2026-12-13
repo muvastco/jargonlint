@@ -12,8 +12,8 @@ fn demo() -> Result<Lexer> {
 
 fn lexemes(text: &str) -> Result<Vec<(Str, Str)>> {
     let lexer = demo()?;
-    let rules = SettingsRepo::rules().or_fail()?;
-    Parsing::lex(&lexer, text, &rules.syntax)
+    let defaults = SettingsRepo::config().or_fail()?;
+    Parsing::lex(&lexer, text, &defaults.syntax)
         .into_iter()
         .map(|lexeme| {
             let (start, end, label) = match lexeme {
@@ -36,7 +36,7 @@ fn lexemes(text: &str) -> Result<Vec<(Str, Str)>> {
 }
 
 fn load(name: &str) -> Result<AppError<Lexer>> {
-    let base = SettingsRepo::rules().or_fail()?.syntax.parser.or_fail()?;
+    let base = SettingsRepo::config().or_fail()?.syntax.parser.or_fail()?;
     Ok(Deserialization::lexer(name, &[&base, &source(name)?]))
 }
 
@@ -105,9 +105,9 @@ fn embeds_hand_the_body_on() -> Result<()> {
 #[gtest]
 fn empty_nest_opens_step_on() -> Result<()> {
     let lexer = load("empty-nest")?.or_fail()?;
-    let rules = SettingsRepo::rules().or_fail()?;
+    let defaults = SettingsRepo::config().or_fail()?;
     verify_that!(
-        Parsing::lex(&lexer, "a } b", &rules.syntax),
+        Parsing::lex(&lexer, "a } b", &defaults.syntax),
         not(is_empty())
     )
 }

@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 fennel = "fennel"
 fnl = "fennel"
 
-[rules.syntax.parsers.fennel]
+[syntax.parsers.fennel]
 word = '[A-Za-z_][\w?!*-]*'
 keywords = ["accumulate", "and", "case", "collect", "do", "doto", "each", "faccumulate", "false", "fcollect", "fn", "for", "global", "hashfn", "icollect", "if", "import-macros", "lambda", "let", "local", "macro", "macros", "match", "nil", "not", "or", "quote", "require", "require-macros", "set", "true", "tset", "values", "var", "when", "while"]
 regions = [

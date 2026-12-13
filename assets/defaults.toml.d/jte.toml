@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 jte = "jte"
 
-[rules.syntax.parsers.jte]
+[syntax.parsers.jte]
 tokens = { Text = "text" }
 identifier = "Text"
 keywords = []

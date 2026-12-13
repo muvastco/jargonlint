@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 mrc = "mirc"
 
-[rules.syntax.parsers.mirc]
+[syntax.parsers.mirc]
 tokens = { Text = "text" }
 identifier = "Text"
 keywords = []

@@ -1,4 +1,4 @@
-[rules.prune]
+[prune]
 hint_words = 2
 max_senses = 6
 max_targets = 3

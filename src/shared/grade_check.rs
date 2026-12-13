@@ -10,6 +10,8 @@ pub(crate) struct GradeCheck {
     max_file_bytes: usize,
     #[garde(range(min = 1))]
     max_words: usize,
+    #[garde(range(min = 1.0_f64))]
+    rounding_scale: f64,
 }
 
 impl GradeCheck {
@@ -18,6 +20,7 @@ impl GradeCheck {
             formulas_over: grade.formulas_over,
             max_file_bytes: grade.max_file_bytes,
             max_words: grade.max_words,
+            rounding_scale: grade.rounding_scale.0,
         }
     }
 }

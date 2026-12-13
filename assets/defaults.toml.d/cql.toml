@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 cql = "cql"
 
-[rules.syntax.parsers.cql]
+[syntax.parsers.cql]
 keywords = []
 regions = [
     { open = '(?:--|//)[^\n]*', token = "Comment" },

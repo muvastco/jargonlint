@@ -1,9 +1,9 @@
-[rules.syntax.files]
+[syntax.files]
 containerfile = "dockerfile"
 docker = "dockerfile"
 dockerfile = "dockerfile"
 
-[rules.syntax.parsers.dockerfile]
+[syntax.parsers.dockerfile]
 keep = { directive = '^\x23[ \t]*(?:syntax|escape|check)[ \t]*=' }
 word = '[^\s"\x27=\\\[\],${}]+'
 keywords = ["ADD", "ARG", "AS", "CMD", "COPY", "CROSS_BUILD", "ENTRYPOINT", "ENV", "EXPOSE", "FROM", "HEALTHCHECK", "LABEL", "MAINTAINER", "ONBUILD", "RUN", "SHELL", "STOPSIGNAL", "USER", "VOLUME", "WORKDIR", "as"]

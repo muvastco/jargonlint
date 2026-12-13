@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 ak = "gleam"
 gleam = "gleam"
 
-[rules.syntax.parsers.gleam]
+[syntax.parsers.gleam]
 member = ""
 keywords = ["as", "assert", "case", "const", "echo", "fn", "if", "import", "let", "opaque", "panic", "pub", "todo", "type", "use"]
 regions = [

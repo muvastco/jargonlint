@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 aleo = "rust"
 cairo = "rust"
 kk = "rust"
@@ -14,7 +14,7 @@ sail = "rust"
 wesl = "rust"
 wgsl = "rust"
 
-[rules.syntax.parsers.rust]
+[syntax.parsers.rust]
 member = ""
 keywords = ["as", "async", "await", "box", "break", "const", "continue", "crate", "dyn", "else", "enum", "extern", "false", "fn", "for", "if", "impl", "in", "let", "loop", "macro", "macro_rules", "match", "mod", "move", "mut", "pub", "ref", "return", "static", "struct", "super", "trait", "true", "try", "type", "unsafe", "use", "where", "while", "yield"]
 regions = [

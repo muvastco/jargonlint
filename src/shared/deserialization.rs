@@ -4,12 +4,10 @@ use core::num::NonZeroU8;
 use toml::de::Error;
 use toml::{Table, Value};
 
-use crate::model::{AppError, Builtin, Config, FileRuleSet, Lexer, RuleSet, RunError, Source};
+use crate::model::{AppError, Builtin, Config, FileConfig, Lexer, RunError, Source};
 use crate::shared::builtin_schema::BuiltinSchema;
 use crate::shared::config_schema::ConfigSchema;
-use crate::shared::defaults_schema::DefaultsSchema;
 use crate::shared::language_schema::LanguageSchema;
-use crate::shared::rules_schema::RulesSchema;
 use crate::shared::{Cause, Str, StrBuf};
 
 #[derive(Debug)]
@@ -17,8 +15,8 @@ pub struct Deserialization;
 
 impl Deserialization {
     pub fn builtin(defaults: &str) -> AppError<Builtin> {
-        toml::from_str::<DefaultsSchema<BuiltinSchema>>(defaults)
-            .map(|defaults| defaults.into_section().into_builtin())
+        toml::from_str::<BuiltinSchema>(defaults)
+            .map(BuiltinSchema::into_builtin)
             .map_err(Self::builtin_error)
     }
 
@@ -28,11 +26,13 @@ impl Deserialization {
         }
     }
 
-    pub fn layered(
-        defaults: &str,
-        files: &FileRuleSet,
-        user: Source,
-    ) -> AppError<(Config, Source)> {
+    pub fn config(defaults: &str) -> AppError<Config> {
+        toml::from_str::<ConfigSchema<Table>>(defaults)
+            .map(|schema| schema.into_config(Self::text))
+            .map_err(Self::builtin_error)
+    }
+
+    pub fn layered(defaults: &str, files: &FileConfig, user: Source) -> AppError<(Config, Source)> {
         let mut merged: Table = toml::from_str(defaults).map_err(Self::builtin_error)?;
         let fail = |error: Error, path| {
             let mut text = StrBuf::new();
@@ -59,10 +59,10 @@ impl Deserialization {
         match Value::Table(merged).try_into::<ConfigSchema<Table>>() {
             Ok(schema) => {
                 let config = schema.into_config(Self::text);
-                if config.rules.exit_failed <= NonZeroU8::MIN.get() {
+                if config.output.exit_failed <= NonZeroU8::MIN.get() {
                     return Err(RunError::ExitFailed {
                         path: user.path,
-                        code: config.rules.exit_failed,
+                        code: config.output.exit_failed,
                     });
                 }
                 Ok((config, user))
@@ -94,12 +94,6 @@ impl Deserialization {
                 (None, value) => base.extend([(key, value)]),
             }
         }
-    }
-
-    pub fn rules(defaults: &str) -> AppError<RuleSet> {
-        toml::from_str::<DefaultsSchema<RulesSchema<Table>>>(defaults)
-            .map(|defaults| defaults.into_section().into_rules(Self::text))
-            .map_err(Self::builtin_error)
     }
 
     fn text(table: &Table) -> Option<Str> {

@@ -1,9 +1,9 @@
-[rules.syntax.files]
+[syntax.files]
 jade = "pug"
 pug = "pug"
 slim = "pug"
 
-[rules.syntax.parsers.pug]
+[syntax.parsers.pug]
 tokens = { Text = "text" }
 braces = ["(", ")"]
 keywords = []

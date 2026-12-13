@@ -272,7 +272,7 @@ In `jargonlint.toml`, you are most apt to need:
 | `syntax.check` | Parts of code to check for words: `comment`, `inline`, `name`, `string`, `text` |
 | `syntax.grade` | Parts of code to grade: `comment`, `string`, `text` by default |
 | `syntax.join` | Parts of code a sentence runs on through: `inline` by default |
-| `syntax.gap_kinds` | Parts of code that run on over a `rules.words.gap` match: `text` by default |
+| `syntax.gap_kinds` | Parts of code that run on over a `words.gap` match: `text` by default |
 | `path.files`, `path.folders`, `path.ends`, `path.presets` | The case of file and folder names |
 | `path.word_kinds` | The kinds each word in a name can be, as `noun` or `plural`; all by default |
 

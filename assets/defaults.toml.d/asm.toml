@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 a51 = "asm"
 agc = "asm"
 asm = "asm"
@@ -21,7 +21,7 @@ x68 = "asm"
 xzap = "asm"
 zap = "asm"
 
-[rules.syntax.parsers.asm]
+[syntax.parsers.asm]
 word = '[\w.]+'
 keywords = ["byte", "const", "dword", "label", "ptr", "qword", "rel", "word"]
 regions = [

@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 kconfig = "kconfig"
 
-[rules.syntax.parsers.kconfig]
+[syntax.parsers.kconfig]
 tokens = { Help = "string" }
 keywords = ["choice", "comment", "config", "configdefault", "def_bool", "def_tristate", "default", "depends", "endchoice", "endif", "endmenu", "if", "imply", "mainmenu", "menu", "menuconfig", "modules", "on", "option", "optional", "orsource", "osource", "prompt", "range", "rsource", "select", "source", "visible"]
 regions = [

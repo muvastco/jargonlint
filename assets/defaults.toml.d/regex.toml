@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 regex = "regex"
 regexp = "regex"
 
-[rules.syntax.parsers.regex]
+[syntax.parsers.regex]
 tokens = { Identifier = "string", Name = "name" }
 word = '[A-Za-z_]\w*'
 keywords = []

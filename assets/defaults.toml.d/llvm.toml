@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 ll = "llvm"
 
-[rules.syntax.parsers.llvm]
+[syntax.parsers.llvm]
 keywords = ["add", "align", "alloca", "and", "ashr", "attributes", "br", "call", "constant", "datalayout", "declare", "define", "double", "dso_local", "external", "fadd", "false", "fcmp", "fdiv", "float", "fmul", "fsub", "getelementptr", "global", "half", "icmp", "inbounds", "internal", "label", "load", "lshr", "metadata", "mul", "noundef", "nsw", "null", "nuw", "or", "phi", "private", "ptr", "ret", "sdiv", "select", "sext", "shl", "source_filename", "srem", "store", "sub", "switch", "target", "triple", "true", "trunc", "type", "udiv", "undef", "unnamed_addr", "unreachable", "urem", "void", "xor", "zeroinitializer", "zext"]
 regions = [
     { open = ';.*', token = "Comment" },

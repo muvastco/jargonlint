@@ -2,7 +2,7 @@ use core::fmt::Write as _;
 
 use jargonlint::{
     FilePath, Lint, Memo, ParseService, Parsing, PickTree, Set, SettingsRepo, Span, SpanKind, Str,
-    StrBuf, SyllableRepo, Syntax, Tokenization,
+    StrBuf, SyllableRepo, Tokenization,
 };
 
 use super::{Divergence, Divergences, Miss};
@@ -25,31 +25,29 @@ pub fn kind(name: &str) -> Option<Option<SpanKind>> {
 }
 
 pub fn language<'lint>(lint: &'lint Lint, path: &str, text: &str) -> Option<&'lint str> {
-    Parsing::language(&FilePath::from(path), text, &lint.rules.syntax)
+    Parsing::language(&FilePath::from(path), text, &lint.config.syntax)
         .ok()
         .flatten()
 }
 
 pub fn lint() -> Option<Lint> {
-    let rules = SettingsRepo::rules().ok()?;
+    let mut config = SettingsRepo::config().ok()?;
+    config.words.skip_shorter_than = 1;
+    config.words.skip_longer_than = usize::MAX;
+    config.comments.keep = Vec::with_capacity(usize::MIN);
+    config.output.cut_quotes_longer_than = usize::MAX;
+    config.syntax.check = vec![SpanKind::Comment, SpanKind::Name, SpanKind::Quoted];
+    config.syntax.gap_kinds = vec![SpanKind::Text];
+    config.syntax.grade = Vec::with_capacity(usize::MIN);
+    config.syntax.join = vec![SpanKind::Inline];
     Some(Lint {
-        name_pick: PickTree::new(&rules.files, &[], &[]).ok()?,
-        text_pick: PickTree::new(&rules.files, &[], &[]).ok()?,
+        name_pick: PickTree::new(&config.files, &[], &[]).ok()?,
+        text_pick: PickTree::new(&config.files, &[], &[]).ok()?,
         dictionary: SyllableRepo::dictionary(),
-        skip_words_shorter_than: 1,
-        skip_words_longer_than: usize::MAX,
         grade_rules: None,
-        keep: Vec::with_capacity(usize::MIN),
-        rules,
+        config,
         strip: Vec::with_capacity(usize::MIN),
-        cut_quotes_longer_than: usize::MAX,
         symbols: Set::new(),
-        syntax: Syntax {
-            check: vec![SpanKind::Comment, SpanKind::Name, SpanKind::Quoted],
-            gap_kinds: vec![SpanKind::Text],
-            grade: Vec::with_capacity(usize::MIN),
-            join: vec![SpanKind::Inline],
-        },
         terms: None,
         words: Set::new(),
     })
@@ -80,8 +78,8 @@ pub fn span_words<'text>(
 ) -> Vec<(usize, &'text str, Option<SpanKind>)> {
     let mut rest = spans;
     let mut found = Vec::with_capacity(usize::MIN);
-    for (line, number) in text.lines().zip(lint.rules.words.first_line..) {
-        for (_col, piece) in Tokenization::words(&lint.rules.words, line) {
+    for (line, number) in text.lines().zip(lint.config.words.first_line..) {
+        for (_col, piece) in Tokenization::words(&lint.config.words, line) {
             let at = Str::offset(text, piece);
             while let Some((first, after)) = rest.split_first()
                 && first.end <= at
@@ -114,7 +112,7 @@ pub fn word_kinds<'text>(
         &Memo::default(),
         &FilePath::from(path),
         text,
-        &lint.rules.syntax,
+        &lint.config.syntax,
     )
     .ok()?;
     Some(span_words(lint, text, &spans))

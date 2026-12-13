@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 ijs = "j"
 
-[rules.syntax.parsers.j]
+[syntax.parsers.j]
 word = '[A-Za-z][\w]*'
 keywords = []
 regions = [

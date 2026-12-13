@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 cue = "cue"
 
-[rules.syntax.parsers.cue]
+[syntax.parsers.cue]
 braces = ["(", ")"]
 keywords = ["_", "bool", "bytes", "false", "float", "for", "if", "import", "in", "int", "let", "null", "number", "package", "string", "top", "true", "uint"]
 regions = [

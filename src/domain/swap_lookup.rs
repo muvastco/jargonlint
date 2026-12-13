@@ -1,12 +1,12 @@
 use crate::domain::{Tally, WordTreeLookup};
 use crate::model::{
-    Merge, PruneRuleSet, Sense, Swap, SwapKeep, SwapLink, SwapList, SwapTarget, WordClass, WordTree,
+    Merge, PruneConfig, Sense, Swap, SwapKeep, SwapLink, SwapList, SwapTarget, WordClass, WordTree,
 };
 use crate::shared::Set;
 
 #[derive(Debug)]
 pub struct SwapLookup<'lookup, 'words> {
-    pub rules: &'lookup PruneRuleSet,
+    pub prune: &'lookup PruneConfig,
     pub tally: &'lookup Tally<'words>,
     pub texts: &'lookup Tally<'words>,
     pub tree: &'static WordTree,
@@ -49,7 +49,7 @@ impl<'words> SwapLookup<'_, 'words> {
             .filter(|&&word| !cut.contains(word))
             .map(|&word| {
                 let class = WordTreeLookup(self.tree)
-                    .class(WordTreeLookup(self.tree).known(word, &self.rules.suffixes));
+                    .class(WordTreeLookup(self.tree).known(word, &self.prune.suffixes));
                 let keep = self.keep(word, class);
                 let targets = if keep.is_some() {
                     Vec::with_capacity(usize::MIN)
@@ -81,10 +81,10 @@ impl<'words> SwapLookup<'_, 'words> {
 
     fn targets(&self, word: &str, skip: &Set<&str>) -> Vec<SwapTarget<'words>> {
         let mut senses: Vec<Sense> = WordTreeLookup(self.tree)
-            .senses(WordTreeLookup(self.tree).known(word, &self.rules.suffixes))
+            .senses(WordTreeLookup(self.tree).known(word, &self.prune.suffixes))
             .collect();
         senses.sort_by_key(|sense| (sense.number, sense.set));
-        let mut targets: Vec<SwapTarget<'words>> = Vec::with_capacity(self.rules.max_targets);
+        let mut targets: Vec<SwapTarget<'words>> = Vec::with_capacity(self.prune.max_targets);
         for sense in &senses {
             let mut links = vec![(SwapLink::Same, sense.set)];
             links.extend(
@@ -104,7 +104,7 @@ impl<'words> SwapLookup<'_, 'words> {
                     {
                         continue;
                     }
-                    if targets.len() == self.rules.max_targets {
+                    if targets.len() == self.prune.max_targets {
                         return targets;
                     }
                     targets.push(SwapTarget {
@@ -112,7 +112,7 @@ impl<'words> SwapLookup<'_, 'words> {
                             .words(set)
                             .map(|(other, _)| other)
                             .filter(|&other| other != key && other != word && !skip.contains(other))
-                            .take(self.rules.hint_words)
+                            .take(self.prune.hint_words)
                             .collect(),
                         link,
                         sense: sense.number,

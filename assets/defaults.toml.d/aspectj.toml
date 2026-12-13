@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 aj = "aspectj"
 
-[rules.syntax.parsers.aspectj]
+[syntax.parsers.aspectj]
 keywords = ["abstract", "adviceexecution", "after", "args", "around", "aspect", "assert", "before", "boolean", "break", "byte", "call", "case", "catch", "cflow", "cflowbelow", "char", "class", "const", "continue", "declare", "default", "do", "double", "else", "enum", "execution", "extends", "false", "final", "finally", "float", "for", "get", "goto", "handler", "if", "implements", "import", "initialization", "instanceof", "int", "interface", "issingleton", "long", "native", "new", "null", "package", "parents", "percflow", "pertarget", "perthis", "pointcut", "private", "privileged", "proceed", "protected", "public", "return", "returning", "set", "short", "static", "staticinitialization", "strictfp", "super", "switch", "synchronized", "target", "this", "throw", "throwing", "throws", "transient", "true", "try", "void", "volatile", "while", "within", "withincode"]
 regions = [
     { open = '//.*', token = "Comment" },

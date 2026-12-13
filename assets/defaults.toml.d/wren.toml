@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 wren = "wren"
 
-[rules.syntax.parsers.wren]
+[syntax.parsers.wren]
 keywords = ["as", "break", "class", "construct", "continue", "else", "false", "for", "foreign", "if", "import", "in", "is", "null", "return", "static", "super", "this", "true", "var", "while"]
 regions = [
     { open = '//.*', token = "Comment" },

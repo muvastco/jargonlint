@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 st = "stringtemplate"
 
-[rules.syntax.parsers.stringtemplate]
+[syntax.parsers.stringtemplate]
 tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]

@@ -206,8 +206,8 @@ jargonlint -f words               # one line per unknown word
           <tr>
             <td><code>[path]</code></td>
             <td>
-              <code>check</code> and the <code>presets</code> of the code in the repo, but not
-              <code>markdown</code>
+              <code>check</code>, <code>skip</code> and the <code>presets</code> of the code in the
+              repo, but not <code>markdown</code>
             </td>
           </tr>
           <tr>
@@ -283,7 +283,7 @@ jargonlint -f words               # one line per unknown word
       <p>With more than one flag, a word must match each one to go.</p>
       <ul>
         <li>
-          <code>--has-base</code> cuts each end in <code>rules.prune.suffixes</code> from the word.
+          <code>--has-base</code> cuts each end in <code>prune.suffixes</code> from the word.
           The flag only cuts the end, so <code>dropped</code> finds no base.
         </li>
         <li>
@@ -360,7 +360,7 @@ keep = [&#39;^// SAFETY:&#39;]
       </ul>
       <p>
         A parser names its comments, like <code>Comment</code> or <code>BlockDocComment</code>.
-        <code>rules.comments.tokens</code> sets the form and kind for each name. For doc comments,
+        <code>comments.tokens</code> sets the form and kind for each name. For doc comments,
         add a region with a doc name. A comment with <code>join = true</code> keeps its line on the
         next, like <code>%</code> in TeX. Strip keeps the mark at the end of a line, so the two
         lines stay joined.
@@ -369,7 +369,7 @@ keep = [&#39;^// SAFETY:&#39;]
         A tool needs some comments, like <code>#!</code>, <code>//go:build</code> or
         <code># noqa</code>. Each parser keeps those comments. The parser has a regex for each one in its
         <code>keep</code> table. Code in a string keeps its comments. See
-        <code>rules.comments.keep_inside</code>.
+        <code>comments.keep_inside</code>.
       </p>
       <p>To lint a folder named <code>strip</code>, pass the folder as <code>./strip</code>.</p>
       <h2 id="swap">Swap</h2>
@@ -392,7 +392,7 @@ keep = [&#39;^// SAFETY:&#39;]
           A keep row names a word to keep: a name, or a word used only in names or in upper case.
         </li>
         <li>
-          A swap row names up to <code>rules.prune.max_targets</code> words to use in its place.
+          A swap row names up to <code>prune.max_targets</code> words to use in its place.
           Each one means the same, or is <code>broader</code>.
         </li>
         <li>The best case is the count of words left when you do each merge and each swap.</li>

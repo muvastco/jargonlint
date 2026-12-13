@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 spin = "spin"
 
-[rules.syntax.parsers.spin]
+[syntax.parsers.spin]
 keywords = []
 regions = [
     { open = '\{\{', close = "}}", token = "BlockDocComment" },

@@ -36,7 +36,7 @@
       <p>To lint the name of each file and folder, add a <code>[path]</code> table:</p>
       <pre><code>[path]
 check = ["**"]
-skip = ["target/**", "LICENSE"]
+skip = [".*", "target/**", "LICENSE"]
 presets = ["rust", "markdown"]
 files = "kebab"
 folders = "kebab"
@@ -67,7 +67,7 @@ ends = { ts = { case = "camel", prefix = ["use"] } }
         </li>
       </ul>
       <p>
-        A case is a key of <code>[rules.path.cases]</code>, as <code>snake</code>,
+        A case is a key of <code>[path.cases]</code>, as <code>snake</code>,
         <code>kebab</code>, <code>camel</code> or <code>pascal</code>. To add a case, add a key,
         with no code. In a list of cases, any one can pass.
       </p>
@@ -88,11 +88,11 @@ ends = { java = { case = "pascal", last = ["noun", "verb"] } }
         number, has no kind, so the word can pass any list.
       </p>
       <p>To set the kind of one word, add the word here. The lint uses this kind first:</p>
-      <pre><code>[rules.path.kinds_of]
+      <pre><code>[path.kinds_of]
 error = ["noun"]
 </code></pre>
       <p>
-        A list can name a set of words too. The sets are in <code>[rules.path.word_sets]</code>, as
+        A list can name a set of words too. The sets are in <code>[path.word_sets]</code>, as
         <code>predicate</code> (<code>is</code>, <code>has</code>, <code>can</code>) or
         <code>container</code> (<code>list</code>, <code>map</code>). A word in the set passes, of
         any kind. The rule below wants <code>is_empty.rs</code>, but not <code>empty.rs</code>:
@@ -104,7 +104,7 @@ ends = { rs = { case = "snake", first = ["predicate"] } }
         To add a set, add a key. The config below wants <code>Runnable.java</code>, but not
         <code>Table.java</code>:
       </p>
-      <pre><code>[rules.path.word_sets]
+      <pre><code>[path.word_sets]
 able = ["runnable", "parsable", "comparable"]
 
 [path.in."src/main/java/api"]
@@ -118,8 +118,11 @@ ends = { java = { case = "pascal", last = ["able"] } }
 word_kinds = ["adjective", "noun", "verb"]
 </code></pre>
       <p>
-        A tool picks a name that starts with a dot, so the lint skips the name. To check the name, set
-        <code>skip = []</code> in <code>[rules.path]</code>.
+        A tool picks a name that starts with a dot, so <code>skip</code> starts as
+        <code>[".*"]</code>. The lint skips each name with a dot at the start, and each file in a
+        folder with that name. Name the folder in the command, and the lint checks the names in the
+        folder. A new <code>skip</code> list takes the place of the first list, so keep
+        <code>".*"</code> in the new list.
       </p>
       <p>
         Each word in the name of a file must be on the <code>words.common</code> list. The same is

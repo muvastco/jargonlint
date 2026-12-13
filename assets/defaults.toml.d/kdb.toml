@@ -1,4 +1,4 @@
-[rules.syntax.parsers.kdb]
+[syntax.parsers.kdb]
 keywords = []
 regions = [
     { open = '(?m)^/[ \t]*\n', close = "\n\\", token = "BlockComment" },

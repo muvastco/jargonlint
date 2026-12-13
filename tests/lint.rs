@@ -4,9 +4,8 @@ use core::fmt::Write as _;
 use googletest::prelude::*;
 use jargonlint::{
     Config, ConfigCheck, Deserialization, FileHitSet, FilePath, Format, GradeRuleSet, Hit, Lint,
-    LintService, Memo, Num, ParseService, PickTree, Problem, ReadingLevel, Report, RuleSet,
-    RunError, RunFault, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo, Tokenization,
-    UseKind,
+    LintService, Memo, Num, ParseService, PickTree, Problem, ReadingLevel, Report, RunError,
+    RunFault, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo, Tokenization, UseKind,
 };
 
 fn check<'lint>(lint: &'lint Lint, path: &str, text: &str) -> Result<FileHitSet<'lint>> {
@@ -25,21 +24,24 @@ fn config(text: &str) -> jargonlint::AppError<Config> {
     .map(|(config, _)| config)
 }
 
+fn defaults() -> Result<Config> {
+    SettingsRepo::config().or_fail()
+}
+
 fn lint(grade_rules: Option<GradeRuleSet>, symbols: Set<char>, words: Set<Str>) -> Result<Lint> {
-    let rules = rules()?;
+    let mut config = defaults()?;
+    config.words.skip_shorter_than = 4;
+    config.words.skip_longer_than = 30;
+    config.comments.keep = Vec::with_capacity(usize::MIN);
+    config.output.cut_quotes_longer_than = 60;
     Ok(Lint {
-        name_pick: PickTree::new(&rules.files, &[], &[]).or_fail()?,
-        text_pick: PickTree::new(&rules.files, &[], &[]).or_fail()?,
+        name_pick: PickTree::new(&config.files, &[], &[]).or_fail()?,
+        text_pick: PickTree::new(&config.files, &[], &[]).or_fail()?,
         dictionary: SyllableRepo::dictionary(),
-        skip_words_shorter_than: 4,
-        skip_words_longer_than: 30,
         grade_rules,
-        keep: Vec::with_capacity(usize::MIN),
-        rules,
+        config,
         strip: Vec::with_capacity(usize::MIN),
-        cut_quotes_longer_than: 60,
         symbols,
-        syntax: config("").or_fail()?.syntax,
         terms: None,
         words,
     })
@@ -55,17 +57,13 @@ fn report(files: &[FileHitSet<'_>], format: Format) -> Result<Str> {
     Ok(text.take())
 }
 
-fn rules() -> Result<RuleSet> {
-    SettingsRepo::rules().or_fail()
-}
-
 fn sentences(path: &str, text: &str) -> Result<Vec<(usize, Str)>> {
     let lint = lint(None, Set::new(), Set::new())?;
     let spans = ParseService::spans(
         &Memo::default(),
         &FilePath::from(path),
         text,
-        &lint.rules.syntax,
+        &lint.config.syntax,
     )
     .or_fail()?;
     Ok(lint
@@ -95,11 +93,11 @@ fn uses(path: &str, text: &str) -> Result<Vec<UseKind>> {
 
 #[gtest]
 fn grades_match_hand_counts() -> Result<()> {
-    let rules = rules()?;
+    let defaults = defaults()?;
     let grades = ReadingLevel::grades(
         "The service restarts when the config file changes.",
         SyllableRepo::dictionary(),
-        &rules,
+        &defaults,
     );
     verify_that!(
         grades,
@@ -116,7 +114,7 @@ fn grades_match_hand_counts() -> Result<()> {
 #[gtest]
 fn words_over_max_length_are_skipped() -> Result<()> {
     let mut lint = lint(None, Set::new(), Set::new())?;
-    lint.skip_words_longer_than = 8;
+    lint.config.words.skip_longer_than = 8;
     let problems: Vec<Problem<'_>> = check(&lint, "a.txt", "syllable readability")?
         .hits
         .into_iter()
@@ -135,7 +133,7 @@ fn words_over_max_length_are_skipped() -> Result<()> {
 fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
     let mut lint = lint(
         Some(GradeRuleSet {
-            include: PickTree::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
+            include: PickTree::new(&defaults()?.files, &[Str::from("*.md")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(8),
             max_negative_words: usize::MAX,
@@ -146,7 +144,7 @@ fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
         Set::new(),
         Set::new(),
     )?;
-    lint.skip_words_shorter_than = 100;
+    lint.config.words.skip_shorter_than = 100;
     let text = "# Extraordinarily\n\nUnquestionably sophisticated institutional terminology overwhelms readers.\n";
     let lines: Vec<usize> = check(&lint, "a.md", text)?
         .hits
@@ -297,7 +295,7 @@ fn grade_hits_cut_long_sentences() -> Result<()> {
     expected.push_str("\u{2026}");
     let lint = lint(
         Some(GradeRuleSet {
-            include: PickTree::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
+            include: PickTree::new(&defaults()?.files, &[Str::from("*.md")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(9),
             max_negative_words: usize::MAX,
@@ -374,7 +372,7 @@ fn a_sentence_hit_starts_at_its_first_letter() -> Result<()> {
         &Memo::default(),
         &FilePath::from("a.md"),
         text,
-        &lint.rules.syntax,
+        &lint.config.syntax,
     )
     .or_fail()?;
     let places: Vec<(usize, usize, Str)> = lint
@@ -513,7 +511,7 @@ fn doc_text_and_link_text_are_graded() -> Result<()> {
 fn marks_do_not_count_as_words() -> Result<()> {
     let lint = lint(
         Some(GradeRuleSet {
-            include: PickTree::new(&rules()?.files, &[Str::from("*")], &[]).or_fail()?,
+            include: PickTree::new(&defaults()?.files, &[Str::from("*")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(99),
             max_negative_words: usize::MAX,
@@ -531,7 +529,7 @@ fn marks_do_not_count_as_words() -> Result<()> {
 fn inline_holes_keep_a_sentence_whole() -> Result<()> {
     let lint = lint(
         Some(GradeRuleSet {
-            include: PickTree::new(&rules()?.files, &[Str::from("*")], &[]).or_fail()?,
+            include: PickTree::new(&defaults()?.files, &[Str::from("*")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(99),
             max_negative_words: usize::MAX,
@@ -584,7 +582,7 @@ fn inline_holes_keep_a_sentence_whole() -> Result<()> {
 fn split_words_handles_case_and_apostrophes() -> Result<()> {
     verify_that!(
         Tokenization::words(
-            &rules()?.words,
+            &defaults()?.words,
             "parseHTTPServer don't snake_case \\nname \u{130}stanbulCity"
         )
         .collect::<Vec<_>>(),
@@ -618,7 +616,7 @@ fn sentences_drop_code_links_and_list_marks() -> Result<()> {
 
 #[gtest]
 fn sentences_need_a_letter() -> Result<()> {
-    let texts: Vec<(usize, Str)> = Tokenization::sentences(". Done. ?! 42.\n", &rules()?.words)
+    let texts: Vec<(usize, Str)> = Tokenization::sentences(". Done. ?! 42.\n", &defaults()?.words)
         .into_iter()
         .map(|found| (found.line, found.text))
         .collect();
@@ -675,7 +673,7 @@ fn sentences_skip_markdown_edge_cases() -> Result<()> {
 #[gtest]
 fn sentences_come_from_any_file() -> Result<()> {
     let code = "fn main() {}\n\n// Comment one. Comment\n// two!\n";
-    let texts: Vec<(usize, Str)> = Tokenization::sentences(code, &rules()?.words)
+    let texts: Vec<(usize, Str)> = Tokenization::sentences(code, &defaults()?.words)
         .into_iter()
         .map(|found| (found.line, found.text))
         .collect();
@@ -706,14 +704,14 @@ fn syllable_counts() -> Result<()> {
         ("smile", 1),
         ("system", 2),
     ];
-    let rules = rules()?;
+    let defaults = defaults()?;
     let dictionary = SyllableRepo::dictionary();
     let counts: Vec<(&str, usize)> = expected
         .iter()
         .map(|&(word, _)| {
             (
                 word,
-                ReadingLevel::syllables(word, dictionary, &rules.syllables),
+                ReadingLevel::syllables(word, dictionary, &defaults.syllables),
             )
         })
         .collect();
@@ -747,17 +745,16 @@ fn unknown_config_key_fails() -> Result<()> {
 }
 
 #[gtest]
-fn user_config_overrides_rules() -> Result<()> {
+fn user_config_overrides_defaults() -> Result<()> {
     let config =
-        config("[text]\ncheck = []\n[words]\ncommon = []\n[rules.words]\nsentence_ends = \".\"\n")
-            .or_fail()?;
-    verify_that!(config.rules.words.sentence_ends.as_ref(), eq("."))?;
-    verify_that!(config.rules.formulas.fog_weight, eq(&num("0.4")?))
+        config("[text]\ncheck = []\n[words]\ncommon = []\nsentence_ends = \".\"\n").or_fail()?;
+    verify_that!(config.words.sentence_ends.as_ref(), eq("."))?;
+    verify_that!(config.formulas.fog_weight, eq(&num("0.4")?))
 }
 
 #[gtest]
-fn unknown_rules_key_fails() -> Result<()> {
-    let error = config("[text]\ncheck = []\n[words]\ncommon = []\n[rules.formulas]\nsilent = 1\n")
+fn unknown_formulas_key_fails() -> Result<()> {
+    let error = config("[text]\ncheck = []\n[words]\ncommon = []\n[formulas]\nsilent = 1\n")
         .err()
         .or_fail()?;
     let mut text = StrBuf::new();
@@ -769,17 +766,14 @@ fn unknown_rules_key_fails() -> Result<()> {
 
 #[gtest]
 fn user_config_sets_text_patterns() -> Result<()> {
-    let custom = config(
-        "[text]\ncheck = []\n[words]\ncommon = []\n[rules.words]\nhide = ['(?m)^NOTE.*$']\n",
-    )
-    .or_fail()?;
-    let texts: Vec<Str> =
-        Tokenization::sentences("NOTE: skip me.\nKeep me.\n", &custom.rules.words)
-            .into_iter()
-            .map(|found| found.text)
-            .collect();
+    let custom =
+        config("[text]\ncheck = []\n[words]\ncommon = []\nhide = ['(?m)^NOTE.*$']\n").or_fail()?;
+    let texts: Vec<Str> = Tokenization::sentences("NOTE: skip me.\nKeep me.\n", &custom.words)
+        .into_iter()
+        .map(|found| found.text)
+        .collect();
     verify_that!(texts, eq(&vec![Str::from("Keep me.")]))?;
-    let error = config("[text]\ncheck = []\n[words]\ncommon = []\n[rules.words]\nhide = ['(']\n")
+    let error = config("[text]\ncheck = []\n[words]\ncommon = []\nhide = ['(']\n")
         .err()
         .or_fail()?;
     let mut text = StrBuf::new();
@@ -803,30 +797,18 @@ fn values_out_of_range_are_invalid() -> Result<()> {
         ),
         ("[grade]\nformulas_over = 0", "grade.formulas_over"),
         ("[grade]\nformulas_over = 6", "grade.formulas_over"),
-        ("[rules]\nrounding_scale = 0.5", "rules.rounding_scale"),
-        (
-            "[rules.formulas]\nsmog_sample = -1.0",
-            "rules.formulas.smog_sample",
-        ),
-        (
-            "[rules.formulas]\npolysyllable = 0",
-            "rules.formulas.polysyllable",
-        ),
-        (
-            "[rules.syllables]\nmin_per_word = 0",
-            "rules.syllables.min_per_word",
-        ),
-        ("[rules.syllables]\nvowels = []", "rules.syllables.vowels"),
-        ("[rules.syntax]\nnesting = 1025", "rules.syntax.nesting"),
+        ("[grade]\nrounding_scale = 0.5", "grade.rounding_scale"),
+        ("[formulas]\nsmog_sample = -1.0", "formulas.smog_sample"),
+        ("[formulas]\npolysyllable = 0", "formulas.polysyllable"),
+        ("[syllables]\nmin_per_word = 0", "syllables.min_per_word"),
+        ("[syllables]\nvowels = []", "syllables.vowels"),
+        ("[syntax]\nnesting = 1025", "syntax.nesting"),
         ("[syntax]\njoin = [\"inline\", \"string\"]", "syntax.join"),
         (
             "[words]\ncommon = [\"path\", \"name\"]\nterms = [\"Path\"]",
             "words.common: has \"Path\" in terms too",
         ),
-        (
-            "[rules.words]\nsentence_ends = \"\"",
-            "rules.words.sentence_ends",
-        ),
+        ("[words]\nsentence_ends = \"\"", "words.sentence_ends"),
     ];
     for (toml, key) in cases {
         let mut text = StrBuf::new();
@@ -843,7 +825,7 @@ fn syntax_kind_must_be_valid() -> Result<()> {
     verify_that!(config("[syntax]\ncheck = [\"comment\"]").is_ok(), eq(true))?;
     verify_that!(config("[syntax]\ncheck = [\"code\"]").is_ok(), eq(false))?;
     verify_that!(
-        config("[rules.syntax.captures]\ncomment = \"code\"").is_ok(),
+        config("[syntax.captures]\ncomment = \"code\"").is_ok(),
         eq(false)
     )
 }
@@ -852,11 +834,11 @@ fn syntax_kind_must_be_valid() -> Result<()> {
 fn exit_failed_must_not_shadow_clean_or_hits() -> Result<()> {
     let code = |value: &str| {
         let mut text = StrBuf::new();
-        text.push_str("[text]\ncheck = []\n[words]\ncommon = []\n[rules]\nexit_failed = ");
+        text.push_str("[text]\ncheck = []\n[words]\ncommon = []\n[output]\nexit_failed = ");
         text.push_str(value);
         text.push_str("\n");
         config(text.as_str())
-            .map(|config| config.rules.exit_failed)
+            .map(|config| config.output.exit_failed)
             .ok()
     };
     verify_that!(code("0"), eq(None))?;
@@ -935,7 +917,7 @@ fn yaml_run_skips_templates() -> Result<()> {
 fn long_sentences_and_negative_words_are_hits() -> Result<()> {
     let grade_rules = |max_words: usize, max_negative_words: usize| -> Result<GradeRuleSet> {
         Ok(GradeRuleSet {
-            include: PickTree::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
+            include: PickTree::new(&defaults()?.files, &[Str::from("*.md")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(100),
             max_negative_words,
@@ -951,7 +933,7 @@ fn long_sentences_and_negative_words_are_hits() -> Result<()> {
             Set::new(),
             Set::new(),
         )?;
-        lint.skip_words_shorter_than = 100;
+        lint.config.words.skip_shorter_than = 100;
         report(&[check(&lint, "a.md", text)?], Format::Unix)
     };
     verify_that!(
@@ -972,7 +954,7 @@ fn long_sentences_and_negative_words_are_hits() -> Result<()> {
 
 #[gtest]
 fn negative_words_match() -> Result<()> {
-    let rules = rules()?;
+    let defaults = defaults()?;
     let cases = [
         ("No.", 1),
         ("never none nothing", 3),
@@ -984,7 +966,7 @@ fn negative_words_match() -> Result<()> {
     ];
     let counts: Vec<(&str, usize)> = cases
         .iter()
-        .map(|(text, _)| (*text, rules.words.negative_words.find_iter(text).count()))
+        .map(|(text, _)| (*text, defaults.words.negative_words.find_iter(text).count()))
         .collect();
     verify_that!(counts, eq(&cases.to_vec()))
 }
@@ -995,7 +977,7 @@ fn big_files_are_hits() -> Result<()> {
     let problems = |path: &str, max_file_bytes: usize| -> Result<Str> {
         let mut lint = lint(
             Some(GradeRuleSet {
-                include: PickTree::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
+                include: PickTree::new(&defaults()?.files, &[Str::from("*.md")], &[]).or_fail()?,
                 max_file_bytes,
                 max_grade: Num::from(100),
                 max_negative_words: usize::MAX,
@@ -1006,7 +988,7 @@ fn big_files_are_hits() -> Result<()> {
             Set::new(),
             Set::new(),
         )?;
-        lint.skip_words_shorter_than = 100;
+        lint.config.words.skip_shorter_than = 100;
         report(&[check(&lint, path, text)?], Format::Unix)
     };
     verify_that!(problems("a.md", 7)?, eq("a.md:1:1: too big (8/7 bytes)\n"))?;
@@ -1018,7 +1000,7 @@ fn big_files_are_hits() -> Result<()> {
 fn json_grades_values_only() -> Result<()> {
     let mut lint = lint(
         Some(GradeRuleSet {
-            include: PickTree::new(&rules()?.files, &[Str::from("*.json")], &[]).or_fail()?,
+            include: PickTree::new(&defaults()?.files, &[Str::from("*.json")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(100),
             max_negative_words: usize::MAX,
@@ -1029,7 +1011,7 @@ fn json_grades_values_only() -> Result<()> {
         Set::new(),
         Set::new(),
     )?;
-    lint.skip_words_shorter_than = 100;
+    lint.config.words.skip_shorter_than = 100;
     let text = "{\n  \"title\": \"Short one\",\n  \"body\": \"This value has \\\"far\\\" more than five words in this.\"\n}\n";
     verify_that!(
         report(&[check(&lint, "a.json", text)?], Format::Unix)?,

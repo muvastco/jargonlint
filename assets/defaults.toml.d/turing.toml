@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 tu = "turing"
 
-[rules.syntax.parsers.turing]
+[syntax.parsers.turing]
 keywords = []
 regions = [
     { open = '%[^\n]*', token = "Comment" },

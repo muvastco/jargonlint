@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 eml = "email"
 mbox = "email"
 
-[rules.syntax.parsers.email]
+[syntax.parsers.email]
 tokens = { Text = "text" }
 keywords = []
 regions = [

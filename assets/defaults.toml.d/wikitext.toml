@@ -1,9 +1,9 @@
-[rules.syntax.files]
+[syntax.files]
 mediawiki = "wikitext"
 wiki = "wikitext"
 wikitext = "wikitext"
 
-[rules.syntax.parsers.wikitext]
+[syntax.parsers.wikitext]
 tokens = { Text = "text" }
 keywords = []
 regions = [

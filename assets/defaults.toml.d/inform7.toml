@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 i7x = "inform7"
 ni = "inform7"
 
-[rules.syntax.parsers.inform7]
+[syntax.parsers.inform7]
 tokens = { Text = "text" }
 identifier = "Text"
 keywords = []

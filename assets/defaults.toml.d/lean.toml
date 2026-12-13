@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 hlean = "lean"
 lean = "lean"
 
-[rules.syntax.parsers.lean]
+[syntax.parsers.lean]
 word = "[\\p{L}_][\\p{L}\\p{N}_'!?]*"
 member = ""
 braces = ["{", "}"]

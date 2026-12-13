@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 baml = "baml"
 
-[rules.syntax.parsers.baml]
+[syntax.parsers.baml]
 keywords = ["class", "client", "enum", "function", "generator", "prompt", "retry_policy", "template_string", "test"]
 regions = [
     { open = '///[^\n]*', token = "DocComment" },

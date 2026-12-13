@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 po = "gettext"
 pot = "gettext"
 
-[rules.syntax.parsers.gettext]
+[syntax.parsers.gettext]
 keywords = ["msgctxt", "msgid", "msgid_plural", "msgstr"]
 regions = [
     { open = '(?m)^#[:,|~].*', token = "Keyword" },

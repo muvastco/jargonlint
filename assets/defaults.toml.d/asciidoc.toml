@@ -1,8 +1,8 @@
-[rules.syntax.files]
+[syntax.files]
 adoc = "asciidoc"
 asciidoc = "asciidoc"
 
-[rules.syntax.parsers.asciidoc]
+[syntax.parsers.asciidoc]
 tokens = { Text = "text" }
 identifier = "Keyword"
 keywords = []

@@ -20,9 +20,8 @@ pub use request::{
     SwapRequest, TermRequest,
 };
 pub use setting::{
-    Builtin, CommentConfig, CommentRuleSet, CommentTarget, Config, FieldRule, FileRuleSet,
-    FormulaConfig, GradeConfig, NameCase, NameRule, NameScope, NameSet, NameStyle, Output,
-    PathConfig, PathRuleSet, PickConfig, PortableRuleSet, PruneRuleSet, RuleSet, SectionRule,
-    SkipConfig, SyllableRuleSet, SymbolConfig, Syntax, SyntaxRuleSet, TermRuleSet, TextRuleSet,
-    WordConfig,
+    Builtin, CommentConfig, CommentTarget, Config, FieldRule, FileConfig, FormulaConfig,
+    GradeConfig, NameCase, NameRule, NameScope, NameSet, NameStyle, Output, PathConfig, PathLimit,
+    PickConfig, PruneConfig, SectionRule, SkipConfig, SyllableConfig, SymbolConfig, Syntax,
+    TermConfig, WordConfig,
 };

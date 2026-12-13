@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 fp = "glsl"
 frag = "glsl"
 frg = "glsl"
@@ -22,7 +22,7 @@ vs = "glsl"
 vsh = "glsl"
 vshader = "glsl"
 
-[rules.syntax.parsers.glsl]
+[syntax.parsers.glsl]
 word = '[A-Za-z_$]\w*'
 keywords = ["_Alignas", "_Alignof", "_Atomic", "_Generic", "_Nonnull", "_Noreturn", "__alignof", "__alignof__", "__asm", "__asm__", "__attribute", "__attribute__", "__based", "__cdecl", "__clrcall", "__declspec", "__except", "__extension__", "__fastcall", "__finally", "__forceinline", "__inline", "__inline__", "__leave", "__restrict", "__restrict__", "__sptr", "__stdcall", "__thiscall", "__thread", "__try", "__unaligned", "__uptr", "__vectorcall", "__volatile__", "_alignof", "_unaligned", "alignas", "alignof", "asm", "auto", "break", "callableDataEXT", "callableDataInEXT", "callableDataInNV", "callableDataNV", "case", "const", "constexpr", "continue", "default", "defined", "do", "else", "enum", "extern", "for", "goto", "hitAttributeEXT", "hitAttributeNV", "if", "inline", "noreturn", "offsetof", "rayPayloadEXT", "rayPayloadInEXT", "rayPayloadInNV", "rayPayloadNV", "register", "restrict", "return", "sizeof", "static", "struct", "subroutine", "switch", "thread_local", "typedef", "union", "volatile", "while"]
 regions = [

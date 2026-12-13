@@ -1,9 +1,9 @@
-[rules.syntax.files]
+[syntax.files]
 cfc = "coldfusion"
 cfm = "coldfusion"
 cfml = "coldfusion"
 
-[rules.syntax.parsers.coldfusion]
+[syntax.parsers.coldfusion]
 tokens = { Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]

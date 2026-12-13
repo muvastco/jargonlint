@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 agda = "agda"
 
-[rules.syntax.parsers.agda]
+[syntax.parsers.agda]
 keep = { pragma = '^\{-\x23' }
 word = '[^\s(){};."@]+'
 member = ""

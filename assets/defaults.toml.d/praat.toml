@@ -1,7 +1,7 @@
-[rules.syntax.files]
+[syntax.files]
 praat = "praat"
 
-[rules.syntax.parsers.praat]
+[syntax.parsers.praat]
 keywords = []
 regions = [
     { open = '(?m)^[ \t]*[\x23;][^\n]*', token = "Comment" },

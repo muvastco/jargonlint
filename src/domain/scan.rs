@@ -1,4 +1,4 @@
-use crate::model::{Lexeme, Lexer, Region, SyntaxRuleSet};
+use crate::model::{Lexeme, Lexer, Region, Syntax};
 use crate::shared::{Pattern, Str, StrBuf};
 
 #[derive(Debug)]
@@ -345,7 +345,7 @@ impl<'run> Scan<'run> {
         used
     }
 
-    pub(crate) fn new(lexer: &'run Lexer, text: &'run str, rules: &'run SyntaxRuleSet) -> Self {
+    pub(crate) fn new(lexer: &'run Lexer, text: &'run str, syntax: &'run Syntax) -> Self {
         Self {
             cache: lexer.regions.iter().map(|_region| None).collect(),
             gap: None,
@@ -353,8 +353,8 @@ impl<'run> Scan<'run> {
             stop: None,
             lexer,
             member: lexer.member.as_ref(),
-            nesting: rules.nesting,
-            newline: rules.newline.as_ref(),
+            nesting: syntax.nesting,
+            newline: syntax.newline.as_ref(),
             out: Vec::with_capacity(usize::MIN),
             text,
             word: &lexer.word,

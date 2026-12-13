@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 rbbas = "xojo"
 rbfrm = "xojo"
 rbmnu = "xojo"
@@ -12,7 +12,7 @@ xojo_script = "xojo"
 xojo_toolbar = "xojo"
 xojo_window = "xojo"
 
-[rules.syntax.parsers.xojo]
+[syntax.parsers.xojo]
 keywords = []
 regions = [
     { open = '(?:\x27|//)[^\n]*', token = "Comment" },

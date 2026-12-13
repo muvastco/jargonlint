@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 clingo = "prolog"
 dzn = "prolog"
 lgt = "prolog"
@@ -11,7 +11,7 @@ prolog = "prolog"
 swipl = "prolog"
 yap = "prolog"
 
-[rules.syntax.parsers.prolog]
+[syntax.parsers.prolog]
 word = '[A-Za-z_]\w*'
 keywords = ["div", "is", "mod", "rdiv", "rem", "xor"]
 regions = [

@@ -1,10 +1,10 @@
-[rules.syntax.files]
+[syntax.files]
 "descrip.mmk" = "mms"
 "descrip.mms" = "mms"
 mmk = "mms"
 mms = "mms"
 
-[rules.syntax.parsers.mms]
+[syntax.parsers.mms]
 keywords = []
 regions = [
     { open = '[!\x23][^\n]*', token = "Comment" },

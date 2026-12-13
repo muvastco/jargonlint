@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 ".classpath" = "xml"
 ".cproject" = "xml"
 ".project" = "xml"
@@ -132,7 +132,7 @@ xspec = "xml"
 xul = "xml"
 zcml = "xml"
 
-[rules.syntax.parsers.xml]
+[syntax.parsers.xml]
 tokens = { Declaration = "name", Text = "text" }
 identifier = "Text"
 braces = ["<", ">"]

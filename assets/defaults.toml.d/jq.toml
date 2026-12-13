@@ -1,4 +1,4 @@
-[rules.syntax.files]
+[syntax.files]
 gojq = "jq"
 jaq = "jq"
 jq = "jq"
@@ -6,7 +6,7 @@ jqjq = "jq"
 jqq = "jq"
 query-json = "jq"
 
-[rules.syntax.parsers.jq]
+[syntax.parsers.jq]
 word = '[$@]?[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*'
 braces = ["(", ")"]
 keywords = ["and", "as", "break", "catch", "def", "elif", "else", "end", "false", "foreach", "if", "import", "include", "label", "module", "null", "or", "reduce", "then", "true", "try"]

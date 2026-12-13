@@ -1,10 +1,10 @@
-[rules.syntax.files]
+[syntax.files]
 csd = "csound"
 orc = "csound"
 sco = "csound"
 udo = "csound"
 
-[rules.syntax.parsers.csound]
+[syntax.parsers.csound]
 keywords = ["do", "else", "elseif", "endif", "endin", "endop", "fi", "goto", "if", "instr", "kr", "ksmps", "nchnls", "od", "opcode", "sr", "then", "until", "while"]
 regions = [
     { open = '(?:;|//)[^\n]*', token = "Comment" },
