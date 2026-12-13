@@ -15,9 +15,10 @@ comments:
 deny:
     cargo deny --locked check
 
-# Lint the commit text in a range, each commit by default
-commits range="HEAD":
-    ./.github/workflows/lint/commits.sh "{{range}}"
+# Lint the commit text in a range, and the branch name
+commits range="origin/main..HEAD":
+    cargo run --quiet --release -- commit "{{range}}"
+    cargo run --quiet --release -- branch
 
 # Shell files without .sh are named here by hand: add each new one
 # Lint shell scripts with each ShellCheck check on

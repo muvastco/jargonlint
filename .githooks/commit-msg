@@ -1,15 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-msg_file="$1"
-top="$(git rev-parse --show-toplevel)"
-commitlint -g "${top}/.github/workflows/lint/commitlintrc.yaml" --edit "${msg_file}"
-
-mapfile -t lines < <(grep -v '^#' "${msg_file}" || true)
-subject="${lines[0]:-}"
-case "${subject}" in
-  "Merge "* | "fixup! "* | "squash! "*) exit 0 ;;
-  *) ;;
-esac
-((${#subject} <= 72)) || { echo "commit-msg: subject is over 72 chars (${#subject})" >&2; exit 1; }
-[[ -z "${lines[1]:-}" ]] || { echo "commit-msg: put an empty line between subject and body" >&2; exit 1; }
+# To run this hook in a clone, set the hook up once:
+#   git config core.hooksPath .githooks
+# A built binary runs when the build fails.
+if [[ -x target/release/jargonlint ]]; then
+  exec target/release/jargonlint commit --file "$1"
+fi
+cargo run --quiet --release -- commit --file "$1"
