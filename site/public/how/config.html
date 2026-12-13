@@ -6,11 +6,11 @@
     <title>Config | jargonlint</title>
     <meta property="og:title" content="Config | jargonlint">
     <meta property="og:description" content="Each key you can set, with its default.">
-    <meta property="og:url" content="https://jargonlint.com/docs/config">
+    <meta property="og:url" content="https://jargonlint.com/how/config">
     <meta property="og:type" content="article">
     <meta name="description" content="Each key you can set, with its default.">
     <link rel="stylesheet" href="../style.css">
-    <link rel="canonical" href="https://jargonlint.com/docs/config">
+    <link rel="canonical" href="https://jargonlint.com/how/config">
     <link rel="icon" href="../icon.svg" type="image/svg+xml">
   </head>
   <body>
@@ -20,18 +20,22 @@
         <!-- gen:nav -->
         <ul>
           <li><a href="/why">Why</a><span class="dot"></span></li>
-          <li><a href="/compare">Compare</a><span class="dot"></span></li>
-          <li><a href="/docs/commands">Commands</a><span class="dot"></span></li>
-          <li><a href="/docs/config" aria-current="page">Config</a><span class="dot"></span></li>
-          <li><a href="/docs/code">Code</a><span class="dot"></span></li>
-          <li><a href="/docs/paths">Paths</a><span class="dot"></span></li>
-          <li><a href="/docs/file-types">File types</a><span class="dot"></span></li>
-          <li><a href="/docs/agent-skill">Agent skill</a></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how" aria-current="true">How</a></li>
         </ul>
         <!-- /gen -->
       </nav>
     </header>
     <main>
+      <!-- gen:section -->
+      <ul class="contents">
+        <li><a href="/how">How</a></li>
+        <li><a href="/how/commands">Commands</a></li>
+        <li><a href="/how/config" aria-current="page">Config</a></li>
+      </ul>
+      <!-- /gen -->
       <h1>Config</h1>
       <ul class="contents">
         <li><a href="#keys-skip"><code>skip</code></a></li>
@@ -44,7 +48,7 @@
         <li><a href="#keys-formulas"><code>formulas</code></a></li>
         <li><a href="#keys-syllables"><code>syllables</code></a></li>
         <li><a href="#keys-syntax"><code>syntax</code></a></li>
-        <li><a href="#git">Git</a></li>
+        <li><a href="/when#git">Git</a></li>
         <li><a href="#text-patterns">Text patterns</a></li>
         <li><a href="#moved-keys">Moved keys</a></li>
       </ul>
@@ -344,45 +348,6 @@
         gap of code that <code>words.gap</code> matches. Set the keys to fix how a file type
         splits text. A kind can not be in both <code>syntax.join</code> and
         <code>syntax.grade</code>.
-      </p>
-      <h2 id="git">Git</h2>
-      <p>
-        The <code>[git.commit]</code> keys set what <code>jargonlint commit</code> checks. The
-        <code>[git.branch]</code> keys set what <code>jargonlint branch</code> checks.
-      </p>
-      <pre><code>[git.commit]
-types = ["feat", "fix", "docs"]
-scopes = ["api", "site"]
-require_scope = true
-
-[git.branch]
-cases = ["kebab"]
-prefixes = ["feat", "fix", "docs"]
-skip = ["main"]
-</code></pre>
-      <ul>
-        <li>
-          <code>types</code> is the list of types a subject can start with. With an empty
-          list, the form is not checked.
-        </li>
-        <li><code>scopes</code> is the list of scopes. With an empty list, each scope passes.</li>
-        <li>
-          <code>cases</code> is a list of case names from <a href="/docs/paths">Paths</a>. Each
-          part of a branch name must fit one of them. With an empty list, each case passes.
-        </li>
-        <li>
-          <code>prefixes</code> is the list for the part before the first <code>/</code>. With an
-          empty list, each name passes.
-        </li>
-        <li><code>skip</code> is a list of globs. A branch name that fits one is not checked.</li>
-      </ul>
-      <p>
-        The patterns for a subject are in <code>git.commit.subject</code>,
-        <code>git.commit.scope</code> and <code>git.commit.description</code>. The pattern in
-        <code>git.commit.skip</code> names each subject git writes, like <code>Merge</code> and
-        <code>fixup!</code>. The lint skips a subject like that. A config file can not set
-        <code>git.commit.log</code> or <code>git.branch.current</code>. Those two keys hold the
-        git command the lint runs.
       </p>
       <h2 id="text-patterns">Text patterns</h2>
       <p>

@@ -195,12 +195,12 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 
 | Doc | What the doc holds |
 | --- | --- |
-| [Commands](https://jargonlint.com/docs/commands) | Each command, its flags and its exit code |
-| [Agent skill](https://jargonlint.com/docs/agent-skill) | The plugin and its commands |
-| [Config](https://jargonlint.com/docs/config) | Each key, its default and its range |
-| [Code](https://jargonlint.com/docs/code) | The parsers, and the parts of code the lint checks |
-| [Paths](https://jargonlint.com/docs/paths) | Rules for the names of files and folders |
-| [File types](https://jargonlint.com/docs/file-types) | Each file end the lint can read |
+| [Commands](https://jargonlint.com/how/commands) | Each command, its flags and its exit code |
+| [Agent skill](https://jargonlint.com/when/agent-skill) | The plugin and its commands |
+| [Config](https://jargonlint.com/how/config) | Each key, its default and its range |
+| [Code](https://jargonlint.com/what/code) | The parsers, and the parts of code the lint checks |
+| [Paths](https://jargonlint.com/what/paths) | Rules for the names of files and folders |
+| [File types](https://jargonlint.com/what/file-types) | Each file end the lint can read |
 | [Changelog](docs/CHANGELOG.md) | What is new in each release |
 | [Security](docs/SECURITY.md) | How to report a hole, and what the tool can read, write and send |
 | [How to help](docs/CONTRIBUTING.md) | How to set up the repo, check a change and send a PR |
@@ -209,7 +209,7 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 
 ## Compare tools
 
-See the [tool table](https://jargonlint.com/compare) on the site.
+See the [tool table](https://jargonlint.com/why/compare) on the site.
 
 ## License
 

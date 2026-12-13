@@ -6,11 +6,11 @@
     <title>Commands | jargonlint</title>
     <meta property="og:title" content="Commands | jargonlint">
     <meta property="og:description" content="How to run the lint: each command and flag.">
-    <meta property="og:url" content="https://jargonlint.com/docs/commands">
+    <meta property="og:url" content="https://jargonlint.com/how/commands">
     <meta property="og:type" content="article">
     <meta name="description" content="How to run the lint: each command and flag.">
     <link rel="stylesheet" href="../style.css">
-    <link rel="canonical" href="https://jargonlint.com/docs/commands">
+    <link rel="canonical" href="https://jargonlint.com/how/commands">
     <link rel="icon" href="../icon.svg" type="image/svg+xml">
   </head>
   <body>
@@ -20,29 +20,32 @@
         <!-- gen:nav -->
         <ul>
           <li><a href="/why">Why</a><span class="dot"></span></li>
-          <li><a href="/compare">Compare</a><span class="dot"></span></li>
-          <li><a href="/docs/commands" aria-current="page">Commands</a><span class="dot"></span></li>
-          <li><a href="/docs/config">Config</a><span class="dot"></span></li>
-          <li><a href="/docs/code">Code</a><span class="dot"></span></li>
-          <li><a href="/docs/paths">Paths</a><span class="dot"></span></li>
-          <li><a href="/docs/file-types">File types</a><span class="dot"></span></li>
-          <li><a href="/docs/agent-skill">Agent skill</a></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how" aria-current="true">How</a></li>
         </ul>
         <!-- /gen -->
       </nav>
     </header>
     <main>
+      <!-- gen:section -->
+      <ul class="contents">
+        <li><a href="/how">How</a></li>
+        <li><a href="/how/commands" aria-current="page">Commands</a></li>
+        <li><a href="/how/config">Config</a></li>
+      </ul>
+      <!-- /gen -->
       <h1>Commands</h1>
       <ul class="contents">
         <li><a href="#run-it">Run the lint</a></li>
-        <li><a href="#commit">Commit</a></li>
-        <li><a href="#branch">Branch</a></li>
         <li><a href="#init">Init</a></li>
         <li><a href="#prune">Prune</a></li>
         <li><a href="#strip">Strip</a></li>
         <li><a href="#swap">Swap</a></li>
         <li><a href="#terms">Terms</a></li>
       </ul>
+      <p>The <code>commit</code> and <code>branch</code> commands are on <a href="/when">When</a>.</p>
       <h2 id="run-it">Run the lint</h2>
       <pre><code>jargonlint                        # lint the files in each check list
 jargonlint docs/ src/main.rs      # lint only the paths you name
@@ -180,57 +183,6 @@ jargonlint -f words               # one line per unknown word
         A value out of range is an error too. The message is
         <code>settings have invalid values</code>, and names each bad key.
       </p>
-      <h2 id="commit">Commit</h2>
-      <pre><code>jargonlint commit --file PATH [-f FORMAT] [-c PATH]
-jargonlint commit --stdin [-f FORMAT] [-c PATH]
-jargonlint commit RANGE [-f FORMAT] [-c PATH]
-</code></pre>
-      <p>
-        <code>commit</code> lints commit text. The words must be on your list. The subject and
-        each sentence below must pass the grade. Pass one of:
-      </p>
-      <ul>
-        <li><code>--file PATH</code> lints the text in a file. Use this in a git hook.</li>
-        <li><code>--stdin</code> lints one commit text from stdin.</li>
-        <li>
-          <code>RANGE</code> lints each commit in a git range, like <code>main..HEAD</code>. Use
-          this in CI. Merge commits are left out. Each hit names the short hash of its commit.
-        </li>
-      </ul>
-      <p>To lint each commit as you write the commit, save this as <code>.git/hooks/commit-msg</code>:</p>
-      <pre><code>#!/bin/sh
-jargonlint commit --file "$1"
-</code></pre>
-      <p>
-        With <code>--file</code>, the lint skips each line that starts with <code>#</code>. The
-        lint skips the diff below the cut line too. Lines like <code>Signed-off-by:</code> are
-        skipped each time. The subject has a limit,
-        <code>git.commit.max_subject_chars</code>. The line below the subject must be empty.
-      </p>
-      <p>
-        Set <code>git.commit.types</code> to check the form of the subject too. The form is
-        <code>type(scope): text</code>, as in <code>fix(api): read the last page</code>. The type
-        must be on your list. The text must start with a lower case letter and have no dot at
-        the end. With <code>git.commit.scopes</code> set, the scope must be on that list. With
-        <code>git.commit.require_scope</code> set, each subject needs a scope. See
-        <a href="/docs/config#git">Config</a> for each key.
-      </p>
-      <p>To lint a folder named <code>commit</code>, pass the folder as <code>./commit</code>.</p>
-      <h2 id="branch">Branch</h2>
-      <pre><code>jargonlint branch [NAME] [-f FORMAT] [-c PATH]
-</code></pre>
-      <p>
-        <code>branch</code> lints a branch name. With no name, <code>branch</code> lints the
-        branch you are on. Each word in the name must be on your list.
-      </p>
-      <p>
-        Set <code>git.branch.cases</code> to check the case of each part, as in
-        <code>cases = ["kebab"]</code>. The hit names the fix:
-        <code>rename to "fix/last-page"</code>. Set <code>git.branch.prefixes</code> to check the
-        part before the first <code>/</code>. Names that fit a glob in
-        <code>git.branch.skip</code> pass.
-      </p>
-      <p>To lint a folder named <code>branch</code>, pass the folder as <code>./branch</code>.</p>
       <h2 id="init">Init</h2>
       <pre><code>jargonlint init [-c PATH]
 </code></pre>

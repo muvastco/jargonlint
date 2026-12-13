@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>How | jargonlint</title>
+    <meta property="og:title" content="How | jargonlint">
+    <meta
+      property="og:description"
+      content="How to add the tool and run the lint."
+   >
+    <meta property="og:url" content="https://jargonlint.com/how">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="How to add the tool and run the lint."
+   >
+    <link rel="stylesheet" href="style.css">
+    <link rel="canonical" href="https://jargonlint.com/how">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <script src="copy.js" type="module"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how" aria-current="page">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents">
+        <li><a href="/how" aria-current="page">How</a></li>
+        <li><a href="/how/commands">Commands</a></li>
+        <li><a href="/how/config">Config</a></li>
+      </ul>
+      <!-- /gen -->
+      <h1>How</h1>
+      <p>Run this line to add the tool:</p>
+      <div class="install">
+        <pre><code>curl -fsSL https://jargonlint.com/install.sh | bash</code></pre>
+        <button class="copy" type="button" hidden>
+          <img class="icon" src="img/copy.svg" alt="" width="16" height="16">
+          <span>Copy</span>
+        </button>
+        <span class="copied" role="status"></span>
+      </div>
+      <p>
+        After that line, the tool is in <code>~/.local/bin</code>. Run that line again to update.
+        See <a href="/where">Where</a> for each place to get the tool.
+      </p>
+      <p>Then run the tool in your repo:</p>
+      <pre><code>jargonlint init    # write a config and a word list from your code
+jargonlint         # lint the repo</code></pre>
+      <p>Then read <a href="/how/commands">Commands</a> and <a href="/how/config">Config</a>.</p>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

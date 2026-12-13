@@ -2,11 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://jargonlint.com/</loc></url>
   <url><loc>https://jargonlint.com/why</loc></url>
-  <url><loc>https://jargonlint.com/compare</loc></url>
-  <url><loc>https://jargonlint.com/docs/commands</loc></url>
-  <url><loc>https://jargonlint.com/docs/config</loc></url>
-  <url><loc>https://jargonlint.com/docs/code</loc></url>
-  <url><loc>https://jargonlint.com/docs/paths</loc></url>
-  <url><loc>https://jargonlint.com/docs/file-types</loc></url>
-  <url><loc>https://jargonlint.com/docs/agent-skill</loc></url>
+  <url><loc>https://jargonlint.com/why/compare</loc></url>
+  <url><loc>https://jargonlint.com/what</loc></url>
+  <url><loc>https://jargonlint.com/what/code</loc></url>
+  <url><loc>https://jargonlint.com/what/paths</loc></url>
+  <url><loc>https://jargonlint.com/what/file-types</loc></url>
+  <url><loc>https://jargonlint.com/when</loc></url>
+  <url><loc>https://jargonlint.com/when/agent-skill</loc></url>
+  <url><loc>https://jargonlint.com/where</loc></url>
+  <url><loc>https://jargonlint.com/how</loc></url>
+  <url><loc>https://jargonlint.com/how/commands</loc></url>
+  <url><loc>https://jargonlint.com/how/config</loc></url>
 </urlset>

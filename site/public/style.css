@@ -117,7 +117,8 @@ nav a:focus {
   text-decoration: underline;
 }
 
-nav [aria-current="page"] {
+nav [aria-current],
+.contents [aria-current] {
   text-decoration: underline var(--mark) 0.2em;
 }
 
