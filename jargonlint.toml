@@ -7,7 +7,7 @@ larger_than_bytes = 1_048_576
 check = [
     "**/*.rs", "**/*.md", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
     "**/*.html", "**/*.css", "**/*.tf", "tofu/.tflint.hcl", ".githooks/*", ".gitignore", ".shellcheckrc",
-    "justfile", "plugin/bin/jargonlint", "tofu/setup/.tflint.hcl", "site/wrangler.jsonc",
+    "justfile", "tofu/setup/.tflint.hcl", "site/wrangler.jsonc",
     "site/public/_headers", "site/public/robots.txt", "site/public/sitemap.xml",
 ]
 skip = ["CHANGELOG.md", "Cargo.toml", "assets/defaults.toml.d/**", "site/package-lock.json", ".github/workflows/lint/claude/package-lock.json"]
@@ -23,7 +23,7 @@ skip = ["tests/fixtures/**"]
 check = [
     "**/*.rs", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
     "**/*.html", "**/*.css", "**/*.tf", ".githooks/*", "justfile",
-    "plugin/bin/jargonlint", "site/wrangler.jsonc",
+    "site/wrangler.jsonc",
 ]
 skip = ["Cargo.toml", "assets/defaults.toml.d/**", "site/package-lock.json", ".github/workflows/lint/claude/package-lock.json"]
 

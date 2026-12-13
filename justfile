@@ -23,7 +23,7 @@ commits range="HEAD":
 # Lint shell scripts with each ShellCheck check on
 shellcheck:
     shellcheck --version | grep -q '^version: 0.11.0$'
-    shellcheck $(git ls-files '*.sh' ':!tests/fixtures/') plugin/bin/jargonlint .githooks/commit-msg
+    shellcheck $(git ls-files '*.sh' ':!tests/fixtures/') .githooks/commit-msg
 
 # Each site lint; pass --browser to add pa11y-ci and lhci
 site-lint *args:
@@ -87,7 +87,7 @@ exemptions:
 plugin-version:
     cargo test --test plugin_version
 
-# Run the plugin evals with the release build first on PATH; the eval sandbox never has the plugin bin
+# Run the plugin evals with the release build first on PATH; the eval sandbox has no jargonlint
 evals model="haiku" runs="3":
     cargo build --release --locked
     PATH="$PWD/target/release:$PATH" claude plugin eval ./plugin --model {{model}} --judge-model {{model}} --scaffold --trust-plugin --allow-tools Bash Edit Write --runs {{runs}} -j 2 --ablation none --max-cost-usd 10 --no-publish

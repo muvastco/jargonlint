@@ -40,6 +40,7 @@ days, before you post about the hole.
 ## Versions we fix
 
 We fix holes in the last release only. To update, run
+`curl -fsSL https://jargonlint.com/install.sh | bash` or
 `cargo install jargonlint`, or get the
 [last release](https://github.com/muvastco/jargonlint/releases/latest).
 
@@ -165,16 +166,17 @@ ISO control: `27001 A.8.6 Capacity management`.
 ISO control: `27001 A.8.25 Secure development life cycle`,
 `27001 A.8.30 Outsourced development`.
 
-### A plugin binary we can check
+### A binary we can check
 
-The plugin will get the tool from GitHub. The file
-`plugin/bin/pinned.txt` holds the version and the `sha256` hash of each build.
-The file is part of the plugin, from this repo. The plugin runs a build only when
+`install.sh` on `jargonlint.com` will get the tool from GitHub. The file
+`site/public/pinned.txt` holds the version and the `sha256` hash of each build.
+The site has that file, from this repo. The script keeps a build only when
 its hash is a match. So a swap of a file on the release can not run.
 
 After each release, a bot opens a PR to pin the new hash. We check that PR
-like any other change. `JARGONLINT_RELEASE_URL` can change where the plugin
-will get the file. The URL can not change which file will run.
+like any other change. `JARGONLINT_RELEASE_URL` can change where the script
+will get the build. `JARGONLINT_PIN_URL` can change where the script will get
+`pinned.txt`. Only you can set them, in your own shell.
 
 ISO control: `27001 A.5.21 Managing information security in the ICT supply chain`.
 
@@ -201,8 +203,9 @@ We list them so you can judge the risk. Each one is open for a fix.
 
 - **No build record.** No release has a record of how we built the release.
   The pinned hash shows which file to run, but not how we built the file.
-- **The pin is only as good as this repo.** A bad actor who can push to
-  `main` can change `pinned.txt`. Branch rules, commit checks and review
-  guard `main`.
+- **The pin is only as good as this repo and the site.** A bad actor who can
+  push to `main` can change `pinned.txt`. Branch rules, commit checks and
+  review guard `main`. A bad actor who can change the site at Cloudflare can
+  change `install.sh` and `pinned.txt` too.
 - **Rust and its tools.** We trust `rustc` and `cargo`. `cargo deny` checks
   the crates, but not `rustc`.

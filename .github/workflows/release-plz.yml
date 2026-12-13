@@ -10,11 +10,11 @@ name: release-plz
 # has four steps: upload each build and its sha256 file to the release, move
 # the `stable` branch fast to the release commit, start Site on main, which
 # sets up the site from stable, and last open a PR to pin the sha256 of each
-# build in plugin/bin/pinned.txt. The Claude plugin list
+# build in site/public/pinned.txt. The Claude plugin list
 # has to read `stable`, so the list can see a new plugin version only once the crate
-# is out and each build is on the release. The plugin fetch script,
-# plugin/bin/jargonlint, uses the version in pinned.txt, so the script runs a new build
-# only once the pin PR is merged.
+# is out and each build is on the release. install.sh on the site uses the
+# version in pinned.txt, so the script can get a new build only once the pin PR
+# is merged: that push runs Site once more, with pinned.txt from main.
 #
 # Both run with a GitHub App token, not GITHUB_TOKEN. The default token
 # cannot start workflows through a push. With that token, the release PR has no CI.
@@ -278,8 +278,8 @@ jobs:
 
       # Last, so a rerun after a failed step above can not end at the pin
       # branch the step set up the first time.
-      - name: Open a PR to pin each build for the plugin
+      - name: Open a PR to pin each build for install.sh
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           TAG: ${{ needs.release.outputs.tag }}
-        run: cd out && ../.github/workflows/lint/plugin-pin.sh
+        run: cd out && ../.github/workflows/lint/pin.sh
