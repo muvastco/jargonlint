@@ -9,36 +9,56 @@ url = "/why"
 nav = "Why"
 
 [[pages]]
-file = "compare.html"
-url = "/compare"
+file = "why/compare.html"
+url = "/why/compare"
 nav = "Compare"
 
 [[pages]]
-file = "docs/commands.html"
-url = "/docs/commands"
-nav = "Commands"
+file = "what.html"
+url = "/what"
+nav = "What"
 
 [[pages]]
-file = "docs/config.html"
-url = "/docs/config"
-nav = "Config"
-
-[[pages]]
-file = "docs/code.html"
-url = "/docs/code"
+file = "what/code.html"
+url = "/what/code"
 nav = "Code"
 
 [[pages]]
-file = "docs/names.html"
-url = "/docs/names"
+file = "what/paths.html"
+url = "/what/paths"
 nav = "Paths"
 
 [[pages]]
-file = "docs/file-types.html"
-url = "/docs/file-types"
+file = "what/file-types.html"
+url = "/what/file-types"
 nav = "File types"
 
 [[pages]]
-file = "docs/agent-skill.html"
-url = "/docs/agent-skill"
+file = "when.html"
+url = "/when"
+nav = "When"
+
+[[pages]]
+file = "when/agent-skill.html"
+url = "/when/agent-skill"
 nav = "Agent skill"
+
+[[pages]]
+file = "where.html"
+url = "/where"
+nav = "Where"
+
+[[pages]]
+file = "how.html"
+url = "/how"
+nav = "How"
+
+[[pages]]
+file = "how/commands.html"
+url = "/how/commands"
+nav = "Commands"
+
+[[pages]]
+file = "how/config.html"
+url = "/how/config"
+nav = "Config"

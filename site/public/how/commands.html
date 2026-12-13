@@ -6,11 +6,11 @@
     <title>Commands | jargonlint</title>
     <meta property="og:title" content="Commands | jargonlint">
     <meta property="og:description" content="How to run the lint: each command and flag.">
-    <meta property="og:url" content="https://jargonlint.com/docs/commands">
+    <meta property="og:url" content="https://jargonlint.com/how/commands">
     <meta property="og:type" content="article">
     <meta name="description" content="How to run the lint: each command and flag.">
     <link rel="stylesheet" href="../style.css">
-    <link rel="canonical" href="https://jargonlint.com/docs/commands">
+    <link rel="canonical" href="https://jargonlint.com/how/commands">
     <link rel="icon" href="../icon.svg" type="image/svg+xml">
   </head>
   <body>
@@ -19,20 +19,33 @@
       <nav aria-label="Main">
         <!-- gen:nav -->
         <ul>
-          <li><a href="/why">Why</a></li>
-          <li><a href="/compare">Compare</a></li>
-          <li><a href="/docs/commands" aria-current="page">Commands</a></li>
-          <li><a href="/docs/config">Config</a></li>
-          <li><a href="/docs/code">Code</a></li>
-          <li><a href="/docs/names">Paths</a></li>
-          <li><a href="/docs/file-types">File types</a></li>
-          <li><a href="/docs/agent-skill">Agent skill</a></li>
+          <li><a href="/why">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how" aria-current="true">How</a></li>
         </ul>
         <!-- /gen -->
       </nav>
     </header>
     <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/how">How</a></li>
+        <li><a href="/how/commands" aria-current="page">Commands</a></li>
+        <li><a href="/how/config">Config</a></li>
+      </ul>
+      <!-- /gen -->
       <h1>Commands</h1>
+      <ul class="contents">
+        <li><a href="#run-it">Run the lint</a></li>
+        <li><a href="#init">Init</a></li>
+        <li><a href="#prune">Prune</a></li>
+        <li><a href="#strip">Strip</a></li>
+        <li><a href="#swap">Swap</a></li>
+        <li><a href="#terms">Terms</a></li>
+      </ul>
+      <p>The <code>commit</code> and <code>branch</code> commands are on <a href="/when">When</a>.</p>
       <h2 id="run-it">Run the lint</h2>
       <pre><code>jargonlint                        # lint the files in each check list
 jargonlint docs/ src/main.rs      # lint only the paths you name
@@ -40,63 +53,65 @@ jargonlint --stdin &lt; file.md      # lint text from stdin
 jargonlint --list-files           # list the files to lint, and lint none
 jargonlint -f words               # one line per unknown word
 </code></pre>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Option</th>
-            <th scope="col">Use</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>-c, --config PATH</code></td>
-            <td>
-              Config file. By default, <code>jargonlint.toml</code> here or in a parent folder, up
-              to the git root. Globs and paths in a config start at its folder when you run in that folder.
-              With <code>-c</code> and a config in some other folder, they start at the folder you run in.
-            </td>
-          </tr>
-          <tr>
-            <td><code>-f, --format FORMAT</code></td>
-            <td>
-              <code>stylish</code> (default), <code>compact</code>, <code>unix</code> or
-              <code>words</code>
-            </td>
-          </tr>
-          <tr>
-            <td><code>--ignore-pattern GLOB</code></td>
-            <td>Skip more files; may repeat</td>
-          </tr>
-          <tr>
-            <td><code>--list-files</code></td>
-            <td>
-              List the files to lint, one per line, and lint none. The name check runs on every
-              entry. So a <code>(path)</code> hit can name a folder, a symlink or a file that no
-              check glob picks.
-            </td>
-          </tr>
-          <tr>
-            <td><code>PATH...</code></td>
-            <td>
-              Files and folders to lint. A named file is always read. A named folder keeps to the
-              check globs. Pass files, not a quoted glob. <code>-</code> means stdin, as
-              <code>--stdin</code> does.
-            </td>
-          </tr>
-          <tr>
-            <td><code>-o, --output-file PATH</code></td>
-            <td>Write the report to a file</td>
-          </tr>
-          <tr>
-            <td><code>--stdin</code></td>
-            <td>Lint text from stdin</td>
-          </tr>
-          <tr>
-            <td><code>--stdin-filename PATH</code></td>
-            <td>Name for stdin text in the report</td>
-          </tr>
-        </tbody>
-      </table>
+      <section class="table-scroll" tabindex="0" aria-label="Run the lint table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Option</th>
+              <th scope="col">Use</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>-c, --config PATH</code></td>
+              <td>
+                Config file. By default, <code>jargonlint.toml</code> here or in a parent folder, up
+                to the git root. Globs and paths in a config start at its folder when you run in that folder.
+                With <code>-c</code> and a config in some other folder, they start at the folder you run in.
+              </td>
+            </tr>
+            <tr>
+              <td><code>-f, --format FORMAT</code></td>
+              <td>
+                <code>stylish</code> (default), <code>compact</code>, <code>unix</code> or
+                <code>words</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>--ignore-pattern GLOB</code></td>
+              <td>Skip more files; may repeat</td>
+            </tr>
+            <tr>
+              <td><code>--list-files</code></td>
+              <td>
+                List the files to lint, one per line, and lint none. The name check runs on every
+                entry. So a <code>(path)</code> hit can name a folder, a symlink or a file that no
+                check glob picks.
+              </td>
+            </tr>
+            <tr>
+              <td><code>PATH...</code></td>
+              <td>
+                Files and folders to lint. A named file is always read. A named folder keeps to the
+                check globs. Pass files, not a quoted glob. <code>-</code> means stdin, as
+                <code>--stdin</code> does.
+              </td>
+            </tr>
+            <tr>
+              <td><code>-o, --output-file PATH</code></td>
+              <td>Write the report to a file</td>
+            </tr>
+            <tr>
+              <td><code>--stdin</code></td>
+              <td>Lint text from stdin</td>
+            </tr>
+            <tr>
+              <td><code>--stdin-filename PATH</code></td>
+              <td>Name for stdin text in the report</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
       <p>
         An unknown word ends in <code>(name)</code> if code uses the word as a name. The word ends in
         <code>(path)</code> if the word is in the name of a file. If not, the word ends in
@@ -106,28 +121,30 @@ jargonlint -f words               # one line per unknown word
         The rest of the hits come next, in <code>unix</code> form.
       </p>
       <p>Each hit names the file, the line and the column:</p>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Form</th>
-            <th scope="col">Hit</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>stylish</code></td>
-            <td>The file name, then <code>1:11  error  too long (24/10 words): "..."</code></td>
-          </tr>
-          <tr>
-            <td><code>compact</code></td>
-            <td><code>a.json: line 1, col 11, Error - too long (24/10 words): "..."</code></td>
-          </tr>
-          <tr>
-            <td><code>unix</code></td>
-            <td><code>a.json:1:11: too long (24/10 words): "..."</code></td>
-          </tr>
-        </tbody>
-      </table>
+      <section class="table-scroll" tabindex="0" aria-label="Run the lint table 2">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Form</th>
+              <th scope="col">Hit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>stylish</code></td>
+              <td>The file name, then <code>1:11  error  too long (24/10 words): "..."</code></td>
+            </tr>
+            <tr>
+              <td><code>compact</code></td>
+              <td><code>a.json: line 1, col 11, Error - too long (24/10 words): "..."</code></td>
+            </tr>
+            <tr>
+              <td><code>unix</code></td>
+              <td><code>a.json:1:11: too long (24/10 words): "..."</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
       <p>
         Lines and columns count from 1. A column counts chars, not bytes. A word hit is at the
         word. A grade or long sentence hit is at the first letter of the sentence.
@@ -138,83 +155,34 @@ jargonlint -f words               # one line per unknown word
         <code>\n</code> starts a new line. A sentence longer than
         <code>output.cut_quotes_longer_than</code> chars is cut, and ends in <code>…</code>.
       </p>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Exit code</th>
-            <th scope="col">Means</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>0</code></td>
-            <td>No hits</td>
-          </tr>
-          <tr>
-            <td><code>1</code></td>
-            <td>Hits</td>
-          </tr>
-          <tr>
-            <td><code>2</code></td>
-            <td>An error: config, read or write</td>
-          </tr>
-        </tbody>
-      </table>
+      <section class="table-scroll" tabindex="0" aria-label="Run the lint table 3">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Exit code</th>
+              <th scope="col">Means</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>0</code></td>
+              <td>No hits</td>
+            </tr>
+            <tr>
+              <td><code>1</code></td>
+              <td>Hits</td>
+            </tr>
+            <tr>
+              <td><code>2</code></td>
+              <td>An error: config, read or write</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
       <p>
         A value out of range is an error too. The message is
         <code>settings have invalid values</code>, and names each bad key.
       </p>
-      <h2 id="commit">Commit</h2>
-      <pre><code>jargonlint commit --file PATH [-f FORMAT] [-c PATH]
-jargonlint commit --stdin [-f FORMAT] [-c PATH]
-jargonlint commit RANGE [-f FORMAT] [-c PATH]
-</code></pre>
-      <p>
-        <code>commit</code> lints commit text. The words must be on your list. The subject and
-        each sentence below must pass the grade. Pass one of:
-      </p>
-      <ul>
-        <li><code>--file PATH</code> lints the text in a file. Use this in a git hook.</li>
-        <li><code>--stdin</code> lints one commit text from stdin.</li>
-        <li>
-          <code>RANGE</code> lints each commit in a git range, like <code>main..HEAD</code>. Use
-          this in CI. Merge commits are left out. Each hit names the short hash of its commit.
-        </li>
-      </ul>
-      <p>To lint each commit as you write the commit, save this as <code>.git/hooks/commit-msg</code>:</p>
-      <pre><code>#!/bin/sh
-jargonlint commit --file "$1"
-</code></pre>
-      <p>
-        With <code>--file</code>, the lint skips each line that starts with <code>#</code>. The
-        lint skips the diff below the cut line too. Lines like <code>Signed-off-by:</code> are
-        skipped each time. The subject has a limit,
-        <code>git.commit.max_subject_chars</code>. The line below the subject must be empty.
-      </p>
-      <p>
-        Set <code>git.commit.types</code> to check the form of the subject too. The form is
-        <code>type(scope): text</code>, as in <code>fix(api): read the last page</code>. The type
-        must be on your list. The text must start with a lower case letter and have no dot at
-        the end. With <code>git.commit.scopes</code> set, the scope must be on that list. With
-        <code>git.commit.require_scope</code> set, each subject needs a scope. See
-        <a href="/docs/config#git">Config</a> for each key.
-      </p>
-      <p>To lint a folder named <code>commit</code>, pass the folder as <code>./commit</code>.</p>
-      <h2 id="branch">Branch</h2>
-      <pre><code>jargonlint branch [NAME] [-f FORMAT] [-c PATH]
-</code></pre>
-      <p>
-        <code>branch</code> lints a branch name. With no name, <code>branch</code> lints the
-        branch you are on. Each word in the name must be on your list.
-      </p>
-      <p>
-        Set <code>git.branch.cases</code> to check the case of each part, as in
-        <code>cases = ["kebab"]</code>. The hit names the fix:
-        <code>rename to "fix/last-page"</code>. Set <code>git.branch.prefixes</code> to check the
-        part before the first <code>/</code>. Names that fit a glob in
-        <code>git.branch.skip</code> pass.
-      </p>
-      <p>To lint a folder named <code>branch</code>, pass the folder as <code>./branch</code>.</p>
       <h2 id="init">Init</h2>
       <pre><code>jargonlint init [-c PATH]
 </code></pre>
@@ -222,53 +190,55 @@ jargonlint commit --file "$1"
         <code>init</code> writes a config with each key below, at its default. <code>init</code>
         writes <code>[name]</code> and <code>[path]</code> only if <code>init</code> finds code.
       </p>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Table</th>
-            <th scope="col">Key</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>[skip]</code></td>
-            <td><code>paths</code> and the two byte settings</td>
-          </tr>
-          <tr>
-            <td><code>[text]</code></td>
-            <td><code>check</code> and <code>skip</code></td>
-          </tr>
-          <tr>
-            <td><code>[grade]</code></td>
-            <td>
-              <code>check</code>, set to the files in <code>text.check</code>; <code>max</code>,
-              <code>max_words</code>, <code>max_negative_words</code> and
-              <code>max_file_bytes</code>
-            </td>
-          </tr>
-          <tr>
-            <td><code>[symbols]</code></td>
-            <td>an empty <code>allowed</code> list</td>
-          </tr>
-          <tr>
-            <td><code>[name]</code></td>
-            <td><code>check</code>, set to the ends of the code in the repo</td>
-          </tr>
-          <tr>
-            <td><code>[path]</code></td>
-            <td>
-              <code>check</code>, <code>skip</code> and the <code>presets</code> of the code in the
-              repo, but not <code>markdown</code>
-            </td>
-          </tr>
-          <tr>
-            <td><code>[words]</code></td>
-            <td>
-              the two skip settings; a <code>common</code> list of the common words in the files
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <section class="table-scroll" tabindex="0" aria-label="Init table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Table</th>
+              <th scope="col">Key</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>[skip]</code></td>
+              <td><code>paths</code> and the two byte settings</td>
+            </tr>
+            <tr>
+              <td><code>[text]</code></td>
+              <td><code>check</code> and <code>skip</code></td>
+            </tr>
+            <tr>
+              <td><code>[grade]</code></td>
+              <td>
+                <code>check</code>, set to the files in <code>text.check</code>; <code>max</code>,
+                <code>max_words</code>, <code>max_negative_words</code> and
+                <code>max_file_bytes</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>[symbols]</code></td>
+              <td>an empty <code>allowed</code> list</td>
+            </tr>
+            <tr>
+              <td><code>[name]</code></td>
+              <td><code>check</code>, set to the ends of the code in the repo</td>
+            </tr>
+            <tr>
+              <td><code>[path]</code></td>
+              <td>
+                <code>check</code>, <code>skip</code> and the <code>presets</code> of the code in the
+                repo, but not <code>markdown</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>[words]</code></td>
+              <td>
+                the two skip settings; a <code>common</code> list of the common words in the files
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
       <p>
         If the file exists, <code>init</code> fails and keeps the old file as is. If
         <code>init</code> fails to read a file, <code>init</code> writes nothing. Then run <code>jargonlint</code> to find the other words you need.
@@ -291,46 +261,48 @@ jargonlint commit --file "$1"
         <code>prune</code> drops words from
         <code>words.common</code>:
       </p>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Flag</th>
-            <th scope="col">Drops</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>--max-count COUNT</code></td>
-            <td>Each word with <code>COUNT</code> uses or fewer; <code>0</code> by default</td>
-          </tr>
-          <tr>
-            <td><code>--longer-than LENGTH</code></td>
-            <td>Each word of more than <code>LENGTH</code> chars, used or not</td>
-          </tr>
-          <tr>
-            <td><code>--more-syllables-than COUNT</code></td>
-            <td>Each word of more than <code>COUNT</code> <code>syllables</code>, used or not</td>
-          </tr>
-          <tr>
-            <td><code>--word WORD</code></td>
-            <td>Only this word; pass the flag once for each word</td>
-          </tr>
-          <tr>
-            <td><code>--only-in GLOB</code></td>
-            <td>Words used only in files that match, as in <code>&#39;tests/**&#39;</code></td>
-          </tr>
-          <tr>
-            <td><code>--has-base</code></td>
-            <td>
-              Each word with a base form on the list, as in <code>exits</code> for <code>exit</code>
-            </td>
-          </tr>
-          <tr>
-            <td><code>--only-text</code></td>
-            <td>Each word not used as a name</td>
-          </tr>
-        </tbody>
-      </table>
+      <section class="table-scroll" tabindex="0" aria-label="Prune table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Flag</th>
+              <th scope="col">Drops</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>--max-count COUNT</code></td>
+              <td>Each word with <code>COUNT</code> uses or fewer; <code>0</code> by default</td>
+            </tr>
+            <tr>
+              <td><code>--longer-than LENGTH</code></td>
+              <td>Each word of more than <code>LENGTH</code> chars, used or not</td>
+            </tr>
+            <tr>
+              <td><code>--more-syllables-than COUNT</code></td>
+              <td>Each word of more than <code>COUNT</code> <code>syllables</code>, used or not</td>
+            </tr>
+            <tr>
+              <td><code>--word WORD</code></td>
+              <td>Only this word; pass the flag once for each word</td>
+            </tr>
+            <tr>
+              <td><code>--only-in GLOB</code></td>
+              <td>Words used only in files that match, as in <code>&#39;tests/**&#39;</code></td>
+            </tr>
+            <tr>
+              <td><code>--has-base</code></td>
+              <td>
+                Each word with a base form on the list, as in <code>exits</code> for <code>exit</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>--only-text</code></td>
+              <td>Each word not used as a name</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
       <p>With more than one flag, a word must match each one to go.</p>
       <ul>
         <li>
@@ -363,34 +335,36 @@ place = ["own_line", "trailing"]
 keep = [&#39;^// SAFETY:&#39;]
 </code></pre>
       <p>You can leave out each key but <code>check</code>. A list left out has each value.</p>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Key</th>
-            <th scope="col">Values</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>form</code></td>
-            <td>
-              <code>line</code> (<code>// x</code>) or <code>block</code> (<code>/* x */</code>)
-            </td>
-          </tr>
-          <tr>
-            <td><code>kind</code></td>
-            <td><code>doc</code> (<code>/// x</code>) or <code>normal</code></td>
-          </tr>
-          <tr>
-            <td><code>place</code></td>
-            <td><code>own_line</code>, or <code>trailing</code> after code</td>
-          </tr>
-          <tr>
-            <td><code>keep</code></td>
-            <td>Regex for the comments to keep</td>
-          </tr>
-        </tbody>
-      </table>
+      <section class="table-scroll" tabindex="0" aria-label="Strip table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Key</th>
+              <th scope="col">Values</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>form</code></td>
+              <td>
+                <code>line</code> (<code>// x</code>) or <code>block</code> (<code>/* x */</code>)
+              </td>
+            </tr>
+            <tr>
+              <td><code>kind</code></td>
+              <td><code>doc</code> (<code>/// x</code>) or <code>normal</code></td>
+            </tr>
+            <tr>
+              <td><code>place</code></td>
+              <td><code>own_line</code>, or <code>trailing</code> after code</td>
+            </tr>
+            <tr>
+              <td><code>keep</code></td>
+              <td>Regex for the comments to keep</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
       <p>
         A file uses the first target that fits the file. A comment is cut when its form, kind and
         place are on the lists. And <code>comments.keep</code> is a list of regex to keep in each

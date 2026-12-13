@@ -115,15 +115,26 @@ fn html_files(dir: &Path, root: &Path, files: &mut BTreeSet<Str>) -> Result<()> 
 fn nav(pages: &[Page], current: &Page) -> Result<StrBuf> {
     let mut out = StrBuf::new();
     writeln!(out, "<ul>").or_fail()?;
-    for page in pages.iter().filter(|page| page.url.as_ref() != "/") {
+    let mut links = pages
+        .iter()
+        .filter(|page| page.url.as_ref() != "/" && page.url.split('/').count() == 2)
+        .peekable();
+    while let Some(page) = links.next() {
         let mark = if page.file == current.file {
             " aria-current=\"page\""
+        } else if parent(page) == parent(current) {
+            " aria-current=\"true\""
+        } else {
+            ""
+        };
+        let dot = if links.peek().is_some() {
+            "<span class=\"dot\"></span>"
         } else {
             ""
         };
         writeln!(
             out,
-            "  <li><a href=\"{}\"{mark}>{}</a></li>",
+            "  <li><a href=\"{}\"{mark}>{}</a>{dot}</li>",
             page.url,
             escape(&page.nav).as_str()
         )
@@ -154,6 +165,31 @@ fn pages() -> Result<Vec<Page>> {
             })
         })
         .collect()
+}
+
+fn parent(page: &Page) -> Option<&str> {
+    page.url.split('/').nth(1)
+}
+
+fn section(pages: &[&Page], current: &Page) -> Result<StrBuf> {
+    let mut out = StrBuf::new();
+    writeln!(out, "<ul class=\"contents section\">").or_fail()?;
+    for page in pages {
+        let mark = if page.file == current.file {
+            " aria-current=\"page\""
+        } else {
+            ""
+        };
+        writeln!(
+            out,
+            "  <li><a href=\"{}\"{mark}>{}</a></li>",
+            page.url,
+            escape(&page.nav).as_str()
+        )
+        .or_fail()?;
+    }
+    writeln!(out, "</ul>").or_fail()?;
+    Ok(out)
 }
 
 fn sitemap(pages: &[Page]) -> Result<StrBuf> {
@@ -200,6 +236,13 @@ fn site_pages_match_the_crate() -> Result<()> {
         write!(name, "site/public/{}", page.file).or_fail()?;
         let file = path(name.as_str());
         let mut text = fill(&read(&file)?, "nav", nav(&all, page)?.as_str())?;
+        let group: Vec<&Page> = all
+            .iter()
+            .filter(|other| parent(other) == parent(page))
+            .collect();
+        if group.len() > 1 {
+            text = fill(text.as_str(), "section", section(&group, page)?.as_str())?;
+        }
         if text.as_str().contains("<!-- gen:parsers -->") {
             text = fill(text.as_str(), "parsers", parsers.as_str())?;
         }
@@ -234,7 +277,7 @@ fn pages_toml_lists_each_page() -> Result<()> {
 #[gtest]
 fn config_page_shows_each_default() -> Result<()> {
     let defaults: Table = toml::from_str(SettingsRepo::defaults()).or_fail()?;
-    let page = read(&path("site/public/docs/config.html"))?;
+    let page = read(&path("site/public/how/config.html"))?;
     let (table, _rest) = page.split_once("</table>").or_fail()?;
     let row = Regex::new(r"<td><code>([a-z_.]+)</code></td>\s*<td>(.*?)</td>").or_fail()?;
     let marks = Regex::new("</?code>|_").or_fail()?;

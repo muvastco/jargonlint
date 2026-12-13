@@ -83,7 +83,7 @@ fn dist(files: Vec<File>) -> Option<Vec<File>> {
             pages.push(file);
             continue;
         }
-        if !matches!(end, "css" | "svg") {
+        if !matches!(end, "css" | "js" | "svg") {
             out.push(file);
             continue;
         }

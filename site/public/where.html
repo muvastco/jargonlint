@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Where | jargonlint</title>
+    <meta property="og:title" content="Where | jargonlint">
+    <meta
+      property="og:description"
+      content="Where to get the tool, and where to read more."
+   >
+    <meta property="og:url" content="https://jargonlint.com/where">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="Where to get the tool, and where to read more."
+   >
+    <link rel="stylesheet" href="style.css">
+    <link rel="canonical" href="https://jargonlint.com/where">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where" aria-current="page">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <h1>Where</h1>
+      <h2 id="get">Where to get the tool</h2>
+      <ul>
+        <li>
+          Run the <a href="/how">install line</a>. Then the tool is in <code>~/.local/bin</code>.
+        </li>
+        <li>Or run <code>cargo install jargonlint</code>.</li>
+        <li>
+          Or get a build from the
+          <a href="https://github.com/muvastco/jargonlint/releases/latest">last release</a>.
+        </li>
+      </ul>
+      <p>In Claude Code, add the plugin. Then run <code>/jargonlint</code> in a repo:</p>
+      <pre><code>/plugin marketplace add muvastco/jargonlint
+/plugin install jargonlint@jargonlint</code></pre>
+      <h2 id="more">Where to read more</h2>
+      <ul>
+        <li>The code is on <a href="https://github.com/muvastco/jargonlint">GitHub</a>.</li>
+        <li>The crate is on <a href="https://crates.io/crates/jargonlint">crates.io</a>.</li>
+        <li>
+          See what is new in the
+          <a href="https://github.com/muvastco/jargonlint/blob/main/docs/CHANGELOG.md">changelog</a>.
+        </li>
+        <li>
+          To ask or to report a bug, read
+          <a href="https://github.com/muvastco/jargonlint/blob/main/docs/SUPPORT.md">Get help</a>.
+        </li>
+        <li>
+          To report a hole in the tool, read
+          <a href="https://github.com/muvastco/jargonlint/blob/main/docs/SECURITY.md">Security</a>.
+        </li>
+      </ul>
+    </main>
+    <footer class="site-footer">
+      <p>jargonlint, MIT license.</p>
+      <p>
+        <a href="https://github.com/muvastco/jargonlint">GitHub</a>,
+        <a href="https://crates.io/crates/jargonlint">crates.io</a>,
+        <a href="https://github.com/muvastco/jargonlint/releases">releases</a>.
+      </p>
+    </footer>
+  </body>
+</html>

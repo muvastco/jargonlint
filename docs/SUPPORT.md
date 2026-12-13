@@ -2,7 +2,7 @@
 
 | You want to | Go to |
 | --- | --- |
-| Read about a command, a config key or a rule | The [docs](https://jargonlint.com/docs/commands) |
+| Read about a command, a config key or a rule | The [docs](https://jargonlint.com/how/commands) |
 | See what is new | The [changelog](CHANGELOG.md) |
 | Report a bug | The [bug form](https://github.com/muvastco/jargonlint/issues/new/choose) |
 | Ask for a new rule or file type | A [new issue](https://github.com/muvastco/jargonlint/issues/new/choose) |
