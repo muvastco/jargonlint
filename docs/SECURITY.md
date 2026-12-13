@@ -184,13 +184,13 @@ ISO control: `27001 A.5.21 Managing information security in the ICT supply chain
 
 | Data | Version | Source | License |
 | --- | --- | --- | --- |
-| [12dicts](assets/12dicts/LICENSE) word lists | 6.0.2 | `wordlist.aspell.net` | Public domain |
-| [`AGID`](assets/12dicts/LICENSE) word forms | 2016.01.19 | `wordlist.aspell.net` | `AGID` terms |
-| [`cmudict`](assets/cmudict/LICENSE) word stress | Commit `74790861` | `github.com/cmusphinx` | BSD style |
-| [cspell](assets/cspell/LICENSE) code words | Pinned per list | `npmjs.org` | MIT |
-| [Open English WordNet](assets/wordnet/LICENSE) | `2025 plus` | `en-word.net` | CC BY 4.0 |
-| [Linguist](assets/linguist/LICENSE) file types | Checked in 2026 | `github.com/github-linguist` | MIT |
-| [Plain English rules](assets/plain-english/notice.txt) | This repo | Our own words | MIT |
+| [12dicts](../assets/12dicts/LICENSE) word lists | 6.0.2 | `wordlist.aspell.net` | Public domain |
+| [`AGID`](../assets/12dicts/LICENSE) word forms | 2016.01.19 | `wordlist.aspell.net` | `AGID` terms |
+| [`cmudict`](../assets/cmudict/LICENSE) word stress | Commit `74790861` | `github.com/cmusphinx` | BSD style |
+| [cspell](../assets/cspell/LICENSE) code words | Pinned per list | `npmjs.org` | MIT |
+| [Open English WordNet](../assets/wordnet/LICENSE) | `2025 plus` | `en-word.net` | CC BY 4.0 |
+| [Linguist](../assets/linguist/LICENSE) file types | Checked in 2026 | `github.com/github-linguist` | MIT |
+| [Plain English rules](../assets/plain-english/notice.txt) | This repo | Our own words | MIT |
 
 Each license file has the link to the source, and the `sha256` hash of the
 file we got. The file also has the steps we used to build the list. `just wordnet`

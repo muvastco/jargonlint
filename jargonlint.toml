@@ -10,7 +10,7 @@ check = [
     "justfile", "tofu/setup/.tflint.hcl", "site/wrangler.jsonc",
     "site/public/_headers", "site/public/robots.txt", "site/public/sitemap.xml",
 ]
-skip = ["CHANGELOG.md", "Cargo.toml", "assets/defaults.toml.d/**", "site/package-lock.json", ".github/workflows/lint/claude/package-lock.json"]
+skip = ["docs/CHANGELOG.md", "docs/CODE_OF_CONDUCT.md", "Cargo.toml", "assets/defaults.toml.d/**", "site/package-lock.json", ".github/workflows/lint/claude/package-lock.json"]
 
 [comments]
 keep = ['shellcheck (enable|shell|source)=']
@@ -42,7 +42,7 @@ allowed = ["✅", "❌", "×"]
 skip_shorter_than = 1
 skip_longer_than = 30
 common = [
-    "ablation", "ancestors", "camera", "compatibility", "control", "cross", "cygwin", "directory", "domains",
+    "ablation", "ancestors", "camera", "compatibility", "conduct", "control", "cross", "cygwin", "directory", "domains",
     "geolocation", "handling", "immutable", "maxdepth", "microphone", "mindepth", "mingw", "msys",
     "nosniff", "opener", "origin", "preview", "referrer", "transport", "urls",
     "serve", "account", "cloudflare", "cron", "executable", "google", "lycheeverse", "offline", "production",
@@ -372,6 +372,10 @@ skip = [
 ]
 presets = ["rust", "markdown"]
 files = "kebab"
+
+[path.in.docs]
+ends = { md = "screaming_snake" }
+files = "screaming_snake"
 
 [path.in."plugin/commands"]
 ends = { md = "kebab" }

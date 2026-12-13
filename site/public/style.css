@@ -256,6 +256,14 @@ tbody th {
   color: var(--dim);
 }
 
+.install {
+  display: inline-block;
+  max-inline-size: 100%;
+  margin-block: 0.5rem 0;
+  text-align: start;
+  box-shadow: 0.25rem -0.25rem 0 var(--line);
+}
+
 .front nav ul {
   justify-content: center;
   margin-block: 2rem;
