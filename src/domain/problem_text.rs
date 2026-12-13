@@ -1,5 +1,5 @@
 use crate::domain::{
-    CommentFormText, CommentKindText, CommentPlaceText, NameFaultText, UseKindText,
+    CommentFormText, CommentKindText, CommentPlaceText, GitFaultText, NameFaultText, UseKindText,
 };
 use crate::model::Problem;
 use crate::shared::{Display, Formatter, fmt};
@@ -21,6 +21,7 @@ impl Display for ProblemText<'_, '_> {
                 )
             }
             Problem::Encoding => write!(f, "not UTF-8 text"),
+            Problem::Git(fault) => write!(f, "{}", GitFaultText(fault)),
             Problem::Grade {
                 mean,
                 over,

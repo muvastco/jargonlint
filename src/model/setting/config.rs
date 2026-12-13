@@ -1,6 +1,7 @@
 use crate::model::{
-    CommentConfig, FileConfig, FormulaConfig, GradeConfig, Output, PathConfig, PickConfig,
-    PruneConfig, SkipConfig, SyllableConfig, SymbolConfig, Syntax, TermConfig, WordConfig,
+    CommentConfig, FileConfig, FormulaConfig, GitConfig, GradeConfig, Output, PathConfig,
+    PickConfig, PruneConfig, SkipConfig, SyllableConfig, SymbolConfig, Syntax, TermConfig,
+    WordConfig,
 };
 use crate::shared::NonZeroUsize;
 
@@ -9,6 +10,7 @@ pub struct Config {
     pub comments: CommentConfig,
     pub files: FileConfig,
     pub formulas: FormulaConfig,
+    pub git: GitConfig,
     pub grade: GradeConfig,
     pub name: PickConfig,
     pub output: Output,

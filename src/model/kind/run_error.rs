@@ -4,8 +4,12 @@ use crate::shared::{Cause, FilePath, Str};
 pub enum RunError {
     Builtin { source: Cause },
     Config { path: FilePath, source: Cause },
+    NoBranch,
     Encoding { path: FilePath },
     Exists { path: FilePath },
+    Git { source: Cause },
+    GitFixed,
+    GitFailed { text: Str },
     Hole { language: Str, open: Str },
     ExitFailed { path: FilePath, code: u8 },
     Invalid { source: Cause },

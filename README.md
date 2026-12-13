@@ -170,6 +170,14 @@ After the first line, the tool is in `~/.local/bin`. Run that line again to
 update. Or run `cargo install jargonlint`, or get a build from the
 [last release](https://github.com/muvastco/jargonlint/releases/latest).
 
+Lint your commit text and branch names too:
+
+```sh
+jargonlint commit main..HEAD    # each commit in a range
+jargonlint commit --file "$1"   # in a commit-msg hook
+jargonlint branch               # the name of this branch
+```
+
 In Claude Code, add the plugin. Then run `/jargonlint` in a repo:
 
 ```sh

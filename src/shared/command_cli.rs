@@ -4,6 +4,8 @@ use clap::error::ErrorKind;
 use clap::{ArgMatches, CommandFactory as _, Error, FromArgMatches, Subcommand};
 
 use crate::model::Command;
+use crate::shared::branch_cli::BranchCli;
+use crate::shared::commit_cli::CommitCli;
 use crate::shared::init_cli::InitCli;
 use crate::shared::prune_cli::PruneCli;
 use crate::shared::strip_cli::StripCli;
@@ -16,6 +18,8 @@ pub(crate) struct CommandCli(Command);
 impl CommandCli {
     fn commands() -> Vec<clap::Command> {
         vec![
+            BranchCli::command(),
+            CommitCli::command(),
             InitCli::command(),
             PruneCli::command(),
             StripCli::command(),
@@ -27,6 +31,8 @@ impl CommandCli {
     pub(crate) fn into_command(self, config: Option<PathBuf>) -> Command {
         let mut command = self.0;
         match &mut command {
+            Command::Branch(branch) => branch.input.config = config,
+            Command::Commit(commit) => commit.input.config = config,
             Command::Init(init) => init.config = config,
             Command::Prune(prune) => prune.input.config = config,
             Command::Strip(strip) => strip.input.config = config,
@@ -43,7 +49,11 @@ impl FromArgMatches for CommandCli {
             return Err(Error::new(ErrorKind::MissingSubcommand));
         };
         let named = |cli: clap::Command| cli.get_name() == name;
-        let command = if named(InitCli::command()) {
+        let command = if named(BranchCli::command()) {
+            Command::Branch(BranchCli::from_arg_matches(sub)?.into_branch_request())
+        } else if named(CommitCli::command()) {
+            Command::Commit(CommitCli::from_arg_matches(sub)?.into_commit_request())
+        } else if named(InitCli::command()) {
             let InitCli = InitCli::from_arg_matches(sub)?;
             Command::Init(InitCli::init_request())
         } else if named(PruneCli::command()) {

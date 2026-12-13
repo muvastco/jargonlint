@@ -1,4 +1,5 @@
-Text	Fix the zork text
+Keyword	fix(scope)!: 
+Text	mend the zork text
 Text	The zork body is prose.
 Keyword	Signed-off-by: A Person <a@example.org>
 Comment	# zork comment

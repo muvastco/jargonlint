@@ -1,5 +1,6 @@
 mod console_repo;
 mod file_repo;
+mod git_repo;
 mod io;
 mod parser_repo;
 mod pos_repo;
@@ -10,6 +11,7 @@ mod word_tree_repo;
 
 pub use console_repo::ConsoleRepo;
 pub use file_repo::FileRepo;
+pub use git_repo::GitRepo;
 pub use parser_repo::ParserRepo;
 pub use pos_repo::PosRepo;
 pub use settings_repo::SettingsRepo;

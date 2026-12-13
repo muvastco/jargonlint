@@ -14,7 +14,14 @@ impl Display for RunFault {
                 path,
                 source: _source,
             } => write!(f, "cannot parse {path}"),
+            RunError::NoBranch => write!(f, "HEAD is on no branch, so pass the branch name"),
             RunError::Exists { path } => write!(f, "{path} already exists"),
+            RunError::Git { source: _source } => write!(f, "cannot run git"),
+            RunError::GitFixed => write!(
+                f,
+                "a config file cannot set git.commit.log or git.branch.current"
+            ),
+            RunError::GitFailed { text } => write!(f, "git failed: {text}"),
             RunError::Hole { language, open } => write!(
                 f,
                 "the {language} region {open} lists a hole kind per group, so the region needs a holes pattern with that many groups and no interpolate"
@@ -97,6 +104,7 @@ impl Error for RunFault {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match &self.0 {
             RunError::Builtin { source }
+            | RunError::Git { source }
             | RunError::Invalid { source }
             | RunError::Walk { source } => Some(source),
             RunError::Config {
@@ -128,6 +136,8 @@ impl Error for RunFault {
                 path: _path,
                 code: _code,
             } => None,
+            RunError::NoBranch | RunError::GitFixed => None,
+            RunError::GitFailed { text: _text } => None,
             RunError::NoParser {
                 language: _language,
             } => None,

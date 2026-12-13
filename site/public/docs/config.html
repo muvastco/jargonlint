@@ -242,6 +242,48 @@
             <td>not empty</td>
             <td></td>
           </tr>
+          <tr>
+            <td><code>git.commit.types</code></td>
+            <td>none</td>
+            <td>0 to 1,024</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>git.commit.scopes</code></td>
+            <td>none</td>
+            <td>0 to 1,024</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>git.commit.require_scope</code></td>
+            <td><code>false</code></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>git.commit.max_subject_chars</code></td>
+            <td><code>72</code></td>
+            <td>1 or more</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>git.branch.cases</code></td>
+            <td>none</td>
+            <td>0 to 1,024</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>git.branch.prefixes</code></td>
+            <td>none</td>
+            <td>0 to 1,024</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>git.branch.skip</code></td>
+            <td>none</td>
+            <td>0 to 1,024</td>
+            <td></td>
+          </tr>
         </tbody>
       </table>
       <p>
@@ -263,6 +305,45 @@
         gap of code that <code>words.gap</code> matches. Set the keys to fix how a file type
         splits text. A kind can not be in both <code>syntax.join</code> and
         <code>syntax.grade</code>.
+      </p>
+      <h2 id="git">Git</h2>
+      <p>
+        The <code>[git.commit]</code> keys set what <code>jargonlint commit</code> checks. The
+        <code>[git.branch]</code> keys set what <code>jargonlint branch</code> checks.
+      </p>
+      <pre><code>[git.commit]
+types = ["feat", "fix", "docs"]
+scopes = ["api", "site"]
+require_scope = true
+
+[git.branch]
+cases = ["kebab"]
+prefixes = ["feat", "fix", "docs"]
+skip = ["main"]
+</code></pre>
+      <ul>
+        <li>
+          <code>types</code> is the list of types a subject can start with. With an empty
+          list, the form is not checked.
+        </li>
+        <li><code>scopes</code> is the list of scopes. With an empty list, each scope passes.</li>
+        <li>
+          <code>cases</code> is a list of case names from <a href="/docs/names">Paths</a>. Each
+          part of a branch name must fit one of them. With an empty list, each case passes.
+        </li>
+        <li>
+          <code>prefixes</code> is the list for the part before the first <code>/</code>. With an
+          empty list, each name passes.
+        </li>
+        <li><code>skip</code> is a list of globs. A branch name that fits one is not checked.</li>
+      </ul>
+      <p>
+        The patterns for a subject are in <code>git.commit.subject</code>,
+        <code>git.commit.scope</code> and <code>git.commit.description</code>. The pattern in
+        <code>git.commit.skip</code> names each subject git writes, like <code>Merge</code> and
+        <code>fixup!</code>. The lint skips a subject like that. A config file can not set
+        <code>git.commit.log</code> or <code>git.branch.current</code>. Those two keys hold the
+        git command the lint runs.
       </p>
       <h2 id="text-patterns">Text patterns</h2>
       <p>

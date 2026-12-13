@@ -258,7 +258,7 @@ common = [
     "wait", "warn", "warnings", "weighted", "what", "which", "whitelist", "whole", "will", "within",
     "writes", "wrods",
     "larger", "metadata", "smaller",
-    "bash", "pipefail", "commitlint", "mapfile", "grep", "printf", "echo", "esac",
+    "bash", "pipefail", "mapfile", "grep", "printf", "echo", "esac",
     "branches", "pull", "types", "opened", "synchronize", "reopened", "edited", "permissions",
     "contents", "concurrency", "cancel", "progress", "event", "term", "color", "jobs", "runs",
     "ubuntu", "latest", "timeout", "minutes", "steps", "actions", "checkout", "persist",
@@ -276,7 +276,7 @@ common = [
     "positional", "possible", "fuzz", "home", "commit", "commits", "exemptions", "squash",
     "branch", "workflow", "arguments", "comments", "script", "scripts", "toplevel", "mktemp",
     "uname", "alnum", "basename", "shasum", "schema", "schemas", "homepage", "author",
-    "category", "yaml", "commitlintrc", "oidc", "fixup", "cliff", "productivity",
+    "category", "yaml", "prefixes", "oidc", "fixup", "reverts", "amend", "cliff", "productivity",
     "disable", "releases", "pinned", "directive", "merges", "paste", "layer", "mutation", "wiki",
     "temp", "publish", "hooks", "argument", "setup", "agents", "commands",
     "matrix", "needs", "musl", "macos", "msvc", "artifact", "data", "wikipedia",
@@ -375,3 +375,12 @@ files = "kebab"
 
 [path.in."plugin/commands"]
 ends = { md = "kebab" }
+
+[git.commit]
+types = ["feat", "fix", "refactor", "perf", "docs", "test", "build", "chore", "ci", "revert"]
+require_scope = true
+
+[git.branch]
+cases = ["kebab"]
+prefixes = ["feat", "fix", "refactor", "perf", "docs", "test", "build", "chore", "ci", "revert"]
+skip = ["main", "patch-*", "release-plz-*"]

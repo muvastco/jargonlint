@@ -1,3 +1,4 @@
+mod git_service;
 mod init_service;
 mod lint_service;
 mod parse_service;
@@ -6,6 +7,7 @@ mod strip_service;
 mod swap_service;
 mod term_service;
 
+pub use git_service::GitService;
 pub use init_service::InitService;
 pub use lint_service::LintService;
 pub use parse_service::ParseService;

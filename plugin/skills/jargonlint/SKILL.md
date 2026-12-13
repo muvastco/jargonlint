@@ -250,8 +250,13 @@ Add `form`, `kind` or `place` lists to pick some comments. Then `jargonlint` lis
 each comment to cut as a hit. Run `jargonlint strip --dry-run` first, then
 `jargonlint strip`.
 
-To lint a folder named `init`, `prune`, `strip`, `swap` or `terms`, pass
-`./init`, `./prune`, `./strip`, `./swap` or `./terms`.
+`jargonlint commit RANGE` lints each commit in a git range, and
+`jargonlint commit --file PATH` lints one commit text in a hook.
+`jargonlint branch` lints the name of this branch. The `[git.commit]` and
+`[git.branch]` keys add form checks.
+
+To lint a folder named `branch`, `commit`, `init`, `prune`, `strip`, `swap` or
+`terms`, put `./` first, as in `./init`.
 
 ## Config
 

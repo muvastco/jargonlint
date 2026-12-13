@@ -187,6 +187,11 @@ pub(crate) fn config(
     };
     let (mut config, _) = Deserialization::layered(SettingsRepo::defaults(), &builtin.files, user)?;
     apply(&mut config, overrides);
+    if config.git.commit.log != builtin.git.commit.log
+        || config.git.branch.current != builtin.git.branch.current
+    {
+        return Err(RunError::GitFixed);
+    }
     ConfigCheck::run(&config)?;
     Casing::check_names(&config.path)?;
     config.skip.paths.append(&mut input.ignore_patterns);
@@ -320,7 +325,7 @@ fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static
     Ok(files)
 }
 
-fn pair(files: &mut Vec<FileHitSet<'_>>) {
+pub(crate) fn pair(files: &mut Vec<FileHitSet<'_>>) {
     let pairs: Set<(Str, Str)> = files
         .iter()
         .flat_map(|file| &file.hits)

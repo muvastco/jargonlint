@@ -1,0 +1,20 @@
+[git.branch]
+cases = []
+current = ["git", "branch", "--show-current"]
+prefixes = []
+separator = "/"
+skip = []
+
+[git.commit]
+check = ["**"]
+description = '^[a-z].*[^.]$'
+file = "COMMIT_EDITMSG"
+log = ["git", "log", "-z", "--no-merges", "--format=%h%x00%B", "--end-of-options"]
+max_subject_chars = 72
+require_scope = false
+scope = '^[a-z0-9]+(-[a-z0-9]+)*$'
+scopes = []
+skip = '^(Merge |Revert "|fixup! |squash! |amend! )'
+strip = ['(?m)^# -+ >8 -+[\s\S]*', '(?m)^#[^\n]*']
+subject = '^([^(!:\s]+)(?:\(([^)]*)\))?!?: (.+)$'
+types = []
