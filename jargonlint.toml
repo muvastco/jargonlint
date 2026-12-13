@@ -42,6 +42,9 @@ allowed = ["✅", "❌", "×"]
 skip_shorter_than = 1
 skip_longer_than = 30
 common = [
+    "authors", "bugs", "chance", "costs", "developer", "developers", "evidence", "guess", "know", "learn",
+    "less", "meaning", "often", "person", "prose", "reader", "references", "research", "results", "slow",
+    "small", "spell", "studies", "study", "task", "tasks", "team", "teams", "understand",
     "ablation", "ancestors", "camera", "compatibility", "conduct", "control", "cross", "cygwin", "directory", "domains",
     "geolocation", "handling", "immutable", "maxdepth", "microphone", "mindepth", "mingw", "msys",
     "nosniff", "opener", "origin", "preview", "referrer", "transport", "urls",
