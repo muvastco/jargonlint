@@ -59,11 +59,11 @@ impl StripService {
             if Strip::solid(&next) >= Strip::solid(&out) {
                 return Ok(None);
             }
-            let after = ParseService::code(lexers, path, &next, syntax, comments)?;
+            let code =
+                |part: &str| ParseService::code(lexers, path, (&out, part), syntax, comments);
+            let after = code(&next)?;
             let space_text = Strip::space(&out, &cuts, &comments.space);
-            if after != ParseService::code(lexers, path, &out, syntax, comments)?
-                && after != ParseService::code(lexers, path, space_text.as_str(), syntax, comments)?
-            {
+            if after != code(&out)? && after != code(space_text.as_str())? {
                 return Ok(None);
             }
             count += cuts.len();

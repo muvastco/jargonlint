@@ -10,12 +10,12 @@ impl ParseService {
     pub fn code(
         lexers: &Memo<Lexer>,
         path: &FilePath,
-        text: &str,
+        (base, text): (&str, &str),
         syntax: &Syntax,
         comments: &CommentConfig,
     ) -> AppError<Vec<Str>> {
         let mut found = Vec::with_capacity(usize::MIN);
-        if let Some(language) = Parsing::language(path, text, syntax)? {
+        if let Some(language) = Parsing::language(path, base, syntax)? {
             Self::code_in(
                 lexers,
                 language,

@@ -344,7 +344,7 @@ common = [
     "inf", "ing", "int", "io", "ip", "is", "iso", "its", "j", "jar", "job", "jq", "js", "jsx", "k", "kb",
     "key", "l", "le", "len", "let", "lex", "lf", "li", "lib", "loc", "log", "low", "ls", "lt", "lto", "lua",
     "ly", "m", "mac", "man", "map", "mat", "max", "may", "mb", "md", "mdx", "me", "mem", "men", "mi", "mid",
-    "min", "mit", "mod", "mph", "ms", "msg", "mul", "mut", "mv", "mx", "my", "n", "n't", "na", "nan", "nav",
+    "min", "mit", "mod", "mph", "ms", "msg", "mul", "mut", "mv", "mx", "my", "n", "n't", "na", "nan", "nav", "nb",
     "ne", "neg", "net", "new", "nf", "nfc", "nfd", "no", "non", "nor", "not", "now", "npm", "npx", "nr",
     "nth", "nul", "o", "oc", "odd", "of", "off", "oid", "ok", "old", "on", "one", "op", "ops", "or", "ord",
     "org", "os", "our", "out", "own", "p", "pa", "pad", "pay", "pc", "per", "phf", "pin", "pkg", "pki", "plz",
