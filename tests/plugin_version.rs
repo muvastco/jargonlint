@@ -53,3 +53,26 @@ fn plugin_holds_no_scripts() -> Result<()> {
         "the Claude plugin list takes only Markdown, JSON and PNG files in plugin/",
     )
 }
+
+#[gtest]
+fn plugin_text_has_no_links_or_install_steps() -> Result<()> {
+    let listed = Command::new("git")
+        .args(["ls-files", "-z", "plugin/*.md"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .or_fail()?;
+    verify_that!(listed.status.success(), eq(true))?;
+    for path in str::from_utf8(&listed.stdout)
+        .or_fail()?
+        .split('\0')
+        .filter(|path| !path.is_empty())
+    {
+        let text = read(path)?;
+        for word in ["://", "www.", "curl", "install", "download", "cargo"] {
+            verify_that!((path, word, text.contains(word)), eq((path, word, false))).failure_message(
+                "the Claude plugin list takes no link and no step to get the tool in plugin/ text",
+            )?;
+        }
+    }
+    Ok(())
+}
