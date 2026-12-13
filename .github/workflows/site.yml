@@ -5,7 +5,15 @@ name: Site
 # the site from stable, so no page links a version before its files are up.
 # Only main can use the production environment. A change to the site only is
 # no release, so run this by hand on main with `from: main` to deploy the site.
+#
+# install.sh on the site uses site/public/pinned.txt. A bot PR sets that file
+# on main once the release is out, so a push of that file to main runs the
+# deploy too: the site from stable, with pinned.txt from main.
 on:
+  push:
+    branches: [main]
+    paths:
+      - "site/public/pinned.txt"
   pull_request:
     paths:
       - "site/**"
@@ -45,8 +53,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.from }}
+          ref: ${{ inputs.from || (github.event_name == 'push' && 'stable' || '') }}
           persist-credentials: false
+
+      - name: Take pinned.txt from main
+        if: github.event_name != 'pull_request'
+        run: git fetch --depth 1 origin main && git checkout FETCH_HEAD -- site/public/pinned.txt
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -81,7 +93,7 @@ jobs:
           fail: true
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'pull_request'
         with:
           name: site
           path: site/dist
@@ -107,7 +119,7 @@ jobs:
 
   deploy:
     name: Deploy
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     needs: lint
     permissions:
       contents: read
@@ -119,7 +131,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.from }}
+          ref: ${{ inputs.from || (github.event_name == 'push' && 'stable' || '') }}
           persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

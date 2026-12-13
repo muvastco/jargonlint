@@ -89,7 +89,7 @@ fn gate_flags_planted_exemptions() -> Result<()> {
     write!(shell, "#!/bin/sh\n# shellcheck {disable}=SC2086\n").or_fail()?;
     let (rust, shell) = (rust.take(), shell.take());
     let mut lines = hits(&rules, "src/planted.rs", &rust)?;
-    lines.extend(hits(&rules, "plugin/bin/planted", &shell)?);
+    lines.extend(hits(&rules, ".githooks/planted", &shell)?);
     lines.extend(hits(&rules, "docs/kept.md", &rust)?);
     let lines = lines.iter().map(Str::as_ref).collect::<Vec<&str>>();
     verify_that!(
@@ -97,7 +97,7 @@ fn gate_flags_planted_exemptions() -> Result<()> {
         elements_are![
             starts_with("src/planted.rs:1:"),
             starts_with("src/planted.rs:3:"),
-            starts_with("plugin/bin/planted:2:"),
+            starts_with(".githooks/planted:2:"),
         ]
     )
 }

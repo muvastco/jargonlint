@@ -44,7 +44,7 @@
           jargonlint is a fast lint for the words, symbols and grade of a file. You keep a list of
           the words your code may use. The lint reports each word off the list.
         </p>
-        <pre><code>cargo install jargonlint
+        <pre><code>curl -fsSL https://jargonlint.com/install.sh | bash
 jargonlint init    # write a config and a word list from your code
 jargonlint         # lint the repo</code></pre>
         <p>The lint checks names, comments, text in quotes, docs and file names.</p>
@@ -160,11 +160,12 @@ allowed = []</code></pre>
 
       <section aria-labelledby="start">
         <h2 id="start">Start</h2>
-        <pre><code>cargo install jargonlint
+        <pre><code>curl -fsSL https://jargonlint.com/install.sh | bash
 jargonlint init
 jargonlint</code></pre>
         <p>
-          Or get a build from the
+          After the first line, the tool is in <code>~/.local/bin</code>. Run that line again to update.
+          Or run <code>cargo install jargonlint</code>, or get a build from the
           <a href="https://github.com/muvastco/jargonlint/releases/latest">last release</a>. In
           Claude Code, add the plugin. Then run <code>/jargonlint</code> in a repo:
         </p>

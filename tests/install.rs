@@ -7,7 +7,7 @@ use std::process::{Command, Output};
 use googletest::prelude::*;
 use jargonlint::StrBuf;
 
-const SCRIPT: &str = "#!/bin/sh\necho \"script $*\"\n";
+const SCRIPT: &str = "#!/bin/sh\necho \"jargonlint 1.2.3\"\n";
 const TARGETS: [&str; 4] = [
     "aarch64-apple-darwin",
     "aarch64-unknown-linux-musl",
@@ -17,48 +17,37 @@ const TARGETS: [&str; 4] = [
 
 #[gtest]
 fn bad_sha256_fails_and_keeps_nothing() -> Result<()> {
-    let dir = release("plugin_bin_bad_sum", true)?;
-    let output = plugin_bin(&dir, &["--version"])?;
+    let dir = release("install_bad_sum", true)?;
+    let output = install(&dir)?;
     verify_that!(output.status.code(), some(eq(2)))?;
     verify_that!(output.stdout, is_empty())?;
-    let kept = fs::read_dir(dir.join("cache"))
-        .or_fail()?
-        .flat_map(|version| {
-            version
-                .ok()
-                .and_then(|entry| fs::read_dir(entry.path()).ok())
-                .into_iter()
-                .flatten()
-        });
-    verify_that!(kept.count(), eq(0))
+    verify_that!(fs::read_dir(dir.join("bin")).or_fail()?.count(), eq(0))
 }
 
 #[gtest]
-fn fetch_once_then_use_the_cache() -> Result<()> {
-    let dir = release("plugin_bin_fetch", false)?;
-    let old = dir.join("cache").join("v0.0.0");
-    let kept = dir.join("cache").join("v1.2.3");
-    fs::create_dir_all(&old).or_fail()?;
-    let first = plugin_bin(&dir, &["--version"])?;
+fn install_once_then_fetch_no_build() -> Result<()> {
+    let dir = release("install_fetch", false)?;
+    let tool = dir.join("bin").join("jargonlint");
+    let first = install(&dir)?;
     verify_that!(first.status.code(), some(eq(0)))?;
-    verify_that!(
-        first.stdout.as_slice(),
-        eq(b"script --version\n".as_slice())
-    )?;
-    verify_that!(old.exists(), eq(false))?;
-    verify_that!(kept.exists(), eq(true))?;
-    fs::remove_dir_all(dir.join("rel")).or_fail()?;
-    let second = plugin_bin(&dir, &["-f", "unix"])?;
+    verify_that!(fs::read(&tool).or_fail()?, eq(SCRIPT.as_bytes()))?;
+    verify_that!(fs::read_dir(dir.join("bin")).or_fail()?.count(), eq(1))?;
+    for build in fs::read_dir(dir.join("rel")).or_fail()? {
+        fs::remove_file(build.or_fail()?.path()).or_fail()?;
+    }
+    let second = install(&dir)?;
     verify_that!(second.status.code(), some(eq(0)))?;
-    verify_that!(second.stdout.as_slice(), eq(b"script -f unix\n".as_slice()))
+    verify_that!(fs::read(&tool).or_fail()?, eq(SCRIPT.as_bytes()))
 }
 
-fn plugin_bin(dir: &Path, args: &[&str]) -> Result<Output> {
+fn install(dir: &Path) -> Result<Output> {
     let mut url = OsString::from("file://");
     url.push(dir.join("rel"));
-    Command::new(dir.join("bin").join("jargonlint"))
-        .args(args)
-        .env("CLAUDE_PLUGIN_DATA", dir.join("cache"))
+    let mut pinned = OsString::from("file://");
+    pinned.push(dir.join("pinned.txt"));
+    Command::new(Path::new(env!("CARGO_MANIFEST_DIR")).join("site/public/install.sh"))
+        .env("JARGONLINT_INSTALL_DIR", dir.join("bin"))
+        .env("JARGONLINT_PIN_URL", pinned)
         .env("JARGONLINT_RELEASE_URL", url)
         .output()
         .or_fail()
@@ -71,15 +60,8 @@ fn release(case: &str, bad_sum: bool) -> Result<PathBuf> {
     }
     let pkg = dir.join("pkg");
     let rel = dir.join("rel");
-    let plugin = dir.join("bin");
     fs::create_dir_all(&pkg).or_fail()?;
     fs::create_dir_all(&rel).or_fail()?;
-    fs::create_dir_all(&plugin).or_fail()?;
-    let _bytes: u64 = fs::copy(
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("plugin/bin/jargonlint"),
-        plugin.join("jargonlint"),
-    )
-    .or_fail()?;
     let mut pinned = b"1.2.3\n".to_vec();
     let bin = pkg.join("jargonlint");
     fs::write(&bin, SCRIPT).or_fail()?;
@@ -115,6 +97,6 @@ fn release(case: &str, bad_sum: bool) -> Result<PathBuf> {
             pinned.extend(sum);
         }
     }
-    fs::write(plugin.join("pinned.txt"), pinned).or_fail()?;
+    fs::write(dir.join("pinned.txt"), pinned).or_fail()?;
     Ok(dir)
 }

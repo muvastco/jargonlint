@@ -18,9 +18,11 @@ If a step has an ask, end your turn at the ask. Wait for the user.
 
 Do each step in order. If the user names paths, pass them to each run.
 
-1. Run `jargonlint --version`. In Claude Code, the plugin can get the tool
-   for you. If that fails, ask the user to run `cargo install jargonlint`,
-   and end the run.
+1. Run `jargonlint --version`. If that fails, ask the user if you can run
+   `curl -fsSL https://jargonlint.com/install.sh | bash`. After that line,
+   the tool is in `~/.local/bin`. If the shell still has no `jargonlint`, run
+   `~/.local/bin/jargonlint` in each step. If the line fails, ask the user to
+   run `cargo install jargonlint`, and end the run.
 2. If the repo has no `jargonlint.toml`, run `jargonlint init`. Its list is
    the common words in the files. `init` also sets the grade to run on
    Markdown, and sets `path.presets` and `name.check` for the code in the
