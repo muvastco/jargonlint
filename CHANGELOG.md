@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0](https://github.com/muvastco/jargonlint/compare/v0.6.1...v0.7.0) - 2026-12-13
+
+### Added
+
+- *(git)* lint commit text and branch names ([#72](https://github.com/muvastco/jargonlint/pull/72))
+- *(install)* [**breaking**] add install.sh and drop the plugin launcher ([#71](https://github.com/muvastco/jargonlint/pull/71))
+- *(words)* [**breaking**] check short words and drop "it" from the base list ([#66](https://github.com/muvastco/jargonlint/pull/66))
+
+### Removed
+
+- *(config)* [**breaking**] drop the rules table from config and model ([#70](https://github.com/muvastco/jargonlint/pull/70))
+
 ## [0.6.1](https://github.com/muvastco/jargonlint/compare/v0.6.0...v0.6.1) - 2026-12-12
 
 ### Fixed
