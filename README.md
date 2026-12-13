@@ -201,8 +201,11 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 | [Code](https://jargonlint.com/docs/code) | The parsers, and the parts of code the lint checks |
 | [Paths](https://jargonlint.com/docs/names) | Rules for the names of files and folders |
 | [File types](https://jargonlint.com/docs/file-types) | Each file end the lint can read |
-| [Changelog](CHANGELOG.md) | What is new in each release |
-| [Security](SECURITY.md) | How to report a hole, and what the tool can read, write and send |
+| [Changelog](docs/CHANGELOG.md) | What is new in each release |
+| [Security](docs/SECURITY.md) | How to report a hole, and what the tool can read, write and send |
+| [How to help](docs/CONTRIBUTING.md) | How to set up the repo, check a change and send a PR |
+| [Get help](docs/SUPPORT.md) | Where to ask, and where to report a bug |
+| [Code of conduct](docs/CODE_OF_CONDUCT.md) | How we act in this repo |
 
 ## Compare tools
 
