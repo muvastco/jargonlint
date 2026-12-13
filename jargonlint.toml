@@ -343,7 +343,7 @@ common = [
     "fs", "ftl", "g", "gap", "gcm", "ge", "gen", "get", "gh", "git", "gnu", "go", "got", "gt", "gz", "h",
     "has", "hcl", "hex", "how", "htm", "hub", "i", "id", "ids", "ied", "ies", "if", "ifs", "ily", "img", "in",
     "inf", "ing", "int", "io", "ip", "is", "iso", "its", "j", "jar", "job", "jq", "js", "jsx", "k", "kb",
-    "key", "l", "le", "len", "let", "lex", "lf", "li", "lib", "loc", "log", "low", "ls", "lt", "lto", "lua",
+    "key", "l", "le", "len", "let", "lex", "lf", "li", "lib", "ln", "loc", "log", "low", "ls", "lt", "lto", "lua",
     "ly", "m", "mac", "man", "map", "mat", "max", "may", "mb", "md", "mdx", "me", "mem", "men", "mi", "mid",
     "min", "mit", "mod", "mph", "ms", "msg", "mul", "mut", "mv", "mx", "my", "n", "n't", "na", "nan", "nav", "nb",
     "ne", "neg", "net", "new", "nf", "nfc", "nfd", "no", "non", "nor", "not", "now", "npm", "npx", "nr",

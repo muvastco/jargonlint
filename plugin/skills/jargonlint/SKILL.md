@@ -18,10 +18,13 @@ If a step has an ask, end your turn at the ask. Wait for the user.
 
 Do each step in order. If the user names paths, pass them to each run.
 
-1. Run `jargonlint --version`. If that fails, the user has no tool. Ask
-   the user to get the tool, with the steps at <https://jargonlint.com>.
-   Then end the run. If a step fails on an unknown flag or key, the tool is
-   old. Ask the user to get the new one the same way.
+1. Run `jargonlint --version`. If that fails, run
+   `~/.local/bin/jargonlint --version`. If that runs, use
+   `~/.local/bin/jargonlint` in each step. If both fail, the user has no
+   tool. Ask the user to get the tool, with the steps at
+   <https://jargonlint.com>. Then end the run. If a step fails on an
+   unknown flag or key, the tool is old. Ask the user to get the new one
+   the same way.
 2. If the repo has no `jargonlint.toml`, run `jargonlint init`. Its list is
    the common words in the files. `init` also sets the grade to run on
    Markdown, and sets `path.presets` and `name.check` for the code in the
