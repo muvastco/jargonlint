@@ -1,4 +1,4 @@
-"README.md" = 1541
+"README.md" = 1558
 "src/lib.rs" = 171
 "tests/fixtures/tokens/abap/input.abap" = 71
 "tests/fixtures/tokens/abnf/input.abnf" = 32
@@ -23,7 +23,7 @@
 "tests/fixtures/tokens/baml/input.baml" = 39
 "tests/fixtures/tokens/bash/input" = 22
 "tests/fixtures/tokens/batch/input.bat" = 26
-"tests/fixtures/tokens/bbcode/input.bbcode" = 34
+"tests/fixtures/tokens/bbcode/input.bbcode" = 33
 "tests/fixtures/tokens/bicep/input.bicep" = 24
 "tests/fixtures/tokens/blade/input.php" = 25
 "tests/fixtures/tokens/blueprint/input.blp" = 42
@@ -86,7 +86,7 @@
 "tests/fixtures/tokens/forth/input.4th" = 25
 "tests/fixtures/tokens/fortran-fixed/input.f" = 53
 "tests/fixtures/tokens/fortran/input.f90" = 68
-"tests/fixtures/tokens/freemarker/input.ftlh" = 24
+"tests/fixtures/tokens/freemarker/input.ftlh" = 23
 "tests/fixtures/tokens/fsharp/input.fs" = 61
 "tests/fixtures/tokens/futhark/input.fut" = 26
 "tests/fixtures/tokens/gams/input.gms" = 34
@@ -95,7 +95,7 @@
 "tests/fixtures/tokens/gemini/input.gmi" = 35
 "tests/fixtures/tokens/genero/input.4gl" = 41
 "tests/fixtures/tokens/gettext/input.po" = 51
-"tests/fixtures/tokens/gherkin/input.feature" = 50
+"tests/fixtures/tokens/gherkin/input.feature" = 49
 "tests/fixtures/tokens/gitattributes/input.gitattributes" = 19
 "tests/fixtures/tokens/gitcommit/input" = 23
 "tests/fixtures/tokens/gleam/input.gleam" = 34
@@ -103,7 +103,7 @@
 "tests/fixtures/tokens/gnuplot/input.gp" = 36
 "tests/fixtures/tokens/go/input.go" = 34
 "tests/fixtures/tokens/gomod/input.mod" = 18
-"tests/fixtures/tokens/gotemplate/input.gohtml" = 25
+"tests/fixtures/tokens/gotemplate/input.gohtml" = 23
 "tests/fixtures/tokens/graphql/input.graphql" = 41
 "tests/fixtures/tokens/groovy/input.groovy" = 32
 "tests/fixtures/tokens/haml/input.haml" = 57
@@ -133,7 +133,7 @@
 "tests/fixtures/tokens/jsdoc/input.jsdoc" = 32
 "tests/fixtures/tokens/json/input.json" = 42
 "tests/fixtures/tokens/jsonnet/input.jsonnet" = 22
-"tests/fixtures/tokens/jte/input.jte" = 25
+"tests/fixtures/tokens/jte/input.jte" = 23
 "tests/fixtures/tokens/julia/input.jl" = 32
 "tests/fixtures/tokens/just/input.just" = 37
 "tests/fixtures/tokens/kconfig/input.kconfig" = 29
@@ -233,7 +233,7 @@
 "tests/fixtures/tokens/self/input.self" = 25
 "tests/fixtures/tokens/shen/input.shen" = 24
 "tests/fixtures/tokens/sieve/input.sieve" = 44
-"tests/fixtures/tokens/slash/input.sl" = 43
+"tests/fixtures/tokens/slash/input.sl" = 42
 "tests/fixtures/tokens/smali/input.smali" = 34
 "tests/fixtures/tokens/smarty/input.tpl" = 59
 "tests/fixtures/tokens/smithy/input.smithy" = 30
@@ -256,7 +256,7 @@
 "tests/fixtures/tokens/svelte/input.svelte" = 53
 "tests/fixtures/tokens/swift/input.swift" = 33
 "tests/fixtures/tokens/tcl/input.tcl" = 52
-"tests/fixtures/tokens/tea/input.tea" = 43
+"tests/fixtures/tokens/tea/input.tea" = 42
 "tests/fixtures/tokens/templ/input.templ" = 47
 "tests/fixtures/tokens/tex/input.tex" = 67
 "tests/fixtures/tokens/texinfo/input.texi" = 30
@@ -275,7 +275,7 @@
 "tests/fixtures/tokens/vb/input.vb" = 47
 "tests/fixtures/tokens/vcl/input.vcl" = 30
 "tests/fixtures/tokens/velocity/input.vtl" = 40
-"tests/fixtures/tokens/vento/input.vto" = 26
+"tests/fixtures/tokens/vento/input.vto" = 24
 "tests/fixtures/tokens/verilog/input.v" = 36
 "tests/fixtures/tokens/vhdl/input.vhd" = 46
 "tests/fixtures/tokens/vim/input.vim" = 38
