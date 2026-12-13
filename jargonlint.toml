@@ -266,7 +266,7 @@ common = [
     "githooks", "rustup", "uncomment", "layers", "properties", "property", "fromjson",
     "additions", "variables", "anthropic", "feat", "refactor", "perf", "revert", "scope",
     "shas", "trap", "attr", "justfile", "shellcheckrc", "space", "tracked", "local",
-    "tool", "member", "mkdir", "xxxxxx", "download", "curl", "proto", "tlsv", "unzip", "gunzip",
+    "tool", "member", "mkdir", "xxxxxx", "download", "curl", "proto", "tlsv", "unzip", "gunzip", "xargs",
     "chmod", "kebab", "screaming", "staged", "mode", "arch", "aarch", "darwin", "apple", "diff",
     "cached", "dirs", "workdir", "json", "heads", "show", "content", "plugins", "headline",
     "argjson", "query", "owner", "graphql", "strict", "koalaman", "goldziher", "loeffel",
