@@ -69,10 +69,6 @@ fetch() {
     return 2
   fi
   echo "${me}: jargonlint ${version} is in ${bin} now"
-  case ":${PATH}:" in
-    *":${bin}:"*) ;;
-    *) echo "${me}: ${bin} is not on PATH, so add that folder to PATH" >&2 ;;
-  esac
 }
 
 main() {
@@ -105,13 +101,17 @@ main() {
 
   local bin="${JARGONLINT_INSTALL_DIR:-${HOME}/.local/bin}"
   mkdir -p "${bin}" || return 2
-  local part
   part="$(mktemp -d "${bin}/.part.XXXXXX")" || return 2
-  fetch "${bin}" "${part}" "${target}" "${exe}"
-  local status=$?
-  rm -rf "${part}"
-  ((status == 0)) || echo "${me}: no install; run cargo install jargonlint" >&2
-  return "${status}"
+  trap 'rm -rf "${part}"' EXIT
+  fetch "${bin}" "${part}" "${target}" "${exe}" || {
+    echo "${me}: no install; run cargo install jargonlint" >&2
+    return 2
+  }
+  local found
+  found="$(command -v "${exe}")" || found=""
+  if [[ "${found}" != "${bin}/${exe}" ]]; then
+    echo "${me}: ${exe} on PATH is not the one in ${bin}, so put ${bin} first on PATH" >&2
+  fi
 }
 
 main "$@"

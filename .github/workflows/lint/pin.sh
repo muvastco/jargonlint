@@ -8,7 +8,7 @@ keeps a build only when the build matches this file, so a swap of a release file
 cannot run. The commit is from the GitHub API, so GitHub can verify the commit.
 
 Run the script from the folder with each jargonlint-*.tar.gz build:
-  plugin-pin.sh [--dry-run]
+  pin.sh [--dry-run]
 
 The script takes the tag from $TAG and the repo from $GITHUB_REPOSITORY, and
 uses gh for the API, so GH_TOKEN must be set. With --dry-run the script prints pinned.txt and
@@ -26,19 +26,19 @@ case "${1:-}" in
   --dry-run) dry=1 ;;
   "") ;;
   *)
-    echo "plugin-pin: unknown flag: $1" >&2
+    echo "pin: unknown flag: $1" >&2
     exit 2
     ;;
 esac
 
-tag="${TAG:?plugin-pin: TAG is not set}"
-repo="${GITHUB_REPOSITORY:?plugin-pin: GITHUB_REPOSITORY is not set}"
+tag="${TAG:?pin: TAG is not set}"
+repo="${GITHUB_REPOSITORY:?pin: GITHUB_REPOSITORY is not set}"
 version="${tag#v}"
 branch="release/pin-${tag}"
 
 pinned="$(echo "${version}" && sha256sum jargonlint-*.tar.gz)" || exit 2
 [[ "${pinned}" == *.tar.gz* ]] || {
-  echo "plugin-pin: no jargonlint-*.tar.gz here" >&2
+  echo "pin: no jargonlint-*.tar.gz here" >&2
   exit 2
 }
 
@@ -71,4 +71,4 @@ gh api graphql --input - <<<"${request}" >/dev/null || exit 1
 gh pr create --repo "${repo}" --base main --head "${branch}" \
   --title "chore(site): pin each ${tag} build" \
   --body "Sets site/public/pinned.txt to the sha256 of each ${tag} build, so install.sh can get ${tag}." || exit 1
-echo "plugin-pin: opened a PR to pin ${tag}"
+echo "pin: opened a PR to pin ${tag}"

@@ -22,7 +22,9 @@ Do each step in order. If the user names paths, pass them to each run.
    `curl -fsSL https://jargonlint.com/install.sh | bash`. After that line,
    the tool is in `~/.local/bin`. If the shell still has no `jargonlint`, run
    `~/.local/bin/jargonlint` in each step. If the line fails, ask the user to
-   run `cargo install jargonlint`, and end the run.
+   run `cargo install jargonlint`, and end the run. If a step
+   fails on an unknown flag or key, the tool is old. Ask to run
+   the same line again.
 2. If the repo has no `jargonlint.toml`, run `jargonlint init`. Its list is
    the common words in the files. `init` also sets the grade to run on
    Markdown, and sets `path.presets` and `name.check` for the code in the

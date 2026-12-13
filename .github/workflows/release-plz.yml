@@ -282,4 +282,4 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           TAG: ${{ needs.release.outputs.tag }}
-        run: cd out && ../.github/workflows/lint/plugin-pin.sh
+        run: cd out && ../.github/workflows/lint/pin.sh
