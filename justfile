@@ -26,7 +26,7 @@ shellcheck:
     shellcheck --version | grep -q '^version: 0.11.0$'
     shellcheck $(git ls-files '*.sh' ':!tests/fixtures/') .githooks/commit-msg
 
-# Each site lint; pass --browser to add pa11y-ci and lhci
+# Each site lint; pass --browser to add pa11y and lhci
 site-lint *args:
     cd site && npm ci --ignore-scripts
     ./.github/workflows/lint/site.sh {{args}}
