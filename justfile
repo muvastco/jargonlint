@@ -89,8 +89,10 @@ plugin-version:
     cargo test --test plugin_version
 
 # Run the plugin evals with the release build first on PATH; the eval sandbox has no jargonlint
+# The plugin folder can hold no scripts, so the evals are in evals/ and the run links them in
 evals model="haiku" runs="3":
     cargo build --release --locked
+    ln -s -f -n ../evals plugin/evals
     PATH="$PWD/target/release:$PATH" claude plugin eval ./plugin --model {{model}} --judge-model {{model}} --scaffold --trust-plugin --allow-tools Bash Edit Write --runs {{runs}} -j 2 --ablation none --max-cost-usd 10 --no-publish
 
 # The strict check of Claude Code on the plugin and marketplace manifest files

@@ -181,8 +181,7 @@ jargonlint branch               # the name of this branch
 In Claude Code, add the plugin. Then run `/jargonlint` in a repo:
 
 ```sh
-/plugin marketplace add muvastco/jargonlint
-/plugin install jargonlint@jargonlint
+/plugin install jargonlint --marketplace muvastco/jargonlint
 ```
 
 Put this in `CLAUDE.md` or `AGENTS.md`, so the model runs the lint each time:
