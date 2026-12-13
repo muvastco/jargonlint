@@ -7,6 +7,7 @@ use crate::shared::Str;
 use crate::shared::comments_schema::CommentsSchema;
 use crate::shared::files_schema::FilesSchema;
 use crate::shared::formulas_schema::FormulasSchema;
+use crate::shared::git_schema::GitSchema;
 use crate::shared::grade_schema::GradeSchema;
 use crate::shared::output_schema::OutputSchema;
 use crate::shared::path_schema::PathSchema;
@@ -25,6 +26,7 @@ pub(crate) struct ConfigSchema<Parser> {
     comments: CommentsSchema,
     files: FilesSchema,
     formulas: FormulasSchema,
+    git: GitSchema,
     grade: GradeSchema,
     name: PickSchema,
     output: OutputSchema,
@@ -46,6 +48,7 @@ impl<Parser> ConfigSchema<Parser> {
             comments: self.comments.into_comments(),
             files: self.files.into_files(),
             formulas: self.formulas.into_formulas(),
+            git: self.git.into_git(),
             grade: self.grade.into_grade(),
             name: self.name.into_pick(),
             output: self.output.into_output(),

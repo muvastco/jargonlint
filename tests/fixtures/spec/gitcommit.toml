@@ -3,7 +3,9 @@ oracle = "jargonlint"
 [[fixture]]
 path = "COMMIT_EDITMSG"
 words = """
-1 Fix text
+1 fix none
+1 scope none
+1 mend text
 1 the text
 1 zork text
 1 text text

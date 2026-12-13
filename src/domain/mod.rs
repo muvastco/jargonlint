@@ -1,9 +1,12 @@
+mod branch;
 mod casing;
 mod comment_form_text;
 mod comment_kind_text;
 mod comment_place_text;
+mod commit;
 mod file_hit_set;
 mod file_list;
+mod git_fault_text;
 mod lint;
 mod name_fault_text;
 mod naming;
@@ -25,12 +28,15 @@ mod tokenization;
 mod use_kind_text;
 mod word_tree_lookup;
 
+pub use branch::Branch;
 pub use casing::Casing;
 pub use comment_form_text::CommentFormText;
 pub use comment_kind_text::CommentKindText;
 pub use comment_place_text::CommentPlaceText;
+pub use commit::Commit;
 pub use file_hit_set::FileHitSet;
 pub use file_list::FileList;
+pub use git_fault_text::GitFaultText;
 pub use lint::Lint;
 pub use name_fault_text::NameFaultText;
 pub use naming::Naming;

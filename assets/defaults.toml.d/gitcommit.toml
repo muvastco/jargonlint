@@ -11,5 +11,6 @@ regions = [
     { open = '(?m)^# -+ >8 -+[\s\S]*', token = "Keyword" },
     { open = '(?m)^#[^\n]*', token = "Comment" },
     { open = '(?m)^[A-Z][\w-]*-by:[^\n]*|^(?:Fixes|Refs|Closes|Change-Id):[^\n]*', token = "Keyword" },
-    { open = '(?m)^[^\n]+', token = "Text" },
+    { open = '\A\s*[a-z]+(?:\([^)\n]*\))?!?: ', token = "Keyword" },
+    { open = '[^\n]+', token = "Text" },
 ]

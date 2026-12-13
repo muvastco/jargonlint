@@ -1,3 +1,5 @@
+mod branch_request;
+mod commit_request;
 mod init_request;
 mod input;
 mod lint_request;
@@ -8,6 +10,8 @@ mod strip_request;
 mod swap_request;
 mod term_request;
 
+pub use branch_request::BranchRequest;
+pub use commit_request::CommitRequest;
 pub use init_request::InitRequest;
 pub use input::Input;
 pub use lint_request::LintRequest;

@@ -1,4 +1,4 @@
-use crate::model::{CommentForm, CommentKind, CommentPlace, NameFault, UseKind};
+use crate::model::{CommentForm, CommentKind, CommentPlace, GitFault, NameFault, UseKind};
 use crate::shared::{Num, Str};
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -13,6 +13,7 @@ pub enum Problem<'lint> {
         form: CommentForm,
     },
     Encoding,
+    Git(GitFault),
     Grade {
         mean: Num,
         over: usize,

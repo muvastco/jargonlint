@@ -5,6 +5,7 @@ use crate::shared::Cause;
 use crate::shared::comments_check::CommentsCheck;
 use crate::shared::files_check::FilesCheck;
 use crate::shared::formulas_check::FormulasCheck;
+use crate::shared::git_check::GitCheck;
 use crate::shared::grade_check::GradeCheck;
 use crate::shared::output_check::OutputCheck;
 use crate::shared::path_check::PathCheck;
@@ -22,6 +23,8 @@ pub struct ConfigCheck {
     files: FilesCheck,
     #[garde(dive)]
     formulas: FormulasCheck,
+    #[garde(dive)]
+    git: GitCheck,
     #[garde(dive)]
     grade: GradeCheck,
     #[garde(dive)]
@@ -48,6 +51,7 @@ impl ConfigCheck {
             comments: CommentsCheck::new(&config.comments),
             files: FilesCheck::new(&config.files),
             formulas: FormulasCheck::new(&config.formulas),
+            git: GitCheck::new(&config.git),
             grade: GradeCheck::new(&config.grade),
             output: OutputCheck::new(&config.output),
             path: PathCheck::new(&config.path),
