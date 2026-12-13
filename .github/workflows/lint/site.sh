@@ -5,7 +5,7 @@ help_text() {
 Writes site/dist and site/dev, then runs each site lint and fails on any
 warning: prettier on CSS and JSON, html-validate, markuplint and stylelint
 on site/public, then vnu and a wrangler dry run on site/dist. With
---browser the script runs site/dist, then pa11y-ci and lhci in a browser.
+--browser the script runs site/dist, then pa11y and lhci in a browser.
 Run npm ci in site/ first.
 
 Run: just site-lint
@@ -32,7 +32,7 @@ esac
 cargo run -q --release --example site -- dist
 cargo run -q --release --example site -- dev
 
-npx prettier --check .htmlvalidate.json .markuplintrc.json .pa11yci.json .prettierrc.json .stylelintrc.json lighthouserc.json package.json wrangler.jsonc 'public/**/*.css'
+npx prettier --check .htmlvalidate.json .markuplintrc.json .pa11y.json .prettierrc.json .stylelintrc.json lighthouserc.json package.json wrangler.jsonc 'public/**/*.css'
 npx html-validate --max-warnings 0 'public/**/*.html'
 npx markuplint --no-allow-warnings --max-warnings 0 'public/**/*.html'
 npx stylelint --max-warnings 0 'public/**/*.css'
@@ -47,8 +47,8 @@ for _ in {1..60}; do
   curl -sf -o /dev/null http://localhost:8787/ && break
   sleep 1
 done
-npx pa11y-ci --config .pa11yci.json \
-  --sitemap http://localhost:8787/sitemap.xml \
-  --sitemap-find https://jargonlint.com \
-  --sitemap-replace http://localhost:8787
+curl -sf http://localhost:8787/sitemap.xml |
+  grep -o '<loc>[^<]*' |
+  sed 's|<loc>https://jargonlint.com|http://localhost:8787|' |
+  xargs -n1 npx pa11y --config .pa11y.json
 npx lhci autorun

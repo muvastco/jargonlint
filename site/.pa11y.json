@@ -1,0 +1,6 @@
+{
+  "runners": ["axe", "htmlcs"],
+  "standard": "WCAG2AAA",
+  "timeout": 30000,
+  "chromeLaunchConfig": { "args": ["--no-sandbox"] }
+}
