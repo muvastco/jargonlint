@@ -34,7 +34,7 @@ esac
 tag="${TAG:?pin: TAG is not set}"
 repo="${GITHUB_REPOSITORY:?pin: GITHUB_REPOSITORY is not set}"
 version="${tag#v}"
-branch="release/pin-${tag}"
+branch="chore/pin-${tag}"
 
 pinned="$(echo "${version}" && sha256sum jargonlint-*.tar.gz)" || exit 2
 [[ "${pinned}" == *.tar.gz* ]] || {

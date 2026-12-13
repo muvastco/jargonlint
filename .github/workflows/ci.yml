@@ -103,6 +103,16 @@ jobs:
       - name: No comments in code files
         run: ./target/ci/jargonlint strip --dry-run
 
+      - name: Pin branch name passes the branch lint
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          TAG: v9.9.9
+        run: |
+          dir="$(mktemp -d)" && : >"${dir}/jargonlint-a.tar.gz"
+          branch="$(cd "${dir}" && "${GITHUB_WORKSPACE}/.github/workflows/lint/pin.sh" --dry-run |
+            jq -r '.variables.input.branch.branchName')"
+          ./target/ci/jargonlint branch "${branch}"
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tests
