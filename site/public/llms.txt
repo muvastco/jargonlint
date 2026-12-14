@@ -28,6 +28,7 @@
 - [Code](https://jargonlint.com/what/code): Each parser, and the parts of code the lint checks.
 - [Paths](https://jargonlint.com/what/paths): Rules for the names of files and folders.
 - [File types](https://jargonlint.com/what/file-types): Each file end the lint can read.
+- [Reading level](https://jargonlint.com/what/reading-level): A reading grade is a count of the letters and words in text. A model that you ask for a grade will often miss. So let code count, and let the model fix.
 - [When](https://jargonlint.com/when): When to run the lint: at each commit, on each branch and at the end of each job.
 - [Agent skill](https://jargonlint.com/when/agent-skill): The plugin for AI agents, and its commands.
 - [Where](https://jargonlint.com/where): Where to get the tool, and where to read more.

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>What is a reading grade? Can a model keep to one? | jargonlint</title>
+    <meta property="og:title" content="What is a reading grade? Can a model keep to one? | jargonlint">
+    <meta property="og:description" content="A reading grade is a count of the letters and words in text. A model that you ask for a grade will often miss. So let code count, and let the model fix.">
+    <meta property="og:url" content="https://jargonlint.com/what/reading-level">
+    <meta property="og:type" content="article">
+    <meta name="description" content="A reading grade is a count of the letters and words in text. A model that you ask for a grade will often miss. So let code count, and let the model fix.">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/what/reading-level">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why">Why</a><span class="dot"></span></li>
+          <li><a href="/what" aria-current="true">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/what">What</a></li>
+        <li><a href="/what/code">Code</a></li>
+        <li><a href="/what/paths">Paths</a></li>
+        <li><a href="/what/file-types">File types</a></li>
+        <li><a href="/what/reading-level" aria-current="page">Reading level</a></li>
+      </ul>
+      <!-- /gen -->
+      <h1>What is a reading grade? Can a model keep to one?</h1>
+      <p class="lead">
+        A reading grade is a count of the letters and words in text. A model that you ask for a
+        grade will often miss. So let code count, and let the model fix.
+      </p>
+      <p class="date">Written <time datetime="2026-12-14">2026-12-14</time></p>
+
+      <section aria-labelledby="what">
+        <h2 id="what">What is a reading grade?</h2>
+        <p>
+          A reading grade is on the scale of US grades. Text at grade 5 is text that a child of ten
+          can read. A formula is a sum of counts. One count is the length of each word. One
+          is the length of each sentence.
+        </p>
+        <p>
+          A count is fast, and the same each time. Two people who grade the same text will have the
+          same score. But a count can not show what the words mean.
+        </p>
+      </section>
+
+      <section aria-labelledby="formulas">
+        <h2 id="formulas">How do the five formulas work?</h2>
+        <p>
+          Each formula has two parts. One part is how long each word is. One part is how long each
+          sentence is. A long word has three syllables or more.
+        </p>
+
+        <h3 id="kincaid">Flesch-Kincaid</h3>
+        <pre><code>0.39 × (words / sentences) + 11.8 × (syllables / words) − 15.59</code></pre>
+        <p>
+          This one counts syllables. The first form was a score from 0 to 100, where 100 is plain
+          (<a href="#flesch-1948"><cite>Flesch, 1948</cite></a>). A report from 1975 set the score
+          on the scale of grades (<a href="#kincaid-1975"><cite>Kincaid et al., 1975</cite></a>).
+        </p>
+
+        <h3 id="fog">Gunning fog</h3>
+        <pre><code>0.4 × ((words / sentences) + 100 × (long words / words))</code></pre>
+        <p>
+          This one counts the share of long words. The formula is from a text on how to write in a
+          clear way (<a href="#gunning-1952"><cite>Gunning, 1952</cite></a>).
+        </p>
+
+        <h3 id="smog">SMOG</h3>
+        <pre><code>1.043 × √(long words × (30 / sentences)) + 3.1291</code></pre>
+        <p>
+          This one counts long words in 30 sentences. Ten are from the start, ten from the middle
+          and ten from the end. The short form is right to 1.5 grades in 68 percent of cases, by the
+          count of the author (<a href="#mclaughlin-1969"><cite>McLaughlin, 1969</cite></a>).
+        </p>
+
+        <h3 id="coleman">Coleman-Liau</h3>
+        <pre><code>0.0588 × L − 0.296 × S − 15.8
+
+L = letters in each 100 words
+S = sentences in each 100 words</code></pre>
+        <p>
+          This one counts letters. So code can score text with no list of syllables (<a
+          href="#coleman-1975"><cite>Coleman &amp; Liau, 1975</cite></a>).
+        </p>
+
+        <h3 id="ari">Automated readability index</h3>
+        <pre><code>4.71 × (letters / words) + 0.5 × (words / sentences) − 21.43</code></pre>
+        <p>
+          This one counts letters too. A tool can count each key as a person types. The formula
+          is for that tool (<a href="#smith-1967"><cite>Smith &amp; Senter, 1967</cite></a>).
+        </p>
+      </section>
+
+      <section aria-labelledby="limits">
+        <h2 id="limits">What do the formulas miss?</h2>
+        <p>
+          A formula counts length, and no more. A short, odd word has a good score. So does a
+          sentence with two "not" words. A low grade is a gate. A low grade does not show that text
+          is clear.
+        </p>
+        <p>
+          Each formula is for a long text. SMOG needs 30 sentences. A score for one
+          sentence is off that use, so the score can move.
+        </p>
+        <p>
+          Read more: <a href="/why/grade-misses">what a grade can miss</a> and
+          <a href="/why/docs-too-hard">docs that are too hard</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="models">
+        <h2 id="models">Why does a model often miss a grade?</h2>
+        <p>
+          You can name a grade in a prompt. The model will write plain text, but often at the wrong
+          grade. Four studies show parts of the problem.
+        </p>
+
+        <h3 id="named-grade">A grade in the prompt is a weak control</h3>
+        <p>
+          A study from 2023 set two jobs for models. One job was to write the end of a text. One was
+          to make a text plain. Each prompt set a reading level. Two open models did best. The results are
+          lower for the model that most people know. The authors say that model may need more work
+          on the prompt (<a href="#imperial-2023"><cite>Imperial &amp; Tayyar Madabushi, 2023</cite></a>).
+        </p>
+        <p>Limit: the models are from 2023, and the results of the two open models are good.</p>
+
+        <h3 id="more-steps">More steps give more control</h3>
+        <p>
+          A study from 2023 is on the grade of a summary. The authors say the tools of 2023 did not
+          have close control of the grade. The authors built three methods to add control. With each one, the grade of the
+          summary was closer to the target (<a href="#ribeiro-2023"><cite>Ribeiro et al.,
+          2023</cite></a>).
+        </p>
+        <p>
+          Limit: each summary is of the same kind of text. Two of the three methods change how the
+          model runs.
+        </p>
+
+        <h3 id="judge">Code as the judge of each edit</h3>
+        <p>
+          A study from 2026 set a target for models: text in a range of grades. With one prompt, the
+          text was in the range in 21.1 to 31.6 percent of jobs. Then code did the count, and the
+          model did each edit, until the count was right. The text was in the range in 92.5 to 98.8
+          percent of those runs (<a href="#zhou-2026"><cite>Zhou et al., 2026</cite></a>).
+        </p>
+        <p>
+          Limit: the aim of the code is the same score that the study counts. The authors say this
+          shows control of the score. The study has no test of how hard people find the text.
+        </p>
+
+        <h3 id="long-input">A rule can be deep in a long input</h3>
+        <p>
+          A study from 2024 tests how models use a long input. The models did best when the part
+          they need is at the start or the end. The results are lower when that part is in the
+          middle (<a href="#liu-2024"><cite>Liu et al., 2024</cite></a>).
+        </p>
+        <p>
+          Limit: the study tests a search of docs, not a rule to keep. That a model can miss a
+          grade rule the same way is our guess. See <a href="/why/rules-dropped">dropped rules</a>.
+        </p>
+
+        <p>
+          What we take from the four: ask the model to write, and let code keep the count. Then
+          repeat until the count is right.
+        </p>
+      </section>
+
+      <section aria-labelledby="tool">
+        <h2 id="tool">How does jargonlint set a grade?</h2>
+        <p>
+          The lint grades each sentence, one by one. So a hit names one line that you can fix. The
+          count of sentences is 1.
+        </p>
+        <ul>
+          <li>
+            The lint has a list of words from CMU. The list has the syllables of each word. For a
+            word not on the list, the lint counts each group of vowels. A silent <code>e</code> at
+            the end is cut from the count.
+          </li>
+          <li>A long word has three syllables or more. Fog and SMOG use that count.</li>
+          <li>SMOG needs 30 sentences. So the lint counts the one sentence 30 times.</li>
+          <li>A sentence of less than five words has no grade.</li>
+        </ul>
+        <p>
+          The authors did not test a score for one sentence. So each score can be off. The lint runs
+          all five. A sentence fails when three of the five are over the limit. One odd score can
+          not fail a sentence.
+        </p>
+        <pre><code>[grade]
+check = ["**/*.md"]
+max = 8
+formulas_over = 3
+max_words = 25
+max_negative_words = 1</code></pre>
+        <p>The lint reports a sentence that is over the limit:</p>
+        <pre><code>./README.md
+  1:1  error  grade 24.3 (5/5 formulas over 8): "Prior to initialization, authentication credentials must be …"
+
+1 problem</code></pre>
+        <p>
+          Two more keys check what a grade can miss. <code>max_words</code> is a limit on the words
+          in a sentence. <code>max_negative_words</code> is a limit on words like "not".
+        </p>
+        <p>
+          Each number in a formula is a key that you can set. See the
+          <a href="/how/config#keys-grade">grade keys</a> and the
+          <a href="/how/config#keys-formulas">formula keys</a>.
+        </p>
+        <p>
+          To fix each hit with a model, use <code>/jargonlint:fix</code>. See
+          <a href="/when/agent-skill">Agent skill</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="coleman-1975">
+            <cite>Coleman, M., &amp; Liau, T. L. (1975). A computer readability formula designed for machine scoring. Journal of Applied Psychology, 60(2), 283-284. doi:10.1037/h0076540</cite>
+          </li>
+          <li id="flesch-1948">
+            <cite>Flesch, R. (1948). A new readability yardstick. Journal of Applied Psychology, 32(3), 221-233. doi:10.1037/h0057532</cite>
+          </li>
+          <li id="gunning-1952">
+            <cite>Gunning, R. (1952). The technique of clear writing. McGraw-Hill.</cite>
+          </li>
+          <li id="imperial-2023">
+            <cite>Imperial, J. M., &amp; Tayyar Madabushi, H. (2023). Flesch or fumble? Evaluating readability standard alignment of instruction-tuned language models. Proceedings of the Third Workshop on Natural Language Generation, Evaluation, and Metrics (GEM), 205-223.</cite>
+            <a href="https://aclanthology.org/2023.gem-1.18/">Read</a>
+          </li>
+          <li id="kincaid-1975">
+            <cite>Kincaid, J. P., Fishburne, R. P., Rogers, R. L., &amp; Chissom, B. S. (1975). Derivation of new readability formulas (Automated Readability Index, Fog Count and Flesch Reading Ease Formula) for Navy enlisted personnel. Research Branch Report 8-75. Naval Technical Training Command. doi:10.21236/ada006655</cite>
+          </li>
+          <li id="liu-2024">
+            <cite>Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F., &amp; Liang, P. (2024). Lost in the middle: How language models use long contexts. Transactions of the Association for Computational Linguistics, 12, 157-173. doi:10.1162/tacl_a_00638</cite>
+            <a href="https://arxiv.org/abs/2307.03172">Read</a>
+          </li>
+          <li id="mclaughlin-1969">
+            <cite>McLaughlin, G. H. (1969). SMOG grading: A new readability formula. Journal of Reading, 12(8), 639-646.</cite>
+          </li>
+          <li id="ribeiro-2023">
+            <cite>Ribeiro, L. F. R., Bansal, M., &amp; Dreyer, M. (2023). Generating summaries with controllable readability levels. Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing, 11669-11687.</cite>
+            <a href="https://aclanthology.org/2023.emnlp-main.714/">Read</a>
+          </li>
+          <li id="smith-1967">
+            <cite>Smith, E. A., &amp; Senter, R. J. (1967). Automated readability index. AMRL-TR-66-220. Aerospace Medical Research Laboratories, Wright-Patterson Air Force Base.</cite>
+          </li>
+          <li id="zhou-2026">
+            <cite>Zhou, Q., Siddeeq, S., Saari, M., &amp; Abrahamsson, P. (2026). A closed-loop control architecture for reliable constraint satisfaction in LLM text generation. Proceedings of the 21st International Conference on Software Engineering Advances (ICSEA 2026), 75-83. arXiv:2609.19710.</cite>
+            <a href="https://arxiv.org/abs/2609.19710">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <!-- gen:footer -->
+      <nav aria-label="Footer">
+        <div>
+          <h2><a href="/why">Why</a></h2>
+          <ul>
+            <li><a href="/why/compare">Compare</a></li>
+            <li><a href="/why/linters">Linters</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/what">What</a></h2>
+          <ul>
+            <li><a href="/what/code">Code</a></li>
+            <li><a href="/what/paths">Paths</a></li>
+            <li><a href="/what/file-types">File types</a></li>
+            <li><a href="/what/reading-level">Reading level</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/when">When</a></h2>
+          <ul>
+            <li><a href="/when/agent-skill">Agent skill</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/where">Where</a></h2>
+        </div>
+        <div>
+          <h2><a href="/how">How</a></h2>
+          <ul>
+            <li><a href="/how/commands">Commands</a></li>
+            <li><a href="/how/config">Config</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Docs</h2>
+          <ul>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/SECURITY.md">Security</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/SUPPORT.md">Get help</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CONTRIBUTING.md">How to help</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/ARCHITECTURE.md">Code map</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/GOVERNANCE.md">Governance</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/RELEASE.md">Release</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CHANGELOG.md">Changelog</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CODE_OF_CONDUCT.md">Code of conduct</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>More</h2>
+          <ul>
+            <li><a href="https://github.com/muvastco/jargonlint">GitHub</a></li>
+            <li><a href="https://crates.io/crates/jargonlint">crates.io</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/releases">Releases</a></li>
+          </ul>
+        </div>
+      </nav>
+      <!-- /gen -->
+      <p>jargonlint, MIT license.</p>
+    </footer>
+  </body>
+</html>

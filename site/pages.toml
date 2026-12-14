@@ -141,6 +141,11 @@ url = "/what/file-types"
 nav = "File types"
 
 [[pages]]
+file = "what/reading-level.html"
+url = "/what/reading-level"
+nav = "Reading level"
+
+[[pages]]
 file = "when.html"
 url = "/when"
 nav = "When"

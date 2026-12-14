@@ -76,7 +76,7 @@ common = [
     "rotating", "rotation", "sectigo", "subdomain", "timeadd", "triggered", "urlencode",
     "complete", "detailed", "diagnostic", "dirname", "dispatch", "exitcode", "planned",
     "retention", "summary", "tfplan", "usage",
-    "blob", "contributing", "direction", "governance", "llms",
+    "blob", "cmu", "contributing", "direction", "governance", "llms",
     "accessibility", "also", "assertions", "autorun", "categories", "chrome", "compound",
     "crossorigin", "deploy", "descriptionless", "disables", "dist", "extends", "extensions",
     "fragments", "htmlcs", "htmlvalidate", "important", "jsonc", "justify", "kebabcase", "kill",
