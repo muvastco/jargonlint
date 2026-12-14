@@ -1,5 +1,5 @@
-name: jargonlint
-description: Lint the words, the symbols and the reading grade of each file.
+name: "jargonlint: readability and word lint"
+description: A fast lint for the words, symbols and grade of any file.
 inputs:
   args:
     description: The paths, the flags or the command to give to jargonlint.
