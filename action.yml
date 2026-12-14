@@ -1,0 +1,22 @@
+name: jargonlint
+description: Lint the words, the symbols and the reading grade of each file.
+inputs:
+  args:
+    description: The paths, the flags or the command to give to jargonlint.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # The install script is the one in this checkout, so a pinned hash will pin the script too.
+    - name: Install the pinned build, then lint
+      shell: bash
+      env:
+        ARGS: ${{ inputs.args }}
+        JARGONLINT_INSTALL_DIR: ${{ runner.temp }}/jargonlint
+      run: |
+        PATH="${JARGONLINT_INSTALL_DIR}:${PATH}" bash "${GITHUB_ACTION_PATH}/site/public/install.sh"
+        echo "::add-matcher::${GITHUB_ACTION_PATH}/.github/matcher.json"
+        trap 'echo "::remove-matcher owner=jargonlint::"' EXIT
+        read -r -d '' -a args <<<"${ARGS}" || true
+        "${JARGONLINT_INSTALL_DIR}/jargonlint" "${args[@]}"

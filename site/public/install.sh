@@ -22,9 +22,9 @@ me=install
 sha256_of() {
   local out
   if command -v sha256sum >/dev/null; then
-    out="$(sha256sum "$1")" || return
+    out="$(sha256sum <"$1")" || return
   else
-    out="$(shasum -a 256 "$1")" || return
+    out="$(shasum -a 256 <"$1")" || return
   fi
   echo "${out%% *}"
 }
@@ -64,7 +64,7 @@ fetch() {
     echo "${me}: ${name} has a bad sha256" >&2
     return 2
   }
-  if ! { tar -xzOf "${part}/${name}" "${exe}" >"${part}/.bin" && chmod +x "${part}/.bin" && mv -f "${part}/.bin" "${bin}/${exe}"; }; then
+  if ! { tar -xzOf - "${exe}" <"${part}/${name}" >"${part}/.bin" && chmod +x "${part}/.bin" && mv -f "${part}/.bin" "${bin}/${exe}"; }; then
     echo "${me}: failed to put ${exe} in ${bin}" >&2
     return 2
   fi
@@ -109,7 +109,7 @@ main() {
   }
   local found
   found="$(command -v "${exe}")" || found=""
-  if [[ "${found}" != "${bin}/${exe}" ]]; then
+  if [[ ! "${found}" -ef "${bin}/${exe}" ]]; then
     echo "${me}: ${exe} on PATH is not the one in ${bin}, so put ${bin} first on PATH" >&2
   fi
 }

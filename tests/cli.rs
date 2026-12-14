@@ -9,6 +9,7 @@ use std::process::{Command, Output, Stdio};
 
 use googletest::prelude::*;
 use jargonlint::{Str, StrBuf};
+use regex::Regex;
 
 const ADDED: &str = "[words]\ncommon = [\"word\"]\n[syntax.files]\ndemo = \"demo\"\n[syntax.parsers.demo]\ntokens = { Code = \"none\", Comment = \"comment\", Name = \"name\" }\nidentifier = \"Name\"\nkeyword = \"Code\"\nkeywords = [\"hidden\"]\nregions = [{ open = '#[^\\n]*', token = \"Comment\" }]\n";
 const BAD_REGEX: &str = "[syntax.parsers.rust]\nword = '('\n";
@@ -21,6 +22,7 @@ const EMPTY_PLACE: &str = "[[comments.strip]]\ncheck = [\"**/*.rs\"]\nplace = []
 const KIND: &str =
     "[words]\ncommon = [\"word\"]\n[syntax.parsers.rust.tokens]\nKeyword = \"name\"\n";
 const LONG: &str = "[text]\ncheck = [\"**/*.md\"]\n[words]\ncommon = [\"short\", \"allowed\", \"used\", \"unknown\"]\n";
+const MATCHER: [&str; 2] = [r"^(\S.*)$", r"^\s+(\d+):(\d+)\s+(error|warning)\s+(.+)$"];
 const MISSING: &str = "[syntax.files]\nrs = \"nope\"\n";
 const NAMES: &str = "[words]\ncommon = [\"card\", \"docs\", \"home\", \"src\", \"types\", \"user\", \"word\"]\n[text]\ncheck = [\"**/*.md\"]\n[path]\ncheck = [\"**\"]\nfiles = \"kebab\"\nfolders = \"kebab\"\nskip = [\".*\", \"jargonlint.toml\", \"Makefile\"]\n[path.in.src]\nforbid = [\"js\"]\n[path.in.\"src/types\"]\nends = { cs = { case = \"pascal_acronyms\", prefix = [\"i\"] } }\n";
 const NO_DEFAULT: &str = "[syntax]\ndefault = \"nope2\"\n";
@@ -167,6 +169,37 @@ fn clean_exits_zero_and_hits_exit_one() -> Result<()> {
     verify_that!(lint_folder(&dir)?.status.code(), some(eq(0)))?;
     fs::write(dir.join("b.md"), "unknown\n").or_fail()?;
     verify_that!(lint_folder(&dir)?.status.code(), some(eq(1)))
+}
+
+#[gtest]
+fn each_stylish_hit_is_a_match_for_the_action_matcher() -> Result<()> {
+    let dir = folder("matcher", CONFIG)?;
+    fs::write(dir.join("a.md"), "unknown\nword other\n").or_fail()?;
+    let output = lint_folder(&dir)?;
+    let stdout = str::from_utf8(&output.stdout).or_fail()?;
+    let json =
+        fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/matcher.json")).or_fail()?;
+    let json = str::from_utf8(&json).or_fail()?;
+    for pattern in MATCHER {
+        let mut text = StrBuf::new();
+        for ch in pattern.chars() {
+            if ch == '\\' {
+                text.push(ch);
+            }
+            text.push(ch);
+        }
+        verify_that!(json, contains_substring(text.as_str()))?;
+    }
+    let [file, hit] = MATCHER;
+    let hit = Regex::new(hit).or_fail()?;
+    let mut lines = stdout.lines();
+    verify_that!(
+        Regex::new(file)
+            .or_fail()?
+            .is_match(lines.next().or_fail()?),
+        eq(true)
+    )?;
+    verify_that!(lines.filter(|line| hit.is_match(line)).count(), eq(2))
 }
 
 #[gtest]

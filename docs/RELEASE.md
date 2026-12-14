@@ -25,6 +25,9 @@ A bot does most of the work. One of the reviewers must merge two PRs.
 5. Review and merge the pin PR. Check each hash with the `sha256` files on
    the release. `install.sh` will get the new version only after this merge.
 
+For the Marketplace, one more step is by hand. Open the release page and edit the release. Check
+the box to publish the action, then save. The bot can not do this step.
+
 ## Check the release
 
 ```sh

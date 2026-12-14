@@ -174,6 +174,16 @@ After the first line, the tool is in `~/.local/bin`. Run that line again to
 update. Or run `cargo install jargonlint`, or get a build from the
 [last release](https://github.com/muvastco/jargonlint/releases/latest).
 
+In GitHub Actions, add one step after the checkout:
+
+```yaml
+- uses: muvastco/jargonlint@stable
+```
+
+The step will get the last pinned build and run the lint. Each hit shows on its
+line in the pull request. Set `args` to pass paths, flags or a command. Each space or new line in
+`args` starts a new word, so a path with a space will not work.
+
 Lint your commit text and branch names too:
 
 ```sh

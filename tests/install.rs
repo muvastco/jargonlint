@@ -25,6 +25,12 @@ fn bad_sha256_fails_and_keeps_nothing() -> Result<()> {
 }
 
 #[gtest]
+fn a_windows_path_passes_the_sha256_check() -> Result<()> {
+    let dir = release("install\\x", false)?;
+    verify_that!(install(&dir)?.status.code(), some(eq(0)))
+}
+
+#[gtest]
 fn install_once_then_fetch_no_build() -> Result<()> {
     let dir = release("install_fetch", false)?;
     let tool = dir.join("bin").join("jargonlint");

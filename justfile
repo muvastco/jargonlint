@@ -78,7 +78,7 @@ tofu-setup:
 
 # Check the workflows with zizmor, each check on
 zizmor:
-    zizmor --persona=pedantic .github/workflows
+    zizmor --persona=pedantic .github/workflows action.yml
 
 # Fail on inline lint exemptions and #[must_use]
 exemptions:
