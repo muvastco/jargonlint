@@ -181,7 +181,8 @@ In GitHub Actions, add one step after the checkout:
 ```
 
 The step will get the last pinned build and run the lint. Each hit shows on its
-line in the pull request. Set `args` to pass paths, flags or a command.
+line in the pull request. Set `args` to pass paths, flags or a command. Each space or new line in
+`args` starts a new word, so a path with a space will not work.
 
 Lint your commit text and branch names too:
 

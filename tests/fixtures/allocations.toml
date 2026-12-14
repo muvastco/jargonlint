@@ -1,5 +1,5 @@
-"README.md" = 1600
-"src/lib.rs" = 170
+"README.md" = 1671
+"src/lib.rs" = 162
 "tests/fixtures/tokens/abap/input.abap" = 71
 "tests/fixtures/tokens/abnf/input.abnf" = 32
 "tests/fixtures/tokens/ada/input.ada" = 44
@@ -115,7 +115,7 @@
 "tests/fixtures/tokens/hocon/input.hocon" = 23
 "tests/fixtures/tokens/hoon/input.hoon" = 25
 "tests/fixtures/tokens/html/input.html" = 51
-"tests/fixtures/tokens/http-request/input.http" = 35
+"tests/fixtures/tokens/http-request/input.http" = 33
 "tests/fixtures/tokens/hurl/input.hurl" = 43
 "tests/fixtures/tokens/idris/input.idr" = 34
 "tests/fixtures/tokens/inform7/input.i7x" = 36
@@ -190,7 +190,7 @@
 "tests/fixtures/tokens/pig/input.pig" = 31
 "tests/fixtures/tokens/pike/input.pike" = 29
 "tests/fixtures/tokens/plain/input.txt" = 14
-"tests/fixtures/tokens/plantuml/input.puml" = 29
+"tests/fixtures/tokens/plantuml/input.puml" = 28
 "tests/fixtures/tokens/pony/input.pony" = 36
 "tests/fixtures/tokens/postscript/input.ps" = 22
 "tests/fixtures/tokens/pov/input.pov" = 36
@@ -287,7 +287,7 @@
 "tests/fixtures/tokens/wikitext/input.wiki" = 56
 "tests/fixtures/tokens/wit/input.wit" = 32
 "tests/fixtures/tokens/wren/input.wren" = 30
-"tests/fixtures/tokens/x10/input.x10" = 32
+"tests/fixtures/tokens/x10/input.x10" = 31
 "tests/fixtures/tokens/x86asm/input.nasm" = 27
 "tests/fixtures/tokens/xbase/input.ch" = 38
 "tests/fixtures/tokens/xml/input.xml" = 44

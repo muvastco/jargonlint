@@ -15,7 +15,8 @@ runs:
         ARGS: ${{ inputs.args }}
         JARGONLINT_INSTALL_DIR: ${{ runner.temp }}/jargonlint
       run: |
-        bash "${GITHUB_ACTION_PATH}/site/public/install.sh"
+        PATH="${JARGONLINT_INSTALL_DIR}:${PATH}" bash "${GITHUB_ACTION_PATH}/site/public/install.sh"
         echo "::add-matcher::${GITHUB_ACTION_PATH}/.github/matcher.json"
-        read -r -a args <<<"${ARGS}"
+        trap 'echo "::remove-matcher owner=jargonlint::"' EXIT
+        read -r -d '' -a args <<<"${ARGS}" || true
         "${JARGONLINT_INSTALL_DIR}/jargonlint" "${args[@]}"
