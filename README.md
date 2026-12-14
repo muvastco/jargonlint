@@ -1,6 +1,6 @@
 <h1 align="center"><img src="assets/img/words.svg" alt="jargonlint" width="100%"></h1>
 
-<h3 align="center">A fast lint for the words, symbols and <a href="https://en.wikipedia.org/wiki/Readability">grade</a> of any file.</h3>
+<h3 align="center">A fast lint for the words, symbols and <a href="https://jargonlint.com/what/reading-level">grade</a> of any file.</h3>
 
 <p align="center">
 <a href="https://github.com/muvastco/jargonlint/actions/workflows/ci.yml"><img src="https://github.com/muvastco/jargonlint/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
@@ -112,7 +112,7 @@ your own list. But those lints only check words, and miss:
 
 - the case of a file or folder name
 - the kind of word in a file name, like a noun at the end
-- the [grade](https://en.wikipedia.org/wiki/Readability) of a doc
+- the [grade](https://jargonlint.com/what/reading-level) of a doc
 - the comments you want gone
 
 ## The fix
@@ -157,7 +157,7 @@ src/fetchOrchestrator.js
 ```
 
 The model can fix each hit. The rules are in a file, so a long
-job keeps them. The lint can [grade](https://en.wikipedia.org/wiki/Readability) your docs too, and cut the comments you
+job keeps them. The lint can [grade](https://jargonlint.com/what/reading-level) your docs too, and cut the comments you
 do not want.
 
 ## Start
@@ -202,6 +202,7 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 | [Code](https://jargonlint.com/what/code) | The parsers, and the parts of code the lint checks |
 | [Paths](https://jargonlint.com/what/paths) | Rules for the names of files and folders |
 | [File types](https://jargonlint.com/what/file-types) | Each file end the lint can read |
+| [Reading level](https://jargonlint.com/what/reading-level) | How a grade is set, and why a model can miss one |
 | [Changelog](docs/CHANGELOG.md) | What is new in each release |
 | [Security](docs/SECURITY.md) | How to report a hole, and what the tool can read, write and send |
 | [How to help](docs/CONTRIBUTING.md) | How to set up the repo, check a change and send a PR |
