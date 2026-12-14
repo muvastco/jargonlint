@@ -1,5 +1,9 @@
 name: "jargonlint: readability and word lint"
 description: A fast lint for the words, symbols and grade of any file.
+branding:
+  icon: type
+  color: red
+
 inputs:
   args:
     description: The paths, the flags or the command to give to jargonlint.
