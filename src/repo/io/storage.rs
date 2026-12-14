@@ -63,6 +63,15 @@ impl Storage {
         }
     }
 
+    pub(crate) fn exe() -> AppError<FilePath> {
+        match env::current_exe() {
+            Ok(path) => Ok(Self::absolute(path)),
+            Err(source) => Err(RunError::Binary {
+                source: Cause(Box::new(source)),
+            }),
+        }
+    }
+
     pub(crate) fn exists(path: &FilePath) -> bool {
         !matches!(fs::metadata(&path.0), Err(error) if error.kind() == io::ErrorKind::NotFound)
     }

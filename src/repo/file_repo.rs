@@ -14,6 +14,10 @@ impl FileRepo {
         Storage::create(source.path, &source.text)
     }
 
+    pub(crate) fn exe() -> AppError<FilePath> {
+        Storage::exe()
+    }
+
     pub(crate) fn exists(path: &FilePath) -> bool {
         Storage::exists(path)
     }

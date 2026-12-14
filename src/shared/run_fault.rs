@@ -9,6 +9,9 @@ pub struct RunFault(pub RunError);
 impl Display for RunFault {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match &self.0 {
+            RunError::Binary { source: _source } => {
+                write!(f, "cannot find the path of this binary")
+            }
             RunError::Builtin { source: _source } => write!(f, "cannot parse the builtin settings"),
             RunError::Config {
                 path,
@@ -103,7 +106,8 @@ impl Display for RunFault {
 impl Error for RunFault {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match &self.0 {
-            RunError::Builtin { source }
+            RunError::Binary { source }
+            | RunError::Builtin { source }
             | RunError::Git { source }
             | RunError::Invalid { source }
             | RunError::Walk { source } => Some(source),
