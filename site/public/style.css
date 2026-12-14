@@ -378,7 +378,8 @@ table code {
   margin-block: 2rem;
 }
 
-.date {
+.date,
+.note {
   font-size: 0.875rem;
   color: var(--dim);
 }
