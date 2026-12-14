@@ -12,8 +12,25 @@ use toml::{Table, Value};
 
 use snapshot::{check, ends, path, read};
 
+const BLOB: &str = "https://github.com/muvastco/jargonlint/blob/main/";
+const DOCS: [(&str, &str); 8] = [
+    ("Security", "docs/SECURITY.md"),
+    ("Get help", "docs/SUPPORT.md"),
+    ("How to help", "docs/CONTRIBUTING.md"),
+    ("Code map", "docs/ARCHITECTURE.md"),
+    ("Governance", "docs/GOVERNANCE.md"),
+    ("Release", "docs/RELEASE.md"),
+    ("Changelog", "docs/CHANGELOG.md"),
+    ("Code of conduct", "docs/CODE_OF_CONDUCT.md"),
+];
 const HOME: &str = "index.html";
 const LINE: usize = 50;
+const MORE: [(&str, &str); 3] = [
+    ("GitHub", "github.com/muvastco/jargonlint"),
+    ("crates.io", "crates.io/crates/jargonlint"),
+    ("Releases", "github.com/muvastco/jargonlint/releases"),
+];
+const SCHEME: &str = "https://";
 const SITE: &str = "https://jargonlint.com";
 
 struct Page {
@@ -98,6 +115,50 @@ fn fill(text: &str, name: &str, body: &str) -> Result<StrBuf> {
     Ok(out)
 }
 
+fn footer(pages: &[Page]) -> Result<StrBuf> {
+    let mut out = StrBuf::new();
+    writeln!(out, "<nav aria-label=\"Footer\">").or_fail()?;
+    for top in pages.iter().filter(|page| is_top(page)) {
+        writeln!(out, "  <div>").or_fail()?;
+        writeln!(out, "    <h2>{}</h2>", link(&top.url, &top.nav)?.as_str()).or_fail()?;
+        let group: Vec<&Page> = pages
+            .iter()
+            .filter(|page| parent(page) == parent(top) && page.file != top.file && !page.article)
+            .collect();
+        if !group.is_empty() {
+            writeln!(out, "    <ul>").or_fail()?;
+            for page in group {
+                writeln!(
+                    out,
+                    "      <li>{}</li>",
+                    link(&page.url, &page.nav)?.as_str()
+                )
+                .or_fail()?;
+            }
+            writeln!(out, "    </ul>").or_fail()?;
+        }
+        writeln!(out, "  </div>").or_fail()?;
+    }
+    footer_group(&mut out, "Docs", BLOB, &DOCS)?;
+    footer_group(&mut out, "More", SCHEME, &MORE)?;
+    writeln!(out, "</nav>").or_fail()?;
+    Ok(out)
+}
+
+fn footer_group(out: &mut StrBuf, name: &str, base: &str, links: &[(&str, &str)]) -> Result<()> {
+    writeln!(out, "  <div>").or_fail()?;
+    writeln!(out, "    <h2>{name}</h2>").or_fail()?;
+    writeln!(out, "    <ul>").or_fail()?;
+    for (text, end) in links {
+        let mut url = StrBuf::new();
+        write!(url, "{base}{end}").or_fail()?;
+        writeln!(out, "      <li>{}</li>", link(url.as_str(), text)?.as_str()).or_fail()?;
+    }
+    writeln!(out, "    </ul>").or_fail()?;
+    writeln!(out, "  </div>").or_fail()?;
+    Ok(())
+}
+
 fn html_files(dir: &Path, root: &Path, files: &mut BTreeSet<Str>) -> Result<()> {
     for entry in fs::read_dir(dir).or_fail()? {
         let file = entry.or_fail()?.path();
@@ -113,13 +174,46 @@ fn html_files(dir: &Path, root: &Path, files: &mut BTreeSet<Str>) -> Result<()> 
     Ok(())
 }
 
+fn is_top(page: &Page) -> bool {
+    page.url.as_ref() != "/" && page.url.split('/').count() == 2
+}
+
+fn link(url: &str, text: &str) -> Result<StrBuf> {
+    let mut out = StrBuf::new();
+    write!(out, "<a href=\"{url}\">{}</a>", escape(text).as_str()).or_fail()?;
+    Ok(out)
+}
+
+fn llms(pages: &[Page]) -> Result<StrBuf> {
+    let title = Regex::new("<title>([^<|]*[^<| ])").or_fail()?;
+    let meta = Regex::new(r#"<meta\s+name="description"\s+content="([^"]*)""#).or_fail()?;
+    let mut out = StrBuf::new();
+    let mut list = StrBuf::new();
+    for page in pages {
+        let mut name = StrBuf::new();
+        write!(name, "site/public/{}", page.file).or_fail()?;
+        let text = read(&path(name.as_str()))?;
+        let about = meta.captures(&text).or_fail()?.get(1).or_fail()?.as_str();
+        if page.file.as_ref() == HOME {
+            writeln!(out, "# jargonlint\n\n> {about}\n\n## Pages\n").or_fail()?;
+        } else {
+            let head = title.captures(&text).or_fail()?.get(1).or_fail()?.as_str();
+            writeln!(list, "- [{head}]({SITE}{}): {about}", page.url).or_fail()?;
+        }
+    }
+    out.push_str(list.as_str());
+    writeln!(out, "\n## Docs\n").or_fail()?;
+    for (name, file) in DOCS {
+        let _text = read(&path(file))?;
+        writeln!(out, "- [{name}]({BLOB}{file})").or_fail()?;
+    }
+    Ok(out)
+}
+
 fn nav(pages: &[Page], current: &Page) -> Result<StrBuf> {
     let mut out = StrBuf::new();
     writeln!(out, "<ul>").or_fail()?;
-    let mut links = pages
-        .iter()
-        .filter(|page| page.url.as_ref() != "/" && page.url.split('/').count() == 2)
-        .peekable();
+    let mut links = pages.iter().filter(|page| is_top(page)).peekable();
     while let Some(page) = links.next() {
         let mark = if page.file == current.file {
             " aria-current=\"page\""
@@ -233,11 +327,13 @@ fn site_pages_match_the_crate() -> Result<()> {
     let all = pages()?;
     let mut parsers = StrBuf::new();
     write!(parsers, "{}", found.len()).or_fail()?;
+    let links = footer(&all)?;
     for page in &all {
         let mut name = StrBuf::new();
         write!(name, "site/public/{}", page.file).or_fail()?;
         let file = path(name.as_str());
         let mut text = fill(&read(&file)?, "nav", nav(&all, page)?.as_str())?;
+        text = fill(text.as_str(), "footer", links.as_str())?;
         let group: Vec<&Page> = all
             .iter()
             .filter(|other| {
@@ -255,6 +351,7 @@ fn site_pages_match_the_crate() -> Result<()> {
         }
         check(&file, &text)?;
     }
+    check(&path("site/public/llms.txt"), &llms(&all)?)?;
     check(&path("site/public/sitemap.xml"), &sitemap(&all)?)
 }
 

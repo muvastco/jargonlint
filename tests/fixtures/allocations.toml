@@ -1,5 +1,5 @@
-"README.md" = 1558
-"src/lib.rs" = 172
+"README.md" = 1600
+"src/lib.rs" = 170
 "tests/fixtures/tokens/abap/input.abap" = 71
 "tests/fixtures/tokens/abnf/input.abnf" = 32
 "tests/fixtures/tokens/ada/input.ada" = 44
@@ -10,7 +10,7 @@
 "tests/fixtures/tokens/apacheconf/input.htaccess" = 19
 "tests/fixtures/tokens/apl/input.apl" = 38
 "tests/fixtures/tokens/applescript/input.applescript" = 48
-"tests/fixtures/tokens/asciidoc/input.adoc" = 150
+"tests/fixtures/tokens/asciidoc/input.adoc" = 149
 "tests/fixtures/tokens/asm/input.asm" = 24
 "tests/fixtures/tokens/asp/input.asp" = 54
 "tests/fixtures/tokens/aspectj/input.aj" = 31

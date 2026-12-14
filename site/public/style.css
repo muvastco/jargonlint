@@ -267,9 +267,44 @@ table code {
   border-block-start: 0.0625rem solid var(--line);
 }
 
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  text-align: start;
+}
+
+.site-footer nav div {
+  flex: 1 1 8rem;
+}
+
+.site-footer h2 {
+  padding-block-start: 0;
+  margin-block: 0 0.25rem;
+  font-size: 0.9rem;
+  border-block-start: 0;
+}
+
+.site-footer nav ul {
+  display: block;
+}
+
+.site-footer nav a {
+  padding-inline: 0;
+  font-weight: 400;
+  color: var(--link);
+  text-decoration: underline var(--mark);
+  background: var(--page);
+  box-shadow: none;
+}
+
+.site-footer h2 a {
+  font-weight: 700;
+}
+
 .front {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   min-block-size: 100%;
   text-align: center;
 }
@@ -277,6 +312,7 @@ table code {
 .front main {
   inline-size: 100%;
   padding-block: 2rem;
+  margin-block: auto;
 }
 
 .front h1 {
@@ -337,23 +373,13 @@ table code {
   clip-path: inset(50%);
 }
 
-.front nav ul {
+.front main ul {
   justify-content: center;
   margin-block: 2rem;
 }
 
-.front-links {
-  display: flex;
-  gap: 0.75rem;
-  align-items: center;
-  justify-content: center;
-}
-
-.front-links .dot {
-  margin: 0;
-}
-
-.date {
+.date,
+.note {
   font-size: 0.875rem;
   color: var(--dim);
 }

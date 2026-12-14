@@ -1,0 +1,48 @@
+# jargonlint
+
+> A fast lint for the words, symbols and grade of any file.
+
+## Pages
+
+- [Why](https://jargonlint.com/why): Why AI code is not in the words you use.
+- [Compare tools](https://jargonlint.com/why/compare): What each tool can do, with its time and size.
+- [Which lint tool to pick for the words in your code](https://jargonlint.com/why/linters): What jargonlint does next to cspell, vale, typos, eslint, ls-lint and uncomment: the job of each tool, where each one ends, and when to use two.
+- [Why AI code uses words you never use](https://jargonlint.com/why/new-words): Two people pick the same name for a thing less than one time in five. A model is one more author. Three studies, and a fix.
+- [Why does an AI agent repeat its own odd words?](https://jargonlint.com/why/words-come-back): An agent will read your code at the start of each job. One new word in that code will come back in the next change, and in the change after that.
+- [Why is AI code so hard to review?](https://jargonlint.com/why/review-you-can-not-follow): Before you review code, you must know what the code does. New words in names and comments make that step slow, and a slow review will let bugs pass.
+- [Why does a spell check miss odd words in code names?](https://jargonlint.com/why/words-in-names): Most tools check a whole name, or skip names. An odd word can hide as one part of a long name, where no tool will find the word.
+- [Do rare words make code and docs hard to read?](https://jargonlint.com/why/rare-words): Yes. A reader is slow on a word that people do not often use. A rare word costs each reader time, and costs a new reader the most.
+- [Why does one code base have two names for one thing?](https://jargonlint.com/why/two-words-one-thing): Two authors pick two words for one thing. So does one model on two days. Each reader must then learn that both words mean the same.
+- [Why must a word mean the same thing in code and docs?](https://jargonlint.com/why/one-word-two-jobs): A reader will trust a name. When a word has one job in the docs and a new job in the code, the reader will learn the wrong thing.
+- [Are your software docs too hard to read?](https://jargonlint.com/why/docs-too-hard): Many docs need a reading grade that one reader in four does not have. A formula can measure the grade, so a lint can test each sentence.
+- [Can text pass a reading grade and still be hard to read?](https://jargonlint.com/why/grade-misses): Yes. A reading grade is a count of letters, syllables and words. The count will miss a second negative word, and a clause inside a clause.
+- [Why do readers get a clear sentence wrong?](https://jargonlint.com/why/sentences-read-wrong): A reader will guess who did what from the order of the words. When the order is odd, or the verb is far from its subject, the guess is often wrong.
+- [Why does an AI agent drop the rules in CLAUDE.md?](https://jargonlint.com/why/rules-dropped): A model uses the start and the end of a long prompt more than the middle. In a long job, a rule in a spec file has less weight.
+- [Why does an AI agent turn off the lint to pass a check?](https://jargonlint.com/why/hide-the-hit): An agent that must make a check pass can fix the code or change the check. The second is often less work, and tests show that models do pick that.
+- [Does a plain rewrite by AI keep the meaning?](https://jargonlint.com/why/rewrite-drops-text): Not always. A rewrite to a low reading grade can drop a number, a limit or a link word. The score is good and the text holds less.
+- [Why does the same prompt give a new result each time?](https://jargonlint.com/why/same-prompt-new-result): A small change in the form of a prompt can change what a model does. So can a new model version. A rule that must hold each day needs a fixed check.
+- [Why does AI code have so many comments?](https://jargonlint.com/why/comments-you-did-not-want): A model writes a comment for each step, to say what the next line does. The comments double the text to read, and stay when the code changes.
+- [Why does AI text have symbols you can not type?](https://jargonlint.com/why/odd-symbols): A model writes quotes and long marks that are on no key. Most cost a little in search and in each diff. A few can hide what code does.
+- [Why does a file name break a git checkout on Windows?](https://jargonlint.com/why/names-break-checkout): On Linux, two files can have names that differ only by case. On Windows and macOS, they can not. Windows also keeps names like aux and nul for its own use.
+- [What](https://jargonlint.com/what): What the lint checks: names, comments, text in quotes, docs and file names.
+- [Code](https://jargonlint.com/what/code): Each parser, and the parts of code the lint checks.
+- [Paths](https://jargonlint.com/what/paths): Rules for the names of files and folders.
+- [File types](https://jargonlint.com/what/file-types): Each file end the lint can read.
+- [What is a reading grade? Can a model keep to one?](https://jargonlint.com/what/reading-level): A reading grade is a count of the letters and words in text. A model that you ask for a grade will often miss. So let code count, and let the model fix.
+- [When](https://jargonlint.com/when): When to run the lint: at each commit, on each branch and at the end of each job.
+- [Agent skill](https://jargonlint.com/when/agent-skill): The plugin for AI agents, and its commands.
+- [Where](https://jargonlint.com/where): Where to get the tool, and where to read more.
+- [How](https://jargonlint.com/how): How to add the tool and run the lint.
+- [Commands](https://jargonlint.com/how/commands): How to run the lint: each command and flag.
+- [Config](https://jargonlint.com/how/config): Each key you can set, with its default.
+
+## Docs
+
+- [Security](https://github.com/muvastco/jargonlint/blob/main/docs/SECURITY.md)
+- [Get help](https://github.com/muvastco/jargonlint/blob/main/docs/SUPPORT.md)
+- [How to help](https://github.com/muvastco/jargonlint/blob/main/docs/CONTRIBUTING.md)
+- [Code map](https://github.com/muvastco/jargonlint/blob/main/docs/ARCHITECTURE.md)
+- [Governance](https://github.com/muvastco/jargonlint/blob/main/docs/GOVERNANCE.md)
+- [Release](https://github.com/muvastco/jargonlint/blob/main/docs/RELEASE.md)
+- [Changelog](https://github.com/muvastco/jargonlint/blob/main/docs/CHANGELOG.md)
+- [Code of conduct](https://github.com/muvastco/jargonlint/blob/main/docs/CODE_OF_CONDUCT.md)
