@@ -10,8 +10,8 @@ use snapshot::{check, ends, path, read};
 
 fn readme(text: &str, count: usize) -> Result<StrBuf> {
     let mut line = StrBuf::new();
-    write!(line, "{count} $1").or_fail()?;
-    let counted = Regex::new(r"\d+ (parsers|file types)").or_fail()?;
+    write!(line, "${{1}}{count} $2").or_fail()?;
+    let counted = Regex::new(r"(The lint has |\* )\d+ (parsers|file types)").or_fail()?;
     let _found = counted.find(text).or_fail()?;
     let mut out = StrBuf::new();
     out.push_str(&counted.replace_all(text, line.as_str()));

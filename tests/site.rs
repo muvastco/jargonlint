@@ -12,50 +12,25 @@ use toml::{Table, Value};
 
 use snapshot::{check, ends, path, read};
 
+const BLOB: &str = "https://github.com/muvastco/jargonlint/blob/main/";
 const DOCS: [(&str, &str); 8] = [
-    (
-        "Security",
-        "https://github.com/muvastco/jargonlint/blob/main/docs/SECURITY.md",
-    ),
-    (
-        "Get help",
-        "https://github.com/muvastco/jargonlint/blob/main/docs/SUPPORT.md",
-    ),
-    (
-        "How to help",
-        "https://github.com/muvastco/jargonlint/blob/main/docs/CONTRIBUTING.md",
-    ),
-    (
-        "Code map",
-        "https://github.com/muvastco/jargonlint/blob/main/docs/ARCHITECTURE.md",
-    ),
-    (
-        "Governance",
-        "https://github.com/muvastco/jargonlint/blob/main/docs/GOVERNANCE.md",
-    ),
-    (
-        "Release",
-        "https://github.com/muvastco/jargonlint/blob/main/docs/RELEASE.md",
-    ),
-    (
-        "Changelog",
-        "https://github.com/muvastco/jargonlint/blob/main/docs/CHANGELOG.md",
-    ),
-    (
-        "Code of conduct",
-        "https://github.com/muvastco/jargonlint/blob/main/docs/CODE_OF_CONDUCT.md",
-    ),
+    ("Security", "docs/SECURITY.md"),
+    ("Get help", "docs/SUPPORT.md"),
+    ("How to help", "docs/CONTRIBUTING.md"),
+    ("Code map", "docs/ARCHITECTURE.md"),
+    ("Governance", "docs/GOVERNANCE.md"),
+    ("Release", "docs/RELEASE.md"),
+    ("Changelog", "docs/CHANGELOG.md"),
+    ("Code of conduct", "docs/CODE_OF_CONDUCT.md"),
 ];
 const HOME: &str = "index.html";
 const LINE: usize = 50;
 const MORE: [(&str, &str); 3] = [
-    ("GitHub", "https://github.com/muvastco/jargonlint"),
-    ("crates.io", "https://crates.io/crates/jargonlint"),
-    (
-        "Releases",
-        "https://github.com/muvastco/jargonlint/releases",
-    ),
+    ("GitHub", "github.com/muvastco/jargonlint"),
+    ("crates.io", "crates.io/crates/jargonlint"),
+    ("Releases", "github.com/muvastco/jargonlint/releases"),
 ];
+const SCHEME: &str = "https://";
 const SITE: &str = "https://jargonlint.com";
 
 struct Page {
@@ -164,18 +139,20 @@ fn footer(pages: &[Page]) -> Result<StrBuf> {
         }
         writeln!(out, "  </div>").or_fail()?;
     }
-    footer_group(&mut out, "Docs", &DOCS)?;
-    footer_group(&mut out, "More", &MORE)?;
+    footer_group(&mut out, "Docs", BLOB, &DOCS)?;
+    footer_group(&mut out, "More", SCHEME, &MORE)?;
     writeln!(out, "</nav>").or_fail()?;
     Ok(out)
 }
 
-fn footer_group(out: &mut StrBuf, name: &str, links: &[(&str, &str)]) -> Result<()> {
+fn footer_group(out: &mut StrBuf, name: &str, base: &str, links: &[(&str, &str)]) -> Result<()> {
     writeln!(out, "  <div>").or_fail()?;
     writeln!(out, "    <h2>{name}</h2>").or_fail()?;
     writeln!(out, "    <ul>").or_fail()?;
-    for (text, url) in links {
-        writeln!(out, "      <li>{}</li>", link(url, text)?.as_str()).or_fail()?;
+    for (text, end) in links {
+        let mut url = StrBuf::new();
+        write!(url, "{base}{end}").or_fail()?;
+        writeln!(out, "      <li>{}</li>", link(url.as_str(), text)?.as_str()).or_fail()?;
     }
     writeln!(out, "    </ul>").or_fail()?;
     writeln!(out, "  </div>").or_fail()?;
@@ -208,6 +185,7 @@ fn link(url: &str, text: &str) -> Result<StrBuf> {
 }
 
 fn llms(pages: &[Page]) -> Result<StrBuf> {
+    let title = Regex::new("<title>([^<|]*[^<| ])").or_fail()?;
     let meta = Regex::new(r#"<meta\s+name="description"\s+content="([^"]*)""#).or_fail()?;
     let mut out = StrBuf::new();
     let mut list = StrBuf::new();
@@ -219,13 +197,15 @@ fn llms(pages: &[Page]) -> Result<StrBuf> {
         if page.file.as_ref() == HOME {
             writeln!(out, "# jargonlint\n\n> {about}\n\n## Pages\n").or_fail()?;
         } else {
-            writeln!(list, "- [{}]({SITE}{}): {about}", page.nav, page.url).or_fail()?;
+            let head = title.captures(&text).or_fail()?.get(1).or_fail()?.as_str();
+            writeln!(list, "- [{head}]({SITE}{}): {about}", page.url).or_fail()?;
         }
     }
     out.push_str(list.as_str());
     writeln!(out, "\n## Docs\n").or_fail()?;
-    for (name, url) in DOCS {
-        writeln!(out, "- [{name}]({url})").or_fail()?;
+    for (name, file) in DOCS {
+        let _text = read(&path(file))?;
+        writeln!(out, "- [{name}]({BLOB}{file})").or_fail()?;
     }
     Ok(out)
 }

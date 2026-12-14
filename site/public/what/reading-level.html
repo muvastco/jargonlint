@@ -49,8 +49,8 @@
         <h2 id="what">What is a reading grade?</h2>
         <p>
           A reading grade is on the scale of US grades. Text at grade 5 is text that a child of ten
-          can read. A formula is a sum of counts. One count is the length of each word. One
-          is the length of each sentence.
+          can read. A formula is a sum of counts. One count is the length of each word. One is the
+          length of each sentence.
         </p>
         <p>
           A count is fast, and the same each time. Two people who grade the same text will have the
@@ -83,9 +83,8 @@
         <h3 id="smog">SMOG</h3>
         <pre><code>1.043 × √(long words × (30 / sentences)) + 3.1291</code></pre>
         <p>
-          This one counts long words in 30 sentences. Ten are from the start, ten from the middle
-          and ten from the end. The short form is right to 1.5 grades in 68 percent of cases, by the
-          count of the author (<a href="#mclaughlin-1969"><cite>McLaughlin, 1969</cite></a>).
+          This one counts long words in 30 sentences. The short form is right to 1.5 grades in 68
+          percent of cases, by the count of the author (<a href="#mclaughlin-1969"><cite>McLaughlin, 1969</cite></a>).
         </p>
 
         <h3 id="coleman">Coleman-Liau</h3>
@@ -101,8 +100,7 @@ S = sentences in each 100 words</code></pre>
         <h3 id="ari">Automated readability index</h3>
         <pre><code>4.71 × (letters / words) + 0.5 × (words / sentences) − 21.43</code></pre>
         <p>
-          This one counts letters too. A tool can count each key as a person types. The formula
-          is for that tool (<a href="#smith-1967"><cite>Smith &amp; Senter, 1967</cite></a>).
+          This one counts letters too, so code can do the count (<a href="#smith-1967"><cite>Smith &amp; Senter, 1967</cite></a>).
         </p>
       </section>
 
@@ -114,8 +112,8 @@ S = sentences in each 100 words</code></pre>
           is clear.
         </p>
         <p>
-          Each formula is for a long text. SMOG needs 30 sentences. A score for one
-          sentence is off that use, so the score can move.
+          Each formula is for a long text. SMOG needs 30 sentences. A score for one sentence is off
+          that use, so the score can move.
         </p>
         <p>
           Read more: <a href="/why/grade-misses">what a grade can miss</a> and
@@ -133,18 +131,19 @@ S = sentences in each 100 words</code></pre>
         <h3 id="named-grade">A grade in the prompt is a weak control</h3>
         <p>
           A study from 2023 set two jobs for models. One job was to write the end of a text. One was
-          to make a text plain. Each prompt set a reading level. Two open models did best. The results are
-          lower for the model that most people know. The authors say that model may need more work
-          on the prompt (<a href="#imperial-2023"><cite>Imperial &amp; Tayyar Madabushi, 2023</cite></a>).
+          to make a text plain. Each prompt set a reading level. Two open models did best. The
+          results are lower for the model that most people know. The authors say that model may need
+          more work on the prompt (<a href="#imperial-2023"><cite>Imperial &amp; Tayyar Madabushi,
+          2023</cite></a>).
         </p>
         <p>Limit: the models are from 2023, and the results of the two open models are good.</p>
 
         <h3 id="more-steps">More steps give more control</h3>
         <p>
           A study from 2023 is on the grade of a summary. The authors say the tools of 2023 did not
-          have close control of the grade. The authors built three methods to add control. With each one, the grade of the
-          summary was closer to the target (<a href="#ribeiro-2023"><cite>Ribeiro et al.,
-          2023</cite></a>).
+          have close control of the grade. The authors built three methods to add control. With
+          each one, the grade of the summary was closer to the target (<a href="#ribeiro-2023"
+          ><cite>Ribeiro et al., 2023</cite></a>).
         </p>
         <p>
           Limit: each summary is of the same kind of text. Two of the three methods change how the
@@ -209,7 +208,7 @@ max_words = 25
 max_negative_words = 1</code></pre>
         <p>The lint reports a sentence that is over the limit:</p>
         <pre><code>./README.md
-  1:1  error  grade 24.3 (5/5 formulas over 8): "Prior to initialization, authentication credentials must be …"
+  1:1  error  grade 21.5 (5/5 formulas over 8): "Prior to initialization, authentication credentials must be …"
 
 1 problem</code></pre>
         <p>
