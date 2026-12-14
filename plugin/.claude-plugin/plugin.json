@@ -1,6 +1,6 @@
 {
   "name": "jargonlint",
-  "version": "0.7.5",
+  "version": "0.7.6",
   "description": "Run jargonlint on a repo: set the lint up, prune the word list, and rewrite what is cut in plain English at the target reading grade.",
   "author": {
     "name": "muvastco",

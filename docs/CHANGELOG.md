@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.6](https://github.com/muvastco/jargonlint/compare/v0.7.5...v0.7.6) - 2026-12-14
+
+### Added
+
+- *(action)* add a GitHub Action to run the lint in CI ([#94](https://github.com/muvastco/jargonlint/pull/94))
+- *(site)* add a footer, a reading level page and a count note ([#96](https://github.com/muvastco/jargonlint/pull/96))
+- *(cli)* add a where command to print the binary path ([#95](https://github.com/muvastco/jargonlint/pull/95))
+
 ## [0.7.5](https://github.com/muvastco/jargonlint/compare/v0.7.4...v0.7.5) - 2026-12-13
 
 ### Added
