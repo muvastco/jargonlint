@@ -74,6 +74,23 @@ jobs:
       - name: Clippy
         run: cargo clippy --all-targets --locked -- -D warnings
 
+  # The action in this repo, on each OS a user may run. The build is the pinned
+  # one, which can be from before main, so the job only prints the version.
+  action:
+    name: Action on ${{ matrix.os }}
+    permissions:
+      contents: read
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: $/
+        with:
+          args: --version
+
   build:
     name: Build
     permissions:

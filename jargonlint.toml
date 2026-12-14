@@ -362,6 +362,7 @@ common = [
     "ul", "uo", "up", "uri", "url", "us", "usd", "use", "usr", "utf", "uu", "v", "var", "ve", "vec", "vh",
     "vnu", "vs", "vv", "vw", "w", "was", "way", "we", "web", "who", "why", "win", "ww", "www", "x", "xml",
     "xz", "xzf", "y", "yci", "yes", "yml", "you", "z", "zh", "zip", "zq", "zsh", "zst", "zz",
+    "composite", "loop", "matcher", "regexp", "using",
 ]
 terms = ["path"]
 word = '[0-9a-f]{32,}|\\\p{Alphabetic}|\p{Alphabetic}+(?:\x27\p{Alphabetic}+)*'

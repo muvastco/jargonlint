@@ -178,6 +178,10 @@ like any other change. `JARGONLINT_RELEASE_URL` can change where the script
 will get the build. `JARGONLINT_PIN_URL` can change where the script will get
 `pinned.txt`. Only you can set them, in your own shell.
 
+The GitHub Action in `action.yml` runs the `install.sh` from its own commit.
+Pin the action to a full commit hash, and you pin that script too. The build
+is still the one that `pinned.txt` on the site names, checked by its hash.
+
 ISO control: `27001 A.5.21 Managing information security in the ICT supply chain`.
 
 ## Where the data is from
