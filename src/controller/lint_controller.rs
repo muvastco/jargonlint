@@ -1,6 +1,7 @@
 use crate::model::{Command, LintRequest, LintResponse};
 use crate::service::{
     GitService, InitService, LintService, PruneService, StripService, SwapService, TermService,
+    WhereService,
 };
 
 #[derive(Debug)]
@@ -16,6 +17,7 @@ impl LintController {
             Some(Command::Strip(strip)) => StripService::strip(strip),
             Some(Command::Swap(swap)) => SwapService::swap(swap),
             Some(Command::Terms(terms)) => TermService::terms(terms),
+            Some(Command::Where) => WhereService::find(),
             None => LintService::lint(request),
         }
     }

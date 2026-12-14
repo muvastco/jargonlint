@@ -44,6 +44,7 @@
         <li><a href="#strip">Strip</a></li>
         <li><a href="#swap">Swap</a></li>
         <li><a href="#terms">Terms</a></li>
+        <li><a href="#where">Where</a></li>
       </ul>
       <p>The <code>commit</code> and <code>branch</code> commands are on <a href="/when">When</a>.</p>
       <h2 id="run-it">Run the lint</h2>
@@ -454,6 +455,19 @@ keep = [&#39;^// SAFETY:&#39;]
         hits a new word that WordNet lists with a term.
       </p>
       <p>To lint a folder named <code>terms</code>, pass the folder as <code>./terms</code>.</p>
+      <h2 id="where">Where</h2>
+      <pre><code>jargonlint where
+</code></pre>
+      <p>
+        <code>where</code> prints the full path of the binary that runs. The OS sets the form of
+        the path. Use <code>where</code> when you have more than one build and need to see which
+        one your shell runs. <code>where</code> changes no file.
+      </p>
+      <p>
+        When a link runs the tool, Linux prints the target of the link. macOS and Windows can
+        print the link.
+      </p>
+      <p>To lint a folder named <code>where</code>, pass the folder as <code>./where</code>.</p>
     </main>
     <footer class="site-footer">
       <p>jargonlint, MIT license.</p>

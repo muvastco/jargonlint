@@ -122,7 +122,7 @@ The tool can read your files and print hits. The tool writes a file only when yo
 | `init` | A new `jargonlint.toml`, but never over an old one |
 | `strip` | Your source files, but `--dry-run` writes no file |
 | `prune` | Your `jargonlint.toml`, but `--dry-run` writes no file |
-| `swap`, `terms` | Only to the console |
+| `swap`, `terms`, `where` | Only to the console |
 
 `strip` and `prune` write a new file next to the old one. Then they move the new file
 into place. So a crash keeps the old file whole. The tool skips the `.git`

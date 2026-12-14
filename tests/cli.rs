@@ -530,6 +530,24 @@ fn the_config_flag_may_come_before_the_subcommand() -> Result<()> {
 }
 
 #[gtest]
+fn where_prints_the_path_of_the_binary_and_writes_no_file() -> Result<()> {
+    let dir = empty("where")?;
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .arg("where")
+        .current_dir(&dir)
+        .output()
+        .or_fail()?;
+    verify_that!(output.status.code(), some(eq(0)))?;
+    let stdout = Str::from_utf8(output.stdout).or_fail()?;
+    let path = stdout.as_ref().strip_suffix('\n').or_fail()?;
+    verify_that!(
+        fs::canonicalize(path).or_fail()?,
+        eq(&fs::canonicalize(env!("CARGO_BIN_EXE_jargonlint")).or_fail()?)
+    )?;
+    verify_that!(fs::read_dir(&dir).or_fail()?.count(), eq(0))
+}
+
+#[gtest]
 fn the_stdout_mark_as_a_path_means_stdin() -> Result<()> {
     let dir = folder("stdin-mark", CONFIG)?;
     let output = run(&dir, &["-f", "unix", "-"], b"zork\n")?;

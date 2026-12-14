@@ -11,6 +11,7 @@ use crate::shared::prune_cli::PruneCli;
 use crate::shared::strip_cli::StripCli;
 use crate::shared::swap_cli::SwapCli;
 use crate::shared::term_cli::TermCli;
+use crate::shared::where_cli::WhereCli;
 
 #[derive(Debug)]
 pub(crate) struct CommandCli(Command);
@@ -25,6 +26,7 @@ impl CommandCli {
             StripCli::command(),
             SwapCli::command(),
             TermCli::command(),
+            WhereCli::command(),
         ]
     }
 
@@ -38,6 +40,7 @@ impl CommandCli {
             Command::Strip(strip) => strip.input.config = config,
             Command::Swap(swap) => swap.input.config = config,
             Command::Terms(terms) => terms.input.config = config,
+            Command::Where => {}
         }
         command
     }
@@ -64,6 +67,9 @@ impl FromArgMatches for CommandCli {
             Command::Swap(SwapCli::from_arg_matches(sub)?.into_swap_request())
         } else if named(TermCli::command()) {
             Command::Terms(TermCli::from_arg_matches(sub)?.into_term_request())
+        } else if named(WhereCli::command()) {
+            let WhereCli = WhereCli::from_arg_matches(sub)?;
+            Command::Where
         } else {
             return Err(Error::new(ErrorKind::InvalidSubcommand));
         };

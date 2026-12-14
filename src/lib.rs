@@ -32,7 +32,7 @@ pub use repo::{
 };
 pub use service::{
     GitService, InitService, LintService, ParseService, PruneService, StripService, SwapService,
-    TermService,
+    TermService, WhereService,
 };
 pub use shared::{
     Cause, ConfigCheck, Deserialization, Dictionary, Exit, FilePath, LintCli, Memo, Num, Pattern,

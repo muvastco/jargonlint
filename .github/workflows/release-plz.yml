@@ -220,6 +220,14 @@ jobs:
           cargo build --locked --release --target "${TARGET}"
           tar -czf "jargonlint-${TARGET}.tar.gz" -C "target/${TARGET}/release" "${EXE}"
 
+      - name: Check that where prints the path of the build
+        env:
+          TARGET: ${{ matrix.target }}
+          EXE: ${{ matrix.exe }}
+        run: |
+          found="$(cd "${RUNNER_TEMP}" && "${GITHUB_WORKSPACE}/target/${TARGET}/release/${EXE}" where)"
+          test -f "${found}"
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: jargonlint-${{ matrix.target }}

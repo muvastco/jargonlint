@@ -99,6 +99,7 @@ mod syntax_schema;
 mod term_cli;
 mod terms_schema;
 mod token_kind_schema;
+mod where_cli;
 mod words_check;
 mod words_schema;
 

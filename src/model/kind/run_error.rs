@@ -2,6 +2,7 @@ use crate::shared::{Cause, FilePath, Str};
 
 #[derive(Debug)]
 pub enum RunError {
+    Binary { source: Cause },
     Builtin { source: Cause },
     Config { path: FilePath, source: Cause },
     NoBranch,

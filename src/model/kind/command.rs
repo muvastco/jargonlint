@@ -11,4 +11,5 @@ pub enum Command {
     Strip(StripRequest),
     Swap(SwapRequest),
     Terms(TermRequest),
+    Where,
 }
