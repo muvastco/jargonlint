@@ -8,7 +8,7 @@ check = [
     "**/*.rs", "**/*.md", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
     "**/*.html", "**/*.css", "**/*.js", "**/*.tf", "tofu/.tflint.hcl", ".githooks/*", ".gitignore", ".shellcheckrc",
     "justfile", "tofu/setup/.tflint.hcl", "site/wrangler.jsonc",
-    "site/public/_headers", "site/public/_redirects", "site/public/robots.txt", "site/public/sitemap.xml",
+    "site/public/_headers", "site/public/_redirects", "site/public/robots.txt", "site/public/sitemap.xml", "site/public/llms.txt",
 ]
 skip = ["docs/CHANGELOG.md", "docs/CODE_OF_CONDUCT.md", "Cargo.toml", "assets/defaults.toml.d/**", "site/package-lock.json", ".github/workflows/lint/claude/package-lock.json"]
 
@@ -76,6 +76,7 @@ common = [
     "rotating", "rotation", "sectigo", "subdomain", "timeadd", "triggered", "urlencode",
     "complete", "detailed", "diagnostic", "dirname", "dispatch", "exitcode", "planned",
     "retention", "summary", "tfplan", "usage",
+    "blob", "contributing", "direction", "governance", "llms",
     "accessibility", "also", "assertions", "autorun", "categories", "chrome", "compound",
     "crossorigin", "deploy", "descriptionless", "disables", "dist", "extends", "extensions",
     "fragments", "htmlcs", "htmlvalidate", "important", "jsonc", "justify", "kebabcase", "kill",
