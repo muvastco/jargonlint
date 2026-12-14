@@ -109,7 +109,7 @@ main() {
   }
   local found
   found="$(command -v "${exe}")" || found=""
-  if [[ "${found}" != "${bin}/${exe}" ]]; then
+  if [[ ! "${found}" -ef "${bin}/${exe}" ]]; then
     echo "${me}: ${exe} on PATH is not the one in ${bin}, so put ${bin} first on PATH" >&2
   fi
 }
