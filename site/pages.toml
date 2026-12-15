@@ -14,9 +14,40 @@ url = "/why/compare"
 nav = "Compare"
 
 [[pages]]
-file = "why/linters.html"
-url = "/why/linters"
-nav = "Linters"
+file = "why/jargonlint-vs-cspell.html"
+url = "/why/jargonlint-vs-cspell"
+nav = "vs cspell"
+article = true
+
+[[pages]]
+file = "why/jargonlint-vs-typos.html"
+url = "/why/jargonlint-vs-typos"
+nav = "vs typos"
+article = true
+
+[[pages]]
+file = "why/jargonlint-vs-vale.html"
+url = "/why/jargonlint-vs-vale"
+nav = "vs vale"
+article = true
+
+[[pages]]
+file = "why/jargonlint-vs-eslint.html"
+url = "/why/jargonlint-vs-eslint"
+nav = "vs eslint"
+article = true
+
+[[pages]]
+file = "why/jargonlint-vs-ls-lint.html"
+url = "/why/jargonlint-vs-ls-lint"
+nav = "vs ls-lint"
+article = true
+
+[[pages]]
+file = "why/jargonlint-vs-uncomment.html"
+url = "/why/jargonlint-vs-uncomment"
+nav = "vs uncomment"
+article = true
 
 [[pages]]
 file = "why/new-words.html"

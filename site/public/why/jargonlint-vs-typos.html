@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>jargonlint vs typos</title>
+    <meta property="og:title" content="jargonlint vs typos">
+    <meta
+      property="og:description"
+      content="typos finds each word with a wrong letter that is on its list. jargonlint flags each word that is not on a list your team keeps. See where the two tools differ."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/jargonlint-vs-typos">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="typos finds each word with a wrong letter that is on its list. jargonlint flags each word that is not on a list your team keeps. See where the two tools differ."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/jargonlint-vs-typos">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/jargonlint-vs-typos" aria-current="page">vs typos</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>What does typos let through in code from an agent?</h1>
+      <p class="lead">
+        typos finds a word with a wrong letter, and is fast to run in CI. A rare word with each
+        letter right is not on its list.
+      </p>
+      <img
+        class="title-image"
+        src="../img/vs-typos.svg"
+        alt="The name typos, as a row of blocks with one letter in each block"
+        width="428"
+        height="156"
+     >
+      <p class="date">Written <time datetime="2026-12-15">2026-12-15</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>
+          An agent writes a short file. One word has a wrong letter, in two places. One word is
+          rare.
+        </p>
+        <p>Example:</p>
+        <pre><code>// Recieve a resilient fetch.
+function recieveUserData() {}</code></pre>
+        <p>typos 1.53.0 finds the wrong letter in both lines:</p>
+        <pre><code>error: `Recieve` should be `Receive`
+ --&gt; ./src/fetch.js:1:4
+  |
+1 | // Recieve a resilient fetch.
+  |    ^^^^^^^
+error: `recieve` should be `receive`
+ --&gt; ./src/fetch.js:2:10
+  |
+2 | function recieveUserData() {}
+  |          ^^^^^^^</code></pre>
+        <p>
+          <code>resilient</code> will pass, as the word has no wrong letter. So will
+          <code>orchestrate</code> and <code>hydrate</code> in a second file, where typos ends with
+          no output.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">What the docs say</h2>
+
+        <h3 id="list">A list of each known fault</h3>
+        <p>
+          typos keeps a list of words with a wrong letter, each with its fix. The docs say that this
+          method ignores each fault that is not on the list (<a href="#typos-design"><cite>typos,
+          2026a</cite></a>). The same doc has an aim of no false hits in CI.
+        </p>
+        <p>
+          Limit: this is by choice. A word off the list will pass. That is true for a new kind of
+          wrong letter too.
+        </p>
+
+        <h3 id="write">A fix in the file</h3>
+        <p>
+          <code>typos -w</code> writes each fix to the file (<a href="#typos-readme"><cite>typos,
+          2026b</cite></a>). The tool checks file names and text.
+        </p>
+        <p>
+          Limit: a person still needs to review each fix. A name in code can be wrong by choice.
+        </p>
+
+        <h3 id="files">Plain text, one language</h3>
+        <p>typos will read each file as text, in UTF-8 or UTF-16. The fault list is for English.</p>
+        <p>
+          Limit: typos has no parser for a file type. So the tool can not sort a name from a
+          comment.
+        </p>
+      </section>
+
+      <section aria-labelledby="access">
+        <h2 id="access">What the tool can access</h2>
+        <p>
+          typos is a Rust binary, and needs no other tool to run. The lock file of the repo has no
+          crate for network use. The config is a TOML file with data and patterns, and holds no
+          code.
+        </p>
+        <p>
+          The repo lists no known holes. <code>-w</code> edits your files, so review the diff. The
+          v1.53.0 release has no checksum file with each download
+          (<a href="#typos-release"><cite>typos, 2026c</cite></a>).
+        </p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          typos does its own job. The cost is from how a team may read a pass. A pass does not mean
+          the words are plain. The rare words stay, and each new reader has to stop at them.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>More words in the fault list</dt>
+          <dd>You can add a word and its fix to the config. That finds the words you know.</dd>
+          <dt>A dictionary check too</dt>
+          <dd>A rare word is in the dictionary, so <code>resilient</code> will pass.</dd>
+          <dt>A rule in the docs for the agent</dt>
+          <dd>The rule can ask for plain words. typos can not check that.</dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. typos has a list of words that are wrong. jargonlint has a list of the words your
+          team may use, and flags the rest.
+        </p>
+        <p>The config for the example is short:</p>
+        <pre><code>[text]
+check = ["src/**"]
+
+[name]
+check = ["src/**"]
+
+[words]
+common = ["a", "data", "fetch", "user"]</code></pre>
+        <p>The lint flags the rare word, and the word with the wrong letter:</p>
+        <pre><code>./src/fetch.js
+  1:4   error  unknown word "recieve" (text)
+  1:14  error  unknown word "resilient" (text)
+  2:10  error  unknown word "recieve" (name)
+
+3 problems</code></pre>
+        <p>
+          The lint has no fix for <code>recieve</code> to show or to write. typos does both, so many
+          repos run the two.
+        </p>
+        <p>
+          Here is the same check for this lint. The tool is one binary with no network code. The
+          binary does not run other tools. The config is a TOML file. A TOML file holds data, and
+          can not run code (<a href="#security"><cite>jargonlint, 2026</cite></a>).
+        </p>
+        <p>
+          The lint has limits of its own. The word data is English only. The tool is new, and few
+          people have read the code to find holes. The short install is a script piped to
+          <code>sh</code>. The script checks the sha256 of each download.
+        </p>
+        <p>
+          See <a href="/how">How</a> to add the tool and <a href="/why/compare">Compare</a> for the
+          table of checks. Read more: <a href="/why/rare-words">rare words</a>,
+          <a href="/why/new-words">why AI code has new words</a> and
+          <a href="/why/jargonlint-vs-cspell">cspell</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="typos-design">
+            <cite>typos. (2026a). Design. GitHub.</cite>
+            <a href="https://github.com/crate-ci/typos/blob/master/docs/design.md">Read</a>
+          </li>
+          <li id="typos-readme">
+            <cite>typos. (2026b). typos: source code spell checker. GitHub.</cite>
+            <a href="https://github.com/crate-ci/typos">Read</a>
+          </li>
+          <li id="typos-release">
+            <cite>typos. (2026c). Release v1.53.0. GitHub.</cite>
+            <a href="https://github.com/crate-ci/typos/releases/tag/v1.53.0">Read</a>
+          </li>
+          <li id="security">
+            <cite>jargonlint. (2026). Security. GitHub.</cite>
+            <a href="https://github.com/muvastco/jargonlint/blob/main/docs/SECURITY.md">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <!-- gen:footer -->
+      <nav aria-label="Footer">
+        <div>
+          <h2><a href="/why">Why</a></h2>
+          <ul>
+            <li><a href="/why/compare">Compare</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/what">What</a></h2>
+          <ul>
+            <li><a href="/what/code">Code</a></li>
+            <li><a href="/what/paths">Paths</a></li>
+            <li><a href="/what/file-types">File types</a></li>
+            <li><a href="/what/reading-level">Reading level</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/when">When</a></h2>
+          <ul>
+            <li><a href="/when/agent-skill">Agent skill</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/where">Where</a></h2>
+          <ul>
+            <li><a href="https://github.com/muvastco/jargonlint">GitHub</a></li>
+            <li><a href="https://crates.io/crates/jargonlint">crates.io</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/releases">Releases</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/how">How</a></h2>
+          <ul>
+            <li><a href="/how/commands">Commands</a></li>
+            <li><a href="/how/config">Config</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Docs</h2>
+          <ul>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/SECURITY.md">Security</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/SUPPORT.md">Get help</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CONTRIBUTING.md">How to help</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/ARCHITECTURE.md">Code map</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/GOVERNANCE.md">Governance</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/RELEASE.md">Release</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CHANGELOG.md">Changelog</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CODE_OF_CONDUCT.md">Code of conduct</a></li>
+          </ul>
+        </div>
+      </nav>
+      <!-- /gen -->
+      <p>jargonlint, MIT license.</p>
+    </footer>
+  </body>
+</html>

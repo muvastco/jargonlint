@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>jargonlint vs vale</title>
+    <meta property="og:title" content="jargonlint vs vale">
+    <meta
+      property="og:description"
+      content="vale is a tool to write your own style for prose. jargonlint holds each repo to one plain style, with a word list and a reading grade. See where the two tools differ."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/jargonlint-vs-vale">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="vale is a tool to write your own style for prose. jargonlint holds each repo to one plain style, with a word list and a reading grade. See where the two tools differ."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/jargonlint-vs-vale">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/jargonlint-vs-vale" aria-current="page">vs vale</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>What does vale check before you pick a style?</h1>
+      <p class="lead">
+        vale is a tool to write a style for your docs, rule by rule. Most text will pass until a
+        team picks or writes that style.
+      </p>
+      <img
+        class="title-image"
+        src="../img/vs-vale.svg"
+        alt="The name vale, as a row of blocks with one letter in each block"
+        width="428"
+        height="156"
+     >
+      <p class="date">Written <time datetime="2026-12-15">2026-12-15</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>
+          A team sets up vale with the base style of the tool. An agent then writes a doc and a code
+          file.
+        </p>
+        <p>Example:</p>
+        <pre><code># Fetch
+
+Prior to initialization, credentials must be provisioned.</code></pre>
+        <pre><code>function executeResilientFetch(userData) {
+  return hydrate(userData);
+}</code></pre>
+        <p>vale 3.31.0 will read both files and report:</p>
+        <pre><code>✔ 0 errors, 0 warnings and 0 suggestions in 2 files.</code></pre>
+        <p>
+          The base style checks for a wrong letter, and finds none. The hard line in the doc can
+          stay. The names in the code stay too, as vale checks the comments in a code file and skips
+          the code.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">What the docs say</h2>
+
+        <h3 id="aim">A style for each team</h3>
+        <p>
+          In the README, vale has no style rules of its own. The tool is a way to hold text to your
+          style (<a href="#vale-readme"><cite>vale, 2026a</cite></a>). A style is a folder of YAML
+          rules. A rule can match a pattern, swap a term, check for a wrong letter or grade the
+          text.
+        </p>
+        <p>
+          Limit: the aim is to let each team set its own prose style. Two repos with vale can have
+          two sets of rules. A repo with no style has few rules.
+        </p>
+
+        <h3 id="code">Comments in code</h3>
+        <p>
+          In a code file, vale lints the comments (<a href="#vale-code"><cite>vale,
+          2026b</cite></a>). The docs list more than 30 code languages. Each one needs a parser
+          file, and <code>vale sync</code> has to download that file first. With no parser file,
+          vale finds a comment by its marks.
+        </p>
+        <p>Limit: a name like <code>executeResilientFetch</code> will get no check.</p>
+
+        <h3 id="grade">One grade for a doc</h3>
+        <p>
+          The <code>readability</code> rule finds the grade of a whole doc. The rule flags the doc
+          when the grade is too high (<a href="#vale-grade"><cite>vale, 2026c</cite></a>). You can
+          pick from five formulas.
+        </p>
+        <p>
+          Limit: the hit is at line 1 of the file. The rule does not show which sentence is the hard
+          one.
+        </p>
+      </section>
+
+      <section aria-labelledby="access">
+        <h2 id="access">What the tool can access</h2>
+        <p>
+          vale is one Go binary, and the lint needs no network. The setup is a second step.
+          <code>vale sync</code> will download each style in the config. A style is a zip file at a
+          URL. The same step will download each parser file (<a href="#vale-packages"><cite>vale,
+          2026d</cite></a>).
+        </p>
+        <p>
+          A style can hold a <code>script</code> rule. That rule is code in the Tengo language. vale
+          runs the code on your text, with a limit of two seconds
+          (<a href="#vale-script"><cite>vale, 2026e</cite></a>). So a style from other people is
+          code, and data too.
+        </p>
+        <p>The repo lists no known holes. Each release has a checksum file.</p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          The first cost is the setup. A team has to pick a style, read its rules and turn some off.
+          The second cost is that each repo ends up with its own rules. An agent that does work in
+          ten repos has ten styles to learn.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>A style from a big team</dt>
+          <dd>
+            The style fits the docs of that team. Most of its rules are for terms and style, and few
+            are for plain words.
+          </dd>
+          <dt>A rule for each bad word</dt>
+          <dd>A rule can ban a word. A person has to know the word first.</dd>
+          <dt>A <code>readability</code> rule</dt>
+          <dd>The rule flags the doc. The writer then has to find the hard line.</dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. With vale, you write your own style. This lint has the same one style for each repo.
+          Each word is a plain word from a list, and each sentence has a low reading grade.
+        </p>
+        <p>The config for the example is short:</p>
+        <pre><code>[text]
+check = ["**/*.md"]
+
+[name]
+check = ["src/**"]
+
+[grade]
+check = ["**/*.md"]
+max = 8
+
+[words]
+common = ["be", "data", "fetch", "must", "to", "user"]</code></pre>
+        <p>The lint flags the hard sentence, its rare words and the names:</p>
+        <pre><code>./README.md
+  3:1   error  grade 17.0 (5/5 formulas over 8): "Prior to initialization, credentials must be provisioned."
+  3:1   error  unknown word "prior" (text)
+  3:10  error  unknown word "initialization" (text)
+  3:26  error  unknown word "credentials" (text)
+  3:46  error  unknown word "provisioned" (text)
+
+./src/fetch.js
+  2:10  error  unknown word "execute" (name)
+  2:17  error  unknown word "resilient" (name)
+  3:10  error  unknown word "hydrate" (name)
+
+8 problems</code></pre>
+        <p>
+          Keep vale when your docs need rules of their own, like a rule for the name of your tool.
+          jargonlint has no rule of that kind.
+        </p>
+        <p>
+          Here is the same check for this lint. The tool is one binary with no network code. The
+          parsers are built in. The binary does not run other tools. The config is a TOML file. A
+          TOML file holds data, and can not run code (<a href="#security"><cite>jargonlint,
+          2026</cite></a>).
+        </p>
+        <p>
+          The lint has limits of its own. The word data is English only. The tool is new, and few
+          people have read the code to find holes. The short install is a script piped to
+          <code>sh</code>. The script checks the sha256 of each download.
+        </p>
+        <p>
+          See <a href="/how">How</a> to add the tool and <a href="/why/compare">Compare</a> for the
+          table of checks. Read more: <a href="/why/docs-too-hard">docs that are too hard to
+          read</a> and <a href="/why/grade-misses">what a grade can miss</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="vale-readme">
+            <cite>vale. (2026a). Vale. GitHub.</cite>
+            <a href="https://github.com/vale-cli/vale">Read</a>
+          </li>
+          <li id="vale-code">
+            <cite>vale. (2026b). Code. Vale docs.</cite>
+            <a href="https://docs.vale.sh/formats/code">Read</a>
+          </li>
+          <li id="vale-grade">
+            <cite>vale. (2026c). readability. Vale docs.</cite>
+            <a href="https://docs.vale.sh/checks/readability">Read</a>
+          </li>
+          <li id="vale-packages">
+            <cite>vale. (2026d). Packages. Vale docs.</cite>
+            <a href="https://docs.vale.sh/keys/packages">Read</a>
+          </li>
+          <li id="vale-script">
+            <cite>vale. (2026e). script. Vale docs.</cite>
+            <a href="https://docs.vale.sh/checks/script">Read</a>
+          </li>
+          <li id="security">
+            <cite>jargonlint. (2026). Security. GitHub.</cite>
+            <a href="https://github.com/muvastco/jargonlint/blob/main/docs/SECURITY.md">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <!-- gen:footer -->
+      <nav aria-label="Footer">
+        <div>
+          <h2><a href="/why">Why</a></h2>
+          <ul>
+            <li><a href="/why/compare">Compare</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/what">What</a></h2>
+          <ul>
+            <li><a href="/what/code">Code</a></li>
+            <li><a href="/what/paths">Paths</a></li>
+            <li><a href="/what/file-types">File types</a></li>
+            <li><a href="/what/reading-level">Reading level</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/when">When</a></h2>
+          <ul>
+            <li><a href="/when/agent-skill">Agent skill</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/where">Where</a></h2>
+          <ul>
+            <li><a href="https://github.com/muvastco/jargonlint">GitHub</a></li>
+            <li><a href="https://crates.io/crates/jargonlint">crates.io</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/releases">Releases</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/how">How</a></h2>
+          <ul>
+            <li><a href="/how/commands">Commands</a></li>
+            <li><a href="/how/config">Config</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Docs</h2>
+          <ul>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/SECURITY.md">Security</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/SUPPORT.md">Get help</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CONTRIBUTING.md">How to help</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/ARCHITECTURE.md">Code map</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/GOVERNANCE.md">Governance</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/RELEASE.md">Release</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CHANGELOG.md">Changelog</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CODE_OF_CONDUCT.md">Code of conduct</a></li>
+          </ul>
+        </div>
+      </nav>
+      <!-- /gen -->
+      <p>jargonlint, MIT license.</p>
+    </footer>
+  </body>
+</html>

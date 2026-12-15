@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>jargonlint vs uncomment</title>
+    <meta property="og:title" content="jargonlint vs uncomment">
+    <meta
+      property="og:description"
+      content="uncomment cuts comments from code. jargonlint cuts comments by rule too, and checks the words in each comment you keep. See where the two tools differ."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/jargonlint-vs-uncomment">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="uncomment cuts comments from code. jargonlint cuts comments by rule too, and checks the words in each comment you keep. See where the two tools differ."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/jargonlint-vs-uncomment">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/jargonlint-vs-uncomment" aria-current="page">vs uncomment</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>What does uncomment do with a rare word that stays in the code?</h1>
+      <p class="lead">
+        uncomment is a tool to cut each comment that you do not need out of your code. The tool
+        keeps the ones that a tool or a reader needs. The words in a comment that stays get no
+        check.
+      </p>
+      <img
+        class="title-image"
+        src="../img/vs-uncomment.svg"
+        alt="The name uncomment, as a row of blocks with one letter in each block"
+        width="428"
+        height="156"
+     >
+      <p class="date">Written <time datetime="2026-12-15">2026-12-15</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>An agent writes a short file with three comments.</p>
+        <p>Example:</p>
+        <pre><code>// Orchestrate a resilient fetch.
+function get(user) {
+  // TODO: hydrate the cache
+  return fetch(user); // call the fetch
+}</code></pre>
+        <p>
+          <code>uncomment --dry-run</code>, at 3.12.1, will cut the comments on lines 1 and 4. The
+          run ends with:
+        </p>
+        <pre><code>[DRY RUN] Summary: 1 files processed, 1 would be modified, 2 comments removed</code></pre>
+        <p>
+          The tool keeps the <code>TODO</code>, which is right. That comment still has
+          <code>hydrate</code>, a word the team does not use. The tool keeps each doc comment too,
+          with all of its words.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">What the docs say</h2>
+
+        <h3 id="cut">A cut with a parser</h3>
+        <p>
+          The tool finds each comment with a parser. So a <code>//</code> in a string stays as is.
+          With no flags, the tool keeps <code>TODO</code> and <code>FIXME</code> lines, doc comments
+          and the lines for a lint (<a href="#uncomment-readme"><cite>uncomment, 2026</cite></a>).
+        </p>
+        <p>
+          Limit: the choice is to keep or to cut. The tool does not read the text of a comment that
+          stays.
+        </p>
+
+        <h3 id="lint">A lint for tag comments</h3>
+        <p>
+          <code>uncomment lint</code> checks that each <code>TODO</code>, <code>FIXME</code>,
+          <code>HACK</code> and <code>XXX</code> has an issue key
+          (<a href="#uncomment-readme"><cite>uncomment, 2026</cite></a>).
+        </p>
+        <p>Limit: the check is for the key. The words after the key get no check.</p>
+
+        <h3 id="files">The file types</h3>
+        <p>
+          The README has a list of 306 languages. The tool has settings for 55 of them.
+          <code>.mdx</code> files are not supported (<a href="#uncomment-readme"><cite>uncomment,
+          2026</cite></a>).
+        </p>
+        <p>Limit: names and docs are out of scope, as the tool is for comments.</p>
+      </section>
+
+      <section aria-labelledby="access">
+        <h2 id="access">What the tool can access</h2>
+        <p>
+          The tool is a Rust binary. A parser for each language is built in. Each parser is C code
+          that a tool wrote. The parser has to read files that your team did not write. The tool
+          needs no network to run. The tool has no plugins.
+        </p>
+        <p>
+          The main job edits your files, so start with <code>--dry-run</code>. You can get the tool
+          from npm or as a Python package. Each of those holds a built binary. The repo lists no
+          known holes. Each release has checksum files.
+        </p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          A cut will make the file short. The comments that stay are the ones people read most. A
+          doc comment on a public name is one. A rare word in one of those will slow each reader.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>Cut the doc comments too</dt>
+          <dd>A flag does this. The team then has no docs in the code.</dd>
+          <dt>A spell check on the rest</dt>
+          <dd>A rare word has no wrong letter, so the spell check will pass.</dd>
+          <dt>A rule in the docs for the agent</dt>
+          <dd>The rule can ask for plain comments. No tool will read the comment to check.</dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. The lint can also cut comments. You say which kinds to cut and which to keep.
+        </p>
+        <p>The config for the example is short:</p>
+        <pre><code>[text]
+check = ["src/**"]
+
+[[comments.strip]]
+check = ["src/**/*.js"]
+kind = ["normal"]
+keep = ['^// TODO:']
+
+[words]
+common = ["a", "cache", "call", "fetch", "the", "todo"]</code></pre>
+        <p>
+          One run lists the comments to cut, and the rare words. The list has the rare word in the
+          comment that stays:
+        </p>
+        <pre><code>./src/get.js
+  1:1   error  normal comment to strip (line, on its own line)
+  1:4   error  unknown word "orchestrate" (text)
+  1:18  error  unknown word "resilient" (text)
+  3:12  error  unknown word "hydrate" (text)
+  4:23  error  normal comment to strip (line, after code)
+
+5 problems</code></pre>
+        <p>
+          <code>jargonlint strip</code> then cuts the two comments. jargonlint has no check for an
+          issue key on a <code>TODO</code>. Keep <code>uncomment lint</code> if you need one.
+        </p>
+        <p>
+          Here is the same check for this lint. The tool is one binary with no network code. The
+          parsers have no C code. The binary does not run other tools. The config is a TOML file. A
+          TOML file holds data, and can not run code (<a href="#security"><cite>jargonlint,
+          2026</cite></a>).
+        </p>
+        <p>
+          The lint has limits of its own. The word data is English only. The tool is new, and few
+          people have read the code to find holes. The short install is a script piped to
+          <code>sh</code>. The script checks the sha256 of each download.
+        </p>
+        <p>
+          See <a href="/how/commands">Commands</a> for the strip table. See
+          <a href="/why/compare">Compare</a> for the table of checks. Read more:
+          <a href="/why/comments-you-did-not-want">comments you did not want</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="uncomment-readme">
+            <cite>uncomment. (2026). uncomment. GitHub.</cite>
+            <a href="https://github.com/polylint/uncomment">Read</a>
+          </li>
+          <li id="security">
+            <cite>jargonlint. (2026). Security. GitHub.</cite>
+            <a href="https://github.com/muvastco/jargonlint/blob/main/docs/SECURITY.md">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <!-- gen:footer -->
+      <nav aria-label="Footer">
+        <div>
+          <h2><a href="/why">Why</a></h2>
+          <ul>
+            <li><a href="/why/compare">Compare</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/what">What</a></h2>
+          <ul>
+            <li><a href="/what/code">Code</a></li>
+            <li><a href="/what/paths">Paths</a></li>
+            <li><a href="/what/file-types">File types</a></li>
+            <li><a href="/what/reading-level">Reading level</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/when">When</a></h2>
+          <ul>
+            <li><a href="/when/agent-skill">Agent skill</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/where">Where</a></h2>
+          <ul>
+            <li><a href="https://github.com/muvastco/jargonlint">GitHub</a></li>
+            <li><a href="https://crates.io/crates/jargonlint">crates.io</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/releases">Releases</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/how">How</a></h2>
+          <ul>
+            <li><a href="/how/commands">Commands</a></li>
+            <li><a href="/how/config">Config</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Docs</h2>
+          <ul>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/SECURITY.md">Security</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/SUPPORT.md">Get help</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CONTRIBUTING.md">How to help</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/ARCHITECTURE.md">Code map</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/GOVERNANCE.md">Governance</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/RELEASE.md">Release</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CHANGELOG.md">Changelog</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CODE_OF_CONDUCT.md">Code of conduct</a></li>
+          </ul>
+        </div>
+      </nav>
+      <!-- /gen -->
+      <p>jargonlint, MIT license.</p>
+    </footer>
+  </body>
+</html>

@@ -32,6 +32,7 @@ const MORE: [(&str, &str); 3] = [
 ];
 const SCHEME: &str = "https://";
 const SITE: &str = "https://jargonlint.com";
+const WHERE: &str = "/where";
 
 struct Page {
     article: bool,
@@ -125,7 +126,8 @@ fn footer(pages: &[Page]) -> Result<StrBuf> {
             .iter()
             .filter(|page| parent(page) == parent(top) && page.file != top.file && !page.article)
             .collect();
-        if !group.is_empty() {
+        let more = top.url.as_ref() == WHERE;
+        if more || !group.is_empty() {
             writeln!(out, "    <ul>").or_fail()?;
             for page in group {
                 writeln!(
@@ -135,27 +137,29 @@ fn footer(pages: &[Page]) -> Result<StrBuf> {
                 )
                 .or_fail()?;
             }
+            if more {
+                footer_links(&mut out, SCHEME, &MORE)?;
+            }
             writeln!(out, "    </ul>").or_fail()?;
         }
         writeln!(out, "  </div>").or_fail()?;
     }
-    footer_group(&mut out, "Docs", BLOB, &DOCS)?;
-    footer_group(&mut out, "More", SCHEME, &MORE)?;
+    writeln!(out, "  <div>").or_fail()?;
+    writeln!(out, "    <h2>Docs</h2>").or_fail()?;
+    writeln!(out, "    <ul>").or_fail()?;
+    footer_links(&mut out, BLOB, &DOCS)?;
+    writeln!(out, "    </ul>").or_fail()?;
+    writeln!(out, "  </div>").or_fail()?;
     writeln!(out, "</nav>").or_fail()?;
     Ok(out)
 }
 
-fn footer_group(out: &mut StrBuf, name: &str, base: &str, links: &[(&str, &str)]) -> Result<()> {
-    writeln!(out, "  <div>").or_fail()?;
-    writeln!(out, "    <h2>{name}</h2>").or_fail()?;
-    writeln!(out, "    <ul>").or_fail()?;
+fn footer_links(out: &mut StrBuf, base: &str, links: &[(&str, &str)]) -> Result<()> {
     for (text, end) in links {
         let mut url = StrBuf::new();
         write!(url, "{base}{end}").or_fail()?;
         writeln!(out, "      <li>{}</li>", link(url.as_str(), text)?.as_str()).or_fail()?;
     }
-    writeln!(out, "    </ul>").or_fail()?;
-    writeln!(out, "  </div>").or_fail()?;
     Ok(())
 }
 

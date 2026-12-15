@@ -274,7 +274,7 @@ common = [
     "tool", "member", "mkdir", "xxxxxx", "download", "curl", "proto", "tlsv", "unzip", "gunzip", "xargs",
     "chmod", "kebab", "screaming", "staged", "mode", "arch", "aarch", "darwin", "apple", "diff",
     "cached", "dirs", "workdir", "json", "heads", "show", "content", "plugins", "headline",
-    "argjson", "query", "owner", "graphql", "strict", "koalaman", "goldziher", "loeffel",
+    "argjson", "query", "owner", "graphql", "strict", "koalaman", "goldziher", "loeffel", "tengo", "selection",
     "decl", "acmr", "stage", "quiet", "threads", "refs", "environment", "creds", "client",
     "secrets", "outputs", "enabled", "permission", "action", "archive", "upload", "clobber",
     "patch", "force", "completed", "conclusion", "attempt", "worktree",

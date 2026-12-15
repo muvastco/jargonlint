@@ -6,7 +6,12 @@
 
 - [Why](https://jargonlint.com/why): Why AI code is not in the words you use.
 - [Compare tools](https://jargonlint.com/why/compare): What each tool can do, with its time and size.
-- [Which lint tool to pick for the words in your code](https://jargonlint.com/why/linters): What jargonlint does next to cspell, vale, typos, eslint, ls-lint and uncomment: the job of each tool, where each one ends, and when to use two.
+- [jargonlint vs cspell](https://jargonlint.com/why/jargonlint-vs-cspell): cspell checks each word in code and docs for a wrong letter. jargonlint checks that each word is on a list your team keeps. See where the two tools differ.
+- [jargonlint vs typos](https://jargonlint.com/why/jargonlint-vs-typos): typos finds each word with a wrong letter that is on its list. jargonlint flags each word that is not on a list your team keeps. See where the two tools differ.
+- [jargonlint vs vale](https://jargonlint.com/why/jargonlint-vs-vale): vale is a tool to write your own style for prose. jargonlint holds each repo to one plain style, with a word list and a reading grade. See where the two tools differ.
+- [jargonlint vs eslint](https://jargonlint.com/why/jargonlint-vs-eslint): eslint finds bugs and patterns in JavaScript code. jargonlint checks each word in a name, a comment or a doc with a list your team keeps. See where the two tools differ.
+- [jargonlint vs ls-lint](https://jargonlint.com/why/jargonlint-vs-ls-lint): ls-lint checks the case of each file and folder name. jargonlint checks the case and the words in each name, and the text in the file. See where the two tools differ.
+- [jargonlint vs uncomment](https://jargonlint.com/why/jargonlint-vs-uncomment): uncomment cuts comments from code. jargonlint cuts comments by rule too, and checks the words in each comment you keep. See where the two tools differ.
 - [Why AI code uses words you never use](https://jargonlint.com/why/new-words): Two people pick the same name for a thing less than one time in five. A model is one more author. Three studies, and a fix.
 - [Why does an AI agent repeat its own odd words?](https://jargonlint.com/why/words-come-back): An agent will read your code at the start of each job. One new word in that code will come back in the next change, and in the change after that.
 - [Why is AI code so hard to review?](https://jargonlint.com/why/review-you-can-not-follow): Before you review code, you must know what the code does. New words in names and comments make that step slow, and a slow review will let bugs pass.
@@ -31,7 +36,7 @@
 - [What is a reading grade? Can a model keep to one?](https://jargonlint.com/what/reading-level): A reading grade is a count of the letters and words in text. A model that you ask for a grade will often miss. So let code count, and let the model fix.
 - [When](https://jargonlint.com/when): When to run the lint: at each commit, on each branch and at the end of each job.
 - [Agent skill](https://jargonlint.com/when/agent-skill): The plugin for AI agents, and its commands.
-- [Where](https://jargonlint.com/where): Where to get the tool, and where to read more.
+- [Where](https://jargonlint.com/where): Where to get the tool, where to run the lint, and where to read more.
 - [How](https://jargonlint.com/how): How to add the tool and run the lint.
 - [Commands](https://jargonlint.com/how/commands): How to run the lint: each command and flag.
 - [Config](https://jargonlint.com/how/config): Each key you can set, with its default.

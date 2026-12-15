@@ -185,7 +185,7 @@ dt {
 
 .table-scroll {
   margin-block-end: 1rem;
-  overflow-inline: auto;
+  overflow: auto;
 }
 
 .table-scroll:focus-visible {
@@ -327,7 +327,8 @@ table code {
   margin: 0;
 }
 
-.front h1 img {
+.front h1 img,
+.title-image {
   inline-size: 100%;
   block-size: auto;
 }
@@ -355,7 +356,6 @@ table code {
 
 .copy {
   padding-inline: 0.75rem;
-  font-family: var(--font-body);
   font-size: 0.875rem;
   color: var(--dim);
   background: var(--code-bg);
@@ -386,8 +386,7 @@ table code {
   margin-block: 2rem;
 }
 
-.date,
-.note {
+.date {
   font-size: 0.875rem;
   color: var(--dim);
 }
