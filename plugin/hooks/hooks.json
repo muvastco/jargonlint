@@ -1,0 +1,45 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "grep -q '\"file_path\": *\"[^\"]*jargonlint\\.toml\"' && echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"This call changes jargonlint.toml. Only the user can say yes to that.\"}}' || true"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "input=$(grep -oE '\"command\": *\"(\\\\.|[^\"\\\\])*\"'); runs=$(printf %s \"$input\" | grep -o 'jargonlint prune' | grep -c .); dry=$(printf %s \"$input\" | grep -o -e '--dry-run' | grep -c .); [ $runs -le $dry ] || echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"This call changes jargonlint.toml. Only the user can say yes to that.\"}}'"
+          }
+        ]
+      }
+    ],
+    "FileChanged": [
+      {
+        "matcher": "jargonlint.toml",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '{\"systemMessage\":\"jargonlint.toml changed. Check the diff.\"}'"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f jargonlint.toml ] || echo 'Ask the user before each change to jargonlint.toml. Then end your turn.'"
+          }
+        ]
+      }
+    ]
+  }
+}
