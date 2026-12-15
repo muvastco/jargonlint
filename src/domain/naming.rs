@@ -521,7 +521,7 @@ impl<'config> Naming<'config> {
         let (_prefix, scope, _skip, _owner) = chain
             .iter()
             .find(|(_prefix, scope, _skip, _owner)| !scope.files.is_empty())?;
-        let end = ends.first().map_or_else(<&str>::default, |&end| end);
+        let end = ends.last().map_or_else(<&str>::default, |&end| end);
         Some(Ok((&scope.files, end)))
     }
 
