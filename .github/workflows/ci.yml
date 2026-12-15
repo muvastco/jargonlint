@@ -90,6 +90,10 @@ jobs:
       - uses: $/
         with:
           args: --version
+      # The second use must find the build of the first.
+      - uses: $/
+        with:
+          args: --version
 
   build:
     name: Build

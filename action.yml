@@ -19,7 +19,10 @@ runs:
         ARGS: ${{ inputs.args }}
         JARGONLINT_INSTALL_DIR: ${{ runner.temp }}/jargonlint
       run: |
-        PATH="${JARGONLINT_INSTALL_DIR}:${PATH}" bash "${GITHUB_ACTION_PATH}/site/public/install.sh"
+        # A second use in one job finds the build of the first, so no new download.
+        if [[ ! -x "${JARGONLINT_INSTALL_DIR}/jargonlint" ]]; then
+          PATH="${JARGONLINT_INSTALL_DIR}:${PATH}" bash "${GITHUB_ACTION_PATH}/site/public/install.sh"
+        fi
         echo "::add-matcher::${GITHUB_ACTION_PATH}/.github/matcher.json"
         trap 'echo "::remove-matcher owner=jargonlint::"' EXIT
         read -r -d '' -a args <<<"${ARGS}" || true
