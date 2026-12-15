@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>jargonlint vs ls-lint</title>
+    <meta property="og:title" content="jargonlint vs ls-lint">
+    <meta
+      property="og:description"
+      content="ls-lint checks the case of each file and folder name. jargonlint checks the case and the words in each name, and the text in the file. See where the two tools differ."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/jargonlint-vs-ls-lint">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="ls-lint checks the case of each file and folder name. jargonlint checks the case and the words in each name, and the text in the file. See where the two tools differ."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/jargonlint-vs-ls-lint">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/jargonlint-vs-ls-lint" aria-current="page">vs ls-lint</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>What does ls-lint not check in a file name?</h1>
+      <p class="lead">
+        ls-lint checks the case of each file and folder name, and is fast at that one job. The tool
+        does not check the words in the name.
+      </p>
+      <img
+        class="title-image"
+        src="../img/vs-ls-lint.svg"
+        alt="The name ls-lint, as a row of blocks with one letter in each block"
+        width="428"
+        height="156"
+     >
+      <p class="date">Written <time datetime="2026-12-15">2026-12-15</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>A team sets one rule. Each <code>.js</code> file must have a name in kebab case.</p>
+        <pre><code>ls:
+  .js: kebab-case</code></pre>
+        <p>An agent writes two files.</p>
+        <p>Example:</p>
+        <pre><code>src/User_Fetch.js
+src/orchestrate-resilient-fetch.js</code></pre>
+        <p>ls-lint 2.3.2 finds the first one:</p>
+        <pre><code>src/User_Fetch.js failed for `.js` rules: kebabcase</code></pre>
+        <p>
+          The second name is in kebab case, so the name will pass. The team does not want two of its
+          three words.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">What the docs say</h2>
+
+        <h3 id="rules">A rule for the form of a name</h3>
+        <p>
+          The rules are for form. A name can be in lower case, camel case, snake case, kebab case
+          and more. A rule can also be a pattern, or a count of files that must be in a folder
+          (<a href="#ls-lint-rules"><cite>ls-lint, 2026a</cite></a>).
+        </p>
+        <p>Limit: no rule has a list of words. A pattern can ban a word, one word at a time.</p>
+
+        <h3 id="paths">Paths only</h3>
+        <p>
+          ls-lint will read the names in the tree, and does not open a file. So the tool can check
+          each file type, and runs fast.
+        </p>
+        <p>Limit: the code names and the text in the file need a second tool.</p>
+
+        <h3 id="dot">A second dot in a name</h3>
+        <p>
+          ls-lint 2.3.2 splits a name at the first dot. The rule checks the part before that dot,
+          and the rest is the file end. So the two names below pass the <code>.js</code> rule, with
+          no output:
+        </p>
+        <pre><code>src/user.Fetch_Data.js
+src/user-1.2_Fetch.js</code></pre>
+        <p>Limit: a name with a version or a second dot can hold any case after the first dot.</p>
+      </section>
+
+      <section aria-labelledby="access">
+        <h2 id="access">What the tool can access</h2>
+        <p>
+          ls-lint is a Go binary. The tool is built on top of three small packages and no more. The
+          tool has no network code. The tool has no plugins, and the config is a YAML file with data
+          only. The repo lists no known holes. Each release has a checksum file
+          (<a href="#ls-lint-repo"><cite>ls-lint, 2026b</cite></a>).
+        </p>
+        <p>
+          Of the tools we compare, this one has the least access. Note one point. Many teams get the
+          binary from npm. The npm account is then a part of the chain you trust.
+        </p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          The cost is small at first. A file name is the first thing a reader will see of a file.
+          Rare words in a name slow each search and each review. To rename the file then breaks
+          links.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>A pattern for each bad word</dt>
+          <dd><code>regex</code> can ban a word. Each new word needs a new pattern.</dd>
+          <dt>A spell check on the file list</dt>
+          <dd>A rare word has no wrong letter, so the spell check will pass.</dd>
+          <dt>A review</dt>
+          <dd>
+            People do find odd names in a review. By then the name is in the docs and the tests.
+          </dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. The same config sets the case of each path. Each word in a path must be on your
+          list.
+        </p>
+        <p>The config for the example is short:</p>
+        <pre><code>[path]
+check = ["src/**"]
+ends = { js = "kebab" }
+
+[words]
+common = ["data", "fetch", "user"]</code></pre>
+        <p>The lint flags the case of one name and the words of the next:</p>
+        <pre><code>./src/User_Fetch.js
+  1:1  error  name is not kebab (rename to "user-fetch.js")
+
+./src/orchestrate-resilient-fetch.js
+  1:1  error  unknown word "orchestrate" (path)
+  1:1  error  unknown word "resilient" (path)
+
+./src/user-1.2_Fetch.js
+  1:1  error  name is not kebab (rename to "user-1-2-fetch.js")
+
+./src/user.Fetch_Data.js
+  1:1  error  name is not kebab (rename to "user-fetch-data.js")
+
+5 problems</code></pre>
+        <p>
+          The <code>ends</code> rule sets the file end to <code>js</code>. The case check then has
+          the whole name before <code>.js</code>. Both of the new names fail. A
+          <code>files</code> rule does the same, and splits the name at the last dot.
+        </p>
+        <p>
+          The lint also fails a name that can break a checkout on Windows or macOS. If you only need
+          the case check, ls-lint does that job with less setup.
+        </p>
+        <p>
+          Here is the same check for this lint. The tool is one binary with no network code. The
+          binary does not run other tools. The config is a TOML file. A TOML file holds data, and
+          can not run code (<a href="#security"><cite>jargonlint, 2026</cite></a>).
+        </p>
+        <p>
+          The lint has limits of its own. The word data is English only. The tool is new, and few
+          people have read the code to find holes. The short install is a script piped to
+          <code>sh</code>. The script checks the sha256 of each download.
+        </p>
+        <p>
+          See <a href="/what/paths">Paths</a> for each path rule, <a href="/how">How</a> to add the
+          tool and <a href="/why/compare">Compare</a> for the table of checks. Read more:
+          <a href="/why/names-break-checkout">names that break a checkout</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="ls-lint-rules">
+            <cite>ls-lint. (2026a). The rules. ls-lint docs.</cite>
+            <a href="https://ls-lint.org/2.3/configuration/the-rules">Read</a>
+          </li>
+          <li id="ls-lint-repo">
+            <cite>ls-lint. (2026b). ls-lint. GitHub.</cite>
+            <a href="https://github.com/loeffel-io/ls-lint">Read</a>
+          </li>
+          <li id="security">
+            <cite>jargonlint. (2026). Security. GitHub.</cite>
+            <a href="https://github.com/muvastco/jargonlint/blob/main/docs/SECURITY.md">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <!-- gen:footer -->
+      <nav aria-label="Footer">
+        <div>
+          <h2><a href="/why">Why</a></h2>
+          <ul>
+            <li><a href="/why/compare">Compare</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/what">What</a></h2>
+          <ul>
+            <li><a href="/what/code">Code</a></li>
+            <li><a href="/what/paths">Paths</a></li>
+            <li><a href="/what/file-types">File types</a></li>
+            <li><a href="/what/reading-level">Reading level</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/when">When</a></h2>
+          <ul>
+            <li><a href="/when/agent-skill">Agent skill</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/where">Where</a></h2>
+          <ul>
+            <li><a href="https://github.com/muvastco/jargonlint">GitHub</a></li>
+            <li><a href="https://crates.io/crates/jargonlint">crates.io</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/releases">Releases</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/how">How</a></h2>
+          <ul>
+            <li><a href="/how/commands">Commands</a></li>
+            <li><a href="/how/config">Config</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Docs</h2>
+          <ul>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/SECURITY.md">Security</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/SUPPORT.md">Get help</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CONTRIBUTING.md">How to help</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/ARCHITECTURE.md">Code map</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/GOVERNANCE.md">Governance</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/RELEASE.md">Release</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CHANGELOG.md">Changelog</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CODE_OF_CONDUCT.md">Code of conduct</a></li>
+          </ul>
+        </div>
+      </nav>
+      <!-- /gen -->
+      <p>jargonlint, MIT license.</p>
+    </footer>
+  </body>
+</html>

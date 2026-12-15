@@ -39,12 +39,11 @@
       <ul class="contents section">
         <li><a href="/why">Why</a></li>
         <li><a href="/why/compare" aria-current="page">Compare</a></li>
-        <li><a href="/why/linters">Linters</a></li>
       </ul>
       <!-- /gen -->
       <h1>Compare tools</h1>
       <p class="lead">
-        Seven tools that lint code text, run on 2026-12-07. Each one does its own job, so the
+        Seven tools that lint code text, run on 2026-12-15. Each one does its own job, so the
         times are not like for like.
       </p>
 
@@ -78,6 +77,16 @@
                 <td class="no">No</td>
                 <td class="no">No</td>
               </tr>
+              <tr>
+                <th scope="row"><a href="https://github.com/crate-ci/typos"><code>typos</code></a></th>
+                <td class="no">No</td>
+                <td><span class="yes">Yes</span></td>
+                <td><span class="yes">Yes</span></td>
+                <td><span class="yes">Yes</span></td>
+                <td class="no">No</td>
+                <td class="no">No</td>
+                <td class="no">No</td>
+              </tr>
               <tr class="own">
                 <th scope="row"><a href="https://github.com/muvastco/jargonlint"><code>jargonlint</code></a></th>
                 <td><span class="yes">Yes</span></td>
@@ -89,13 +98,13 @@
                 <td><span class="yes">Yes</span></td>
               </tr>
               <tr>
-                <th scope="row"><a href="https://github.com/crate-ci/typos"><code>typos</code></a></th>
+                <th scope="row"><a href="https://github.com/vale-cli/vale"><code>vale</code></a></th>
+                <td><span class="yes">Yes</span></td>
                 <td class="no">No</td>
                 <td><span class="yes">Yes</span></td>
                 <td><span class="yes">Yes</span></td>
+                <td class="no">No</td>
                 <td><span class="yes">Yes</span></td>
-                <td class="no">No</td>
-                <td class="no">No</td>
                 <td class="no">No</td>
               </tr>
               <tr>
@@ -107,16 +116,6 @@
                 <td class="no">No</td>
                 <td class="no">No</td>
                 <td><span class="yes">Yes</span></td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="https://github.com/vale-cli/vale"><code>vale</code></a></th>
-                <td><span class="yes">Yes</span></td>
-                <td class="no">No</td>
-                <td><span class="yes">Yes</span></td>
-                <td><span class="yes">Yes</span></td>
-                <td class="no">No</td>
-                <td><span class="yes">Yes</span></td>
-                <td class="no">No</td>
               </tr>
               <tr>
                 <th scope="row"><a href="https://github.com/eslint/eslint"><code>eslint</code></a></th>
@@ -182,7 +181,34 @@
             <a href="/why/comments-you-did-not-want">comments you did not want</a>.
           </li>
         </ul>
-        <p>See <a href="/why/linters">Linters</a> for the job of each tool, and where each one ends.</p>
+        <h3 id="each">Each tool, one page</h3>
+        <p>Each page shows the job of one tool, where the job ends, and what the tool can access.</p>
+        <ul>
+          <li><a href="/why/jargonlint-vs-cspell">jargonlint vs cspell</a></li>
+          <li><a href="/why/jargonlint-vs-typos">jargonlint vs typos</a></li>
+          <li><a href="/why/jargonlint-vs-vale">jargonlint vs vale</a></li>
+          <li><a href="/why/jargonlint-vs-eslint">jargonlint vs eslint</a></li>
+          <li><a href="/why/jargonlint-vs-ls-lint">jargonlint vs ls-lint</a></li>
+          <li><a href="/why/jargonlint-vs-uncomment">jargonlint vs uncomment</a></li>
+        </ul>
+        <h3 id="short">The short form</h3>
+        <ul>
+          <li>For a word with a wrong letter, use <code>typos</code> or <code>cspell</code>.</li>
+          <li>For a style of your own in long docs, use <code>vale</code>.</li>
+          <li>For bugs in JavaScript, use <code>eslint</code>.</li>
+          <li>For the case of each path and no more, use <code>ls-lint</code>.</li>
+          <li>For an issue key on each <code>TODO</code>, use <code>uncomment</code>.</li>
+          <li>
+            For a list of the words your team may use, in code and in docs, use
+            <code>jargonlint</code>.
+          </li>
+        </ul>
+        <h3 id="both">When to use two</h3>
+        <p>
+          A check for wrong letters and a word list do two jobs. One finds a word that is wrong. One
+          finds a word that is right, but is not on your list. Many repos need both, so you can keep
+          the tools you have and add one check.
+        </p>
       </section>
 
       <section aria-labelledby="time">
@@ -204,52 +230,52 @@
             <tbody>
               <tr>
                 <th scope="row"><a href="https://github.com/loeffel-io/ls-lint"><code>ls-lint</code></a></th>
-                <td class="num">22 ms</td>
-                <td class="num">0.8×</td>
+                <td class="num">3 ms</td>
+                <td class="num">0.1×</td>
                 <td class="num">3.4 MB</td>
-                <td class="num">0.3×</td>
-              </tr>
-              <tr class="own">
-                <th scope="row"><a href="https://github.com/muvastco/jargonlint"><code>jargonlint</code></a></th>
-                <td class="num">28 ms</td>
-                <td class="num">1×</td>
-                <td class="num">12.6 MB</td>
-                <td class="num">1×</td>
+                <td class="num">0.2×</td>
               </tr>
               <tr>
                 <th scope="row"><a href="https://github.com/crate-ci/typos"><code>typos</code></a></th>
-                <td class="num">37 ms</td>
-                <td class="num">1.3×</td>
-                <td class="num">15.4 MB</td>
-                <td class="num">1.2×</td>
+                <td class="num">23 ms</td>
+                <td class="num">0.7×</td>
+                <td class="num">33.8 MB</td>
+                <td class="num">1.5×</td>
               </tr>
-              <tr>
-                <th scope="row"><a href="https://github.com/polylint/uncomment"><code>uncomment</code></a></th>
-                <td class="num">130 ms</td>
-                <td class="num">4.6×</td>
-                <td class="num">7.0 MB</td>
-                <td class="num">0.6×</td>
+              <tr class="own">
+                <th scope="row"><a href="https://github.com/muvastco/jargonlint"><code>jargonlint</code></a></th>
+                <td class="num">34 ms</td>
+                <td class="num">1×</td>
+                <td class="num">22.0 MB</td>
+                <td class="num">1×</td>
               </tr>
               <tr>
                 <th scope="row"><a href="https://github.com/vale-cli/vale"><code>vale</code></a></th>
-                <td class="num">205 ms</td>
-                <td class="num">7.3×</td>
-                <td class="num">56.0 MB</td>
+                <td class="num">106 ms</td>
+                <td class="num">3.1×</td>
+                <td class="num">34.8 MB</td>
+                <td class="num">1.6×</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="https://github.com/polylint/uncomment"><code>uncomment</code></a></th>
+                <td class="num">128 ms</td>
+                <td class="num">3.8×</td>
+                <td class="num">96.8 MB</td>
                 <td class="num">4.4×</td>
               </tr>
               <tr>
                 <th scope="row"><a href="https://github.com/eslint/eslint"><code>eslint</code></a></th>
-                <td class="num">590 ms</td>
-                <td class="num">21×</td>
-                <td class="num">11.3 MB</td>
-                <td class="num">0.9×</td>
+                <td class="num">527 ms</td>
+                <td class="num">16×</td>
+                <td class="num">12.1 MB</td>
+                <td class="num">0.6×</td>
               </tr>
               <tr>
                 <th scope="row"><a href="https://github.com/streetsidesoftware/cspell"><code>cspell</code></a></th>
-                <td class="num">1,506 ms</td>
-                <td class="num">54×</td>
-                <td class="num">9.8 MB</td>
-                <td class="num">0.8×</td>
+                <td class="num">1,387 ms</td>
+                <td class="num">41×</td>
+                <td class="num">10.1 MB</td>
+                <td class="num">0.5×</td>
               </tr>
             </tbody>
           </table>
@@ -258,7 +284,8 @@
           Each tool ran on the 225 files of <code>express</code> 5.1.0, with a short config. Time is
           the mean of 10 runs in <code>hyperfine</code>, on Linux 6.12 and
           <code>AMD Ryzen 9 5950X, 16 cores</code>. So 2× is twice the time or size of
-          <code>jargonlint</code>.
+          <code>jargonlint</code>. <code>node</code> 24.24.0 ran <code>eslint</code> and
+          <code>cspell</code>.
         </p>
         <p>
           Size is the binary on Linux. For <code>eslint</code> and <code>cspell</code>, size is the
@@ -293,9 +320,18 @@
                 <td>No</td>
                 <td class="num">any</td>
               </tr>
+              <tr>
+                <th scope="row"><a href="https://github.com/crate-ci/typos"><code>typos</code></a></th>
+                <td>1.53.0</td>
+                <td>
+                  <img class="icon" src="../img/rust.svg" alt="" width="20" height="20"> Rust
+                </td>
+                <td>No</td>
+                <td class="num">197</td>
+              </tr>
               <tr class="own">
                 <th scope="row"><a href="https://github.com/muvastco/jargonlint"><code>jargonlint</code></a></th>
-                <td>0.3.11</td>
+                <td>0.7.6</td>
                 <td>
                   <img class="icon" src="../img/rust.svg" alt="" width="20" height="20"> Rust
                 </td>
@@ -303,26 +339,8 @@
                 <td class="num">303</td>
               </tr>
               <tr>
-                <th scope="row"><a href="https://github.com/crate-ci/typos"><code>typos</code></a></th>
-                <td>1.29.4</td>
-                <td>
-                  <img class="icon" src="../img/rust.svg" alt="" width="20" height="20"> Rust
-                </td>
-                <td>No</td>
-                <td class="num">189</td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="https://github.com/polylint/uncomment"><code>uncomment</code></a></th>
-                <td>3.12.2</td>
-                <td>
-                  <img class="icon" src="../img/rust.svg" alt="" width="20" height="20"> Rust
-                </td>
-                <td><a href="https://github.com/tree-sitter/tree-sitter"><code>tree-sitter</code></a></td>
-                <td class="num">306</td>
-              </tr>
-              <tr>
                 <th scope="row"><a href="https://github.com/vale-cli/vale"><code>vale</code></a></th>
-                <td>3.24.0</td>
+                <td>3.31.0</td>
                 <td>
                   <img class="icon" src="../img/go.svg" alt="" width="20" height="20"> Go
                 </td>
@@ -330,8 +348,17 @@
                 <td class="num">45</td>
               </tr>
               <tr>
+                <th scope="row"><a href="https://github.com/polylint/uncomment"><code>uncomment</code></a></th>
+                <td>3.12.1</td>
+                <td>
+                  <img class="icon" src="../img/rust.svg" alt="" width="20" height="20"> Rust
+                </td>
+                <td><a href="https://github.com/tree-sitter/tree-sitter"><code>tree-sitter</code></a></td>
+                <td class="num">306</td>
+              </tr>
+              <tr>
                 <th scope="row"><a href="https://github.com/eslint/eslint"><code>eslint</code></a></th>
-                <td>9.39.5</td>
+                <td>10.17.0</td>
                 <td>
                   <img class="icon" src="../img/js.svg" alt="" width="20" height="20"> JavaScript
                 </td>
@@ -340,7 +367,7 @@
               </tr>
               <tr>
                 <th scope="row"><a href="https://github.com/streetsidesoftware/cspell"><code>cspell</code></a></th>
-                <td>9.8.0</td>
+                <td>10.7.0</td>
                 <td>
                   <img class="icon" src="../img/ts.svg" alt="" width="20" height="20"> TypeScript
                 </td>
@@ -369,7 +396,6 @@
           <h2><a href="/why">Why</a></h2>
           <ul>
             <li><a href="/why/compare">Compare</a></li>
-            <li><a href="/why/linters">Linters</a></li>
           </ul>
         </div>
         <div>
@@ -389,6 +415,11 @@
         </div>
         <div>
           <h2><a href="/where">Where</a></h2>
+          <ul>
+            <li><a href="https://github.com/muvastco/jargonlint">GitHub</a></li>
+            <li><a href="https://crates.io/crates/jargonlint">crates.io</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/releases">Releases</a></li>
+          </ul>
         </div>
         <div>
           <h2><a href="/how">How</a></h2>
@@ -408,14 +439,6 @@
             <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/RELEASE.md">Release</a></li>
             <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CHANGELOG.md">Changelog</a></li>
             <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CODE_OF_CONDUCT.md">Code of conduct</a></li>
-          </ul>
-        </div>
-        <div>
-          <h2>More</h2>
-          <ul>
-            <li><a href="https://github.com/muvastco/jargonlint">GitHub</a></li>
-            <li><a href="https://crates.io/crates/jargonlint">crates.io</a></li>
-            <li><a href="https://github.com/muvastco/jargonlint/releases">Releases</a></li>
           </ul>
         </div>
       </nav>

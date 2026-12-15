@@ -7,13 +7,13 @@
     <meta property="og:title" content="Where | jargonlint">
     <meta
       property="og:description"
-      content="Where to get the tool, and where to read more."
+      content="Where to get the tool, where to run the lint, and where to read more."
    >
     <meta property="og:url" content="https://jargonlint.com/where">
     <meta property="og:type" content="article">
     <meta
       name="description"
-      content="Where to get the tool, and where to read more."
+      content="Where to get the tool, where to run the lint, and where to read more."
    >
     <link rel="stylesheet" href="style.css">
     <link rel="canonical" href="https://jargonlint.com/where">
@@ -36,6 +36,12 @@
     </header>
     <main>
       <h1>Where</h1>
+      <ul class="contents">
+        <li><a href="#get">Where to get the tool</a></li>
+        <li><a href="#run">Where to run the lint</a></li>
+        <li><a href="#files">Where the files are</a></li>
+        <li><a href="#more">Where to read more</a></li>
+      </ul>
       <h2 id="get">Where to get the tool</h2>
       <ul>
         <li>
@@ -47,12 +53,56 @@
           <a href="https://github.com/muvastco/jargonlint/releases/latest">last release</a>.
         </li>
       </ul>
+      <p>
+        You can run the install line on Linux and macOS. On Windows, run the line in Git Bash.
+        Each of the three has a build for x86_64. Linux and macOS have a build for arm64 too.
+        For the rest, use <code>cargo install</code>.
+      </p>
+      <p>
+        Set <code>JARGONLINT_INSTALL_DIR</code> to put the tool in some other folder. The script
+        checks the sha256 of each build with the list in
+        <a href="https://jargonlint.com/pinned.txt"><code>pinned.txt</code></a>. The script
+        drops a build that does not match.
+      </p>
+      <h2 id="run">Where to run the lint</h2>
+      <ul>
+        <li>In your repo, at each commit and on each branch. See <a href="/when">When</a>.</li>
+        <li>In GitHub Actions, with one step after the checkout.</li>
+        <li>In Claude Code, with the <a href="/when/agent-skill">agent skill</a>.</li>
+      </ul>
+      <p>The step for GitHub Actions:</p>
+      <pre><code>steps:
+  - uses: muvastco/jargonlint@stable</code></pre>
+      <p>
+        The step will get the last pinned build and run the lint. Each hit shows on its line in
+        the pull request. Set <code>args</code> to pass paths, flags or a command.
+      </p>
       <p>In Claude Code, add the plugin. Then run <code>/jargonlint</code> in a repo:</p>
       <pre><code>/plugin install jargonlint --marketplace muvastco/jargonlint</code></pre>
+      <h2 id="files">Where the files are</h2>
+      <ul>
+        <li>
+          Your config is <code>jargonlint.toml</code>. The tool checks the folder you run in,
+          then each parent folder, up to the git root. Pass <code>-c PATH</code> to name some
+          other file. See <a href="/how/config">Config</a>.
+        </li>
+        <li>
+          The default for each key is in
+          <a href="https://github.com/muvastco/jargonlint/tree/main/assets/defaults.toml.d"><code>assets/defaults.toml.d</code></a>.
+        </li>
+        <li>
+          The pages of this site are in
+          <a href="https://github.com/muvastco/jargonlint/tree/main/site/public"><code>site/public</code></a>.
+        </li>
+      </ul>
       <h2 id="more">Where to read more</h2>
       <ul>
         <li>The code is on <a href="https://github.com/muvastco/jargonlint">GitHub</a>.</li>
         <li>The crate is on <a href="https://crates.io/crates/jargonlint">crates.io</a>.</li>
+        <li>
+          Each build is on the
+          <a href="https://github.com/muvastco/jargonlint/releases">releases</a> page.
+        </li>
         <li>
           See what is new in the
           <a href="https://github.com/muvastco/jargonlint/blob/main/docs/CHANGELOG.md">changelog</a>.
@@ -74,7 +124,6 @@
           <h2><a href="/why">Why</a></h2>
           <ul>
             <li><a href="/why/compare">Compare</a></li>
-            <li><a href="/why/linters">Linters</a></li>
           </ul>
         </div>
         <div>
@@ -94,6 +143,11 @@
         </div>
         <div>
           <h2><a href="/where">Where</a></h2>
+          <ul>
+            <li><a href="https://github.com/muvastco/jargonlint">GitHub</a></li>
+            <li><a href="https://crates.io/crates/jargonlint">crates.io</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/releases">Releases</a></li>
+          </ul>
         </div>
         <div>
           <h2><a href="/how">How</a></h2>
@@ -113,14 +167,6 @@
             <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/RELEASE.md">Release</a></li>
             <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CHANGELOG.md">Changelog</a></li>
             <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CODE_OF_CONDUCT.md">Code of conduct</a></li>
-          </ul>
-        </div>
-        <div>
-          <h2>More</h2>
-          <ul>
-            <li><a href="https://github.com/muvastco/jargonlint">GitHub</a></li>
-            <li><a href="https://crates.io/crates/jargonlint">crates.io</a></li>
-            <li><a href="https://github.com/muvastco/jargonlint/releases">Releases</a></li>
           </ul>
         </div>
       </nav>

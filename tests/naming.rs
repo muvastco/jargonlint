@@ -411,6 +411,24 @@ fn sigils_unwrap_the_name_inside() -> Result<()> {
 }
 
 #[gtest]
+fn a_files_rule_checks_up_to_the_last_dot() -> Result<()> {
+    let mut text = StrBuf::new();
+    writeln!(text, "{WORDS}files = \"kebab\"").or_fail()?;
+    verify_that!(
+        checked(
+            text.as_str(),
+            &["zz-app.c", "zz.App_Init.c", "zz-1.2_App.c"],
+            false
+        )?,
+        elements_are![
+            eq(""),
+            eq("name is not kebab (rename to \"zz-app-init.c\")"),
+            eq("name is not kebab (rename to \"zz-1-2-app.c\")"),
+        ]
+    )
+}
+
+#[gtest]
 fn reserved_stems_fail_in_any_case_and_end() -> Result<()> {
     verify_that!(
         portable(&["aux.c", "Com1.tar.gz", "NUL", "auxiliary.c", "con-fig.md"])?,

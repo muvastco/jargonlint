@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>jargonlint vs eslint</title>
+    <meta property="og:title" content="jargonlint vs eslint">
+    <meta
+      property="og:description"
+      content="eslint finds bugs and patterns in JavaScript code. jargonlint checks each word in a name, a comment or a doc with a list your team keeps. See where the two tools differ."
+   >
+    <meta property="og:url" content="https://jargonlint.com/why/jargonlint-vs-eslint">
+    <meta property="og:type" content="article">
+    <meta
+      name="description"
+      content="eslint finds bugs and patterns in JavaScript code. jargonlint checks each word in a name, a comment or a doc with a list your team keeps. See where the two tools differ."
+   >
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/why/jargonlint-vs-eslint">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why" aria-current="true">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/why">Why</a></li>
+        <li><a href="/why/compare">Compare</a></li>
+        <li><a href="/why/jargonlint-vs-eslint" aria-current="page">vs eslint</a></li>
+      </ul>
+      <!-- /gen -->
+
+      <h1>What do the name rules in eslint let through?</h1>
+      <p class="lead">
+        eslint is a lint for bugs in JavaScript code. A few of its rules check names. Each of those
+        rules checks a whole name with a list or a pattern that you write.
+      </p>
+      <img
+        class="title-image"
+        src="../img/vs-eslint.svg"
+        alt="The name eslint, as a row of blocks with one letter in each block"
+        width="428"
+        height="156"
+     >
+      <p class="date">Written <time datetime="2026-12-15">2026-12-15</time></p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>A team wants to ban two words in names, and sets the <code>id-denylist</code> rule:</p>
+        <pre><code>"id-denylist": ["error", "data", "resilient"]</code></pre>
+        <p>An agent then writes a file.</p>
+        <p>Example:</p>
+        <pre><code>function executeResilientFetch(userData) {
+  return hydrate(userData);
+}</code></pre>
+        <p>
+          The rule checks each whole name with the list. <code>userData</code> is not the same name
+          as <code>data</code>. <code>executeResilientFetch</code> is not the same name as
+          <code>resilient</code>. Both names pass.
+        </p>
+      </section>
+
+      <section aria-labelledby="cases">
+        <h2 id="cases">What the docs say</h2>
+
+        <h3 id="names">Four rules for names</h3>
+        <p>
+          eslint has four rules for a name. <code>id-denylist</code> bans the names you list
+          (<a href="#eslint-denylist"><cite>ESLint, 2026a</cite></a>). <code>id-length</code> sets
+          the length of a name. <code>id-match</code> holds a name to a pattern, and
+          <code>camelcase</code> sets the case.
+        </p>
+        <p>
+          Limit: no rule splits a name into words, so a longer name can hold a word you ban. A
+          person also has to know each name to ban.
+        </p>
+
+        <h3 id="text">Code, and no prose</h3>
+        <p>eslint will read the syntax tree of the code. The rules are for what the code does.</p>
+        <p>Limit: the words in a comment or a doc get no check. eslint has no grade for prose.</p>
+
+        <h3 id="stack">JavaScript first</h3>
+        <p>
+          eslint needs Node.js 20.19, 22.13, or 24 and up (<a href="#eslint-start"><cite>ESLint,
+          2026b</cite></a>). The core tool can read one kind of code, and that is JavaScript. You
+          add a plugin to read a new kind of code, and a plugin is an npm package
+          (<a href="#eslint-plugins"><cite>ESLint, 2026c</cite></a>).
+        </p>
+        <p>Limit: a repo in Go or Rust has to add Node.js to use the tool.</p>
+      </section>
+
+      <section aria-labelledby="access">
+        <h2 id="access">What the tool can access</h2>
+        <p>
+          The config, <code>eslint.config.js</code>, is a JavaScript file
+          (<a href="#eslint-config"><cite>ESLint, 2026d</cite></a>). A lint run starts with that
+          file. So the run can do what any code on your system can do. Each plugin is npm code with
+          the same access.
+        </p>
+        <p>
+          People have used that access. In 2018 a person from outside got into an npm account. The
+          account was that of a team member. That person put out bad releases of
+          <code>eslint-scope</code> and <code>eslint-config-eslint</code>. The bad code sent npm
+          tokens out to that person. The team wrote a full report
+          (<a href="#eslint-2018"><cite>ESLint, 2018</cite></a>).
+        </p>
+        <p>
+          In 2025 one release of <code>eslint-config-prettier</code>, a package by other people, has
+          bad code in the files (<a href="#cve-2025-54313"><cite>CVE Program, 2025</cite></a>).
+        </p>
+        <p>
+          The eslint package has one known hole of its own, from 2021. A pattern in the code was
+          slow on some input. The risk score was not high.
+        </p>
+      </section>
+
+      <section aria-labelledby="cost">
+        <h2 id="cost">The cost</h2>
+        <p>
+          eslint is the right tool to find a bug in your code. The cost is for a team that uses the
+          name rules to keep words plain. The team has to add each name to the ban list by hand. The
+          odd words stay in longer names and in comments.
+        </p>
+      </section>
+
+      <section aria-labelledby="fixes">
+        <h2 id="fixes">What people try</h2>
+        <dl>
+          <dt>A longer <code>id-denylist</code></dt>
+          <dd>The list has a ban on <code>data</code>. The agent writes <code>userData</code>.</dd>
+          <dt>A pattern in <code>id-match</code></dt>
+          <dd>
+            A pattern can ban a word in a name. Each word needs its own part of the pattern, so a
+            long pattern is hard to read.
+          </dd>
+          <dt>A spell check plugin</dt>
+          <dd>The plugin checks for a wrong letter. A rare word has none.</dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="fix">
+        <h2 id="fix">The fix: jargonlint</h2>
+        <p>
+          jargonlint is a lint for words. The lint checks the words in code names, comments and
+          docs. The lint splits each name at each case change, <code>_</code> and <code>-</code>.
+          Each part must be on your list of words.
+        </p>
+        <p>The config for the example is short:</p>
+        <pre><code>[name]
+check = ["src/**"]
+
+[words]
+common = ["data", "fetch", "user"]</code></pre>
+        <p>The lint flags the three words that are off the list:</p>
+        <pre><code>./src/fetch.js
+  1:10  error  unknown word "execute" (name)
+  1:17  error  unknown word "resilient" (name)
+  2:10  error  unknown word "hydrate" (name)
+
+3 problems</code></pre>
+        <p>
+          The lint finds no bugs in code, so keep eslint for that job. The two tools share no check.
+        </p>
+        <p>
+          Here is the same check for this lint. The tool is one binary with no network code. The
+          tool does not need Node.js. The binary does not run other tools. The config is a TOML
+          file. A TOML file holds data, and can not run code (<a href="#security"><cite>jargonlint,
+          2026</cite></a>).
+        </p>
+        <p>
+          The lint has limits of its own. The word data is English only. The tool is new, and few
+          people have read the code to find holes. The short install is a script piped to
+          <code>sh</code>. The script checks the sha256 of each download.
+        </p>
+        <p>
+          See <a href="/how">How</a> to add the tool and <a href="/why/compare">Compare</a> for the
+          table of checks. Read more: <a href="/why/words-in-names">odd words in a code name</a> and
+          <a href="/why/new-words">why AI code has new words</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ul class="references">
+          <li id="eslint-denylist">
+            <cite>ESLint. (2026a). id-denylist. ESLint docs.</cite>
+            <a href="https://eslint.org/docs/latest/rules/id-denylist">Read</a>
+          </li>
+          <li id="eslint-start">
+            <cite>ESLint. (2026b). Getting started with ESLint. ESLint docs.</cite>
+            <a href="https://eslint.org/docs/latest/use/getting-started">Read</a>
+          </li>
+          <li id="eslint-plugins">
+            <cite>ESLint. (2026c). Configure plugins. ESLint docs.</cite>
+            <a href="https://eslint.org/docs/latest/use/configure/plugins">Read</a>
+          </li>
+          <li id="eslint-config">
+            <cite>ESLint. (2026d). Configuration files. ESLint docs.</cite>
+            <a href="https://eslint.org/docs/latest/use/configure/configuration-files">Read</a>
+          </li>
+          <li id="eslint-2018">
+            <cite>ESLint. (2018). Postmortem for malicious packages published on July 12th, 2018. ESLint blog.</cite>
+            <a href="https://eslint.org/blog/2018/07/postmortem-for-malicious-package-publishes/">Read</a>
+          </li>
+          <li id="cve-2025-54313">
+            <cite>CVE Program. (2025). CVE-2025-54313. MITRE.</cite>
+            <a href="https://www.cve.org/CVERecord?id=CVE-2025-54313">Read</a>
+          </li>
+          <li id="security">
+            <cite>jargonlint. (2026). Security. GitHub.</cite>
+            <a href="https://github.com/muvastco/jargonlint/blob/main/docs/SECURITY.md">Read</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <!-- gen:footer -->
+      <nav aria-label="Footer">
+        <div>
+          <h2><a href="/why">Why</a></h2>
+          <ul>
+            <li><a href="/why/compare">Compare</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/what">What</a></h2>
+          <ul>
+            <li><a href="/what/code">Code</a></li>
+            <li><a href="/what/paths">Paths</a></li>
+            <li><a href="/what/file-types">File types</a></li>
+            <li><a href="/what/reading-level">Reading level</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/when">When</a></h2>
+          <ul>
+            <li><a href="/when/agent-skill">Agent skill</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/where">Where</a></h2>
+          <ul>
+            <li><a href="https://github.com/muvastco/jargonlint">GitHub</a></li>
+            <li><a href="https://crates.io/crates/jargonlint">crates.io</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/releases">Releases</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/how">How</a></h2>
+          <ul>
+            <li><a href="/how/commands">Commands</a></li>
+            <li><a href="/how/config">Config</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Docs</h2>
+          <ul>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/SECURITY.md">Security</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/SUPPORT.md">Get help</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CONTRIBUTING.md">How to help</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/ARCHITECTURE.md">Code map</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/GOVERNANCE.md">Governance</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/RELEASE.md">Release</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CHANGELOG.md">Changelog</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CODE_OF_CONDUCT.md">Code of conduct</a></li>
+          </ul>
+        </div>
+      </nav>
+      <!-- /gen -->
+      <p>jargonlint, MIT license.</p>
+    </footer>
+  </body>
+</html>

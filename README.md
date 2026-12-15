@@ -1,13 +1,11 @@
 <h1 align="center"><img src="assets/img/words.svg" alt="jargonlint" width="100%"></h1>
 
-<h3 align="center">A fast lint for the words, symbols and <a href="https://jargonlint.com/what/reading-level">grade</a> of any* file.</h3>
+<h3 align="center">A fast lint for the words, symbols and <a href="https://jargonlint.com/what/reading-level">grade</a> of <a href="https://jargonlint.com/what/file-types">any</a> file.</h3>
 
 <p align="center">
 <a href="https://github.com/muvastco/jargonlint/actions/workflows/ci.yml"><img src="https://github.com/muvastco/jargonlint/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
 <a href="https://github.com/muvastco/jargonlint/actions/workflows/release-plz.yml"><img src="https://github.com/muvastco/jargonlint/actions/workflows/release-plz.yml/badge.svg?branch=main" alt="release-plz"></a>
 </p>
-
-<p align="center"><sub>* 303 file types. See <a href="https://jargonlint.com/what/file-types">File types</a>.</sub></p>
 
 &nbsp;
 
