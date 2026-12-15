@@ -1619,6 +1619,34 @@ fn init_skips_a_file_that_cannot_be_read() -> Result<()> {
 }
 
 #[gtest]
+fn init_writes_consistent_words_as_terms() -> Result<()> {
+    let dir = empty("init-terms")?;
+    fs::write(
+        dir.join("a.rs"),
+        "pub struct RuleSet {\n    pub grade: GradeRuleSet,\n    pub prune: PruneRuleSet,\n    pub path: NameRuleSet,\n}\npub struct Other {\n    pub path: PathRuleSet,\n}\n",
+    )
+    .or_fail()?;
+    let output = init(&dir)?;
+    verify_that!(output.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        contains_substring("to jargonlint.toml, 2 as terms, and")
+    )?;
+    let config = Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?).or_fail()?;
+    verify_that!(
+        config.as_ref(),
+        contains_substring("terms = [\"grade\", \"prune\"]\n")
+            .and(contains_substring("    \"path\",\n"))
+            .and(not(contains_substring("    \"grade\",\n")))
+            .and(not(contains_substring("    \"prune\",\n")))
+    )?;
+    verify_that!(
+        named(&dir)?.as_ref(),
+        not(contains_substring("grade")).and(not(contains_substring("prune")))
+    )
+}
+
+#[gtest]
 fn init_keeps_a_config_that_exists() -> Result<()> {
     let dir = folder("init-exists", CONFIG)?;
     let output = init(&dir)?;

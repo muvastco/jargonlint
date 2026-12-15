@@ -27,6 +27,7 @@ stdin = "<text>"
 stdout = "-"
 stdout_bytes = 1048576
 symbols = "symbols"
+terms = "terms"
 text = "text"
 type_words = [
   ["a nonzero usize", "a whole number of 1 or more"],

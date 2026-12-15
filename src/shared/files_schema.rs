@@ -34,6 +34,7 @@ pub(crate) struct FilesSchema {
     stdout: Box<str>,
     stdout_bytes: usize,
     symbols: Box<str>,
+    terms: Box<str>,
     text: Box<str>,
     type_words: Vec<(Box<str>, Box<str>)>,
     words: Box<str>,
@@ -70,6 +71,7 @@ impl FilesSchema {
             stdout: Str::from(self.stdout),
             stdout_bytes: self.stdout_bytes,
             symbols: Str::from(self.symbols),
+            terms: Str::from(self.terms),
             text: Str::from(self.text),
             type_words: self
                 .type_words

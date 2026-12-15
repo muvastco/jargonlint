@@ -1,8 +1,9 @@
 use crate::domain::{ReadingLevel, Tally};
 use crate::model::{AppError, Config, InitRequest, Input, LintResponse, PruneFilter, RunError};
-use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo, WordRepo};
+use crate::repo::{ConsoleRepo, FileRepo, PosRepo, SettingsRepo, WordRepo, WordTreeRepo};
 use crate::service::lint_service::{build, walk};
-use crate::shared::{Deserialization, FilePath, PickTree, Serialization, Str, StrBuf};
+use crate::service::term_service;
+use crate::shared::{Deserialization, FilePath, PickTree, Serialization, Set, Str, StrBuf};
 
 #[derive(Debug)]
 pub struct InitService;
@@ -113,9 +114,13 @@ fn run(request: InitRequest, defaults: &Config) -> AppError<()> {
     let lint = build(config)?;
     let mut tally = Tally::new(&lint.words);
     let mut skipped = Vec::with_capacity(usize::MIN);
+    let mut sources = Vec::with_capacity(usize::MIN);
     for path in paths {
         match FileRepo::read_text(path, bom, binary) {
-            Ok(Some(text)) => lint.tally(&text.text, &mut tally),
+            Ok(Some(text)) => {
+                lint.tally(&text.text, &mut tally);
+                sources.push(text);
+            }
             Ok(None) => {}
             Err(RunError::Read {
                 path,
@@ -144,7 +149,29 @@ fn run(request: InitRequest, defaults: &Config) -> AppError<()> {
         |word| ReadingLevel::syllables(word, lint.dictionary, &lint.config.syllables),
     );
     let (source, unused) = Serialization::prune(source, &lint.config, &drop)?;
+    let found = term_service::tally(&lint, &sources)?;
+    let broken: Vec<Str> = found
+        .breaks
+        .iter()
+        .chain(&found.docs)
+        .flat_map(|term| {
+            [
+                Str::from(term.field.as_ref()),
+                Str::from(term.lead.as_ref()),
+            ]
+        })
+        .collect();
+    let all =
+        lint.lookup(WordTreeRepo::tree())
+            .list(found, &Set::default(), PosRepo::parts_of_speech());
+    let mut terms = Set::new();
+    for (word, _uses) in &all.consistent {
+        if !broken.contains(word) {
+            let _new: bool = terms.0.insert(word.as_ref());
+        }
+    }
+    let (source, moved) = Serialization::terms(source, &lint.config, &terms)?;
     let path = FileRepo::create(source)?;
-    ConsoleRepo::wrote(count - unused, unused, &path);
+    ConsoleRepo::wrote(count - unused, moved, unused, &path);
     Ok(())
 }

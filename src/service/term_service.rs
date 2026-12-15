@@ -1,4 +1,4 @@
-use crate::domain::TermReport;
+use crate::domain::{Lint, TermReport};
 use crate::model::{AppError, Config, Format, Input, LintResponse, Source, TermRequest, TermTally};
 use crate::repo::{ConsoleRepo, PosRepo, WordTreeRepo};
 use crate::service::ParseService;
@@ -24,13 +24,30 @@ fn run(input: Input, format: Option<Format>, user: &Source, config: Config) -> A
         None => config.output.format,
     };
     let sources = sources(input, &config, user)?;
-    let threads = config.threads;
     let lint = build(config)?;
+    let tree = WordTreeRepo::tree();
+    let tally = tally(&lint, &sources)?;
+    let empty = Set::default();
+    let terms = lint.terms.as_ref().map_or(&empty, |terms| &terms.words);
+    let found = lint
+        .lookup(tree)
+        .list(tally, terms, PosRepo::parts_of_speech());
+    ConsoleRepo::print(
+        &lint.config.files,
+        &TermReport {
+            format,
+            list: &found,
+            sources: &sources,
+        },
+    )
+}
+
+pub(crate) fn tally(lint: &Lint, sources: &[Source]) -> AppError<TermTally> {
     let tree = WordTreeRepo::tree();
     let lexers = Memo::default();
     let mut tally = TermTally::default();
     for found in Parallelism::map(
-        threads,
+        lint.config.threads,
         sources.iter().enumerate().collect(),
         |(file, source)| {
             let spans =
@@ -45,17 +62,5 @@ fn run(input: Input, format: Option<Format>, user: &Source, config: Config) -> A
         tally.docs.extend(found.docs);
         tally.fits.extend(found.fits);
     }
-    let empty = Set::default();
-    let terms = lint.terms.as_ref().map_or(&empty, |terms| &terms.words);
-    let found = lint
-        .lookup(tree)
-        .list(tally, terms, PosRepo::parts_of_speech());
-    ConsoleRepo::print(
-        &lint.config.files,
-        &TermReport {
-            format,
-            list: &found,
-            sources: &sources,
-        },
-    )
+    Ok(tally)
 }
