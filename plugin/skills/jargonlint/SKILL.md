@@ -28,7 +28,9 @@ Do each step in order. If the user names paths, pass them to each run.
 2. If the repo has no `jargonlint.toml`, run `jargonlint init`. Its list is
    the common words in the files. `init` also sets the grade to run on
    Markdown, and sets `path.presets` and `name.check` for the code in the
-   repo. Say to the user that `init` wrote the file.
+   repo. `init` also writes each word the code uses for one thing only to
+   `words.terms`, not to `words.common`. Say to the user that `init` wrote the file, and name
+   each word in `words.terms`.
 3. See which files the lint checks. Run `git ls-files`. Group the files by
    type, as in `*.sh` or `*.yml`. Skip binary files. Skip the groups that
    `text.check` matches. Run `jargonlint -f words PATHS` on each
@@ -145,10 +147,12 @@ on the list needs no change.
 - Symbol: use the plain ASCII form, as `-` for a long line.
 - A hit on a sentence: use the rules below.
 
-Add a word to `words.common` if no other word can do. A name is most apt to
-need a new word on the list.
-Name each word you put in to the user. Do not add paths to `skip.paths`, or
-set a new grade, to hide a hit. Only the user can make that call.
+Ask the user before each change to `jargonlint.toml`. If no other
+word can do, ask the user to add the word to `words.common`. Then end your
+turn at the ask. A name is most apt to need a new word on the list.
+Ask first for each other key too, as `skip.paths`, `grade.max`,
+`symbols.allowed` or a `check` list. Never change a key to hide a hit.
+In Claude Code, the user also has a prompt at each write to the file.
 
 ## Cut first
 

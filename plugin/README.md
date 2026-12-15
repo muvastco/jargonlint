@@ -16,6 +16,13 @@ Each part of the run has its own command:
 | `/jargonlint:rewrite` | Make a file or some text plain |
 | `/jargonlint:word` | Show each use of a word, and ask to cut that word |
 
+In Claude Code, the plugin has a guard on `jargonlint.toml`:
+
+- You get a prompt before an agent edits the file or runs `prune`.
+- If some other tool changes the file, the plugin shows you a note.
+- In CI, where you see no prompt, the agent must keep the file as is.
+  Change the file by hand, or in a run with a prompt.
+
 The skill uses the `jargonlint` tool. With no tool in the shell, the skill
 will ask you to add the tool first.
 
