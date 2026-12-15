@@ -220,6 +220,36 @@ fn a_term_passes_the_word_check_and_prune_keeps_the_term() -> Result<()> {
 }
 
 #[gtest]
+fn prune_keeps_a_word_that_only_a_file_name_uses() -> Result<()> {
+    let config = "[text]\ncheck = [\"**/*.md\"]\n[path]\ncheck = [\"**/*.md\"]\nfiles = \"kebab\"\n[words]\ncommon = [\"notes\", \"sha\", \"sum\", \"word\"]\n";
+    let dir = folder("prune-paths", config)?;
+    fs::write(dir.join("notes.md"), "word\n").or_fail()?;
+    fs::write(dir.join("sha256sum-notes.md"), "word\n").or_fail()?;
+    verify_that!(lint_folder(&dir)?.status.code(), some(eq(0)))?;
+    verify_that!(prune(&dir, &[])?.status.code(), some(eq(0)))?;
+    let text_only = prune(&dir, &["--dry-run", "--only-text", "--max-count", "9"])?;
+    verify_that!(
+        Str::from_utf8(text_only.stdout).or_fail()?.as_ref(),
+        not(contains_substring("notes"))
+    )?;
+    let uses = prune(
+        &dir,
+        &["--dry-run", "--uses", "--word", "sha", "-f", "unix"],
+    )?;
+    verify_that!(
+        Str::from_utf8(uses.stdout).or_fail()?.as_ref(),
+        contains_substring("sha256sum-notes.md:1:1: use of \"sha\" (path)")
+    )?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        eq(config)
+    )?;
+    verify_that!(lint_folder(&dir)?.status.code(), some(eq(0)))
+}
+
+#[gtest]
 fn a_second_word_for_a_term_hits_with_the_term() -> Result<()> {
     let dir = term_folder("terms-hits", "[\"path\", \"start\"]")?;
     fs::write(

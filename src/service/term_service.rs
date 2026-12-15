@@ -23,7 +23,7 @@ fn run(input: Input, format: Option<Format>, user: &Source, config: Config) -> A
         Some(format) => format,
         None => config.output.format,
     };
-    let sources = sources(input, &config, user)?;
+    let sources = sources(input, &config, user, None)?;
     let lint = build(config)?;
     let tree = WordTreeRepo::tree();
     let tally = tally(&lint, &sources)?;
