@@ -378,6 +378,7 @@ skip = [
 ]
 presets = ["rust", "markdown"]
 files = "kebab"
+ends = { "tar.zst" = "kebab" }
 
 [path.in.docs]
 ends = { md = "screaming_snake" }
