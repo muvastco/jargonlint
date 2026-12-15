@@ -7,13 +7,13 @@
     <meta property="og:title" content="When | jargonlint">
     <meta
       property="og:description"
-      content="When to run the lint: at each commit, on each branch and at the end of each job."
+      content="When to run the lint: in CI on each pull request, and before that with a git hook."
    >
     <meta property="og:url" content="https://jargonlint.com/when">
     <meta property="og:type" content="article">
     <meta
       name="description"
-      content="When to run the lint: at each commit, on each branch and at the end of each job."
+      content="When to run the lint: in CI on each pull request, and before that with a git hook."
    >
     <link rel="stylesheet" href="style.css">
     <link rel="canonical" href="https://jargonlint.com/when">
@@ -38,105 +38,29 @@
       <!-- gen:section -->
       <ul class="contents section">
         <li><a href="/when" aria-current="page">When</a></li>
+        <li><a href="/when/github-actions">GitHub Actions</a></li>
+        <li><a href="/when/ci">Other CI</a></li>
+        <li><a href="/when/git-hooks">Git hooks</a></li>
         <li><a href="/when/agent-skill">Agent skill</a></li>
       </ul>
       <!-- /gen -->
       <h1>When</h1>
-      <p>Run the lint:</p>
-      <ul>
-        <li>at each commit, with <a href="#commit"><code>jargonlint commit</code></a></li>
-        <li>on each branch, with <a href="#branch"><code>jargonlint branch</code></a></li>
-        <li>at the end of each job, with the <a href="/when/agent-skill">agent skill</a></li>
-      </ul>
-      <h2 id="commit">Commit</h2>
-      <pre><code>jargonlint commit --file PATH [-f FORMAT] [-c PATH]
-jargonlint commit --stdin [-f FORMAT] [-c PATH]
-jargonlint commit RANGE [-f FORMAT] [-c PATH]
-</code></pre>
       <p>
-        <code>commit</code> lints commit text. The words must be on your list. The subject and
-        each sentence below must pass the grade. Pass one of:
+        Run the lint in CI, on each pull request. A hit then fails the job, so the hit stays
+        out of your main branch. Each person and each agent has the same check.
       </p>
       <ul>
-        <li><code>--file PATH</code> lints the text in a file. Use this in a git hook.</li>
-        <li><code>--stdin</code> lints one commit text from stdin.</li>
-        <li>
-          <code>RANGE</code> lints each commit in a git range, like <code>main..HEAD</code>. Use
-          this in CI. Merge commits are left out. Each hit names the short hash of its commit.
-        </li>
+        <li>In CI, with <a href="/when/github-actions">GitHub Actions</a>.</li>
+        <li>In <a href="/when/ci">some other CI</a>, with three commands.</li>
+        <li>Before CI, at each commit, with a <a href="/when/git-hooks">git hook</a>.</li>
+        <li>Before CI, at the end of each job, with the <a href="/when/agent-skill">agent skill</a>.</li>
       </ul>
-      <p>To lint each commit as you write the commit, save this as <code>.git/hooks/commit-msg</code>:</p>
-      <pre><code>#!/bin/sh
-jargonlint commit --file "$1"
-</code></pre>
+      <p>The step for GitHub Actions:</p>
+      <pre><code>steps:
+  - uses: actions/checkout@v7
+  - uses: muvastco/jargonlint@stable</code></pre>
       <p>
-        With <code>--file</code>, the lint skips each line that starts with <code>#</code>. The
-        lint skips the diff below the cut line too. Lines like <code>Signed-off-by:</code> are
-        skipped each time. The subject has a limit,
-        <code>git.commit.max_subject_chars</code>. The line below the subject must be empty.
-      </p>
-      <p>
-        Set <code>git.commit.types</code> to check the form of the subject too. The form is
-        <code>type(scope): text</code>, as in <code>fix(api): read the last page</code>. The type
-        must be on your list. The text must start with a lower case letter and have no dot at
-        the end. With <code>git.commit.scopes</code> set, the scope must be on that list. With
-        <code>git.commit.require_scope</code> set, each subject needs a scope. See
-        <a href="/when#git">Config</a> for each key.
-      </p>
-      <p>To lint a folder named <code>commit</code>, pass the folder as <code>./commit</code>.</p>
-      <h2 id="branch">Branch</h2>
-      <pre><code>jargonlint branch [NAME] [-f FORMAT] [-c PATH]
-</code></pre>
-      <p>
-        <code>branch</code> lints a branch name. With no name, <code>branch</code> lints the
-        branch you are on. Each word in the name must be on your list.
-      </p>
-      <p>
-        Set <code>git.branch.cases</code> to check the case of each part, as in
-        <code>cases = ["kebab"]</code>. The hit names the fix:
-        <code>rename to "fix/last-page"</code>. Set <code>git.branch.prefixes</code> to check the
-        part before the first <code>/</code>. Names that fit a glob in
-        <code>git.branch.skip</code> pass.
-      </p>
-      <p>To lint a folder named <code>branch</code>, pass the folder as <code>./branch</code>.</p>
-      <h2 id="git">Git</h2>
-      <p>
-        The <code>[git.commit]</code> keys set what <code>jargonlint commit</code> checks. The
-        <code>[git.branch]</code> keys set what <code>jargonlint branch</code> checks.
-      </p>
-      <pre><code>[git.commit]
-types = ["feat", "fix", "docs"]
-scopes = ["api", "site"]
-require_scope = true
-
-[git.branch]
-cases = ["kebab"]
-prefixes = ["feat", "fix", "docs"]
-skip = ["main"]
-</code></pre>
-      <ul>
-        <li>
-          <code>types</code> is the list of types a subject can start with. With an empty
-          list, the form is not checked.
-        </li>
-        <li><code>scopes</code> is the list of scopes. With an empty list, each scope passes.</li>
-        <li>
-          <code>cases</code> is a list of case names from <a href="/what/paths">Paths</a>. Each
-          part of a branch name must fit one of them. With an empty list, each case passes.
-        </li>
-        <li>
-          <code>prefixes</code> is the list for the part before the first <code>/</code>. With an
-          empty list, each name passes.
-        </li>
-        <li><code>skip</code> is a list of globs. A branch name that fits one is not checked.</li>
-      </ul>
-      <p>
-        The patterns for a subject are in <code>git.commit.subject</code>,
-        <code>git.commit.scope</code> and <code>git.commit.description</code>. The pattern in
-        <code>git.commit.skip</code> names each subject git writes, like <code>Merge</code> and
-        <code>fixup!</code>. The lint skips a subject like that. A config file can not set
-        <code>git.commit.log</code> or <code>git.branch.current</code>. Those two keys hold the
-        git command the lint runs.
+        See <a href="/what/git">Git</a> for the check of each commit and each branch name.
       </p>
     </main>
     <footer class="site-footer">
@@ -155,11 +79,15 @@ skip = ["main"]
             <li><a href="/what/paths">Paths</a></li>
             <li><a href="/what/file-types">File types</a></li>
             <li><a href="/what/reading-level">Reading level</a></li>
+            <li><a href="/what/git">Git</a></li>
           </ul>
         </div>
         <div>
           <h2><a href="/when">When</a></h2>
           <ul>
+            <li><a href="/when/github-actions">GitHub Actions</a></li>
+            <li><a href="/when/ci">Other CI</a></li>
+            <li><a href="/when/git-hooks">Git hooks</a></li>
             <li><a href="/when/agent-skill">Agent skill</a></li>
           </ul>
         </div>
