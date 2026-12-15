@@ -14,7 +14,6 @@ button.addEventListener("click", async () => {
     await navigator.clipboard.writeText(code.textContent);
   } catch {
     done = false;
-    // No tick on a fail: select the line so the user can copy by hand.
     getSelection().selectAllChildren(code);
   }
   icon.hidden = done;

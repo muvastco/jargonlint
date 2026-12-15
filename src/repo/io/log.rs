@@ -62,14 +62,14 @@ impl Log {
         }
     }
 
-    pub(crate) fn wrote(count: usize, unused: usize, path: &FilePath) {
+    pub(crate) fn wrote(count: usize, terms: usize, unused: usize, path: &FilePath) {
         if count == NonZeroUsize::MIN.get() {
             tracing::info!(
-                "jargonlint: wrote 1 word to {path}, and left out {unused} that no file uses"
+                "jargonlint: wrote 1 word to {path}, {terms} as terms, and left out {unused} that no file uses"
             );
         } else {
             tracing::info!(
-                "jargonlint: wrote {count} words to {path}, and left out {unused} that no file uses"
+                "jargonlint: wrote {count} words to {path}, {terms} as terms, and left out {unused} that no file uses"
             );
         }
     }

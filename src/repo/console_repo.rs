@@ -49,7 +49,7 @@ impl ConsoleRepo {
         Log::to_prune(count, path);
     }
 
-    pub(crate) fn wrote(count: usize, unused: usize, path: &FilePath) {
-        Log::wrote(count, unused, path);
+    pub(crate) fn wrote(count: usize, terms: usize, unused: usize, path: &FilePath) {
+        Log::wrote(count, terms, unused, path);
     }
 }

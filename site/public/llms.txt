@@ -35,7 +35,7 @@
 - [File types](https://jargonlint.com/what/file-types): Each file end the lint can read.
 - [What is a reading grade? Can a model keep to one?](https://jargonlint.com/what/reading-level): A reading grade is a count of the letters and words in text. A model that you ask for a grade will often miss. So let code count, and let the model fix.
 - [Git](https://jargonlint.com/what/git): Rules for the text of each commit and the name of each branch.
-- [When](https://jargonlint.com/when): When to run the lint: in CI on each pull request, and before that with a git hook.
+- [When](https://jargonlint.com/when): When to run the lint: in CI on each pull request, and before that with a git hook or the agent plugin.
 - [GitHub Actions](https://jargonlint.com/when/github-actions): Run the lint in GitHub Actions, on each pull request.
 - [Other CI](https://jargonlint.com/when/ci): Run the lint in any CI, with three commands.
 - [Git hooks](https://jargonlint.com/when/git-hooks): Run the lint at each commit, with a git hook and one git config key.

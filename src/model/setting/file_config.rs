@@ -30,6 +30,7 @@ pub struct FileConfig {
     pub stdout: Str,
     pub stdout_bytes: usize,
     pub symbols: Str,
+    pub terms: Str,
     pub text: Str,
     pub type_words: Vec<(Str, Str)>,
     pub words: Str,

@@ -164,6 +164,39 @@ impl Serialization {
         }
         output(&doc, path)
     }
+
+    pub(crate) fn terms(
+        source: Source,
+        config: &Config,
+        found: &Set<&str>,
+    ) -> AppError<(Source, usize)> {
+        let (mut doc, path) = parse(source)?;
+        let Some(table) = doc
+            .get_mut(&config.files.words)
+            .and_then(|item| item.as_table_like_mut())
+        else {
+            return Err(RunError::NoWords { path });
+        };
+        let Some(words) = table
+            .get_mut(&config.files.common)
+            .and_then(|item| item.as_array_mut())
+        else {
+            return Err(RunError::NoWords { path });
+        };
+        let mut terms: Vec<Str> = words
+            .iter()
+            .filter_map(Value::as_str)
+            .filter(|word| found.contains(word))
+            .map(Str::from)
+            .collect();
+        terms.sort();
+        let moved = retain(words, config.words.newline, found);
+        drop(table.insert(
+            &config.files.terms,
+            Item::Value(Value::Array(array(&terms))),
+        ));
+        Ok((output(&doc, path)?, moved))
+    }
 }
 
 fn array(items: &[Str]) -> Array {

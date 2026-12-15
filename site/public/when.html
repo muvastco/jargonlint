@@ -7,13 +7,13 @@
     <meta property="og:title" content="When | jargonlint">
     <meta
       property="og:description"
-      content="When to run the lint: in CI on each pull request, and before that with a git hook."
+      content="When to run the lint: in CI on each pull request, and before that with a git hook or the agent plugin."
    >
     <meta property="og:url" content="https://jargonlint.com/when">
     <meta property="og:type" content="article">
     <meta
       name="description"
-      content="When to run the lint: in CI on each pull request, and before that with a git hook."
+      content="When to run the lint: in CI on each pull request, and before that with a git hook or the agent plugin."
    >
     <link rel="stylesheet" href="style.css">
     <link rel="canonical" href="https://jargonlint.com/when">
@@ -54,7 +54,15 @@
         <li>In <a href="/when/ci">some other CI</a>, with three commands.</li>
         <li>Before CI, at each commit, with a <a href="/when/git-hooks">git hook</a>.</li>
         <li>Before CI, at the end of each job, with the <a href="/when/agent-skill">agent skill</a>.</li>
+        <li>
+          Before you code, add the <a href="/when/agent-skill#before-you-code">agent plugin</a>.
+        </li>
       </ul>
+      <p>
+        Add the plugin first, so the agent has the rules from the first line. The plugin
+        has a guard on the config too. The agent must ask you before a change to
+        <code>jargonlint.toml</code>, so a hit is hard to hide in that file.
+      </p>
       <p>
         See <a href="/what/git">Git</a> for the check of each commit and each branch name.
       </p>
