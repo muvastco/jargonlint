@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.8](https://github.com/muvastco/jargonlint/compare/v0.7.7...v0.7.8) - 2026-12-15
+
+### Added
+
+- *(plugin)* guard the config, and let init fill terms ([#106](https://github.com/muvastco/jargonlint/pull/106))
+- *(site)* make CI the point of the When page ([#104](https://github.com/muvastco/jargonlint/pull/104))
+
+### Fixed
+
+- *(prune)* count the words in file names ([#107](https://github.com/muvastco/jargonlint/pull/107))
+
 ## [0.7.7](https://github.com/muvastco/jargonlint/compare/v0.7.6...v0.7.7) - 2026-12-15
 
 ### Added
