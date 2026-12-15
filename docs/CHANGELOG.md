@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.7](https://github.com/muvastco/jargonlint/compare/v0.7.6...v0.7.7) - 2026-12-15
+
+### Added
+
+- *(site)* add a page for each tool, and fix the copy button ([#101](https://github.com/muvastco/jargonlint/pull/101))
+
 ## [0.7.6](https://github.com/muvastco/jargonlint/compare/v0.7.5...v0.7.6) - 2026-12-14
 
 ### Added
