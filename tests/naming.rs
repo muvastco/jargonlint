@@ -425,6 +425,15 @@ fn a_files_rule_checks_up_to_the_last_dot() -> Result<()> {
             eq("name is not kebab (rename to \"zz-app-init.c\")"),
             eq("name is not kebab (rename to \"zz-1-2-app.c\")"),
         ]
+    )?;
+    verify_that!(
+        checked(text.as_str(), &["zz.test.js"], false)?,
+        elements_are![eq("name is not kebab (rename to \"zz-test.js\")")]
+    )?;
+    writeln!(text, "ends = {{ \"test.js\" = \"kebab\" }}").or_fail()?;
+    verify_that!(
+        checked(text.as_str(), &["zz.test.js"], false)?,
+        elements_are![eq("")]
     )
 }
 

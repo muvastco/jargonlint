@@ -31,7 +31,11 @@
   <url><loc>https://jargonlint.com/what/paths</loc></url>
   <url><loc>https://jargonlint.com/what/file-types</loc></url>
   <url><loc>https://jargonlint.com/what/reading-level</loc></url>
+  <url><loc>https://jargonlint.com/what/git</loc></url>
   <url><loc>https://jargonlint.com/when</loc></url>
+  <url><loc>https://jargonlint.com/when/github-actions</loc></url>
+  <url><loc>https://jargonlint.com/when/ci</loc></url>
+  <url><loc>https://jargonlint.com/when/git-hooks</loc></url>
   <url><loc>https://jargonlint.com/when/agent-skill</loc></url>
   <url><loc>https://jargonlint.com/where</loc></url>
   <url><loc>https://jargonlint.com/how</loc></url>

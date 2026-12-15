@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GitHub Actions | jargonlint</title>
+    <meta property="og:title" content="GitHub Actions | jargonlint">
+    <meta property="og:description" content="Run the lint in GitHub Actions, on each pull request.">
+    <meta property="og:url" content="https://jargonlint.com/when/github-actions">
+    <meta property="og:type" content="article">
+    <meta name="description" content="Run the lint in GitHub Actions, on each pull request.">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/when/github-actions">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when" aria-current="true">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/when">When</a></li>
+        <li><a href="/when/github-actions" aria-current="page">GitHub Actions</a></li>
+        <li><a href="/when/ci">Other CI</a></li>
+        <li><a href="/when/git-hooks">Git hooks</a></li>
+        <li><a href="/when/agent-skill">Agent skill</a></li>
+      </ul>
+      <!-- /gen -->
+      <h1>GitHub Actions</h1>
+      <p>Add one step after the checkout:</p>
+      <pre><code>steps:
+  - uses: actions/checkout@v7
+  - uses: muvastco/jargonlint@stable</code></pre>
+      <p>
+        The step will get the last pinned build and run the lint. Each hit shows on its line in
+        the pull request. The step runs on Linux, macOS and Windows.
+      </p>
+      <p>
+        Set <code>args</code> to pass paths, flags or a command. Each space or new line in
+        <code>args</code> starts a new word, so a path with a space will not work.
+      </p>
+      <p>This job lints the files, each commit and the branch name of a pull request:</p>
+      <pre><code>on: pull_request
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: muvastco/jargonlint@stable
+      - uses: muvastco/jargonlint@stable
+        with:
+          args: commit origin/${{ github.base_ref }}..HEAD
+      - uses: muvastco/jargonlint@stable
+        with:
+          args: branch ${{ github.head_ref }}</code></pre>
+      <p>
+        With <code>fetch-depth: 0</code>, the checkout has each commit, so the lint can read
+        the range. Only the first of the three steps has to get the build. To pin the step, write a release tag or a commit hash in place of
+        <code>stable</code>.
+      </p>
+    </main>
+    <footer class="site-footer">
+      <!-- gen:footer -->
+      <nav aria-label="Footer">
+        <div>
+          <h2><a href="/why">Why</a></h2>
+          <ul>
+            <li><a href="/why/compare">Compare</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/what">What</a></h2>
+          <ul>
+            <li><a href="/what/code">Code</a></li>
+            <li><a href="/what/paths">Paths</a></li>
+            <li><a href="/what/file-types">File types</a></li>
+            <li><a href="/what/reading-level">Reading level</a></li>
+            <li><a href="/what/git">Git</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/when">When</a></h2>
+          <ul>
+            <li><a href="/when/github-actions">GitHub Actions</a></li>
+            <li><a href="/when/ci">Other CI</a></li>
+            <li><a href="/when/git-hooks">Git hooks</a></li>
+            <li><a href="/when/agent-skill">Agent skill</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/where">Where</a></h2>
+          <ul>
+            <li><a href="https://github.com/muvastco/jargonlint">GitHub</a></li>
+            <li><a href="https://crates.io/crates/jargonlint">crates.io</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/releases">Releases</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/how">How</a></h2>
+          <ul>
+            <li><a href="/how/commands">Commands</a></li>
+            <li><a href="/how/config">Config</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Docs</h2>
+          <ul>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/SECURITY.md">Security</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/SUPPORT.md">Get help</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CONTRIBUTING.md">How to help</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/ARCHITECTURE.md">Code map</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/GOVERNANCE.md">Governance</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/RELEASE.md">Release</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CHANGELOG.md">Changelog</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CODE_OF_CONDUCT.md">Code of conduct</a></li>
+          </ul>
+        </div>
+      </nav>
+      <!-- /gen -->
+      <p>jargonlint, MIT license.</p>
+    </footer>
+  </body>
+</html>

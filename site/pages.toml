@@ -177,9 +177,29 @@ url = "/what/reading-level"
 nav = "Reading level"
 
 [[pages]]
+file = "what/git.html"
+url = "/what/git"
+nav = "Git"
+
+[[pages]]
 file = "when.html"
 url = "/when"
 nav = "When"
+
+[[pages]]
+file = "when/github-actions.html"
+url = "/when/github-actions"
+nav = "GitHub Actions"
+
+[[pages]]
+file = "when/ci.html"
+url = "/when/ci"
+nav = "Other CI"
+
+[[pages]]
+file = "when/git-hooks.html"
+url = "/when/git-hooks"
+nav = "Git hooks"
 
 [[pages]]
 file = "when/agent-skill.html"

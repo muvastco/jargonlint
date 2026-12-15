@@ -66,17 +66,10 @@
       </p>
       <h2 id="run">Where to run the lint</h2>
       <ul>
-        <li>In your repo, at each commit and on each branch. See <a href="/when">When</a>.</li>
-        <li>In GitHub Actions, with one step after the checkout.</li>
+        <li>In your repo, at each commit. See <a href="/when/git-hooks">Git hooks</a>.</li>
+        <li>In <a href="/when/github-actions">GitHub Actions</a>, with one step after the checkout.</li>
         <li>In Claude Code, with the <a href="/when/agent-skill">agent skill</a>.</li>
       </ul>
-      <p>The step for GitHub Actions:</p>
-      <pre><code>steps:
-  - uses: muvastco/jargonlint@stable</code></pre>
-      <p>
-        The step will get the last pinned build and run the lint. Each hit shows on its line in
-        the pull request. Set <code>args</code> to pass paths, flags or a command.
-      </p>
       <p>In Claude Code, add the plugin. Then run <code>/jargonlint</code> in a repo:</p>
       <pre><code>/plugin install jargonlint --marketplace muvastco/jargonlint</code></pre>
       <h2 id="files">Where the files are</h2>
@@ -133,11 +126,15 @@
             <li><a href="/what/paths">Paths</a></li>
             <li><a href="/what/file-types">File types</a></li>
             <li><a href="/what/reading-level">Reading level</a></li>
+            <li><a href="/what/git">Git</a></li>
           </ul>
         </div>
         <div>
           <h2><a href="/when">When</a></h2>
           <ul>
+            <li><a href="/when/github-actions">GitHub Actions</a></li>
+            <li><a href="/when/ci">Other CI</a></li>
+            <li><a href="/when/git-hooks">Git hooks</a></li>
             <li><a href="/when/agent-skill">Agent skill</a></li>
           </ul>
         </div>

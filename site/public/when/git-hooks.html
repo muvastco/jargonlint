@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Git hooks | jargonlint</title>
+    <meta property="og:title" content="Git hooks | jargonlint">
+    <meta property="og:description" content="Run the lint at each commit, with a git hook and one git config key.">
+    <meta property="og:url" content="https://jargonlint.com/when/git-hooks">
+    <meta property="og:type" content="article">
+    <meta name="description" content="Run the lint at each commit, with a git hook and one git config key.">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="https://jargonlint.com/when/git-hooks">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="home" href="/"><img src="../icon.svg" alt="" width="32" height="32">jargonlint</a>
+      <nav aria-label="Main">
+        <!-- gen:nav -->
+        <ul>
+          <li><a href="/why">Why</a><span class="dot"></span></li>
+          <li><a href="/what">What</a><span class="dot"></span></li>
+          <li><a href="/when" aria-current="true">When</a><span class="dot"></span></li>
+          <li><a href="/where">Where</a><span class="dot"></span></li>
+          <li><a href="/how">How</a></li>
+        </ul>
+        <!-- /gen -->
+      </nav>
+    </header>
+    <main>
+      <!-- gen:section -->
+      <ul class="contents section">
+        <li><a href="/when">When</a></li>
+        <li><a href="/when/github-actions">GitHub Actions</a></li>
+        <li><a href="/when/ci">Other CI</a></li>
+        <li><a href="/when/git-hooks" aria-current="page">Git hooks</a></li>
+        <li><a href="/when/agent-skill">Agent skill</a></li>
+      </ul>
+      <!-- /gen -->
+      <h1>Git hooks</h1>
+      <p>
+        <a href="/when">CI</a> is the gate. A git hook shows the same hits before you push. Save this as
+        <code>.githooks/commit-msg</code> in your repo:
+      </p>
+      <pre><code>#!/bin/sh
+jargonlint commit --file "$1"
+</code></pre>
+      <p>To lint the files too, save this as <code>.githooks/pre-commit</code>:</p>
+      <pre><code>#!/bin/sh
+jargonlint
+</code></pre>
+      <p>Then set the folder in your git config, once in each clone:</p>
+      <pre><code>chmod +x .githooks/*
+git config core.hooksPath .githooks
+</code></pre>
+      <p>
+        Git then runs each hook in <code>.githooks</code> in place of <code>.git/hooks</code>.
+        Commit the folder, so each clone has the same hooks. The key is not sent with a
+        clone, so each person must set the key. See <a href="/what/git">Git</a> for what
+        <code>commit</code> checks.
+      </p>
+    </main>
+    <footer class="site-footer">
+      <!-- gen:footer -->
+      <nav aria-label="Footer">
+        <div>
+          <h2><a href="/why">Why</a></h2>
+          <ul>
+            <li><a href="/why/compare">Compare</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/what">What</a></h2>
+          <ul>
+            <li><a href="/what/code">Code</a></li>
+            <li><a href="/what/paths">Paths</a></li>
+            <li><a href="/what/file-types">File types</a></li>
+            <li><a href="/what/reading-level">Reading level</a></li>
+            <li><a href="/what/git">Git</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/when">When</a></h2>
+          <ul>
+            <li><a href="/when/github-actions">GitHub Actions</a></li>
+            <li><a href="/when/ci">Other CI</a></li>
+            <li><a href="/when/git-hooks">Git hooks</a></li>
+            <li><a href="/when/agent-skill">Agent skill</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/where">Where</a></h2>
+          <ul>
+            <li><a href="https://github.com/muvastco/jargonlint">GitHub</a></li>
+            <li><a href="https://crates.io/crates/jargonlint">crates.io</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/releases">Releases</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2><a href="/how">How</a></h2>
+          <ul>
+            <li><a href="/how/commands">Commands</a></li>
+            <li><a href="/how/config">Config</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Docs</h2>
+          <ul>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/SECURITY.md">Security</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/SUPPORT.md">Get help</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CONTRIBUTING.md">How to help</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/ARCHITECTURE.md">Code map</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/GOVERNANCE.md">Governance</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/RELEASE.md">Release</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CHANGELOG.md">Changelog</a></li>
+            <li><a href="https://github.com/muvastco/jargonlint/blob/main/docs/CODE_OF_CONDUCT.md">Code of conduct</a></li>
+          </ul>
+        </div>
+      </nav>
+      <!-- /gen -->
+      <p>jargonlint, MIT license.</p>
+    </footer>
+  </body>
+</html>
