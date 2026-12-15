@@ -207,6 +207,10 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 | Doc | What the doc holds |
 | --- | --- |
 | [Commands](https://jargonlint.com/how/commands) | Each command, its flags and its exit code |
+| [Git](https://jargonlint.com/what/git) | The `commit` and `branch` commands, and their keys |
+| [GitHub Actions](https://jargonlint.com/when/github-actions) | The step, and a job for each pull request |
+| [Other CI](https://jargonlint.com/when/ci) | The commands for any CI |
+| [Git hooks](https://jargonlint.com/when/git-hooks) | A hook for each commit, and the git config key |
 | [Agent skill](https://jargonlint.com/when/agent-skill) | The plugin and its commands |
 | [Config](https://jargonlint.com/how/config) | Each key, its default and its range |
 | [Code](https://jargonlint.com/what/code) | The parsers, and the parts of code the lint checks |
