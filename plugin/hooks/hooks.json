@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "input=$(grep -oE '\"command\": *\"(\\\\.|[^\"\\\\])*\"'); runs=$(printf %s \"$input\" | grep -o 'jargonlint prune' | grep -c .); dry=$(printf %s \"$input\" | grep -o -e '--dry-run' | grep -c .); [ $runs -le $dry ] || echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"This call changes jargonlint.toml. Only the user can say yes to that.\"}}'"
+            "command": "input=$(grep -oE '\"command\": *\"(\\\\.|[^\"\\\\])*\"'); runs=$(printf %s \"$input\" | grep -oE 'jargonlint[^;&|\\\\]* prune' | grep -c .); dry=$(printf %s \"$input\" | grep -oE 'jargonlint[^;&|\\\\]* prune[^;&|\\\\]*--dry-run' | grep -c .); { [ $runs -gt $dry ] || printf %s \"$input\" | grep 'jargonlint\\.toml' | grep -qE '>|sed -i|tee |mv |cp |rm '; } && echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"This call changes jargonlint.toml. Only the user can say yes to that.\"}}' || true"
           }
         ]
       }

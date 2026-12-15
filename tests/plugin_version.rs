@@ -164,6 +164,36 @@ fn plugin_hooks_ask_before_a_config_change() -> Result<()> {
             r#"{"tool_input":{"command":"jargonlint -f unix"}}"#,
             false,
         ),
+        (
+            bash,
+            r#"{"tool_input":{"command":"jargonlint -c jargonlint.toml prune"}}"#,
+            true,
+        ),
+        (
+            bash,
+            r#"{"tool_input":{"command":"git push --dry-run; jargonlint prune --word x"}}"#,
+            true,
+        ),
+        (
+            bash,
+            r#"{"tool_input":{"command":"jargonlint prune --dry-run\njargonlint prune"}}"#,
+            true,
+        ),
+        (
+            bash,
+            r#"{"tool_input":{"command":"sed -i 's/max = 9/max = 20/' jargonlint.toml"}}"#,
+            true,
+        ),
+        (
+            bash,
+            r#"{"tool_input":{"command":"echo 'common = []' > jargonlint.toml"}}"#,
+            true,
+        ),
+        (
+            bash,
+            r#"{"tool_input":{"command":"cat jargonlint.toml"}}"#,
+            false,
+        ),
     ];
     for (command, input, ask) in cases {
         let (code, output) = hook(command, &none, input)?;

@@ -150,25 +150,17 @@ fn run(request: InitRequest, defaults: &Config) -> AppError<()> {
     );
     let (source, unused) = Serialization::prune(source, &lint.config, &drop)?;
     let found = term_service::tally(&lint, &sources)?;
-    let broken: Vec<Str> = found
-        .breaks
-        .iter()
-        .chain(&found.docs)
-        .flat_map(|term| {
-            [
-                Str::from(term.field.as_ref()),
-                Str::from(term.lead.as_ref()),
-            ]
-        })
-        .collect();
-    let all =
-        lint.lookup(WordTreeRepo::tree())
-            .list(found, &Set::default(), PosRepo::parts_of_speech());
+    let mut broken = Set::new();
+    for term in found.breaks.iter().chain(&found.docs) {
+        let _field: bool = broken.0.insert(Str::from(term.field.as_ref()));
+        let _lead: bool = broken.0.insert(Str::from(term.lead.as_ref()));
+    }
+    let all = lint
+        .lookup(WordTreeRepo::tree())
+        .list(found, &broken, PosRepo::parts_of_speech());
     let mut terms = Set::new();
     for (word, _uses) in &all.consistent {
-        if !broken.contains(word) {
-            let _new: bool = terms.0.insert(word.as_ref());
-        }
+        let _new: bool = terms.0.insert(word.as_ref());
     }
     let (source, moved) = Serialization::terms(source, &lint.config, &terms)?;
     let path = FileRepo::create(source)?;

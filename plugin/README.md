@@ -20,8 +20,10 @@ In Claude Code, the plugin has a guard on `jargonlint.toml`:
 
 - You get a prompt before an agent edits the file or runs `prune`.
 - If some other tool changes the file, the plugin shows you a note.
-- In CI, where you see no prompt, the agent must keep the file as is.
+- In CI, each of those edits ends with an error, as you see no prompt.
   Change the file by hand, or in a run with a prompt.
+- A script can still write the file. So check each change to the file
+  in review.
 
 The skill uses the `jargonlint` tool. With no tool in the shell, the skill
 will ask you to add the tool first.
