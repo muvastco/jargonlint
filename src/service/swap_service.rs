@@ -5,7 +5,7 @@ use crate::model::{
 use crate::repo::{ConsoleRepo, WordTreeRepo};
 use crate::service::ParseService;
 use crate::service::lint_service::build;
-use crate::service::prune_service::{count, only_in, serve, sources};
+use crate::service::prune_service::{count, count_paths, only_in, serve, sources};
 use crate::shared::{Memo, NonZeroUsize};
 
 #[derive(Debug)]
@@ -35,10 +35,17 @@ fn run(
         Some(format) => format,
         None => config.output.format,
     };
-    let sources = sources(input, &config, user)?;
+    let mut named = Vec::with_capacity(usize::MIN);
+    let sources = sources(input, &config, user, Some(&mut named))?;
     let only_in = only_in(filter, &config)?;
     let lint = build(config)?;
     let (mut tally, mut outside) = (Tally::new(&lint.words), Tally::new(&lint.words));
+    count_paths(
+        &named,
+        only_in.as_ref(),
+        filter.only_text,
+        (&mut tally, &mut outside),
+    );
     let (mut texts, mut upper) = (Tally::new(&lint.words), Tally::new(&lint.words));
     let lexers = Memo::default();
     for source in &sources {

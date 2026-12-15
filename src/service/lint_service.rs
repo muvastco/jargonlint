@@ -198,7 +198,7 @@ pub(crate) fn config(
     Ok(config)
 }
 
-fn content(roots: &[FilePath], config: &Config) -> AppError<Vec<FilePath>> {
+pub(crate) fn content(roots: &[FilePath], config: &Config) -> AppError<Vec<FilePath>> {
     let files = &config.files;
     let exclude = PickTree::new(files, &[], &config.skip.paths)?;
     let picks = [
@@ -258,7 +258,7 @@ fn list(input: Input, config: &Config) -> AppError<()> {
     ConsoleRepo::print(&config.files, &FileList(&paths))
 }
 
-fn merge<'lint>(files: &mut Vec<FileHitSet<'lint>>, named: Vec<FileHitSet<'lint>>) {
+pub(crate) fn merge<'lint>(files: &mut Vec<FileHitSet<'lint>>, named: Vec<FileHitSet<'lint>>) {
     files.extend(named);
     files.sort_by(|left, right| left.path.order(&right.path));
     files.dedup_by(|next, kept| {
@@ -271,13 +271,16 @@ fn merge<'lint>(files: &mut Vec<FileHitSet<'lint>>, named: Vec<FileHitSet<'lint>
     });
 }
 
-fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static>>> {
+fn named<'config>(
+    roots: &[FilePath],
+    config: &'config Config,
+) -> AppError<(Naming<'config>, Vec<(FilePath, bool)>)> {
     let settings = &config.path;
-    if settings.check.is_empty() {
-        return Ok(Vec::with_capacity(usize::MIN));
-    }
     let file_config = &config.files;
     let mut naming = Naming::new(config, PosRepo::parts_of_speech(), FileRepo::here())?;
+    if settings.check.is_empty() {
+        return Ok((naming, Vec::with_capacity(usize::MIN)));
+    }
     let skip: Vec<Str> = config
         .skip
         .paths
@@ -294,6 +297,11 @@ fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static
         roots,
     )?;
     naming.hold(&found);
+    Ok((naming, found))
+}
+
+fn names(roots: &[FilePath], config: &Config) -> AppError<Vec<FileHitSet<'static>>> {
+    let (naming, found) = named(roots, config)?;
     let (checked, keys): (Vec<_>, Vec<_>) =
         Parallelism::map(config.threads, found.iter().collect(), |(path, folder)| {
             (naming.check(path, *folder), naming.key(path))
@@ -348,6 +356,20 @@ pub(crate) fn pair(files: &mut Vec<FileHitSet<'_>>) {
     files.retain(|file| !file.hits.is_empty());
 }
 
+pub(crate) fn path_words(
+    roots: &[FilePath],
+    config: &Config,
+) -> AppError<Vec<(FilePath, Vec<Str>)>> {
+    let (naming, found) = named(roots, config)?;
+    Ok(found
+        .into_iter()
+        .map(|(path, folder)| {
+            let words = naming.words(&path, folder);
+            (path, words)
+        })
+        .collect())
+}
+
 fn report(
     files: &[FileHitSet<'_>],
     format: Format,
@@ -362,7 +384,7 @@ fn report(
     Ok(files.is_empty())
 }
 
-fn roots(input: Input, files: &FileConfig) -> AppError<Vec<FilePath>> {
+pub(crate) fn roots(input: Input, files: &FileConfig) -> AppError<Vec<FilePath>> {
     if input.paths.is_empty() {
         return FileRepo::roots(&files.paths);
     }

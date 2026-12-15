@@ -63,58 +63,12 @@ impl<'config> Naming<'config> {
         let Some(parts) = path.parts(&self.here, &self.root) else {
             return Some(vec![Self::problem(NameFault::Utf8, None)]);
         };
-        let (last, parents) = parts.split_last()?;
-        let name: &str = last;
-        let chain: Vec<&(Vec<&str>, &NameScope, PickTree, Option<usize>)> = self
-            .scopes
-            .iter()
-            .filter(|(prefix, _scope, _skip, _owner)| {
-                prefix.len() <= parents.len()
-                    && prefix
-                        .iter()
-                        .zip(parents)
-                        .all(|(want, have)| *want == have.as_ref())
-            })
-            .collect();
-        let named = FilePath::from(name);
-        if chain
-            .iter()
-            .any(|(_prefix, _scope, skip, _owner)| skip.matches(&named))
-        {
-            return None;
-        }
-        if let Some(problem) = self.portable(&parts, name) {
-            return Some(vec![problem]);
-        }
-        let dot = self.config.dot.as_ref();
-        let (rules, end): (Vec<&NameRule>, &str) = if folder {
-            (self.folders(&chain, &parts)?, <&str>::default())
-        } else {
-            match Self::pick(&chain, name)? {
-                Ok((picked, end)) => (picked.iter().collect(), end),
-                Err(end) => {
-                    return Some(vec![Self::problem(
-                        NameFault::Forbidden {
-                            end: Str::from(end),
-                        },
-                        None,
-                    )]);
-                }
-            }
+        let mut problems = Vec::with_capacity(usize::MIN);
+        let Some((rules, start, stop)) = self.rules(&parts, folder, &mut problems) else {
+            return Some(problems);
         };
-        let stem = if end.is_empty() {
-            name
-        } else {
-            name.get(..name.len().checked_sub(end.len() + dot.len())?)?
-        };
-        if stem.is_empty() {
-            return None;
-        }
-        let sigils = chain
-            .iter()
-            .flat_map(|(_prefix, scope, _skip, _owner)| &scope.sigils);
-        let (start, stop) = Casing::unwrap(sigils, stem)?;
-        let inner = stem.get(start..stop)?;
+        let name: &str = parts.last()?;
+        let inner = name.get(start..stop)?;
         let misfits = self.misfits(&rules, inner)?;
         if !misfits.is_empty() {
             return Some(misfits);
@@ -354,17 +308,7 @@ impl<'config> Naming<'config> {
     }
 
     fn misfit(&self, rule: &NameRule, core: &[&str], listed: bool) -> Vec<Problem<'static>> {
-        let words: Vec<Str> = core
-            .iter()
-            .filter(|piece| {
-                !self
-                    .config
-                    .cases
-                    .get(&rule.case)
-                    .is_some_and(|case| Casing::styled(self.config, &case.numbers, piece))
-            })
-            .map(|piece| Str::lowercase(piece))
-            .collect();
+        let words = self.pieces(rule, core);
         let last = words.len().checked_sub(usize::from(true));
         let known = self.config.known_names.iter().any(|name| {
             self.config
@@ -525,6 +469,19 @@ impl<'config> Naming<'config> {
         Some(Ok((&scope.files, end)))
     }
 
+    fn pieces(&self, rule: &NameRule, core: &[&str]) -> Vec<Str> {
+        core.iter()
+            .filter(|piece| {
+                !self
+                    .config
+                    .cases
+                    .get(&rule.case)
+                    .is_some_and(|case| Casing::styled(self.config, &case.numbers, piece))
+            })
+            .map(|piece| Str::lowercase(piece))
+            .collect()
+    }
+
     fn portable(&self, parts: &[Str], name: &str) -> Option<Problem<'static>> {
         let limits = &self.config.limits;
         for check in self.checks {
@@ -572,6 +529,68 @@ impl<'config> Naming<'config> {
             })
     }
 
+    fn rules(
+        &self,
+        parts: &[Str],
+        folder: bool,
+        problems: &mut Vec<Problem<'static>>,
+    ) -> Option<(Vec<&NameRule>, usize, usize)> {
+        let (last, parents) = parts.split_last()?;
+        let name: &str = last;
+        let chain: Vec<&(Vec<&str>, &NameScope, PickTree, Option<usize>)> = self
+            .scopes
+            .iter()
+            .filter(|(prefix, _scope, _skip, _owner)| {
+                prefix.len() <= parents.len()
+                    && prefix
+                        .iter()
+                        .zip(parents)
+                        .all(|(want, have)| *want == have.as_ref())
+            })
+            .collect();
+        let named = FilePath::from(name);
+        if chain
+            .iter()
+            .any(|(_prefix, _scope, skip, _owner)| skip.matches(&named))
+        {
+            return None;
+        }
+        if let Some(problem) = self.portable(parts, name) {
+            problems.push(problem);
+            return None;
+        }
+        let dot = self.config.dot.as_ref();
+        let (rules, end): (Vec<&NameRule>, &str) = if folder {
+            (self.folders(&chain, parts)?, <&str>::default())
+        } else {
+            match Self::pick(&chain, name)? {
+                Ok((picked, end)) => (picked.iter().collect(), end),
+                Err(end) => {
+                    problems.push(Self::problem(
+                        NameFault::Forbidden {
+                            end: Str::from(end),
+                        },
+                        None,
+                    ));
+                    return None;
+                }
+            }
+        };
+        let stem = if end.is_empty() {
+            name
+        } else {
+            name.get(..name.len().checked_sub(end.len() + dot.len())?)?
+        };
+        if stem.is_empty() {
+            return None;
+        }
+        let sigils = chain
+            .iter()
+            .flat_map(|(_prefix, scope, _skip, _owner)| &scope.sigils);
+        let (start, stop) = Casing::unwrap(sigils, stem)?;
+        Some((rules, start, stop))
+    }
+
     fn unknown(&self, word: &str) -> Option<Str> {
         Tokenization::words(self.words, word).find_map(|(_col, piece)| {
             let piece = Str::lowercase(piece);
@@ -584,5 +603,28 @@ impl<'config> Naming<'config> {
                     .is_err())
             .then_some(piece)
         })
+    }
+
+    pub fn words(&self, path: &FilePath, folder: bool) -> Vec<Str> {
+        let Some(parts) = path.parts(&self.here, &self.root) else {
+            return Vec::with_capacity(usize::MIN);
+        };
+        let mut problems = Vec::with_capacity(usize::MIN);
+        let Some((rules, start, stop)) = self.rules(&parts, folder, &mut problems) else {
+            return Vec::with_capacity(usize::MIN);
+        };
+        let inner = parts.last().and_then(|name| name.get(start..stop));
+        rules
+            .iter()
+            .filter_map(|rule| {
+                Some(self.pieces(rule, &Casing::matched(self.config, rule, inner?)?))
+            })
+            .flatten()
+            .flat_map(|piece| {
+                Tokenization::words(self.words, &piece)
+                    .map(|(_col, word)| Str::lowercase(word))
+                    .collect::<Vec<Str>>()
+            })
+            .collect()
     }
 }

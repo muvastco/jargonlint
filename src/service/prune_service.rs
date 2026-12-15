@@ -1,12 +1,14 @@
 use crate::domain::{Casing, FileHitSet, Lint, ReadingLevel, Report, Tally};
 use crate::model::{
-    AppError, Builtin, Config, Format, Input, LintResponse, PruneFilter, PruneRequest, RunError,
-    Source, Span,
+    AppError, Builtin, Config, Format, Hit, Input, LintResponse, Problem, PruneFilter,
+    PruneRequest, RunError, Source, Span, UseKind, WordConfig,
 };
 use crate::repo::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::service::ParseService;
-use crate::service::lint_service::{build, find_config, walk};
-use crate::shared::{ConfigCheck, Deserialization, FilePath, Memo, PickTree, Serialization};
+use crate::service::lint_service::{build, content, find_config, merge, path_words, roots};
+use crate::shared::{
+    ConfigCheck, Deserialization, FilePath, Memo, PickTree, Serialization, Set, Str,
+};
 
 #[derive(Debug)]
 pub struct PruneService;
@@ -60,12 +62,54 @@ pub(crate) fn count(
     }
 }
 
+pub(crate) fn count_paths(
+    named: &[(FilePath, Vec<Str>)],
+    only_in: Option<&PickTree>,
+    only_text: bool,
+    (tally, outside): (&mut Tally<'_>, &mut Tally<'_>),
+) {
+    for (path, words) in named {
+        let other = only_text || only_in.is_some_and(|globs| !globs.matches(path));
+        for word in words {
+            tally.add(word);
+            if other {
+                outside.add(word);
+            }
+        }
+    }
+}
+
 pub(crate) fn only_in(filter: &PruneFilter, config: &Config) -> AppError<Option<PickTree>> {
     if filter.only_in.is_empty() {
         Ok(None)
     } else {
         Ok(Some(PickTree::new(&config.files, &filter.only_in, &[])?))
     }
+}
+
+fn path_uses(
+    named: Vec<(FilePath, Vec<Str>)>,
+    drop: &Set<&str>,
+    text: &WordConfig,
+) -> Vec<FileHitSet<'static>> {
+    named
+        .into_iter()
+        .filter_map(|(path, words)| {
+            let hits: Vec<Hit<'static>> = words
+                .into_iter()
+                .filter(|word| drop.contains(word.as_ref()))
+                .map(|word| Hit {
+                    line: text.first_line,
+                    col: text.first_col,
+                    problem: Problem::Use {
+                        word,
+                        kind: UseKind::Path,
+                    },
+                })
+                .collect();
+            (!hits.is_empty()).then(|| FileHitSet::new(path, hits))
+        })
+        .collect()
 }
 
 fn run(
@@ -81,11 +125,18 @@ fn run(
         Some(format) => format,
         None => config.output.format,
     };
-    let sources = sources(input, &config, &user)?;
+    let mut named = Vec::with_capacity(usize::MIN);
+    let sources = sources(input, &config, &user, Some(&mut named))?;
     let only_in = only_in(filter, &config)?;
     let lint = build(config)?;
     let mut tally = Tally::new(&lint.words);
     let mut outside = Tally::new(&lint.words);
+    count_paths(
+        &named,
+        only_in.as_ref(),
+        filter.only_text,
+        (&mut tally, &mut outside),
+    );
     let (mut texts, mut upper) = (Tally::new(&lint.words), Tally::new(&lint.words));
     let lexers = Memo::default();
     let mut spans = Vec::with_capacity(usize::MIN);
@@ -123,12 +174,13 @@ fn run(
     );
     ConsoleRepo::print(&lint.config.files, &dropped)?;
     if list_uses {
-        let files: Vec<FileHitSet<'_>> = sources
+        let mut files: Vec<FileHitSet<'_>> = sources
             .into_iter()
             .zip(&spans)
             .map(|(source, found)| lint.uses(source.path, &source.text, found, &drop))
             .filter(|file| !file.hits.is_empty())
             .collect();
+        merge(&mut files, path_uses(named, &drop, &lint.config.words));
         ConsoleRepo::print(
             &lint.config.files,
             &Report {
@@ -174,7 +226,12 @@ where
     }
 }
 
-pub(crate) fn sources(input: Input, config: &Config, user: &Source) -> AppError<Vec<Source>> {
+pub(crate) fn sources(
+    input: Input,
+    config: &Config,
+    user: &Source,
+    named: Option<&mut Vec<(FilePath, Vec<Str>)>>,
+) -> AppError<Vec<Source>> {
     let files = &config.files;
     let mut sources = Vec::with_capacity(usize::MIN);
     if input.stdin {
@@ -186,7 +243,11 @@ pub(crate) fn sources(input: Input, config: &Config, user: &Source) -> AppError<
             config.skip.larger_than_bytes,
         )?);
     } else {
-        for path in walk(input, config)? {
+        let roots = roots(input, files)?;
+        if let Some(named) = named {
+            *named = path_words(&roots, config)?;
+        }
+        for path in content(&roots, config)? {
             if path.0.file_name() != user.path.0.file_name() || !FileRepo::same(&path, &user.path) {
                 match FileRepo::read_text(path, files.byte_order_mark, files.binary_bytes) {
                     Ok(source) => sources.extend(source),
