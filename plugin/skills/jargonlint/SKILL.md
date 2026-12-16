@@ -147,12 +147,11 @@ on the list needs no change.
 - Symbol: use the plain ASCII form, as `-` for a long line.
 - A hit on a sentence: use the rules below.
 
-Ask the user before each change to `jargonlint.toml`. If no other
-word can do, ask the user to add the word to `words.common`. Then end your
-turn at the ask. A name is most apt to need a new word on the list.
-Ask first for each other key too, as `skip.paths`, `grade.max`,
-`symbols.allowed` or a `check` list. Never change a key to hide a hit.
-In Claude Code, the user also has a prompt at each write to the file.
+Add a word to `words.common` if no other word can do. A name is most apt to
+need a new word on the list.
+Name each word you put in to the user. Never change some other key to hide a
+hit, as `skip.paths`, `grade.max`, `symbols.allowed` or a `check` list.
+Only the user can make that call.
 
 ## Cut first
 
