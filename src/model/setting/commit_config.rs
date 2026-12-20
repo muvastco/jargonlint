@@ -13,5 +13,6 @@ pub struct CommitConfig {
     pub skip: Pattern,
     pub strip: Vec<Pattern>,
     pub subject: Pattern,
+    pub suffix: Pattern,
     pub types: Vec<Str>,
 }

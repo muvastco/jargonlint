@@ -72,7 +72,9 @@ jargonlint commit --file "$1"
         With <code>--file</code>, the lint skips each line that starts with <code>#</code>. The
         lint skips the diff below the cut line too. Lines like <code>Signed-off-by:</code> are
         skipped each time. The subject has a limit,
-        <code>git.commit.max_subject_chars</code>. The line below the subject must be empty.
+        <code>git.commit.max_subject_chars</code>. The end of the subject
+        that matches <code>git.commit.suffix</code> is not counted. Set the key to
+        <code>' \(#[0-9]+\)'</code> to skip the pull request number. The line below the subject must be empty.
       </p>
       <p>
         Set <code>git.commit.types</code> to check the form of the subject too. The form is
