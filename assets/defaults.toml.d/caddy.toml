@@ -12,7 +12,7 @@ regions = [
     { open = '`', close = '`', token = "Quoted" },
     { open = '(?m)^\(([^)\s]+)\)', groups = ["Directive"] },
     { open = '(?m)^([^\s{}#"`@<(][^\s{}#"`]*)', groups = ["Directive"], scope = "Argument" },
-    { open = '(?m)^([^\s#{}(][^\n{#]*?)[ \t]*\{[ \t]*$', groups = ["Name"] },
+    { open = '(?m)^([^\s#{}(][^\n{#]*?)[ \t]*\{(?:[ \t]+(#[^\n]*))?[ \t]*$', groups = ["Name", "Comment"] },
     { open = '(?m)^[ \t]*(@[^\s{}#]+)', groups = ["Name"] },
     { open = '(?m)^[ \t]*([^\s{}#"`@<][^\s{}#"`]*)', groups = ["Directive"] },
     { open = '(?:^|[ \t])(@[^\s{}#]+)', groups = ["Name"] },

@@ -9,7 +9,7 @@
 	header -Server
 }
 
-zork.example, www.zork.example {
+zork.example, www.zork.example { # zork sites
 	import common
 	root * /srv/zork
 	@static path *.css *.js

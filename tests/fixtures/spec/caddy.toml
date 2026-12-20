@@ -36,6 +36,8 @@ words = """
 12 www name
 12 zork name
 12 example name
+12 zork comment
+12 sites comment
 13 import none
 13 common quoted
 14 root none
