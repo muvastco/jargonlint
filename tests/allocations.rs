@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use googletest::prelude::*;
 use jargonlint::{
     FilePath, GradeRuleSet, Lexer, Lint, LintService, Memo, Num, PickTree, Set, SettingsRepo,
-    SpanKind, Str, SyllableRepo, Tokenization,
+    SpanKind, Str, Tokenization,
 };
 
 #[global_allocator]
@@ -50,9 +50,6 @@ fn each_source_keeps_its_allocation_count() -> Result<()> {
 
 fn lint() -> Result<Lint> {
     let mut config = SettingsRepo::config().or_fail()?;
-    let name_pick = PickTree::new(&config.files, &[], &[]).or_fail()?;
-    let text_pick = PickTree::new(&config.files, &[], &[]).or_fail()?;
-    let symbol_pick = PickTree::new(&config.files, &[Str::from("**")], &[]).or_fail()?;
     let grade_pick = PickTree::new(&config.files, &[Str::from("*.md")], &[]).or_fail()?;
     config.words.skip_shorter_than = 4;
     config.words.skip_longer_than = 30;
@@ -67,26 +64,19 @@ fn lint() -> Result<Lint> {
     config.syntax.gap_kinds = vec![SpanKind::Text];
     config.syntax.grade = vec![SpanKind::Comment, SpanKind::Quoted, SpanKind::Text];
     config.syntax.join = vec![SpanKind::Inline];
-    let mut lint = Lint {
-        dictionary: SyllableRepo::dictionary(),
-        grade_rules: Some(GradeRuleSet {
-            include: grade_pick,
-            max_file_bytes: usize::MAX,
-            max_grade: Num::from(9),
-            max_negative_words: usize::MAX,
-            max_words: usize::MAX,
-            skip_sentences_shorter_than: 5,
-            formulas_over_grade: 3,
-        }),
-        name_pick,
-        config,
-        strip: Vec::with_capacity(usize::MIN),
-        symbol_pick,
-        symbols: Set::new(),
-        terms: None,
-        text_pick,
-        words: Set::new(),
-    };
+    config.text.check.clear();
+    config.comments.strip.clear();
+    let mut lint = LintService::build(config).or_fail()?;
+    lint.grade_rules = Some(GradeRuleSet {
+        include: grade_pick,
+        max_file_bytes: usize::MAX,
+        max_grade: Num::from(9),
+        max_negative_words: usize::MAX,
+        max_words: usize::MAX,
+        skip_sentences_shorter_than: 5,
+        formulas_over_grade: 3,
+    });
+    lint.symbols = Set::new();
     let readme = Str::from_utf8(fs::read(root().join("README.md")).or_fail()?).or_fail()?;
     lint.words = readme
         .lines()

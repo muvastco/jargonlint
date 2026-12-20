@@ -2,8 +2,8 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    Deserialization, FilePath, Lexer, Lint, Memo, ParseService, ParserRepo, Parsing, Pattern,
-    PickTree, Region, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo,
+    Deserialization, FilePath, Lexer, Lint, LintService, Memo, ParseService, ParserRepo, Parsing,
+    Pattern, Region, Set, SettingsRepo, Source, Str, StrBuf,
 };
 
 #[derive(Debug, serde::Deserialize)]
@@ -64,18 +64,13 @@ fn lint(user: &str) -> Result<Lint> {
     config.words.skip_longer_than = 30;
     config.comments.keep = Vec::with_capacity(usize::MIN);
     config.output.cut_quotes_longer_than = 60;
-    Ok(Lint {
-        name_pick: PickTree::new(&config.files, &[], &[]).or_fail()?,
-        text_pick: PickTree::new(&config.files, &[], &[]).or_fail()?,
-        symbol_pick: PickTree::new(&config.files, &[Str::from("**")], &[]).or_fail()?,
-        dictionary: SyllableRepo::dictionary(),
-        grade_rules: None,
-        config,
-        strip: Vec::with_capacity(usize::MIN),
-        symbols: Set::new(),
-        terms: None,
-        words: Set::new(),
-    })
+    config.text.check.clear();
+    config.comments.strip.clear();
+    let mut lint = LintService::build(config).or_fail()?;
+    lint.grade_rules = None;
+    lint.symbols = Set::new();
+    lint.words = Set::new();
+    Ok(lint)
 }
 
 fn opens(region: &Region, text: &str) -> bool {
