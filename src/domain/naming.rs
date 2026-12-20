@@ -542,10 +542,9 @@ impl<'config> Naming<'config> {
             .iter()
             .filter(|(prefix, _scope, _skip, _owner)| {
                 prefix.len() <= parents.len()
-                    && prefix
-                        .iter()
-                        .zip(parents)
-                        .all(|(want, have)| *want == have.as_ref())
+                    && prefix.iter().zip(parents).all(|(want, have)| {
+                        *want == have.as_ref() || *want == self.config.any.as_ref()
+                    })
             })
             .collect();
         let named = FilePath::from(name);

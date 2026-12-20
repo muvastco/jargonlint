@@ -928,3 +928,26 @@ fn name_words_must_be_on_the_word_list() -> Result<()> {
         elements_are![eq("unknown word \"jargonlint\" (path)")]
     )
 }
+
+#[gtest]
+fn any_folder_fits_where_an_in_key_has_a_mark() -> Result<()> {
+    let mut text = StrBuf::new();
+    text.push_str(WORDS);
+    text.push_str("files = \"kebab\"\n[path.in.\"crates/*/src\"]\nfiles = \"snake\"\n");
+    verify_that!(
+        checked(
+            text.as_str(),
+            &[
+                "crates/app/src/my_file.rs",
+                "crates/app/lib/my_file.rs",
+                "crates/app/one/src/my_file.rs",
+            ],
+            false
+        )?,
+        elements_are![
+            eq(""),
+            starts_with("name is not kebab"),
+            starts_with("name is not kebab")
+        ]
+    )
+}

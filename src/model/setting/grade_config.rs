@@ -9,5 +9,6 @@ pub struct GradeConfig {
     pub max_negative_words: usize,
     pub max_words: usize,
     pub rounding_scale: Num,
+    pub size_check: Vec<Str>,
     pub skip_sentences_shorter_than: usize,
 }

@@ -62,6 +62,12 @@ impl Tokenization {
     ) -> impl Iterator<Item = (usize, &'line str)> + use<'config, 'line> {
         let mut col = config.first_col;
         let mut seen = usize::MIN;
+        let skipped: Vec<(usize, usize)> = config
+            .skip
+            .iter()
+            .flat_map(|pattern| pattern.find_iter(line))
+            .map(|(start, found)| (start, start + found.len()))
+            .collect();
         config.word.find_iter(line).flat_map(move |(start, token)| {
             col += line
                 .get(seen..start)
@@ -69,7 +75,11 @@ impl Tokenization {
             seen = start + token.len();
             let first = col;
             col += token.chars().count();
-            let pieces = (!token.starts_with(config.escape)).then(|| case_pieces(token));
+            let pieces = (!token.starts_with(config.escape)
+                && !skipped
+                    .iter()
+                    .any(|&(from, to)| from <= start && start < to))
+            .then(|| case_pieces(token));
             pieces
                 .into_iter()
                 .flatten()

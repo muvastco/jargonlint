@@ -11,7 +11,9 @@ pub struct Lint {
     pub dictionary: &'static Dictionary,
     pub grade_rules: Option<GradeRuleSet>,
     pub name_pick: PickTree,
+    pub size_pick: PickTree,
     pub strip: Vec<StripTarget>,
+    pub symbol_pick: PickTree,
     pub symbols: Set<char>,
     pub terms: Option<TermSet>,
     pub text_pick: PickTree,
@@ -28,6 +30,7 @@ impl Lint {
     ) -> FileHitSet<'_> {
         let words = &self.config.words;
         let picks = self.picks(&path);
+        let symbols = self.symbol_pick.matches(&path);
         let mut hits = Vec::with_capacity(usize::MIN);
         self.comments(text, cuts, &mut hits);
         let mut lower = StrBuf::new();
@@ -61,7 +64,8 @@ impl Lint {
             let start = Str::offset(text, line);
             let mut run_end = None;
             for ((at, symbol), col) in line.char_indices().zip(words.first_col..) {
-                if !symbol.is_ascii()
+                if symbols
+                    && !symbol.is_ascii()
                     && !self.symbols.contains(&symbol)
                     && self.kind(&mut symbol_spans, start + at, picks).is_some()
                 {
@@ -86,7 +90,8 @@ impl Lint {
         if let Some(grade_rules) = &self.grade_rules
             && grade_rules.include.matches(&path)
         {
-            self.grade(text, spans, grade_rules, &mut hits);
+            let sized = self.size_pick.matches(&path);
+            self.grade(text, spans, (grade_rules, sized), &mut hits);
         }
         let mut heads = Vec::with_capacity(usize::MIN);
         if let Some(terms) = &self.terms {
@@ -147,7 +152,7 @@ impl Lint {
         &'lint self,
         text: &str,
         spans: &[Span],
-        grade_rules: &'lint GradeRuleSet,
+        (grade_rules, sized): (&'lint GradeRuleSet, bool),
         hits: &mut Vec<Hit<'lint>>,
     ) {
         let words = &self.config.words;
@@ -159,7 +164,7 @@ impl Lint {
             kept.iter().map(|span| span.end - span.start).sum(),
             grade_rules.max_file_bytes,
         );
-        if bytes > limit {
+        if sized && bytes > limit {
             hits.push(Hit {
                 line: words.first_line,
                 col: words.first_col,

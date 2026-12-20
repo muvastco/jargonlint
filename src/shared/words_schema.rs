@@ -23,6 +23,7 @@ pub(crate) struct WordsSchema {
     newline: char,
     negative_words: PatternSchema,
     sentence_ends: Box<str>,
+    skip: Vec<PatternSchema>,
     escapes: HashMap<char, char>,
     word: PatternSchema,
 }
@@ -46,6 +47,7 @@ impl WordsSchema {
             newline: self.newline,
             negative_words: Pattern::from(self.negative_words),
             sentence_ends: Str::from(self.sentence_ends),
+            skip: self.skip.into_iter().map(Pattern::from).collect(),
             escapes: self.escapes,
             word: Pattern::from(self.word),
         }
