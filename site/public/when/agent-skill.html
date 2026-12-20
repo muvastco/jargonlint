@@ -47,15 +47,11 @@
       <h2 id="before-you-code">Before you code</h2>
       <p>Add the plugin before the agent writes code. In Claude Code:</p>
       <pre><code>/plugin install jargonlint --marketplace muvastco/jargonlint</code></pre>
-      <p>In Claude Code, the plugin then has a guard on <code>jargonlint.toml</code>:</p>
-      <ul>
-        <li>You get a prompt before the agent edits the file or runs <code>prune</code>.</li>
-        <li>If some other tool changes the file, the plugin shows you a note.</li>
-        <li>In CI, each of those edits ends with an error, as you see no prompt.</li>
-        <li>A script can still write the file. So check each change to the file in review.</li>
-      </ul>
       <p>
-        So the agent must fix the text, or ask you to add a word or skip a path.
+        The agent can edit <code>jargonlint.toml</code> with no prompt. So check each change
+        to the file in review.
+      </p>
+      <p>
         At the first run, <code>init</code> also writes each word your code uses for one thing
         only to <code>words.terms</code>.
       </p>
