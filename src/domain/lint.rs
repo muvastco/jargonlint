@@ -11,6 +11,7 @@ pub struct Lint {
     pub dictionary: &'static Dictionary,
     pub grade_rules: Option<GradeRuleSet>,
     pub name_pick: PickTree,
+    pub size_pick: PickTree,
     pub strip: Vec<StripTarget>,
     pub symbol_pick: PickTree,
     pub symbols: Set<char>,
@@ -89,7 +90,8 @@ impl Lint {
         if let Some(grade_rules) = &self.grade_rules
             && grade_rules.include.matches(&path)
         {
-            self.grade(text, spans, grade_rules, &mut hits);
+            let sized = self.size_pick.matches(&path);
+            self.grade(text, spans, (grade_rules, sized), &mut hits);
         }
         let mut heads = Vec::with_capacity(usize::MIN);
         if let Some(terms) = &self.terms {
@@ -150,7 +152,7 @@ impl Lint {
         &'lint self,
         text: &str,
         spans: &[Span],
-        grade_rules: &'lint GradeRuleSet,
+        (grade_rules, sized): (&'lint GradeRuleSet, bool),
         hits: &mut Vec<Hit<'lint>>,
     ) {
         let words = &self.config.words;
@@ -162,7 +164,7 @@ impl Lint {
             kept.iter().map(|span| span.end - span.start).sum(),
             grade_rules.max_file_bytes,
         );
-        if bytes > limit {
+        if sized && bytes > limit {
             hits.push(Hit {
                 line: words.first_line,
                 col: words.first_col,

@@ -5,5 +5,6 @@ max = 9
 max_file_bytes = 15_000
 max_negative_words = 1
 max_words = 25
+size_check = ["**"]
 skip_sentences_shorter_than = 5
 rounding_scale = 1_000_000_000
