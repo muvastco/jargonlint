@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.9](https://github.com/muvastco/jargonlint/compare/v0.7.8...v0.7.9) - 2026-12-20
+
+### Added
+
+- *(git)* add a commit suffix key that the subject limit skips ([#110](https://github.com/muvastco/jargonlint/pull/110))
+- *(config)* add four keys for a swap from cspell ([#112](https://github.com/muvastco/jargonlint/pull/112))
+
 ## [0.7.8](https://github.com/muvastco/jargonlint/compare/v0.7.7...v0.7.8) - 2026-12-15
 
 ### Added
