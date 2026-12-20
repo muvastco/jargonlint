@@ -1,8 +1,8 @@
 use core::fmt::Write as _;
 
 use jargonlint::{
-    FilePath, Lint, Memo, ParseService, Parsing, PickTree, Set, SettingsRepo, Span, SpanKind, Str,
-    StrBuf, SyllableRepo, Tokenization,
+    FilePath, Lint, LintService, Memo, ParseService, Parsing, Set, SettingsRepo, Span, SpanKind,
+    Str, StrBuf, Tokenization,
 };
 
 use super::{Divergence, Divergences, Miss};
@@ -40,18 +40,13 @@ pub fn lint() -> Option<Lint> {
     config.syntax.gap_kinds = vec![SpanKind::Text];
     config.syntax.grade = Vec::with_capacity(usize::MIN);
     config.syntax.join = vec![SpanKind::Inline];
-    Some(Lint {
-        name_pick: PickTree::new(&config.files, &[], &[]).ok()?,
-        text_pick: PickTree::new(&config.files, &[], &[]).ok()?,
-        symbol_pick: PickTree::new(&config.files, &[Str::from("**")], &[]).ok()?,
-        dictionary: SyllableRepo::dictionary(),
-        grade_rules: None,
-        config,
-        strip: Vec::with_capacity(usize::MIN),
-        symbols: Set::new(),
-        terms: None,
-        words: Set::new(),
-    })
+    config.text.check.clear();
+    config.comments.strip.clear();
+    let mut lint = LintService::build(config).ok()?;
+    lint.grade_rules = None;
+    lint.symbols = Set::new();
+    lint.words = Set::new();
+    Some(lint)
 }
 
 pub const fn name(kind: Option<SpanKind>) -> &'static str {

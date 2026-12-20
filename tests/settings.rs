@@ -8,7 +8,7 @@ use googletest::prelude::*;
 use jargonlint::{
     Config, Deserialization, FilePath, GradeRuleSet, Hit, Lint, LintService, Memo, Num,
     ParseService, PickTree, Problem, Set, SettingsRepo, Source, SpanKind, Str, StrBuf,
-    StripService, StripTarget, SyllableRepo,
+    StripService, StripTarget,
 };
 
 use crate::agreement::fixtures;
@@ -415,26 +415,22 @@ fn strict() -> Result<Lint> {
     config.words.skip_longer_than = usize::MAX;
     config.comments.keep = Vec::with_capacity(usize::MIN);
     config.output.cut_quotes_longer_than = usize::MAX;
-    Ok(Lint {
-        name_pick: PickTree::new(&config.files, &[], &[]).or_fail()?,
-        text_pick: PickTree::new(&config.files, &[], &[]).or_fail()?,
-        symbol_pick: PickTree::new(&config.files, &[Str::from("**")], &[]).or_fail()?,
-        dictionary: SyllableRepo::dictionary(),
-        grade_rules: Some(GradeRuleSet {
-            include: PickTree::new(&config.files, &[Str::from("**")], &[]).or_fail()?,
-            max_file_bytes: usize::MAX,
-            max_grade: Num::from(usize::MIN),
-            max_negative_words: 1,
-            max_words: PLAIN.split(' ').count() - 1,
-            skip_sentences_shorter_than: 1,
-            formulas_over_grade: 1,
-        }),
-        config,
-        strip: Vec::with_capacity(usize::MIN),
-        symbols: Set::new(),
-        terms: None,
-        words: Set::new(),
-    })
+    config.text.check.clear();
+    config.comments.strip.clear();
+    let include = PickTree::new(&config.files, &[Str::from("**")], &[]).or_fail()?;
+    let mut lint = LintService::build(config).or_fail()?;
+    lint.grade_rules = Some(GradeRuleSet {
+        include,
+        max_file_bytes: usize::MAX,
+        max_grade: Num::from(usize::MIN),
+        max_negative_words: 1,
+        max_words: PLAIN.split(' ').count() - 1,
+        skip_sentences_shorter_than: 1,
+        formulas_over_grade: 1,
+    });
+    lint.symbols = Set::new();
+    lint.words = Set::new();
+    Ok(lint)
 }
 
 fn word_hits(found: &[Hit<'_>]) -> BTreeSet<(usize, usize, Str)> {

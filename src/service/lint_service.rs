@@ -18,6 +18,10 @@ use crate::shared::{
 pub struct LintService;
 
 impl LintService {
+    pub fn build(config: Config) -> AppError<Lint> {
+        build(config)
+    }
+
     pub fn check<'lint>(
         lint: &'lint Lint,
         lexers: &Memo<Lexer>,

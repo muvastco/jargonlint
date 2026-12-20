@@ -1118,18 +1118,13 @@ fn lint(
     config.comments.keep = Vec::with_capacity(usize::MIN);
     config.output.cut_quotes_longer_than = 60;
     config.syntax = layered("").or_fail()?.syntax;
-    Ok(Lint {
-        name_pick: PickTree::new(&config.files, &[], &[]).or_fail()?,
-        text_pick: PickTree::new(&config.files, &[], &[]).or_fail()?,
-        symbol_pick: PickTree::new(&config.files, &[Str::from("**")], &[]).or_fail()?,
-        dictionary: SyllableRepo::dictionary(),
-        grade_rules,
-        config,
-        strip: Vec::with_capacity(usize::MIN),
-        symbols: Set::new(),
-        terms: None,
-        words,
-    })
+    config.text.check.clear();
+    config.comments.strip.clear();
+    let mut lint = LintService::build(config).or_fail()?;
+    lint.grade_rules = grade_rules;
+    lint.symbols = Set::new();
+    lint.words = words;
+    Ok(lint)
 }
 
 fn lookup<'table>(table: &'table Table, path: &str) -> Option<&'table Value> {
@@ -1152,42 +1147,16 @@ fn markdown() -> BoxedStrategy<Vec<Str>> {
 }
 
 fn merged_lint(mut config: Config) -> Result<Lint> {
-    let grade = &config.grade;
-    let grade_rules = GradeRuleSet {
-        include: PickTree::new(&config.files, &[Str::from("*.md")], &[]).or_fail()?,
-        max_file_bytes: grade.max_file_bytes,
-        max_grade: Num(grade.max.0),
-        max_negative_words: grade.max_negative_words,
-        max_words: grade.max_words,
-        skip_sentences_shorter_than: grade.skip_sentences_shorter_than,
-        formulas_over_grade: grade.formulas_over,
-    };
-    let strip = config
-        .comments
-        .strip
-        .drain(..)
-        .map(|target| {
-            Ok(StripTarget {
-                files: PickTree::new(&config.files, &target.check, &target.skip).or_fail()?,
-                keep: target.keep,
-                place: target.place,
-                kind: target.kind,
-                form: target.form,
-            })
-        })
-        .collect::<Result<_>>()?;
-    Ok(Lint {
-        name_pick: PickTree::new(&config.files, &[], &[]).or_fail()?,
-        text_pick: PickTree::new(&config.files, &[], &[]).or_fail()?,
-        symbol_pick: PickTree::new(&config.files, &[Str::from("**")], &[]).or_fail()?,
-        dictionary: SyllableRepo::dictionary(),
-        grade_rules: Some(grade_rules),
-        strip,
-        config,
-        symbols: Set::new(),
-        terms: None,
-        words: Set::new(),
-    })
+    config.grade.check = vec![Str::from("*.md")];
+    for pick in [&mut config.name, &mut config.text] {
+        pick.check.clear();
+        pick.skip.clear();
+    }
+    let mut lint = LintService::build(config).or_fail()?;
+    lint.symbols = Set::new();
+    lint.terms = None;
+    lint.words = Set::new();
+    Ok(lint)
 }
 
 fn multi_line() -> BoxedStrategy<Str> {
