@@ -34,17 +34,13 @@ fn lint(grade_rules: Option<GradeRuleSet>, symbols: Set<char>, words: Set<Str>) 
     config.words.skip_longer_than = 30;
     config.comments.keep = Vec::with_capacity(usize::MIN);
     config.output.cut_quotes_longer_than = 60;
-    Ok(Lint {
-        name_pick: PickTree::new(&config.files, &[], &[]).or_fail()?,
-        text_pick: PickTree::new(&config.files, &[], &[]).or_fail()?,
-        dictionary: SyllableRepo::dictionary(),
-        grade_rules,
-        config,
-        strip: Vec::with_capacity(usize::MIN),
-        symbols,
-        terms: None,
-        words,
-    })
+    config.text.check.clear();
+    config.comments.strip.clear();
+    let mut lint = LintService::build(config).or_fail()?;
+    lint.grade_rules = grade_rules;
+    lint.symbols = symbols;
+    lint.words = words;
+    Ok(lint)
 }
 
 fn num(text: &str) -> Result<Num> {

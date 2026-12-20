@@ -18,6 +18,10 @@ use crate::shared::{
 pub struct LintService;
 
 impl LintService {
+    pub fn build(config: Config) -> AppError<Lint> {
+        build(config)
+    }
+
     pub fn check<'lint>(
         lint: &'lint Lint,
         lexers: &Memo<Lexer>,
@@ -160,7 +164,9 @@ pub(crate) fn build(mut config: Config) -> AppError<Lint> {
         dictionary: SyllableRepo::dictionary(),
         grade_rules,
         name_pick,
+        size_pick: PickTree::new(&config.files, &config.grade.size_check, &[])?,
         strip,
+        symbol_pick: PickTree::new(&config.files, &config.symbols.check, &[])?,
         symbols: config.symbols.allowed.iter().copied().collect(),
         terms,
         text_pick,

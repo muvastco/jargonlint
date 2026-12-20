@@ -279,6 +279,7 @@ In `jargonlint.toml`, you are most apt to need:
 | `grade.check` | Globs of the files to grade |
 | `grade.max` | The top grade a sentence can have |
 | `grade.max_file_bytes` | The most bytes a file in `grade.check` can have; 15,000 by default |
+| `grade.size_check` | Globs of the graded files that `grade.max_file_bytes` applies to; all by default |
 | `grade.max_words` | The most words in a sentence |
 | `grade.max_negative_words` | The most `no` words in a sentence |
 | `syntax.check` | Parts of code to check for words: `comment`, `inline`, `name`, `string`, `text` |

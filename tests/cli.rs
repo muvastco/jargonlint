@@ -2062,3 +2062,47 @@ fn the_same_path_named_twice_hits_once() -> Result<()> {
         eq("./a.md:1:1: unknown word \"unknown\" (text)\n")
     )
 }
+
+#[gtest]
+fn symbols_are_checked_only_in_the_files_symbols_check_picks() -> Result<()> {
+    let dir = folder(
+        "symbols-check",
+        "[words]\ncommon = [\"keep\"]\n[symbols]\ncheck = [\"docs/**\"]\n",
+    )?;
+    fs::create_dir_all(dir.join("docs")).or_fail()?;
+    fs::write(dir.join("docs/a.md"), "keep \u{2603}\n").or_fail()?;
+    fs::write(dir.join("b.md"), "keep \u{2603}\n").or_fail()?;
+    verify_that!(
+        named(&dir)?.as_ref(),
+        eq("./docs/a.md:1:6: symbol '\u{2603}' not allowed\n")
+    )
+}
+
+#[gtest]
+fn only_files_in_grade_size_check_have_a_size_limit() -> Result<()> {
+    let dir = folder(
+        "size-check",
+        "[words]\ncommon = [\"keep\"]\n[grade]\nmax_file_bytes = 10\nsize_check = [\"**\", \"!big.md\"]\n",
+    )?;
+    fs::write(dir.join("a.md"), "keep keep keep\n").or_fail()?;
+    fs::write(dir.join("big.md"), "keep keep keep\n").or_fail()?;
+    verify_that!(
+        named(&dir)?.as_ref(),
+        eq("./a.md:1:1: too big (14/10 bytes)\n")
+    )
+}
+
+#[gtest]
+fn a_word_inside_a_words_skip_match_is_not_checked() -> Result<()> {
+    let dir = folder(
+        "words-skip",
+        "[words]\ncommon = [\"keep\"]\nskip = ['<[a-z]+>']\n",
+    )?;
+    fs::write(dir.join("a.md"), "keep <word> keep\n").or_fail()?;
+    verify_that!(named(&dir)?.as_ref(), eq(""))?;
+    fs::write(dir.join("a.md"), "keep word keep\n").or_fail()?;
+    verify_that!(
+        named(&dir)?.as_ref(),
+        eq("./a.md:1:6: unknown word \"word\" (text)\n")
+    )
+}

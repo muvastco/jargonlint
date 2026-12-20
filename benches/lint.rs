@@ -9,8 +9,8 @@ use criterion::profiler::Profiler;
 use criterion::{BenchmarkId, Criterion, Throughput, criterion_group, criterion_main};
 use inferno::flamegraph::{self, Options};
 use jargonlint::{
-    FilePath, GradeRuleSet, Lint, LintService, Memo, Num, PickTree, ReadingLevel, Set,
-    SettingsRepo, SpanKind, Str, StrBuf, SyllableRepo, Tokenization,
+    FilePath, GradeRuleSet, LintService, Memo, Num, PickTree, ReadingLevel, Set, SettingsRepo,
+    SpanKind, Str, StrBuf, Tokenization,
 };
 use pprof::ProfilerGuard;
 
@@ -64,13 +64,6 @@ fn bench(criterion: &mut Criterion) {
     let Ok(mut defaults) = SettingsRepo::config() else {
         return;
     };
-    let dictionary = SyllableRepo::dictionary();
-    let Ok(name_pick) = PickTree::new(&defaults.files, &[], &[]) else {
-        return;
-    };
-    let Ok(text_pick) = PickTree::new(&defaults.files, &[], &[]) else {
-        return;
-    };
     defaults.words.skip_shorter_than = 4;
     defaults.words.skip_longer_than = 30;
     defaults.comments.keep = Vec::with_capacity(usize::MIN);
@@ -84,27 +77,24 @@ fn bench(criterion: &mut Criterion) {
     defaults.syntax.gap_kinds = vec![SpanKind::Text];
     defaults.syntax.grade = vec![SpanKind::Comment, SpanKind::Quoted, SpanKind::Text];
     defaults.syntax.join = vec![SpanKind::Inline];
-    let mut lint = Lint {
-        dictionary,
-        grade_rules: PickTree::new(&defaults.files, &[Str::from("*.md")], &[])
-            .ok()
-            .map(|include| GradeRuleSet {
-                include,
-                max_file_bytes: usize::MAX,
-                max_grade: Num::from(9),
-                max_negative_words: usize::MAX,
-                max_words: usize::MAX,
-                skip_sentences_shorter_than: 5,
-                formulas_over_grade: 3,
-            }),
-        name_pick,
-        config: defaults,
-        strip: Vec::with_capacity(usize::MIN),
-        symbols: Set::new(),
-        terms: None,
-        text_pick,
-        words: Set::new(),
+    defaults.text.check.clear();
+    defaults.comments.strip.clear();
+    let Ok(include) = PickTree::new(&defaults.files, &[Str::from("*.md")], &[]) else {
+        return;
     };
+    let Ok(mut lint) = LintService::build(defaults) else {
+        return;
+    };
+    lint.grade_rules = Some(GradeRuleSet {
+        include,
+        max_file_bytes: usize::MAX,
+        max_grade: Num::from(9),
+        max_negative_words: usize::MAX,
+        max_words: usize::MAX,
+        skip_sentences_shorter_than: 5,
+        formulas_over_grade: 3,
+    });
+    lint.symbols = Set::new();
     lint.words = [CODE, README]
         .iter()
         .flat_map(|text| text.lines())
@@ -120,7 +110,7 @@ fn bench(criterion: &mut Criterion) {
             bencher.iter(|| {
                 ReadingLevel::grades(
                     black_box("The service restarts when the config file changes."),
-                    dictionary,
+                    lint.dictionary,
                     &lint.config,
                 )
             });
