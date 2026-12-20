@@ -10,6 +10,7 @@ const BARE: &str = "[words]\ncommon = [\"add\", \"the\", \"thing\"]\n";
 const FIXED: &str = "[git.commit]\nlog = [\"mkdir\", \"leak\"]\n";
 const FIXED_BRANCH: &str = "[git.branch]\ncurrent = [\"mkdir\", \"leak\"]\n";
 const RULES: &str = "[words]\ncommon = [\"add\", \"the\", \"thing\", \"body\", \"is\", \"plain\"]\n[git.commit]\ntypes = [\"feat\", \"fix\"]\nscopes = [\"api\"]\nrequire_scope = true\nmax_subject_chars = 40\n[git.branch]\ncases = [\"kebab\"]\nprefixes = [\"feat\", \"fix\"]\nskip = [\"main\"]\n";
+const SUFFIX: &str = "[words]\ncommon = [\"add\", \"the\", \"thing\"]\n[git.commit]\ntypes = [\"feat\"]\nmax_subject_chars = 40\nsuffix = ' \\(#[0-9]+\\)'\n";
 
 fn fixture(name: &str) -> Result<Str> {
     Str::from_utf8(fs::read(Path::new("tests/fixtures/git").join(name)).or_fail()?).or_fail()
@@ -192,6 +193,28 @@ fn no_types_means_no_form_check() -> Result<()> {
     let dir = folder("git_bare", BARE)?;
     verify_that!(
         message(&dir, "Add the thing.\n")?,
+        eq(&(Some(0_i32), Str::from("")))
+    )
+}
+
+#[gtest]
+fn a_suffix_is_not_counted() -> Result<()> {
+    let dir = folder("git_suffix", SUFFIX)?;
+    let kept = "feat(api): add the thing the thing (#12) (#345)\n";
+    verify_that!(message(&dir, kept)?, eq(&(Some(0_i32), Str::from(""))))?;
+    verify_that!(
+        message(&dir, "feat(api): add the thing the thing the thing (#1)\n")?,
+        eq(&(
+            Some(1_i32),
+            Str::from("<text>:1:1: subject too long (44/40 chars)\n")
+        ))
+    )?;
+    let empty = folder(
+        "git_suffix_empty",
+        "[words]\ncommon = [\"add\", \"the\", \"thing\"]\n[git.commit]\nsuffix = ' *'\n",
+    )?;
+    verify_that!(
+        message(&empty, "feat(api): add the thing\n")?,
         eq(&(Some(0_i32), Str::from("")))
     )
 }

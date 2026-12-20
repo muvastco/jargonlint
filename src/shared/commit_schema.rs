@@ -18,6 +18,7 @@ pub(crate) struct CommitSchema {
     skip: PatternSchema,
     strip: Vec<PatternSchema>,
     subject: PatternSchema,
+    suffix: PatternSchema,
     types: Vec<Box<str>>,
 }
 
@@ -35,6 +36,7 @@ impl CommitSchema {
             skip: Pattern::from(self.skip),
             strip: self.strip.into_iter().map(Pattern::from).collect(),
             subject: Pattern::from(self.subject),
+            suffix: Pattern::from(self.suffix),
             types: self.types.into_iter().map(Str::from).collect(),
         }
     }

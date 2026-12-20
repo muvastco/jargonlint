@@ -17,4 +17,5 @@ scopes = []
 skip = '^(Merge |Revert "|fixup! |squash! |amend! )'
 strip = ['(?m)^# -+ >8 -+[\s\S]*', '(?m)^#[^\n]*']
 subject = '^([^(!:\s]+)(?:\(([^)]*)\))?!?: (.+)$'
+suffix = ''
 types = []

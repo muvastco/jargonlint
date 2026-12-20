@@ -21,6 +21,7 @@ impl Commit {
         let skip = rules.skip.is_match(subject);
         hits.retain(|hit| !skip || hit.line != number);
         let mut found = Vec::with_capacity(usize::MIN);
+        let subject = Self::cut_suffix(&rules.suffix, subject);
         let chars = subject.chars().count();
         if !skip && chars > rules.max_subject_chars {
             found.push(GitFault::Long {
@@ -54,6 +55,19 @@ impl Commit {
 
     fn copy(list: &[Str]) -> Vec<Str> {
         list.iter().map(|item| Str::from(item.as_ref())).collect()
+    }
+
+    fn cut_suffix<'text>(suffix: &Pattern, subject: &'text str) -> &'text str {
+        let mut kept = subject;
+        while let Some(rest) = suffix
+            .find_iter(kept)
+            .last()
+            .filter(|(start, found)| !found.is_empty() && start + found.len() == kept.len())
+            .and_then(|(start, _found)| kept.get(..start))
+        {
+            kept = rest;
+        }
+        kept
     }
 
     fn form(rules: &CommitConfig, subject: &str, found: &mut Vec<GitFault>) {
