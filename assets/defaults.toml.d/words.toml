@@ -1,5 +1,6 @@
 [words]
 common = []
+skip = []
 skip_longer_than = 30
 skip_shorter_than = 1
 terms = []

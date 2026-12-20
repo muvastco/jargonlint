@@ -52,6 +52,7 @@ fn lint() -> Result<Lint> {
     let mut config = SettingsRepo::config().or_fail()?;
     let name_pick = PickTree::new(&config.files, &[], &[]).or_fail()?;
     let text_pick = PickTree::new(&config.files, &[], &[]).or_fail()?;
+    let symbol_pick = PickTree::new(&config.files, &[Str::from("**")], &[]).or_fail()?;
     let grade_pick = PickTree::new(&config.files, &[Str::from("*.md")], &[]).or_fail()?;
     config.words.skip_shorter_than = 4;
     config.words.skip_longer_than = 30;
@@ -80,6 +81,7 @@ fn lint() -> Result<Lint> {
         name_pick,
         config,
         strip: Vec::with_capacity(usize::MIN),
+        symbol_pick,
         symbols: Set::new(),
         terms: None,
         text_pick,

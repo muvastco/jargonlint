@@ -27,6 +27,7 @@ pub(crate) struct PathSchema {
     skip: Vec<Box<str>>,
     word_kinds: Vec<Box<str>>,
     cases: HashMap<Box<str>, NameCaseSchema>,
+    any: Box<str>,
     dot: Box<str>,
     either: Box<str>,
     kinds_of: HashMap<Box<str>, Vec<Box<str>>>,
@@ -73,6 +74,7 @@ impl PathSchema {
                 .into_iter()
                 .map(|(name, case)| (Str::from(name), case.into_name_case()))
                 .collect(),
+            any: Str::from(self.any),
             dot: Str::from(self.dot),
             either: Str::from(self.either),
             kinds_of: self

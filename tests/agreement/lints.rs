@@ -43,6 +43,7 @@ pub fn lint() -> Option<Lint> {
     Some(Lint {
         name_pick: PickTree::new(&config.files, &[], &[]).ok()?,
         text_pick: PickTree::new(&config.files, &[], &[]).ok()?,
+        symbol_pick: PickTree::new(&config.files, &[Str::from("**")], &[]).ok()?,
         dictionary: SyllableRepo::dictionary(),
         grade_rules: None,
         config,

@@ -8,6 +8,7 @@ presets = []
 sigils = []
 skip = [".*"]
 word_kinds = ["adjective", "noun", "plural", "verb"]
+any = "*"
 dot = "."
 either = " or "
 known_names = ["authors", "changelog", "citation", "code_of_conduct", "codeowners", "contributing", "contributors", "copying", "funding", "governance", "license", "maintainers", "notice", "readme", "security", "support"]

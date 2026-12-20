@@ -1121,6 +1121,7 @@ fn lint(
     Ok(Lint {
         name_pick: PickTree::new(&config.files, &[], &[]).or_fail()?,
         text_pick: PickTree::new(&config.files, &[], &[]).or_fail()?,
+        symbol_pick: PickTree::new(&config.files, &[Str::from("**")], &[]).or_fail()?,
         dictionary: SyllableRepo::dictionary(),
         grade_rules,
         config,
@@ -1178,6 +1179,7 @@ fn merged_lint(mut config: Config) -> Result<Lint> {
     Ok(Lint {
         name_pick: PickTree::new(&config.files, &[], &[]).or_fail()?,
         text_pick: PickTree::new(&config.files, &[], &[]).or_fail()?,
+        symbol_pick: PickTree::new(&config.files, &[Str::from("**")], &[]).or_fail()?,
         dictionary: SyllableRepo::dictionary(),
         grade_rules: Some(grade_rules),
         strip,

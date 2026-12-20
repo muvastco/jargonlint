@@ -161,6 +161,7 @@ pub(crate) fn build(mut config: Config) -> AppError<Lint> {
         grade_rules,
         name_pick,
         strip,
+        symbol_pick: PickTree::new(&config.files, &config.symbols.check, &[])?,
         symbols: config.symbols.allowed.iter().copied().collect(),
         terms,
         text_pick,

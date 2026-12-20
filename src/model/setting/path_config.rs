@@ -10,6 +10,7 @@ pub struct PathConfig {
     pub skip: Vec<Str>,
     pub word_kinds: Vec<Str>,
     pub cases: Map<Str, NameCase>,
+    pub any: Str,
     pub dot: Str,
     pub either: Str,
     pub kinds_of: Map<Str, Vec<Str>>,

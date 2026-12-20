@@ -59,7 +59,10 @@ ends = { ts = { case = "camel", prefix = ["use"] } }
           The lint uses an end first, then <code>files</code>. With <code>files</code>, the end
           is the part after the last dot.
         </li>
-        <li><code>in</code> sets keys for one folder and all folders below.</li>
+        <li>
+          <code>in</code> sets keys for one folder and all folders below. A <code>*</code> in the
+          path fits any one folder, as in <code>"crates/*/src"</code>.
+        </li>
         <li>
           <code>skip</code> lists globs of names to skip. In <code>in</code>, the list is for that folder.
         </li>

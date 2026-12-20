@@ -18,6 +18,7 @@ pub struct WordConfig {
     pub newline: char,
     pub negative_words: Pattern,
     pub sentence_ends: Str,
+    pub skip: Vec<Pattern>,
     pub escapes: Map<char, char>,
     pub word: Pattern,
 }

@@ -12,6 +12,7 @@ pub struct Lint {
     pub grade_rules: Option<GradeRuleSet>,
     pub name_pick: PickTree,
     pub strip: Vec<StripTarget>,
+    pub symbol_pick: PickTree,
     pub symbols: Set<char>,
     pub terms: Option<TermSet>,
     pub text_pick: PickTree,
@@ -28,6 +29,7 @@ impl Lint {
     ) -> FileHitSet<'_> {
         let words = &self.config.words;
         let picks = self.picks(&path);
+        let symbols = self.symbol_pick.matches(&path);
         let mut hits = Vec::with_capacity(usize::MIN);
         self.comments(text, cuts, &mut hits);
         let mut lower = StrBuf::new();
@@ -61,7 +63,8 @@ impl Lint {
             let start = Str::offset(text, line);
             let mut run_end = None;
             for ((at, symbol), col) in line.char_indices().zip(words.first_col..) {
-                if !symbol.is_ascii()
+                if symbols
+                    && !symbol.is_ascii()
                     && !self.symbols.contains(&symbol)
                     && self.kind(&mut symbol_spans, start + at, picks).is_some()
                 {

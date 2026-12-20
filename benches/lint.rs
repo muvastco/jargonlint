@@ -71,6 +71,9 @@ fn bench(criterion: &mut Criterion) {
     let Ok(text_pick) = PickTree::new(&defaults.files, &[], &[]) else {
         return;
     };
+    let Ok(symbol_pick) = PickTree::new(&defaults.files, &[Str::from("**")], &[]) else {
+        return;
+    };
     defaults.words.skip_shorter_than = 4;
     defaults.words.skip_longer_than = 30;
     defaults.comments.keep = Vec::with_capacity(usize::MIN);
@@ -100,6 +103,7 @@ fn bench(criterion: &mut Criterion) {
         name_pick,
         config: defaults,
         strip: Vec::with_capacity(usize::MIN),
+        symbol_pick,
         symbols: Set::new(),
         terms: None,
         text_pick,
