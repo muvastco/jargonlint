@@ -67,6 +67,6 @@ Each rule on this page is a test. No file can skip a rule.
 | `tests/exemptions.rs` | No line can turn a lint off |
 | `tests/allocations.rs` | The count of heap blocks for a lint of each source |
 | `tests/properties.rs` | Each parser on many odd inputs |
-| `tests/readme.rs`, `tests/site.rs` | The README and the site match the code |
+| `tests/site.rs` | The site matches the code |
 
 Run each test with `cargo test`. Run only the first one with `just architecture`.

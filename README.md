@@ -9,157 +9,6 @@
 
 &nbsp;
 
-## The problem
-
-You ask an AI model for a short change:
-
-```
-Add a function to get a URL. If it fails, try again.
-```
-
-The model writes `src/fetchOrchestrator.js`:
-
-```js
-// Orchestrates resilient fetch operations.
-export async function executeResilientFetch(endpoint, maxRetries = 3) {
-  for (let i = 0; i < maxRetries; i++) {
-    const response = await fetch(endpoint);
-    if (response.ok) return response;
-  }
-}
-```
-
-The code runs. But you write `src/get-with-retry.js`:
-
-```js
-export async function getWithRetry(url, tries = 3) {
-  for (let i = 0; i < tries; i++) {
-    const response = await fetch(url);
-    if (response.ok) return response;
-  }
-}
-```
-
-The model added new words: `orchestrate`, `resilient`, `execute` and
-`endpoint`. The file name is in the wrong case. The comment is one you did
-not want. None of the changes is big. But the changes add up, job by job. In time,
-the code is full of words you do not use.
-
-Then the words come back to you. On the next job, the model opens its own
-code. So the model uses the new words with you:
-
-```
-The orchestrator's resilient fetch layer drops the endpoint on retry.
-```
-
-The sentence is not wrong. But what does the `orchestrator` do? Who wrote that code? You
-did, with one prompt, long ago. Now the problems start:
-
-- **Your review fails.** You read code in words you do not use. You can not
-  follow how the code runs, so you pass the code as is. To follow the new steps, you
-  must read each line. In AI work, no step takes more time.
-- **You ask for the wrong features.** You take `orchestrator` as a true part
-  of the code. So you ask the model to add to that part. The model
-  writes more and more code that does not fit. Some of that code is already
-  in the repo, with a name you use. Each job uses more tokens than the last. The work takes
-  longer, and you pay more.
-- **Your code splits.** One file uses "get". The next uses `resilientFetch`.
-  Each bug report starts with: what does this word mean?
-
-The [Why](https://jargonlint.com/why) page has the studies on each problem.
-
-## Fix 1: review each line
-
-You can read each line the model writes, and rename by hand:
-
-```
-- export async function executeResilientFetch(endpoint, maxRetries = 3) {
-+ export async function getWithRetry(url, tries = 3) {
-```
-
-A review by hand can work for one file. But the model writes ten files in the time you
-read one. Each review takes back the time you set out to save. And after 40
-files in a day, you no longer see the words.
-
-## Fix 2: write a spec
-
-You can put your rules in a `SPEC.md` or `CLAUDE.md`:
-
-```
-- Name files in kebab case.
-- Say "get", not "fetch". Say "url", not "endpoint".
-- No comments that say what the code does.
-```
-
-A spec is good on short jobs. On a long job, the spec is one part of a big
-context. A model can miss rules in the middle of a long prompt. Ten files
-in, the model writes `handleEndpointHydration`. A spec can ask, but only a
-lint can check.
-
-## Fix 3: add a lint
-
-ESLint checks the code each time ESLint runs. Its `id-denylist` rule blocks whole
-names:
-
-```
-// eslint.config.js
-export default [{ rules: { "id-denylist": ["error", "execute"] } }];
-```
-
-But `executeResilientFetch` is not the name `execute`, so the name passes. No
-ESLint rule checks the words in a comment or a doc. Some word lints can use
-your own list. But those lints only check words, and miss:
-
-- the case of a file or folder name
-- the kind of word in a file name, like a noun at the end
-- the [grade](https://jargonlint.com/what/reading-level) of a doc
-- the comments you want gone
-
-## The fix
-
-Add jargonlint. You keep a list of the words your code may use. The lint
-reports each word off the list. The lint checks names, comments, text in quotes,
-docs and file names. The lint has 303 parsers, from Ada to Zsh.
-
-```toml
-# jargonlint.toml
-[text]
-check = ["src/**/*.js"]
-
-[name]
-check = ["src/**/*.js"]
-
-[path]
-check = ["src/**"]
-files = "kebab"
-
-[words]
-common = ["fetch", "get", "response", "retry", "tries", "url"]
-```
-
-Run the lint on the code the model wrote:
-
-```
-$ jargonlint src
-src/fetchOrchestrator.js
-  1:1   error  name is not kebab (rename to "fetch-orchestrator.js")
-  1:4   error  unknown word "orchestrates" (text)
-  1:17  error  unknown word "resilient" (text)
-  1:33  error  unknown word "operations" (text)
-  2:23  error  unknown word "execute" (name)
-  2:30  error  unknown word "resilient" (name)
-  2:45  error  unknown word "endpoint" (name)
-  2:58  error  unknown word "retries" (name)
-  3:26  error  unknown word "retries" (name)
-  4:34  error  unknown word "endpoint" (name)
-
-10 problems
-```
-
-The model can fix each hit. The rules are in a file, so a long
-job keeps them. The lint can [grade](https://jargonlint.com/what/reading-level) your docs too, and cut the comments you
-do not want.
-
 ## Start
 
 ```sh
@@ -181,14 +30,6 @@ In GitHub Actions, add one step after the checkout:
 The step will get the last pinned build and run the lint. Each hit shows on its
 line in the pull request. Set `args` to pass paths, flags or a command. Each space or new line in
 `args` starts a new word, so a path with a space will not work.
-
-Lint your commit text and branch names too:
-
-```sh
-jargonlint commit main..HEAD    # each commit in a range
-jargonlint commit --file "$1"   # in a commit-msg hook
-jargonlint branch               # the name of this branch
-```
 
 In Claude Code, add the plugin. Then run `/jargonlint` in a repo:
 
@@ -217,6 +58,7 @@ Run `jargonlint` at the end of each job. Fix each hit with `/jargonlint:fix`.
 | [Paths](https://jargonlint.com/what/paths) | Rules for the names of files and folders |
 | [File types](https://jargonlint.com/what/file-types) | Each file end the lint can read |
 | [Reading level](https://jargonlint.com/what/reading-level) | How a grade is set, and why a model can miss one |
+| [Why](https://jargonlint.com/why) | The problems with AI code, and the studies on each one |
 | [Changelog](docs/CHANGELOG.md) | What is new in each release |
 | [Security](docs/SECURITY.md) | How to report a hole, and what the tool can read, write and send |
 | [How to help](docs/CONTRIBUTING.md) | How to set up the repo, check a change and send a PR |

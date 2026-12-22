@@ -48,7 +48,7 @@
         An agent will read your code at the start of each job. A new word in that code will come
         back in the next change. So one odd word in one file can end in ten files.
       </p>
-      <p class="date">Written <time datetime="2026-12-13">2026-12-13</time></p>
+      <p class="date">Last update <time datetime="2026-12-22">2026-12-22</time></p>
 
       <section aria-labelledby="problem">
         <h2 id="problem">The problem</h2>
@@ -115,6 +115,13 @@
           So a model will read a new word in a name, and then use the word. Each use is one more
           place to fix. On the first day, the fix is one line. After ten days, the fix is a change
           to ten files.
+        </p>
+        <p>
+          The words come back to you too. The model uses a new word in a report, and you take
+          the word as a true part of the code. So you ask the model to add to that part. The
+          model writes more code that does not fit. Some of that code is already in the repo,
+          with a name you use. Each job uses more tokens than the last. The work takes longer,
+          and you pay more.
         </p>
       </section>
 

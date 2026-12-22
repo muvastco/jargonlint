@@ -89,11 +89,14 @@ plugin-version:
     cargo test --test plugin_version
 
 # Run the plugin evals with the release build first on PATH; the eval sandbox has no jargonlint
-# The plugin folder can hold no scripts, so the evals are in evals/ and the run links them in
+# The plugin folder can hold no scripts, and the run takes no link, so the run uses a copy
 evals model="haiku" runs="3":
     cargo build --release --locked
-    ln -s -f -n ../evals plugin/evals
-    PATH="$PWD/target/release:$PATH" claude plugin eval ./plugin --model {{model}} --judge-model {{model}} --scaffold --trust-plugin --allow-tools Bash Edit Write --runs {{runs}} -j 2 --ablation none --max-cost-usd 10 --no-publish
+    rm -rf target/evals
+    mkdir -p target/evals
+    cp -R plugin target/evals/plugin
+    cp -R evals target/evals/plugin/evals
+    cd target/evals && PATH="{{justfile_directory()}}/target/release:$PATH" claude plugin eval ./plugin --model {{model}} --judge-model {{model}} --scaffold --trust-plugin --allow-tools Bash Edit Write Read --runs {{runs}} -j 2 --ablation none --max-cost-usd 10 --no-publish
 
 # The strict check of Claude Code on the plugin and marketplace manifest files
 plugin-validate:
@@ -155,7 +158,7 @@ spec-sources language:
 
 # Write the token snapshots, the file types table and the heap block counts again
 update-snapshots:
-    JARGONLINT_UPDATE_SNAPSHOTS=1 cargo test --test tokens --test readme --test site --test allocations
+    JARGONLINT_UPDATE_SNAPSHOTS=1 cargo test --test tokens --test site --test allocations
 
 # Write the snapshots of one parser: its tokens input from its first syntax fixture, then each snapshot
 parser name:
