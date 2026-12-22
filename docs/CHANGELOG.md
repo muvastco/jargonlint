@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.10](https://github.com/muvastco/jargonlint/compare/v0.7.9...v0.7.10) - 2026-12-22
+
+### Added
+
+- *(plugin)* use a list or a table before a rewrite ([#116](https://github.com/muvastco/jargonlint/pull/116))
+
+### Changed
+
+- *(readme)* make the docs table short ([#119](https://github.com/muvastco/jargonlint/pull/119))
+- *(readme)* start at Start, and keep the rest on the site ([#118](https://github.com/muvastco/jargonlint/pull/118))
+
+### Fixed
+
+- *(syntax)* keep a comment after a site block brace ([#115](https://github.com/muvastco/jargonlint/pull/115))
+
 ## [0.7.9](https://github.com/muvastco/jargonlint/compare/v0.7.8...v0.7.9) - 2026-12-20
 
 ### Added
