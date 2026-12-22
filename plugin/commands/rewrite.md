@@ -1,12 +1,15 @@
 ---
-description: Make a file or some text plain, at the repo grade.
-argument-hint: "<file or text>"
+description: Turn a file or some text into lists, tables and plain text.
+argument-hint: "<files or text>"
 ---
 
 First call the `Skill` tool with `jargonlint:jargonlint`.
 Write each point of the old text on its own line, with a number.
 A part that names a time, a place or a count is a point.
-Then cut what you can, as in "Cut first". Then use the plain English rules.
+Then cut what you can, as in "Cut first". Then use a form, as in "Use a
+form first". Then use the plain English rules on what is left.
+If the user names two or more files, or a folder, try the doc size and the
+all docs size too. Write a file only when its new text has passed the check.
 The list is `words.common` in `jargonlint.toml`. Read the list first.
 Use only words on the list. Each point must be in the new text, by its
 number. Cut words, never a point. The first point counts too. Keep a

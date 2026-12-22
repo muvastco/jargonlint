@@ -1,6 +1,6 @@
 ---
 name: jargonlint
-description: Use this skill first for anything about jargonlint, the plain English lint. Call it when CI fails on jargonlint, when a repo has a jargonlint.toml, for /jargonlint, when the user names jargonlint, to run, set up, prune or fix the lint, or to rewrite text in plain English to a reading level.
+description: Use this skill first for anything about jargonlint, the plain English lint. Call it when CI fails on jargonlint, when a repo has a jargonlint.toml, for /jargonlint, when the user names jargonlint, to run, set up, prune or fix the lint, to turn text into a list or a table, or to rewrite text in plain English to a reading level.
 ---
 
 # jargonlint
@@ -19,12 +19,11 @@ If a step has an ask, end your turn at the ask. Wait for the user.
 Do each step in order. If the user names paths, pass them to each run.
 
 1. Run `jargonlint --version`. If that fails, run
-   `~/.local/bin/jargonlint --version`. If that runs, use
-   `~/.local/bin/jargonlint` in each step. If both fail, the user has no
-   tool. Ask the user to add the `jargonlint` tool to the shell first.
-   Then end the run. Only the user can get the tool. Never make up a
-   command to get the tool. If a step fails on an unknown flag or key,
-   the tool is old. Ask the user to get the new one.
+   `~/.local/bin/jargonlint --version`. If that runs, use that path in each
+   step. If both fail, ask the user to add the `jargonlint` tool to the
+   shell first. Then end the run. Only the user can get the tool. Never
+   make up a command to get the tool. If a step fails on an unknown flag
+   or key, the tool is old. Ask the user to get the new one.
 2. If the repo has no `jargonlint.toml`, run `jargonlint init`. Its list is
    the common words in the files. `init` also sets the grade to run on
    Markdown, and sets `path.presets` and `name.check` for the code in the
@@ -66,8 +65,8 @@ Do each step in order. If the user names paths, pass them to each run.
    through. Ask which of those to move to `words.terms` too. A word is on one
    list only.
 8. Run `jargonlint -f unix`. The words you cut are now hits.
-9. Fix each hit. First see if you can cut the text, as in "Cut first".
-   Then use the plain English rules. Check new text
+9. Fix each hit. Cut first, then use a form, then use the plain English
+   rules. Each has a section below. Check new text
    with `--stdin --stdin-filename PATH` before you put the text in the file.
    Do not drop any point from the old text. If no word on the list can do,
    ask the user to add a word.
@@ -145,7 +144,7 @@ on the list needs no change.
 - Unknown word: use words on the list. Then check the
   text once more, as the new words may not be on the list.
 - Symbol: use the plain ASCII form, as `-` for a long line.
-- A hit on a sentence: use the rules below.
+- A hit on a sentence: cut, then use a form, then use the rules below.
 
 Add a word to `words.common` if no other word can do. A name is most apt to
 need a new word on the list.
@@ -166,6 +165,17 @@ Before you rewrite a hit, see if you can cut the text. Try each size in this ord
    If a point is in no other place, ask the user first.
 
 End at the first size you can cut. Rewrite only the text you keep.
+For a section, a doc or all the docs, see `FORMS.md`.
+
+## Use a form first
+
+A form drops less than a rewrite does. For each text:
+
+1. Cut what you can, as in "Cut first".
+2. Read `FORMS.md` in the skill folder. Move the text to the form that
+   fits: a list, a table, a graph or a code block.
+3. If no form fits, try the next size up, as in `FORMS.md`.
+4. Rewrite only what is left, with the rules below.
 
 ## Write plain English
 
@@ -196,9 +206,9 @@ The sources for the rules are in `assets/plain-english/sources.txt` in the
     `It is`. The lint flags each `it`, so use the noun in its place. Never
     put `it` on the list.
 
-The grade is a limit only. Do not cut a sentence up just to pass the grade.
-If you do, the parts drop the words that link them. Make a long sentence
-plain first. Then split the sentence only where you can keep the link.
+The grade is a limit only. Never split a sentence just to pass the grade.
+The parts drop the words that link them. Make the sentence plain first.
+If that fails, rewrite the next size up, as in `FORMS.md`.
 
 Each pair below has a hard form, then the plain one:
 

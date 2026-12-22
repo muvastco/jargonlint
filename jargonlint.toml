@@ -146,7 +146,7 @@ common = [
     "long", "longer", "lower", "lowercase",
     "macro", "main", "make", "many", "markdown", "marketplace",
     "markup", "match", "matches", "matching",
-    "mean", "means",
+    "mean", "means", "mermaid",
     "missing", "models", "module", "more",
     "move", "moved", "must", "name", "named",
     "next", "none",
