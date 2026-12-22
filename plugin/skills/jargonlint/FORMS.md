@@ -13,14 +13,14 @@ check each section. Blocks with the same parts make one table.
 
 | The text holds | Use | Keep as text when |
 | --- | --- | --- |
-| 3 or more steps in order | A list with numbers, one act per item | The text has 2 steps |
+| A reason, a cause or a cost | Text, with the plain English rules | - |
+| 3 or more steps in order | A list with numbers, one act per item | - |
 | 3 or more items of one kind | A list | A "because" links the items |
 | The same kind of data for 2 or more items | A table, one row per item | - |
 | 3 or more names, each with a meaning | A table with two columns | - |
 | 2 or more "if" parts that set one result | A table: one column per "if", the result last | The text has one "if" |
 | Branches that loop or join | A Mermaid graph | A table can hold them |
 | A command, a config, or an input and its output | A code block | - |
-| A reason, a cause or a cost | Text, with the plain English rules | - |
 
 ## Rules for each form
 
@@ -71,7 +71,7 @@ Rules for each size from the section up:
   link if a reader may search for the point here.
 - Ask the user before each change in this list. End your turn at the ask:
   - a cut of a section or more
-  - a change to a file the user did not name
+  - a change to a file with no hit, if the user left that file out
   - a move of text from one doc to the next
   - a merge of two docs
 - In the ask, list what you move, what you cut and which links change.
@@ -159,5 +159,5 @@ The grade skips code, because a formula counts the words in a sentence and
 code has no sentences.
 ```
 
-The grade skips code. The grade counts the words in each sentence. Code has
-no sentence for the grade to count.
+The grade counts the words in each sentence. So the grade skips code,
+because code has no sentence.

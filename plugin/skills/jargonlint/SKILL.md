@@ -172,9 +172,8 @@ For a section, a doc or all the docs, see `FORMS.md`.
 For each text:
 
 1. Cut what you can, as in "Cut first".
-2. Read `FORMS.md` in the skill folder. If the read fails, run `cat` on
-   the file. Move the text to the form that fits: a list, a table, a
-   graph or a code block.
+2. Read `FORMS.md` in the skill folder. Move the text to the form that
+   fits: a list, a table, a graph or a code block.
 3. If no form fits, try the next size up, as in `FORMS.md`.
 4. Rewrite only what is left, with the rules below.
 
