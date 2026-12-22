@@ -95,6 +95,73 @@ mixed or little controlled data. Rule numbers match the skill.
     centering of attention in discourse. Cognitive Science 17(3).
     Kept because an unclear "it" in technical text costs more than that.
 
+Structure before prose
+
+Evidence for "Use a form first" in the skill and for FORMS.md. Collected
+2026-12-22. "Read" means the page or the abstract was read on that day.
+
+Readers scan, so lists and headings help
+   Moderate. 79% of test users scanned a new web page, 16% read word by
+   word; the advice is bulleted lists, headings, one idea per paragraph.
+   Nielsen, J. (1997). How users read on the web. Read.
+   https://www.nngroup.com/articles/how-users-read-on-the-web/
+   The measured gain for concise and scannable rewrites (Morkes and
+   Nielsen, 1997) is cited from memory; the numbers were not read again.
+   https://www.nngroup.com/articles/concise-scannable-and-objective-how-to-write-for-the-web/
+
+Cut what carries no point; show how the material is organized
+   Strong. Coherence principle: learners did better without extraneous
+   material in 18 of 19 tests, median effect size 0.86. Signaling principle
+   (outline, headings, pointer words such as first, second): 26 of 28
+   tests, median effect size 0.70. Stronger for readers with low working
+   memory. Mayer, R. Research-based principles for designing multimedia
+   instruction. Read (chapter text).
+   Limit: lab lessons with pictures and narration, not reference docs.
+
+Branches as a table or a flow chart, not prose
+   Weak here, because not read. Wright, P., Reid, F. (1973). Written
+   information: some alternatives to prose for expressing the outcomes of
+   complex contingencies. J. Applied Psychology 57(2), 160-166. From
+   memory: for hard problems with the text at hand, a flow chart and a
+   table beat prose; from memory alone, short sentences did best. The paper
+   could not be fetched, so the form table rests on the recalled result.
+
+Pick the form by the content
+   Weak here, because not read. Larkin, J., Simon, H. (1987). Why a diagram
+   is (sometimes) worth ten thousand words. Cognitive Science 11(1). From
+   memory: a diagram helps when it groups what is used together; it is not
+   better in general.
+
+Link words stay inside the item
+   See rule 10 (McNamara et al.). A reason cut into bullets loses its
+   "because", so reasons stay prose.
+
+Models: the format of a prompt changes accuracy
+   Moderate. Accuracy moved by up to 40% with the format on one model; no
+   one format won on every task; larger models were more robust.
+   He, J. et al. (2024). Does prompt formatting have any impact on LLM
+   performance? arXiv 2411.10541. Abstract read.
+
+Models: record data in prose is read worse than in key-value Markdown
+   Weak. One blog test, one small model, 1,000 records: Markdown key-value
+   60.7%, Markdown table 51.9%, natural language 49.6%, CSV 44.3%.
+   Improving Agents (2025). Which table format do LLMs understand best?
+   Read. Not peer reviewed.
+
+Models: a diagram as text, not as an image
+   Moderate. Flow chart questions: 87% with the chart as source text, under
+   30% with the chart as an image. Zhang et al. (2026), arXiv 2609.39142.
+   Abstract read. Tables as text beat tables as images (about 75% against
+   55%): Deng et al. (2024), ACL. Read through a secondary summary only.
+
+Models: steps as a flow chart or as code
+   Moderate. Workflow knowledge given as a flow chart had the best
+   trade-off for agent planning, against prose and code. Xiao et al.
+   (2024). FlowBench. arXiv 2406.14884. Introduction read.
+   Pseudo-code prompts beat natural language prompts by 7 to 16 F1 points
+   on classification tasks. Mishra et al. (2023). Prompting with
+   pseudo-code instructions. EMNLP. arXiv 2305.11790. Abstract read.
+
 Reading grade target
 
 The default max_grade of 7 is a ceiling that raises a flag, not a target.

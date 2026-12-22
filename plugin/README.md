@@ -2,7 +2,9 @@
 
 This plugin is a skill for an agent: `/jargonlint`. Run the skill in a repo.
 The skill sets up the config and has you pick the rare words to drop. Then the
-skill writes hits in plain English, at the grade you set.
+skill cuts text for each hit. Next the skill uses a list or a
+table. The skill writes the text that is left in plain English, at the
+grade you set.
 
 Each part of the run has its own command:
 
@@ -13,7 +15,7 @@ Each part of the run has its own command:
 | `/jargonlint:prune` | Find rare words on the list, and cut them |
 | `/jargonlint:fix` | Rewrite each hit while the lint fails |
 | `/jargonlint:grade` | Set the grade one lower each time you say yes |
-| `/jargonlint:rewrite` | Make a file or some text plain |
+| `/jargonlint:rewrite` | Turn files or text into lists, tables and plain text |
 | `/jargonlint:word` | Show each use of a word, and ask to cut that word |
 
 The agent can edit `jargonlint.toml` with no prompt. So check each change
