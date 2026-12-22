@@ -77,8 +77,9 @@ fn lint() -> Result<Lint> {
         formulas_over_grade: 3,
     });
     lint.symbols = Set::new();
-    let readme = Str::from_utf8(fs::read(root().join("README.md")).or_fail()?).or_fail()?;
-    lint.words = readme
+    let words =
+        Str::from_utf8(fs::read(root().join("docs/CODE_OF_CONDUCT.md")).or_fail()?).or_fail()?;
+    lint.words = words
         .lines()
         .flat_map(|line| Tokenization::words(&lint.config.words, line))
         .map(|(_, word)| Str::lowercase(word))
