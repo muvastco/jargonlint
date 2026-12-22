@@ -11,6 +11,6 @@ if [ ! -d "${cache}/.git" ]; then
 fi
 package="${cache}/caddyconfig/caddyfile"
 cp "${root}/tests/fixtures/spec/tools/caddy.go" "${package}/spec_dump_test.go"
-printf '%s\n%s\n' "${root}/tests/fixtures/syntax/*.caddy" "${root}/tests/fixtures/spec/sources/caddy.toml" > "${package}/spec_args.txt"
+printf '%s\n%s\n' "${root}/tests/fixtures/syntax/caddy/*.caddy" "${root}/tests/fixtures/spec/sources/caddy.toml" > "${package}/spec_args.txt"
 mkdir -p "${root}/tests/fixtures/spec/sources"
 (cd "${package}" && go test -count=1 -run TestSpecDump .)

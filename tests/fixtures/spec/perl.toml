@@ -143,20 +143,6 @@ words = """
 """
 
 [[fixture]]
-path = "ternary.pl"
-words = """
-1 use none
-1 strict name
-2 zork comment
-2 comment comment
-3 my none
-3 zork name
-3 shift none
-4 zork quoted
-4 text quoted
-"""
-
-[[fixture]]
 path = "delimiters.pl"
 words = """
 1 zork comment
@@ -183,4 +169,18 @@ words = """
 5 text quoted
 5 zork comment
 5 note comment
+"""
+
+[[fixture]]
+path = "ternary.pl"
+words = """
+1 use none
+1 strict name
+2 zork comment
+2 comment comment
+3 my none
+3 zork name
+3 shift none
+4 zork quoted
+4 text quoted
 """
