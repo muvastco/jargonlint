@@ -32,5 +32,3 @@ before each commit.
 - When you add a file type, run `just parser <name>` to write its snapshots.
 - When a test checks a snapshot, run `just update-snapshots` and read the diff.
 - Never commit a key, a token, an account id or an email. The repo is public.
-- Never add `Co-authored-by` lines to a commit.
-- Never merge a PR. One of the reviewers does that.
