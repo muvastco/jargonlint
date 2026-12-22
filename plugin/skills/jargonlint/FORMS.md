@@ -6,8 +6,10 @@ item or a row with few new words. So a form drops less than a rewrite does.
 
 ## Pick the form
 
-Write each point of the old text on its own line, with a number. Then see
-what each point holds. Use the first row of this table that fits.
+Check one paragraph at a time. Write each point of the paragraph on its own
+line, with a number. One sentence can hold more than one point. Then see
+what each point holds. Use the first row of this table that fits. Next
+check each section. Blocks with the same parts make one table.
 
 | The text holds | Use | Keep as text when |
 | --- | --- | --- |
@@ -30,7 +32,9 @@ what each point holds. Use the first row of this table that fits.
   make a graph from ASCII chars.
 - Use a Mermaid graph only where the host shows the graph. Use a table or a
   list in `README.md` and in HTML.
+- Never make a list of two. Two steps or two items stay as text.
 - Add a form only for a point of the old text.
+- Put `-` in a table entry when the old text has no data for the entry.
 - Keep each form small:
   - at most 9 items in a list, then split the list with a heading per part
   - at most one nested list in a list
