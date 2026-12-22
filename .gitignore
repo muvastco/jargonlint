@@ -12,4 +12,3 @@ node_modules/
 *.tfstate*
 tfplan
 /evals/results/
-/plugin/evals
